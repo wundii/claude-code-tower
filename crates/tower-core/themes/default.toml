@@ -1,0 +1,63 @@
+# Tower's default theme: dark, purple-black surfaces with neon signals and warm gradients
+# (the design "Vice"). What each colour means is described in src/theme/colors.rs (ADR 0010).
+
+id = "default"
+
+[colors.surface]
+ink = "#0e0717"
+chrome = "#120920"
+panel = "#150a24"
+raised = "#1b0e2c"
+hover = "#251d32"
+line = "#2a1840"
+line_strong = "#3a2358"
+
+[colors.text]
+strong = "#ffffff"
+normal = "#e9defa"
+muted = "#b9a8d6"
+faint = "#8f7fae"
+
+[colors.signal]
+needs_you = "#ff2e88"
+your_turn = "#ffc94d"
+working = "#29d3ff"
+background = "#8a5cff"
+done = "#5cf2c8"
+ended = "#8f7fae"
+
+[colors.feedback]
+info = "#29d3ff"
+success = "#5cf2c8"
+error = "#ff6f9f"
+
+[colors.brand]
+primary = "#ff2e88"
+primary_end = "#ff9a3d"
+highlight = "#ffd75e"
+secondary = "#8a5cff"
+secondary_end = "#29d3ff"
+
+[colors.syntax]
+keyword = "#ff6fb1"
+string = "#5cf2c8"
+number = "#ffb86b"
+comment = "#8f7fae"
+function = "#29d3ff"
+type = "#b89cff"
+variable = "#ffd75e"
+
+# The file view has the colours of "One Dark".
+[colors.editor]
+background = "#282c34"
+gutter = "#21252b"
+line_number = "#636d83"
+text = "#abb2bf"
+line = "#181a1f"
+keyword = "#c678dd"
+string = "#98c379"
+number = "#d19a66"
+comment = "#7f848e"
+function = "#61afef"
+type = "#e5c07b"
+variable = "#e06c75"

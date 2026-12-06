@@ -1,0 +1,107 @@
+# Entwicklung komplett im Container (ADR 0007). Bedienung über das Makefile.
+x-base: &base
+  build:
+    context: .
+    dockerfile: docker/dev.Dockerfile
+    args:
+      UID: ${UID:-1000}
+      GID: ${GID:-1000}
+  image: claude-code-tower-dev:latest
+  working_dir: /workspace
+  # Lokal benannte Volumes. Im CI zeigen CARGO_REGISTRY_DIR/CARGO_GIT_DIR auf Ordner, die
+  # actions/cache zwischen den Läufen sichert (ci.yml).
+  volumes:
+    - .:/workspace
+    - ${CARGO_REGISTRY_DIR:-cargo-registry}:/home/dev/.cargo/registry
+    - ${CARGO_GIT_DIR:-cargo-git}:/home/dev/.cargo/git
+    - pnpm-store:/home/dev/.pnpm-store
+
+x-env: &env
+  CARGO_TERM_COLOR: always
+  # Im CI aus (bringt dort nichts, kostet Zeit und Cache-Platz), lokal an
+  CARGO_PROFILE_DEV_INCREMENTAL: ${CARGO_PROFILE_DEV_INCREMENTAL:-true}
+  # Zeitzone und Sprache vom Host, sonst startet die App im Container englisch und in UTC
+  TZ: ${TZ:-Europe/Berlin}
+  LANG: ${LANG:-C.UTF-8}
+  LC_MESSAGES: ${LC_MESSAGES:-}
+  LANGUAGE: ${LANGUAGE:-}
+
+services:
+  # Tauri-App mit Hot-Reload, das Fenster erscheint auf dem Host-Desktop (Wayland)
+  dev:
+    <<: *base
+    command: sh -c "pnpm install --prefer-offline && pnpm tauri dev"
+    environment:
+      <<: *env
+      XDG_RUNTIME_DIR: /run/user/${UID:-1000}
+      WAYLAND_DISPLAY: ${WAYLAND_DISPLAY:-wayland-0}
+      GDK_BACKEND: wayland
+      DBUS_SESSION_BUS_ADDRESS: unix:path=/run/user/${UID:-1000}/bus
+      # Host-Netz: Vite nur auf localhost, nicht im LAN
+      VITE_HOST: 127.0.0.1
+      # Tower steuert das echte Claude Code des Hosts: Das Home des Hosts ist unter demselben
+      # Pfad eingehängt (Programm, Konfiguration, Zugangsdaten, Projektordner) und ist auch im
+      # Container das Home. Die Werkzeuge des Images bleiben unter /home/dev.
+      HOME: ${HOME}
+      # docker/bin: Stellvertreter für Programme des Hosts, die der Container nicht selbst
+      # starten kann (PhpStorm)
+      PATH: /workspace/docker/bin:${HOME}/.local/bin:/home/dev/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+      CARGO_HOME: /home/dev/.cargo
+      RUSTUP_HOME: /home/dev/.rustup
+      npm_config_store_dir: /home/dev/.pnpm-store
+    volumes:
+      - .:/workspace
+      - cargo-registry:/home/dev/.cargo/registry
+      - cargo-git:/home/dev/.cargo/git
+      - pnpm-store:/home/dev/.pnpm-store
+      - ${HOME}:${HOME}
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/${WAYLAND_DISPLAY:-wayland-0}:/run/user/${UID:-1000}/${WAYLAND_DISPLAY:-wayland-0}
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/bus:/run/user/${UID:-1000}/bus
+    network_mode: host
+    # Sonst blockiert AppArmor die D-Bus-Session (Desktop-Portal, Benachrichtigungen)
+    security_opt:
+      - apparmor=unconfined
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - ${RENDER_GID:-991}
+      - ${VIDEO_GID:-44}
+
+  # Nur die Oberfläche im Host-Browser (http://localhost:5173), mit Beispieldaten, ohne Kern
+  ui:
+    <<: *base
+    command: sh -c "pnpm install --prefer-offline && pnpm ui:dev"
+    environment: *env
+    ports:
+      - "127.0.0.1:5173:5173"
+
+  # Einmalige Werkzeug-Läufe: docker compose run --rm tools "<befehl>"
+  tools:
+    <<: *base
+    profiles: [tools]
+    environment: *env
+    entrypoint: ["sh", "-c"]
+    command: ["echo 'Aufruf über das Makefile, z. B. make check'"]
+
+  # Screenshot-Tests (ADR 0008): eigenes Image mit den Browsern von Playwright. Die Version
+  # muss zu @playwright/test in package.json passen.
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
+    profiles: [tools]
+    working_dir: /workspace
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /tmp/home
+      CI: ${CI:-}
+      # Feste Sprache und Zeitzone, damit die Bilder auf jedem Rechner gleich aussehen
+      TZ: Europe/Berlin
+      LANG: de_DE.UTF-8
+    volumes:
+      - .:/workspace
+    entrypoint: ["sh", "-c"]
+    command: ["echo 'Aufruf über das Makefile: make e2e'"]
+
+volumes:
+  cargo-registry:
+  cargo-git:
+  pnpm-store:

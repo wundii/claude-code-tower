@@ -1,0 +1,12 @@
+.idea/
+docs/
+node_modules/
+crates/
+ui/dist/
+target/
+test-results/
+playwright-report/
+*.md
+pnpm-lock.yaml
+ui/src/lib/bridge/generated/
+compose.yaml

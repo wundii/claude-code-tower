@@ -1,0 +1,292 @@
+import { expect, test } from '@playwright/test';
+
+test('the empty window', async ({ page }) => {
+  await page.goto('/?example=empty');
+
+  await expect(page.getByText('Noch keine Projekte')).toBeVisible();
+  await expect(page).toHaveScreenshot('shell-empty.png');
+});
+
+test('projects in the side bar, one selected, one with a missing folder', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /fb-dashboard/ })
+    .first()
+    .click();
+
+  await expect(page.getByText('Ordner fehlt')).toBeVisible();
+  await expect(page).toHaveScreenshot('projects.png');
+});
+
+test('a project that was just added is selected', async ({ page }) => {
+  await page.goto('/?example=empty');
+
+  await page.getByRole('button', { name: 'Projekt hinzufügen' }).first().click();
+
+  await expect(page.getByText('neues-projekt', { exact: true }).first()).toBeVisible();
+  await expect(page).toHaveScreenshot('project-added.png');
+});
+
+test('an error as a toast', async ({ page }) => {
+  await page.goto('/?folder=kein-ordner');
+
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Projekt hinzufügen' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('kein-ordner ist kein Ordner.');
+  await expect(page).toHaveScreenshot('toast-error.png');
+});
+
+test('the dialog for a new session with earlier sessions', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Aktionen für claude-code-tower' }).click();
+  await page.getByRole('menuitem', { name: 'Neue Session: claude-code-tower' }).click();
+
+  await expect(page.getByText('läuft außerhalb')).toBeVisible();
+  await expect(page).toHaveScreenshot('new-session.png');
+});
+
+test('the dialog for a new session in a project without earlier sessions', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Aktionen für fb-dashboard' }).click();
+  await page.getByRole('menuitem', { name: 'Neue Session: fb-dashboard' }).click();
+
+  await expect(page.getByText('noch keine früheren Sessions')).toBeVisible();
+  await expect(page).toHaveScreenshot('new-session-empty.png');
+});
+
+test('a conversation with tool lines, the turn is over', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /Welche Befehle hat das Makefile/ })
+    .first()
+    .click();
+
+  await expect(page.getByText('make help', { exact: true }).first()).toBeVisible();
+  await expect(page).toHaveScreenshot('console-your-turn.png');
+});
+
+test('a conversation while Claude works, with a message that waits', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /Schreib Tests für die Projektliste/ })
+    .first()
+    .click();
+
+  await expect(page.getByText('wartet, bis Claude fertig ist')).toBeVisible();
+  await expect(page).toHaveScreenshot('console-working.png');
+});
+
+test('a conversation whose process ended', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /Räum die Abhängigkeiten auf/ })
+    .first()
+    .click();
+
+  await expect(page.getByRole('status')).toContainText('wurde beendet');
+  await expect(page).toHaveScreenshot('console-process-ended.png');
+});
+
+test('Claude Code asks for a permission', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /Aktualisiere die Abhängigkeiten/ })
+    .first()
+    .click();
+
+  await expect(page.getByRole('button', { name: 'Erlauben' })).toBeVisible();
+  await expect(page).toHaveScreenshot('console-permission.png');
+});
+
+test('Claude asks questions, one with buttons and one with checkboxes', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /Richte das Linting ein/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: /ESLint/ }).click();
+  await page.getByLabel(/In der CI/).check();
+
+  await expect(page.getByRole('button', { name: 'Antworten' })).toBeEnabled();
+  await expect(page).toHaveScreenshot('console-question.png');
+});
+
+test('closing a session Claude is working in asks first', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Aktionen für Schreib Tests für die Projektliste').click();
+  await page.getByLabel('Schreib Tests für die Projektliste schließen').click();
+
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await expect(page).toHaveScreenshot('session-close-confirm.png');
+});
+
+test('a tool call in full, in place of the conversation', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /Welche Befehle hat das Makefile/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: /Bash make help/ }).click();
+
+  await expect(page.getByText('Listet die Befehle des Makefiles auf')).toBeVisible();
+  await expect(page).toHaveScreenshot('tool-call.png');
+});
+
+test('the stashes of a project can be looked at', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Aktionen für fb-dashboard').click();
+  await page.getByText('Stashes (2)').click();
+
+  await expect(page.getByRole('dialog', { name: 'Stashes in fb-dashboard' })).toBeVisible();
+  await expect(page.getByText('isHigh')).toBeVisible();
+  await expect(page).toHaveScreenshot('stashes.png');
+});
+
+test('the timeline of a session', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+
+  await page.getByRole('button', { name: 'Timeline' }).click();
+
+  await expect(page.getByText('Branch erstellt')).toBeVisible();
+  await expect(page).toHaveScreenshot('timeline.png');
+});
+
+test('a file to look at, in the colours of an editor', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  await page.getByRole('button', { name: 'Timeline' }).click();
+
+  await page.getByLabel(/README\.md ansehen/).click();
+
+  await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
+  await expect(page).toHaveScreenshot('file-viewer.png');
+});
+
+test('the earlier inputs of a session, to search and take again', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+
+  await page.getByLabel('Frühere Eingaben durchsuchen').click();
+
+  await expect(page.getByPlaceholder('Eingaben durchsuchen …')).toBeFocused();
+  // The age of an input changes with the clock.
+  await expect(page).toHaveScreenshot('input-history.png', { mask: [page.locator('time')] });
+});
+
+test('a slash offers the commands and skills of the session', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+
+  await page.getByPlaceholder('Nachricht an Claude …').fill('/');
+
+  await expect(page.getByRole('option', { name: /review-pr/ })).toBeVisible();
+  await expect(page).toHaveScreenshot('slash-commands.png');
+
+  await page.getByPlaceholder('Nachricht an Claude …').fill('/ping');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByPlaceholder('Nachricht an Claude …')).toHaveValue('/esdb:ping ');
+});
+
+test('a command with a menu of its own opens the real terminal of the session', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+
+  await page.getByPlaceholder('Nachricht an Claude …').fill('/mcp');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByText('Echtes Terminal')).toBeVisible();
+  await expect(page.locator('.xterm-rows')).toContainText('/mcp');
+  await expect(page).toHaveScreenshot('terminal.png');
+
+  await page.getByRole('button', { name: 'Zurück zu Tower' }).click();
+  await expect(page.getByPlaceholder('Nachricht an Claude …')).toBeVisible();
+});
+
+test('a subagent at work shows its progress, and its steps on a click', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Schreib Tests für die Projektliste').first().click();
+
+  await expect(page.getByText('Schritte: 3')).toBeVisible();
+  await page.getByText('Bestehende Tests der Seitenleiste sichten').click();
+
+  await expect(page.getByRole('heading', { name: 'Schritte des Subagents' })).toBeVisible();
+  await expect(page).toHaveScreenshot('subagent-steps.png');
+});
+
+test('the side bar collapses to a narrow rail and comes back', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+
+  await page.getByRole('button', { name: 'Seitenleiste einklappen' }).click();
+
+  const expand = page.getByRole('banner').getByRole('button', { name: 'Seitenleiste ausklappen' });
+  await expect(expand).toBeVisible();
+  await expect(page).toHaveScreenshot('sidebar-rail.png');
+
+  await expand.click();
+  await expect(page.getByText('fb-dashboard').first()).toBeVisible();
+});
+
+test('a working session shows its background work and can be stopped', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Schreib Tests für die Projektliste').first().click();
+
+  await expect(page.getByText('make test im Hintergrund')).toBeVisible();
+  await expect(page).toHaveScreenshot('background-and-stop.png');
+});
+
+test('the timeline of all projects names the project of each change', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menü' }).click();
+  await page.getByRole('menuitem', { name: 'Timeline aller Projekte' }).click();
+
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page).toHaveScreenshot('timeline-all.png');
+});
+
+test('the permission mode of a session, with the modes to change to', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+
+  await page.getByRole('button', { name: /Berechtigungsmodus wechseln/ }).click();
+  await expect(page.getByRole('menuitem', { name: 'Plan' })).toBeVisible();
+  await expect(page).toHaveScreenshot('permission-mode.png');
+
+  await page.getByRole('menuitem', { name: 'Plan' }).click();
+  await expect(page.getByRole('button', { name: /Berechtigungsmodus wechseln/ })).toHaveText(
+    'Plan',
+  );
+
+  await page.getByLabel('Nachricht an Claude').press('Shift+Tab');
+  await expect(page.getByRole('button', { name: /Berechtigungsmodus wechseln/ })).toHaveText(
+    'Auto',
+  );
+});
+
+test('a click on the model offers the models and sends the choice', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+
+  await page.getByRole('button', { name: 'Modell wechseln' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Opus' })).toBeVisible();
+  await expect(page).toHaveScreenshot('model-menu.png');
+
+  await page.getByRole('menuitem', { name: 'Opus' }).click();
+  await expect(page.getByText('/model opus')).toBeVisible();
+});

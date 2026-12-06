@@ -1,0 +1,50 @@
+# Ein Tag der Form v1.2.3 baut ein Release (Spec 0002, V1 bis V4; ADR 0014): erst dieselben
+# Prüfungen wie lokal, dann das .deb mit der Version aus dem Tag, dann das GitHub-Release.
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    uses: ./.github/workflows/lint.yml
+
+  quality:
+    uses: ./.github/workflows/quality.yml
+
+  release:
+    name: Paket bauen und veröffentlichen
+    needs: [lint, quality]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+
+      - name: Version aus dem Tag setzen
+        env:
+          TAG: ${{ github.ref_name }}
+        run: scripts/set-version.sh "${TAG#v}"
+
+      - run: make build
+
+      - name: GitHub-Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # Eine Vorabversion (v1.2.3-rc.1) wird als solche markiert und gilt nicht als neueste.
+          flags=()
+          case "$TAG" in *-*) flags+=(--prerelease) ;; esac
+          gh release create "$TAG" target/release/bundle/deb/*.deb \
+            --verify-tag --generate-notes --title "Tower ${TAG#v}" "${flags[@]}"

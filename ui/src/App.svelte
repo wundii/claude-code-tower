@@ -1,0 +1,606 @@
+<script lang="ts">
+  // The window's frame: header, the side bar with the projects on the left, the console of
+  // the selected session on the right, footer. The line between side bar and console can be
+  // dragged.
+  import type { AppShell, WindowFrame } from './lib/bridge';
+  import AccountsDialog from './lib/AccountsDialog.svelte';
+  import type { AccountsState } from './lib/accounts.svelte';
+  import Console from './lib/Console.svelte';
+  import EmptyState from './lib/EmptyState.svelte';
+  import type { FileConflictsState } from './lib/fileConflicts.svelte';
+  import FileViewer from './lib/FileViewer.svelte';
+  import GlobalSearchDialog from './lib/GlobalSearchDialog.svelte';
+  import type { GlobalSearchState } from './lib/globalSearch.svelte';
+  import type { SessionSearchState } from './lib/sessionSearch.svelte';
+  import type { FileViewState } from './lib/fileView.svelte';
+  import type { MemoryState } from './lib/memory.svelte';
+  import { slideFromRight } from './lib/motion';
+  import { createTranslate } from './lib/i18n';
+  import ConfirmDialog from './lib/ConfirmDialog.svelte';
+  import NewSessionDialog from './lib/NewSessionDialog.svelte';
+  import type { NewSessionState } from './lib/newSession.svelte';
+  import PopupMenu from './lib/PopupMenu.svelte';
+  import ProjectList from './lib/ProjectList.svelte';
+  import type { SessionsState } from './lib/sessions.svelte';
+  import type { TerminalsState } from './lib/terminals.svelte';
+  import SessionFilesDialog from './lib/SessionFilesDialog.svelte';
+  import type { SessionFilesState } from './lib/sessionFiles.svelte';
+  import SidebarRail from './lib/SidebarRail.svelte';
+  import { KEEPS_NOTHING, type Kept } from './lib/kept';
+  import { untrack } from 'svelte';
+  import type { SessionState } from './lib/bridge';
+  import Splitter from './lib/Splitter.svelte';
+  import StashDialog from './lib/StashDialog.svelte';
+  import type { StashesState } from './lib/stashes.svelte';
+  import UsagePanel from './lib/UsagePanel.svelte';
+  import WindowControls from './lib/WindowControls.svelte';
+  import type { UsageState } from './lib/usage.svelte';
+  import type { ProjectsState } from './lib/projects.svelte';
+  import TimelineDialog from './lib/TimelineDialog.svelte';
+  import type { TimelineState } from './lib/timeline.svelte';
+  import ToastStack from './lib/ToastStack.svelte';
+  import type { ToastsState } from './lib/toasts.svelte';
+
+  let {
+    shell,
+    projects,
+    sessions,
+    terminals,
+    toasts,
+    newSession,
+    usage,
+    accounts,
+    stashes,
+    timeline,
+    sessionFiles,
+    conflicts,
+    file,
+    memory,
+    search,
+    globalSearch,
+    windowFrame,
+    kept = KEEPS_NOTHING,
+  }: {
+    shell: AppShell;
+    projects: ProjectsState;
+    sessions: SessionsState;
+    terminals: TerminalsState;
+    toasts: ToastsState;
+    newSession: NewSessionState;
+    usage: UsageState;
+    accounts: AccountsState;
+    stashes: StashesState;
+    timeline: TimelineState;
+    sessionFiles: SessionFilesState;
+    conflicts: FileConflictsState;
+    file: FileViewState;
+    memory: MemoryState;
+    /** The search in the conversation of the shown session. */
+    search: SessionSearchState;
+    /** The search over all sessions. */
+    globalSearch: GlobalSearchState;
+    windowFrame: WindowFrame;
+    /** Where the UI keeps things of the display across restarts. */
+    kept?: Kept;
+  } = $props();
+
+  /** The header is the window's title bar: the mouse moves the window, unless it is on
+   *  something to click. */
+  function onTitleBarDown(event: MouseEvent) {
+    const onControl = (event.target as Element).closest('button, [role="menu"]') !== null;
+    if (event.button === 0 && !onControl) windowFrame.startWindowDrag();
+  }
+
+  function onTitleBarDoubleClick(event: MouseEvent) {
+    const onControl = (event.target as Element).closest('button, [role="menu"]') !== null;
+    if (!onControl) windowFrame.toggleMaximizeWindow();
+  }
+
+  $effect(() => memory.watch());
+
+  const t = $derived(createTranslate(shell.texts));
+
+  const SIDEBAR_MIN = 200;
+  const SIDEBAR_MAX = 620;
+  /** The name the width of the side bar is kept under. */
+  const SIDEBAR_WIDTH = 'sidebar-width';
+  // Only what was kept at the start counts; later the user's hand sets the width.
+  let sidebarWidth = $state(untrack(() => keptWidth()));
+
+  function keptWidth(): number {
+    const width = Number(kept.read(SIDEBAR_WIDTH));
+    return width >= SIDEBAR_MIN && width <= SIDEBAR_MAX ? width : 320;
+  }
+
+  /** The name it is kept under whether the side bar is collapsed to a narrow rail. */
+  const SIDEBAR_COLLAPSED = 'sidebar-collapsed';
+  let collapsed = $state(untrack(() => kept.read(SIDEBAR_COLLAPSED) === 'yes'));
+
+  function collapse(now: boolean) {
+    collapsed = now;
+    kept.write(SIDEBAR_COLLAPSED, now ? 'yes' : 'no');
+  }
+
+  function resizeSidebar(width: number) {
+    sidebarWidth = width;
+    kept.write(SIDEBAR_WIDTH, `${width}`);
+  }
+
+  const selectedProject = $derived(
+    projects.list.find((project) => project.path === projects.selectedPath) ?? null,
+  );
+
+  /** Ctrl+Shift+F opens the search over all sessions. */
+  function onShortcut(event: KeyboardEvent) {
+    const controlAndShift = event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey;
+    if (!controlAndShift || event.key.toLowerCase() !== 'f') return;
+
+    event.preventDefault();
+    globalSearch.open();
+  }
+
+  /** A session that runs outside Tower can be shown only if it is open in Tower, too. */
+  function canOpenFound(found: { sessionId: string; runningOutside: boolean }): boolean {
+    return !found.runningOutside || sessions.list.some((session) => session.id === found.sessionId);
+  }
+
+  function count(state: SessionState): string {
+    return `${sessions.asking(state)}`;
+  }
+</script>
+
+<!-- A branch may have changed while the user was in another window. -->
+<svelte:window
+  onfocus={() => {
+    void projects.load();
+    void usage.load();
+  }}
+  onkeydown={onShortcut}
+/>
+
+<div class="window">
+  <!-- A title bar is moved with the mouse only; the keyboard moves a window through the desktop. -->
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <header onmousedown={onTitleBarDown} ondblclick={onTitleBarDoubleClick}>
+    <PopupMenu
+      label={t('app.menu')}
+      icon="bars"
+      side="left"
+      items={[
+        { label: t('projects.add'), run: () => void projects.addFromDialog() },
+        { label: t('timeline.title.all'), run: () => void timeline.openAll() },
+        { label: t('search.all.title'), run: () => globalSearch.open() },
+        { label: t('accounts.manage'), run: () => void accounts.show() },
+        {
+          label: collapsed ? t('sidebar.expand') : t('sidebar.collapse'),
+          run: () => collapse(!collapsed),
+        },
+      ]}
+    />
+    <button
+      type="button"
+      class="sidebar-toggle"
+      aria-label={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
+      title={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
+      aria-pressed={collapsed}
+      onclick={() => collapse(!collapsed)}
+    >
+      <svg aria-hidden="true" width="16" height="14" viewBox="0 0 16 14" fill="none">
+        <rect x="1" y="1" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.4" />
+        <path d="M6 1v12" stroke="currentColor" stroke-width="1.4" />
+      </svg>
+    </button>
+    <span class="wordmark">{t('app.name')}</span>
+    {#if selectedProject}
+      <span class="project">{selectedProject.name}</span>
+      {#if selectedProject.branch !== null}
+        <span class="branch">
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <circle cx="3" cy="2.5" r="1.5" stroke="currentColor" />
+            <circle cx="3" cy="9.5" r="1.5" stroke="currentColor" />
+            <circle cx="9" cy="4" r="1.5" stroke="currentColor" />
+            <path d="M3 4v4M9 5.5c0 2-3 1.5-6 2.5" stroke="currentColor" />
+          </svg>
+          {selectedProject.branch}
+        </span>
+      {/if}
+    {/if}
+    <span class="spacer"></span>
+    {#if sessions.selected}
+      {@const session = sessions.selected}
+      <button
+        type="button"
+        onclick={() => void timeline.openSession(session, session.title ?? t('sessions.untitled'))}
+      >
+        {t('timeline.open')}
+      </button>
+      <button
+        type="button"
+        onclick={() => void sessionFiles.open(session, session.title ?? t('sessions.untitled'))}
+      >
+        {t('files.open')}
+      </button>
+    {/if}
+    <button
+      type="button"
+      disabled={!selectedProject || selectedProject.folderMissing}
+      onclick={() => {
+        if (selectedProject) newSession.open(selectedProject);
+      }}
+    >
+      {t('sessions.new.open')}
+    </button>
+    <WindowControls
+      {t}
+      onMinimize={windowFrame.minimizeWindow}
+      onToggleMaximize={windowFrame.toggleMaximizeWindow}
+      onClose={windowFrame.closeWindow}
+    />
+  </header>
+  <div class="band" aria-hidden="true"></div>
+
+  <div class="body">
+    {#if collapsed}
+      <aside class="rail" aria-label={t('projects.title')}>
+        <SidebarRail
+          {projects}
+          {sessions}
+          accounts={usage.accounts}
+          refreshing={usage.refreshing}
+          onRefresh={(account) => void usage.refresh(account)}
+          {t}
+        />
+      </aside>
+      <div class="rail-edge" aria-hidden="true"></div>
+    {:else}
+      <aside aria-label={t('projects.title')} style:flex-basis="{sidebarWidth}px">
+        <div class="projects">
+          <ProjectList
+            {projects}
+            {sessions}
+            {t}
+            onNewSession={(project) => newSession.open(project)}
+            onStashes={(project) => void stashes.open(project)}
+            onTimeline={(project) => void timeline.openProject(project)}
+            onSessionTimeline={(session) =>
+              void timeline.openSession(session, session.title ?? t('sessions.untitled'))}
+            onSessionFiles={(session) =>
+              void sessionFiles.open(session, session.title ?? t('sessions.untitled'))}
+            {conflicts}
+          />
+        </div>
+        <UsagePanel
+          accounts={usage.accounts}
+          refreshing={usage.refreshing}
+          onRefresh={(account) => void usage.refresh(account)}
+          onRefreshAll={() => void usage.refreshAll()}
+          locale={shell.locale}
+          {t}
+        />
+      </aside>
+
+      <Splitter
+        width={sidebarWidth}
+        min={SIDEBAR_MIN}
+        max={SIDEBAR_MAX}
+        label={t('sidebar.resize')}
+        onResize={resizeSidebar}
+      />
+    {/if}
+
+    <main class:empty={!sessions.selected}>
+      {#if sessions.selected}
+        <Console
+          {sessions}
+          {terminals}
+          locale={shell.locale}
+          modes={shell.permissionModes}
+          {search}
+          {t}
+          onOpenFile={(path) => void file.open(path, sessions.selected?.projectPath ?? null)}
+        />
+      {:else}
+        <div class="centered">
+          <EmptyState title={t('console.empty.title')} hint={t('console.empty.hint')} />
+        </div>
+      {/if}
+      {#if file.path !== null}
+        <div class="file" transition:slideFromRight={{ duration: 320 }}>
+          <FileViewer {file} {t} />
+        </div>
+      {/if}
+    </main>
+  </div>
+
+  <footer>
+    <span>{t('app.version', { version: shell.version })}</span>
+    {#if memory.megabytes !== null}
+      <span class="memory">{t('footer.memory', { megabytes: `${memory.megabytes}` })}</span>
+    {/if}
+    <span class="counts">
+      <span class="needs-you">{t('footer.needs_you', { count: count('needsYou') })}</span>
+      <span class="your-turn">{t('footer.your_turn', { count: count('yourTurn') })}</span>
+      <span class="working">{t('footer.working', { count: count('working') })}</span>
+    </span>
+  </footer>
+</div>
+
+<NewSessionDialog dialog={newSession} {t} locale={shell.locale} />
+
+{#if timeline.scope !== null}
+  <TimelineDialog
+    {timeline}
+    locale={shell.locale}
+    {t}
+    onShowToolCall={(toolId) => {
+      timeline.close();
+      sessions.showToolCall(toolId);
+    }}
+    onOpenFile={(path, projectPath) => {
+      timeline.close();
+      void file.open(path, projectPath);
+    }}
+    onOpenInEditor={(path, projectPath) => void file.openInEditor(path, projectPath)}
+  />
+{/if}
+
+{#if sessionFiles.sessionId !== null}
+  <SessionFilesDialog
+    files={sessionFiles}
+    {t}
+    onOpenFile={(path, projectPath) => {
+      sessionFiles.close();
+      void file.open(path, projectPath);
+    }}
+    onOpenInEditor={(path, projectPath) => void file.openInEditor(path, projectPath)}
+  />
+{/if}
+
+{#if globalSearch.shown}
+  <GlobalSearchDialog search={globalSearch} locale={shell.locale} {t} canOpen={canOpenFound} />
+{/if}
+
+{#if stashes.project !== null}
+  <StashDialog {stashes} locale={shell.locale} {t} />
+{/if}
+{#if accounts.shown}
+  <AccountsDialog {accounts} {t} />
+{/if}
+{#if sessions.closingId !== null}
+  <ConfirmDialog
+    text={t('sessions.close.confirm')}
+    confirmLabel={t('sessions.close.yes')}
+    cancelLabel={t('dialog.cancel')}
+    onConfirm={() => void sessions.confirmClose()}
+    onCancel={() => sessions.cancelClose()}
+  />
+{/if}
+{#if sessions.quitRequest !== null}
+  <ConfirmDialog
+    text={t('app.quit.confirm', { count: `${sessions.quitRequest}` })}
+    confirmLabel={t('app.quit.yes')}
+    cancelLabel={t('dialog.cancel')}
+    onConfirm={() => void sessions.confirmQuit()}
+    onCancel={() => sessions.cancelQuit()}
+  />
+{/if}
+<ToastStack {toasts} {t} />
+
+<style>
+  .window {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 44px;
+    padding: 0 8px 0 10px;
+    background: var(--color-surface-chrome);
+    /* Moving the window must not mark the title's text. */
+    user-select: none;
+  }
+
+  .wordmark {
+    padding-right: 4px;
+    font-size: 22px;
+    font-style: italic;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: transparent;
+    background: linear-gradient(
+      90deg,
+      var(--color-brand-primary),
+      var(--color-brand-primary-end) 60%,
+      var(--color-brand-highlight)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-brand-primary) 75%, transparent));
+    /* The sign switches on once, when the window opens. */
+    animation: flicker 1600ms 1 both;
+  }
+
+  @keyframes flicker {
+    0%,
+    18%,
+    22%,
+    60%,
+    64% {
+      opacity: 0.25;
+    }
+
+    19%,
+    21%,
+    62%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .project {
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .branch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: -4px;
+    padding: 2px 9px;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-brand-secondary-end);
+    border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
+    border-radius: 999px;
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  header button {
+    height: 28px;
+    padding: 0 12px;
+    color: var(--color-text-normal);
+    background: none;
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  header .sidebar-toggle {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    padding: 0;
+  }
+
+  header button:hover:not(:disabled) {
+    color: var(--color-text-strong);
+    border-color: var(--color-brand-primary);
+  }
+
+  header button:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  /* The band of Tower's colours under the header. It drifts very slowly. */
+  .band {
+    flex: none;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--color-brand-primary),
+      var(--color-brand-primary-end),
+      var(--color-brand-highlight),
+      var(--color-brand-secondary-end),
+      var(--color-brand-secondary),
+      var(--color-brand-primary)
+    );
+    background-size: 200% 100%;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--color-brand-primary) 45%, transparent);
+    animation: drift 45s linear infinite;
+  }
+
+  @keyframes drift {
+    to {
+      background-position: 200% 0;
+    }
+  }
+
+  .body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  aside.rail {
+    flex-basis: 56px;
+  }
+
+  .rail-edge {
+    flex: none;
+    width: 1px;
+    background: var(--color-surface-line-strong);
+  }
+
+  aside {
+    flex: 0 0 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    max-width: 70vw;
+    background: var(--color-surface-chrome);
+  }
+
+  .projects {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 8px;
+    overflow-y: auto;
+  }
+
+  main {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .file {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+  }
+
+  main.empty {
+    display: grid;
+    place-items: center;
+  }
+
+  .centered {
+    max-width: 360px;
+  }
+
+  footer {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    min-height: 26px;
+    padding: 0 14px;
+    font-family: var(--font-code);
+    font-size: 11.5px;
+    color: var(--color-text-muted);
+    background: var(--color-surface-chrome);
+    border-top: 1px solid var(--color-surface-line);
+  }
+
+  .counts {
+    display: flex;
+    gap: 18px;
+    margin-left: auto;
+  }
+
+  .needs-you {
+    color: var(--color-signal-needs-you);
+  }
+
+  .your-turn {
+    color: var(--color-signal-your-turn);
+  }
+
+  .working {
+    color: var(--color-signal-working);
+  }
+</style>

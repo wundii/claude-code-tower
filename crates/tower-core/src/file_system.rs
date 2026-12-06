@@ -1,0 +1,427 @@
+//! Access to files behind a trait, so code that reads and writes them can be tested without a
+//! disk.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::io;
+use std::io::{Read, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::SystemTime;
+
+/// A file in a folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FileInfo {
+    /// The file's name, without the folder.
+    pub name: String,
+    /// When the file was last written.
+    pub modified: SystemTime,
+}
+
+/// The file operations Tower needs.
+pub trait FileSystem: Send + Sync {
+    /// The file's text, or `None` if there is no such file.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file exists but cannot be read as text.
+    fn read_text(&self, path: &Path) -> io::Result<Option<String>>;
+
+    /// Writes the file and creates the folders above it. A reader sees either the old or the
+    /// new text, never half of it.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file or a folder cannot be written.
+    fn write_text(&self, path: &Path, text: &str) -> io::Result<()>;
+
+    /// Whether the path is an existing folder.
+    fn is_folder(&self, path: &Path) -> bool;
+
+    /// The files directly in the folder, in no particular order. A folder that does not
+    /// exist has none.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the folder exists but cannot be read.
+    fn list_files(&self, folder: &Path) -> io::Result<Vec<FileInfo>>;
+
+    /// The first `max_bytes` of the file as text. Bytes that are no text become `�`. For
+    /// files that are too big to read whole.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file cannot be read.
+    fn read_start(&self, path: &Path, max_bytes: u64) -> io::Result<String>;
+
+    /// The last `max_bytes` of the file as text, like [`FileSystem::read_start`].
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file cannot be read.
+    fn read_end(&self, path: &Path, max_bytes: u64) -> io::Result<String>;
+}
+
+/// The disk of the machine Tower runs on.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct LocalFileSystem;
+
+impl FileSystem for LocalFileSystem {
+    fn read_text(&self, path: &Path) -> io::Result<Option<String>> {
+        match std::fs::read_to_string(path) {
+            Ok(text) => Ok(Some(text)),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
+    fn write_text(&self, path: &Path, text: &str) -> io::Result<()> {
+        if let Some(folder) = path.parent() {
+            std::fs::create_dir_all(folder)?;
+        }
+
+        // Write next to the file, then rename: the rename replaces the file in one step.
+        let mut draft = path.as_os_str().to_owned();
+        draft.push(".new");
+        let draft = PathBuf::from(draft);
+
+        std::fs::write(&draft, text)?;
+        std::fs::rename(&draft, path)
+    }
+
+    fn is_folder(&self, path: &Path) -> bool {
+        path.is_dir()
+    }
+
+    fn list_files(&self, folder: &Path) -> io::Result<Vec<FileInfo>> {
+        let entries = match std::fs::read_dir(folder) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
+            Err(error) => return Err(error),
+        };
+
+        let mut files = Vec::new();
+        for entry in entries {
+            let entry = entry?;
+            let metadata = entry.metadata()?;
+            if metadata.is_file() {
+                files.push(FileInfo {
+                    name: entry.file_name().to_string_lossy().into_owned(),
+                    modified: metadata.modified()?,
+                });
+            }
+        }
+
+        Ok(files)
+    }
+
+    fn read_start(&self, path: &Path, max_bytes: u64) -> io::Result<String> {
+        let mut bytes = Vec::new();
+        std::fs::File::open(path)?
+            .take(max_bytes)
+            .read_to_end(&mut bytes)?;
+
+        Ok(String::from_utf8_lossy(&bytes).into_owned())
+    }
+
+    fn read_end(&self, path: &Path, max_bytes: u64) -> io::Result<String> {
+        let mut file = std::fs::File::open(path)?;
+        let size = file.metadata()?.len();
+        file.seek(SeekFrom::Start(size.saturating_sub(max_bytes)))?;
+
+        let mut bytes = Vec::new();
+        file.read_to_end(&mut bytes)?;
+
+        Ok(String::from_utf8_lossy(&bytes).into_owned())
+    }
+}
+
+/// Files and folders that exist only in memory: for tests and for the UI's example data.
+#[derive(Debug, Default)]
+pub struct MemoryFileSystem {
+    files: Mutex<BTreeMap<PathBuf, String>>,
+    modified: Mutex<BTreeMap<PathBuf, SystemTime>>,
+    folders: Mutex<BTreeSet<PathBuf>>,
+    read_only: Mutex<bool>,
+}
+
+impl MemoryFileSystem {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Makes the folder exist.
+    pub fn add_folder(&self, path: impl Into<PathBuf>) {
+        lock(&self.folders).insert(path.into());
+    }
+
+    /// Makes the folder disappear.
+    pub fn remove_folder(&self, path: &Path) {
+        lock(&self.folders).remove(path);
+    }
+
+    /// Makes the file exist with this text.
+    pub fn add_file(&self, path: impl Into<PathBuf>, text: &str) {
+        lock(&self.files).insert(path.into(), text.to_string());
+    }
+
+    /// Makes the file exist with this text and this time of its last change.
+    pub fn add_file_modified(&self, path: impl Into<PathBuf>, text: &str, modified: SystemTime) {
+        let path = path.into();
+        lock(&self.modified).insert(path.clone(), modified);
+        lock(&self.files).insert(path, text.to_string());
+    }
+
+    fn text(&self, path: &Path) -> io::Result<String> {
+        lock(&self.files)
+            .get(path)
+            .cloned()
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no such file"))
+    }
+
+    /// From now on every write fails, as on a full or write-protected disk.
+    pub fn refuse_writes(&self) {
+        *lock(&self.read_only) = true;
+    }
+}
+
+impl FileSystem for MemoryFileSystem {
+    fn read_text(&self, path: &Path) -> io::Result<Option<String>> {
+        Ok(lock(&self.files).get(path).cloned())
+    }
+
+    fn write_text(&self, path: &Path, text: &str) -> io::Result<()> {
+        if *lock(&self.read_only) {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "writes are refused",
+            ));
+        }
+
+        lock(&self.files).insert(path.to_path_buf(), text.to_string());
+        Ok(())
+    }
+
+    fn is_folder(&self, path: &Path) -> bool {
+        lock(&self.folders).contains(path)
+    }
+
+    fn list_files(&self, folder: &Path) -> io::Result<Vec<FileInfo>> {
+        let modified = lock(&self.modified);
+        let files = lock(&self.files)
+            .keys()
+            .filter(|path| path.parent() == Some(folder))
+            .filter_map(|path| {
+                Some(FileInfo {
+                    name: path.file_name()?.to_string_lossy().into_owned(),
+                    modified: modified
+                        .get(path)
+                        .copied()
+                        .unwrap_or(SystemTime::UNIX_EPOCH),
+                })
+            })
+            .collect();
+
+        Ok(files)
+    }
+
+    fn read_start(&self, path: &Path, max_bytes: u64) -> io::Result<String> {
+        let text = self.text(path)?;
+        let length = text
+            .len()
+            .min(usize::try_from(max_bytes).unwrap_or(usize::MAX));
+
+        Ok(String::from_utf8_lossy(&text.as_bytes()[..length]).into_owned())
+    }
+
+    fn read_end(&self, path: &Path, max_bytes: u64) -> io::Result<String> {
+        let text = self.text(path)?;
+        let length = text
+            .len()
+            .min(usize::try_from(max_bytes).unwrap_or(usize::MAX));
+
+        Ok(String::from_utf8_lossy(&text.as_bytes()[text.len() - length..]).into_owned())
+    }
+}
+
+/// Locks, also after another thread panicked while holding the lock: the data is plain and
+/// stays usable.
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A folder of its own under the system's temp folder, removed again when dropped.
+    struct Scratch(PathBuf);
+
+    impl Scratch {
+        fn new(name: &str) -> Self {
+            let folder = std::env::temp_dir().join(format!("tower-{name}-{}", std::process::id()));
+            std::fs::create_dir_all(&folder).unwrap();
+            Self(folder)
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn local_reads_back_what_it_wrote() {
+        let scratch = Scratch::new("read-back");
+        let file = scratch.0.join("deep/down/file.txt");
+
+        LocalFileSystem.write_text(&file, "first").unwrap();
+        LocalFileSystem.write_text(&file, "second").unwrap();
+
+        assert_eq!(
+            LocalFileSystem.read_text(&file).unwrap().as_deref(),
+            Some("second")
+        );
+    }
+
+    #[test]
+    fn local_leaves_no_draft_behind() {
+        let scratch = Scratch::new("no-draft");
+        let file = scratch.0.join("file.txt");
+
+        LocalFileSystem.write_text(&file, "text").unwrap();
+
+        assert_eq!(std::fs::read_dir(&scratch.0).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn local_returns_none_for_a_missing_file() {
+        let scratch = Scratch::new("missing");
+
+        assert_eq!(
+            LocalFileSystem
+                .read_text(&scratch.0.join("nothing"))
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn local_tells_a_folder_from_a_file() {
+        let scratch = Scratch::new("folder");
+        let file = scratch.0.join("file.txt");
+        LocalFileSystem.write_text(&file, "text").unwrap();
+
+        assert!(LocalFileSystem.is_folder(&scratch.0));
+        assert!(!LocalFileSystem.is_folder(&file));
+        assert!(!LocalFileSystem.is_folder(&scratch.0.join("nothing")));
+    }
+
+    #[test]
+    fn local_lists_the_files_of_a_folder_but_not_its_folders() {
+        let scratch = Scratch::new("list");
+        LocalFileSystem
+            .write_text(&scratch.0.join("a.txt"), "a")
+            .unwrap();
+        LocalFileSystem
+            .write_text(&scratch.0.join("inner/b.txt"), "b")
+            .unwrap();
+
+        let files = LocalFileSystem.list_files(&scratch.0).unwrap();
+
+        let names: Vec<&str> = files.iter().map(|file| file.name.as_str()).collect();
+        assert_eq!(names, ["a.txt"]);
+    }
+
+    #[test]
+    fn local_lists_nothing_for_a_missing_folder() {
+        let scratch = Scratch::new("list-missing");
+
+        assert_eq!(
+            LocalFileSystem
+                .list_files(&scratch.0.join("nothing"))
+                .unwrap(),
+            []
+        );
+    }
+
+    #[test]
+    fn local_reads_only_the_start_or_the_end_of_a_file() {
+        let scratch = Scratch::new("partial");
+        let file = scratch.0.join("file.txt");
+        LocalFileSystem.write_text(&file, "0123456789").unwrap();
+
+        assert_eq!(LocalFileSystem.read_start(&file, 3).unwrap(), "012");
+        assert_eq!(LocalFileSystem.read_end(&file, 3).unwrap(), "789");
+        assert_eq!(
+            LocalFileSystem.read_start(&file, 100).unwrap(),
+            "0123456789"
+        );
+        assert_eq!(LocalFileSystem.read_end(&file, 100).unwrap(), "0123456789");
+    }
+
+    #[test]
+    fn memory_lists_the_files_of_a_folder_with_their_time() {
+        let files = MemoryFileSystem::new();
+        let time = SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(60);
+        files.add_file_modified("/a/one", "1", time);
+        files.add_file("/a/inner/two", "2");
+
+        let listed = files.list_files(Path::new("/a")).unwrap();
+
+        assert_eq!(
+            listed,
+            [FileInfo {
+                name: "one".to_string(),
+                modified: time
+            }]
+        );
+    }
+
+    #[test]
+    fn memory_reads_only_the_start_or_the_end_of_a_file() {
+        let files = MemoryFileSystem::new();
+        files.add_file("/a/file", "0123456789");
+
+        assert_eq!(files.read_start(Path::new("/a/file"), 3).unwrap(), "012");
+        assert_eq!(files.read_end(Path::new("/a/file"), 3).unwrap(), "789");
+        assert_eq!(
+            files.read_end(Path::new("/a/file"), 100).unwrap(),
+            "0123456789"
+        );
+        assert!(files.read_start(Path::new("/a/nothing"), 3).is_err());
+    }
+
+    #[test]
+    fn memory_reads_back_what_it_wrote() {
+        let files = MemoryFileSystem::new();
+
+        files.write_text(Path::new("/a/file"), "text").unwrap();
+
+        assert_eq!(
+            files.read_text(Path::new("/a/file")).unwrap().as_deref(),
+            Some("text")
+        );
+        assert_eq!(files.read_text(Path::new("/a/other")).unwrap(), None);
+    }
+
+    #[test]
+    fn memory_knows_only_the_folders_it_was_given() {
+        let files = MemoryFileSystem::new();
+        files.add_folder("/a");
+
+        assert!(files.is_folder(Path::new("/a")));
+        assert!(!files.is_folder(Path::new("/b")));
+
+        files.remove_folder(Path::new("/a"));
+        assert!(!files.is_folder(Path::new("/a")));
+    }
+
+    #[test]
+    fn memory_can_refuse_writes() {
+        let files = MemoryFileSystem::new();
+        files.refuse_writes();
+
+        assert!(files.write_text(Path::new("/a/file"), "text").is_err());
+    }
+}

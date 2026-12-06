@@ -1,0 +1,430 @@
+//! What the core does with the files of a session: lists them with their state in Git,
+//! shows how one differs from the last commit, discards the change of one, and tells which
+//! sessions write to the same files.
+
+use super::Core;
+use crate::git_changes::{self, DiscardError, FileDiff};
+use crate::session::SessionPlace;
+use crate::session_files::{self, SessionConflict, SessionFiles, SessionTouches};
+
+impl Core {
+    /// The files a session read, created, changed or deleted, the one touched last first.
+    /// `None` if Tower has no such session.
+    pub fn session_files(&self, session_id: &str) -> Option<SessionFiles> {
+        let places = self.sessions.places();
+        let own = places.iter().find(|place| place.session_id == session_id)?;
+
+        // Only sessions in the same folder can be in the way; the others are not read.
+        let others: Vec<SessionTouches> = places
+            .iter()
+            .filter(|place| place.session_id != session_id && place.folder == own.folder)
+            .map(touches_of)
+            .collect();
+        let status = git_changes::status(self.git.as_ref(), &own.folder);
+
+        Some(SessionFiles {
+            at_work: own.at_work,
+            files: session_files::files(&touches_of(own), &status, &others),
+        })
+    }
+
+    /// How a file differs from the last commit, seen from the folder of the session. `None`
+    /// if there is no such session, the file lies outside its folder, or Git cannot say.
+    pub fn session_file_diff(&self, session_id: &str, path: &str) -> Option<FileDiff> {
+        let places = self.sessions.places();
+        let own = places.iter().find(|place| place.session_id == session_id)?;
+        let inside = session_files::path_in_folder(&own.folder, path)?;
+
+        git_changes::diff(
+            self.git.as_ref(),
+            self.file_system.as_ref(),
+            &own.folder,
+            &inside,
+        )
+    }
+
+    /// Puts a file of the session back to the state of the last commit. What the file held
+    /// is lost. Files Git does not know are never touched.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such session, if Claude is working in it, if the session did not
+    /// touch the file, if the file has no change against the last commit, or if Git does not
+    /// restore it.
+    pub fn discard_file_change(&self, session_id: &str, path: &str) -> Result<(), DiscardError> {
+        let places = self.sessions.places();
+        let own = places
+            .iter()
+            .find(|place| place.session_id == session_id)
+            .ok_or(DiscardError::UnknownSession)?;
+        if own.at_work {
+            return Err(DiscardError::AtWork);
+        }
+
+        let inside =
+            session_files::path_in_folder(&own.folder, path).ok_or(DiscardError::NotOfSession)?;
+        let touched = touches_of(own).touches.iter().any(|touch| {
+            session_files::path_in_folder(&own.folder, &touch.path).as_deref() == Some(&inside)
+        });
+        if !touched {
+            return Err(DiscardError::NotOfSession);
+        }
+
+        git_changes::discard(self.git.as_ref(), &own.folder, &inside)
+    }
+
+    /// The open sessions that wrote to files another open session in the same folder wrote
+    /// to as well.
+    pub fn file_conflicts(&self) -> Vec<SessionConflict> {
+        let places = self.sessions.places();
+
+        // A session alone in its folder is in nobody's way; its transcript is not read.
+        let sessions: Vec<SessionTouches> = places
+            .iter()
+            .filter(|place| {
+                places.iter().any(|other| {
+                    other.session_id != place.session_id && other.folder == place.folder
+                })
+            })
+            .map(touches_of)
+            .collect();
+
+        session_files::conflicts(&sessions)
+    }
+}
+
+/// Reads from the session's transcript what it did to files.
+fn touches_of(place: &SessionPlace) -> SessionTouches {
+    SessionTouches {
+        session_id: place.session_id.clone(),
+        title: place.title.clone(),
+        folder: place.folder.clone(),
+        touches: place
+            .transcripts
+            .file_touches(&place.folder, &place.session_id),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::Path;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicU32, Ordering};
+
+    use serde_json::json;
+
+    use super::*;
+    use crate::environment::Environment;
+    use crate::file_system::MemoryFileSystem;
+    use crate::git_changes::GitState;
+    use crate::git_stash::FakeGit;
+    use crate::running_sessions::FixedRunningSessions;
+    use crate::session::testing::{FakeClaude, RecordedEvents};
+    use crate::session_files::OtherSession;
+    use crate::timeline::FileAction;
+    use crate::{Core, Outside};
+
+    const FOLDER: &str = "/work/tower";
+    const RESTORE_MAIN: [&str; 5] = [
+        "--literal-pathspecs",
+        "checkout",
+        "HEAD",
+        "--",
+        "src/main.rs",
+    ];
+
+    struct Home;
+
+    impl Environment for Home {
+        fn variable(&self, name: &str) -> Option<String> {
+            (name == "HOME").then(|| "/home/me".to_string())
+        }
+    }
+
+    struct Setup {
+        core: Core,
+        files: Arc<MemoryFileSystem>,
+        git: FakeGit,
+    }
+
+    /// A core whose sessions get the ids `s1`, `s2` and so on, with this git.
+    fn setup(git: FakeGit) -> Setup {
+        let files = Arc::new(MemoryFileSystem::new());
+        let counter = AtomicU32::new(0);
+        let outside = Outside {
+            file_system: files.clone(),
+            running_sessions: Arc::new(FixedRunningSessions::default()),
+            claude: Arc::new(FakeClaude::new()),
+            git: Arc::new(git.clone()),
+            editor: Arc::new(crate::editor::RecordingEditor::default()),
+            terminals: Arc::new(crate::terminal::NoTerminals),
+            session_events: Arc::new(RecordedEvents::default()),
+            new_session_id: Arc::new(move || {
+                format!("s{}", counter.fetch_add(1, Ordering::SeqCst) + 1)
+            }),
+            now: Arc::new(|| 0),
+        };
+        let core = Core::start(&Home, outside, "1.0.0").unwrap();
+
+        Setup { core, files, git }
+    }
+
+    /// A git whose repository has these entries in its status.
+    fn git_with_status(entries: &[&str]) -> FakeGit {
+        let mut git = FakeGit::new();
+        git.answer(&["rev-parse", "--show-prefix"], "\n");
+        let listed = entries.join("\0") + "\0";
+        git.answer(&["status", "--porcelain=v1", "-z"], &listed);
+        git
+    }
+
+    /// Writes the transcript of a session in the folder: one tool call per pair of tool and
+    /// file.
+    fn transcript(setup: &Setup, session_id: &str, calls: &[(&str, &str)]) {
+        let lines: Vec<String> = calls
+            .iter()
+            .enumerate()
+            .map(|(number, (tool, path))| {
+                json!({
+                    "type": "assistant",
+                    "timestamp": "2026-12-06T12:30:52.123Z",
+                    "message": {"content": [
+                        {"type": "tool_use", "id": format!("t{number}"), "name": tool,
+                         "input": {"file_path": path}},
+                    ]},
+                })
+                .to_string()
+            })
+            .collect();
+
+        setup.files.add_file(
+            format!("/home/me/.claude/projects/-work-tower/{session_id}.jsonl"),
+            &lines.join("\n"),
+        );
+    }
+
+    /// A session in the folder with this transcript; its id is returned.
+    fn session_with(setup: &Setup, calls: &[(&str, &str)]) -> String {
+        let session = setup.core.start_fresh_session(Path::new(FOLDER));
+        transcript(setup, &session.id, calls);
+
+        session.id
+    }
+
+    #[test]
+    fn lists_the_files_of_a_session_with_their_state_in_git() {
+        let setup = setup(git_with_status(&[" M src/main.rs"]));
+        let id = session_with(
+            &setup,
+            &[
+                ("Read", "/work/tower/Makefile"),
+                ("Edit", "/work/tower/src/main.rs"),
+            ],
+        );
+
+        let listed = setup.core.session_files(&id).unwrap();
+
+        assert!(!listed.at_work);
+        let seen: Vec<(&str, &[FileAction], Option<GitState>)> = listed
+            .files
+            .iter()
+            .map(|file| (file.shown_path.as_str(), file.actions.as_slice(), file.git))
+            .collect();
+        assert_eq!(
+            seen,
+            [
+                (
+                    "Makefile",
+                    [FileAction::Read].as_slice(),
+                    Some(GitState::Unchanged)
+                ),
+                (
+                    "src/main.rs",
+                    [FileAction::Changed].as_slice(),
+                    Some(GitState::Modified)
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_session_tower_does_not_have_has_no_files() {
+        let setup = setup(FakeGit::new());
+
+        assert_eq!(setup.core.session_files("unknown"), None);
+    }
+
+    #[test]
+    fn says_that_the_session_is_at_work() {
+        let setup = setup(FakeGit::new());
+        let id = session_with(&setup, &[]);
+        setup.core.send_message(&id, "go on").unwrap();
+
+        let listed = setup.core.session_files(&id).unwrap();
+
+        assert!(listed.at_work);
+    }
+
+    #[test]
+    fn a_file_names_the_other_session_in_the_folder_that_changed_it_too() {
+        let setup = setup(git_with_status(&[]));
+        let first = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
+        let second = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
+
+        let listed = setup.core.session_files(&first).unwrap();
+
+        assert_eq!(
+            listed.files[0].also_changed_by,
+            [OtherSession {
+                session_id: second,
+                title: None,
+            }]
+        );
+    }
+
+    #[test]
+    fn shows_how_a_file_differs_from_the_last_commit() {
+        let mut git = git_with_status(&[" M src/main.rs"]);
+        git.answer(
+            &[
+                "--literal-pathspecs",
+                "diff",
+                "--no-color",
+                "--no-ext-diff",
+                "HEAD",
+                "--",
+                "src/main.rs",
+            ],
+            "-old\n+new\n",
+        );
+        let setup = setup(git);
+        let id = session_with(&setup, &[]);
+
+        let diff = setup
+            .core
+            .session_file_diff(&id, "/work/tower/src/main.rs")
+            .unwrap();
+
+        assert_eq!(diff.diff, "-old\n+new\n");
+    }
+
+    #[test]
+    fn a_file_outside_the_folder_of_the_session_has_no_diff() {
+        let setup = setup(git_with_status(&[]));
+        let id = session_with(&setup, &[]);
+
+        assert_eq!(setup.core.session_file_diff(&id, "/etc/hosts"), None);
+    }
+
+    #[test]
+    fn discards_the_change_of_a_file_the_session_touched() {
+        let mut git = git_with_status(&[" M src/main.rs"]);
+        git.answer(&RESTORE_MAIN, "");
+        let setup = setup(git);
+        let id = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
+
+        let discarded = setup
+            .core
+            .discard_file_change(&id, "/work/tower/src/main.rs");
+
+        assert_eq!(discarded, Ok(()));
+        assert!(was_restored(&setup));
+    }
+
+    #[test]
+    fn discards_nothing_while_the_session_is_at_work() {
+        let mut git = git_with_status(&[" M src/main.rs"]);
+        git.answer(&RESTORE_MAIN, "");
+        let setup = setup(git);
+        let id = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
+        setup.core.send_message(&id, "go on").unwrap();
+
+        let discarded = setup
+            .core
+            .discard_file_change(&id, "/work/tower/src/main.rs");
+
+        assert_eq!(discarded, Err(DiscardError::AtWork));
+        assert!(!was_restored(&setup));
+    }
+
+    #[test]
+    fn discards_nothing_of_a_file_the_session_did_not_touch() {
+        let mut git = git_with_status(&[" M src/main.rs"]);
+        git.answer(&RESTORE_MAIN, "");
+        let setup = setup(git);
+        let id = session_with(&setup, &[("Edit", "/work/tower/src/lib.rs")]);
+
+        let discarded = setup
+            .core
+            .discard_file_change(&id, "/work/tower/src/main.rs");
+
+        assert_eq!(discarded, Err(DiscardError::NotOfSession));
+        assert!(!was_restored(&setup));
+    }
+
+    #[test]
+    fn discards_nothing_outside_the_folder_of_the_session() {
+        let setup = setup(git_with_status(&[]));
+        let id = session_with(&setup, &[("Edit", "/etc/hosts")]);
+
+        let discarded = setup.core.discard_file_change(&id, "/etc/hosts");
+
+        assert_eq!(discarded, Err(DiscardError::NotOfSession));
+    }
+
+    #[test]
+    fn discards_nothing_for_a_session_tower_does_not_have() {
+        let setup = setup(FakeGit::new());
+
+        let discarded = setup
+            .core
+            .discard_file_change("unknown", "/work/tower/a.rs");
+
+        assert_eq!(discarded, Err(DiscardError::UnknownSession));
+    }
+
+    #[test]
+    fn an_untracked_file_of_the_session_is_not_discarded() {
+        let mut git = git_with_status(&["?? src/main.rs"]);
+        git.answer(&RESTORE_MAIN, "");
+        let setup = setup(git);
+        let id = session_with(&setup, &[("Write", "/work/tower/src/main.rs")]);
+
+        let discarded = setup
+            .core
+            .discard_file_change(&id, "/work/tower/src/main.rs");
+
+        assert_eq!(discarded, Err(DiscardError::NothingToDiscard));
+        assert!(!was_restored(&setup));
+    }
+
+    #[test]
+    fn tells_which_sessions_write_to_the_same_files() {
+        let setup = setup(FakeGit::new());
+        let first = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
+        let second = session_with(&setup, &[("Write", "/work/tower/src/main.rs")]);
+        session_with(&setup, &[("Read", "/work/tower/src/main.rs")]);
+
+        let conflicts = setup.core.file_conflicts();
+
+        let seen: Vec<(&str, u32)> = conflicts
+            .iter()
+            .map(|conflict| (conflict.session_id.as_str(), conflict.files))
+            .collect();
+        assert_eq!(seen, [(first.as_str(), 1), (second.as_str(), 1)]);
+    }
+
+    #[test]
+    fn a_session_alone_in_its_folder_has_no_conflict() {
+        let setup = setup(FakeGit::new());
+        session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
+
+        assert_eq!(setup.core.file_conflicts(), []);
+    }
+
+    fn was_restored(setup: &Setup) -> bool {
+        let restore: Vec<String> = RESTORE_MAIN.iter().map(ToString::to_string).collect();
+
+        setup.git.runs().contains(&restore)
+    }
+}

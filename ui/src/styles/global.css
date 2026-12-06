@@ -1,0 +1,67 @@
+/* Base styles of the window. Colours come from the theme's CSS variables (lib/theme.ts). */
+
+:root {
+  --font-text: 'Fira Sans', system-ui, sans-serif;
+  --font-code: 'Fira Code', ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-text);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--color-text-normal);
+  background: var(--color-surface-ink);
+  -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--color-surface-line-strong) transparent;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-signal-working);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-line-strong);
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background-clip: content-box;
+}
+
+/* Nothing moves for a user who asked the system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Code shows every character as it was typed: no `&&` or `->` drawn as one sign. */
+code,
+pre {
+  font-variant-ligatures: none;
+}

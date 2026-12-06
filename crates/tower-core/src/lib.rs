@@ -1,0 +1,43 @@
+//! Tower's core: everything Tower does and knows (ADR 0002).
+//!
+//! Nothing in this crate knows a UI toolkit or Tauri. Nothing knows an operating system unless
+//! its file name says so (`*_linux.rs`, ADR 0006). Everything that reaches outside (environment,
+//! file system, processes) sits behind a trait.
+
+pub mod accounts;
+pub mod api;
+pub mod claude_process;
+pub mod claude_question;
+pub mod claude_stream;
+pub mod composer;
+pub mod conversation;
+pub mod editor;
+pub mod environment;
+pub mod file_system;
+pub mod file_view;
+pub mod git_branch;
+pub mod git_changes;
+pub mod git_stash;
+pub mod i18n;
+pub mod memory;
+pub mod project;
+pub mod resume;
+pub mod running_sessions;
+pub mod session;
+pub mod session_details;
+pub mod session_files;
+pub mod slash_commands;
+pub mod stash_origin;
+pub mod templates;
+pub mod terminal;
+pub mod theme;
+pub mod timeline;
+pub mod usage;
+pub mod usage_text;
+pub mod wall_clock;
+pub mod window_size;
+
+mod core;
+mod storage_location;
+
+pub use crate::core::{Core, Outside, StartError};

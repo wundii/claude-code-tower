@@ -1,0 +1,59 @@
+# Tests, Screenshot-Tests und Prüfung der Abhängigkeiten: dasselbe wie `make test`,
+# `make e2e` und `make audit` (ADR 0008).
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          cache-name: test
+      - run: make test
+
+  e2e:
+    name: Screenshot-Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Node-Abhängigkeiten installieren
+        run: docker compose run --rm tools "pnpm install --frozen-lockfile"
+      - run: make e2e
+      - name: Abweichende Bilder sichern
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-tests
+          path: test-results/
+          retention-days: 7
+
+  audit:
+    name: Abhängigkeiten
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Node-Abhängigkeiten installieren
+        run: docker compose run --rm tools "pnpm install --frozen-lockfile"
+      - run: make audit

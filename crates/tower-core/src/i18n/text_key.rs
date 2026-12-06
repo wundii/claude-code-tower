@@ -1,0 +1,1256 @@
+//! The names of all texts the user can see.
+
+use serde::Serialize;
+use specta::Type;
+
+/// One text of the user interface. The catalogs in `locales/` hold its wording per language.
+///
+/// A new text needs three things: a variant here (with its id in both `rename` and `id()`), an
+/// entry in [`TextKey::ALL`] and its wording in every catalog. Tests fail if one is missing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Type)]
+pub enum TextKey {
+    #[serde(rename = "app.name")]
+    AppName,
+    /// Takes `{version}`.
+    #[serde(rename = "app.version")]
+    AppVersion,
+    #[serde(rename = "projects.title")]
+    ProjectsTitle,
+    #[serde(rename = "projects.add")]
+    ProjectsAdd,
+    /// Takes `{name}`.
+    #[serde(rename = "projects.remove")]
+    ProjectsRemove,
+    #[serde(rename = "projects.folder_missing")]
+    ProjectsFolderMissing,
+    #[serde(rename = "projects.empty.title")]
+    ProjectsEmptyTitle,
+    #[serde(rename = "projects.empty.hint")]
+    ProjectsEmptyHint,
+    /// Takes `{path}`.
+    #[serde(rename = "projects.error.not_a_folder")]
+    ProjectsErrorNotAFolder,
+    #[serde(rename = "projects.error.storage")]
+    ProjectsErrorStorage,
+    #[serde(rename = "toast.dismiss")]
+    ToastDismiss,
+    #[serde(rename = "sessions.new.open")]
+    SessionsNewOpen,
+    /// Takes `{name}`.
+    #[serde(rename = "sessions.new.title")]
+    SessionsNewTitle,
+    #[serde(rename = "sessions.new.close")]
+    SessionsNewClose,
+    #[serde(rename = "sessions.new.loading")]
+    SessionsNewLoading,
+    #[serde(rename = "sessions.new.running_outside")]
+    SessionsNewRunningOutside,
+    #[serde(rename = "sessions.new.fresh.title")]
+    SessionsNewFreshTitle,
+    #[serde(rename = "sessions.new.fresh.hint")]
+    SessionsNewFreshHint,
+    #[serde(rename = "sessions.new.resume.title")]
+    SessionsNewResumeTitle,
+    #[serde(rename = "sessions.new.resume.empty")]
+    SessionsNewResumeEmpty,
+    #[serde(rename = "projects.error.has_sessions")]
+    ProjectsErrorHasSessions,
+    #[serde(rename = "sessions.untitled")]
+    SessionsUntitled,
+    #[serde(rename = "sessions.state.resting")]
+    SessionsStateResting,
+    #[serde(rename = "sessions.state.working")]
+    SessionsStateWorking,
+    #[serde(rename = "sessions.state.your_turn")]
+    SessionsStateYourTurn,
+    #[serde(rename = "console.composer.placeholder")]
+    ConsoleComposerPlaceholder,
+    #[serde(rename = "console.composer.send")]
+    ConsoleComposerSend,
+    #[serde(rename = "console.queued")]
+    ConsoleQueued,
+    #[serde(rename = "console.tool.running")]
+    ConsoleToolRunning,
+    #[serde(rename = "console.tool.failed")]
+    ConsoleToolFailed,
+    /// Takes `{reason}`.
+    #[serde(rename = "console.notice.turn_failed")]
+    ConsoleNoticeTurnFailed,
+    #[serde(rename = "console.notice.process_ended")]
+    ConsoleNoticeProcessEnded,
+    /// Takes `{reason}`.
+    #[serde(rename = "console.notice.start_failed")]
+    ConsoleNoticeStartFailed,
+    #[serde(rename = "sessions.state.needs_you")]
+    SessionsStateNeedsYou,
+    /// Takes `{tool}`.
+    #[serde(rename = "console.permission.title")]
+    ConsolePermissionTitle,
+    #[serde(rename = "console.permission.allow")]
+    ConsolePermissionAllow,
+    #[serde(rename = "console.permission.deny")]
+    ConsolePermissionDeny,
+    #[serde(rename = "console.permission.allowed")]
+    ConsolePermissionAllowed,
+    #[serde(rename = "console.permission.denied")]
+    ConsolePermissionDenied,
+    #[serde(rename = "console.question.submit")]
+    ConsoleQuestionSubmit,
+    #[serde(rename = "console.question.other")]
+    ConsoleQuestionOther,
+    #[serde(rename = "console.request.dropped")]
+    ConsoleRequestDropped,
+    #[serde(rename = "console.request.error")]
+    ConsoleRequestError,
+    /// Takes `{title}`.
+    #[serde(rename = "sessions.close.label")]
+    SessionsCloseLabel,
+    #[serde(rename = "sessions.close.confirm")]
+    SessionsCloseConfirm,
+    #[serde(rename = "sessions.close.yes")]
+    SessionsCloseYes,
+    /// Takes `{count}`.
+    #[serde(rename = "app.quit.confirm")]
+    AppQuitConfirm,
+    #[serde(rename = "app.quit.yes")]
+    AppQuitYes,
+    #[serde(rename = "dialog.cancel")]
+    DialogCancel,
+    #[serde(rename = "console.empty.title")]
+    ConsoleEmptyTitle,
+    #[serde(rename = "console.empty.hint")]
+    ConsoleEmptyHint,
+    /// Takes `{name}`.
+    #[serde(rename = "projects.menu")]
+    ProjectsMenu,
+    #[serde(rename = "console.code.copy")]
+    ConsoleCodeCopy,
+    #[serde(rename = "console.code.copied")]
+    ConsoleCodeCopied,
+    /// Takes `{name}`.
+    #[serde(rename = "console.tool.open")]
+    ConsoleToolOpen,
+    #[serde(rename = "console.tool.back")]
+    ConsoleToolBack,
+    #[serde(rename = "console.tool.previous")]
+    ConsoleToolPrevious,
+    #[serde(rename = "console.tool.next")]
+    ConsoleToolNext,
+    /// Takes `{position}` and `{count}`.
+    #[serde(rename = "console.tool.position")]
+    ConsoleToolPosition,
+    #[serde(rename = "console.tool.output")]
+    ConsoleToolOutput,
+    #[serde(rename = "console.tool.no_output")]
+    ConsoleToolNoOutput,
+    #[serde(rename = "console.tool.output_shortened")]
+    ConsoleToolOutputShortened,
+    #[serde(rename = "console.tool.unknown")]
+    ConsoleToolUnknown,
+    #[serde(rename = "usage.title")]
+    UsageTitle,
+    #[serde(rename = "usage.five_hour")]
+    UsageFiveHour,
+    #[serde(rename = "usage.seven_day")]
+    UsageSevenDay,
+    /// Takes `{when}`.
+    #[serde(rename = "usage.resets")]
+    UsageResets,
+    /// Takes `{limit}`, `{percent}` and `{when}`.
+    #[serde(rename = "usage.spoken")]
+    UsageSpoken,
+    #[serde(rename = "usage.empty")]
+    UsageEmpty,
+    /// Takes `{account}`.
+    #[serde(rename = "usage.refresh")]
+    UsageRefresh,
+    /// Takes `{account}`.
+    #[serde(rename = "usage.error.unknown_account")]
+    UsageErrorUnknownAccount,
+    /// Takes `{account}` and `{reason}`.
+    #[serde(rename = "usage.error.not_asked")]
+    UsageErrorNotAsked,
+    /// Takes `{account}`.
+    #[serde(rename = "usage.error.not_understood")]
+    UsageErrorNotUnderstood,
+    /// Takes `{count}`.
+    #[serde(rename = "stashes.open")]
+    StashesOpen,
+    /// Takes `{name}`.
+    #[serde(rename = "stashes.title")]
+    StashesTitle,
+    #[serde(rename = "stashes.empty")]
+    StashesEmpty,
+    /// Takes `{branch}`.
+    #[serde(rename = "stashes.branch")]
+    StashesBranch,
+    #[serde(rename = "stashes.shortened")]
+    StashesShortened,
+    #[serde(rename = "stashes.unknown")]
+    StashesUnknown,
+    #[serde(rename = "dialog.close")]
+    DialogClose,
+    #[serde(rename = "console.history.open")]
+    ConsoleHistoryOpen,
+    #[serde(rename = "console.history.title")]
+    ConsoleHistoryTitle,
+    #[serde(rename = "console.history.search")]
+    ConsoleHistorySearch,
+    #[serde(rename = "console.history.empty")]
+    ConsoleHistoryEmpty,
+    #[serde(rename = "timeline.open")]
+    TimelineOpen,
+    /// Takes `{title}`.
+    #[serde(rename = "timeline.title.session")]
+    TimelineTitleSession,
+    /// Takes `{name}`.
+    #[serde(rename = "timeline.title.project")]
+    TimelineTitleProject,
+    #[serde(rename = "timeline.empty")]
+    TimelineEmpty,
+    #[serde(rename = "timeline.kind.file_created")]
+    TimelineKindFileCreated,
+    #[serde(rename = "timeline.kind.file_changed")]
+    TimelineKindFileChanged,
+    #[serde(rename = "timeline.kind.file_deleted")]
+    TimelineKindFileDeleted,
+    #[serde(rename = "timeline.kind.branch_created")]
+    TimelineKindBranchCreated,
+    #[serde(rename = "timeline.kind.branch_updated")]
+    TimelineKindBranchUpdated,
+    #[serde(rename = "timeline.kind.branch_deleted")]
+    TimelineKindBranchDeleted,
+    #[serde(rename = "timeline.kind.commit")]
+    TimelineKindCommit,
+    #[serde(rename = "timeline.kind.push")]
+    TimelineKindPush,
+    #[serde(rename = "timeline.kind.stash_created")]
+    TimelineKindStashCreated,
+    #[serde(rename = "timeline.kind.stash_updated")]
+    TimelineKindStashUpdated,
+    #[serde(rename = "timeline.kind.stash_deleted")]
+    TimelineKindStashDeleted,
+    /// Takes `{path}`.
+    #[serde(rename = "file.open")]
+    FileOpen,
+    #[serde(rename = "file.missing")]
+    FileMissing,
+    #[serde(rename = "file.not_text")]
+    FileNotText,
+    #[serde(rename = "file.shortened")]
+    FileShortened,
+    #[serde(rename = "window.minimize")]
+    WindowMinimize,
+    #[serde(rename = "window.maximize")]
+    WindowMaximize,
+    #[serde(rename = "window.close")]
+    WindowClose,
+    /// Takes `{title}`.
+    #[serde(rename = "sessions.rename.label")]
+    SessionsRenameLabel,
+    #[serde(rename = "sessions.rename.field")]
+    SessionsRenameField,
+    #[serde(rename = "editor.open")]
+    EditorOpen,
+    /// Takes `{reason}`.
+    #[serde(rename = "editor.error")]
+    EditorError,
+    /// Takes `{title}`.
+    #[serde(rename = "sessions.menu")]
+    SessionsMenu,
+    #[serde(rename = "sessions.rename.open")]
+    SessionsRenameOpen,
+    #[serde(rename = "sessions.pin.on")]
+    SessionsPinOn,
+    #[serde(rename = "sessions.pin.off")]
+    SessionsPinOff,
+    #[serde(rename = "sessions.pin.mark")]
+    SessionsPinMark,
+    #[serde(rename = "sessions.mute.on")]
+    SessionsMuteOn,
+    #[serde(rename = "sessions.mute.off")]
+    SessionsMuteOff,
+    #[serde(rename = "sessions.mute.mark")]
+    SessionsMuteMark,
+    #[serde(rename = "console.details.label")]
+    ConsoleDetailsLabel,
+    /// Takes `{percent}`.
+    #[serde(rename = "console.details.context")]
+    ConsoleDetailsContext,
+    /// Takes `{tokens}`.
+    #[serde(rename = "console.details.tokens")]
+    ConsoleDetailsTokens,
+    /// Takes `{amount}`.
+    #[serde(rename = "console.details.cost")]
+    ConsoleDetailsCost,
+    #[serde(rename = "console.commands.label")]
+    ConsoleCommandsLabel,
+    #[serde(rename = "console.commands.skill")]
+    ConsoleCommandsSkill,
+    #[serde(rename = "console.notice.compacted")]
+    ConsoleNoticeCompacted,
+    #[serde(rename = "sessions.state.in_terminal")]
+    SessionsStateInTerminal,
+    #[serde(rename = "terminal.open")]
+    TerminalOpen,
+    #[serde(rename = "terminal.open_label")]
+    TerminalOpenLabel,
+    #[serde(rename = "terminal.title")]
+    TerminalTitle,
+    #[serde(rename = "terminal.hint")]
+    TerminalHint,
+    #[serde(rename = "terminal.back")]
+    TerminalBack,
+    #[serde(rename = "terminal.error.at_work")]
+    TerminalErrorAtWork,
+    /// Takes `{reason}`.
+    #[serde(rename = "terminal.error.not_started")]
+    TerminalErrorNotStarted,
+    #[serde(rename = "console.details.model_menu")]
+    ConsoleDetailsModelMenu,
+    #[serde(rename = "console.details.effort")]
+    ConsoleDetailsEffort,
+    #[serde(rename = "console.details.effort_menu")]
+    ConsoleDetailsEffortMenu,
+    #[serde(rename = "console.details.compact")]
+    ConsoleDetailsCompact,
+    #[serde(rename = "console.details.compact_label")]
+    ConsoleDetailsCompactLabel,
+    #[serde(rename = "console.details.model_unknown")]
+    ConsoleDetailsModelUnknown,
+    /// Takes `{mode}` and `{reason}`.
+    #[serde(rename = "console.notice.mode_refused")]
+    ConsoleNoticeModeRefused,
+    #[serde(rename = "console.details.mode_menu")]
+    ConsoleDetailsModeMenu,
+    #[serde(rename = "console.details.mode_unknown")]
+    ConsoleDetailsModeUnknown,
+    #[serde(rename = "console.mode.default")]
+    ConsoleModeDefault,
+    #[serde(rename = "console.mode.accept_edits")]
+    ConsoleModeAcceptEdits,
+    #[serde(rename = "console.mode.plan")]
+    ConsoleModePlan,
+    #[serde(rename = "console.mode.auto")]
+    ConsoleModeAuto,
+    #[serde(rename = "console.mode.dont_ask")]
+    ConsoleModeDontAsk,
+    #[serde(rename = "console.mode.bypass_permissions")]
+    ConsoleModeBypassPermissions,
+    #[serde(rename = "console.tool.steps")]
+    ConsoleToolSteps,
+    /// Takes `{count}`.
+    #[serde(rename = "console.tool.step_count")]
+    ConsoleToolStepCount,
+    #[serde(rename = "sidebar.collapse")]
+    SidebarCollapse,
+    #[serde(rename = "sidebar.expand")]
+    SidebarExpand,
+    /// Takes `{limit}` and `{percent}`.
+    #[serde(rename = "usage.ring")]
+    UsageRing,
+    #[serde(rename = "console.notice.turn_stopped")]
+    ConsoleNoticeTurnStopped,
+    #[serde(rename = "console.composer.stop")]
+    ConsoleComposerStop,
+    #[serde(rename = "console.composer.stop_label")]
+    ConsoleComposerStopLabel,
+    #[serde(rename = "console.background.title")]
+    ConsoleBackgroundTitle,
+    #[serde(rename = "console.background.stop")]
+    ConsoleBackgroundStop,
+    #[serde(rename = "console.tool.stop_task")]
+    ConsoleToolStopTask,
+    #[serde(rename = "timeline.title.all")]
+    TimelineTitleAll,
+    /// Takes `{title}`.
+    #[serde(rename = "stashes.origin")]
+    StashesOrigin,
+    #[serde(rename = "timeline.search")]
+    TimelineSearch,
+    #[serde(rename = "timeline.no_match")]
+    TimelineNoMatch,
+    /// Takes `{shown}` and `{total}`.
+    #[serde(rename = "timeline.count")]
+    TimelineCount,
+    #[serde(rename = "timeline.filter_label")]
+    TimelineFilterLabel,
+    #[serde(rename = "timeline.filter.all")]
+    TimelineFilterAll,
+    #[serde(rename = "timeline.filter.files")]
+    TimelineFilterFiles,
+    #[serde(rename = "timeline.filter.branches")]
+    TimelineFilterBranches,
+    #[serde(rename = "timeline.filter.commits")]
+    TimelineFilterCommits,
+    #[serde(rename = "timeline.filter.stashes")]
+    TimelineFilterStashes,
+    #[serde(rename = "timeline.filter.failed")]
+    TimelineFilterFailed,
+    #[serde(rename = "file.preview")]
+    FilePreview,
+    #[serde(rename = "file.source")]
+    FileSource,
+    #[serde(rename = "file.view_label")]
+    FileViewLabel,
+    #[serde(rename = "file.front_matter")]
+    FileFrontMatter,
+    #[serde(rename = "console.activity.working")]
+    ConsoleActivityWorking,
+    /// Takes `{time}`, e.g. `1:05`.
+    #[serde(rename = "console.activity.elapsed")]
+    ConsoleActivityElapsed,
+    /// Takes `{time}`.
+    #[serde(rename = "console.activity.spoken")]
+    ConsoleActivitySpoken,
+    /// Takes `{count}`, e.g. `2,3k`.
+    #[serde(rename = "console.activity.tokens")]
+    ConsoleActivityTokens,
+    #[serde(rename = "app.menu")]
+    AppMenu,
+    #[serde(rename = "sidebar.resize")]
+    SidebarResize,
+    /// Takes `{count}`.
+    #[serde(rename = "footer.needs_you")]
+    FooterNeedsYou,
+    /// Takes `{count}`.
+    #[serde(rename = "footer.your_turn")]
+    FooterYourTurn,
+    /// Takes `{count}`.
+    #[serde(rename = "footer.working")]
+    FooterWorking,
+    /// Takes `{megabytes}`.
+    #[serde(rename = "footer.memory")]
+    FooterMemory,
+    #[serde(rename = "accounts.manage")]
+    AccountsManage,
+    #[serde(rename = "accounts.title")]
+    AccountsTitle,
+    #[serde(rename = "accounts.hint")]
+    AccountsHint,
+    /// Takes `{name}`.
+    #[serde(rename = "accounts.remove")]
+    AccountsRemove,
+    #[serde(rename = "accounts.name")]
+    AccountsName,
+    #[serde(rename = "accounts.add")]
+    AccountsAdd,
+    #[serde(rename = "accounts.pick")]
+    AccountsPick,
+    #[serde(rename = "accounts.error.blank_name")]
+    AccountsErrorBlankName,
+    #[serde(rename = "accounts.error.name_taken")]
+    AccountsErrorNameTaken,
+    /// Takes `{path}`.
+    #[serde(rename = "accounts.error.not_a_folder")]
+    AccountsErrorNotAFolder,
+    #[serde(rename = "accounts.error.folder_taken")]
+    AccountsErrorFolderTaken,
+    #[serde(rename = "accounts.error.in_use")]
+    AccountsErrorInUse,
+    #[serde(rename = "accounts.error.storage")]
+    AccountsErrorStorage,
+    #[serde(rename = "search.session.open")]
+    SearchSessionOpen,
+    #[serde(rename = "search.session.field")]
+    SearchSessionField,
+    /// Takes `{current}` and `{total}`.
+    #[serde(rename = "search.session.count")]
+    SearchSessionCount,
+    #[serde(rename = "search.session.none")]
+    SearchSessionNone,
+    #[serde(rename = "search.session.previous")]
+    SearchSessionPrevious,
+    #[serde(rename = "search.session.next")]
+    SearchSessionNext,
+    #[serde(rename = "search.session.lens_label")]
+    SearchSessionLensLabel,
+    #[serde(rename = "search.session.lens.all")]
+    SearchSessionLensAll,
+    #[serde(rename = "search.session.lens.prompts")]
+    SearchSessionLensPrompts,
+    #[serde(rename = "search.session.lens.questions")]
+    SearchSessionLensQuestions,
+    #[serde(rename = "search.all.title")]
+    SearchAllTitle,
+    #[serde(rename = "search.all.field")]
+    SearchAllField,
+    #[serde(rename = "search.all.hint")]
+    SearchAllHint,
+    #[serde(rename = "search.all.searching")]
+    SearchAllSearching,
+    #[serde(rename = "search.all.no_match")]
+    SearchAllNoMatch,
+    #[serde(rename = "search.all.error")]
+    SearchAllError,
+    /// Takes `{hits}` and `{sessions}`.
+    #[serde(rename = "search.all.count")]
+    SearchAllCount,
+    /// Takes `{count}`.
+    #[serde(rename = "search.all.more")]
+    SearchAllMore,
+    /// Takes `{count}`.
+    #[serde(rename = "search.all.hidden")]
+    SearchAllHidden,
+    #[serde(rename = "search.all.tools")]
+    SearchAllTools,
+    #[serde(rename = "search.all.who.you")]
+    SearchAllWhoYou,
+    #[serde(rename = "search.all.who.claude")]
+    SearchAllWhoClaude,
+    #[serde(rename = "search.all.who.tool")]
+    SearchAllWhoTool,
+    #[serde(rename = "search.all.who.title")]
+    SearchAllWhoTitle,
+    #[serde(rename = "files.open")]
+    FilesOpen,
+    /// Takes `{title}`.
+    #[serde(rename = "files.title")]
+    FilesTitle,
+    #[serde(rename = "files.empty")]
+    FilesEmpty,
+    /// Takes `{sessions}`.
+    #[serde(rename = "files.conflict")]
+    FilesConflict,
+    #[serde(rename = "files.view")]
+    FilesView,
+    #[serde(rename = "files.action.read")]
+    FilesActionRead,
+    #[serde(rename = "files.action.created")]
+    FilesActionCreated,
+    #[serde(rename = "files.action.changed")]
+    FilesActionChanged,
+    #[serde(rename = "files.action.deleted")]
+    FilesActionDeleted,
+    #[serde(rename = "files.git.unchanged")]
+    FilesGitUnchanged,
+    #[serde(rename = "files.git.modified")]
+    FilesGitModified,
+    #[serde(rename = "files.git.added")]
+    FilesGitAdded,
+    #[serde(rename = "files.git.untracked")]
+    FilesGitUntracked,
+    #[serde(rename = "files.git.deleted")]
+    FilesGitDeleted,
+    #[serde(rename = "files.git.no_repository")]
+    FilesGitNoRepository,
+    #[serde(rename = "files.git.outside")]
+    FilesGitOutside,
+    #[serde(rename = "files.discard.open")]
+    FilesDiscardOpen,
+    /// Takes `{path}`.
+    #[serde(rename = "files.discard.confirm")]
+    FilesDiscardConfirm,
+    #[serde(rename = "files.discard.yes")]
+    FilesDiscardYes,
+    #[serde(rename = "files.discard.at_work")]
+    FilesDiscardAtWork,
+    #[serde(rename = "files.discard.new_file")]
+    FilesDiscardNewFile,
+    #[serde(rename = "files.discard.error")]
+    FilesDiscardError,
+    #[serde(rename = "files.diff.none")]
+    FilesDiffNone,
+    #[serde(rename = "files.diff.unknown")]
+    FilesDiffUnknown,
+    #[serde(rename = "files.diff.shortened")]
+    FilesDiffShortened,
+    /// Takes `{sessions}`.
+    #[serde(rename = "sessions.conflict")]
+    SessionsConflict,
+    #[serde(rename = "sessions.conflict_mark")]
+    SessionsConflictMark,
+    #[serde(rename = "console.drop.title")]
+    ConsoleDropTitle,
+    #[serde(rename = "console.drop.hint")]
+    ConsoleDropHint,
+    #[serde(rename = "console.attachment.list")]
+    ConsoleAttachmentList,
+    /// Takes `{number}`.
+    #[serde(rename = "console.attachment.image")]
+    ConsoleAttachmentImage,
+    /// Takes `{number}`.
+    #[serde(rename = "console.attachment.remove")]
+    ConsoleAttachmentRemove,
+    #[serde(rename = "console.attachment.not_an_image")]
+    ConsoleAttachmentNotAnImage,
+    /// Takes `{megabytes}`.
+    #[serde(rename = "console.attachment.too_large")]
+    ConsoleAttachmentTooLarge,
+    /// Takes `{most}`.
+    #[serde(rename = "console.attachment.too_many")]
+    ConsoleAttachmentTooMany,
+    #[serde(rename = "console.attachment.broken")]
+    ConsoleAttachmentBroken,
+    #[serde(rename = "console.attachment.not_sent")]
+    ConsoleAttachmentNotSent,
+    #[serde(rename = "console.attachment.dismiss")]
+    ConsoleAttachmentDismiss,
+    #[serde(rename = "console.templates.open")]
+    ConsoleTemplatesOpen,
+    #[serde(rename = "console.templates.empty")]
+    ConsoleTemplatesEmpty,
+    /// Takes `{name}`.
+    #[serde(rename = "console.templates.use")]
+    ConsoleTemplatesUse,
+    /// Takes `{name}`.
+    #[serde(rename = "console.templates.rename")]
+    ConsoleTemplatesRename,
+    /// Takes `{name}`.
+    #[serde(rename = "console.templates.remove")]
+    ConsoleTemplatesRemove,
+    #[serde(rename = "console.templates.name")]
+    ConsoleTemplatesName,
+    /// Takes `{name}`.
+    #[serde(rename = "console.templates.new_name")]
+    ConsoleTemplatesNewName,
+    #[serde(rename = "console.templates.save")]
+    ConsoleTemplatesSave,
+    #[serde(rename = "console.templates.save_hint")]
+    ConsoleTemplatesSaveHint,
+    #[serde(rename = "console.templates.rename_done")]
+    ConsoleTemplatesRenameDone,
+    #[serde(rename = "console.templates.error.blank_name")]
+    ConsoleTemplatesErrorBlankName,
+    /// Takes `{most}`.
+    #[serde(rename = "console.templates.error.name_too_long")]
+    ConsoleTemplatesErrorNameTooLong,
+    #[serde(rename = "console.templates.error.blank_text")]
+    ConsoleTemplatesErrorBlankText,
+    #[serde(rename = "console.templates.error.name_taken")]
+    ConsoleTemplatesErrorNameTaken,
+    #[serde(rename = "console.templates.error.storage")]
+    ConsoleTemplatesErrorStorage,
+    #[serde(rename = "console.quick.title")]
+    ConsoleQuickTitle,
+    #[serde(rename = "console.quick.continue")]
+    ConsoleQuickContinue,
+    #[serde(rename = "console.quick.stop")]
+    ConsoleQuickStop,
+    #[serde(rename = "console.quick.explain")]
+    ConsoleQuickExplain,
+    /// Takes `{number}`.
+    #[serde(rename = "console.quick.key")]
+    ConsoleQuickKey,
+    /// Takes `{answer}` and `{number}`.
+    #[serde(rename = "console.quick.send")]
+    ConsoleQuickSend,
+    /// Takes `{number}` and `{lines}` and `{characters}`.
+    #[serde(rename = "console.paste.placeholder")]
+    ConsolePastePlaceholder,
+    /// Takes `{number}`.
+    #[serde(rename = "console.paste.chip")]
+    ConsolePasteChip,
+    /// Takes `{number}`.
+    #[serde(rename = "console.paste.show")]
+    ConsolePasteShow,
+    /// Takes `{number}`.
+    #[serde(rename = "console.paste.remove")]
+    ConsolePasteRemove,
+}
+
+impl TextKey {
+    /// Every key.
+    pub const ALL: [TextKey; 285] = [
+        TextKey::AppName,
+        TextKey::AppVersion,
+        TextKey::ProjectsTitle,
+        TextKey::ProjectsAdd,
+        TextKey::ProjectsRemove,
+        TextKey::ProjectsFolderMissing,
+        TextKey::ProjectsEmptyTitle,
+        TextKey::ProjectsEmptyHint,
+        TextKey::ProjectsErrorNotAFolder,
+        TextKey::ProjectsErrorStorage,
+        TextKey::ToastDismiss,
+        TextKey::SessionsNewOpen,
+        TextKey::SessionsNewTitle,
+        TextKey::SessionsNewClose,
+        TextKey::SessionsNewLoading,
+        TextKey::SessionsNewRunningOutside,
+        TextKey::SessionsNewFreshTitle,
+        TextKey::SessionsNewFreshHint,
+        TextKey::SessionsNewResumeTitle,
+        TextKey::SessionsNewResumeEmpty,
+        TextKey::ProjectsErrorHasSessions,
+        TextKey::SessionsUntitled,
+        TextKey::SessionsStateResting,
+        TextKey::SessionsStateWorking,
+        TextKey::SessionsStateYourTurn,
+        TextKey::ConsoleComposerPlaceholder,
+        TextKey::ConsoleComposerSend,
+        TextKey::ConsoleQueued,
+        TextKey::ConsoleToolRunning,
+        TextKey::ConsoleToolFailed,
+        TextKey::ConsoleNoticeTurnFailed,
+        TextKey::ConsoleNoticeProcessEnded,
+        TextKey::ConsoleNoticeStartFailed,
+        TextKey::SessionsStateNeedsYou,
+        TextKey::ConsolePermissionTitle,
+        TextKey::ConsolePermissionAllow,
+        TextKey::ConsolePermissionDeny,
+        TextKey::ConsolePermissionAllowed,
+        TextKey::ConsolePermissionDenied,
+        TextKey::ConsoleQuestionSubmit,
+        TextKey::ConsoleQuestionOther,
+        TextKey::ConsoleRequestDropped,
+        TextKey::ConsoleRequestError,
+        TextKey::SessionsCloseLabel,
+        TextKey::SessionsCloseConfirm,
+        TextKey::SessionsCloseYes,
+        TextKey::AppQuitConfirm,
+        TextKey::AppQuitYes,
+        TextKey::DialogCancel,
+        TextKey::ConsoleEmptyTitle,
+        TextKey::ConsoleEmptyHint,
+        TextKey::ProjectsMenu,
+        TextKey::ConsoleCodeCopy,
+        TextKey::ConsoleCodeCopied,
+        TextKey::ConsoleToolOpen,
+        TextKey::ConsoleToolBack,
+        TextKey::ConsoleToolPrevious,
+        TextKey::ConsoleToolNext,
+        TextKey::ConsoleToolPosition,
+        TextKey::ConsoleToolOutput,
+        TextKey::ConsoleToolNoOutput,
+        TextKey::ConsoleToolOutputShortened,
+        TextKey::ConsoleToolUnknown,
+        TextKey::UsageTitle,
+        TextKey::UsageFiveHour,
+        TextKey::UsageSevenDay,
+        TextKey::UsageResets,
+        TextKey::UsageSpoken,
+        TextKey::UsageEmpty,
+        TextKey::UsageRefresh,
+        TextKey::UsageErrorUnknownAccount,
+        TextKey::UsageErrorNotAsked,
+        TextKey::UsageErrorNotUnderstood,
+        TextKey::StashesOpen,
+        TextKey::StashesTitle,
+        TextKey::StashesEmpty,
+        TextKey::StashesBranch,
+        TextKey::StashesShortened,
+        TextKey::StashesUnknown,
+        TextKey::DialogClose,
+        TextKey::ConsoleHistoryOpen,
+        TextKey::ConsoleHistoryTitle,
+        TextKey::ConsoleHistorySearch,
+        TextKey::ConsoleHistoryEmpty,
+        TextKey::TimelineOpen,
+        TextKey::TimelineTitleSession,
+        TextKey::TimelineTitleProject,
+        TextKey::TimelineEmpty,
+        TextKey::TimelineKindFileCreated,
+        TextKey::TimelineKindFileChanged,
+        TextKey::TimelineKindFileDeleted,
+        TextKey::TimelineKindBranchCreated,
+        TextKey::TimelineKindBranchUpdated,
+        TextKey::TimelineKindBranchDeleted,
+        TextKey::TimelineKindCommit,
+        TextKey::TimelineKindPush,
+        TextKey::TimelineKindStashCreated,
+        TextKey::TimelineKindStashUpdated,
+        TextKey::TimelineKindStashDeleted,
+        TextKey::FileOpen,
+        TextKey::FileMissing,
+        TextKey::FileNotText,
+        TextKey::FileShortened,
+        TextKey::WindowMinimize,
+        TextKey::WindowMaximize,
+        TextKey::WindowClose,
+        TextKey::SessionsRenameLabel,
+        TextKey::SessionsRenameField,
+        TextKey::EditorOpen,
+        TextKey::EditorError,
+        TextKey::SessionsMenu,
+        TextKey::SessionsRenameOpen,
+        TextKey::SessionsPinOn,
+        TextKey::SessionsPinOff,
+        TextKey::SessionsPinMark,
+        TextKey::SessionsMuteOn,
+        TextKey::SessionsMuteOff,
+        TextKey::SessionsMuteMark,
+        TextKey::ConsoleDetailsLabel,
+        TextKey::ConsoleDetailsContext,
+        TextKey::ConsoleDetailsTokens,
+        TextKey::ConsoleDetailsCost,
+        TextKey::ConsoleCommandsLabel,
+        TextKey::ConsoleCommandsSkill,
+        TextKey::ConsoleNoticeCompacted,
+        TextKey::SessionsStateInTerminal,
+        TextKey::TerminalOpen,
+        TextKey::TerminalOpenLabel,
+        TextKey::TerminalTitle,
+        TextKey::TerminalHint,
+        TextKey::TerminalBack,
+        TextKey::TerminalErrorAtWork,
+        TextKey::TerminalErrorNotStarted,
+        TextKey::ConsoleDetailsModelMenu,
+        TextKey::ConsoleDetailsEffort,
+        TextKey::ConsoleDetailsEffortMenu,
+        TextKey::ConsoleDetailsCompact,
+        TextKey::ConsoleDetailsCompactLabel,
+        TextKey::ConsoleDetailsModelUnknown,
+        TextKey::ConsoleNoticeModeRefused,
+        TextKey::ConsoleDetailsModeMenu,
+        TextKey::ConsoleDetailsModeUnknown,
+        TextKey::ConsoleModeDefault,
+        TextKey::ConsoleModeAcceptEdits,
+        TextKey::ConsoleModePlan,
+        TextKey::ConsoleModeAuto,
+        TextKey::ConsoleModeDontAsk,
+        TextKey::ConsoleModeBypassPermissions,
+        TextKey::ConsoleToolSteps,
+        TextKey::ConsoleToolStepCount,
+        TextKey::SidebarCollapse,
+        TextKey::SidebarExpand,
+        TextKey::UsageRing,
+        TextKey::ConsoleNoticeTurnStopped,
+        TextKey::ConsoleComposerStop,
+        TextKey::ConsoleComposerStopLabel,
+        TextKey::ConsoleBackgroundTitle,
+        TextKey::ConsoleBackgroundStop,
+        TextKey::ConsoleToolStopTask,
+        TextKey::TimelineTitleAll,
+        TextKey::StashesOrigin,
+        TextKey::TimelineSearch,
+        TextKey::TimelineNoMatch,
+        TextKey::TimelineCount,
+        TextKey::TimelineFilterLabel,
+        TextKey::TimelineFilterAll,
+        TextKey::TimelineFilterFiles,
+        TextKey::TimelineFilterBranches,
+        TextKey::TimelineFilterCommits,
+        TextKey::TimelineFilterStashes,
+        TextKey::TimelineFilterFailed,
+        TextKey::FilePreview,
+        TextKey::FileSource,
+        TextKey::FileViewLabel,
+        TextKey::FileFrontMatter,
+        TextKey::ConsoleActivityWorking,
+        TextKey::ConsoleActivityElapsed,
+        TextKey::ConsoleActivitySpoken,
+        TextKey::ConsoleActivityTokens,
+        TextKey::AppMenu,
+        TextKey::SidebarResize,
+        TextKey::FooterNeedsYou,
+        TextKey::FooterYourTurn,
+        TextKey::FooterWorking,
+        TextKey::FooterMemory,
+        TextKey::AccountsManage,
+        TextKey::AccountsTitle,
+        TextKey::AccountsHint,
+        TextKey::AccountsRemove,
+        TextKey::AccountsName,
+        TextKey::AccountsAdd,
+        TextKey::AccountsPick,
+        TextKey::AccountsErrorBlankName,
+        TextKey::AccountsErrorNameTaken,
+        TextKey::AccountsErrorNotAFolder,
+        TextKey::AccountsErrorFolderTaken,
+        TextKey::AccountsErrorInUse,
+        TextKey::AccountsErrorStorage,
+        TextKey::SearchSessionOpen,
+        TextKey::SearchSessionField,
+        TextKey::SearchSessionCount,
+        TextKey::SearchSessionNone,
+        TextKey::SearchSessionPrevious,
+        TextKey::SearchSessionNext,
+        TextKey::SearchSessionLensLabel,
+        TextKey::SearchSessionLensAll,
+        TextKey::SearchSessionLensPrompts,
+        TextKey::SearchSessionLensQuestions,
+        TextKey::SearchAllTitle,
+        TextKey::SearchAllField,
+        TextKey::SearchAllHint,
+        TextKey::SearchAllSearching,
+        TextKey::SearchAllNoMatch,
+        TextKey::SearchAllError,
+        TextKey::SearchAllCount,
+        TextKey::SearchAllMore,
+        TextKey::SearchAllHidden,
+        TextKey::SearchAllTools,
+        TextKey::SearchAllWhoYou,
+        TextKey::SearchAllWhoClaude,
+        TextKey::SearchAllWhoTool,
+        TextKey::SearchAllWhoTitle,
+        TextKey::FilesOpen,
+        TextKey::FilesTitle,
+        TextKey::FilesEmpty,
+        TextKey::FilesConflict,
+        TextKey::FilesView,
+        TextKey::FilesActionRead,
+        TextKey::FilesActionCreated,
+        TextKey::FilesActionChanged,
+        TextKey::FilesActionDeleted,
+        TextKey::FilesGitUnchanged,
+        TextKey::FilesGitModified,
+        TextKey::FilesGitAdded,
+        TextKey::FilesGitUntracked,
+        TextKey::FilesGitDeleted,
+        TextKey::FilesGitNoRepository,
+        TextKey::FilesGitOutside,
+        TextKey::FilesDiscardOpen,
+        TextKey::FilesDiscardConfirm,
+        TextKey::FilesDiscardYes,
+        TextKey::FilesDiscardAtWork,
+        TextKey::FilesDiscardNewFile,
+        TextKey::FilesDiscardError,
+        TextKey::FilesDiffNone,
+        TextKey::FilesDiffUnknown,
+        TextKey::FilesDiffShortened,
+        TextKey::SessionsConflict,
+        TextKey::SessionsConflictMark,
+        TextKey::ConsoleDropTitle,
+        TextKey::ConsoleDropHint,
+        TextKey::ConsoleAttachmentList,
+        TextKey::ConsoleAttachmentImage,
+        TextKey::ConsoleAttachmentRemove,
+        TextKey::ConsoleAttachmentNotAnImage,
+        TextKey::ConsoleAttachmentTooLarge,
+        TextKey::ConsoleAttachmentTooMany,
+        TextKey::ConsoleAttachmentBroken,
+        TextKey::ConsoleAttachmentNotSent,
+        TextKey::ConsoleAttachmentDismiss,
+        TextKey::ConsoleTemplatesOpen,
+        TextKey::ConsoleTemplatesEmpty,
+        TextKey::ConsoleTemplatesUse,
+        TextKey::ConsoleTemplatesRename,
+        TextKey::ConsoleTemplatesRemove,
+        TextKey::ConsoleTemplatesName,
+        TextKey::ConsoleTemplatesNewName,
+        TextKey::ConsoleTemplatesSave,
+        TextKey::ConsoleTemplatesSaveHint,
+        TextKey::ConsoleTemplatesRenameDone,
+        TextKey::ConsoleTemplatesErrorBlankName,
+        TextKey::ConsoleTemplatesErrorNameTooLong,
+        TextKey::ConsoleTemplatesErrorBlankText,
+        TextKey::ConsoleTemplatesErrorNameTaken,
+        TextKey::ConsoleTemplatesErrorStorage,
+        TextKey::ConsoleQuickTitle,
+        TextKey::ConsoleQuickContinue,
+        TextKey::ConsoleQuickStop,
+        TextKey::ConsoleQuickExplain,
+        TextKey::ConsoleQuickKey,
+        TextKey::ConsoleQuickSend,
+        TextKey::ConsolePastePlaceholder,
+        TextKey::ConsolePasteChip,
+        TextKey::ConsolePasteShow,
+        TextKey::ConsolePasteRemove,
+    ];
+
+    /// The key's name in the catalog files (table names and the entry, joined by dots) and
+    /// for the UI.
+    // One line per text: the table is long, not complicated.
+    #[allow(clippy::too_many_lines)]
+    pub const fn id(self) -> &'static str {
+        match self {
+            TextKey::AppName => "app.name",
+            TextKey::AppVersion => "app.version",
+            TextKey::ProjectsTitle => "projects.title",
+            TextKey::ProjectsAdd => "projects.add",
+            TextKey::ProjectsRemove => "projects.remove",
+            TextKey::ProjectsFolderMissing => "projects.folder_missing",
+            TextKey::ProjectsEmptyTitle => "projects.empty.title",
+            TextKey::ProjectsEmptyHint => "projects.empty.hint",
+            TextKey::ProjectsErrorNotAFolder => "projects.error.not_a_folder",
+            TextKey::ProjectsErrorStorage => "projects.error.storage",
+            TextKey::ToastDismiss => "toast.dismiss",
+            TextKey::SessionsNewOpen => "sessions.new.open",
+            TextKey::SessionsNewTitle => "sessions.new.title",
+            TextKey::SessionsNewClose => "sessions.new.close",
+            TextKey::SessionsNewLoading => "sessions.new.loading",
+            TextKey::SessionsNewRunningOutside => "sessions.new.running_outside",
+            TextKey::SessionsNewFreshTitle => "sessions.new.fresh.title",
+            TextKey::SessionsNewFreshHint => "sessions.new.fresh.hint",
+            TextKey::SessionsNewResumeTitle => "sessions.new.resume.title",
+            TextKey::SessionsNewResumeEmpty => "sessions.new.resume.empty",
+            TextKey::ProjectsErrorHasSessions => "projects.error.has_sessions",
+            TextKey::SessionsUntitled => "sessions.untitled",
+            TextKey::SessionsStateResting => "sessions.state.resting",
+            TextKey::SessionsStateWorking => "sessions.state.working",
+            TextKey::SessionsStateYourTurn => "sessions.state.your_turn",
+            TextKey::ConsoleComposerPlaceholder => "console.composer.placeholder",
+            TextKey::ConsoleComposerSend => "console.composer.send",
+            TextKey::ConsoleQueued => "console.queued",
+            TextKey::ConsoleToolRunning => "console.tool.running",
+            TextKey::ConsoleToolFailed => "console.tool.failed",
+            TextKey::ConsoleNoticeTurnFailed => "console.notice.turn_failed",
+            TextKey::ConsoleNoticeProcessEnded => "console.notice.process_ended",
+            TextKey::ConsoleNoticeStartFailed => "console.notice.start_failed",
+            TextKey::SessionsStateNeedsYou => "sessions.state.needs_you",
+            TextKey::ConsolePermissionTitle => "console.permission.title",
+            TextKey::ConsolePermissionAllow => "console.permission.allow",
+            TextKey::ConsolePermissionDeny => "console.permission.deny",
+            TextKey::ConsolePermissionAllowed => "console.permission.allowed",
+            TextKey::ConsolePermissionDenied => "console.permission.denied",
+            TextKey::ConsoleQuestionSubmit => "console.question.submit",
+            TextKey::ConsoleQuestionOther => "console.question.other",
+            TextKey::ConsoleRequestDropped => "console.request.dropped",
+            TextKey::ConsoleRequestError => "console.request.error",
+            TextKey::SessionsCloseLabel => "sessions.close.label",
+            TextKey::SessionsCloseConfirm => "sessions.close.confirm",
+            TextKey::SessionsCloseYes => "sessions.close.yes",
+            TextKey::AppQuitConfirm => "app.quit.confirm",
+            TextKey::AppQuitYes => "app.quit.yes",
+            TextKey::DialogCancel => "dialog.cancel",
+            TextKey::ConsoleEmptyTitle => "console.empty.title",
+            TextKey::ConsoleEmptyHint => "console.empty.hint",
+            TextKey::ProjectsMenu => "projects.menu",
+            TextKey::ConsoleCodeCopy => "console.code.copy",
+            TextKey::ConsoleCodeCopied => "console.code.copied",
+            TextKey::ConsoleToolOpen => "console.tool.open",
+            TextKey::ConsoleToolBack => "console.tool.back",
+            TextKey::ConsoleToolPrevious => "console.tool.previous",
+            TextKey::ConsoleToolNext => "console.tool.next",
+            TextKey::ConsoleToolPosition => "console.tool.position",
+            TextKey::ConsoleToolOutput => "console.tool.output",
+            TextKey::ConsoleToolNoOutput => "console.tool.no_output",
+            TextKey::ConsoleToolOutputShortened => "console.tool.output_shortened",
+            TextKey::ConsoleToolUnknown => "console.tool.unknown",
+            TextKey::UsageTitle => "usage.title",
+            TextKey::UsageFiveHour => "usage.five_hour",
+            TextKey::UsageSevenDay => "usage.seven_day",
+            TextKey::UsageResets => "usage.resets",
+            TextKey::UsageSpoken => "usage.spoken",
+            TextKey::UsageEmpty => "usage.empty",
+            TextKey::UsageRefresh => "usage.refresh",
+            TextKey::UsageErrorUnknownAccount => "usage.error.unknown_account",
+            TextKey::UsageErrorNotAsked => "usage.error.not_asked",
+            TextKey::UsageErrorNotUnderstood => "usage.error.not_understood",
+            TextKey::StashesOpen => "stashes.open",
+            TextKey::StashesTitle => "stashes.title",
+            TextKey::StashesEmpty => "stashes.empty",
+            TextKey::StashesBranch => "stashes.branch",
+            TextKey::StashesShortened => "stashes.shortened",
+            TextKey::StashesUnknown => "stashes.unknown",
+            TextKey::DialogClose => "dialog.close",
+            TextKey::ConsoleHistoryOpen => "console.history.open",
+            TextKey::ConsoleHistoryTitle => "console.history.title",
+            TextKey::ConsoleHistorySearch => "console.history.search",
+            TextKey::ConsoleHistoryEmpty => "console.history.empty",
+            TextKey::TimelineOpen => "timeline.open",
+            TextKey::TimelineTitleSession => "timeline.title.session",
+            TextKey::TimelineTitleProject => "timeline.title.project",
+            TextKey::TimelineEmpty => "timeline.empty",
+            TextKey::TimelineKindFileCreated => "timeline.kind.file_created",
+            TextKey::TimelineKindFileChanged => "timeline.kind.file_changed",
+            TextKey::TimelineKindFileDeleted => "timeline.kind.file_deleted",
+            TextKey::TimelineKindBranchCreated => "timeline.kind.branch_created",
+            TextKey::TimelineKindBranchUpdated => "timeline.kind.branch_updated",
+            TextKey::TimelineKindBranchDeleted => "timeline.kind.branch_deleted",
+            TextKey::TimelineKindCommit => "timeline.kind.commit",
+            TextKey::TimelineKindPush => "timeline.kind.push",
+            TextKey::TimelineKindStashCreated => "timeline.kind.stash_created",
+            TextKey::TimelineKindStashUpdated => "timeline.kind.stash_updated",
+            TextKey::TimelineKindStashDeleted => "timeline.kind.stash_deleted",
+            TextKey::FileOpen => "file.open",
+            TextKey::FileMissing => "file.missing",
+            TextKey::FileNotText => "file.not_text",
+            TextKey::FileShortened => "file.shortened",
+            TextKey::WindowMinimize => "window.minimize",
+            TextKey::WindowMaximize => "window.maximize",
+            TextKey::WindowClose => "window.close",
+            TextKey::SessionsRenameLabel => "sessions.rename.label",
+            TextKey::SessionsRenameField => "sessions.rename.field",
+            TextKey::EditorOpen => "editor.open",
+            TextKey::EditorError => "editor.error",
+            TextKey::SessionsMenu => "sessions.menu",
+            TextKey::SessionsRenameOpen => "sessions.rename.open",
+            TextKey::SessionsPinOn => "sessions.pin.on",
+            TextKey::SessionsPinOff => "sessions.pin.off",
+            TextKey::SessionsPinMark => "sessions.pin.mark",
+            TextKey::SessionsMuteOn => "sessions.mute.on",
+            TextKey::SessionsMuteOff => "sessions.mute.off",
+            TextKey::SessionsMuteMark => "sessions.mute.mark",
+            TextKey::ConsoleDetailsLabel => "console.details.label",
+            TextKey::ConsoleDetailsContext => "console.details.context",
+            TextKey::ConsoleDetailsTokens => "console.details.tokens",
+            TextKey::ConsoleDetailsCost => "console.details.cost",
+            TextKey::ConsoleCommandsLabel => "console.commands.label",
+            TextKey::ConsoleCommandsSkill => "console.commands.skill",
+            TextKey::ConsoleNoticeCompacted => "console.notice.compacted",
+            TextKey::SessionsStateInTerminal => "sessions.state.in_terminal",
+            TextKey::TerminalOpen => "terminal.open",
+            TextKey::TerminalOpenLabel => "terminal.open_label",
+            TextKey::TerminalTitle => "terminal.title",
+            TextKey::TerminalHint => "terminal.hint",
+            TextKey::TerminalBack => "terminal.back",
+            TextKey::TerminalErrorAtWork => "terminal.error.at_work",
+            TextKey::TerminalErrorNotStarted => "terminal.error.not_started",
+            TextKey::ConsoleDetailsModelMenu => "console.details.model_menu",
+            TextKey::ConsoleDetailsEffort => "console.details.effort",
+            TextKey::ConsoleDetailsEffortMenu => "console.details.effort_menu",
+            TextKey::ConsoleDetailsCompact => "console.details.compact",
+            TextKey::ConsoleDetailsCompactLabel => "console.details.compact_label",
+            TextKey::ConsoleDetailsModelUnknown => "console.details.model_unknown",
+            TextKey::ConsoleNoticeModeRefused => "console.notice.mode_refused",
+            TextKey::ConsoleDetailsModeMenu => "console.details.mode_menu",
+            TextKey::ConsoleDetailsModeUnknown => "console.details.mode_unknown",
+            TextKey::ConsoleModeDefault => "console.mode.default",
+            TextKey::ConsoleModeAcceptEdits => "console.mode.accept_edits",
+            TextKey::ConsoleModePlan => "console.mode.plan",
+            TextKey::ConsoleModeAuto => "console.mode.auto",
+            TextKey::ConsoleModeDontAsk => "console.mode.dont_ask",
+            TextKey::ConsoleModeBypassPermissions => "console.mode.bypass_permissions",
+            TextKey::ConsoleToolSteps => "console.tool.steps",
+            TextKey::ConsoleToolStepCount => "console.tool.step_count",
+            TextKey::SidebarCollapse => "sidebar.collapse",
+            TextKey::SidebarExpand => "sidebar.expand",
+            TextKey::UsageRing => "usage.ring",
+            TextKey::ConsoleNoticeTurnStopped => "console.notice.turn_stopped",
+            TextKey::ConsoleComposerStop => "console.composer.stop",
+            TextKey::ConsoleComposerStopLabel => "console.composer.stop_label",
+            TextKey::ConsoleBackgroundTitle => "console.background.title",
+            TextKey::ConsoleBackgroundStop => "console.background.stop",
+            TextKey::ConsoleToolStopTask => "console.tool.stop_task",
+            TextKey::TimelineTitleAll => "timeline.title.all",
+            TextKey::StashesOrigin => "stashes.origin",
+            TextKey::TimelineSearch => "timeline.search",
+            TextKey::TimelineNoMatch => "timeline.no_match",
+            TextKey::TimelineCount => "timeline.count",
+            TextKey::TimelineFilterLabel => "timeline.filter_label",
+            TextKey::TimelineFilterAll => "timeline.filter.all",
+            TextKey::TimelineFilterFiles => "timeline.filter.files",
+            TextKey::TimelineFilterBranches => "timeline.filter.branches",
+            TextKey::TimelineFilterCommits => "timeline.filter.commits",
+            TextKey::TimelineFilterStashes => "timeline.filter.stashes",
+            TextKey::TimelineFilterFailed => "timeline.filter.failed",
+            TextKey::FilePreview => "file.preview",
+            TextKey::FileSource => "file.source",
+            TextKey::FileViewLabel => "file.view_label",
+            TextKey::FileFrontMatter => "file.front_matter",
+            TextKey::ConsoleActivityWorking => "console.activity.working",
+            TextKey::ConsoleActivityElapsed => "console.activity.elapsed",
+            TextKey::ConsoleActivitySpoken => "console.activity.spoken",
+            TextKey::ConsoleActivityTokens => "console.activity.tokens",
+            TextKey::AppMenu => "app.menu",
+            TextKey::SidebarResize => "sidebar.resize",
+            TextKey::FooterNeedsYou => "footer.needs_you",
+            TextKey::FooterYourTurn => "footer.your_turn",
+            TextKey::FooterWorking => "footer.working",
+            TextKey::FooterMemory => "footer.memory",
+            TextKey::AccountsManage => "accounts.manage",
+            TextKey::AccountsTitle => "accounts.title",
+            TextKey::AccountsHint => "accounts.hint",
+            TextKey::AccountsRemove => "accounts.remove",
+            TextKey::AccountsName => "accounts.name",
+            TextKey::AccountsAdd => "accounts.add",
+            TextKey::AccountsPick => "accounts.pick",
+            TextKey::AccountsErrorBlankName => "accounts.error.blank_name",
+            TextKey::AccountsErrorNameTaken => "accounts.error.name_taken",
+            TextKey::AccountsErrorNotAFolder => "accounts.error.not_a_folder",
+            TextKey::AccountsErrorFolderTaken => "accounts.error.folder_taken",
+            TextKey::AccountsErrorInUse => "accounts.error.in_use",
+            TextKey::AccountsErrorStorage => "accounts.error.storage",
+            TextKey::SearchSessionOpen => "search.session.open",
+            TextKey::SearchSessionField => "search.session.field",
+            TextKey::SearchSessionCount => "search.session.count",
+            TextKey::SearchSessionNone => "search.session.none",
+            TextKey::SearchSessionPrevious => "search.session.previous",
+            TextKey::SearchSessionNext => "search.session.next",
+            TextKey::SearchSessionLensLabel => "search.session.lens_label",
+            TextKey::SearchSessionLensAll => "search.session.lens.all",
+            TextKey::SearchSessionLensPrompts => "search.session.lens.prompts",
+            TextKey::SearchSessionLensQuestions => "search.session.lens.questions",
+            TextKey::SearchAllTitle => "search.all.title",
+            TextKey::SearchAllField => "search.all.field",
+            TextKey::SearchAllHint => "search.all.hint",
+            TextKey::SearchAllSearching => "search.all.searching",
+            TextKey::SearchAllNoMatch => "search.all.no_match",
+            TextKey::SearchAllError => "search.all.error",
+            TextKey::SearchAllCount => "search.all.count",
+            TextKey::SearchAllMore => "search.all.more",
+            TextKey::SearchAllHidden => "search.all.hidden",
+            TextKey::SearchAllTools => "search.all.tools",
+            TextKey::SearchAllWhoYou => "search.all.who.you",
+            TextKey::SearchAllWhoClaude => "search.all.who.claude",
+            TextKey::SearchAllWhoTool => "search.all.who.tool",
+            TextKey::SearchAllWhoTitle => "search.all.who.title",
+            TextKey::FilesOpen => "files.open",
+            TextKey::FilesTitle => "files.title",
+            TextKey::FilesEmpty => "files.empty",
+            TextKey::FilesConflict => "files.conflict",
+            TextKey::FilesView => "files.view",
+            TextKey::FilesActionRead => "files.action.read",
+            TextKey::FilesActionCreated => "files.action.created",
+            TextKey::FilesActionChanged => "files.action.changed",
+            TextKey::FilesActionDeleted => "files.action.deleted",
+            TextKey::FilesGitUnchanged => "files.git.unchanged",
+            TextKey::FilesGitModified => "files.git.modified",
+            TextKey::FilesGitAdded => "files.git.added",
+            TextKey::FilesGitUntracked => "files.git.untracked",
+            TextKey::FilesGitDeleted => "files.git.deleted",
+            TextKey::FilesGitNoRepository => "files.git.no_repository",
+            TextKey::FilesGitOutside => "files.git.outside",
+            TextKey::FilesDiscardOpen => "files.discard.open",
+            TextKey::FilesDiscardConfirm => "files.discard.confirm",
+            TextKey::FilesDiscardYes => "files.discard.yes",
+            TextKey::FilesDiscardAtWork => "files.discard.at_work",
+            TextKey::FilesDiscardNewFile => "files.discard.new_file",
+            TextKey::FilesDiscardError => "files.discard.error",
+            TextKey::FilesDiffNone => "files.diff.none",
+            TextKey::FilesDiffUnknown => "files.diff.unknown",
+            TextKey::FilesDiffShortened => "files.diff.shortened",
+            TextKey::SessionsConflict => "sessions.conflict",
+            TextKey::SessionsConflictMark => "sessions.conflict_mark",
+            TextKey::ConsoleDropTitle => "console.drop.title",
+            TextKey::ConsoleDropHint => "console.drop.hint",
+            TextKey::ConsoleAttachmentList => "console.attachment.list",
+            TextKey::ConsoleAttachmentImage => "console.attachment.image",
+            TextKey::ConsoleAttachmentRemove => "console.attachment.remove",
+            TextKey::ConsoleAttachmentNotAnImage => "console.attachment.not_an_image",
+            TextKey::ConsoleAttachmentTooLarge => "console.attachment.too_large",
+            TextKey::ConsoleAttachmentTooMany => "console.attachment.too_many",
+            TextKey::ConsoleAttachmentBroken => "console.attachment.broken",
+            TextKey::ConsoleAttachmentNotSent => "console.attachment.not_sent",
+            TextKey::ConsoleAttachmentDismiss => "console.attachment.dismiss",
+            TextKey::ConsoleTemplatesOpen => "console.templates.open",
+            TextKey::ConsoleTemplatesEmpty => "console.templates.empty",
+            TextKey::ConsoleTemplatesUse => "console.templates.use",
+            TextKey::ConsoleTemplatesRename => "console.templates.rename",
+            TextKey::ConsoleTemplatesRemove => "console.templates.remove",
+            TextKey::ConsoleTemplatesName => "console.templates.name",
+            TextKey::ConsoleTemplatesNewName => "console.templates.new_name",
+            TextKey::ConsoleTemplatesSave => "console.templates.save",
+            TextKey::ConsoleTemplatesSaveHint => "console.templates.save_hint",
+            TextKey::ConsoleTemplatesRenameDone => "console.templates.rename_done",
+            TextKey::ConsoleTemplatesErrorBlankName => "console.templates.error.blank_name",
+            TextKey::ConsoleTemplatesErrorNameTooLong => "console.templates.error.name_too_long",
+            TextKey::ConsoleTemplatesErrorBlankText => "console.templates.error.blank_text",
+            TextKey::ConsoleTemplatesErrorNameTaken => "console.templates.error.name_taken",
+            TextKey::ConsoleTemplatesErrorStorage => "console.templates.error.storage",
+            TextKey::ConsoleQuickTitle => "console.quick.title",
+            TextKey::ConsoleQuickContinue => "console.quick.continue",
+            TextKey::ConsoleQuickStop => "console.quick.stop",
+            TextKey::ConsoleQuickExplain => "console.quick.explain",
+            TextKey::ConsoleQuickKey => "console.quick.key",
+            TextKey::ConsoleQuickSend => "console.quick.send",
+            TextKey::ConsolePastePlaceholder => "console.paste.placeholder",
+            TextKey::ConsolePasteChip => "console.paste.chip",
+            TextKey::ConsolePasteShow => "console.paste.show",
+            TextKey::ConsolePasteRemove => "console.paste.remove",
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashSet;
+
+    use super::*;
+
+    #[test]
+    fn every_key_has_its_own_id() {
+        let ids: HashSet<&str> = TextKey::ALL.iter().map(|key| key.id()).collect();
+
+        assert_eq!(ids.len(), TextKey::ALL.len());
+    }
+
+    #[test]
+    fn the_ui_gets_the_same_id_the_catalogs_use() {
+        for key in TextKey::ALL {
+            assert_eq!(serde_json::to_value(key).unwrap(), key.id());
+        }
+    }
+}

@@ -1,0 +1,46 @@
+[workspace]
+members = ["crates/tower-core", "crates/tower-app"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+tower-core = { path = "crates/tower-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+# Das Pseudo-Terminal für das echte Terminal einer Session.
+portable-pty = "0.9"
+# Rechnet Ortszeit in Zeitpunkte um (wann ein Limit neu beginnt). Nur die Uhr der lokalen Zone.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# Erzeugt die TypeScript-Typen der Schnittstelle (ADR 0008). Vorabversionen, deshalb fest
+# gepinnt: tauri-specta verlangt genau diese specta-Version.
+specta = { version = "=2.0.0-rc.28", features = ["derive"] }
+
+# Lint rules for all crates (ADR 0008)
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+# Errors are handled or passed on; tests may unwrap (clippy.toml)
+unwrap_used = "deny"
+expect_used = "deny"
+
+# Faster builds: dependencies without debug info, own code with line tables for readable backtraces
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

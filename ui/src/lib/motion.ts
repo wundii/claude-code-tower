@@ -1,0 +1,35 @@
+// What the animated parts of the UI share: durations that respect the user's wish for less
+// motion, and the way menus and cards come and go.
+
+import { cubicOut } from 'svelte/easing';
+import type { TransitionConfig } from 'svelte/transition';
+
+/** The duration for a transition, or none if the user asked the system for less motion. */
+export function motionDuration(milliseconds: number): number {
+  const lessMotion =
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  return lessMotion ? 0 : milliseconds;
+}
+
+/** Fades an element in or out while it moves a few pixels down from above. */
+export function pop(_node: Element, { duration }: { duration: number }): TransitionConfig {
+  return {
+    duration: motionDuration(duration),
+    easing: cubicOut,
+    css: (progress) =>
+      `opacity: ${progress}; transform: translateY(${(progress - 1) * 6}px) scale(${0.98 + progress * 0.02})`,
+  };
+}
+
+/** Moves an element in from the right edge of its place, or out to it. */
+export function slideFromRight(
+  _node: Element,
+  { duration }: { duration: number },
+): TransitionConfig {
+  return {
+    duration: motionDuration(duration),
+    easing: cubicOut,
+    css: (progress) => `transform: translateX(${(1 - progress) * 100}%)`,
+  };
+}

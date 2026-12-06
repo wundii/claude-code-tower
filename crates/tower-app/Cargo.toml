@@ -1,0 +1,32 @@
+[package]
+name = "tower-app"
+description = "Tower's bridge: opens the window and passes commands from the UI to the core (ADR 0002)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "tower"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tower-core.workspace = true
+tauri = { version = "2", features = [] }
+# Der Ordner-Dialog des Systems (Spec 0001, P1)
+tauri-plugin-dialog = "2"
+serde.workspace = true
+serde_json.workspace = true
+# Die IDs neuer Sessions
+uuid = { version = "1", features = ["v4"] }
+specta.workspace = true
+# Vorabversionen, fest gepinnt (siehe Cargo.toml im Wurzelordner)
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
+specta-typescript = "=0.0.15"
+
+
+[lints]
+workspace = true

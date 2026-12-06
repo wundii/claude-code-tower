@@ -1,0 +1,666 @@
+// A bridge without a core: it answers with example data generated from the core and keeps
+// changes in memory. For the browser, tests and screenshots (ADR 0008).
+
+import type {
+  DiscardError,
+  FileDiff,
+  SessionConflict,
+  SessionFiles,
+  Account,
+  AccountError,
+  FileView,
+  TimelineEntry,
+  AccountUsage,
+  UsageError,
+  Stash,
+  StashContent,
+  AppShell,
+  ConversationChange,
+  Entry,
+  PermissionMode,
+  Project,
+  ToolCall,
+  ProjectError,
+  ResumableSession,
+  Session,
+  SlashCommand,
+  SearchResult,
+  Template,
+  TemplateError,
+} from './generated/bindings';
+import exampleAppShell from './generated/example-app-shell.json';
+import exampleProjects from './generated/example-projects.json';
+import exampleResumableSessions from './generated/example-resumable-sessions.json';
+import exampleFile from './generated/example-file.json';
+import exampleSessions from './generated/example-sessions.json';
+import exampleStashes from './generated/example-stashes.json';
+import exampleSearch from './generated/example-search.json';
+import exampleSessionFiles from './generated/example-session-files.json';
+import type { Bridge, FileDrag } from '.';
+
+/** The only example project that has earlier sessions. */
+export const EXAMPLE_PROJECT_WITH_SESSIONS = '/home/beispiel/Projekte/claude-code-tower';
+
+/** The one text the example's search over all sessions finds something for. */
+export const EXAMPLE_SEARCH_TEXT = exampleSearch.text;
+
+/** What the example answers to every message. */
+export const EXAMPLE_ANSWER = 'Das ist eine Beispielantwort. Hier läuft kein Claude Code.';
+
+/** A session nothing is known about yet. */
+const NO_DETAILS = {
+  model: null,
+  permissionMode: null,
+  contextTokens: null,
+  contextWindow: null,
+  costMilliUsd: null,
+};
+
+/** What the example's terminal shows first. */
+export const EXAMPLE_TERMINAL_GREETING =
+  'Claude Code (Beispiel) – hier liefe das echte Terminal der Session.';
+
+/** What the example says Tower uses of the memory. */
+export const EXAMPLE_MEMORY_MEGABYTES = 184;
+
+/** The folder the example's folder dialog "picks". */
+export const EXAMPLE_NEW_FOLDER = '/home/beispiel/Projekte/neues-projekt';
+
+/** The account of the example's "Claude Code". */
+const EXAMPLE_MAIN_ACCOUNT: Account = {
+  name: 'main',
+  folder: '/home/beispiel/.claude',
+  main: true,
+};
+
+/** The largest image the example lets go along with a message, as the core does. */
+export const EXAMPLE_MOST_IMAGE_BYTES = 3_700_000;
+
+/** The name of the window event that plays files dragged over the example's window. */
+export const EXAMPLE_DRAG_EVENT = 'tower-example-drag';
+
+/** The templates the example starts with. */
+export const EXAMPLE_TEMPLATES: Template[] = [
+  {
+    name: 'Review',
+    text: 'Sieh dir den Diff an und sag mir, was fehlt oder riskant ist. Ändere nichts.',
+  },
+  {
+    name: 'Tests ergänzen',
+    text: 'Schreib Tests für das, was du gerade geändert hast, und lass sie laufen.',
+  },
+];
+
+function folderName(path: string): string {
+  return path.split('/').filter(Boolean).pop() ?? path;
+}
+
+export function createExampleBridge(options: { empty?: boolean; folder?: string } = {}): Bridge {
+  let projects: Project[] = options.empty ? [] : (exampleProjects as Project[]);
+
+  let sessions: Session[] = options.empty ? [] : (exampleSessions.sessions as Session[]);
+  const conversations = new Map<string, Entry[]>(
+    Object.entries(exampleSessions.conversations as Record<string, Entry[]>),
+  );
+  const sessionListeners: ((session: Session) => void)[] = [];
+  const closedListeners: ((sessionId: string) => void)[] = [];
+  const conversationListeners: ((change: ConversationChange) => void)[] = [];
+  const terminalListeners: ((sessionId: string, bytes: Uint8Array) => void)[] = [];
+  let newSessions = 0;
+  // The files of the example sessions and their diffs; discarding a change alters them.
+  const sessionFiles = new Map<string, SessionFiles>(
+    Object.entries(exampleSessionFiles.files as Record<string, SessionFiles>),
+  );
+  const fileDiffs = new Map<string, FileDiff>(
+    Object.entries(exampleSessionFiles.diffs as Record<string, FileDiff>),
+  );
+  let accounts: Account[] = [EXAMPLE_MAIN_ACCOUNT];
+  /** The account of each session that does not run on the main one, by session id. */
+  const sessionAccounts = new Map<string, string>();
+
+  function onAccount(session: Session, account: string | null | undefined): Session {
+    if (account != null && account !== EXAMPLE_MAIN_ACCOUNT.name) {
+      sessionAccounts.set(session.id, account);
+    }
+    return session;
+  }
+
+  // Answers a request of the example: the entry changes and the session "works" on.
+  function settle(sessionId: string, change: (entry: Entry) => Entry): void {
+    const entries = (conversations.get(sessionId) ?? []).map(change);
+    conversations.set(sessionId, entries);
+    conversationListeners.forEach((listener) => listener({ sessionId, from: 0, entries }));
+
+    const session = sessions.find((candidate) => candidate.id === sessionId);
+    if (!session) return;
+    const changed: Session = { ...session, state: 'working' };
+    sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
+    sessionListeners.forEach((listener) => listener(changed));
+  }
+
+  function inState(session: Session, state: Session['state']): Session {
+    const changed: Session = { ...session, state };
+    sessions = sessions.map((candidate) => (candidate.id === session.id ? changed : candidate));
+    sessionListeners.forEach((listener) => listener(changed));
+    return changed;
+  }
+
+  function open(session: Session): Session {
+    sessions = [...sessions, session];
+    conversations.set(session.id, []);
+    sessionListeners.forEach((listener) => listener(session));
+    return session;
+  }
+
+  // Pins or mutes a session of the example, or takes that back.
+  function mark(sessionId: string, marks: Partial<Pick<Session, 'pinned' | 'muted'>>): Session {
+    const session = sessions.find((candidate) => candidate.id === sessionId);
+    if (!session) throw { kind: 'unknownSession' };
+
+    const changed: Session = { ...session, ...marks };
+    sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
+    sessionListeners.forEach((listener) => listener(changed));
+    return changed;
+  }
+
+  // The example has no process to ask: the session is in the mode at once.
+  function inMode(sessionId: string, mode: PermissionMode): Session {
+    const session = sessions.find((candidate) => candidate.id === sessionId);
+    if (!session) throw { kind: 'unknownSession' };
+
+    const details = { ...session.details, permissionMode: mode };
+    const changed: Session = { ...session, details };
+    sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
+    sessionListeners.forEach((listener) => listener(changed));
+    return changed;
+  }
+
+  let templates: Template[] = options.empty ? [] : [...EXAMPLE_TEMPLATES];
+
+  // Like the core: a template needs a name nobody else has, whatever its case.
+  function templateNamed(name: string, except?: Template): Template | undefined {
+    const wanted = name.trim().toLowerCase();
+    return templates.find(
+      (template) => template !== except && template.name.toLowerCase() === wanted,
+    );
+  }
+
+  function refuseTemplate(error: TemplateError): never {
+    throw error;
+  }
+
+  // The example answers at once, with a fixed text.
+  function answer(sessionId: string, text: string): void {
+    const session = sessions.find((candidate) => candidate.id === sessionId);
+    const conversation = conversations.get(sessionId);
+    if (!session || !conversation) throw { kind: 'unknownSession' };
+
+    const added: Entry[] = [
+      { kind: 'user', text, sentSeconds: Math.floor(Date.now() / 1000) },
+      { kind: 'assistant', text: EXAMPLE_ANSWER, streaming: false },
+    ];
+    const from = conversation.length;
+    conversations.set(sessionId, [...conversation, ...added]);
+    conversationListeners.forEach((listener) => listener({ sessionId, from, entries: added }));
+
+    const changed: Session = { ...session, title: session.title ?? text, state: 'yourTurn' };
+    sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
+    sessionListeners.forEach((listener) => listener(changed));
+  }
+
+  return {
+    loadAppShell: async () => exampleAppShell as AppShell,
+
+    listProjects: async () => [...projects],
+
+    chooseFolder: async () => options.folder ?? EXAMPLE_NEW_FOLDER,
+
+    addProject: async (path) => {
+      if (!path.startsWith('/')) {
+        const error: ProjectError = { kind: 'notAFolder', path };
+        throw error;
+      }
+
+      const known = projects.find((project) => project.path === path);
+      if (known) return known;
+
+      const project: Project = {
+        path,
+        name: folderName(path),
+        folderMissing: false,
+        branch: null,
+        stashes: 0,
+      };
+      projects = [...projects, project];
+      return project;
+    },
+
+    removeProject: async (path) => {
+      if (sessions.some((session) => session.projectPath === path)) {
+        const error: ProjectError = { kind: 'hasSessions' };
+        throw error;
+      }
+
+      projects = projects.filter((project) => project.path !== path);
+    },
+
+    // Only the main account has earlier sessions.
+    listResumableSessions: async (projectPath, account) =>
+      projectPath === EXAMPLE_PROJECT_WITH_SESSIONS &&
+      (account == null || account === EXAMPLE_MAIN_ACCOUNT.name)
+        ? (exampleResumableSessions as ResumableSession[])
+        : [],
+
+    // Like the core: the pinned ones first, each group in the order it was opened.
+    listSessions: async () => [
+      ...sessions.filter((session) => session.pinned),
+      ...sessions.filter((session) => !session.pinned),
+    ],
+
+    listAccounts: async () => [...accounts],
+
+    addAccount: async (name, path) => {
+      const fail = (error: AccountError): never => {
+        throw error;
+      };
+      const trimmed = name.trim();
+      if (trimmed === '') fail({ kind: 'blankName' });
+      const lower = trimmed.toLowerCase();
+      if (accounts.some((account) => account.name.toLowerCase() === lower)) {
+        fail({ kind: 'nameTaken' });
+      }
+      if (!path.startsWith('/')) fail({ kind: 'notAFolder', path });
+      if (accounts.some((account) => account.folder === path)) fail({ kind: 'folderTaken' });
+
+      const account: Account = { name: trimmed, folder: path, main: false };
+      accounts = [...accounts, account];
+      return account;
+    },
+
+    removeAccount: async (name) => {
+      const account = accounts.find((candidate) => candidate.name === name);
+      let error: AccountError | null = null;
+      if (!account) error = { kind: 'unknown' };
+      else if (account.main) error = { kind: 'main' };
+      else if ([...sessionAccounts.values()].includes(name)) error = { kind: 'inUse' };
+      if (error) throw error;
+
+      accounts = accounts.filter((candidate) => candidate.name !== name);
+    },
+
+    startFreshSession: async (projectPath, account) =>
+      onAccount(
+        open({
+          id: `beispiel-neu-${++newSessions}`,
+          projectPath,
+          title: null,
+          state: 'resting',
+          queued: [],
+          details: NO_DETAILS,
+          background: [],
+          turnTokens: 0,
+          pinned: false,
+          muted: false,
+          suggestion: null,
+        }),
+        account,
+      ),
+
+    resumeSession: async (projectPath, sessionId, title, account) =>
+      sessions.find((session) => session.id === sessionId) ??
+      onAccount(
+        open({
+          id: sessionId,
+          projectPath,
+          title,
+          state: 'resting',
+          queued: [],
+          details: NO_DETAILS,
+          background: [],
+          turnTokens: 0,
+          pinned: false,
+          muted: false,
+          suggestion: null,
+        }),
+        account,
+      ),
+
+    renameSession: async (sessionId, name) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+
+      // The example knows no title of Claude Code to go back to.
+      const changed: Session = { ...session, title: name.trim() || session.title };
+      sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
+      sessionListeners.forEach((listener) => listener(changed));
+      return changed;
+    },
+
+    pinSession: async (sessionId, pinned) => mark(sessionId, { pinned }),
+
+    muteSession: async (sessionId, muted) => mark(sessionId, { muted }),
+
+    // The example has no Claude Code to run: its terminal greets and shows what is typed.
+    openTerminal: async (sessionId, command) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+      if (session.state === 'working' || session.state === 'needsYou') throw { kind: 'atWork' };
+
+      const changed = inState(session, 'inTerminal');
+      const greeting = `${EXAMPLE_TERMINAL_GREETING}\r\n\r\n> ${command ?? ''}`;
+      terminalListeners.forEach((listener) =>
+        listener(sessionId, new TextEncoder().encode(greeting)),
+      );
+      return changed;
+    },
+
+    writeTerminal: async (sessionId, input) => {
+      const shown = input.replaceAll('\r', '\r\n> ');
+      terminalListeners.forEach((listener) => listener(sessionId, new TextEncoder().encode(shown)));
+    },
+
+    resizeTerminal: async () => {},
+
+    closeTerminal: async (sessionId) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+
+      return inState(session, 'resting');
+    },
+
+    onTerminalOutput: (listener) => {
+      terminalListeners.push(listener);
+    },
+
+    loadConversation: async (sessionId) => conversations.get(sessionId) ?? null,
+
+    // Every example session takes the same commands.
+    loadSlashCommands: async () => exampleSessions.slashCommands as SlashCommand[],
+
+    loadToolCall: async (_sessionId, toolId) =>
+      (exampleSessions.toolCalls as Record<string, ToolCall>)[toolId] ?? null,
+
+    loadUsage: async () => exampleSessions.usage as AccountUsage[],
+
+    // The example asks nobody: a moment later the fixed values are back. An account without
+    // values of its own gets those of the first one.
+    refreshUsage: async (account) => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const unknown: UsageError = { kind: 'unknownAccount' };
+      if (!accounts.some((known) => known.name === account)) throw unknown;
+
+      const usage = exampleSessions.usage as AccountUsage[];
+      const own = usage.find((known) => known.account === account);
+      return own ?? { ...usage[0]!, account };
+    },
+
+    // The example is no Tower: a fixed number stands in.
+    loadMemory: async () => EXAMPLE_MEMORY_MEGABYTES,
+
+    // The example has one file's text, whatever the path. A path that says so is missing.
+    loadFile: async (path) =>
+      path.includes('fehlt')
+        ? { kind: 'missing' }
+        : ({ ...exampleFile, path: path.startsWith('/') ? path : exampleFile.path } as FileView),
+
+    // The example has no editor to start.
+    openInEditor: async () => {},
+
+    // Only the first example session has changed something.
+    loadSessionTimeline: async (sessionId) =>
+      sessionId === exampleSessions.timeline[0]?.sessionId
+        ? (exampleSessions.timeline as TimelineEntry[])
+        : [],
+
+    loadProjectTimeline: async (projectPath) =>
+      projectPath === EXAMPLE_PROJECT_WITH_SESSIONS
+        ? (exampleSessions.timeline as TimelineEntry[])
+        : [],
+
+    loadGlobalTimeline: async () => exampleSessions.timeline as TimelineEntry[],
+    // The example knows the hits of one text only. A text of one character is too short.
+    searchSessions: async (text, withTools) => {
+      const typed = text.trim().toLowerCase();
+      if (typed !== EXAMPLE_SEARCH_TEXT) {
+        return { sessions: [], more: false, tooShort: typed.length < 2 };
+      }
+
+      return (withTools ? exampleSearch.foundWithTools : exampleSearch.found) as SearchResult;
+    },
+
+    // The example's turn ends at once when it is stopped.
+    stopTurn: async (sessionId) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+      if (session.state !== 'working' && session.state !== 'needsYou') return;
+
+      const conversation = conversations.get(sessionId) ?? [];
+      const added: Entry[] = [{ kind: 'notice', notice: { kind: 'turnStopped' } }];
+      conversations.set(sessionId, [...conversation, ...added]);
+      conversationListeners.forEach((listener) =>
+        listener({ sessionId, from: conversation.length, entries: added }),
+      );
+      const changed: Session = { ...session, state: 'yourTurn', background: [] };
+      sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
+      sessionListeners.forEach((listener) => listener(changed));
+    },
+
+    // The example's work beside the turn ends at once when it is stopped.
+    stopTask: async (sessionId, taskId) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+
+      if (session.background.some((task) => task.id === taskId)) {
+        const background = session.background.filter((task) => task.id !== taskId);
+        const changed: Session = { ...session, background };
+        sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
+        sessionListeners.forEach((listener) => listener(changed));
+      }
+
+      const conversation = conversations.get(sessionId) ?? [];
+      const from = conversation.findIndex(
+        (entry) => entry.kind === 'tool' && entry.task === taskId,
+      );
+      if (from < 0) return;
+
+      const after = conversation.map((entry): Entry =>
+        entry.kind === 'tool' && entry.task === taskId
+          ? {
+              ...entry,
+              task: null,
+              outcome: entry.outcome === 'running' ? 'failed' : entry.outcome,
+            }
+          : entry,
+      );
+      conversations.set(sessionId, after);
+      conversationListeners.forEach((listener) =>
+        listener({ sessionId, from, entries: after.slice(from) }),
+      );
+    },
+
+    setPermissionMode: async (sessionId, mode) => inMode(sessionId, mode),
+
+    // Like the core: the offered mode after the session's own, or the first.
+    nextPermissionMode: async (sessionId) => {
+      const offered = (exampleAppShell as AppShell).permissionModes;
+      const current = sessions.find((candidate) => candidate.id === sessionId)?.details
+        .permissionMode;
+      const position = current ? offered.indexOf(current) : -1;
+
+      return inMode(sessionId, offered[(position + 1) % offered.length]!);
+    },
+
+    // Only the project that says it has stashes has some.
+    listStashes: async (projectPath) => {
+      const project = projects.find((candidate) => candidate.path === projectPath);
+
+      return project && project.stashes > 0 ? (exampleStashes.stashes as Stash[]) : [];
+    },
+
+    loadStash: async (_projectPath, index) =>
+      (exampleStashes.contents as Record<string, StashContent>)[`${index}`] ?? null,
+
+    // A session without example files has touched none.
+    loadSessionFiles: async (sessionId) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) return null;
+
+      return {
+        files: sessionFiles.get(sessionId)?.files ?? [],
+        atWork: session.state === 'working' || session.state === 'needsYou',
+      };
+    },
+
+    loadFileDiff: async (_sessionId, path) => fileDiffs.get(path) ?? null,
+
+    // The example has no Git: the file just counts as unchanged from now on.
+    discardFileChange: async (sessionId, path) => {
+      const fail = (error: DiscardError): never => {
+        throw error;
+      };
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) return fail({ kind: 'unknownSession' });
+      if (session.state === 'working' || session.state === 'needsYou') fail({ kind: 'atWork' });
+      const listed = sessionFiles.get(sessionId);
+      const file = listed?.files.find((candidate) => candidate.path === path);
+      if (!listed || !file) return fail({ kind: 'notOfSession' });
+      if (!file.discardable) fail({ kind: 'nothingToDiscard' });
+
+      for (const [id, other] of sessionFiles) {
+        const files = other.files.map((candidate) =>
+          candidate.path === path
+            ? { ...candidate, git: 'unchanged' as const, discardable: false }
+            : candidate,
+        );
+        sessionFiles.set(id, { ...other, files });
+      }
+      fileDiffs.set(path, { diff: '', shortened: false });
+    },
+
+    loadFileConflicts: async () =>
+      (exampleSessionFiles.conflicts as SessionConflict[]).filter((conflict) =>
+        sessions.some((session) => session.id === conflict.sessionId),
+      ),
+
+    sendMessage: async (sessionId, text) => answer(sessionId, text),
+
+    // Like the core: the conversation shows `shown` and a mark for each image.
+    sendComposedMessage: async (sessionId, text, shown, images) => {
+      if (images.some((image) => !image.mediaType.startsWith('image/'))) {
+        throw { kind: 'attachment', error: { kind: 'notAnImage' } };
+      }
+
+      const marks = images.map((_, index) => `[Image #${index + 1}]`).join(' ');
+      answer(sessionId, [(shown ?? text).trimEnd(), marks].filter(Boolean).join('\n'));
+    },
+
+    checkImage: async (mediaType, bytes) => {
+      if (!mediaType.startsWith('image/')) throw { kind: 'notAnImage' };
+      if (bytes > EXAMPLE_MOST_IMAGE_BYTES) {
+        throw { kind: 'tooLarge', mostBytes: EXAMPLE_MOST_IMAGE_BYTES };
+      }
+    },
+
+    // Like the core: relative to the project folder inside it, in quotes with a blank.
+    mentionFiles: async (projectPath, paths) =>
+      paths
+        .map((path) =>
+          path.startsWith(`${projectPath}/`) ? path.slice(projectPath.length + 1) : path,
+        )
+        .map((path) => (/\s/.test(path) ? `@"${path}" ` : `@${path} `))
+        .join(''),
+
+    listTemplates: async () => [...templates],
+
+    addTemplate: async (name, text) => {
+      if (name.trim() === '') refuseTemplate({ kind: 'blankName' });
+      if (text.trim() === '') refuseTemplate({ kind: 'blankText' });
+      if (templateNamed(name)) refuseTemplate({ kind: 'nameTaken' });
+
+      templates = [...templates, { name: name.trim(), text }];
+      return [...templates];
+    },
+
+    renameTemplate: async (name, newName) => {
+      const renamed = templateNamed(name) ?? refuseTemplate({ kind: 'unknown' });
+      if (newName.trim() === '') refuseTemplate({ kind: 'blankName' });
+      if (templateNamed(newName, renamed)) refuseTemplate({ kind: 'nameTaken' });
+
+      templates = templates.map((template) =>
+        template === renamed ? { ...template, name: newName.trim() } : template,
+      );
+      return [...templates];
+    },
+
+    removeTemplate: async (name) => {
+      const removed = templateNamed(name) ?? refuseTemplate({ kind: 'unknown' });
+
+      templates = templates.filter((template) => template !== removed);
+      return [...templates];
+    },
+
+    // Nobody drags files into the example: a test plays it with an event on the window.
+    onFilesDragged: (listener) => {
+      window.addEventListener(EXAMPLE_DRAG_EVENT, (event) =>
+        listener((event as CustomEvent<FileDrag>).detail),
+      );
+    },
+
+    decidePermission: async (sessionId, requestId, allow) => {
+      settle(sessionId, (entry) =>
+        entry.kind === 'permission' && entry.requestId === requestId
+          ? { ...entry, decision: allow ? 'allowed' : 'denied' }
+          : entry,
+      );
+    },
+
+    answerQuestions: async (sessionId, requestId, picked) => {
+      settle(sessionId, (entry) =>
+        entry.kind === 'question' && entry.requestId === requestId
+          ? {
+              ...entry,
+              answer: { kind: 'given', answers: picked.map((labels) => labels.join(', ')) },
+            }
+          : entry,
+      );
+    },
+
+    closeSession: async (sessionId, evenAtWork) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+      const atWork = session.state === 'working' || session.state === 'needsYou';
+      if (atWork && !evenAtWork) throw { kind: 'atWork' };
+
+      sessions = sessions.filter((candidate) => candidate.id !== sessionId);
+      conversations.delete(sessionId);
+      sessionAccounts.delete(sessionId);
+      closedListeners.forEach((listener) => listener(sessionId));
+    },
+
+    // The example has nothing to quit.
+    quit: async () => {},
+
+    // The example runs in a browser, which has its own window.
+    startWindowDrag: () => {},
+    minimizeWindow: () => {},
+    toggleMaximizeWindow: () => {},
+    closeWindow: () => {},
+
+    onSessionClosed: (listener) => {
+      closedListeners.push(listener);
+    },
+
+    onQuitRequested: () => {},
+
+    onSessionChanged: (listener) => {
+      sessionListeners.push(listener);
+    },
+
+    // The example's usage never changes.
+    onUsageChanged: () => {},
+
+    onConversationChanged: (listener) => {
+      conversationListeners.push(listener);
+    },
+  };
+}

@@ -1,0 +1,59 @@
+# Bereitet einen Lauf vor: Dev-Image bauen (ADR 0007) und die Caches einhängen. Danach laufen
+# dieselben `make`-Befehle wie lokal.
+name: Dev-Container vorbereiten
+description: Baut das Dev-Image mit Cache und hängt die Caches für Cargo und den Build ein.
+
+inputs:
+  cache-name:
+    description: Name für den Cache des Build-Ordners, je Job einer (leer = Build-Ordner nicht sichern)
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Umgebung setzen
+      shell: bash
+      run: |
+        mkdir -p .ci/cargo-registry .ci/cargo-git
+        {
+          echo "CARGO_REGISTRY_DIR=$PWD/.ci/cargo-registry"
+          echo "CARGO_GIT_DIR=$PWD/.ci/cargo-git"
+          echo "CARGO_PROFILE_DEV_INCREMENTAL=false"
+          echo "TZ=Europe/Berlin"
+          echo "HOST_UID=$(id -u)"
+          echo "HOST_GID=$(id -g)"
+        } >> "$GITHUB_ENV"
+
+    - name: Cache für Cargo (Registry und Git)
+      uses: actions/cache@v6
+      with:
+        path: .ci
+        key: cargo-${{ hashFiles('Cargo.lock') }}
+        restore-keys: cargo-
+
+    - name: Cache für den Build-Ordner
+      if: inputs.cache-name != ''
+      uses: actions/cache@v6
+      with:
+        path: target
+        key: target-${{ inputs.cache-name }}-${{ hashFiles('Cargo.lock', 'docker/dev.Dockerfile') }}-${{ github.sha }}
+        restore-keys: |
+          target-${{ inputs.cache-name }}-${{ hashFiles('Cargo.lock', 'docker/dev.Dockerfile') }}-
+
+    - uses: docker/setup-buildx-action@v4
+
+    # Derselbe Name wie in compose.yaml: `docker compose run` nimmt dann dieses Image und baut
+    # nicht noch einmal.
+    - name: Dev-Image bauen
+      uses: docker/build-push-action@v7
+      with:
+        context: .
+        file: docker/dev.Dockerfile
+        build-args: |
+          UID=${{ env.HOST_UID }}
+          GID=${{ env.HOST_GID }}
+        tags: claude-code-tower-dev:latest
+        load: true
+        cache-from: type=gha,scope=dev-image
+        cache-to: type=gha,scope=dev-image,mode=max

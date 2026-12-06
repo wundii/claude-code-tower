@@ -1,0 +1,389 @@
+<script lang="ts">
+  // The side bar when it is collapsed: a narrow rail. Each project is a badge with its
+  // initials, each session a dot in the colour of its state, and the limits are rings. A
+  // click on the rings of an account asks Claude Code for its values as they are now.
+  import type { AccountUsage, Limit, Session } from './bridge';
+  import type { Translate } from './i18n';
+  import type { ProjectsState } from './projects.svelte';
+  import type { SessionsState } from './sessions.svelte';
+
+  let {
+    projects,
+    sessions,
+    accounts,
+    t,
+    refreshing = [],
+    onRefresh = () => {},
+  }: {
+    projects: ProjectsState;
+    sessions: SessionsState;
+    accounts: AccountUsage[];
+    t: Translate;
+    /** The accounts whose values are being asked for right now. */
+    refreshing?: string[];
+    /** The user wants the values of this account as they are now. */
+    onRefresh?: (account: string) => void;
+  } = $props();
+
+  /** From here on a ring warns that the limit is close. */
+  const HIGH_PERCENT = 80;
+  /** The length of a ring's line, for a radius of 15. */
+  const RING = 2 * Math.PI * 15;
+
+  /** Two letters that stand for the project: of its first two words, or its first two. */
+  function initials(name: string): string {
+    const words = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const letters =
+      words.length > 1 ? words[0]!.charAt(0) + words[1]!.charAt(0) : (words[0] ?? name).slice(0, 2);
+
+    return letters.toUpperCase();
+  }
+
+  function pick(session: Session) {
+    projects.select(session.projectPath);
+    void sessions.select(session.id);
+  }
+
+  function rings(usage: AccountUsage): { name: string; limit: Limit }[] {
+    const all = [
+      { name: t('usage.five_hour'), limit: usage.fiveHour },
+      { name: t('usage.seven_day'), limit: usage.sevenDay },
+    ];
+
+    return all.flatMap(({ name, limit }) => (limit ? [{ name, limit }] : []));
+  }
+</script>
+
+<div class="rail">
+  <div class="projects">
+    {#each projects.list as project (project.path)}
+      <div class="project">
+        <button
+          type="button"
+          class="badge"
+          class:selected={project.path === projects.selectedPath}
+          class:missing={project.folderMissing}
+          aria-label={project.name}
+          title={project.name}
+          onclick={() => projects.select(project.path)}
+        >
+          {initials(project.name)}
+        </button>
+        {#each sessions.ofProject(project.path) as session (session.id)}
+          {@const title = session.title ?? t('sessions.untitled')}
+          <button
+            type="button"
+            class="session {session.state}"
+            class:pinned={session.pinned}
+            class:muted={session.muted}
+            aria-label={title}
+            aria-current={session.id === sessions.selectedId ? 'true' : undefined}
+            {title}
+            onclick={() => pick(session)}
+          >
+            <span class="dot" aria-hidden="true"></span>
+            {#if session.pinned}
+              <svg class="pin" aria-hidden="true" width="7" height="9" viewBox="0 0 10 12">
+                <path
+                  d="M3 1h4l-.5 3.5L8.5 7h-7l2-2.5L3 1Z"
+                  fill="currentColor"
+                  stroke="currentColor"
+                  stroke-linejoin="round"
+                />
+                <path d="M5 7v4" stroke="currentColor" stroke-linecap="round" />
+              </svg>
+            {/if}
+          </button>
+        {/each}
+      </div>
+    {/each}
+  </div>
+
+  <div class="usage">
+    {#each accounts as usage (usage.account)}
+      <!-- The whole group takes the click. The button with the name is the same for the
+           keyboard and for screen readers, so the rings keep their own meaning. -->
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+      <div
+        class="account"
+        class:refreshing={refreshing.includes(usage.account)}
+        role="group"
+        aria-label={usage.account}
+        onclick={() => onRefresh(usage.account)}
+      >
+        <button
+          type="button"
+          class="name"
+          aria-label={t('usage.refresh', { account: usage.account })}
+          aria-busy={refreshing.includes(usage.account)}
+          title={usage.account}
+        >
+          {usage.account}
+        </button>
+        {#each rings(usage) as { name, limit } (name)}
+          {@const spoken = t('usage.ring', { limit: name, percent: `${limit.usedPercent}` })}
+          <div
+            class="ring"
+            class:high={limit.usedPercent >= HIGH_PERCENT}
+            role="meter"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow={limit.usedPercent}
+            aria-label={spoken}
+            title={spoken}
+          >
+            <svg aria-hidden="true" width="38" height="38" viewBox="0 0 38 38">
+              <circle class="track" cx="19" cy="19" r="15" />
+              <circle
+                class="used"
+                cx="19"
+                cy="19"
+                r="15"
+                stroke-dasharray="{(Math.min(limit.usedPercent, 100) / 100) * RING} {RING}"
+              />
+            </svg>
+            <span class="percent">{limit.usedPercent}</span>
+          </div>
+        {/each}
+      </div>
+    {/each}
+  </div>
+</div>
+
+<style>
+  .rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    padding: 10px 0 12px;
+  }
+
+  button {
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .projects {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    align-items: center;
+    width: 100%;
+    min-height: 0;
+    padding-top: 4px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .project {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-text-normal);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 10px;
+    transition:
+      border-color 150ms,
+      color 150ms;
+  }
+
+  .badge:hover {
+    color: var(--color-text-strong);
+    border-color: var(--color-brand-secondary);
+  }
+
+  .badge.selected {
+    color: var(--color-text-strong);
+    background: color-mix(in srgb, var(--color-brand-primary) 22%, var(--color-surface-raised));
+    border-color: var(--color-brand-primary);
+  }
+
+  .badge.missing {
+    opacity: 0.5;
+  }
+
+  .session {
+    --state: var(--color-signal-ended);
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 20px;
+    border-radius: 6px;
+  }
+
+  /* The small pin beside the dot of a pinned session. */
+  .pin {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    color: var(--color-text-muted);
+  }
+
+  /* A muted session does not ask for attention: its dot has no colour and no glow. */
+  .session.muted {
+    --state: var(--color-text-muted);
+  }
+
+  .session.muted .dot {
+    box-shadow: none;
+    opacity: 0.6;
+  }
+
+  .session.working {
+    --state: var(--color-signal-working);
+  }
+
+  .session.yourTurn {
+    --state: var(--color-signal-your-turn);
+  }
+
+  .session.needsYou {
+    --state: var(--color-signal-needs-you);
+  }
+
+  .session.inTerminal {
+    --state: var(--color-signal-background);
+  }
+
+  .session:hover,
+  .session[aria-current='true'] {
+    background: color-mix(in srgb, var(--state) 24%, transparent);
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    background: var(--state);
+    border-radius: 50%;
+    box-shadow: 0 0 8px color-mix(in srgb, var(--state) 70%, transparent);
+  }
+
+  .session.resting .dot {
+    box-shadow: none;
+  }
+
+  .usage {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-surface-line);
+  }
+
+  /* The name of the account the rings below it belong to. */
+  .account {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    width: 44px;
+    cursor: pointer;
+  }
+
+  .account:hover .name {
+    color: var(--color-text-normal);
+  }
+
+  /* While Claude Code is asked, the rings breathe. */
+  .refreshing .ring {
+    animation: asking 1200ms ease-in-out infinite;
+  }
+
+  @keyframes asking {
+    50% {
+      opacity: 0.4;
+    }
+  }
+
+  .account:not(:first-child) {
+    padding-top: 8px;
+    border-top: 1px solid var(--color-surface-line);
+  }
+
+  .name {
+    max-width: 100%;
+    overflow: hidden;
+    font-family: var(--font-code);
+    font-size: 10px;
+    color: var(--color-text-faint);
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ring {
+    --used: var(--color-brand-secondary-end);
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+  }
+
+  .ring.high {
+    --used: var(--color-brand-primary);
+  }
+
+  .ring svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+
+  circle {
+    fill: none;
+    stroke-width: 3.5;
+  }
+
+  .track {
+    stroke: var(--color-surface-line);
+  }
+
+  .used {
+    stroke: var(--used);
+    stroke-linecap: round;
+    transition: stroke-dasharray 500ms ease-out;
+  }
+
+  .percent {
+    font-family: var(--font-code);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .used {
+      transition: none;
+    }
+
+    /* Without motion the rings stay dimmed until the answer is here. */
+    .refreshing .ring {
+      opacity: 0.5;
+      animation: none;
+    }
+  }
+</style>

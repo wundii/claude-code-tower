@@ -1,0 +1,219 @@
+<script lang="ts">
+  // The session at a glance, below the composer: its model, its permission mode, how full
+  // its context is and what it has cost. What is not known yet is left out.
+  import ChipMenu from './ChipMenu.svelte';
+  import type { Locale, PermissionMode, SessionDetails } from './bridge';
+  import type { Translate } from './i18n';
+  import { modelName } from './modelName';
+  import { modeName } from './permissionMode';
+
+  let {
+    details,
+    locale,
+    t,
+    models = [],
+    efforts = [],
+    modes = [],
+    onCommand = () => {},
+    onMode = () => {},
+  }: {
+    details: SessionDetails;
+    locale: Locale;
+    t: Translate;
+    /** The models the session can change to. Without them the choice opens in the terminal. */
+    models?: string[];
+    /** The levels of effort the session can change to. */
+    efforts?: string[];
+    /** The permission modes the session can change to. */
+    modes?: PermissionMode[];
+    /** Changes the session to the permission mode. */
+    onMode?: (mode: PermissionMode) => void;
+    /** Sends a command to the session, e.g. `/model opus`. */
+    onCommand?: (command: string) => void;
+  } = $props();
+
+  /** From here on the context is nearly full. */
+  const HIGH_PERCENT = 80;
+
+  const percent = $derived(
+    details.contextTokens != null && details.contextWindow
+      ? Math.min(100, Math.round((details.contextTokens / details.contextWindow) * 100))
+      : null,
+  );
+  const tokens = $derived(
+    details.contextTokens != null
+      ? new Intl.NumberFormat(locale, { notation: 'compact' }).format(details.contextTokens)
+      : null,
+  );
+  // Claude Code counts the cost in US dollars.
+  const cost = $derived(
+    details.costMilliUsd != null
+      ? new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(
+          details.costMilliUsd / 1000,
+        )
+      : null,
+  );
+</script>
+
+<div class="details" role="group" aria-label={t('console.details.label')}>
+  <!-- A session that has not answered yet does not know its model. -->
+  {#if models.length > 0}
+    <ChipMenu
+      label={t('console.details.model_menu')}
+      choices={models}
+      nameOf={modelName}
+      onPick={(model) => onCommand(`/model ${model}`)}
+    >
+      {details.model ? modelName(details.model) : t('console.details.model_unknown')}
+    </ChipMenu>
+  {:else}
+    <!-- Without a list of its own the choice is Claude Code's menu, in the real terminal. -->
+    <button
+      type="button"
+      class="model"
+      class:unknown={!details.model}
+      aria-label={t('console.details.model_menu')}
+      title={details.model ?? t('console.details.model_menu')}
+      onclick={() => onCommand('/model')}
+    >
+      {details.model ? modelName(details.model) : t('console.details.model_unknown')}
+    </button>
+  {/if}
+  {#if efforts.length > 0}
+    <ChipMenu
+      label={t('console.details.effort_menu')}
+      choices={efforts}
+      onPick={(effort) => onCommand(`/effort ${effort}`)}
+    >
+      {t('console.details.effort')}
+    </ChipMenu>
+  {/if}
+  {#if modes.length > 0}
+    <!-- A session whose process has not said its mode yet can still be put into one. -->
+    <ChipMenu
+      label={t('console.details.mode_menu')}
+      choices={modes}
+      nameOf={(mode) => modeName(mode as PermissionMode, t)}
+      onPick={(mode) => onMode(mode as PermissionMode)}
+    >
+      {details.permissionMode
+        ? modeName(details.permissionMode, t)
+        : t('console.details.mode_unknown')}
+    </ChipMenu>
+  {:else if details.permissionMode}
+    <span class="mode">{modeName(details.permissionMode, t)}</span>
+  {/if}
+  {#if percent !== null}
+    <span class="context" class:high={percent >= HIGH_PERCENT}>
+      <span class="track" aria-hidden="true">
+        <span class="fill" style:width="{percent}%"></span>
+      </span>
+      {t('console.details.context', { percent: `${percent}` })}
+    </span>
+    {#if percent >= HIGH_PERCENT}
+      <button
+        type="button"
+        class="compact"
+        aria-label={t('console.details.compact_label')}
+        title={t('console.details.compact_label')}
+        onclick={() => onCommand('/compact')}
+      >
+        {t('console.details.compact')}
+      </button>
+    {/if}
+  {:else if tokens !== null}
+    <span class="context">{t('console.details.tokens', { tokens })}</span>
+  {/if}
+  {#if cost !== null}
+    <!-- Only the amount: the bar has to fit beside the buttons. -->
+    <span
+      class="cost"
+      aria-label={t('console.details.cost', { amount: cost })}
+      title={t('console.details.cost', { amount: cost })}
+    >
+      {cost}
+    </span>
+  {/if}
+</div>
+
+<style>
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-width: 0;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .model {
+    padding: 1px 8px;
+    font: inherit;
+    background: none;
+    cursor: pointer;
+    color: var(--color-brand-secondary-end);
+    border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 35%, transparent);
+    border-radius: 999px;
+  }
+
+  .model.unknown {
+    color: var(--color-text-muted);
+    border-color: var(--color-surface-line-strong);
+  }
+
+  .context {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .track {
+    width: 48px;
+    height: 5px;
+    overflow: hidden;
+    background: var(--color-surface-line);
+    border-radius: 3px;
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      var(--color-brand-secondary-end),
+      var(--color-brand-secondary)
+    );
+    border-radius: 3px;
+    transition: width 500ms ease-out;
+  }
+
+  .compact {
+    padding: 1px 9px;
+    font: inherit;
+    color: var(--color-signal-your-turn);
+    background: color-mix(in srgb, var(--color-signal-your-turn) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-signal-your-turn) 45%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .compact:hover {
+    background: color-mix(in srgb, var(--color-signal-your-turn) 24%, transparent);
+  }
+
+  .context.high {
+    color: var(--color-signal-your-turn);
+  }
+
+  .high .fill {
+    background: var(--color-signal-your-turn);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      transition: none;
+    }
+  }
+</style>

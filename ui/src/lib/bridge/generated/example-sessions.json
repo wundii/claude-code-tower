@@ -1,0 +1,613 @@
+{
+  "sessions": [
+    {
+      "id": "beispiel-2",
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "title": "Schreib Tests für die Projektliste",
+      "state": "working",
+      "queued": [
+        "und für den Dialog bitte auch"
+      ],
+      "details": {
+        "model": null,
+        "permissionMode": null,
+        "contextTokens": null,
+        "contextWindow": null,
+        "costMilliUsd": null
+      },
+      "background": [
+        {
+          "id": "b1",
+          "description": "make test im Hintergrund",
+          "kind": "local_bash",
+          "backgrounded": true,
+          "toolUseId": null
+        }
+      ],
+      "turnTokens": 2340,
+      "pinned": true,
+      "muted": false,
+      "suggestion": null
+    },
+    {
+      "id": "beispiel-1",
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "title": "Welche Befehle hat das Makefile?",
+      "state": "yourTurn",
+      "queued": [],
+      "details": {
+        "model": "claude-fable-5-2",
+        "permissionMode": "acceptEdits",
+        "contextTokens": 164000,
+        "contextWindow": 200000,
+        "costMilliUsd": 1840
+      },
+      "background": [],
+      "turnTokens": 0,
+      "pinned": false,
+      "muted": false,
+      "suggestion": null
+    },
+    {
+      "id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "title": "Grundgerüst für Tauri und Svelte",
+      "state": "resting",
+      "queued": [],
+      "details": {
+        "model": null,
+        "permissionMode": null,
+        "contextTokens": null,
+        "contextWindow": null,
+        "costMilliUsd": null
+      },
+      "background": [],
+      "turnTokens": 0,
+      "pinned": false,
+      "muted": false,
+      "suggestion": null
+    },
+    {
+      "id": "beispiel-3",
+      "projectPath": "/home/beispiel/Projekte/fb-dashboard",
+      "title": "Räum die Abhängigkeiten auf",
+      "state": "resting",
+      "queued": [],
+      "details": {
+        "model": null,
+        "permissionMode": null,
+        "contextTokens": null,
+        "contextWindow": null,
+        "costMilliUsd": null
+      },
+      "background": [],
+      "turnTokens": 0,
+      "pinned": false,
+      "muted": true,
+      "suggestion": null
+    },
+    {
+      "id": "beispiel-4",
+      "projectPath": "/home/beispiel/Projekte/fb-dashboard",
+      "title": "Aktualisiere die Abhängigkeiten",
+      "state": "needsYou",
+      "queued": [],
+      "details": {
+        "model": null,
+        "permissionMode": null,
+        "contextTokens": null,
+        "contextWindow": null,
+        "costMilliUsd": null
+      },
+      "background": [],
+      "turnTokens": 0,
+      "pinned": false,
+      "muted": false,
+      "suggestion": null
+    },
+    {
+      "id": "beispiel-5",
+      "projectPath": "/home/beispiel/Projekte/fb-dashboard",
+      "title": "Richte das Linting ein",
+      "state": "needsYou",
+      "queued": [],
+      "details": {
+        "model": null,
+        "permissionMode": null,
+        "contextTokens": null,
+        "contextWindow": null,
+        "costMilliUsd": null
+      },
+      "background": [],
+      "turnTokens": 0,
+      "pinned": false,
+      "muted": false,
+      "suggestion": null
+    }
+  ],
+  "conversations": {
+    "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d": [],
+    "beispiel-1": [
+      {
+        "kind": "user",
+        "text": "Welche Befehle hat das Makefile?",
+        "sentSeconds": 1796562000
+      },
+      {
+        "kind": "tool",
+        "id": "t1",
+        "name": "Read",
+        "summary": "/home/beispiel/Projekte/claude-code-tower/Makefile",
+        "outcome": "succeeded",
+        "steps": [],
+        "task": null
+      },
+      {
+        "kind": "tool",
+        "id": "t2",
+        "name": "Bash",
+        "summary": "make help",
+        "outcome": "failed",
+        "steps": [],
+        "task": null
+      },
+      {
+        "kind": "assistant",
+        "text": "Das Makefile hat diese Befehle:\n\n| Befehl | Zweck |\n|---|---|\n| `make dev` | App mit **Hot-Reload** starten |\n| `make check` | Format, Lint und Typen prüfen |\n| `make test` | alle Tests |\n| `make build` | das .deb bauen |\n\n`make help` selbst ließ sich hier nicht ausführen, deshalb habe ich die Datei gelesen. So startest du die App:\n\n```bash\n# im Ordner des Projekts\nmake dev\n```",
+        "streaming": false
+      }
+    ],
+    "beispiel-2": [
+      {
+        "kind": "user",
+        "text": "Schreib Tests für die Projektliste",
+        "sentSeconds": 1796562000
+      },
+      {
+        "kind": "tool",
+        "id": "t3",
+        "name": "Grep",
+        "summary": "ProjectList",
+        "outcome": "running",
+        "steps": [],
+        "task": null
+      },
+      {
+        "kind": "tool",
+        "id": "t8",
+        "name": "Agent",
+        "summary": "Bestehende Tests der Seitenleiste sichten",
+        "outcome": "running",
+        "steps": [
+          {
+            "id": "s1",
+            "name": "Glob",
+            "summary": "ui/src/lib/*.test.ts",
+            "outcome": "succeeded"
+          },
+          {
+            "id": "",
+            "name": null,
+            "summary": "Es gibt 14 Testdateien, ich lese die der Projektliste.",
+            "outcome": "succeeded"
+          },
+          {
+            "id": "s2",
+            "name": "Read",
+            "summary": "ui/src/lib/ProjectList.test.ts",
+            "outcome": "running"
+          }
+        ],
+        "task": "a8"
+      },
+      {
+        "kind": "assistant",
+        "text": "Ich sehe mir zuerst an, wie die Liste",
+        "streaming": true
+      }
+    ],
+    "beispiel-3": [
+      {
+        "kind": "user",
+        "text": "Räum die Abhängigkeiten auf",
+        "sentSeconds": 1796562000
+      },
+      {
+        "kind": "tool",
+        "id": "t4",
+        "name": "Bash",
+        "summary": "pnpm outdated",
+        "outcome": "failed",
+        "steps": [],
+        "task": null
+      },
+      {
+        "kind": "notice",
+        "notice": {
+          "kind": "processEnded"
+        }
+      }
+    ],
+    "beispiel-4": [
+      {
+        "kind": "user",
+        "text": "Aktualisiere die Abhängigkeiten",
+        "sentSeconds": 1796562000
+      },
+      {
+        "kind": "assistant",
+        "text": "Ich bringe zuerst die Pakete auf den neuesten Stand.",
+        "streaming": false
+      },
+      {
+        "kind": "tool",
+        "id": "t5",
+        "name": "Bash",
+        "summary": "pnpm update --latest",
+        "outcome": "running",
+        "steps": [],
+        "task": null
+      },
+      {
+        "kind": "permission",
+        "requestId": "r1",
+        "tool": "Bash",
+        "summary": "pnpm update --latest",
+        "decision": "open"
+      }
+    ],
+    "beispiel-5": [
+      {
+        "kind": "user",
+        "text": "Richte das Linting ein",
+        "sentSeconds": 1796562000
+      },
+      {
+        "kind": "assistant",
+        "text": "Dafür brauche ich zwei Entscheidungen von dir.",
+        "streaming": false
+      },
+      {
+        "kind": "question",
+        "requestId": "q1",
+        "questions": [
+          {
+            "question": "Welcher Linter soll es sein?",
+            "header": "Linter",
+            "options": [
+              {
+                "label": "ESLint",
+                "description": "Der Standard, mit den meisten Regeln und Plugins."
+              },
+              {
+                "label": "Biome",
+                "description": "Schneller, aber mit weniger Regeln."
+              }
+            ],
+            "multiSelect": false
+          },
+          {
+            "question": "Wo soll er laufen?",
+            "header": "Ausführung",
+            "options": [
+              {
+                "label": "Beim Commit",
+                "description": "Als Hook vor jedem Commit."
+              },
+              {
+                "label": "In der CI",
+                "description": "Als Schritt der Pipeline."
+              },
+              {
+                "label": "Im Editor",
+                "description": "Über die Einstellungen des Projekts."
+              }
+            ],
+            "multiSelect": true
+          }
+        ],
+        "answer": {
+          "kind": "open"
+        }
+      }
+    ]
+  },
+  "toolCalls": {
+    "t1": {
+      "id": "t1",
+      "name": "Read",
+      "fields": [
+        {
+          "name": "file_path",
+          "value": "/home/beispiel/Projekte/claude-code-tower/Makefile",
+          "language": ""
+        },
+        {
+          "name": "limit",
+          "value": "40",
+          "language": ""
+        }
+      ],
+      "output": "     1\tRUN := docker compose run --rm tools\n     2\t\n     3\tdev: ## App mit Hot-Reload starten\n     4\t\tdocker compose up dev\n     5\t\n     6\tcheck: ## Format, Lint, Typen\n     7\t\t$(RUN) \"cargo clippy && pnpm lint\"",
+      "outputShortened": false,
+      "failed": false
+    },
+    "t2": {
+      "id": "t2",
+      "name": "Bash",
+      "fields": [
+        {
+          "name": "command",
+          "value": "cd /home/beispiel/Projekte/claude-code-tower \\\n  && make help \\\n  | sort",
+          "language": "bash"
+        },
+        {
+          "name": "description",
+          "value": "Listet die Befehle des Makefiles auf",
+          "language": ""
+        },
+        {
+          "name": "timeout",
+          "value": "10000",
+          "language": ""
+        }
+      ],
+      "output": "/bin/bash: Zeile 1: make: Kommando nicht gefunden.\n\nExit code 127",
+      "outputShortened": false,
+      "failed": true
+    }
+  },
+  "timeline": [
+    {
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "sessionId": "beispiel-1",
+      "sessionTitle": null,
+      "event": {
+        "kind": "branchCreated",
+        "subject": "docs/befehle",
+        "atSeconds": 1796562300,
+        "toolId": "t3",
+        "failed": false
+      }
+    },
+    {
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "sessionId": "beispiel-1",
+      "sessionTitle": null,
+      "event": {
+        "kind": "fileCreated",
+        "subject": "/home/beispiel/Projekte/claude-code-tower/docs/befehle.md",
+        "atSeconds": 1796562300,
+        "toolId": "t4",
+        "failed": false
+      }
+    },
+    {
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "sessionId": "beispiel-1",
+      "sessionTitle": null,
+      "event": {
+        "kind": "fileChanged",
+        "subject": "/home/beispiel/Projekte/claude-code-tower/README.md",
+        "atSeconds": 1796562300,
+        "toolId": "t5",
+        "failed": false
+      }
+    },
+    {
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "sessionId": "beispiel-1",
+      "sessionTitle": null,
+      "event": {
+        "kind": "fileDeleted",
+        "subject": "notizen.txt",
+        "atSeconds": 1796562300,
+        "toolId": "t6",
+        "failed": false
+      }
+    },
+    {
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "sessionId": "beispiel-1",
+      "sessionTitle": null,
+      "event": {
+        "kind": "stashCreated",
+        "subject": "Experiment mit make help",
+        "atSeconds": 1796562300,
+        "toolId": "t6",
+        "failed": false
+      }
+    },
+    {
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "sessionId": "beispiel-1",
+      "sessionTitle": null,
+      "event": {
+        "kind": "commit",
+        "subject": "Befehle des Makefiles beschreiben",
+        "atSeconds": 1796562300,
+        "toolId": "t7",
+        "failed": true
+      }
+    },
+    {
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "sessionId": "beispiel-1",
+      "sessionTitle": null,
+      "event": {
+        "kind": "push",
+        "subject": "origin docs/befehle",
+        "atSeconds": 1796562300,
+        "toolId": "t7",
+        "failed": true
+      }
+    }
+  ],
+  "slashCommands": [
+    {
+      "name": "compact",
+      "description": null,
+      "skill": false,
+      "terminal": false,
+      "arguments": []
+    },
+    {
+      "name": "context",
+      "description": null,
+      "skill": false,
+      "terminal": false,
+      "arguments": []
+    },
+    {
+      "name": "mcp",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "model",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": [
+        "fable",
+        "opus",
+        "sonnet",
+        "haiku"
+      ]
+    },
+    {
+      "name": "usage",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "review-pr",
+      "description": "Prüft einen Pull Request auf Fehler und Stil",
+      "skill": true,
+      "terminal": false,
+      "arguments": []
+    },
+    {
+      "name": "release-notes",
+      "description": "Schreibt die Release Notes aus den Commits seit dem letzten Tag",
+      "skill": true,
+      "terminal": false,
+      "arguments": []
+    },
+    {
+      "name": "esdb:ping",
+      "description": "Prüft, ob die EventSourcingDB erreichbar ist",
+      "skill": true,
+      "terminal": false,
+      "arguments": []
+    },
+    {
+      "name": "agents",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "config",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "doctor",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "hooks",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "ide",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "login",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "logout",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "memory",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "permissions",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "plugin",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "status",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "statusline",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    },
+    {
+      "name": "theme",
+      "description": null,
+      "skill": false,
+      "terminal": true,
+      "arguments": []
+    }
+  ],
+  "usage": [
+    {
+      "account": "main",
+      "fiveHour": {
+        "usedPercent": 86,
+        "resetsAtSeconds": 1796580000
+      },
+      "sevenDay": {
+        "usedPercent": 41,
+        "resetsAtSeconds": 1796893200
+      }
+    }
+  ]
+}

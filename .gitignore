@@ -1,0 +1,27 @@
+.idea/
+
+# Build
+target/
+
+# Lokale Secrets
+.env
+
+# Temporäre Daten
+tmp/
+*.log
+
+# CI-Caches (Cargo-Registry, ci.yml)
+.ci/
+
+# Oberfläche
+node_modules/
+ui/dist/
+crates/tower-app/gen/
+
+# Screenshot-Tests (Referenzbilder in ui/e2e/screenshots bleiben im Repo)
+test-results/
+playwright-report/
+
+# Die Docs liegen in einem eigenen, privaten Repo (wundii/claude-code-tower-docs), das hier
+# im Ordner docs/ ausgecheckt ist. Sie werden nicht mit dem Code veröffentlicht.
+docs/

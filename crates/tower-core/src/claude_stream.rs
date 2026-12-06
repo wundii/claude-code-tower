@@ -1,0 +1,764 @@
+//! Reads the lines Claude Code prints in structured mode (`--output-format stream-json`) and
+//! the entries of its transcripts, which carry messages in the same shape (ADR 0003).
+//!
+//! Only this module knows that format. The rest of the core sees [`StreamEvent`]. Lines of a
+//! kind Tower does not use, or does not know, yield nothing.
+
+use serde_json::Value;
+
+use crate::session_details::{self, PermissionMode, SessionDetails};
+use crate::slash_commands::{self, NamedCommands};
+use crate::usage::{self, UsageReport};
+
+/// Something that happened in a conversation.
+#[derive(Debug, Clone, PartialEq)]
+pub enum StreamEvent {
+    /// The next piece of an answer that is still being written.
+    TextDelta(String),
+    /// A finished piece of text of an answer.
+    Text(String),
+    /// Claude calls a tool.
+    ToolUse {
+        id: String,
+        name: String,
+        input: Value,
+    },
+    /// A tool call came back.
+    ToolResult { id: String, failed: bool },
+    /// Claude Code asks before it goes on: for a permission, or with a question of Claude.
+    /// It waits for the answer that names `request_id`.
+    Request {
+        request_id: String,
+        tool: String,
+        input: Value,
+    },
+    /// Something a subagent did. `agent` is the id of the tool call that started it; the
+    /// event is a text, a tool call or a tool's result of the subagent.
+    Subagent {
+        agent: String,
+        event: Box<StreamEvent>,
+    },
+    /// Work began that runs beside the turn: a subagent or a shell.
+    TaskStarted(BackgroundTask),
+    /// What is new about such work. `backgrounded` says whether it now runs in the
+    /// background, `ended` that it is over.
+    TaskChanged {
+        id: String,
+        backgrounded: Option<bool>,
+        ended: bool,
+    },
+    /// The commands the process takes, named as it starts.
+    Commands(NamedCommands),
+    /// What the line says about the session: its model, its context, its cost.
+    Details(SessionDetails),
+    /// Claude Code did not change to the permission mode Tower asked for.
+    ModeRefused {
+        mode: PermissionMode,
+        reason: String,
+    },
+    /// How much of the account's limits is used, as Claude Code says after a turn.
+    Usage(UsageReport),
+    /// Claude Code made the conversation shorter to free its context (`/compact`).
+    Compacted,
+    /// The model finished one answer of the turn and wrote this many tokens for it (seen
+    /// 2026-12-06: `message_delta` names `usage.output_tokens` once per answer).
+    Written { tokens: u32 },
+    /// The turn is over. `error` says why, if it did not end well.
+    TurnEnded { error: Option<String> },
+    /// The turn is over because the user stopped it.
+    TurnStopped,
+    /// What Claude Code expects the user to write next. It comes after the end of a turn.
+    Suggestion(String),
+}
+
+/// The events of one line. Most lines have none or one.
+pub fn parse(line: &str) -> Vec<StreamEvent> {
+    let Ok(entry) = serde_json::from_str::<Value>(line) else {
+        return Vec::new();
+    };
+
+    // What a subagent does belongs to the tool call that started it, not to the
+    // conversation: neither its text nor its tools, and its model is not the session's.
+    if let Some(agent) = entry["parent_tool_use_id"].as_str() {
+        return of_subagent(agent, &entry);
+    }
+
+    // A line that is marked as a subagent's without saying whose is dropped.
+    if entry["isSidechain"] == true {
+        return Vec::new();
+    }
+
+    // The details come first: at the end of a turn they are known before the turn is over.
+    let details = session_details::of_line(&entry).map(StreamEvent::Details);
+    let commands = slash_commands::of_init(&entry).map(StreamEvent::Commands);
+    let events: Vec<StreamEvent> = match entry["type"].as_str() {
+        Some("stream_event") => text_delta(&entry["event"])
+            .or_else(|| written(&entry["event"]))
+            .into_iter()
+            .collect(),
+        Some("assistant") => blocks(&entry).filter_map(assistant_block).collect(),
+        Some("user") => blocks(&entry).filter_map(tool_result).collect(),
+        Some("result") => vec![turn_ended(&entry)],
+        Some("prompt_suggestion") => suggestion(&entry).into_iter().collect(),
+        Some("system") if entry["subtype"] == "compact_boundary" => vec![StreamEvent::Compacted],
+        Some("system") => task(&entry).into_iter().collect(),
+        Some("control_request") => request(&entry).into_iter().collect(),
+        Some("control_response") => mode_refused(&entry["response"]).into_iter().collect(),
+        Some("rate_limit_event") => usage::report(&entry)
+            .map(StreamEvent::Usage)
+            .into_iter()
+            .collect(),
+        _ => Vec::new(),
+    };
+
+    commands.into_iter().chain(details).chain(events).collect()
+}
+
+/// The next message Claude Code suggests. A blank one is none.
+fn suggestion(entry: &Value) -> Option<StreamEvent> {
+    let text = entry["suggestion"].as_str()?.trim();
+    if text.is_empty() {
+        return None;
+    }
+
+    Some(StreamEvent::Suggestion(text.to_string()))
+}
+
+/// What a line says about work that runs beside the turn.
+fn task(entry: &Value) -> Option<StreamEvent> {
+    let id = entry["task_id"].as_str()?.to_string();
+
+    match entry["subtype"].as_str()? {
+        "task_started" => Some(StreamEvent::TaskStarted(BackgroundTask {
+            id,
+            description: entry["description"]
+                .as_str()
+                .unwrap_or_default()
+                .to_string(),
+            kind: entry["task_type"].as_str().unwrap_or_default().to_string(),
+            backgrounded: entry["is_backgrounded"] == true,
+            tool_use_id: entry["tool_use_id"].as_str().map(str::to_string),
+        })),
+        "task_updated" => {
+            let patch = &entry["patch"];
+            Some(StreamEvent::TaskChanged {
+                id,
+                backgrounded: patch["is_backgrounded"].as_bool(),
+                ended: patch["status"]
+                    .as_str()
+                    .is_some_and(|status| status != "running" && status != "pending"),
+            })
+        }
+        "task_notification" => Some(StreamEvent::TaskChanged {
+            id,
+            backgrounded: None,
+            ended: true,
+        }),
+        _ => None,
+    }
+}
+
+/// One piece of work that runs beside the turn of a session.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct BackgroundTask {
+    pub id: String,
+    /// What it does, in Claude's words.
+    pub description: String,
+    /// What it is, as Claude Code names it, e.g. `local_agent` or `local_bash`.
+    pub kind: String,
+    /// It runs in the background: the turn does not wait for it.
+    pub backgrounded: bool,
+    /// The tool call that started it, if Claude Code names it.
+    pub tool_use_id: Option<String>,
+}
+
+/// The events of a line of a subagent's own transcript, for the tool call that started it.
+pub fn parse_of_subagent(agent: &str, line: &str) -> Vec<StreamEvent> {
+    let Ok(entry) = serde_json::from_str::<Value>(line) else {
+        return Vec::new();
+    };
+    // A request in a transcript is long answered.
+    if entry["type"] == "control_request" {
+        return Vec::new();
+    }
+
+    of_subagent(agent, &entry)
+}
+
+/// The events of a line a subagent wrote. Requests still go to the user as they are.
+fn of_subagent(agent: &str, entry: &Value) -> Vec<StreamEvent> {
+    let events: Vec<StreamEvent> = match entry["type"].as_str() {
+        Some("assistant") => blocks(entry).filter_map(assistant_block).collect(),
+        Some("user") => blocks(entry).filter_map(tool_result).collect(),
+        Some("control_request") => return request(entry).into_iter().collect(),
+        _ => Vec::new(),
+    };
+
+    events
+        .into_iter()
+        .map(|event| StreamEvent::Subagent {
+            agent: agent.to_string(),
+            event: Box::new(event),
+        })
+        .collect()
+}
+
+fn blocks(entry: &Value) -> impl Iterator<Item = &Value> {
+    entry["message"]["content"].as_array().into_iter().flatten()
+}
+
+fn text_delta(event: &Value) -> Option<StreamEvent> {
+    if event["type"] != "content_block_delta" || event["delta"]["type"] != "text_delta" {
+        return None;
+    }
+
+    let text = event["delta"]["text"]
+        .as_str()
+        .filter(|text| !text.is_empty())?;
+    Some(StreamEvent::TextDelta(text.to_string()))
+}
+
+/// How many tokens the model wrote for the answer that just ended.
+fn written(event: &Value) -> Option<StreamEvent> {
+    if event["type"] != "message_delta" {
+        return None;
+    }
+
+    let tokens = event["usage"]["output_tokens"].as_u64()?;
+    Some(StreamEvent::Written {
+        tokens: u32::try_from(tokens).unwrap_or(u32::MAX),
+    })
+}
+
+fn assistant_block(block: &Value) -> Option<StreamEvent> {
+    match block["type"].as_str()? {
+        "text" => {
+            let text = block["text"]
+                .as_str()
+                .filter(|text| !text.trim().is_empty())?;
+            Some(StreamEvent::Text(text.to_string()))
+        }
+        "tool_use" => Some(StreamEvent::ToolUse {
+            id: block["id"].as_str()?.to_string(),
+            name: block["name"].as_str()?.to_string(),
+            input: block["input"].clone(),
+        }),
+        _ => None,
+    }
+}
+
+fn tool_result(block: &Value) -> Option<StreamEvent> {
+    if block["type"] != "tool_result" {
+        return None;
+    }
+
+    Some(StreamEvent::ToolResult {
+        id: block["tool_use_id"].as_str()?.to_string(),
+        failed: block["is_error"] == true,
+    })
+}
+
+fn request(entry: &Value) -> Option<StreamEvent> {
+    if entry["request"]["subtype"] != "can_use_tool" {
+        return None;
+    }
+
+    Some(StreamEvent::Request {
+        request_id: entry["request_id"].as_str()?.to_string(),
+        tool: entry["request"]["tool_name"].as_str()?.to_string(),
+        input: entry["request"]["input"].clone(),
+    })
+}
+
+/// The line that answers a request with "go on". `input` is what the tool then gets: its
+/// original input, or for a question the input with the answers added.
+pub fn allow_line(request_id: &str, input: &Value) -> String {
+    response_line(
+        request_id,
+        &serde_json::json!({"behavior": "allow", "updatedInput": input}),
+    )
+}
+
+/// The line that asks Claude Code to stop the turn that is running. Its subagents stop
+/// with it.
+pub fn interrupt_line(request_id: &str) -> String {
+    serde_json::json!({
+        "type": "control_request",
+        "request_id": request_id,
+        "request": {"subtype": "interrupt"},
+    })
+    .to_string()
+}
+
+/// What begins the id of Tower's request to change the permission mode. The name of the
+/// mode follows, so the answer says which change it is about.
+const MODE_REQUEST: &str = "tower-mode-";
+
+/// The line that asks Claude Code to change the permission mode of the running process.
+/// Seen 2026-12-06: it answers with a `control_response`, and after a change a
+/// `system`/`status` line names the new mode.
+pub fn permission_mode_line(mode: PermissionMode) -> String {
+    serde_json::json!({
+        "type": "control_request",
+        "request_id": format!("{MODE_REQUEST}{}", mode.name()),
+        "request": {"subtype": "set_permission_mode", "mode": mode.name()},
+    })
+    .to_string()
+}
+
+/// Claude Code's answer to Tower's request to change the permission mode, if it says no.
+fn mode_refused(response: &Value) -> Option<StreamEvent> {
+    if response["subtype"] != "error" {
+        return None;
+    }
+    let name = response["request_id"]
+        .as_str()?
+        .strip_prefix(MODE_REQUEST)?;
+
+    Some(StreamEvent::ModeRefused {
+        mode: PermissionMode::from_name(name)?,
+        reason: response["error"].as_str().unwrap_or_default().to_string(),
+    })
+}
+
+/// The line that asks Claude Code to stop one piece of work that runs beside the turn: a
+/// subagent or a shell. The turn and all other work go on.
+///
+/// Seen 2026-12-06: the work ends with `task_updated` (`status: killed`) and a
+/// `task_notification` (`status: stopped`). The answer to the request says `success` even
+/// for a task that is unknown or over, so it tells nothing.
+pub fn stop_task_line(request_id: &str, task_id: &str) -> String {
+    serde_json::json!({
+        "type": "control_request",
+        "request_id": request_id,
+        "request": {"subtype": "stop_task", "task_id": task_id},
+    })
+    .to_string()
+}
+
+/// The line that answers a request with "do not".
+pub fn deny_line(request_id: &str, message: &str) -> String {
+    response_line(
+        request_id,
+        &serde_json::json!({"behavior": "deny", "message": message}),
+    )
+}
+
+fn response_line(request_id: &str, response: &Value) -> String {
+    serde_json::json!({
+        "type": "control_response",
+        "response": {"subtype": "success", "request_id": request_id, "response": response},
+    })
+    .to_string()
+}
+
+fn turn_ended(entry: &Value) -> StreamEvent {
+    // Seen 2026-12-06: after an interrupt the result says `aborted_streaming`.
+    if entry["terminal_reason"]
+        .as_str()
+        .is_some_and(|reason| reason.starts_with("aborted"))
+    {
+        return StreamEvent::TurnStopped;
+    }
+
+    let failed = entry["is_error"] == true;
+    let reason = entry["result"]
+        .as_str()
+        .or(entry["subtype"].as_str())
+        .unwrap_or("error");
+
+    StreamEvent::TurnEnded {
+        error: failed.then(|| reason.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    #[test]
+    fn the_end_of_a_turn_gives_the_details_before_it_ends_the_turn() {
+        let line = r#"{"type":"result","subtype":"success","is_error":false,"total_cost_usd":0.5}"#;
+
+        let events = parse(line);
+
+        assert!(matches!(events[0], StreamEvent::Details(_)));
+        assert_eq!(events[1], StreamEvent::TurnEnded { error: None });
+    }
+
+    #[test]
+    fn asks_claude_code_to_change_the_permission_mode() {
+        let line: Value =
+            serde_json::from_str(&permission_mode_line(PermissionMode::AcceptEdits)).unwrap();
+
+        assert_eq!(
+            line,
+            json!({"type": "control_request", "request_id": "tower-mode-acceptEdits",
+                "request": {"subtype": "set_permission_mode", "mode": "acceptEdits"}})
+        );
+    }
+
+    #[test]
+    fn reads_that_claude_code_refused_a_permission_mode() {
+        // As seen 2026-12-06 with Claude Code 2.1.337.
+        let line = r#"{"type":"control_response","response":{"subtype":"error","request_id":"tower-mode-auto","error":"Cannot set permission mode to auto: auto mode unavailable for this model","error_code":"x"}}"#;
+
+        assert_eq!(
+            parse(line),
+            [StreamEvent::ModeRefused {
+                mode: PermissionMode::Auto,
+                reason: "Cannot set permission mode to auto: auto mode unavailable for this model"
+                    .to_string(),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_changed_permission_mode_and_other_answers_to_requests_refuse_nothing() {
+        let changed = r#"{"type":"control_response","response":{"subtype":"success","request_id":"tower-mode-plan","response":{"mode":"plan"}}}"#;
+        let stop_failed = r#"{"type":"control_response","response":{"subtype":"error","request_id":"tower-stop","error":"nothing to stop"}}"#;
+
+        assert_eq!(parse(changed), []);
+        assert_eq!(parse(stop_failed), []);
+    }
+
+    #[test]
+    fn reads_the_permission_mode_a_status_line_names() {
+        let line = r#"{"type":"system","subtype":"status","status":null,"permissionMode":"plan"}"#;
+
+        assert_eq!(
+            parse(line),
+            [StreamEvent::Details(SessionDetails {
+                permission_mode: Some(PermissionMode::Plan),
+                ..SessionDetails::default()
+            })]
+        );
+    }
+
+    #[test]
+    fn reads_a_piece_of_text_that_is_being_written() {
+        let line = r#"{"type":"stream_event","event":{"type":"content_block_delta","index":1,"delta":{"type":"text_delta","text":"In datei"}}}"#;
+
+        assert_eq!(
+            parse(line),
+            [StreamEvent::TextDelta("In datei".to_string())]
+        );
+    }
+
+    #[test]
+    fn ignores_pieces_that_are_no_text() {
+        for delta in ["thinking_delta", "input_json_delta", "signature_delta"] {
+            let line = json!({"type": "stream_event", "event": {"type": "content_block_delta", "delta": {"type": delta, "text": "x"}}});
+
+            assert_eq!(parse(&line.to_string()), []);
+        }
+        assert_eq!(
+            parse(r#"{"type":"stream_event","event":{"type":"message_start"}}"#),
+            []
+        );
+    }
+
+    #[test]
+    fn reads_the_finished_text_and_the_tool_calls_of_an_answer() {
+        let line = json!({"type": "assistant", "message": {"content": [
+            {"type": "thinking", "thinking": ""},
+            {"type": "text", "text": "Done."},
+            {"type": "tool_use", "id": "t1", "name": "Read", "input": {"file_path": "/a"}},
+        ]}});
+
+        assert_eq!(
+            parse(&line.to_string()),
+            [
+                StreamEvent::Text("Done.".to_string()),
+                StreamEvent::ToolUse {
+                    id: "t1".to_string(),
+                    name: "Read".to_string(),
+                    input: json!({"file_path": "/a"}),
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn reads_how_a_tool_call_came_back() {
+        let line = json!({"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "t1", "content": "ok"},
+            {"type": "tool_result", "tool_use_id": "t2", "content": "no", "is_error": true},
+        ]}});
+
+        assert_eq!(
+            parse(&line.to_string()),
+            [
+                StreamEvent::ToolResult {
+                    id: "t1".to_string(),
+                    failed: false
+                },
+                StreamEvent::ToolResult {
+                    id: "t2".to_string(),
+                    failed: true
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn a_message_of_the_user_as_plain_text_has_no_events() {
+        assert_eq!(
+            parse(r#"{"type":"user","message":{"content":"hello"}}"#),
+            []
+        );
+    }
+
+    #[test]
+    fn reads_the_end_of_a_turn() {
+        let good = r#"{"type":"result","subtype":"success","is_error":false,"result":"Done."}"#;
+        let bad = r#"{"type":"result","subtype":"error_during_execution","is_error":true}"#;
+        let worded =
+            r#"{"type":"result","subtype":"success","is_error":true,"result":"Limit reached"}"#;
+
+        assert_eq!(parse(good), [StreamEvent::TurnEnded { error: None }]);
+        assert_eq!(
+            parse(bad),
+            [StreamEvent::TurnEnded {
+                error: Some("error_during_execution".to_string())
+            }]
+        );
+        assert_eq!(
+            parse(worded),
+            [StreamEvent::TurnEnded {
+                error: Some("Limit reached".to_string())
+            }]
+        );
+    }
+
+    #[test]
+    fn reads_a_request_for_a_permission() {
+        let line = json!({"type": "control_request", "request_id": "r1", "request": {
+            "subtype": "can_use_tool", "tool_name": "Write", "input": {"file_path": "/a"},
+            "tool_use_id": "t1", "permission_suggestions": [],
+        }});
+
+        assert_eq!(
+            parse(&line.to_string()),
+            [StreamEvent::Request {
+                request_id: "r1".to_string(),
+                tool: "Write".to_string(),
+                input: json!({"file_path": "/a"}),
+            }]
+        );
+    }
+
+    #[test]
+    fn a_request_of_another_kind_has_no_events() {
+        let line =
+            r#"{"type":"control_request","request_id":"r1","request":{"subtype":"something_new"}}"#;
+
+        assert_eq!(parse(line), []);
+    }
+
+    #[test]
+    fn writes_the_answers_to_a_request() {
+        let allowed: Value = serde_json::from_str(&allow_line("r1", &json!({"a": 1}))).unwrap();
+        let denied: Value = serde_json::from_str(&deny_line("r2", "no")).unwrap();
+
+        assert_eq!(
+            allowed,
+            json!({"type": "control_response", "response": {"subtype": "success", "request_id": "r1",
+                "response": {"behavior": "allow", "updatedInput": {"a": 1}}}})
+        );
+        assert_eq!(
+            denied,
+            json!({"type": "control_response", "response": {"subtype": "success", "request_id": "r2",
+                "response": {"behavior": "deny", "message": "no"}}})
+        );
+    }
+
+    #[test]
+    fn a_line_of_a_subagent_that_does_not_say_whose_has_no_events() {
+        let in_transcript = r#"{"type":"assistant","isSidechain":true,"message":{"content":[{"type":"text","text":"x"}]}}"#;
+
+        assert_eq!(parse(in_transcript), []);
+    }
+
+    #[test]
+    fn a_compacted_conversation_gives_its_new_size_and_says_so() {
+        let line = r#"{"type":"system","subtype":"compact_boundary","compact_metadata":{"pre_tokens":35745,"post_tokens":11418}}"#;
+
+        let events = parse(line);
+
+        let [StreamEvent::Details(details), StreamEvent::Compacted] = events.as_slice() else {
+            panic!("expected details and the notice, got {events:?}");
+        };
+        assert_eq!(details.context_tokens, Some(11_418));
+    }
+
+    #[test]
+    fn what_a_subagent_does_belongs_to_the_tool_call_that_started_it() {
+        let tool = json!({"type": "assistant", "parent_tool_use_id": "agent-1", "message": {
+            "model": "claude-haiku-5-5", "usage": {"input_tokens": 5, "output_tokens": 1},
+            "content": [{"type": "tool_use", "id": "t9", "name": "Bash", "input": {"command": "ls"}}]}});
+        let delta = json!({"type": "stream_event", "parent_tool_use_id": "agent-1",
+            "event": {"type": "content_block_delta", "delta": {"type": "text_delta", "text": "x"}}});
+
+        let events = parse(&tool.to_string());
+
+        assert_eq!(
+            events,
+            [StreamEvent::Subagent {
+                agent: "agent-1".to_string(),
+                event: Box::new(StreamEvent::ToolUse {
+                    id: "t9".to_string(),
+                    name: "Bash".to_string(),
+                    input: json!({"command": "ls"}),
+                }),
+            }]
+        );
+        assert_eq!(parse(&delta.to_string()), []);
+    }
+
+    #[test]
+    fn a_request_of_a_subagent_still_goes_to_the_user() {
+        let line = json!({"type": "control_request", "parent_tool_use_id": "agent-1",
+            "request_id": "r1", "request": {"subtype": "can_use_tool", "tool_name": "Bash", "input": {}}});
+
+        let events = parse(&line.to_string());
+
+        assert!(matches!(events[0], StreamEvent::Request { .. }));
+    }
+
+    #[test]
+    fn reads_the_message_claude_code_suggests_next() {
+        let line = r#"{"type":"prompt_suggestion","suggestion":" Nimm Weg 1 ","uuid":"u1","session_id":"s1"}"#;
+
+        assert_eq!(
+            parse(line),
+            vec![StreamEvent::Suggestion("Nimm Weg 1".to_string())]
+        );
+    }
+
+    #[test]
+    fn a_blank_suggestion_is_none() {
+        let line = r#"{"type":"prompt_suggestion","suggestion":"  "}"#;
+
+        assert_eq!(parse(line), Vec::new());
+    }
+
+    #[test]
+    fn a_turn_the_user_stopped_is_not_a_failed_one() {
+        let line = json!({"type": "result", "subtype": "error_during_execution", "is_error": true,
+            "terminal_reason": "aborted_streaming"});
+
+        assert_eq!(parse(&line.to_string()), [StreamEvent::TurnStopped]);
+    }
+
+    #[test]
+    fn work_beside_the_turn_is_reported_when_it_starts_changes_and_ends() {
+        let started = json!({"type": "system", "subtype": "task_started", "task_id": "a1",
+            "tool_use_id": "t1",
+            "description": "Run the tests", "task_type": "local_bash", "is_backgrounded": true});
+        let updated = json!({"type": "system", "subtype": "task_updated", "task_id": "a1",
+            "patch": {"status": "completed"}});
+        let notified = json!({"type": "system", "subtype": "task_notification", "task_id": "a1"});
+
+        assert_eq!(
+            parse(&started.to_string()),
+            [StreamEvent::TaskStarted(BackgroundTask {
+                id: "a1".to_string(),
+                description: "Run the tests".to_string(),
+                kind: "local_bash".to_string(),
+                backgrounded: true,
+                tool_use_id: Some("t1".to_string()),
+            })]
+        );
+        for line in [updated, notified] {
+            assert_eq!(
+                parse(&line.to_string()),
+                [StreamEvent::TaskChanged {
+                    id: "a1".to_string(),
+                    backgrounded: None,
+                    ended: true
+                }]
+            );
+        }
+    }
+
+    #[test]
+    fn work_that_was_stopped_is_over() {
+        // Seen 2026-12-06 after a `stop_task` request.
+        let killed = json!({"type": "system", "subtype": "task_updated", "task_id": "a1",
+            "patch": {"status": "killed", "end_time": 1}});
+        let stopped = json!({"type": "system", "subtype": "task_notification", "task_id": "a1",
+            "tool_use_id": "t1", "status": "stopped", "summary": "Run the tests"});
+
+        for line in [killed, stopped] {
+            assert_eq!(
+                parse(&line.to_string()),
+                [StreamEvent::TaskChanged {
+                    id: "a1".to_string(),
+                    backgrounded: None,
+                    ended: true
+                }]
+            );
+        }
+    }
+
+    #[test]
+    fn asks_claude_code_to_stop_one_piece_of_work() {
+        let line: Value = serde_json::from_str(&stop_task_line("r1", "a1")).unwrap();
+
+        assert_eq!(
+            line,
+            json!({"type": "control_request", "request_id": "r1",
+                "request": {"subtype": "stop_task", "task_id": "a1"}})
+        );
+    }
+
+    #[test]
+    fn the_answer_to_a_request_to_stop_work_has_no_events() {
+        let line = r#"{"type":"control_response","response":{"subtype":"success","request_id":"tower-stop-task","response":{}}}"#;
+
+        assert_eq!(parse(line), []);
+    }
+
+    #[test]
+    fn the_start_of_a_process_names_its_commands() {
+        let line = r#"{"type":"system","subtype":"init","slash_commands":["compact"],"skills":[]}"#;
+
+        let events = parse(line);
+
+        let [StreamEvent::Commands(named)] = events.as_slice() else {
+            panic!("expected the commands, got {events:?}");
+        };
+        assert_eq!(named.names, ["compact"]);
+    }
+
+    #[test]
+    fn other_lines_have_no_events() {
+        assert_eq!(parse(""), []);
+        assert_eq!(parse("not json"), []);
+        assert_eq!(parse(r#"{"type":"system","subtype":"status"}"#), []);
+        assert_eq!(parse(r#"{"type":"rate_limit_event"}"#), []);
+        assert_eq!(parse(r#"{"type":"something-new"}"#), []);
+    }
+
+    #[test]
+    fn the_end_of_an_answer_says_how_many_tokens_were_written() {
+        let line = r#"{"type":"stream_event","event":{"type":"message_delta","delta":{"stop_reason":"end_turn"},"usage":{"input_tokens":2,"output_tokens":340}}}"#;
+
+        assert_eq!(parse(line), [StreamEvent::Written { tokens: 340 }]);
+    }
+
+    #[test]
+    fn what_a_subagent_wrote_is_not_counted_for_the_turn() {
+        let line = r#"{"type":"stream_event","parent_tool_use_id":"agent-1","event":{"type":"message_delta","usage":{"output_tokens":340}}}"#;
+
+        assert!(
+            !parse(line)
+                .iter()
+                .any(|event| matches!(event, StreamEvent::Written { .. }))
+        );
+    }
+}

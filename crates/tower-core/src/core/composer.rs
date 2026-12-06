@@ -1,0 +1,264 @@
+//! What the core does for the composer of the console: the user's templates, the mentions of
+//! files dragged onto it, and the images that go along with a message.
+
+use std::path::Path;
+
+use super::Core;
+use crate::composer::{self, AttachmentError, ImageAttachment, Outgoing, SendError};
+use crate::templates::{Template, TemplateError};
+
+impl Core {
+    /// The user's templates, in the order they were added.
+    pub fn templates(&self) -> Vec<Template> {
+        self.templates.list()
+    }
+
+    /// Keeps the text as a template under the name and returns all templates.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the name or the text is blank, the name is too long or taken, or the
+    /// templates cannot be written down.
+    pub fn add_template(&self, name: &str, text: &str) -> Result<Vec<Template>, TemplateError> {
+        self.templates.add(name, text)
+    }
+
+    /// Gives the template another name and returns all templates.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such template, the new name is blank, too long or taken, or the
+    /// templates cannot be written down.
+    pub fn rename_template(
+        &self,
+        name: &str,
+        new_name: &str,
+    ) -> Result<Vec<Template>, TemplateError> {
+        self.templates.rename(name, new_name)
+    }
+
+    /// Removes the template and returns the ones that are left.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such template or the templates cannot be written down.
+    pub fn remove_template(&self, name: &str) -> Result<Vec<Template>, TemplateError> {
+        self.templates.remove(name)
+    }
+
+    /// The text that mentions the files in a message to a session of the project: `@path`
+    /// each, relative to the project folder where the file lies in it.
+    pub fn mention_files(&self, project: &Path, paths: &[String]) -> String {
+        composer::mentions(project, paths)
+    }
+
+    /// Says whether an image of this kind and size can be added to a message that already
+    /// has `already` images.
+    ///
+    /// # Errors
+    ///
+    /// Fails with the reason the image cannot go along.
+    pub fn check_image(
+        &self,
+        media_type: &str,
+        bytes: u32,
+        already: u32,
+    ) -> Result<(), AttachmentError> {
+        composer::check_image(media_type, bytes, already)
+    }
+
+    /// Sends a message as the composer put it together: with images (then the text can be
+    /// blank), or with a large pasted text that the conversation shows as `shown` only.
+    ///
+    /// # Errors
+    ///
+    /// Fails if an image cannot go along, or as [`Core::send_message`] does.
+    pub fn send_composed_message(
+        &self,
+        session_id: &str,
+        text: &str,
+        shown: Option<String>,
+        images: Vec<ImageAttachment>,
+    ) -> Result<(), SendError> {
+        composer::check_images(&images).map_err(|error| SendError::Attachment { error })?;
+
+        self.sessions
+            .send_composed(session_id, Outgoing::composed(text, shown, images))
+            .map_err(|error| SendError::Session { error })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use super::*;
+    use crate::core::Outside;
+    use crate::environment::Environment;
+    use crate::file_system::{FileSystem, MemoryFileSystem};
+    use crate::running_sessions::FixedRunningSessions;
+    use crate::session::SessionError;
+    use crate::session::testing::{FakeClaude, RecordedEvents};
+
+    struct Home;
+
+    impl Environment for Home {
+        fn variable(&self, name: &str) -> Option<String> {
+            (name == "HOME").then(|| "/home/me".to_string())
+        }
+    }
+
+    fn start(files: &Arc<MemoryFileSystem>, claude: &Arc<FakeClaude>) -> Core {
+        let outside = Outside {
+            file_system: files.clone(),
+            running_sessions: Arc::new(FixedRunningSessions::default()),
+            claude: claude.clone(),
+            git: Arc::new(crate::git_stash::FakeGit::new()),
+            editor: Arc::new(crate::editor::RecordingEditor::default()),
+            terminals: Arc::new(crate::terminal::NoTerminals),
+            session_events: Arc::new(RecordedEvents::default()),
+            new_session_id: Arc::new(|| "id-1".to_string()),
+            now: Arc::new(|| 0),
+        };
+
+        Core::start(&Home, outside, "1.0.0").unwrap()
+    }
+
+    fn image(media_type: &str) -> ImageAttachment {
+        ImageAttachment {
+            media_type: media_type.to_string(),
+            data: "iVBORw0KGgo=".to_string(),
+        }
+    }
+
+    #[test]
+    fn templates_are_kept_in_towers_folder_across_restarts() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let claude = Arc::new(FakeClaude::new());
+        let before = start(&files, &claude);
+        before
+            .add_template("Review", "Sieh dir den Diff an.")
+            .unwrap();
+        before.add_template("Tests", "Schreib Tests dazu.").unwrap();
+        before.rename_template("Tests", "Prüfen").unwrap();
+        before.remove_template("Review").unwrap();
+
+        let after = start(&files, &claude);
+
+        assert_eq!(
+            after.templates(),
+            [Template {
+                name: "Prüfen".to_string(),
+                text: "Schreib Tests dazu.".to_string(),
+            }]
+        );
+        assert!(
+            files
+                .read_text(Path::new("/home/me/.config/tower/templates.json"))
+                .unwrap()
+                .is_some()
+        );
+    }
+
+    #[test]
+    fn dragged_files_are_mentioned_relative_to_the_project() {
+        let core = start(
+            &Arc::new(MemoryFileSystem::new()),
+            &Arc::new(FakeClaude::new()),
+        );
+
+        let text = core.mention_files(
+            Path::new("/work/tower"),
+            &[
+                "/work/tower/Makefile".to_string(),
+                "/tmp/a b.png".to_string(),
+            ],
+        );
+
+        assert_eq!(text, "@Makefile @\"/tmp/a b.png\" ");
+    }
+
+    #[test]
+    fn the_core_says_whether_an_image_can_go_along() {
+        let core = start(
+            &Arc::new(MemoryFileSystem::new()),
+            &Arc::new(FakeClaude::new()),
+        );
+
+        assert_eq!(core.check_image("image/png", 1000, 0), Ok(()));
+        assert_eq!(
+            core.check_image("image/tiff", 1000, 0),
+            Err(AttachmentError::NotAnImage)
+        );
+    }
+
+    #[test]
+    fn a_message_with_an_image_reaches_claude_code() {
+        let claude = Arc::new(FakeClaude::new());
+        let core = start(&Arc::new(MemoryFileSystem::new()), &claude);
+        let session = core.start_fresh_session(Path::new("/work/tower"));
+
+        core.send_composed_message(&session.id, "", None, vec![image("image/png")])
+            .unwrap();
+
+        assert!(claude.sent()[0].contains(r#""type":"image""#));
+    }
+
+    #[test]
+    fn a_pasted_text_reaches_claude_code_in_full_and_the_conversation_shows_its_placeholder() {
+        let claude = Arc::new(FakeClaude::new());
+        let core = start(&Arc::new(MemoryFileSystem::new()), &claude);
+        let session = core.start_fresh_session(Path::new("/work/tower"));
+
+        core.send_composed_message(
+            &session.id,
+            "one\ntwo",
+            Some("[Pasted #1]".to_string()),
+            Vec::new(),
+        )
+        .unwrap();
+
+        assert!(claude.sent()[0].contains(r#""content":"one\ntwo""#));
+        assert_eq!(
+            core.conversation(&session.id).unwrap()[0],
+            crate::conversation::Entry::User {
+                text: "[Pasted #1]".to_string(),
+                sent_seconds: Some(0),
+            }
+        );
+    }
+
+    #[test]
+    fn an_image_that_cannot_go_along_stops_the_whole_message() {
+        let claude = Arc::new(FakeClaude::new());
+        let core = start(&Arc::new(MemoryFileSystem::new()), &claude);
+        let session = core.start_fresh_session(Path::new("/work/tower"));
+
+        let sent = core.send_composed_message(&session.id, "Look", None, vec![image("text/plain")]);
+
+        assert_eq!(
+            sent,
+            Err(SendError::Attachment {
+                error: AttachmentError::NotAnImage
+            })
+        );
+        assert_eq!(claude.sent(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn what_the_session_refuses_is_passed_on() {
+        let core = start(
+            &Arc::new(MemoryFileSystem::new()),
+            &Arc::new(FakeClaude::new()),
+        );
+
+        let sent = core.send_composed_message("unknown", "Look", None, vec![image("image/png")]);
+
+        assert_eq!(
+            sent,
+            Err(SendError::Session {
+                error: SessionError::UnknownSession
+            })
+        );
+    }
+}

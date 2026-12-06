@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Rechte des Hauptfensters: nur der Kern von Tauri und die eigenen Befehle. Die Oberfläche bekommt keinen direkten Zugriff auf Dateisystem, Shell oder Netz (Coding Guidelines, Regel B3).",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

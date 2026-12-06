@@ -1,0 +1,28 @@
+#!/bin/sh
+# Stands in for PhpStorm inside the dev container (`make dev`): the editor is installed on
+# the host, where a program in the container cannot start it. This asks the host's systemd,
+# over the desktop session's D-Bus, to start it there with the same arguments. Paths are the
+# same on both sides, because the host's home is mounted under its own path.
+#
+# The installed app (.deb) runs on the host and starts PhpStorm directly; it never sees this.
+set -eu
+
+program="${TOWER_HOST_PHPSTORM:-/snap/bin/phpstorm}"
+
+# One GVariant string: backslashes and single quotes are escaped.
+quote() {
+  printf "'%s'" "$(printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e "s/'/\\\\'/g")"
+}
+
+arguments="$(quote "$program")"
+for argument in "$@"; do
+  arguments="$arguments, $(quote "$argument")"
+done
+
+exec gdbus call --session \
+  --dest org.freedesktop.systemd1 \
+  --object-path /org/freedesktop/systemd1 \
+  --method org.freedesktop.systemd1.Manager.StartTransientUnit \
+  "tower-phpstorm-$$-$(date +%s).service" fail \
+  "[('ExecStart', <[($(quote "$program"), [$arguments], false)]>)]" \
+  "[]" >/dev/null

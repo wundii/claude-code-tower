@@ -1,0 +1,411 @@
+# Deutsche Texte. Das ist der Referenzkatalog: Jeder Schlüssel entsteht zuerst hier, und
+# andere Kataloge fallen auf ihn zurück (ADR 0009).
+
+[app]
+name = "Tower"
+version = "Version {version}"
+menu = "Menü"
+
+[projects]
+title = "Projekte"
+add = "Projekt hinzufügen"
+remove = "{name} entfernen"
+menu = "Aktionen für {name}"
+folder_missing = "Ordner fehlt"
+
+[projects.empty]
+title = "Noch keine Projekte"
+hint = "Ein Projekt ist ein Ordner, in dem du mit Claude Code arbeitest."
+
+[projects.error]
+not_a_folder = "{path} ist kein Ordner."
+storage = "Die Projekte konnten nicht gespeichert werden."
+has_sessions = "Das Projekt hat noch Sessions. Schließe sie zuerst."
+
+[toast]
+dismiss = "Hinweis schließen"
+
+[sessions]
+conflict = "Bearbeitet dieselben Dateien wie: {sessions}"
+conflict_mark = "Bearbeitet dieselben Dateien wie eine andere Session"
+menu = "Aktionen für {title}"
+untitled = "Neue Session"
+
+[sessions.state]
+in_terminal = "im Terminal"
+resting = "ruht"
+working = "arbeitet"
+your_turn = "du bist dran"
+needs_you = "braucht dich"
+
+[sessions.new]
+open = "Neue Session"
+title = "Neue Session in {name}"
+close = "Schließen"
+loading = "Suche frühere Sessions …"
+running_outside = "läuft außerhalb"
+
+[sessions.new.fresh]
+title = "Frisch starten"
+hint = "Beginnt eine leere Unterhaltung in diesem Ordner."
+
+[sessions.new.resume]
+title = "Fortsetzen"
+empty = "In diesem Ordner gibt es noch keine früheren Sessions."
+
+[console.empty]
+title = "Keine Session ausgewählt"
+hint = "Wähle links eine Session, um ihre Konsole zu sehen."
+
+[console]
+queued = "wartet, bis Claude fertig ist"
+
+[console.composer]
+stop = "Stopp"
+stop_label = "Runde abbrechen, auch die Subagents"
+placeholder = "Nachricht an Claude …"
+send = "Senden"
+
+[console.tool]
+steps = "Schritte des Subagents"
+step_count = "Schritte: {count}"
+open = "{name} ansehen"
+back = "Zurück"
+previous = "Vorheriger Aufruf"
+next = "Nächster Aufruf"
+position = "{position} von {count}"
+output = "Ausgabe"
+no_output = "Keine Ausgabe"
+output_shortened = "Die Ausgabe ist zu lang und endet hier."
+unknown = "Zu diesem Aufruf gibt es keine Einzelheiten mehr."
+stop_task = "Subagent stoppen"
+running = "läuft"
+failed = "fehlgeschlagen"
+
+[console.notice]
+turn_stopped = "Du hast die Runde abgebrochen."
+turn_failed = "Claude Code meldet einen Fehler: {reason}"
+process_ended = "Der Prozess von Claude Code wurde beendet. Die nächste Nachricht startet ihn wieder."
+compacted = "Claude Code hat die Unterhaltung verdichtet. Der Kontext ist wieder frei."
+start_failed = "Claude Code ließ sich nicht starten: {reason}"
+mode_refused = "Claude Code hat den Wechsel in den Modus „{mode}“ abgelehnt: {reason}"
+
+[console.permission]
+title = "Claude möchte {tool} verwenden"
+allow = "Erlauben"
+deny = "Ablehnen"
+allowed = "erlaubt"
+denied = "abgelehnt"
+
+[console.question]
+submit = "Antworten"
+other = "Eigene Antwort …"
+
+[console.request]
+dropped = "nicht mehr offen"
+error = "Die Antwort kam bei Claude Code nicht an."
+
+[sessions.close]
+label = "{title} schließen"
+confirm = "Claude arbeitet in dieser Session noch. Trotzdem schließen?"
+yes = "Schließen"
+
+[app.quit]
+confirm = "Claude arbeitet noch in Sessions (Anzahl: {count}). Tower trotzdem beenden?"
+yes = "Beenden"
+
+[dialog]
+close = "Schließen"
+cancel = "Abbrechen"
+
+[sidebar]
+collapse = "Seitenleiste einklappen"
+expand = "Seitenleiste ausklappen"
+resize = "Breite der Seitenleiste ändern, mit den Pfeiltasten oder durch Ziehen"
+
+[footer]
+needs_you = "{count} brauchen dich"
+your_turn = "{count} du bist dran"
+working = "{count} arbeiten"
+memory = "RAM {megabytes} MB"
+
+[console.code]
+copy = "Kopieren"
+copied = "Kopiert"
+
+[usage]
+ring = "{limit}: {percent} % verbraucht"
+title = "Verbrauch"
+five_hour = "5 Std."
+seven_day = "Woche"
+resets = "neu ab {when}"
+spoken = "{limit}: {percent} % verbraucht, neu ab {when}"
+empty = "Noch keine Werte. Klicke hier, um sie bei Claude Code abzurufen."
+refresh = "Verbrauch von {account} aktualisieren"
+
+[usage.error]
+unknown_account = "Tower kennt keinen Account „{account}“."
+not_asked = "Der Verbrauch von {account} ließ sich nicht abrufen: Claude Code antwortet nicht ({reason})."
+not_understood = "Der Verbrauch von {account} ließ sich nicht abrufen: Claude Code nennt keine Limits. Ist der Account angemeldet und hat er ein Abo?"
+
+[stashes]
+origin = "von Session {title}"
+open = "Stashes ({count})"
+title = "Stashes in {name}"
+empty = "Dieses Projekt hat keine Stashes."
+branch = "auf {branch}"
+shortened = "Der Inhalt ist zu lang und endet hier."
+unknown = "Diesen Stash gibt es nicht mehr."
+
+[console.history]
+open = "Frühere Eingaben durchsuchen"
+title = "Frühere Eingaben"
+search = "Eingaben durchsuchen …"
+empty = "Keine passende Eingabe."
+
+[timeline]
+search = "Timeline durchsuchen …"
+no_match = "Keine passende Änderung."
+count = "{shown} von {total} Änderungen"
+filter_label = "Art der Änderungen"
+open = "Timeline"
+empty = "Hier wurde noch nichts geändert."
+
+[timeline.title]
+all = "Timeline aller Projekte"
+session = "Timeline der Session {title}"
+project = "Timeline von {name}"
+
+[timeline.kind]
+file_created = "Datei erstellt"
+file_changed = "Datei geändert"
+file_deleted = "Datei gelöscht"
+branch_created = "Branch erstellt"
+branch_updated = "Branch aktualisiert"
+branch_deleted = "Branch gelöscht"
+commit = "Commit"
+push = "Push"
+stash_created = "Stash erstellt"
+stash_updated = "Stash angewendet"
+stash_deleted = "Stash gelöscht"
+
+[file]
+preview = "Vorschau"
+source = "Quelltext"
+view_label = "Darstellung der Datei"
+front_matter = "Angaben am Dateianfang"
+open = "{path} ansehen"
+missing = "Diese Datei gibt es nicht (mehr)."
+not_text = "Diese Datei ist kein Text und lässt sich nicht anzeigen."
+shortened = "Die Datei ist zu lang und endet hier."
+
+[window]
+minimize = "Minimieren"
+maximize = "Maximieren oder wiederherstellen"
+close = "Fenster schließen"
+
+[sessions.pin]
+on = "Anpinnen"
+off = "Nicht mehr anpinnen"
+mark = "Angepinnt"
+
+[sessions.mute]
+on = "Stummschalten"
+off = "Stummschaltung aufheben"
+mark = "Stummgeschaltet"
+
+[sessions.rename]
+open = "Umbenennen"
+label = "{title} umbenennen"
+field = "Name der Session"
+
+[editor]
+open = "In PhpStorm öffnen"
+error = "PhpStorm ließ sich nicht starten: {reason}"
+
+[console.details]
+model_unknown = "Modell"
+mode_menu = "Berechtigungsmodus wechseln (Umschalt+Tab)"
+mode_unknown = "Modus"
+compact = "Verdichten"
+compact_label = "Kontext mit /compact verdichten"
+model_menu = "Modell wechseln"
+effort = "Effort"
+effort_menu = "Effort wechseln"
+label = "Details der Session"
+context = "Kontext {percent} %"
+tokens = "Kontext {tokens} Tokens"
+cost = "Kosten {amount}"
+
+[console.mode]
+default = "Manuell"
+accept_edits = "Änderungen annehmen"
+plan = "Plan"
+auto = "Auto"
+dont_ask = "Nicht fragen"
+bypass_permissions = "Berechtigungen umgehen"
+
+[console.commands]
+label = "Befehle und Skills"
+skill = "Skill"
+
+[terminal]
+open = "Terminal"
+open_label = "Session im echten Terminal öffnen"
+title = "Echtes Terminal"
+hint = "Hier läuft Claude Code selbst. Tower übernimmt wieder, sobald du zurückgehst oder Claude Code beendest."
+back = "Zurück zu Tower"
+
+[terminal.error]
+at_work = "Claude arbeitet in dieser Session noch. Das Terminal geht erst nach dem Ende der Runde auf."
+not_started = "Das Terminal ließ sich nicht starten: {reason}"
+
+[console.background]
+title = "Im Hintergrund"
+stop = "„{description}“ stoppen"
+
+[accounts]
+manage = "Accounts verwalten"
+title = "Accounts"
+hint = "Ein Account ist ein Konfigurationsordner von Claude Code mit eigener Anmeldung. Jede Session läuft auf einem Account und zählt auf dessen Limits."
+remove = "{name} entfernen"
+name = "Name des neuen Accounts"
+add = "Ordner wählen und hinzufügen"
+pick = "Account"
+
+[accounts.error]
+blank_name = "Der Account braucht einen Namen."
+name_taken = "Diesen Namen hat schon ein anderer Account."
+not_a_folder = "{path} ist kein Ordner."
+folder_taken = "Dieser Ordner gehört schon zu einem anderen Account."
+in_use = "Auf dem Account laufen noch Sessions. Schließe sie zuerst."
+storage = "Die Accounts konnten nicht gespeichert werden."
+
+[timeline.filter]
+all = "Alle"
+files = "Dateien"
+branches = "Branches"
+commits = "Commits und Pushes"
+stashes = "Stashes"
+failed = "Fehlgeschlagene"
+
+[search.session]
+open = "In der Unterhaltung suchen"
+field = "Unterhaltung durchsuchen …"
+count = "{current} von {total}"
+none = "Keine Treffer"
+previous = "Vorheriger Treffer"
+next = "Nächster Treffer"
+lens_label = "Worin gesucht wird"
+
+[search.session.lens]
+all = "Ganze Unterhaltung"
+prompts = "Eigene Prompts"
+questions = "Claudes Fragen"
+
+[search.all]
+title = "Suche über alle Sessions"
+field = "Alle Sessions durchsuchen …"
+hint = "Gib mindestens zwei Zeichen ein. Gesucht wird in deinen Nachrichten, in Claudes Antworten und in den Titeln."
+searching = "Suche läuft …"
+no_match = "Nichts gefunden."
+error = "Die Suche ist fehlgeschlagen."
+count = "Treffer: {hits} · Sessions: {sessions}"
+more = "Es gibt noch mehr Treffer. Gezeigt werden die neuesten {count}."
+hidden = "{count} weitere Treffer in dieser Session"
+tools = "Auch Tool-Aufrufe"
+
+[search.all.who]
+you = "Du"
+claude = "Claude"
+tool = "Tool"
+title = "Titel"
+
+[files]
+open = "Dateien"
+title = "Dateien von {title}"
+empty = "Diese Session hat noch keine Datei angefasst."
+conflict = "Auch bearbeitet von: {sessions}"
+view = "Ansehen"
+
+[files.action]
+read = "gelesen"
+created = "angelegt"
+changed = "bearbeitet"
+deleted = "gelöscht"
+
+[files.git]
+unchanged = "Git: unverändert"
+modified = "Git: geändert"
+added = "Git: neu"
+untracked = "Git: nicht versioniert"
+deleted = "Git: gelöscht"
+no_repository = "kein Repository"
+outside = "außerhalb des Projekts"
+
+[files.discard]
+open = "Änderung verwerfen"
+confirm = "Änderung an {path} verwerfen? Die Datei wird auf den Stand des letzten Commits zurückgesetzt. Das lässt sich nicht rückgängig machen."
+yes = "Verwerfen"
+at_work = "Die Session arbeitet gerade. Verwerfen geht, sobald sie fertig ist."
+new_file = "Die Datei ist neu, im letzten Commit gibt es sie nicht. Tower löscht keine Dateien."
+error = "Die Änderung ließ sich nicht verwerfen."
+
+[files.diff]
+none = "Kein Unterschied zum letzten Commit."
+unknown = "Für diese Datei gibt es keinen Diff."
+shortened = "Der Diff ist zu lang und endet hier."
+
+[console.drop]
+title = "Dateien hier ablegen"
+hint = "Tower setzt ihre Pfade in die Nachricht ein."
+
+[console.attachment]
+list = "Anhänge dieser Nachricht"
+image = "Bild {number}"
+remove = "Bild {number} entfernen"
+not_an_image = "Dieses Format geht nicht mit. Claude Code nimmt PNG, JPEG, GIF und WebP."
+too_large = "Das Bild ist zu groß. Mehr als {megabytes} MB gehen nicht mit."
+too_many = "Mehr als {most} Bilder gehen nicht an eine Nachricht."
+broken = "Das Bild ließ sich nicht lesen."
+not_sent = "Die Nachricht kam bei Claude Code nicht an. Text und Bilder stehen wieder im Eingabefeld."
+dismiss = "Hinweis schließen"
+
+[console.templates]
+open = "Vorlagen"
+empty = "Noch keine Vorlagen. Schreib einen Text ins Eingabefeld und speichere ihn hier unter einem Namen."
+use = "Vorlage „{name}“ einsetzen"
+rename = "„{name}“ umbenennen"
+remove = "„{name}“ löschen"
+name = "Name der neuen Vorlage"
+new_name = "Neuer Name für „{name}“"
+save = "Text als Vorlage speichern"
+save_hint = "Erst mit Text im Eingabefeld lässt sich eine Vorlage speichern."
+rename_done = "Übernehmen"
+
+[console.templates.error]
+blank_name = "Die Vorlage braucht einen Namen."
+name_too_long = "Der Name darf höchstens {most} Zeichen haben."
+blank_text = "Die Vorlage braucht einen Text."
+name_taken = "Eine Vorlage mit diesem Namen gibt es schon."
+storage = "Die Vorlagen ließen sich nicht speichern."
+
+[console.quick]
+title = "Schnellantworten"
+continue = "Ja, mach weiter"
+stop = "Nein, stopp"
+explain = "Erkläre das genauer"
+key = "Alt+{number}"
+send = "„{answer}“ senden (Alt+{number})"
+
+[console.paste]
+placeholder = "[Eingefügter Text #{number} · Zeilen: {lines} · Zeichen: {characters}]"
+chip = "Text {number}"
+show = "Eingefügten Text {number} ansehen"
+remove = "Eingefügten Text {number} entfernen"
+
+[console.activity]
+tokens = "{count} Token"
+working = "Claude arbeitet"
+elapsed = "seit {time}"
+spoken = "Claude arbeitet seit {time}"

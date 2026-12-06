@@ -1,0 +1,23 @@
+[
+  {
+    "path": "/home/beispiel/Projekte/claude-code-tower",
+    "name": "claude-code-tower",
+    "folderMissing": false,
+    "branch": "main",
+    "stashes": 0
+  },
+  {
+    "path": "/home/beispiel/Projekte/fb-dashboard",
+    "name": "fb-dashboard",
+    "folderMissing": false,
+    "branch": "feature/usage",
+    "stashes": 2
+  },
+  {
+    "path": "/home/beispiel/Projekte/altes-experiment",
+    "name": "altes-experiment",
+    "folderMissing": true,
+    "branch": null,
+    "stashes": 0
+  }
+]

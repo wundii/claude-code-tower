@@ -1,0 +1,63 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
+import PopupMenu from './PopupMenu.svelte';
+
+function show() {
+  const add = vi.fn();
+  const remove = vi.fn();
+  render(PopupMenu, {
+    props: {
+      label: 'Aktionen',
+      items: [
+        { label: 'Hinzufügen', run: add },
+        { label: 'Gesperrt', disabled: true, run: vi.fn() },
+        { label: 'Entfernen', danger: true, run: remove },
+      ],
+    },
+  });
+
+  return { add, remove, button: screen.getByLabelText('Aktionen') };
+}
+
+describe('PopupMenu', () => {
+  it('shows its entries only once it is opened', async () => {
+    const { button } = show();
+    expect(screen.queryByRole('menu')).toBeNull();
+
+    await fireEvent.click(button);
+
+    expect(screen.getAllByRole('menuitem')).toHaveLength(3);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('runs the chosen entry and closes', async () => {
+    const { remove, button } = show();
+    await fireEvent.click(button);
+
+    await fireEvent.click(screen.getByText('Entfernen'));
+
+    expect(remove).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+  });
+
+  it('closes on Escape without running anything', async () => {
+    const { add, remove, button } = show();
+    await fireEvent.click(button);
+
+    await fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    expect(add).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+  });
+
+  it('moves through the entries with the arrow keys and skips a disabled one', async () => {
+    const { button } = show();
+    await fireEvent.click(button);
+    await waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('Hinzufügen'));
+
+    await fireEvent.keyDown(screen.getByRole('menu'), { key: 'ArrowDown' });
+
+    expect(document.activeElement?.textContent?.trim()).toBe('Entfernen');
+  });
+});

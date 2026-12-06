@@ -1,0 +1,58 @@
+<script lang="ts">
+  // The parts of a line of Markdown: text, bold, italic, code, links.
+  import MarkdownInline from './MarkdownInline.svelte';
+  import StreamingText from './StreamingText.svelte';
+  import type { Inline } from './markdown';
+
+  let {
+    inline,
+    streaming = false,
+  }: {
+    inline: Inline[];
+    /** The text is still being written: its words fade in. */
+    streaming?: boolean;
+  } = $props();
+</script>
+
+{#each inline as part, index (index)}{#if part.kind === 'text'}{#if streaming}<StreamingText
+        text={part.text}
+      />{:else}{part.text}{/if}{:else if part.kind === 'code'}<code>
+      {part.text}
+    </code>{:else if part.kind === 'strong'}<strong>
+      <MarkdownInline inline={part.inline} {streaming} />
+    </strong>{:else if part.kind === 'emphasis'}<em>
+      <MarkdownInline inline={part.inline} {streaming} />
+    </em>{:else if part.kind === 'strike'}<del>
+      <MarkdownInline inline={part.inline} {streaming} />
+    </del>{:else if part.kind === 'link'}<span class="link" title={part.href}>
+      <MarkdownInline inline={part.inline} {streaming} />
+    </span>{:else}<br />{/if}{/each}
+
+<style>
+  code {
+    padding: 1px 6px;
+    font-family: var(--font-code);
+    font-size: 0.88em;
+    color: var(--color-text-strong);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 5px;
+  }
+
+  strong {
+    font-weight: 700;
+    color: var(--color-text-strong);
+  }
+
+  del {
+    color: var(--color-text-muted);
+  }
+
+  /* Where a link leads shows as its tooltip. It cannot be followed yet. */
+  .link {
+    color: var(--color-signal-working);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-signal-working) 50%, transparent);
+    text-underline-offset: 3px;
+  }
+</style>

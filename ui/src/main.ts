@@ -1,0 +1,125 @@
+import { mount } from 'svelte';
+import App from './App.svelte';
+import { AccountsState } from './lib/accounts.svelte';
+import { createBridge } from './lib/bridge';
+import { FileConflictsState } from './lib/fileConflicts.svelte';
+import { FileViewState } from './lib/fileView.svelte';
+import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
+import { SessionSearchState } from './lib/sessionSearch.svelte';
+import { createTranslate } from './lib/i18n';
+import { keptIn } from './lib/kept';
+import { MemoryState } from './lib/memory.svelte';
+import { NewSessionState } from './lib/newSession.svelte';
+import { projectErrorText } from './lib/projectErrors';
+import { ProjectsState } from './lib/projects.svelte';
+import { SessionFilesState } from './lib/sessionFiles.svelte';
+import { SessionsState } from './lib/sessions.svelte';
+import { StashesState } from './lib/stashes.svelte';
+import { TerminalsState } from './lib/terminals.svelte';
+import { createXtermScreen } from './lib/xtermScreen';
+import { TimelineState } from './lib/timeline.svelte';
+import { UsageState } from './lib/usage.svelte';
+import { usageErrorText } from './lib/usageErrors';
+import { applyTheme } from './lib/theme';
+import { ToastsState } from './lib/toasts.svelte';
+import '@fontsource/fira-sans/400.css';
+import '@fontsource/fira-sans/500.css';
+import '@fontsource/fira-sans/600.css';
+import '@fontsource/fira-sans/700.css';
+import '@fontsource/fira-sans/800-italic.css';
+import '@fontsource/fira-code/400.css';
+import '@fontsource/fira-code/500.css';
+import '@fontsource/fira-code/600.css';
+import './styles/global.css';
+
+const target = document.getElementById('app');
+if (!target) throw new Error('#app is missing in index.html');
+
+const bridge = createBridge();
+
+// Texts and colours come from the core. Nothing is drawn before they are here, so the window
+// never shows unstyled or untranslated.
+const shell = await bridge.loadAppShell();
+applyTheme(document.documentElement, shell.theme);
+document.documentElement.lang = shell.locale;
+
+const t = createTranslate(shell.texts);
+const toasts = new ToastsState();
+const projects = new ProjectsState(bridge, (error) =>
+  toasts.show('error', projectErrorText(t, error)),
+);
+const kept = keptIn(window.localStorage);
+const sessions = new SessionsState(
+  bridge,
+  () => toasts.show('error', t('console.request.error')),
+  kept,
+);
+const terminals = new TerminalsState(bridge, createXtermScreen, (error) => {
+  const failure = error as { kind?: string; reason?: string };
+  toasts.show(
+    'error',
+    failure.kind === 'atWork'
+      ? t('terminal.error.at_work')
+      : t('terminal.error.not_started', { reason: failure.reason ?? failure.kind ?? '' }),
+  );
+});
+const usage = new UsageState(bridge, (account, error) =>
+  toasts.show('error', usageErrorText(t, account, error)),
+);
+// What is known about the limits of a removed account goes with it.
+const accounts = new AccountsState(bridge, () => void usage.load());
+const stashes = new StashesState(bridge);
+const timeline = new TimelineState(bridge);
+const file = new FileViewState(bridge, (reason) =>
+  toasts.show('error', t('editor.error', { reason })),
+);
+const memory = new MemoryState(bridge);
+const search = new SessionSearchState();
+// A hit of the search over all sessions opens its session and, unless it is the title, the
+// search in that conversation at this hit.
+const globalSearch = new GlobalSearchState(bridge, (picked) => {
+  void showPicked(picked, { projects, sessions, search }).catch(() =>
+    toasts.show('error', t('search.all.error')),
+  );
+});
+const sessionFiles = new SessionFilesState(bridge, () =>
+  toasts.show('error', t('files.discard.error')),
+);
+const conflicts = new FileConflictsState(bridge);
+// What a session does to files shows when it stops working; then both ask the core again.
+bridge.onSessionChanged((session) => {
+  void sessionFiles.sessionChanged(session);
+  void conflicts.sessionChanged(session);
+});
+bridge.onSessionClosed((sessionId) => void conflicts.sessionClosed(sessionId));
+await Promise.all([projects.load(), sessions.load(), usage.load(), conflicts.load()]);
+conflicts.remember(sessions.list);
+
+const newSession = new NewSessionState(bridge, (choice) => {
+  projects.select(choice.project.path);
+  void sessions.open(choice);
+});
+
+export default mount(App, {
+  target,
+  props: {
+    shell,
+    projects,
+    sessions,
+    terminals,
+    toasts,
+    newSession,
+    usage,
+    accounts,
+    stashes,
+    timeline,
+    sessionFiles,
+    conflicts,
+    file,
+    memory,
+    search,
+    globalSearch,
+    windowFrame: bridge,
+    kept,
+  },
+});

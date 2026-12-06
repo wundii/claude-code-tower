@@ -1,0 +1,9 @@
+# Build-Kontext fürs Dev-Image klein halten
+target/
+tmp/
+.env
+.ci/
+.git/
+node_modules/
+ui/dist/
+test-results/

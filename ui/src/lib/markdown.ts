@@ -1,0 +1,151 @@
+// Reads the Markdown of an answer of Claude into blocks the UI can draw. This module is the
+// only one that knows the library behind it (marked). Nothing here produces HTML: what the
+// answer contains as HTML stays text.
+
+import { lexer } from 'marked';
+import type { Token, Tokens } from 'marked';
+
+/** The names of a code block's language that mean Markdown. */
+const MARKDOWN_NAMES = ['md', 'markdown'];
+
+export type Alignment = 'left' | 'center' | 'right' | null;
+
+/** A part of a line. */
+export type Inline =
+  | { kind: 'text'; text: string }
+  | { kind: 'code'; text: string }
+  | { kind: 'strong' | 'emphasis' | 'strike'; inline: Inline[] }
+  | { kind: 'link'; href: string; inline: Inline[] }
+  | { kind: 'break' };
+
+export interface ListItem {
+  /** `true` or `false` for an entry of a task list, `null` for an ordinary entry. */
+  checked: boolean | null;
+  blocks: Block[];
+}
+
+/** A part of an answer that stands by itself. */
+export type Block =
+  | { kind: 'paragraph'; inline: Inline[] }
+  | { kind: 'heading'; level: number; inline: Inline[] }
+  | {
+      kind: 'code';
+      language: string;
+      code: string;
+      /** The blocks of the code, if it is Markdown itself: then it is drawn, not listed. */
+      document: Block[] | null;
+    }
+  | { kind: 'list'; ordered: boolean; start: number; items: ListItem[] }
+  | { kind: 'quote'; blocks: Block[] }
+  | { kind: 'table'; header: Inline[][]; alignments: Alignment[]; rows: Inline[][][] }
+  | { kind: 'rule' };
+
+function text(value: string): Inline[] {
+  return value === '' ? [] : [{ kind: 'text', text: value }];
+}
+
+function inlines(tokens: Token[] | undefined): Inline[] {
+  return (tokens ?? []).flatMap((token): Inline[] => {
+    switch (token.type) {
+      case 'strong':
+        return [{ kind: 'strong', inline: inlines(token.tokens) }];
+      case 'em':
+        return [{ kind: 'emphasis', inline: inlines(token.tokens) }];
+      case 'del':
+        return [{ kind: 'strike', inline: inlines(token.tokens) }];
+      case 'codespan':
+        return [{ kind: 'code', text: (token as Tokens.Codespan).text }];
+      case 'br':
+        return [{ kind: 'break' }];
+      case 'link':
+        return [{ kind: 'link', href: (token as Tokens.Link).href, inline: inlines(token.tokens) }];
+      case 'image':
+        // Pictures are not loaded; their description stands for them.
+        return [
+          { kind: 'link', href: (token as Tokens.Image).href, inline: text(token.text as string) },
+        ];
+      case 'text':
+        return token.tokens ? inlines(token.tokens) : text((token as Tokens.Text).text);
+      default:
+        // Escaped characters and HTML: shown as the text they are.
+        return text('text' in token ? (token.text as string) : token.raw);
+    }
+  });
+}
+
+function blocks(tokens: Token[]): Block[] {
+  return tokens.flatMap((token): Block[] => {
+    switch (token.type) {
+      case 'space':
+      case 'def':
+      case 'checkbox':
+        return [];
+      case 'heading':
+        return [
+          {
+            kind: 'heading',
+            level: (token as Tokens.Heading).depth,
+            inline: inlines(token.tokens),
+          },
+        ];
+      case 'code': {
+        const code = token as Tokens.Code;
+        // Only the first word after the fence names the language.
+        const language = (code.lang ?? '').split(/\s/)[0] ?? '';
+        const isMarkdown = MARKDOWN_NAMES.includes(language.toLowerCase());
+        return [
+          {
+            kind: 'code',
+            language,
+            code: code.text,
+            document: isMarkdown ? parseMarkdown(code.text) : null,
+          },
+        ];
+      }
+      case 'hr':
+        return [{ kind: 'rule' }];
+      case 'blockquote':
+        return [{ kind: 'quote', blocks: blocks(token.tokens ?? []) }];
+      case 'list': {
+        const list = token as Tokens.List;
+        return [
+          {
+            kind: 'list',
+            ordered: list.ordered,
+            start: list.start === '' ? 1 : list.start,
+            items: list.items.map((item) => ({
+              checked: item.task ? item.checked === true : null,
+              blocks: blocks(item.tokens),
+            })),
+          },
+        ];
+      }
+      case 'table': {
+        const table = token as Tokens.Table;
+        return [
+          {
+            kind: 'table',
+            header: table.header.map((cell) => inlines(cell.tokens)),
+            alignments: table.align,
+            rows: table.rows.map((row) => row.map((cell) => inlines(cell.tokens))),
+          },
+        ];
+      }
+      case 'html':
+        return [{ kind: 'paragraph', inline: text((token as Tokens.HTML).text.trimEnd()) }];
+      default:
+        // Paragraphs, and the plain text of a list entry.
+        return [
+          {
+            kind: 'paragraph',
+            inline: inlines('tokens' in token && token.tokens ? token.tokens : [token]),
+          },
+        ];
+    }
+  });
+}
+
+/** The blocks of a Markdown text, in their order. */
+export function parseMarkdown(source: string): Block[] {
+  return blocks(lexer(source));
+}

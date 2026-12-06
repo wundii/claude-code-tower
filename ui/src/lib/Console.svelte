@@ -1,0 +1,1065 @@
+<script lang="ts">
+  // The console of the selected session: its conversation and the field to write in
+  // (spec 0001, K1 to K9).
+  import { onDestroy, tick, untrack } from 'svelte';
+  import AnswerText from './AnswerText.svelte';
+  import type { Entry, Locale, Notice, PermissionMode, SlashCommand, Template } from './bridge';
+  import { insertedAt, pasteLabel, withTemplate } from './composer.svelte';
+  import ComposerAttachments from './ComposerAttachments.svelte';
+  import ComposerDropTarget from './ComposerDropTarget.svelte';
+  import type { Translate } from './i18n';
+  import InputHistoryPopup from './InputHistoryPopup.svelte';
+  import {
+    endOfFirstLine,
+    historyOf,
+    isOnFirstLine,
+    isOnLastLine,
+    stepNewer,
+    stepOlder,
+    textOfWalk,
+  } from './inputHistory';
+  import type { HistoryWalk } from './inputHistory';
+  import { modeName } from './permissionMode';
+  import PermissionRequest from './PermissionRequest.svelte';
+  import QuestionRequest from './QuestionRequest.svelte';
+  import QuickAnswers from './QuickAnswers.svelte';
+  import TurnActivity from './TurnActivity.svelte';
+  import { clearMarks, firstMatchInView, markHits } from './searchMarks';
+  import SessionDetailsBar from './SessionDetailsBar.svelte';
+  import { findMatches, matchWithExcerpt } from './sessionSearch';
+  import { SessionSearchState } from './sessionSearch.svelte';
+  import SessionSearchBar from './SessionSearchBar.svelte';
+  import SlashCommandPopup from './SlashCommandPopup.svelte';
+  import TemplatesPopup from './TemplatesPopup.svelte';
+  import { matching, needsTerminal, typedCommand, withCommand } from './slashCommands';
+  import type { TerminalsState } from './terminals.svelte';
+  import TerminalView from './TerminalView.svelte';
+  import ToolCallView from './ToolCallView.svelte';
+  import ToolLine from './ToolLine.svelte';
+  import { slideFromRight } from './motion';
+  import type { SessionsState } from './sessions.svelte';
+
+  let {
+    sessions,
+    terminals,
+    t,
+    locale,
+    modes = [],
+    search = new SessionSearchState(),
+    onOpenFile,
+  }: {
+    sessions: SessionsState;
+    terminals: TerminalsState;
+    t: Translate;
+    locale: Locale;
+    /** The permission modes a session can change to. */
+    modes?: PermissionMode[];
+    /** The search in the conversation. Handed in if something else opens it, too. */
+    search?: SessionSearchState;
+    /** Shows a file a tool call names. */
+    onOpenFile?: (path: string) => void;
+  } = $props();
+
+  let scroller = $state<HTMLDivElement>();
+  // The view follows new text as long as the user has not scrolled up.
+  let following = $state(true);
+
+  const session = $derived(sessions.selected);
+
+  let field = $state<HTMLTextAreaElement>();
+  let historySearch = $state<InputHistoryPopup>();
+  // Where the arrow keys stand in the earlier inputs, or `null` while the user writes.
+  let walk = $state<HistoryWalk | null>(null);
+
+  const history = $derived(historyOf(sessions.conversation, session?.queued));
+
+  function onScroll() {
+    if (!scroller) return;
+    const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+    following = distance < 40;
+  }
+
+  $effect(() => {
+    // Runs whenever the conversation or the waiting messages change.
+    void sessions.conversation;
+    void session?.queued;
+
+    if (following) {
+      void tick().then(() => scroller?.scrollTo({ top: scroller.scrollHeight }));
+    }
+  });
+
+  // Another session starts at its end.
+  $effect(() => {
+    void sessions.selectedId;
+    following = true;
+  });
+
+  // Another session has its own earlier inputs.
+  $effect(() => {
+    void sessions.selectedId;
+    walk = null;
+    historySearch?.hide();
+  });
+
+  // The search in the conversation (umfang.md, "Suche in der Session").
+  const searchable = $derived(
+    session != null && session.state !== 'inTerminal' && sessions.toolCallId === null,
+  );
+  /** The places of the entries that hold the text, while the search is open. */
+  const matches = $derived(
+    search.shown && searchable ? findMatches(sessions.conversation, search.query, search.lens) : [],
+  );
+  // The search the current hit was chosen for. Not shown, so no state.
+  let chosenFor = '';
+  // The hit the view was last moved to.
+  let movedTo = '';
+
+  // A new text, another lens or another session: the search starts at the first hit in view,
+  // or at the hit the search over all sessions asked for. More text in the conversation
+  // leaves the current hit where it is.
+  $effect(() => {
+    const found = matches;
+    const wanted = search.wanted;
+    const chosen = `${sessions.selectedId}\n${search.lens}\n${search.query}`;
+    if (!search.shown) chosenFor = '';
+    // Without a hit there is nothing to choose yet: the conversation may still be on its way.
+    if (!search.shown || !scroller || found.length === 0) return;
+
+    const conversation = scroller;
+    untrack(() => {
+      if (wanted !== null) {
+        search.position =
+          matchWithExcerpt(sessions.conversation, found, wanted) ?? found.length - 1;
+        search.wanted = null;
+      } else if (chosen !== chosenFor) {
+        search.position = firstMatchInView(conversation, found);
+      } else {
+        search.position = Math.min(search.position, found.length - 1);
+      }
+      chosenFor = chosen;
+    });
+  });
+
+  // Marks the hits and brings the current one into view.
+  $effect(() => {
+    const found = matches;
+    const position = search.position;
+    // An answer that is still being written is drawn anew: its marks have to follow.
+    void sessions.conversation;
+    if (!scroller) return;
+    if (!search.shown) {
+      clearMarks(scroller);
+      movedTo = '';
+      return;
+    }
+
+    const current = markHits(scroller, found, position, search.query);
+    const hit = `${sessions.selectedId}\n${search.lens}\n${search.query}\n${found[position]}`;
+    if (current && hit !== movedTo) {
+      movedTo = hit;
+      current.scrollIntoView({ block: 'center' });
+    }
+  });
+
+  onDestroy(() => clearMarks(scroller));
+
+  function closeSearch() {
+    search.close();
+    field?.focus();
+  }
+
+  /** Ctrl+F opens the search, unless a dialog lies above the console. */
+  function onWindowKeydown(event: KeyboardEvent) {
+    const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
+    if (!onlyControl || event.key.toLowerCase() !== 'f' || !searchable) return;
+    if (document.querySelector('[aria-modal="true"]') !== null) return;
+
+    event.preventDefault();
+    search.open();
+  }
+
+  async function send() {
+    // The text with its images and with the large texts that were pasted into it.
+    const composed = sessions.composer.compose(sessions.selectedId, sessions.draft);
+    if (composed.text.trim() === '' && composed.images.length === 0) return;
+
+    sessions.draft = '';
+    walk = null;
+    following = true;
+    if (composed.images.length > 0 || composed.shown !== null) {
+      await sessions.sendComposed(composed);
+      return;
+    }
+    await run(composed.text);
+  }
+
+  /** Puts a text into the message where the caret stands, e.g. the mentions of dropped files. */
+  function insertIntoDraft(added: string) {
+    const draft = sessions.draft;
+    const start = field?.selectionStart ?? draft.length;
+    const end = field?.selectionEnd ?? draft.length;
+    const text = insertedAt(draft, start, end, added);
+    const caret = text.length - (draft.length - end);
+
+    walk = null;
+    sessions.draft = text;
+    void tick().then(() => {
+      field?.focus();
+      field?.setSelectionRange(caret, caret);
+    });
+  }
+
+  /** An image from the clipboard goes along with the message; a large text becomes a placeholder. */
+  function onPaste(event: ClipboardEvent) {
+    const pasted = sessions.composer.paste(
+      sessions.selectedId,
+      event.clipboardData,
+      pasteLabel(t, locale),
+    );
+    if (pasted.handled) event.preventDefault();
+    if (pasted.insert !== null) insertIntoDraft(pasted.insert);
+  }
+
+  // What Claude Code expects the user to write next. It stands in the empty field like a
+  // placeholder, as in Claude Code's own terminal: Tab or the right arrow takes it over,
+  // anything else that is typed takes its place.
+  const suggestion = $derived(sessions.draft === '' ? (session?.suggestion ?? null) : null);
+
+  /** Takes the suggestion over into the field. Says whether the key was meant for it. */
+  function onSuggestionKey(event: KeyboardEvent): boolean {
+    if (suggestion === null) return false;
+    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return false;
+    if (event.key !== 'Tab' && event.key !== 'ArrowRight') return false;
+
+    event.preventDefault();
+    const text = suggestion;
+    walk = null;
+    sessions.draft = text;
+    void tick().then(() => field?.setSelectionRange(text.length, text.length));
+    return true;
+  }
+
+  function takeTemplate(template: Template) {
+    walk = null;
+    sessions.draft = withTemplate(sessions.draft, template);
+    field?.focus();
+  }
+
+  /** Hands a message to the session, or to its real terminal if it needs one. */
+  async function run(text: string) {
+    // A command with a menu of its own runs in a real terminal.
+    const session = sessions.selected;
+    if (session && needsTerminal(text, sessions.commands)) {
+      await terminals.open(session.id, text.trim());
+      return;
+    }
+
+    await sessions.send(text);
+  }
+
+  // What the user has typed of a command's name, and the commands that fit it.
+  const typed = $derived(typedCommand(sessions.draft));
+  const offered = $derived(typed === null ? [] : matching(sessions.commands, typed));
+  /** The user closed the list with Escape; it stays closed until the text changes. */
+  let dismissed = $state(false);
+  let marked = $state(0);
+  const offering = $derived(offered.length > 0 && !dismissed);
+
+  // A process names its commands when it starts: read them anew each time a command begins.
+  const naming = $derived(typed !== null);
+  $effect(() => {
+    if (naming) void untrack(() => sessions.loadCommands());
+  });
+
+  /** The fixed choices of a command of the session, e.g. the models of `model`. */
+  function argumentsOf(name: string): string[] {
+    return sessions.commands.find((command) => command.name === name)?.arguments ?? [];
+  }
+
+  function pickCommand(command: SlashCommand) {
+    sessions.draft = withCommand(command);
+    marked = 0;
+    field?.focus();
+  }
+
+  /** Handles the keys of the command list. Says whether the key was one of them. */
+  function onCommandKey(event: KeyboardEvent): boolean {
+    if (!offering || event.ctrlKey || event.altKey || event.metaKey) return false;
+
+    const command = offered[Math.min(marked, offered.length - 1)]!;
+    switch (event.key) {
+      case 'ArrowDown':
+        marked = (marked + 1) % offered.length;
+        break;
+      case 'ArrowUp':
+        marked = (marked - 1 + offered.length) % offered.length;
+        break;
+      case 'Tab':
+        pickCommand(command);
+        break;
+      case 'Enter':
+        // A name that is typed out in full is sent as it is.
+        if (event.shiftKey || command.name === typed) return false;
+        pickCommand(command);
+        break;
+      case 'Escape':
+        dismissed = true;
+        break;
+      default:
+        return false;
+    }
+
+    event.preventDefault();
+    return true;
+  }
+
+  function onKeydown(event: KeyboardEvent) {
+    // As in Claude Code's own terminal: Shift+Tab goes on to the next permission mode.
+    const onlyShift = event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey;
+    if (event.key === 'Tab' && onlyShift && !event.isComposing) {
+      event.preventDefault();
+      void sessions.nextPermissionMode();
+      return;
+    }
+
+    if (!event.isComposing && onSuggestionKey(event)) return;
+
+    if (!event.isComposing && onCommandKey(event)) return;
+
+    // Enter sends, Shift+Enter makes a new line. Not while a composition (e.g. an accent
+    // or an input method) is still open.
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      void send();
+      return;
+    }
+
+    if (event.isComposing) return;
+
+    const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
+    if (onlyControl && event.key.toLowerCase() === 'r') {
+      event.preventDefault();
+      historySearch?.show();
+      return;
+    }
+
+    if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+
+    if (event.key === 'ArrowUp') walkOlder(event);
+    if (event.key === 'ArrowDown') walkNewer(event);
+  }
+
+  // Like a shell: the arrow keys leave the text only from its first or its last line, so the
+  // caret still moves through a text of several lines.
+  function walkOlder(event: KeyboardEvent) {
+    if (!field || field.selectionStart !== field.selectionEnd) return;
+    if (!isOnFirstLine(field.value, field.selectionStart)) return;
+
+    const older = stepOlder(history, walk, sessions.draft);
+    // Nothing older: the caret moves as usual.
+    if (older === null || older === walk) return;
+
+    event.preventDefault();
+    const text = textOfWalk(history, older, sessions.draft);
+    // The caret stays on the first line, so the next ArrowUp goes on.
+    showWalk(older, text, endOfFirstLine(text));
+  }
+
+  function walkNewer(event: KeyboardEvent) {
+    if (walk === null) return;
+    if (!field || field.selectionStart !== field.selectionEnd) return;
+    if (!isOnLastLine(field.value, field.selectionEnd)) return;
+
+    event.preventDefault();
+    const newer = stepNewer(walk);
+    const text = textOfWalk(history, newer, walk.unsent);
+    showWalk(newer, text, text.length);
+  }
+
+  function showWalk(next: HistoryWalk | null, text: string, caret: number) {
+    walk = next;
+    sessions.draft = text;
+    void tick().then(() => field?.setSelectionRange(caret, caret));
+  }
+
+  function takeFromHistory(text: string) {
+    walk = null;
+    sessions.draft = text;
+    field?.focus();
+  }
+
+  function noticeText(notice: Notice): string {
+    switch (notice.kind) {
+      case 'turnFailed':
+        return t('console.notice.turn_failed', { reason: notice.reason });
+      case 'compacted':
+        return t('console.notice.compacted');
+      case 'turnStopped':
+        return t('console.notice.turn_stopped');
+      case 'processEnded':
+        return t('console.notice.process_ended');
+      case 'startFailed':
+        return t('console.notice.start_failed', { reason: notice.reason });
+      case 'modeRefused':
+        return t('console.notice.mode_refused', {
+          mode: modeName(notice.mode, t),
+          reason: notice.reason,
+        });
+    }
+  }
+
+  function key(entry: Entry, index: number): string {
+    if (entry.kind === 'tool') return entry.id;
+    if (entry.kind === 'permission' || entry.kind === 'question') return entry.requestId;
+    return `${index}`;
+  }
+</script>
+
+<svelte:window onkeydown={onWindowKeydown} />
+
+<div class="console">
+  {#if session?.state === 'inTerminal'}
+    <TerminalView {terminals} sessionId={session.id} {t} />
+  {:else}
+    <!-- The conversation steps aside while a tool call is shown in full. -->
+    <div
+      class="talk"
+      class:aside={sessions.toolCallId !== null}
+      inert={sessions.toolCallId !== null}
+    >
+      <!-- Another session gets a new element, so its conversation fades in. -->
+      {#key sessions.selectedId}
+        <div
+          class="conversation"
+          class:searching={search.shown}
+          bind:this={scroller}
+          onscroll={onScroll}
+        >
+          {#each sessions.conversation as entry, index (key(entry, index))}
+            {#if entry.kind === 'user'}
+              <div class="entry user">{entry.text}</div>
+            {:else if entry.kind === 'assistant'}
+              <div class="entry assistant" class:streaming={entry.streaming}>
+                <AnswerText text={entry.text} streaming={entry.streaming} {t} />
+              </div>
+            {:else if entry.kind === 'tool'}
+              <ToolLine
+                name={entry.name}
+                summary={entry.summary}
+                outcome={entry.outcome}
+                steps={entry.steps}
+                {t}
+                onOpen={() => sessions.showToolCall(entry.id)}
+              />
+            {:else if entry.kind === 'permission'}
+              <PermissionRequest
+                tool={entry.tool}
+                summary={entry.summary}
+                decision={entry.decision}
+                {t}
+                onDecide={(allow) => void sessions.decidePermission(entry.requestId, allow)}
+              />
+            {:else if entry.kind === 'question'}
+              <QuestionRequest
+                questions={entry.questions}
+                answer={entry.answer}
+                {t}
+                onAnswer={(picked) => void sessions.answerQuestions(entry.requestId, picked)}
+              />
+            {:else}
+              <div class="entry notice" role="status">{noticeText(entry.notice)}</div>
+            {/if}
+          {/each}
+
+          {#each session?.queued ?? [] as text, index (index)}
+            <div class="entry user queued">
+              {text}
+              <span class="hint">{t('console.queued')}</span>
+            </div>
+          {/each}
+        </div>
+      {/key}
+
+      {#if search.shown}
+        <div class="search">
+          <SessionSearchBar {search} total={matches.length} {t} onClose={closeSearch} />
+        </div>
+      {/if}
+
+      {#if session}
+        <ComposerDropTarget
+          composer={sessions.composer}
+          projectPath={session.projectPath}
+          {t}
+          onInsert={insertIntoDraft}
+        />
+      {/if}
+
+      <form
+        class="composer"
+        onsubmit={(event) => {
+          event.preventDefault();
+          void send();
+        }}
+      >
+        {#if session && session.background.length > 0}
+          <ul class="background" aria-label={t('console.background.title')}>
+            <li class="heading" aria-hidden="true">{t('console.background.title')}</li>
+            {#each session.background as task (task.id)}
+              <li class="task">
+                <span class="pulse" aria-hidden="true"></span>
+                <span class="what">{task.description}</span>
+                <button
+                  type="button"
+                  class="stop-task"
+                  aria-label={t('console.background.stop', { description: task.description })}
+                  title={t('console.background.stop', { description: task.description })}
+                  onclick={() => void sessions.stopTask(task.id)}
+                >
+                  <span class="square" aria-hidden="true"></span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+        {#if session?.state === 'working'}
+          <TurnActivity
+            conversation={sessions.conversation}
+            tokens={session.turnTokens}
+            {locale}
+            {t}
+          />
+        {/if}
+        <!-- Only together with what Claude Code suggests: then the turn is one to answer. -->
+        {#if session?.state === 'yourTurn' && session.suggestion !== null}
+          <QuickAnswers {t} onSend={(answer) => void run(answer)} />
+        {/if}
+        <div class="card" class:working={session?.state === 'working'}>
+          {#if session}
+            <ComposerAttachments
+              composer={sessions.composer}
+              sessionId={session.id}
+              draft={sessions.draft}
+              {t}
+              {locale}
+              onDraft={(text) => (sessions.draft = text)}
+            />
+          {/if}
+          <textarea
+            rows="3"
+            placeholder={suggestion ?? t('console.composer.placeholder')}
+            aria-label={t('console.composer.placeholder')}
+            bind:this={field}
+            bind:value={sessions.draft}
+            oninput={() => {
+              walk = null;
+              dismissed = false;
+              marked = 0;
+            }}
+            onpaste={onPaste}
+            onkeydown={onKeydown}></textarea>
+          <div class="toolbar">
+            {#if session}
+              <SessionDetailsBar
+                details={session.details}
+                {locale}
+                {t}
+                models={argumentsOf('model')}
+                efforts={argumentsOf('effort')}
+                {modes}
+                onCommand={(command) => void run(command)}
+                onMode={(mode) => void sessions.setPermissionMode(mode)}
+              />
+            {/if}
+            <div class="actions">
+              {#if session}
+                <button
+                  type="button"
+                  class="tool icon"
+                  aria-label={t('terminal.open_label')}
+                  title={t('terminal.open_label')}
+                  onclick={() => void terminals.open(session.id)}
+                >
+                  <svg aria-hidden="true" width="15" height="13" viewBox="0 0 15 13" fill="none">
+                    <rect
+                      x="0.7"
+                      y="0.7"
+                      width="13.6"
+                      height="11.6"
+                      rx="2"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                    />
+                    <path
+                      d="M3.5 4.5l2.2 2-2.2 2M7.5 8.7h3.5"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </button>
+              {/if}
+              <button
+                type="button"
+                class="tool icon"
+                class:on={search.shown}
+                aria-label={t('search.session.open')}
+                title={t('search.session.open')}
+                aria-pressed={search.shown}
+                onclick={() => (search.shown ? closeSearch() : search.open())}
+              >
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.4" />
+                  <path d="M9.2 9.2L13 13" stroke="currentColor" stroke-width="1.4" />
+                </svg>
+              </button>
+              <TemplatesPopup
+                composer={sessions.composer}
+                draft={sessions.draft}
+                {t}
+                onPick={takeTemplate}
+                onClose={() => field?.focus()}
+              />
+              <InputHistoryPopup
+                bind:this={historySearch}
+                {history}
+                {t}
+                {locale}
+                onPick={takeFromHistory}
+                onClose={() => field?.focus()}
+              />
+              {#if session?.state === 'working' || session?.state === 'needsYou'}
+                <button
+                  type="button"
+                  class="tool stop"
+                  aria-label={t('console.composer.stop_label')}
+                  title={t('console.composer.stop_label')}
+                  onclick={() => void sessions.stopTurn()}
+                >
+                  <span class="square" aria-hidden="true"></span>
+                  {t('console.composer.stop')}
+                </button>
+              {/if}
+              <button
+                type="submit"
+                class="send"
+                disabled={sessions.draft.trim() === '' &&
+                  sessions.composer.images(sessions.selectedId).length === 0}
+              >
+                {t('console.composer.send')}
+              </button>
+            </div>
+          </div>
+        </div>
+        {#if offering}
+          <SlashCommandPopup
+            commands={offered}
+            active={Math.min(marked, offered.length - 1)}
+            {t}
+            onPick={pickCommand}
+          />
+        {/if}
+      </form>
+    </div>
+
+    {#if sessions.toolCallId !== null}
+      <div class="detail" transition:slideFromRight={{ duration: 320 }}>
+        <ToolCallView {sessions} {t} {onOpenFile} />
+      </div>
+    {/if}
+  {/if}
+</div>
+
+<style>
+  .console {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .talk {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    transition:
+      transform 320ms cubic-bezier(0.33, 1, 0.68, 1),
+      opacity 320ms;
+  }
+
+  .talk.aside {
+    opacity: 0;
+    transform: translateX(-30%);
+  }
+
+  .detail {
+    position: absolute;
+    inset: 0;
+    background: var(--color-surface-ink);
+  }
+
+  .conversation {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 24px 28px 20px;
+    overflow-y: auto;
+    /* Text can be marked and copied (K4). */
+    user-select: text;
+    animation: swap 240ms ease-out both;
+  }
+
+  @keyframes swap {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* The search bar lies above the top right corner of the conversation. */
+  .search {
+    position: absolute;
+    top: 12px;
+    right: 22px;
+    left: 22px;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+
+  .search > :global(*) {
+    pointer-events: auto;
+  }
+
+  /* Room for the search bar, so it does not lie on the first entries. */
+  .conversation.searching {
+    padding-top: 108px;
+  }
+
+  /* The entry of the current hit of the search. */
+  .conversation > :global([data-search-hit]) {
+    outline: 2px solid var(--color-brand-highlight);
+    outline-offset: 4px;
+    border-radius: 6px;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--color-brand-highlight) 35%, transparent);
+  }
+
+  /* The found text itself, in every hit and in the current one. */
+  :global(::highlight(tower-search)) {
+    color: var(--color-text-strong);
+    background-color: color-mix(in srgb, var(--color-brand-highlight) 38%, transparent);
+  }
+
+  :global(::highlight(tower-search-current)) {
+    color: var(--color-surface-ink);
+    background-color: var(--color-brand-highlight);
+  }
+
+  .entry {
+    max-width: 720px;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .user {
+    align-self: flex-end;
+    max-width: 640px;
+    padding: 8px 14px;
+    color: var(--color-text-strong);
+    background: linear-gradient(
+      120deg,
+      color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
+      color-mix(in srgb, var(--color-brand-secondary-end) 20%, transparent)
+    );
+    border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 60%, transparent);
+    border-radius: 10px 10px 2px 10px;
+  }
+
+  .queued {
+    opacity: 0.6;
+    border-style: dashed;
+  }
+
+  .hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+
+  .assistant {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-text-normal);
+  }
+
+  .notice {
+    padding: 10px 14px;
+    color: var(--color-text-muted);
+    border: 1px dashed var(--color-feedback-error);
+    border-radius: 6px;
+  }
+
+  .composer {
+    /* The search in the earlier inputs and the commands lie above it. */
+    position: relative;
+    padding: 12px 28px 16px;
+    border-top: 1px solid var(--color-surface-line);
+  }
+
+  /* One frame for the text and all that belongs to it: what the session is, and what can
+     be done with the text. */
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface-panel);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 10px;
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+
+  .card:focus-within {
+    border-color: var(--color-brand-secondary-end);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-secondary-end) 45%, transparent);
+  }
+
+  textarea {
+    min-width: 0;
+    padding: 12px 14px 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-text-strong);
+    resize: none;
+    background: none;
+    border: 0;
+    outline: none;
+  }
+
+  textarea::placeholder {
+    color: var(--color-text-faint);
+  }
+
+  .background {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    align-items: center;
+    margin: 0 0 8px;
+    padding: 0;
+    font-size: 12px;
+    list-style: none;
+  }
+
+  .background .heading {
+    color: var(--color-text-muted);
+  }
+
+  .background .task {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    max-width: 100%;
+    padding: 3px 4px 3px 10px;
+    overflow: hidden;
+    color: var(--color-text-normal);
+    white-space: nowrap;
+    border: 1px solid color-mix(in srgb, var(--color-signal-background) 55%, transparent);
+    border-radius: 999px;
+  }
+
+  .background .what {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Stops this one piece of work; the turn goes on. */
+  .stop-task {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition:
+      color 150ms,
+      background 150ms;
+  }
+
+  .stop-task:hover,
+  .stop-task:focus-visible {
+    color: var(--color-feedback-error);
+    background: color-mix(in srgb, var(--color-feedback-error) 18%, transparent);
+  }
+
+  .stop-task .square {
+    width: 7px;
+    height: 7px;
+    background: currentColor;
+    border-radius: 1.5px;
+  }
+
+  .pulse {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    background: var(--color-signal-background);
+    border-radius: 50%;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .stop {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    color: var(--color-feedback-error);
+    border-color: color-mix(in srgb, var(--color-feedback-error) 55%, transparent);
+  }
+
+  .stop .square {
+    width: 9px;
+    height: 9px;
+    background: currentColor;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulse {
+      animation: none;
+    }
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 6px 8px 6px 14px;
+    border-top: 1px solid var(--color-surface-line);
+  }
+
+  .actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .tool {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--color-text-normal);
+    background: none;
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 6px;
+    cursor: pointer;
+    transition:
+      color 150ms,
+      border-color 150ms;
+  }
+
+  .tool:hover {
+    color: var(--color-text-strong);
+    border-color: var(--color-brand-secondary);
+  }
+
+  .tool.icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    border-radius: 5px;
+  }
+
+  .tool.icon.on {
+    color: var(--color-text-strong);
+    background: color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+    border-color: var(--color-brand-primary);
+  }
+
+  .send {
+    height: 30px;
+    padding: 0 18px;
+    font-weight: 700;
+    color: var(--color-surface-ink);
+    background: linear-gradient(
+      90deg,
+      var(--color-brand-secondary),
+      var(--color-brand-secondary-end)
+    );
+    border: 0;
+    border-radius: 6px;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
+    cursor: pointer;
+  }
+
+  .send:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+    box-shadow: none;
+  }
+
+  /* While Claude works, a light runs along the top edge of the composer. */
+  .card.working {
+    position: relative;
+  }
+
+  .card.working::before {
+    position: absolute;
+    top: -1px;
+    right: 12px;
+    left: 12px;
+    height: 2px;
+    content: '';
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-brand-secondary),
+      var(--color-signal-working),
+      var(--color-brand-primary),
+      transparent
+    );
+    background-size: 50% 100%;
+    background-repeat: no-repeat;
+    border-radius: 2px;
+    animation: run 2.2s linear infinite;
+  }
+
+  @keyframes run {
+    from {
+      background-position: -100% 0;
+    }
+
+    to {
+      background-position: 200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card.working::before {
+      background-position: 50% 0;
+      animation: none;
+    }
+  }
+</style>

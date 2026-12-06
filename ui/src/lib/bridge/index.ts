@@ -1,0 +1,449 @@
+// The UI's only way to the core (Coding Guidelines, rule O3). No other module imports from
+// Tauri or from the generated files.
+//
+// Outside the Tauri window (browser, tests, screenshots) the bridge answers with example data
+// that is generated from the core, so the UI runs without one (ADR 0008).
+
+import { createExampleBridge } from './example';
+import { commands } from './generated/bindings';
+import { listen, TauriEvent } from '@tauri-apps/api/event';
+import type {
+  ImageAttachment,
+  Template,
+  SlashCommand,
+  Account,
+  AccountUsage,
+  AppShell,
+  ConversationChange,
+  Entry,
+  PermissionMode,
+  Project,
+  ResumableSession,
+  Session,
+  FileView,
+  FileDiff,
+  SessionConflict,
+  SessionFiles,
+  Stash,
+  StashContent,
+  TimelineEntry,
+  ToolCall,
+  SearchResult,
+} from './generated/bindings';
+
+export type {
+  AttachmentError,
+  ImageAttachment,
+  SendError,
+  Template,
+  TemplateError,
+  SearchHit,
+  SearchResult,
+  SessionHits,
+  Speaker,
+  DiscardError,
+  FileAction,
+  FileDiff,
+  GitState,
+  OtherSession,
+  SessionConflict,
+  SessionFile,
+  SessionFiles,
+  Step,
+  SlashCommand,
+  SessionDetails,
+  PermissionMode,
+  EditorError,
+  FileView,
+  TimelineEntry,
+  TimelineEvent,
+  TimelineKind,
+  Account,
+  AccountError,
+  AccountUsage,
+  UsageError,
+  Limit,
+  Stash,
+  StashContent,
+  AppShell,
+  ConversationChange,
+  Entry,
+  Notice,
+  Session,
+  SessionState,
+  ToolCall,
+  ToolField,
+  ToolOutcome,
+  Answer,
+  Decision,
+  Question,
+  QuestionOption,
+  Locale,
+  Project,
+  ProjectError,
+  ResumableSession,
+  SignalColors,
+  SurfaceColors,
+  TextColors,
+  TextKey,
+  Texts,
+  Theme,
+  ThemeColors,
+} from './generated/bindings';
+
+export { createExampleBridge } from './example';
+
+/** What the title bar does with the window. */
+export type WindowFrame = Pick<
+  Bridge,
+  'startWindowDrag' | 'minimizeWindow' | 'toggleMaximizeWindow' | 'closeWindow'
+>;
+
+/**
+ * What happens with files the user drags from the file manager over the window. Only a drop
+ * names the files, with their whole paths.
+ */
+export type FileDrag = { kind: 'enter' } | { kind: 'leave' } | { kind: 'drop'; paths: string[] };
+
+/** Everything the UI can ask of the core. */
+export interface Bridge {
+  /** What the UI needs before it can draw anything. */
+  loadAppShell(): Promise<AppShell>;
+  /** All projects, in the order they were added. */
+  listProjects(): Promise<Project[]>;
+  /** Lets the user pick a folder with the system's dialog. `null` if they cancel. */
+  chooseFolder(): Promise<string | null>;
+  /**
+   * Makes the folder a project. If it already is one, that project is returned.
+   * Rejects with a `ProjectError`.
+   */
+  addProject(path: string): Promise<Project>;
+  /** Takes the project out of Tower. Rejects with a `ProjectError`. */
+  removeProject(path: string): Promise<void>;
+  /** All accounts, the one of Claude Code's own folder first. */
+  listAccounts(): Promise<Account[]>;
+  /**
+   * Adds an account with this name for a config folder of Claude Code. Rejects with an
+   * `AccountError`.
+   */
+  addAccount(name: string, path: string): Promise<Account>;
+  /**
+   * Takes the account out of Tower. Rejects with an `AccountError`, e.g. while sessions run
+   * on the account.
+   */
+  removeAccount(name: string): Promise<void>;
+  /**
+   * The earlier sessions of the project folder on the account that can be taken up, the most
+   * recent first. Without an account those of Claude Code's own folder.
+   */
+  listResumableSessions(projectPath: string, account?: string | null): Promise<ResumableSession[]>;
+  /** All sessions, in the order they were opened. */
+  listSessions(): Promise<Session[]>;
+  /**
+   * Opens a session that begins empty in the project folder, on the account. Without an
+   * account it runs on that of Claude Code's own folder.
+   */
+  startFreshSession(projectPath: string, account?: string | null): Promise<Session>;
+  /**
+   * Opens an earlier session of the project folder with its conversation so far. `account`
+   * is the one it was listed for.
+   */
+  resumeSession(
+    projectPath: string,
+    sessionId: string,
+    title: string,
+    account?: string | null,
+  ): Promise<Session>;
+  /** Gives the session a name of the user's; a blank one brings Claude Code's title back. */
+  renameSession(sessionId: string, name: string): Promise<Session>;
+  /** Pins the session before the others of its project, or takes the pin away. */
+  pinSession(sessionId: string, pinned: boolean): Promise<Session>;
+  /** Mutes the session, so it does not ask for attention, or lets it ask again. */
+  muteSession(sessionId: string, muted: boolean): Promise<Session>;
+  /**
+   * Hands the session to a real terminal, where Claude Code runs `command` first if there is
+   * one. Fails with a `SessionError`, e.g. while Claude is working in the session.
+   */
+  openTerminal(
+    sessionId: string,
+    command: string | null,
+    rows: number,
+    columns: number,
+  ): Promise<Session>;
+  /** Hands the terminal of the session what the user typed. */
+  writeTerminal(sessionId: string, input: string): Promise<void>;
+  /** Tells the terminal of the session the new size of its screen. */
+  resizeTerminal(sessionId: string, rows: number, columns: number): Promise<void>;
+  /** Takes the session back from its terminal. */
+  closeTerminal(sessionId: string): Promise<Session>;
+  /** Calls `listener` with what the program in a session's terminal wrote to its screen. */
+  onTerminalOutput(listener: (sessionId: string, bytes: Uint8Array) => void): void;
+  /** The conversation of a session, or `null` if Tower has no such session. */
+  loadConversation(sessionId: string): Promise<Entry[] | null>;
+  /** The commands and skills the session takes when a message starts with `/`. */
+  loadSlashCommands(sessionId: string): Promise<SlashCommand[]>;
+  /** One tool call with all of its input and output, or `null` if it is not known. */
+  loadToolCall(sessionId: string, toolId: string): Promise<ToolCall | null>;
+  /** How much of each account's limits is used. Empty until Claude Code has said so. */
+  loadUsage(): Promise<AccountUsage[]>;
+  /**
+   * Asks Claude Code how much of the account's limits is used right now and gives what is
+   * known about the account after that. Rejects with a `UsageError` if that fails.
+   */
+  refreshUsage(account: string): Promise<AccountUsage>;
+  /** How much memory Tower uses right now, in megabytes. `null` if the system does not say. */
+  loadMemory(): Promise<number | null>;
+  /** A file's text for looking at it. A relative path is taken from the project folder. */
+  loadFile(path: string, projectPath: string | null): Promise<FileView>;
+  /**
+   * Opens the file in the user's editor, in the window of the project if one is given.
+   * Rejects with an `EditorError`.
+   */
+  openInEditor(path: string, projectPath: string | null): Promise<void>;
+  /** What a session changed (files, branches, commits, pushes, stashes), oldest first. */
+  loadSessionTimeline(sessionId: string): Promise<TimelineEntry[]>;
+  /** What all sessions of a project changed, oldest first. */
+  loadProjectTimeline(projectPath: string): Promise<TimelineEntry[]>;
+  /** What all sessions of all projects changed, oldest first. */
+  loadGlobalTimeline(): Promise<TimelineEntry[]>;
+  /**
+   * Looks for the text in the sessions of all projects: in what the user wrote, in Claude's
+   * answers and in the titles, and with `withTools` in the tool calls. The most recently
+   * active session comes first.
+   */
+  searchSessions(text: string, withTools: boolean): Promise<SearchResult>;
+  /** Stops the turn the session is working on, with its subagents. */
+  stopTurn(sessionId: string): Promise<void>;
+  /**
+   * Stops one subagent or shell that runs beside the turn of the session. The turn and all
+   * other work go on. Rejects with a `SessionError`.
+   */
+  stopTask(sessionId: string, taskId: string): Promise<void>;
+  /**
+   * Changes how much the session does without asking. A running process is asked to change
+   * and the session shows the mode once it did; without one the next process starts in it.
+   * Rejects with a `SessionError`.
+   */
+  setPermissionMode(sessionId: string, mode: PermissionMode): Promise<Session>;
+  /** Changes the session to the permission mode that follows its own. */
+  nextPermissionMode(sessionId: string): Promise<Session>;
+  /** The Git stashes of a project, the newest first. */
+  listStashes(projectPath: string): Promise<Stash[]>;
+  /** What a stash of a project contains, or `null` if there is no such stash. */
+  loadStash(projectPath: string, index: number): Promise<StashContent | null>;
+  /**
+   * The files a session read, created, changed or deleted, the one touched last first, with
+   * what Git says about each. `null` if Tower has no such session.
+   */
+  loadSessionFiles(sessionId: string): Promise<SessionFiles | null>;
+  /** How a file of a session differs from the last commit, or `null` if Git cannot say. */
+  loadFileDiff(sessionId: string, path: string): Promise<FileDiff | null>;
+  /**
+   * Puts a file of a session back to the state of the last commit. What the file held is
+   * lost. Rejects with a `DiscardError`, e.g. while Claude is working in the session.
+   */
+  discardFileChange(sessionId: string, path: string): Promise<void>;
+  /** The sessions that wrote to files another session in the same folder wrote to as well. */
+  loadFileConflicts(): Promise<SessionConflict[]>;
+  /** Sends a message to the session. Rejects with a `SessionError`. */
+  sendMessage(sessionId: string, text: string): Promise<void>;
+  /**
+   * Sends a message as the composer put it together: with images (then the text can be
+   * blank), or with a large pasted text, of which the conversation shows `shown` only.
+   * Rejects with a `SendError`.
+   */
+  sendComposedMessage(
+    sessionId: string,
+    text: string,
+    shown: string | null,
+    images: ImageAttachment[],
+  ): Promise<void>;
+  /**
+   * Resolves if an image of this kind and size can be added to a message that already has
+   * `already` images. Rejects with an `AttachmentError`.
+   */
+  checkImage(mediaType: string, bytes: number, already: number): Promise<void>;
+  /**
+   * The text that mentions the files in a message to a session of the project: `@path` each,
+   * relative to the project folder where the file lies in it.
+   */
+  mentionFiles(projectPath: string, paths: string[]): Promise<string>;
+  /** The user's templates for messages, in the order they were added. */
+  listTemplates(): Promise<Template[]>;
+  /** Keeps the text under the name. Answers all templates; rejects with a `TemplateError`. */
+  addTemplate(name: string, text: string): Promise<Template[]>;
+  /** Renames a template. Answers all templates; rejects with a `TemplateError`. */
+  renameTemplate(name: string, newName: string): Promise<Template[]>;
+  /** Removes a template. Answers those that are left; rejects with a `TemplateError`. */
+  removeTemplate(name: string): Promise<Template[]>;
+  /** Calls `listener` when files are dragged over the window, leave it or are dropped on it. */
+  onFilesDragged(listener: (drag: FileDrag) => void): void;
+  /** Answers a request for a permission. Rejects with a `SessionError`. */
+  decidePermission(sessionId: string, requestId: string, allow: boolean): Promise<void>;
+  /** Answers Claude's questions: per question what the user picked, in their order. */
+  answerQuestions(sessionId: string, requestId: string, picked: string[][]): Promise<void>;
+  /** Closes the session. Rejects with `atWork` if Claude is working in it, unless `evenAtWork`. */
+  closeSession(sessionId: string, evenAtWork: boolean): Promise<void>;
+  /** Quits Tower, also if sessions are at work. */
+  quit(): Promise<void>;
+  /** Lets the user move the window; called when the mouse goes down on the title bar. */
+  startWindowDrag(): void;
+  minimizeWindow(): void;
+  /** Makes the window as large as the screen, or as it was before. */
+  toggleMaximizeWindow(): void;
+  /** Asks to close the window. If sessions are at work, the user is asked first. */
+  closeWindow(): void;
+  /** Calls `listener` with the id of each session that was closed. */
+  onSessionClosed(listener: (sessionId: string) => void): void;
+  /** Calls `listener` when the user wants to quit while `atWork` sessions are at work. */
+  onQuitRequested(listener: (atWork: number) => void): void;
+  /** Calls `listener` whenever a session is opened or changes, for as long as Tower runs. */
+  onSessionChanged(listener: (session: Session) => void): void;
+  /** Calls `listener` whenever Claude Code says how much of an account's limits is used. */
+  onUsageChanged(listener: (usage: AccountUsage) => void): void;
+  /** Calls `listener` whenever a part of a conversation changes. */
+  onConversationChanged(listener: (change: ConversationChange) => void): void;
+}
+
+const tauriBridge: Bridge = {
+  loadAppShell: () => commands.loadAppShell(),
+  listProjects: () => commands.listProjects(),
+  chooseFolder: () => commands.chooseFolder(),
+  addProject: (path) => commands.addProject(path),
+  removeProject: async (path) => {
+    await commands.removeProject(path);
+  },
+  listAccounts: () => commands.listAccounts(),
+  addAccount: (name, path) => commands.addAccount(name, path),
+  removeAccount: async (name) => {
+    await commands.removeAccount(name);
+  },
+  listResumableSessions: (projectPath, account) =>
+    commands.listResumableSessions(projectPath, account ?? null),
+  listSessions: () => commands.listSessions(),
+  startFreshSession: (projectPath, account) =>
+    commands.startFreshSession(projectPath, account ?? null),
+  resumeSession: (projectPath, sessionId, title, account) =>
+    commands.resumeSession(projectPath, account ?? null, sessionId, title),
+  renameSession: (sessionId, name) => commands.renameSession(sessionId, name),
+  pinSession: (sessionId, pinned) => commands.pinSession(sessionId, pinned),
+  muteSession: (sessionId, muted) => commands.muteSession(sessionId, muted),
+  openTerminal: (sessionId, command, rows, columns) =>
+    commands.openTerminal(sessionId, command, rows, columns),
+  writeTerminal: async (sessionId, input) => {
+    await commands.writeTerminal(sessionId, input);
+  },
+  resizeTerminal: async (sessionId, rows, columns) => {
+    await commands.resizeTerminal(sessionId, rows, columns);
+  },
+  closeTerminal: (sessionId) => commands.closeTerminal(sessionId),
+  onTerminalOutput: (listener) => {
+    void listen<{ sessionId: string; bytes: number[] }>('terminal-output', (event) =>
+      listener(event.payload.sessionId, new Uint8Array(event.payload.bytes)),
+    );
+  },
+  loadConversation: (sessionId) => commands.loadConversation(sessionId),
+  loadSlashCommands: (sessionId) => commands.loadSlashCommands(sessionId),
+  loadToolCall: (sessionId, toolId) => commands.loadToolCall(sessionId, toolId),
+  loadUsage: () => commands.loadUsage(),
+  refreshUsage: (account) => commands.refreshUsage(account),
+  loadMemory: () => commands.loadMemory(),
+  loadFile: (path, projectPath) => commands.loadFile(path, projectPath),
+  openInEditor: async (path, projectPath) => {
+    await commands.openInEditor(path, projectPath);
+  },
+  loadSessionTimeline: (sessionId) => commands.loadSessionTimeline(sessionId),
+  loadProjectTimeline: (projectPath) => commands.loadProjectTimeline(projectPath),
+  loadGlobalTimeline: () => commands.loadGlobalTimeline(),
+  searchSessions: (text, withTools) => commands.searchSessions(text, withTools),
+  stopTurn: async (sessionId) => {
+    await commands.stopTurn(sessionId);
+  },
+  stopTask: async (sessionId, taskId) => {
+    await commands.stopTask(sessionId, taskId);
+  },
+  setPermissionMode: (sessionId, mode) => commands.setPermissionMode(sessionId, mode),
+  nextPermissionMode: (sessionId) => commands.nextPermissionMode(sessionId),
+  listStashes: (projectPath) => commands.listStashes(projectPath),
+  loadStash: (projectPath, index) => commands.loadStash(projectPath, index),
+  loadSessionFiles: (sessionId) => commands.loadSessionFiles(sessionId),
+  loadFileDiff: (sessionId, path) => commands.loadFileDiff(sessionId, path),
+  discardFileChange: async (sessionId, path) => {
+    await commands.discardFileChange(sessionId, path);
+  },
+  loadFileConflicts: () => commands.loadFileConflicts(),
+  sendMessage: async (sessionId, text) => {
+    await commands.sendMessage(sessionId, text);
+  },
+  sendComposedMessage: async (sessionId, text, shown, images) => {
+    await commands.sendComposedMessage(sessionId, text, shown, images);
+  },
+  checkImage: async (mediaType, bytes, already) => {
+    await commands.checkImage(mediaType, bytes, already);
+  },
+  mentionFiles: (projectPath, paths) => commands.mentionFiles(projectPath, paths),
+  listTemplates: () => commands.listTemplates(),
+  addTemplate: (name, text) => commands.addTemplate(name, text),
+  renameTemplate: (name, newName) => commands.renameTemplate(name, newName),
+  removeTemplate: (name) => commands.removeTemplate(name),
+  // The window tells where dropped files lie; the browser's own drop event does not. Tauri
+  // sends these events to every listener of the window.
+  onFilesDragged: (listener) => {
+    void listen(TauriEvent.DRAG_ENTER, () => listener({ kind: 'enter' }));
+    void listen(TauriEvent.DRAG_LEAVE, () => listener({ kind: 'leave' }));
+    void listen<{ paths: string[] }>(TauriEvent.DRAG_DROP, (event) =>
+      listener({ kind: 'drop', paths: event.payload.paths }),
+    );
+  },
+  decidePermission: async (sessionId, requestId, allow) => {
+    await commands.decidePermission(sessionId, requestId, allow);
+  },
+  answerQuestions: async (sessionId, requestId, picked) => {
+    await commands.answerQuestions(sessionId, requestId, picked);
+  },
+  closeSession: async (sessionId, evenAtWork) => {
+    await commands.closeSession(sessionId, evenAtWork);
+  },
+  quit: async () => {
+    await commands.quit();
+  },
+  startWindowDrag: () => void commands.windowStartDrag(),
+  minimizeWindow: () => void commands.windowMinimize(),
+  toggleMaximizeWindow: () => void commands.windowToggleMaximize(),
+  closeWindow: () => void commands.windowClose(),
+  onSessionClosed: (listener) => {
+    void listen<string>('session-closed', (event) => listener(event.payload));
+  },
+  onQuitRequested: (listener) => {
+    void listen<number>('quit-requested', (event) => listener(event.payload));
+  },
+  // The event names are defined in crates/tower-app/src/events.rs.
+  onSessionChanged: (listener) => {
+    void listen<Session>('session-changed', (event) => listener(event.payload));
+  },
+  onUsageChanged: (listener) => {
+    void listen<AccountUsage>('usage-changed', (event) => listener(event.payload));
+  },
+  onConversationChanged: (listener) => {
+    void listen<ConversationChange>('conversation-changed', (event) => listener(event.payload));
+  },
+};
+
+function insideTauri(): boolean {
+  return '__TAURI_INTERNALS__' in window;
+}
+
+/** The bridge to the core, or to example data outside the Tauri window. */
+export function createBridge(): Bridge {
+  if (insideTauri()) {
+    return tauriBridge;
+  }
+
+  // For screenshots: `?example=empty` starts without projects, `?folder=…` is what the folder
+  // dialog "picks".
+  const query = new URLSearchParams(window.location.search);
+  return createExampleBridge({
+    empty: query.get('example') === 'empty',
+    folder: query.get('folder') ?? undefined,
+  });
+}

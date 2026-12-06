@@ -1,0 +1,186 @@
+<script lang="ts">
+  // A request of Claude Code for a permission (spec 0001, R1 to R3): what it wants to do,
+  // and the two answers. Once decided, it stays in the conversation as one line.
+  import type { Decision } from './bridge';
+  import type { Translate } from './i18n';
+
+  let {
+    tool,
+    summary,
+    decision,
+    t,
+    onDecide,
+  }: {
+    tool: string;
+    summary: string;
+    decision: Decision;
+    t: Translate;
+    onDecide: (allow: boolean) => void;
+  } = $props();
+
+  function decisionText(decided: Exclude<Decision, 'open'>): string {
+    switch (decided) {
+      case 'allowed':
+        return t('console.permission.allowed');
+      case 'denied':
+        return t('console.permission.denied');
+      case 'dropped':
+        return t('console.request.dropped');
+    }
+  }
+</script>
+
+<div class="permission {decision}">
+  <div class="what">
+    <span class="title">{t('console.permission.title', { tool })}</span>
+    {#if summary !== ''}
+      <code>{summary}</code>
+    {/if}
+  </div>
+
+  {#if decision === 'open'}
+    <div class="answers">
+      <button class="allow" type="button" onclick={() => onDecide(true)}>
+        {t('console.permission.allow')}
+      </button>
+      <button type="button" onclick={() => onDecide(false)}>
+        {t('console.permission.deny')}
+      </button>
+    </div>
+  {:else}
+    <span class="decided">{decisionText(decision)}</span>
+  {/if}
+</div>
+
+<style>
+  .permission {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    max-width: 720px;
+    padding: 8px 12px;
+    background: var(--color-surface-panel);
+    border: 1px solid var(--color-surface-line);
+    border-radius: 6px;
+  }
+
+  /* An open request is the loudest thing in the window: Claude waits for it. */
+  .permission.open {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-top: 6px;
+    padding: 20px;
+    border: 0;
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 1.5px var(--color-brand-primary),
+      0 0 18px color-mix(in srgb, var(--color-brand-primary) 60%, transparent),
+      inset 0 0 16px color-mix(in srgb, var(--color-brand-primary) 20%, transparent);
+    animation:
+      arrive 300ms ease-out both,
+      pulse 2600ms 300ms ease-in-out infinite;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+
+  @keyframes pulse {
+    50% {
+      box-shadow:
+        0 0 0 1.5px var(--color-brand-primary),
+        0 0 34px color-mix(in srgb, var(--color-brand-primary) 95%, transparent),
+        inset 0 0 26px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
+    }
+  }
+
+  .what {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .open .what {
+    gap: 14px;
+  }
+
+  .title {
+    color: var(--color-text-muted);
+  }
+
+  .open .title {
+    font-size: 20px;
+    font-style: italic;
+    font-weight: 800;
+    color: var(--color-text-strong);
+    text-shadow: 0 0 14px color-mix(in srgb, var(--color-brand-primary) 90%, transparent);
+  }
+
+  code {
+    overflow: hidden;
+    font-family: var(--font-code);
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .open code {
+    padding: 12px 14px;
+    font-size: 13.5px;
+    color: var(--color-text-strong);
+    background: var(--color-surface-ink);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 8px;
+  }
+
+  .answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  button {
+    min-height: 44px;
+    padding: 0 26px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-text-strong);
+    background: none;
+    border: 1.5px solid var(--color-signal-working);
+    border-radius: 8px;
+    box-shadow:
+      0 0 14px color-mix(in srgb, var(--color-signal-working) 45%, transparent),
+      inset 0 0 10px color-mix(in srgb, var(--color-signal-working) 20%, transparent);
+    cursor: pointer;
+  }
+
+  button.allow {
+    font-weight: 700;
+    color: var(--color-surface-ink);
+    background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
+    border: 0;
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-brand-primary) 70%, transparent);
+  }
+
+  .decided {
+    flex: none;
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: var(--color-text-faint);
+  }
+
+  .allowed .decided {
+    color: var(--color-signal-done);
+  }
+
+  .denied .decided {
+    color: var(--color-feedback-error);
+  }
+</style>

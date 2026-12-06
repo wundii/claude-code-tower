@@ -1,0 +1,596 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
+import Console from './Console.svelte';
+import { createExampleBridge } from './bridge';
+import { EXAMPLE_ANSWER } from './bridge/example';
+import { createTranslate } from './i18n';
+import { SessionsState } from './sessions.svelte';
+import { TerminalsState } from './terminals.svelte';
+import { fakeScreens } from './terminals.testing';
+
+async function show(sessionId: string) {
+  const bridge = createExampleBridge();
+  const shell = await bridge.loadAppShell();
+  const t = createTranslate(shell.texts);
+  const sessions = new SessionsState(bridge);
+  await sessions.load();
+  await sessions.select(sessionId);
+
+  const terminals = new TerminalsState(bridge, fakeScreens().create);
+  render(Console, { props: { sessions, terminals, t, locale: shell.locale } });
+
+  return { sessions, t };
+}
+
+function composer(t: ReturnType<typeof createTranslate>): HTMLTextAreaElement {
+  return screen.getByLabelText(t('console.composer.placeholder')) as HTMLTextAreaElement;
+}
+
+/** Claude Code suggests the next message of the selected session. */
+function suggest(sessions: SessionsState, suggestion: string) {
+  sessions.list = sessions.list.map((session) =>
+    session.id === sessions.selectedId ? { ...session, suggestion } : session,
+  );
+}
+
+const FIRST_INPUT = 'Welche Befehle hat das Makefile?';
+const SECOND_INPUT = 'Und was macht make check?';
+
+/** Session `beispiel-1` after a second message was sent to it. */
+async function showWithTwoInputs() {
+  const shown = await show('beispiel-1');
+  await shown.sessions.send(SECOND_INPUT);
+  await screen.findByText(SECOND_INPUT);
+
+  return shown;
+}
+
+async function openHistorySearch(t: ReturnType<typeof createTranslate>) {
+  await fireEvent.keyDown(composer(t), { key: 'r', ctrlKey: true });
+
+  return screen.getByPlaceholderText(t('console.history.search')) as HTMLInputElement;
+}
+
+/** The texts of the earlier inputs the search shows, from top to bottom. */
+function foundInputs(): (string | undefined)[] {
+  return screen.getAllByRole('option').map((option) => option.querySelector('.text')?.textContent);
+}
+
+describe('Console', () => {
+  it('shows what the user wrote, what Claude answered and the tool calls as lines', async () => {
+    const { t } = await show('beispiel-1');
+
+    expect(screen.getByText('Welche Befehle hat das Makefile?')).toBeTruthy();
+    expect(screen.getByText(/Das Makefile hat diese Befehle/)).toBeTruthy();
+    // Once as the tool's line, once as code in the answer.
+    expect(screen.getAllByText('make help')).toHaveLength(2);
+    expect(screen.getAllByText(t('console.tool.failed'))).toHaveLength(1);
+  });
+
+  it('marks an answer that is still being written and a tool call that runs', async () => {
+    const { t } = await show('beispiel-2');
+
+    const answer = document.querySelector('.assistant.streaming');
+
+    expect(answer?.textContent).toContain('Ich sehe mir zuerst an');
+    expect(screen.getAllByText(t('console.tool.running')).length).toBeGreaterThan(0);
+  });
+
+  it('shows messages that wait for the end of the turn', async () => {
+    const { t } = await show('beispiel-2');
+
+    expect(screen.getByText(/und für den Dialog bitte auch/)).toBeTruthy();
+    expect(screen.getByText(t('console.queued'))).toBeTruthy();
+  });
+
+  it('says so if the process of Claude Code ended', async () => {
+    const { t } = await show('beispiel-3');
+
+    expect(screen.getByRole('status').textContent).toBe(t('console.notice.process_ended'));
+  });
+
+  it('lets the user allow what Claude Code asks for', async () => {
+    const { sessions, t } = await show('beispiel-4');
+
+    await fireEvent.click(screen.getByRole('button', { name: t('console.permission.allow') }));
+
+    expect(await screen.findByText(t('console.permission.allowed'))).toBeTruthy();
+    expect(sessions.selected?.state).toBe('working');
+  });
+
+  it("lets the user answer Claude's questions", async () => {
+    const { t } = await show('beispiel-5');
+
+    await fireEvent.click(screen.getByRole('button', { name: /ESLint/ }));
+    await fireEvent.click(screen.getByLabelText(/In der CI/));
+    await fireEvent.click(screen.getByRole('button', { name: t('console.question.submit') }));
+
+    expect(await screen.findByText('In der CI')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('console.question.submit') })).toBeNull();
+  });
+
+  it('sends the message on Enter and empties the field', async () => {
+    const { t } = await show('beispiel-1');
+    const field = composer(t);
+
+    await fireEvent.input(field, { target: { value: 'Noch eine Frage' } });
+    await fireEvent.keyDown(field, { key: 'Enter' });
+
+    expect(await screen.findByText('Noch eine Frage')).toBeTruthy();
+    expect(await screen.findByText(EXAMPLE_ANSWER)).toBeTruthy();
+    expect(field.value).toBe('');
+  });
+
+  it('offers what Claude Code suggests in the empty field', async () => {
+    const { sessions, t } = await show('beispiel-1');
+
+    suggest(sessions, 'Nimm Weg 1');
+
+    await waitFor(() => expect(composer(t).placeholder).toBe('Nimm Weg 1'));
+    expect(composer(t).value).toBe('');
+  });
+
+  it.each(['Tab', 'ArrowRight'])(
+    'takes the suggestion over on %s without sending it',
+    async (key) => {
+      const { sessions, t } = await show('beispiel-1');
+      suggest(sessions, 'Nimm Weg 1');
+      await waitFor(() => expect(composer(t).placeholder).toBe('Nimm Weg 1'));
+
+      const notPrevented = await fireEvent.keyDown(composer(t), { key });
+
+      expect(notPrevented).toBe(false);
+      expect(composer(t).value).toBe('Nimm Weg 1');
+      expect(screen.queryByText('Nimm Weg 1')).toBeNull();
+    },
+  );
+
+  it('leaves what the user typed instead of the suggestion', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    suggest(sessions, 'Nimm Weg 1');
+
+    await fireEvent.input(composer(t), { target: { value: 'Lieber Weg 2' } });
+    const notPrevented = await fireEvent.keyDown(composer(t), { key: 'ArrowRight' });
+
+    expect(notPrevented).toBe(true);
+    expect(composer(t).value).toBe('Lieber Weg 2');
+    expect(composer(t).placeholder).toBe(t('console.composer.placeholder'));
+  });
+
+  it('leaves Tab alone in a field without a suggestion', async () => {
+    const { t } = await show('beispiel-1');
+
+    const notPrevented = await fireEvent.keyDown(composer(t), { key: 'Tab' });
+
+    expect(notPrevented).toBe(true);
+    expect(composer(t).value).toBe('');
+  });
+
+  it('does not send on Shift+Enter', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    const before = sessions.conversation.length;
+    const field = composer(t);
+
+    await fireEvent.input(field, { target: { value: 'Zeile eins' } });
+    await fireEvent.keyDown(field, { key: 'Enter', shiftKey: true });
+
+    expect(sessions.conversation).toHaveLength(before);
+    expect(field.value).toBe('Zeile eins');
+  });
+
+  it('sends by the button, which is off while the field is blank', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    const before = sessions.conversation.length;
+    const button = screen.getByRole('button', { name: t('console.composer.send') });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+
+    await fireEvent.input(composer(t), { target: { value: 'Per Knopf' } });
+    await fireEvent.click(button);
+
+    await waitFor(() => expect(sessions.conversation).toHaveLength(before + 2));
+  });
+
+  it('shows a tool call in full, with all of its input and its output', async () => {
+    const { t } = await show('beispiel-1');
+
+    await fireEvent.click(screen.getAllByTitle(t('console.tool.open', { name: 'Bash' }))[0]!);
+
+    expect(await screen.findByText('description')).toBeTruthy();
+    expect(screen.getByText('Listet die Befehle des Makefiles auf')).toBeTruthy();
+    expect(screen.getByText(/Kommando nicht gefunden/)).toBeTruthy();
+    expect(
+      screen.getByText(t('console.tool.position', { position: '2', count: '2' })),
+    ).toBeTruthy();
+  });
+
+  it('steps from a tool call to the one before and back to the conversation', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    await fireEvent.click(screen.getAllByTitle(t('console.tool.open', { name: 'Bash' }))[0]!);
+
+    await fireEvent.click(screen.getByLabelText(t('console.tool.previous')));
+
+    expect(await screen.findByText('file_path')).toBeTruthy();
+    expect((screen.getByLabelText(t('console.tool.previous')) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+
+    await fireEvent.click(screen.getByText(t('console.tool.back')));
+
+    expect(sessions.toolCallId).toBeNull();
+  });
+
+  it('says so if nothing is known about a tool call any more', async () => {
+    const { t } = await show('beispiel-2');
+
+    await fireEvent.click(screen.getByTitle(t('console.tool.open', { name: 'Grep' })));
+
+    expect(await screen.findByText(t('console.tool.unknown'))).toBeTruthy();
+  });
+
+  it('keeps what was written to a session while another one is looked at', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    await fireEvent.input(composer(t), { target: { value: 'noch nicht fertig' } });
+
+    await sessions.select('beispiel-2');
+    await waitFor(() => expect(composer(t).value).toBe(''));
+    await sessions.select('beispiel-1');
+
+    await waitFor(() => expect(composer(t).value).toBe('noch nicht fertig'));
+  });
+
+  it('brings back the last input on ArrowUp in the empty field', async () => {
+    const { t } = await show('beispiel-1');
+    const field = composer(t);
+
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    expect(field.value).toBe(FIRST_INPUT);
+  });
+
+  it('goes to the input before with every further ArrowUp', async () => {
+    const { t } = await showWithTwoInputs();
+    const field = composer(t);
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    expect(field.value).toBe(FIRST_INPUT);
+  });
+
+  it('goes back to the newer input on ArrowDown', async () => {
+    const { t } = await showWithTwoInputs();
+    const field = composer(t);
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    await fireEvent.keyDown(field, { key: 'ArrowDown' });
+
+    expect(field.value).toBe(SECOND_INPUT);
+  });
+
+  it('leaves the text alone on ArrowUp below the first line', async () => {
+    const { t } = await show('beispiel-1');
+    const field = composer(t);
+    await fireEvent.input(field, { target: { value: 'eins\nzwei\ndrei' } });
+    field.setSelectionRange(7, 7);
+
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    expect(field.value).toBe('eins\nzwei\ndrei');
+  });
+
+  it('lets the caret move as usual on ArrowUp below the first line', async () => {
+    const { t } = await show('beispiel-1');
+    const field = composer(t);
+    await fireEvent.input(field, { target: { value: 'eins\nzwei\ndrei' } });
+    field.setSelectionRange(7, 7);
+
+    const leftToTheField = await fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    expect(leftToTheField).toBe(true);
+  });
+
+  it('leaves the text alone on ArrowUp with a modifier key', async () => {
+    const { t } = await show('beispiel-1');
+    const field = composer(t);
+
+    await fireEvent.keyDown(field, { key: 'ArrowUp', shiftKey: true });
+
+    expect(field.value).toBe('');
+  });
+
+  it('leaves the text alone on ArrowDown while the user writes', async () => {
+    const { t } = await show('beispiel-1');
+    const field = composer(t);
+    await fireEvent.input(field, { target: { value: 'halb getippt' } });
+
+    await fireEvent.keyDown(field, { key: 'ArrowDown' });
+
+    expect(field.value).toBe('halb getippt');
+  });
+
+  it('brings back the typed text on ArrowDown past the newest input', async () => {
+    const { t } = await show('beispiel-1');
+    const field = composer(t);
+    await fireEvent.input(field, { target: { value: 'halb getippt' } });
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    await fireEvent.keyDown(field, { key: 'ArrowDown' });
+
+    expect(field.value).toBe('halb getippt');
+  });
+
+  it('keeps an input the user edits as the text of the field', async () => {
+    const { t } = await show('beispiel-1');
+    const field = composer(t);
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+    await fireEvent.input(field, { target: { value: 'Welche Befehle hat die CI?' } });
+
+    await fireEvent.keyDown(field, { key: 'ArrowDown' });
+
+    expect(field.value).toBe('Welche Befehle hat die CI?');
+  });
+
+  it('brings back the earlier inputs of the selected session', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    await sessions.select('beispiel-3');
+    const field = composer(t);
+
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    expect(field.value).toBe('Räum die Abhängigkeiten auf');
+  });
+
+  it('brings back a message that still waits for the end of the turn first', async () => {
+    const { t } = await show('beispiel-2');
+    const field = composer(t);
+
+    await fireEvent.keyDown(field, { key: 'ArrowUp' });
+
+    expect(field.value).toBe('und für den Dialog bitte auch');
+  });
+
+  it('does not go on in another session with a walk through the inputs', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    await fireEvent.keyDown(composer(t), { key: 'ArrowUp' });
+    await sessions.select('beispiel-3');
+    await waitFor(() => expect(composer(t).value).toBe(''));
+
+    await fireEvent.keyDown(composer(t), { key: 'ArrowDown' });
+
+    expect(composer(t).value).toBe('');
+  });
+
+  it('opens the search in the earlier inputs on Ctrl+R, with the keyboard in it', async () => {
+    const { t } = await show('beispiel-1');
+
+    const search = await openHistorySearch(t);
+
+    await waitFor(() => expect(document.activeElement).toBe(search));
+  });
+
+  it('opens the search in the earlier inputs by its button', async () => {
+    const { t } = await show('beispiel-1');
+
+    await fireEvent.click(screen.getByRole('button', { name: t('console.history.open') }));
+
+    expect(screen.getByRole('dialog', { name: t('console.history.title') })).toBeTruthy();
+  });
+
+  it('shows only the earlier inputs that fit what is typed into the search', async () => {
+    const { t } = await showWithTwoInputs();
+    const search = await openHistorySearch(t);
+
+    await fireEvent.input(search, { target: { value: 'makefile' } });
+
+    expect(foundInputs()).toEqual([FIRST_INPUT]);
+  });
+
+  it('takes the input selected in the search into the field on Enter', async () => {
+    const { t } = await showWithTwoInputs();
+    const field = composer(t);
+    await fireEvent.input(field, { target: { value: 'halb getippt' } });
+    const search = await openHistorySearch(t);
+    await fireEvent.keyDown(search, { key: 'ArrowUp' });
+
+    await fireEvent.keyDown(search, { key: 'Enter' });
+
+    expect(field.value).toBe(FIRST_INPUT);
+  });
+
+  it('closes the search on Escape and leaves the text of the field', async () => {
+    const { t } = await show('beispiel-1');
+    const field = composer(t);
+    await fireEvent.input(field, { target: { value: 'halb getippt' } });
+    const search = await openHistorySearch(t);
+
+    await fireEvent.keyDown(search, { key: 'Escape' });
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(field.value).toBe('halb getippt');
+  });
+
+  it('gives the keyboard back to the field when the search closes', async () => {
+    const { t } = await show('beispiel-1');
+    const search = await openHistorySearch(t);
+    await waitFor(() => expect(document.activeElement).toBe(search));
+
+    await fireEvent.keyDown(search, { key: 'Escape' });
+
+    expect(document.activeElement).toBe(composer(t));
+  });
+
+  it('shows the earlier inputs of the selected session in the search', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    await sessions.select('beispiel-3');
+
+    await openHistorySearch(t);
+
+    expect(foundInputs()).toEqual(['Räum die Abhängigkeiten auf']);
+  });
+
+  it('runs a command with a menu of its own in the real terminal', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    await sessions.loadCommands();
+
+    await fireEvent.input(composer(t), { target: { value: '/mcp' } });
+    await fireEvent.keyDown(composer(t), { key: 'Enter' });
+
+    await waitFor(() => expect(screen.getByText(t('terminal.title'))).toBeTruthy());
+    expect(sessions.selected?.state).toBe('inTerminal');
+  });
+
+  it('shows the file a tool call names', async () => {
+    const bridge = createExampleBridge();
+    const shell = await bridge.loadAppShell();
+    const t = createTranslate(shell.texts);
+    const sessions = new SessionsState(bridge);
+    await sessions.load();
+    await sessions.select('beispiel-1');
+    const opened: string[] = [];
+    render(Console, {
+      props: {
+        sessions,
+        terminals: new TerminalsState(bridge, fakeScreens().create),
+        t,
+        locale: shell.locale,
+        onOpenFile: (path: string) => opened.push(path),
+      },
+    });
+    const read = sessions.conversation.find(
+      (entry) => entry.kind === 'tool' && entry.name === 'Read',
+    );
+    sessions.showToolCall(read?.kind === 'tool' ? read.id : null);
+
+    const button = await screen.findByLabelText(/Makefile ansehen/);
+    await fireEvent.click(button);
+
+    expect(opened).toEqual(['/home/beispiel/Projekte/claude-code-tower/Makefile']);
+  });
+
+  it('stops the turn of a session that works and says so', async () => {
+    const bridge = createExampleBridge();
+    const shell = await bridge.loadAppShell();
+    const t = createTranslate(shell.texts);
+    const sessions = new SessionsState(bridge);
+    await sessions.load();
+    await sessions.select('beispiel-2');
+    render(Console, {
+      props: {
+        sessions,
+        terminals: new TerminalsState(bridge, fakeScreens().create),
+        t,
+        locale: shell.locale,
+      },
+    });
+
+    expect(screen.getByText('make test im Hintergrund')).toBeTruthy();
+    await fireEvent.click(screen.getByLabelText(t('console.composer.stop_label')));
+
+    expect(await screen.findByText(t('console.notice.turn_stopped'))).toBeTruthy();
+    expect(sessions.selected?.state).toBe('yourTurn');
+    expect(screen.queryByLabelText(t('console.composer.stop_label'))).toBeNull();
+  });
+});
+
+describe('Console, work beside the turn', () => {
+  it('stops one piece of work in the background and leaves the turn', async () => {
+    const { sessions, t } = await show('beispiel-2');
+    const description = 'make test im Hintergrund';
+
+    await fireEvent.click(screen.getByLabelText(t('console.background.stop', { description })));
+
+    await waitFor(() => expect(screen.queryByText(description)).toBeNull());
+    expect(sessions.selected?.state).toBe('working');
+    expect(screen.getByLabelText(t('console.composer.stop_label'))).toBeTruthy();
+  });
+
+  it('stops a subagent from the call that started it', async () => {
+    const { sessions, t } = await show('beispiel-2');
+    await fireEvent.click(screen.getByTitle(t('console.tool.open', { name: 'Agent' })));
+
+    await fireEvent.click(await screen.findByText(t('console.tool.stop_task')));
+
+    await waitFor(() => expect(screen.queryByText(t('console.tool.stop_task'))).toBeNull());
+    expect(sessions.selected?.state).toBe('working');
+  });
+
+  it('offers to stop no call that started nothing that runs', async () => {
+    const { t } = await show('beispiel-1');
+
+    await fireEvent.click(screen.getAllByTitle(t('console.tool.open', { name: 'Bash' }))[0]!);
+
+    await screen.findByText('description');
+    expect(screen.queryByText(t('console.tool.stop_task'))).toBeNull();
+  });
+});
+
+describe('Console, permission mode', () => {
+  async function showWithModes(sessionId: string) {
+    const bridge = createExampleBridge();
+    const shell = await bridge.loadAppShell();
+    const t = createTranslate(shell.texts);
+    const sessions = new SessionsState(bridge);
+    await sessions.load();
+    await sessions.select(sessionId);
+    render(Console, {
+      props: {
+        sessions,
+        terminals: new TerminalsState(bridge, fakeScreens().create),
+        t,
+        locale: shell.locale,
+        modes: shell.permissionModes,
+      },
+    });
+
+    return { sessions, t };
+  }
+
+  it('goes on to the next permission mode on Shift+Tab in the field', async () => {
+    const { sessions, t } = await showWithModes('beispiel-1');
+    const field = composer(t);
+    expect(sessions.selected?.details.permissionMode).toBe('acceptEdits');
+
+    const untaken = await fireEvent.keyDown(field, { key: 'Tab', shiftKey: true });
+
+    // The key does not move the keyboard out of the field.
+    expect(untaken).toBe(false);
+    await waitFor(() => expect(sessions.selected?.details.permissionMode).toBe('plan'));
+    expect(screen.getByLabelText(t('console.details.mode_menu')).textContent?.trim()).toBe(
+      t('console.mode.plan'),
+    );
+  });
+
+  it('leaves the permission mode alone on Tab without Shift and with other keys held', async () => {
+    const { sessions, t } = await showWithModes('beispiel-1');
+    const field = composer(t);
+
+    await fireEvent.keyDown(field, { key: 'Tab' });
+    await fireEvent.keyDown(field, { key: 'Tab', shiftKey: true, ctrlKey: true });
+
+    expect(sessions.selected?.details.permissionMode).toBe('acceptEdits');
+  });
+
+  it('changes the permission mode from the menu below the field', async () => {
+    const { sessions, t } = await showWithModes('beispiel-1');
+
+    await fireEvent.click(screen.getByLabelText(t('console.details.mode_menu')));
+    await fireEvent.click(screen.getByRole('menuitem', { name: t('console.mode.default') }));
+
+    await waitFor(() => expect(sessions.selected?.details.permissionMode).toBe('default'));
+  });
+
+  it('says so if Claude Code refused a permission mode', async () => {
+    const { sessions, t } = await showWithModes('beispiel-1');
+
+    sessions.conversation = [
+      { kind: 'notice', notice: { kind: 'modeRefused', mode: 'auto', reason: 'not here' } },
+    ];
+
+    expect(
+      await screen.findByText(
+        t('console.notice.mode_refused', { mode: t('console.mode.auto'), reason: 'not here' }),
+      ),
+    ).toBeTruthy();
+  });
+});

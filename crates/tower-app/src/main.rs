@@ -1,0 +1,123 @@
+//! Tower's bridge: opens the window, passes commands from the UI to the core and events from
+//! the core to the UI (ADR 0002).
+//!
+//! This file is the composition root: the one place where the core is built from its concrete
+//! dependencies.
+
+// No console window next to the app on Windows.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod commands;
+mod events;
+#[cfg(test)]
+mod generated;
+
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use tauri::{Emitter, LogicalSize, Manager, RunEvent, Window, WindowEvent};
+use tower_core::claude_process::ClaudeCommand;
+use tower_core::editor::PhpStorm;
+use tower_core::environment::ProcessEnvironment;
+use tower_core::file_system::LocalFileSystem;
+use tower_core::git_stash::LocalGit;
+use tower_core::running_sessions::ClaudeAgentsCommand;
+use tower_core::terminal::ClaudeTerminal;
+use tower_core::wall_clock::local_clock;
+use tower_core::window_size::WindowSize;
+use tower_core::{Core, Outside};
+
+/// Follows the size of the window and writes it down whenever the user turns away from the
+/// window or closes it, not at every step of a resize.
+fn keep_window_size(window: &Window, event: &WindowEvent) {
+    let Some(core) = window.try_state::<Core>() else {
+        return;
+    };
+
+    match event {
+        WindowEvent::Resized(size) => {
+            // A maximized window keeps the size it had before.
+            if window.is_maximized().unwrap_or(false) {
+                return;
+            }
+            let scale = window.scale_factor().unwrap_or(1.0);
+            let size = size.to_logical::<u32>(scale);
+            core.remember_window_size(WindowSize {
+                width: size.width,
+                height: size.height,
+            });
+        }
+        WindowEvent::Focused(false) | WindowEvent::CloseRequested { .. } => {
+            core.save_window_size();
+        }
+        _ => {}
+    }
+}
+
+fn main() -> ExitCode {
+    let bridge = commands::bridge();
+    let result = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(bridge.invoke_handler())
+        .setup(|app| {
+            // The core is built here, not before, because its events need the running app.
+            let outside = Outside {
+                file_system: Arc::new(LocalFileSystem),
+                running_sessions: Arc::new(ClaudeAgentsCommand),
+                claude: Arc::new(ClaudeCommand),
+                git: Arc::new(LocalGit),
+                editor: Arc::new(PhpStorm),
+                terminals: Arc::new(ClaudeTerminal),
+                session_events: Arc::new(events::WindowEvents::new(app.handle().clone())),
+                new_session_id: Arc::new(|| uuid::Uuid::new_v4().to_string()),
+                now: Arc::new(commands::now_seconds),
+            };
+            let core = Core::start(&ProcessEnvironment, outside, env!("CARGO_PKG_VERSION"))?
+                .with_wall_clock(Arc::new(local_clock()));
+
+            // The window comes back as large as the user left it.
+            if let Some(size) = core.window_size()
+                && let Some(window) = app.get_webview_window("main")
+            {
+                let _ = window.set_size(LogicalSize::new(size.width, size.height));
+            }
+
+            app.manage(core);
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            keep_window_size(window, event);
+
+            let WindowEvent::CloseRequested { api, .. } = event else {
+                return;
+            };
+            let warning = window
+                .try_state::<Core>()
+                .and_then(|core| core.quit_warning());
+
+            // The window stays until the user has confirmed; the UI then calls `quit`.
+            if let Some(at_work) = warning {
+                api.prevent_close();
+                let _ = window.emit(events::QUIT_REQUESTED, at_work);
+            }
+        })
+        .build(tauri::generate_context!());
+
+    match result {
+        Ok(app) => {
+            app.run(|app, event| {
+                if matches!(event, RunEvent::Exit)
+                    && let Some(core) = app.try_state::<Core>()
+                {
+                    core.save_window_size();
+                    core.end_processes();
+                }
+            });
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("tower: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}

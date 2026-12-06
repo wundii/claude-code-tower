@@ -1,0 +1,16 @@
+[
+  {
+    "sessionId": "9f8e7d6c-5b4a-4321-8fed-cba987654321",
+    "title": "Projekte in der Seitenleiste",
+    "lastActiveSeconds": 1796376600,
+    "lastPrompt": "beim deployment auf github soll die versionsnummer mit in die deb gelegt werden und eine prüfung gegen das release soll anzeigen ob die version aktuell ist",
+    "runningOutside": false
+  },
+  {
+    "sessionId": "5b0c8f1e-3d2a-4c6b-9e7f-1a2b3c4d5e6f",
+    "title": "Icon-Varianten zeichnen",
+    "lastActiveSeconds": 1796295600,
+    "lastPrompt": "a mit den funkwellen oben",
+    "runningOutside": true
+  }
+]

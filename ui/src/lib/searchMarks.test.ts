@@ -1,0 +1,141 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clearMarks, firstMatchInView, HIT_ATTRIBUTE, markHits } from './searchMarks';
+
+/** A conversation as the console draws it: one element per entry. */
+function conversation(...entries: string[]): HTMLElement {
+  const element = document.createElement('div');
+  element.innerHTML = entries.map((entry) => `<div>${entry}</div>`).join('');
+  document.body.append(element);
+
+  return element;
+}
+
+/** Stands in for the browser's highlights and keeps what was painted. */
+function fakeHighlights(): Map<string, { ranges: Range[] }> {
+  const painted = new Map<string, { ranges: Range[] }>();
+  vi.stubGlobal('CSS', { highlights: painted });
+  vi.stubGlobal(
+    'Highlight',
+    class {
+      ranges: Range[];
+
+      constructor(...ranges: Range[]) {
+        this.ranges = ranges;
+      }
+    },
+  );
+
+  return painted;
+}
+
+function texts(painted: Map<string, { ranges: Range[] }>, name: string): string[] {
+  return (painted.get(name)?.ranges ?? []).map((range) => range.toString());
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.innerHTML = '';
+});
+
+describe('markHits', () => {
+  it('marks the entry of the current hit and gives its element', () => {
+    const drawn = conversation('make dev', 'nothing', 'make test');
+
+    const current = markHits(drawn, [0, 2], 1, 'make');
+
+    expect(current).toBe(drawn.children[2]);
+    expect(drawn.children[2]!.getAttribute(HIT_ATTRIBUTE)).toBe('current');
+    expect(drawn.querySelectorAll(`[${HIT_ATTRIBUTE}]`)).toHaveLength(1);
+  });
+
+  it('moves the mark when another hit becomes the current one', () => {
+    const drawn = conversation('make dev', 'make test');
+    markHits(drawn, [0, 1], 0, 'make');
+
+    markHits(drawn, [0, 1], 1, 'make');
+
+    expect(drawn.children[0]!.hasAttribute(HIT_ATTRIBUTE)).toBe(false);
+    expect(drawn.children[1]!.getAttribute(HIT_ATTRIBUTE)).toBe('current');
+  });
+
+  it('marks nothing without hits', () => {
+    const drawn = conversation('make dev');
+
+    expect(markHits(drawn, [], 0, 'nothing')).toBeNull();
+    expect(drawn.querySelectorAll(`[${HIT_ATTRIBUTE}]`)).toHaveLength(0);
+  });
+
+  it('works in a browser without highlights', () => {
+    vi.stubGlobal('CSS', {});
+    const drawn = conversation('make dev');
+
+    expect(markHits(drawn, [0], 0, 'make')).toBe(drawn.children[0]);
+  });
+
+  it('paints every place of the text, those of the current hit apart', () => {
+    const painted = fakeHighlights();
+    const drawn = conversation('Make and <b>make</b> again', 'no hit', '<code>make help</code>');
+
+    markHits(drawn, [0, 2], 1, 'MAKE');
+
+    expect(texts(painted, 'tower-search')).toEqual(['Make', 'make']);
+    expect(texts(painted, 'tower-search-current')).toEqual(['make']);
+  });
+
+  it('paints only in the entries that are hits', () => {
+    const painted = fakeHighlights();
+    const drawn = conversation('make dev', 'make, but left out by the lens');
+
+    markHits(drawn, [0], 0, 'make');
+
+    expect(texts(painted, 'tower-search')).toEqual([]);
+    expect(texts(painted, 'tower-search-current')).toEqual(['make']);
+  });
+});
+
+describe('clearMarks', () => {
+  it('takes the marks and the paint away', () => {
+    const painted = fakeHighlights();
+    const drawn = conversation('make dev');
+    markHits(drawn, [0], 0, 'make');
+
+    clearMarks(drawn);
+
+    expect(drawn.querySelectorAll(`[${HIT_ATTRIBUTE}]`)).toHaveLength(0);
+    expect(painted.size).toBe(0);
+  });
+
+  it('does nothing without a conversation', () => {
+    expect(() => clearMarks(undefined)).not.toThrow();
+  });
+});
+
+describe('firstMatchInView', () => {
+  /** Gives the conversation and its entries places on the screen. */
+  function placed(top: number, bottoms: number[]): HTMLElement {
+    const drawn = conversation(...bottoms.map(() => 'entry'));
+    drawn.getBoundingClientRect = () => ({ top }) as DOMRect;
+    bottoms.forEach((bottom, index) => {
+      drawn.children[index]!.getBoundingClientRect = () => ({ bottom }) as DOMRect;
+    });
+
+    return drawn;
+  }
+
+  it('starts at the first hit that is in view or below', () => {
+    const drawn = placed(100, [20, 80, 150, 300]);
+
+    expect(firstMatchInView(drawn, [0, 1, 2, 3])).toBe(2);
+    expect(firstMatchInView(drawn, [0, 3])).toBe(1);
+  });
+
+  it('starts at the last hit if all lie above', () => {
+    const drawn = placed(100, [20, 80, 150]);
+
+    expect(firstMatchInView(drawn, [0, 1])).toBe(1);
+  });
+
+  it('starts at the first place without hits', () => {
+    expect(firstMatchInView(placed(0, []), [])).toBe(0);
+  });
+});

@@ -1,0 +1,433 @@
+//! What a message can carry besides the text the user typed: images from the clipboard, and
+//! mentions of files that were dragged onto the console.
+
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use specta::Type;
+
+use crate::session::SessionError;
+
+/// The largest image a message takes, in bytes. Written as base64 it stays below the five
+/// megabytes the API takes for one image.
+pub const MOST_IMAGE_BYTES: u32 = 3_700_000;
+/// The most images one message takes.
+pub const MOST_IMAGES: u32 = 10;
+/// The kinds of images Claude Code takes.
+const IMAGE_TYPES: [&str; 4] = ["image/png", "image/jpeg", "image/gif", "image/webp"];
+
+/// An image that goes along with a message.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ImageAttachment {
+    /// E.g. `image/png`.
+    pub media_type: String,
+    /// The bytes of the image as base64.
+    pub data: String,
+}
+
+/// Why an image cannot go along with a message.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum AttachmentError {
+    /// Claude Code takes no images of this kind.
+    NotAnImage,
+    /// The image has more than `most_bytes` bytes.
+    TooLarge {
+        #[serde(rename = "mostBytes")]
+        most_bytes: u32,
+    },
+    /// The message already has `most` images.
+    TooMany { most: u32 },
+    /// The data is no base64.
+    Broken,
+}
+
+/// Why a message of the composer was not sent.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum SendError {
+    /// One of the images cannot go along.
+    Attachment { error: AttachmentError },
+    /// The session did not take the message.
+    Session { error: SessionError },
+}
+
+/// Says whether an image of this kind and size can be added to a message that already has
+/// `already` images. The UI asks before it reads a pasted image in.
+///
+/// # Errors
+///
+/// Fails with the reason the image cannot go along.
+pub fn check_image(media_type: &str, bytes: u32, already: u32) -> Result<(), AttachmentError> {
+    if !IMAGE_TYPES.contains(&media_type) {
+        return Err(AttachmentError::NotAnImage);
+    }
+    if bytes > MOST_IMAGE_BYTES {
+        return Err(AttachmentError::TooLarge {
+            most_bytes: MOST_IMAGE_BYTES,
+        });
+    }
+    if already >= MOST_IMAGES {
+        return Err(AttachmentError::TooMany { most: MOST_IMAGES });
+    }
+
+    Ok(())
+}
+
+/// Checks the images of a message as they arrive from the UI.
+///
+/// # Errors
+///
+/// Fails with the reason for the first image that cannot go along.
+pub fn check_images(images: &[ImageAttachment]) -> Result<(), AttachmentError> {
+    for (position, image) in images.iter().enumerate() {
+        let bytes = decoded_bytes(&image.data).ok_or(AttachmentError::Broken)?;
+        let already = u32::try_from(position).unwrap_or(u32::MAX);
+
+        check_image(&image.media_type, bytes, already)?;
+    }
+
+    Ok(())
+}
+
+/// How many bytes the base64 text stands for, or `None` if it is no base64.
+fn decoded_bytes(data: &str) -> Option<u32> {
+    let unpadded = data.trim_end_matches('=');
+    let padding = data.len() - unpadded.len();
+    let well_formed = !unpadded.is_empty()
+        && padding <= 2
+        && data.len().is_multiple_of(4)
+        && unpadded
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'+' || byte == b'/');
+    if !well_formed {
+        return None;
+    }
+
+    u32::try_from(data.len() / 4 * 3 - padding).ok()
+}
+
+/// A message on its way to Claude Code: the text and the images that go along.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Outgoing {
+    pub text: String,
+    /// What the conversation shows in place of the text, if that differs: a large pasted
+    /// text goes to Claude Code in full but is shown as a short placeholder.
+    pub shown_text: Option<String>,
+    pub images: Vec<ImageAttachment>,
+}
+
+impl Outgoing {
+    /// A message that is only text.
+    pub fn text(text: &str) -> Self {
+        Self {
+            text: text.to_string(),
+            shown_text: None,
+            images: Vec::new(),
+        }
+    }
+
+    /// A message as the composer hands it over. A blank `shown_text` counts as none.
+    pub fn composed(text: &str, shown_text: Option<String>, images: Vec<ImageAttachment>) -> Self {
+        Self {
+            text: text.to_string(),
+            shown_text: shown_text.filter(|shown| !shown.trim().is_empty()),
+            images,
+        }
+    }
+
+    /// Neither text nor an image: nothing to send.
+    pub fn is_empty(&self) -> bool {
+        self.text.trim().is_empty() && self.images.is_empty()
+    }
+
+    /// The message as the conversation shows it: the text and a mark for each image.
+    pub fn shown(&self) -> String {
+        let text = self.shown_text.as_deref().unwrap_or(&self.text);
+
+        shown_with_images(text, self.images.len())
+    }
+
+    /// The line that hands the message to Claude Code. Without images the content is the
+    /// plain text; with images it is a list of blocks, the text first.
+    pub fn line(&self) -> String {
+        let content = if self.images.is_empty() {
+            Value::String(self.text.clone())
+        } else {
+            let mut blocks = Vec::new();
+            if !self.text.trim().is_empty() {
+                blocks.push(json!({"type": "text", "text": self.text}));
+            }
+            blocks.extend(self.images.iter().map(image_block));
+            Value::Array(blocks)
+        };
+
+        json!({"type": "user", "message": {"role": "user", "content": content}}).to_string()
+    }
+}
+
+fn image_block(image: &ImageAttachment) -> Value {
+    json!({
+        "type": "image",
+        "source": {"type": "base64", "media_type": image.media_type, "data": image.data},
+    })
+}
+
+/// A message with images as the conversation shows it: the text, then a mark for each image
+/// the way Claude Code's own terminal writes it (`[Image #1]`). The images themselves are
+/// not kept. Without images the text stays as it is.
+pub fn shown_with_images(text: &str, images: usize) -> String {
+    let marks: Vec<String> = (1..=images)
+        .map(|number| format!("[Image #{number}]"))
+        .collect();
+    let trimmed = text.trim_end();
+
+    match (trimmed.is_empty(), marks.is_empty()) {
+        (_, true) => text.to_string(),
+        (true, false) => marks.join(" "),
+        (false, false) => format!("{trimmed}\n{}", marks.join(" ")),
+    }
+}
+
+/// The mentions of the files, as they go into a message: `@path` each, with a blank after
+/// every one, so the user can go on writing.
+pub fn mentions(project: &Path, paths: &[String]) -> String {
+    paths
+        .iter()
+        .filter(|path| !path.trim().is_empty())
+        .map(|path| mention(project, path) + " ")
+        .collect()
+}
+
+/// One file as Claude Code takes it in a message: `@` and the path, relative to the project
+/// folder if the file lies in it. A path with blanks is put in quotes, as Claude Code's own
+/// terminal does.
+fn mention(project: &Path, path: &str) -> String {
+    let inside = Path::new(path)
+        .strip_prefix(project)
+        .ok()
+        .and_then(Path::to_str)
+        .filter(|relative| !relative.is_empty());
+    let named = inside.unwrap_or(path);
+
+    if named.contains(char::is_whitespace) {
+        format!("@\"{named}\"")
+    } else {
+        format!("@{named}")
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PIXEL: &str = "iVBORw0KGgo=";
+
+    fn image(media_type: &str, data: &str) -> ImageAttachment {
+        ImageAttachment {
+            media_type: media_type.to_string(),
+            data: data.to_string(),
+        }
+    }
+
+    #[test]
+    fn a_small_png_can_go_along() {
+        assert_eq!(check_image("image/png", 20_000, 0), Ok(()));
+    }
+
+    #[test]
+    fn something_that_is_no_image_is_refused() {
+        assert_eq!(
+            check_image("application/pdf", 20_000, 0),
+            Err(AttachmentError::NotAnImage)
+        );
+    }
+
+    #[test]
+    fn an_image_above_the_limit_is_refused_with_the_limit() {
+        assert_eq!(check_image("image/png", MOST_IMAGE_BYTES, 0), Ok(()));
+        assert_eq!(
+            check_image("image/png", MOST_IMAGE_BYTES + 1, 0),
+            Err(AttachmentError::TooLarge {
+                most_bytes: MOST_IMAGE_BYTES
+            })
+        );
+    }
+
+    #[test]
+    fn one_image_more_than_a_message_takes_is_refused() {
+        assert_eq!(check_image("image/png", 1, MOST_IMAGES - 1), Ok(()));
+        assert_eq!(
+            check_image("image/png", 1, MOST_IMAGES),
+            Err(AttachmentError::TooMany { most: MOST_IMAGES })
+        );
+    }
+
+    #[test]
+    fn the_size_of_an_image_is_told_from_its_base64() {
+        assert_eq!(decoded_bytes("QUJD"), Some(3));
+        assert_eq!(decoded_bytes("QUI="), Some(2));
+        assert_eq!(decoded_bytes("QQ=="), Some(1));
+    }
+
+    #[test]
+    fn data_that_is_no_base64_is_refused() {
+        for broken in ["", "QUJ", "QU JD", "Q===", "data:image/png;base64,QUJD"] {
+            assert_eq!(
+                check_images(&[image("image/png", broken)]),
+                Err(AttachmentError::Broken),
+                "{broken}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_images_of_a_message_are_checked_one_by_one() {
+        let good = image("image/png", PIXEL);
+
+        assert_eq!(check_images(&[good.clone(), good.clone()]), Ok(()));
+        assert_eq!(
+            check_images(&[good.clone(), image("text/plain", PIXEL)]),
+            Err(AttachmentError::NotAnImage)
+        );
+        assert_eq!(
+            check_images(&vec![good; MOST_IMAGES as usize + 1]),
+            Err(AttachmentError::TooMany { most: MOST_IMAGES })
+        );
+    }
+
+    #[test]
+    fn a_message_without_images_goes_as_plain_text() {
+        let line: Value = serde_json::from_str(&Outgoing::text("Hello").line()).unwrap();
+
+        assert_eq!(
+            line,
+            json!({"type": "user", "message": {"role": "user", "content": "Hello"}})
+        );
+    }
+
+    #[test]
+    fn a_message_with_an_image_goes_as_blocks_the_text_first() {
+        let message = Outgoing::composed("Which colour?", None, vec![image("image/png", PIXEL)]);
+
+        let line: Value = serde_json::from_str(&message.line()).unwrap();
+
+        assert_eq!(
+            line["message"]["content"],
+            json!([
+                {"type": "text", "text": "Which colour?"},
+                {"type": "image", "source": {
+                    "type": "base64", "media_type": "image/png", "data": PIXEL}},
+            ])
+        );
+    }
+
+    #[test]
+    fn an_image_without_text_goes_alone() {
+        let message = Outgoing::composed("  ", None, vec![image("image/jpeg", PIXEL)]);
+
+        let line: Value = serde_json::from_str(&message.line()).unwrap();
+
+        assert_eq!(line["message"]["content"].as_array().unwrap().len(), 1);
+        assert_eq!(line["message"]["content"][0]["type"], "image");
+        assert!(!message.is_empty());
+    }
+
+    #[test]
+    fn the_conversation_shows_a_mark_for_each_image() {
+        let both = vec![image("image/png", PIXEL), image("image/png", PIXEL)];
+
+        let with_text = Outgoing::composed("Look at these\n", None, both.clone());
+        let alone = Outgoing::composed("", None, both);
+
+        assert_eq!(with_text.shown(), "Look at these\n[Image #1] [Image #2]");
+        assert_eq!(alone.shown(), "[Image #1] [Image #2]");
+        assert_eq!(Outgoing::text("Just text ").shown(), "Just text ");
+    }
+
+    #[test]
+    fn a_large_pasted_text_goes_in_full_but_is_shown_as_its_placeholder() {
+        let message = Outgoing::composed(
+            "Read this: line one\nline two",
+            Some("Read this: [Pasted text #1]".to_string()),
+            vec![image("image/png", PIXEL)],
+        );
+
+        let line: Value = serde_json::from_str(&message.line()).unwrap();
+
+        assert_eq!(
+            line["message"]["content"][0]["text"],
+            "Read this: line one\nline two"
+        );
+        assert_eq!(message.shown(), "Read this: [Pasted text #1]\n[Image #1]");
+    }
+
+    #[test]
+    fn a_blank_text_to_show_counts_as_none() {
+        let message = Outgoing::composed("Hello", Some("  ".to_string()), Vec::new());
+
+        assert_eq!(message.shown(), "Hello");
+    }
+
+    #[test]
+    fn a_message_with_neither_text_nor_image_is_empty() {
+        assert!(Outgoing::text(" \n").is_empty());
+        assert!(!Outgoing::text("x").is_empty());
+    }
+
+    #[test]
+    fn a_file_in_the_project_is_mentioned_relative_to_it() {
+        let text = mentions(
+            Path::new("/work/tower"),
+            &["/work/tower/src/main.rs".to_string()],
+        );
+
+        assert_eq!(text, "@src/main.rs ");
+    }
+
+    #[test]
+    fn a_file_outside_of_the_project_keeps_its_whole_path() {
+        let project = Path::new("/work/tower");
+
+        assert_eq!(
+            mentions(project, &["/home/me/shot.png".to_string()]),
+            "@/home/me/shot.png "
+        );
+        // A folder whose name only begins like the project's is not inside it.
+        assert_eq!(
+            mentions(project, &["/work/tower-old/a.rs".to_string()]),
+            "@/work/tower-old/a.rs "
+        );
+        assert_eq!(
+            mentions(project, &["/work/tower".to_string()]),
+            "@/work/tower "
+        );
+    }
+
+    #[test]
+    fn a_path_with_blanks_is_put_in_quotes() {
+        let text = mentions(
+            Path::new("/work/tower"),
+            &["/work/tower/my notes/to do.md".to_string()],
+        );
+
+        assert_eq!(text, "@\"my notes/to do.md\" ");
+    }
+
+    #[test]
+    fn several_files_follow_each_other_and_blank_paths_are_left_out() {
+        let paths = [
+            "/work/tower/a.rs".to_string(),
+            " ".to_string(),
+            "/tmp/b.png".to_string(),
+        ];
+
+        assert_eq!(
+            mentions(Path::new("/work/tower"), &paths),
+            "@a.rs @/tmp/b.png "
+        );
+        assert_eq!(mentions(Path::new("/work/tower"), &[]), "");
+    }
+}

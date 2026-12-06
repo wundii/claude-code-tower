@@ -1,0 +1,410 @@
+# English texts. Same keys as de.toml (checked by a test, ADR 0009).
+
+[app]
+name = "Tower"
+version = "Version {version}"
+menu = "Menu"
+
+[projects]
+title = "Projects"
+add = "Add project"
+remove = "Remove {name}"
+menu = "Actions for {name}"
+folder_missing = "Folder missing"
+
+[projects.empty]
+title = "No projects yet"
+hint = "A project is a folder you work in with Claude Code."
+
+[projects.error]
+not_a_folder = "{path} is not a folder."
+storage = "The projects could not be saved."
+has_sessions = "The project still has sessions. Close them first."
+
+[toast]
+dismiss = "Dismiss"
+
+[sessions]
+conflict = "Edits the same files as: {sessions}"
+conflict_mark = "Edits the same files as another session"
+menu = "Actions for {title}"
+untitled = "New session"
+
+[sessions.state]
+in_terminal = "in the terminal"
+resting = "resting"
+working = "working"
+your_turn = "your turn"
+needs_you = "needs you"
+
+[sessions.new]
+open = "New session"
+title = "New session in {name}"
+close = "Close"
+loading = "Looking for earlier sessions …"
+running_outside = "running outside"
+
+[sessions.new.fresh]
+title = "Start fresh"
+hint = "Begins an empty conversation in this folder."
+
+[sessions.new.resume]
+title = "Resume"
+empty = "This folder has no earlier sessions yet."
+
+[console.empty]
+title = "No session selected"
+hint = "Pick a session on the left to see its console."
+
+[console]
+queued = "waits until Claude is done"
+
+[console.composer]
+stop = "Stop"
+stop_label = "Stop the turn, subagents included"
+placeholder = "Message to Claude …"
+send = "Send"
+
+[console.tool]
+steps = "Steps of the subagent"
+step_count = "Steps: {count}"
+open = "Look at {name}"
+back = "Back"
+previous = "Previous call"
+next = "Next call"
+position = "{position} of {count}"
+output = "Output"
+no_output = "No output"
+output_shortened = "The output is too long and ends here."
+unknown = "There are no details of this call any more."
+stop_task = "Stop subagent"
+running = "running"
+failed = "failed"
+
+[console.notice]
+turn_stopped = "You stopped the turn."
+turn_failed = "Claude Code reports an error: {reason}"
+process_ended = "The process of Claude Code has ended. The next message starts it again."
+compacted = "Claude Code compacted the conversation. The context is free again."
+start_failed = "Claude Code could not be started: {reason}"
+mode_refused = "Claude Code refused to change to the mode “{mode}”: {reason}"
+
+[console.permission]
+title = "Claude wants to use {tool}"
+allow = "Allow"
+deny = "Deny"
+allowed = "allowed"
+denied = "denied"
+
+[console.question]
+submit = "Answer"
+other = "Your own answer …"
+
+[console.request]
+dropped = "no longer open"
+error = "The answer did not reach Claude Code."
+
+[sessions.close]
+label = "Close {title}"
+confirm = "Claude is still working in this session. Close it anyway?"
+yes = "Close"
+
+[app.quit]
+confirm = "Claude is still working in sessions (number: {count}). Quit Tower anyway?"
+yes = "Quit"
+
+[dialog]
+close = "Close"
+cancel = "Cancel"
+
+[sidebar]
+collapse = "Collapse the side bar"
+expand = "Expand the side bar"
+resize = "Change the width of the side bar, with the arrow keys or by dragging"
+
+[footer]
+needs_you = "{count} need you"
+your_turn = "{count} your turn"
+working = "{count} working"
+memory = "RAM {megabytes} MB"
+
+[console.code]
+copy = "Copy"
+copied = "Copied"
+
+[usage]
+ring = "{limit}: {percent} % used"
+title = "Usage"
+five_hour = "5 hrs"
+seven_day = "Week"
+resets = "resets {when}"
+spoken = "{limit}: {percent} % used, resets {when}"
+empty = "No figures yet. Click here to fetch them from Claude Code."
+refresh = "Refresh the usage of {account}"
+
+[usage.error]
+unknown_account = "Tower knows no account “{account}”."
+not_asked = "The usage of {account} could not be fetched: Claude Code does not answer ({reason})."
+not_understood = "The usage of {account} could not be fetched: Claude Code names no limits. Is the account signed in, and does it have a subscription?"
+
+[stashes]
+origin = "by session {title}"
+open = "Stashes ({count})"
+title = "Stashes in {name}"
+empty = "This project has no stashes."
+branch = "on {branch}"
+shortened = "The content is too long and ends here."
+unknown = "This stash is gone."
+
+[console.history]
+open = "Search earlier inputs"
+title = "Earlier inputs"
+search = "Search inputs …"
+empty = "No matching input."
+
+[timeline]
+search = "Search the timeline …"
+no_match = "No change fits."
+count = "{shown} of {total} changes"
+filter_label = "Kind of changes"
+open = "Timeline"
+empty = "Nothing has been changed here yet."
+
+[timeline.title]
+all = "Timeline of all projects"
+session = "Timeline of the session {title}"
+project = "Timeline of {name}"
+
+[timeline.kind]
+file_created = "File created"
+file_changed = "File changed"
+file_deleted = "File deleted"
+branch_created = "Branch created"
+branch_updated = "Branch updated"
+branch_deleted = "Branch deleted"
+commit = "Commit"
+push = "Push"
+stash_created = "Stash created"
+stash_updated = "Stash applied"
+stash_deleted = "Stash dropped"
+
+[file]
+preview = "Preview"
+source = "Source"
+view_label = "How the file is shown"
+front_matter = "Front matter"
+open = "Look at {path}"
+missing = "This file does not exist (any more)."
+not_text = "This file is no text and cannot be shown."
+shortened = "The file is too long and ends here."
+
+[window]
+minimize = "Minimize"
+maximize = "Maximize or restore"
+close = "Close window"
+
+[sessions.pin]
+on = "Pin"
+off = "Unpin"
+mark = "Pinned"
+
+[sessions.mute]
+on = "Mute"
+off = "Unmute"
+mark = "Muted"
+
+[sessions.rename]
+open = "Rename"
+label = "Rename {title}"
+field = "Name of the session"
+
+[editor]
+open = "Open in PhpStorm"
+error = "PhpStorm could not be started: {reason}"
+
+[console.details]
+model_unknown = "Model"
+mode_menu = "Change the permission mode (Shift+Tab)"
+mode_unknown = "Mode"
+compact = "Compact"
+compact_label = "Compact the context with /compact"
+model_menu = "Change the model"
+effort = "Effort"
+effort_menu = "Change the effort"
+label = "Details of the session"
+context = "Context {percent} %"
+tokens = "Context {tokens} tokens"
+cost = "Cost {amount}"
+
+[console.mode]
+default = "Manual"
+accept_edits = "Accept edits"
+plan = "Plan"
+auto = "Auto"
+dont_ask = "Don't ask"
+bypass_permissions = "Bypass permissions"
+
+[console.commands]
+label = "Commands and skills"
+skill = "Skill"
+
+[terminal]
+open = "Terminal"
+open_label = "Open the session in a real terminal"
+title = "Real terminal"
+hint = "Claude Code itself runs here. Tower takes over again when you go back or quit Claude Code."
+back = "Back to Tower"
+
+[terminal.error]
+at_work = "Claude is still working in this session. The terminal opens after the turn has ended."
+not_started = "The terminal could not be started: {reason}"
+
+[console.background]
+title = "In the background"
+stop = "Stop “{description}”"
+
+[accounts]
+manage = "Manage accounts"
+title = "Accounts"
+hint = "An account is a config folder of Claude Code with a login of its own. Every session runs on one account and counts towards its limits."
+remove = "Remove {name}"
+name = "Name of the new account"
+add = "Choose folder and add"
+pick = "Account"
+
+[accounts.error]
+blank_name = "The account needs a name."
+name_taken = "Another account has this name already."
+not_a_folder = "{path} is not a folder."
+folder_taken = "This folder belongs to another account already."
+in_use = "Sessions still run on the account. Close them first."
+storage = "The accounts could not be stored."
+
+[timeline.filter]
+all = "All"
+files = "Files"
+branches = "Branches"
+commits = "Commits and pushes"
+stashes = "Stashes"
+failed = "Failed"
+
+[search.session]
+open = "Search in the conversation"
+field = "Search the conversation …"
+count = "{current} of {total}"
+none = "No hits"
+previous = "Previous hit"
+next = "Next hit"
+lens_label = "What is searched"
+
+[search.session.lens]
+all = "Whole conversation"
+prompts = "Your prompts"
+questions = "Claude's questions"
+
+[search.all]
+title = "Search all sessions"
+field = "Search all sessions …"
+hint = "Type at least two characters. Your messages, Claude's answers and the titles are searched."
+searching = "Searching …"
+no_match = "Nothing found."
+error = "The search failed."
+count = "Hits: {hits} · Sessions: {sessions}"
+more = "There are more hits. The newest {count} are shown."
+hidden = "{count} more hits in this session"
+tools = "Tool calls, too"
+
+[search.all.who]
+you = "You"
+claude = "Claude"
+tool = "Tool"
+title = "Title"
+
+[files]
+open = "Files"
+title = "Files of {title}"
+empty = "This session has not touched a file yet."
+conflict = "Also edited by: {sessions}"
+view = "View"
+
+[files.action]
+read = "read"
+created = "created"
+changed = "edited"
+deleted = "deleted"
+
+[files.git]
+unchanged = "Git: unchanged"
+modified = "Git: modified"
+added = "Git: added"
+untracked = "Git: untracked"
+deleted = "Git: deleted"
+no_repository = "no repository"
+outside = "outside the project"
+
+[files.discard]
+open = "Discard change"
+confirm = "Discard the change to {path}? The file is put back to the state of the last commit. This cannot be undone."
+yes = "Discard"
+at_work = "The session is working. You can discard once it is done."
+new_file = "The file is new and not part of the last commit. Tower does not delete files."
+error = "The change could not be discarded."
+
+[files.diff]
+none = "No difference to the last commit."
+unknown = "There is no diff for this file."
+shortened = "The diff is too long and ends here."
+
+[console.drop]
+title = "Drop files here"
+hint = "Tower puts their paths into the message."
+
+[console.attachment]
+list = "Attachments of this message"
+image = "Image {number}"
+remove = "Remove image {number}"
+not_an_image = "This format cannot go along. Claude Code takes PNG, JPEG, GIF and WebP."
+too_large = "The image is too large. More than {megabytes} MB cannot go along."
+too_many = "A message takes no more than {most} images."
+broken = "The image could not be read."
+not_sent = "The message did not reach Claude Code. Text and images are back in the input field."
+dismiss = "Dismiss the note"
+
+[console.templates]
+open = "Templates"
+empty = "No templates yet. Write a text into the input field and save it here under a name."
+use = "Insert template “{name}”"
+rename = "Rename “{name}”"
+remove = "Delete “{name}”"
+name = "Name of the new template"
+new_name = "New name for “{name}”"
+save = "Save text as template"
+save_hint = "A template can only be saved once the input field has text."
+rename_done = "Apply"
+
+[console.templates.error]
+blank_name = "The template needs a name."
+name_too_long = "The name can have {most} characters at most."
+blank_text = "The template needs a text."
+name_taken = "There already is a template with this name."
+storage = "The templates could not be saved."
+
+[console.quick]
+title = "Quick answers"
+continue = "Yes, go on"
+stop = "No, stop"
+explain = "Explain that in more detail"
+key = "Alt+{number}"
+send = "Send “{answer}” (Alt+{number})"
+
+[console.paste]
+placeholder = "[Pasted text #{number} · lines: {lines} · characters: {characters}]"
+chip = "Text {number}"
+show = "Look at pasted text {number}"
+remove = "Remove pasted text {number}"
+
+[console.activity]
+tokens = "{count} tokens"
+working = "Claude is working"
+elapsed = "for {time}"
+spoken = "Claude has been working for {time}"

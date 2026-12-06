@@ -1,0 +1,7 @@
+{
+  "kind": "text",
+  "path": "/home/beispiel/Projekte/claude-code-tower/src/usage.rs",
+  "language": "rust",
+  "text": "//! How much of a limit is used.\n\nuse std::fmt;\n\n/// One limit of an account.\n#[derive(Debug, Clone, Copy)]\npub struct Limit {\n    pub used_percent: u8,\n    pub resets_at_seconds: u32,\n}\n\nimpl Limit {\n    /// From here on the limit is close.\n    const HIGH: u8 = 80;\n\n    pub fn is_high(&self) -> bool {\n        self.used_percent >= Self::HIGH\n    }\n}\n\nimpl fmt::Display for Limit {\n    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(formatter, \"{} %\", self.used_percent)\n    }\n}\n",
+  "shortened": false
+}

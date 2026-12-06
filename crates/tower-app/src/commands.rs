@@ -1,0 +1,702 @@
+//! The commands the UI can send. Each one only passes on to the core: no decision, no state
+//! (Coding Guidelines, rule B1).
+//!
+//! Commands that touch the disk or wait for the user are marked `async`, so they run off the
+//! main thread and the window stays responsive.
+
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use tauri::{AppHandle, State};
+use tauri_plugin_dialog::DialogExt;
+use tauri_specta::{Builder, collect_commands};
+use tower_core::Core;
+use tower_core::accounts::{Account, AccountError};
+use tower_core::api::AppShell;
+use tower_core::composer::{AttachmentError, ImageAttachment, SendError};
+use tower_core::conversation::Entry;
+use tower_core::editor::EditorError;
+use tower_core::file_view::FileView;
+use tower_core::git_changes::{DiscardError, FileDiff};
+use tower_core::git_stash::{Stash, StashContent};
+use tower_core::project::{Project, ProjectError};
+use tower_core::resume::search::SearchResult;
+use tower_core::resume::{ResumableSession, TimelineEntry, ToolCall};
+use tower_core::session::{ConversationChange, Session, SessionError};
+use tower_core::session_details::PermissionMode;
+use tower_core::session_files::{SessionConflict, SessionFiles};
+use tower_core::slash_commands::SlashCommand;
+use tower_core::templates::{Template, TemplateError};
+use tower_core::terminal::TerminalSize;
+use tower_core::usage::{AccountUsage, UsageError};
+
+/// All commands of the bridge. The UI's TypeScript bindings are generated from this list.
+pub fn bridge() -> Builder<tauri::Wry> {
+    // The payload of the `conversation-changed` event is used by no command, so it is named
+    // here to get its TypeScript type generated.
+    Builder::<tauri::Wry>::new()
+        .typ::<ConversationChange>()
+        .commands(collect_commands![
+            load_app_shell,
+            list_projects,
+            choose_folder,
+            add_project,
+            remove_project,
+            list_accounts,
+            add_account,
+            remove_account,
+            list_resumable_sessions,
+            list_sessions,
+            start_fresh_session,
+            resume_session,
+            load_conversation,
+            load_slash_commands,
+            rename_session,
+            pin_session,
+            mute_session,
+            open_terminal,
+            write_terminal,
+            resize_terminal,
+            close_terminal,
+            load_tool_call,
+            load_usage,
+            refresh_usage,
+            load_memory,
+            load_file,
+            open_in_editor,
+            load_session_timeline,
+            load_project_timeline,
+            load_global_timeline,
+            search_sessions,
+            stop_turn,
+            stop_task,
+            set_permission_mode,
+            next_permission_mode,
+            list_stashes,
+            load_stash,
+            load_session_files,
+            load_file_diff,
+            discard_file_change,
+            load_file_conflicts,
+            send_message,
+            send_composed_message,
+            check_image,
+            mention_files,
+            list_templates,
+            add_template,
+            rename_template,
+            remove_template,
+            decide_permission,
+            answer_questions,
+            close_session,
+            quit,
+            window_start_drag,
+            window_minimize,
+            window_toggle_maximize,
+            window_close,
+        ])
+}
+
+/// What the UI needs before it can draw anything.
+// Tauri hands the state over by value.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn load_app_shell(core: State<'_, Core>) -> AppShell {
+    core.app_shell()
+}
+
+/// All projects, in the order they were added.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn list_projects(core: State<'_, Core>) -> Vec<Project> {
+    core.projects()
+}
+
+/// Lets the user pick a folder with the system's dialog. `None` if they cancel, or if the
+/// folder has no path on this machine.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn choose_folder(app: AppHandle) -> Option<String> {
+    let folder = app.dialog().file().blocking_pick_folder()?;
+    let path = folder.into_path().ok()?;
+
+    Some(path.to_string_lossy().into_owned())
+}
+
+/// Makes the folder a project. If it already is one, that project is returned.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn add_project(core: State<'_, Core>, path: String) -> Result<Project, ProjectError> {
+    core.add_project(Path::new(&path))
+}
+
+/// Takes the project out of Tower. The folder itself is not touched.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn remove_project(core: State<'_, Core>, path: String) -> Result<(), ProjectError> {
+    core.remove_project(Path::new(&path))
+}
+
+/// The earlier sessions of the project folder that can be taken up again, the most recent
+/// first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn list_resumable_sessions(
+    core: State<'_, Core>,
+    project_path: String,
+    account: Option<String>,
+) -> Vec<ResumableSession> {
+    core.resumable_sessions_on(account.as_deref(), Path::new(&project_path))
+}
+
+/// All accounts, `main` first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn list_accounts(core: State<'_, Core>) -> Vec<Account> {
+    core.accounts()
+}
+
+/// Adds an account with this name for a config folder of Claude Code.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn add_account(
+    core: State<'_, Core>,
+    name: String,
+    path: String,
+) -> Result<Account, AccountError> {
+    core.add_account(&name, Path::new(&path))
+}
+
+/// Takes the account out of Tower. Its folder is not touched.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn remove_account(core: State<'_, Core>, name: String) -> Result<(), AccountError> {
+    core.remove_account(&name)
+}
+
+/// All sessions, in the order they were opened.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn list_sessions(core: State<'_, Core>) -> Vec<Session> {
+    core.sessions()
+}
+
+/// Opens a session that begins empty in the project folder, on the given account. Without
+/// one it runs on the account of Claude Code's own folder.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn start_fresh_session(
+    core: State<'_, Core>,
+    project_path: String,
+    account: Option<String>,
+) -> Session {
+    core.start_fresh_session_on(account.as_deref(), Path::new(&project_path))
+}
+
+/// Opens an earlier session of the project folder on the given account, with its
+/// conversation so far.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn resume_session(
+    core: State<'_, Core>,
+    project_path: String,
+    account: Option<String>,
+    session_id: String,
+    title: String,
+) -> Session {
+    core.resume_session_on(
+        account.as_deref(),
+        Path::new(&project_path),
+        &session_id,
+        &title,
+    )
+}
+
+/// The conversation of a session, or `None` if Tower has no such session.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_conversation(core: State<'_, Core>, session_id: String) -> Option<Vec<Entry>> {
+    core.conversation(&session_id)
+}
+
+/// The commands the session takes when a message starts with `/`.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_slash_commands(core: State<'_, Core>, session_id: String) -> Vec<SlashCommand> {
+    core.slash_commands(&session_id)
+}
+
+/// Gives the session a name of the user's; a blank one brings Claude Code's title back.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn rename_session(
+    core: State<'_, Core>,
+    session_id: String,
+    name: String,
+) -> Result<Session, SessionError> {
+    core.rename_session(&session_id, &name)
+}
+
+/// Pins the session before the others of its project, or takes the pin away.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn pin_session(
+    core: State<'_, Core>,
+    session_id: String,
+    pinned: bool,
+) -> Result<Session, SessionError> {
+    core.pin_session(&session_id, pinned)
+}
+
+/// Mutes the session, so it does not ask for attention, or lets it ask again.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn mute_session(
+    core: State<'_, Core>,
+    session_id: String,
+    muted: bool,
+) -> Result<Session, SessionError> {
+    core.mute_session(&session_id, muted)
+}
+
+/// Hands the session to a real terminal, where Claude Code runs `command` first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn open_terminal(
+    core: State<'_, Core>,
+    session_id: String,
+    command: Option<String>,
+    rows: u16,
+    columns: u16,
+) -> Result<Session, SessionError> {
+    core.open_terminal(
+        &session_id,
+        command.as_deref(),
+        TerminalSize { rows, columns },
+    )
+}
+
+/// Hands the terminal of the session what the user typed.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn write_terminal(
+    core: State<'_, Core>,
+    session_id: String,
+    input: String,
+) -> Result<(), SessionError> {
+    core.write_terminal(&session_id, input.as_bytes())
+}
+
+/// Tells the terminal of the session the new size of its screen.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn resize_terminal(
+    core: State<'_, Core>,
+    session_id: String,
+    rows: u16,
+    columns: u16,
+) -> Result<(), SessionError> {
+    core.resize_terminal(&session_id, TerminalSize { rows, columns })
+}
+
+/// Takes the session back from its terminal.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn close_terminal(core: State<'_, Core>, session_id: String) -> Result<Session, SessionError> {
+    core.close_terminal(&session_id)
+}
+
+/// How much memory Tower uses right now, in megabytes. `None` if the system does not say.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_memory(core: State<'_, Core>) -> Option<u32> {
+    core.memory_megabytes(std::process::id())
+}
+
+/// A file's text for looking at it. A relative path is taken from the project folder.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_file(core: State<'_, Core>, path: String, project_path: Option<String>) -> FileView {
+    core.file_view(project_path.as_deref().map(Path::new), &path)
+}
+
+/// Opens the file in the user's editor, in the window of the project if one is given.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn open_in_editor(
+    core: State<'_, Core>,
+    path: String,
+    project_path: Option<String>,
+) -> Result<(), EditorError> {
+    core.open_in_editor(project_path.as_deref().map(Path::new), &path)
+}
+
+/// What a session changed, oldest first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_session_timeline(core: State<'_, Core>, session_id: String) -> Vec<TimelineEntry> {
+    core.session_timeline(&session_id)
+}
+
+/// What all sessions of all projects changed, oldest first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_global_timeline(core: State<'_, Core>) -> Vec<TimelineEntry> {
+    core.global_timeline()
+}
+
+/// Looks for the text in the sessions of all projects, the most recently active first. With
+/// `with_tools` the tool calls are searched, too.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn search_sessions(core: State<'_, Core>, text: String, with_tools: bool) -> SearchResult {
+    core.search(&text, with_tools)
+}
+
+/// What all sessions of a project changed, oldest first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_project_timeline(core: State<'_, Core>, project_path: String) -> Vec<TimelineEntry> {
+    core.project_timeline(Path::new(&project_path))
+}
+
+/// The Git stashes of a project, the newest first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn list_stashes(core: State<'_, Core>, project_path: String) -> Vec<Stash> {
+    core.stashes(Path::new(&project_path))
+}
+
+/// What a stash of a project contains, or `None` if there is no such stash.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_stash(core: State<'_, Core>, project_path: String, index: u32) -> Option<StashContent> {
+    core.stash_content(Path::new(&project_path), index)
+}
+
+/// The files a session read, created, changed or deleted, with what Git says about each.
+/// `None` if Tower has no such session.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_session_files(core: State<'_, Core>, session_id: String) -> Option<SessionFiles> {
+    core.session_files(&session_id)
+}
+
+/// How a file of a session differs from the last commit, or `None` if Git cannot say.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_file_diff(core: State<'_, Core>, session_id: String, path: String) -> Option<FileDiff> {
+    core.session_file_diff(&session_id, &path)
+}
+
+/// Puts a file of a session back to the state of the last commit.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn discard_file_change(
+    core: State<'_, Core>,
+    session_id: String,
+    path: String,
+) -> Result<(), DiscardError> {
+    core.discard_file_change(&session_id, &path)
+}
+
+/// The sessions that wrote to files another session in the same folder wrote to as well.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_file_conflicts(core: State<'_, Core>) -> Vec<SessionConflict> {
+    core.file_conflicts()
+}
+
+/// How much of each account's limits is used right now, as far as it is known.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_usage(core: State<'_, Core>) -> Vec<AccountUsage> {
+    core.usage(now_seconds())
+}
+
+/// Asks Claude Code how much of the account's limits is used right now and gives what is
+/// known about the account after that.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn refresh_usage(core: State<'_, Core>, account: String) -> Result<AccountUsage, UsageError> {
+    core.refresh_usage(&account, now_seconds())
+}
+
+/// What time it is, in seconds since 1970 (UTC). A clock that is set before 1970 or after
+/// 2106 counts as 1970.
+pub fn now_seconds() -> u32 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|since| u32::try_from(since.as_secs()).ok())
+        .unwrap_or(0)
+}
+
+/// One tool call of a session with all of its input and output, or `None` if it is not known.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_tool_call(
+    core: State<'_, Core>,
+    session_id: String,
+    tool_id: String,
+) -> Option<ToolCall> {
+    core.tool_call(&session_id, &tool_id)
+}
+
+/// Sends a message to the session.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn send_message(
+    core: State<'_, Core>,
+    session_id: String,
+    text: String,
+) -> Result<(), SessionError> {
+    core.send_message(&session_id, &text)
+}
+
+/// Changes how much the session does without asking.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn set_permission_mode(
+    core: State<'_, Core>,
+    session_id: String,
+    mode: PermissionMode,
+) -> Result<Session, SessionError> {
+    core.set_permission_mode(&session_id, mode)
+}
+
+/// Changes the session to the permission mode that follows its own.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn next_permission_mode(
+    core: State<'_, Core>,
+    session_id: String,
+) -> Result<Session, SessionError> {
+    core.next_permission_mode(&session_id)
+}
+
+/// Stops the turn a session is working on.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn stop_turn(core: State<'_, Core>, session_id: String) -> Result<(), SessionError> {
+    core.stop_turn(&session_id)
+}
+
+/// Stops one subagent or shell that runs beside the turn of a session.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn stop_task(
+    core: State<'_, Core>,
+    session_id: String,
+    task_id: String,
+) -> Result<(), SessionError> {
+    core.stop_task(&session_id, &task_id)
+}
+
+/// Answers a request for a permission.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn decide_permission(
+    core: State<'_, Core>,
+    session_id: String,
+    request_id: String,
+    allow: bool,
+) -> Result<(), SessionError> {
+    core.decide_permission(&session_id, &request_id, allow)
+}
+
+/// Answers Claude's questions: per question what the user picked, in their order.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn answer_questions(
+    core: State<'_, Core>,
+    session_id: String,
+    request_id: String,
+    picked: Vec<Vec<String>>,
+) -> Result<(), SessionError> {
+    core.answer_questions(&session_id, &request_id, &picked)
+}
+
+/// Closes the session. If Claude is working in it, only with `even_at_work`.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn close_session(
+    core: State<'_, Core>,
+    session_id: String,
+    even_at_work: bool,
+) -> Result<(), SessionError> {
+    core.close_session(&session_id, even_at_work)
+}
+
+/// Quits Tower, also if sessions are at work: the user has confirmed it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn quit(app: tauri::AppHandle) {
+    app.exit(0);
+}
+
+// Tower draws its own title bar, in the colours of its theme (the window has no frame of the
+// desktop). These commands do what the frame's bar would do. A window that is gone cannot be
+// moved or closed: such an error has nobody to tell.
+
+/// Lets the user move the window: called when the mouse goes down on the title bar.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn window_start_drag(window: tauri::Window) {
+    let _ = window.start_dragging();
+}
+
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn window_minimize(window: tauri::Window) {
+    let _ = window.minimize();
+}
+
+/// Makes the window as large as the screen, or as it was before.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn window_toggle_maximize(window: tauri::Window) {
+    if window.is_maximized().unwrap_or(false) {
+        let _ = window.unmaximize();
+    } else {
+        let _ = window.maximize();
+    }
+}
+
+/// Asks to close the window, like the frame's button would: if sessions are at work, the
+/// user is asked first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn window_close(window: tauri::Window) {
+    let _ = window.close();
+}
+
+/// Sends a message as the composer put it together: with images (then the text can be
+/// blank), or with a large pasted text that the conversation shows as `shown` only.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn send_composed_message(
+    core: State<'_, Core>,
+    session_id: String,
+    text: String,
+    shown: Option<String>,
+    images: Vec<ImageAttachment>,
+) -> Result<(), SendError> {
+    core.send_composed_message(&session_id, &text, shown, images)
+}
+
+/// Says whether an image of this kind and size can be added to a message that already has
+/// `already` images.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn check_image(
+    core: State<'_, Core>,
+    media_type: String,
+    bytes: u32,
+    already: u32,
+) -> Result<(), AttachmentError> {
+    core.check_image(&media_type, bytes, already)
+}
+
+/// The text that mentions the files in a message to a session of the project.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn mention_files(core: State<'_, Core>, project_path: String, paths: Vec<String>) -> String {
+    core.mention_files(Path::new(&project_path), &paths)
+}
+
+/// The user's templates, in the order they were added.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn list_templates(core: State<'_, Core>) -> Vec<Template> {
+    core.templates()
+}
+
+/// Keeps the text as a template under the name and returns all templates.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn add_template(
+    core: State<'_, Core>,
+    name: String,
+    text: String,
+) -> Result<Vec<Template>, TemplateError> {
+    core.add_template(&name, &text)
+}
+
+/// Gives the template another name and returns all templates.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn rename_template(
+    core: State<'_, Core>,
+    name: String,
+    new_name: String,
+) -> Result<Vec<Template>, TemplateError> {
+    core.rename_template(&name, &new_name)
+}
+
+/// Removes the template and returns the ones that are left.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn remove_template(
+    core: State<'_, Core>,
+    name: String,
+) -> Result<Vec<Template>, TemplateError> {
+    core.remove_template(&name)
+}

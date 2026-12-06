@@ -1,0 +1,411 @@
+// The sessions as the UI shows them: the list from the core, which one is selected, and the
+// conversation of the selected one. Only that one conversation is kept, so many sessions cost
+// the window little memory.
+
+import type {
+  SlashCommand,
+  Bridge,
+  ConversationChange,
+  Entry,
+  PermissionMode,
+  Session,
+  SessionState,
+  ToolCall,
+} from './bridge';
+import type { NewSessionChoice } from './newSession.svelte';
+import { ComposerState, type Composed } from './composer.svelte';
+import { KEEPS_NOTHING, type Kept } from './kept';
+
+/** The name the unsent texts are kept under. */
+const DRAFTS = 'drafts';
+
+/** The unsent texts as they were kept. Anything else than texts by session id is dropped. */
+function draftsFrom(kept: string | null): Record<string, string> {
+  try {
+    const drafts: unknown = JSON.parse(kept ?? '{}');
+    if (typeof drafts !== 'object' || drafts === null) return {};
+
+    return Object.fromEntries(
+      Object.entries(drafts).filter(
+        (entry): entry is [string, string] => typeof entry[1] === 'string',
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+export class SessionsState {
+  /** All sessions, in the order the core lists them. */
+  list = $state<Session[]>([]);
+  /** The id of the selected session, or `null` if none is selected. */
+  selectedId = $state<string | null>(null);
+  /** The conversation of the selected session. */
+  conversation = $state<Entry[]>([]);
+  /** The id of the tool call that is shown in full instead of the conversation, or `null`. */
+  toolCallId = $state<string | null>(null);
+  /** The commands and skills the selected session takes after a slash. */
+  commands = $state.raw<SlashCommand[]>([]);
+  /** What the user wrote to each session and has not sent yet, by session id. */
+  #drafts = $state<Record<string, string>>({});
+  #kept: Kept;
+  /** The id of the session the user wants to close although Claude is working in it. */
+  closingId = $state<string | null>(null);
+  /** How many sessions are at work while the user wants to quit, or `null`. */
+  quitRequest = $state<number | null>(null);
+
+  /** What the field to write in has besides its text: images, pasted texts, templates. */
+  readonly composer: ComposerState;
+
+  readonly #bridge: Bridge;
+  readonly #reportError: (error: unknown) => void;
+
+  /** `reportError` hears of answers that did not reach Claude Code. */
+  constructor(
+    bridge: Bridge,
+    reportError: (error: unknown) => void = () => {},
+    kept: Kept = KEEPS_NOTHING,
+  ) {
+    this.#bridge = bridge;
+    this.#reportError = reportError;
+    this.#kept = kept;
+    this.#drafts = draftsFrom(kept.read(DRAFTS));
+    this.composer = new ComposerState(bridge);
+
+    bridge.onSessionChanged((session) => this.#takeSession(session));
+    bridge.onConversationChanged((change) => this.#takeChange(change));
+    bridge.onSessionClosed((id) => this.#forget(id));
+    bridge.onQuitRequested((atWork) => (this.quitRequest = atWork));
+  }
+
+  /**
+   * Keeps the unsent texts, so they are back after a restart. Empty ones are left out. A
+   * large pasted text is kept in full in place of its placeholder: the pasted texts
+   * themselves do not outlive a restart.
+   */
+  #keepDrafts(): void {
+    const written = Object.fromEntries(
+      Object.entries(this.#drafts)
+        .filter(([, text]) => text !== '')
+        .map(([id, text]) => [id, this.composer.expandedDraft(id, text)]),
+    );
+    this.#kept.write(DRAFTS, JSON.stringify(written));
+  }
+
+  /** The unsent text of the selected session. Every session keeps its own. */
+  get draft(): string {
+    return this.selectedId === null ? '' : (this.#drafts[this.selectedId] ?? '');
+  }
+
+  set draft(text: string) {
+    if (this.selectedId === null) return;
+
+    this.#drafts[this.selectedId] = text;
+    this.#keepDrafts();
+  }
+
+  /** The ids of the selected session's tool calls, in their order. */
+  get toolCallIds(): string[] {
+    return this.conversation.flatMap((entry) => (entry.kind === 'tool' ? [entry.id] : []));
+  }
+
+  /** Shows a tool call in full, or the conversation again with `null`. */
+  showToolCall(id: string | null): void {
+    this.toolCallId = id;
+  }
+
+  /** Goes to the tool call before (`-1`) or after (`1`) the one that is shown, if there is one. */
+  stepToolCall(step: -1 | 1): void {
+    const ids = this.toolCallIds;
+    const next = ids[ids.indexOf(this.toolCallId ?? '') + step];
+    if (this.toolCallId !== null && next !== undefined) this.toolCallId = next;
+  }
+
+  /** Everything about a tool call of the selected session, or `null` if it is not known. */
+  async loadToolCall(id: string): Promise<ToolCall | null> {
+    if (this.selectedId === null) return null;
+
+    return this.#bridge.loadToolCall(this.selectedId, id);
+  }
+
+  get selected(): Session | null {
+    return this.list.find((session) => session.id === this.selectedId) ?? null;
+  }
+
+  /** Reads the sessions from the core. */
+  async load(): Promise<void> {
+    this.list = await this.#bridge.listSessions();
+  }
+
+  /** The sessions of a project, in the order the core lists them: the pinned ones first. */
+  ofProject(projectPath: string): Session[] {
+    return this.list.filter((session) => session.projectPath === projectPath);
+  }
+
+  /** Shows the session in the console. */
+  async select(id: string): Promise<void> {
+    this.selectedId = id;
+    this.conversation = [];
+    this.toolCallId = null;
+    this.commands = [];
+
+    const conversation = await this.#bridge.loadConversation(id);
+
+    // The user may have picked another session in the meantime.
+    if (this.selectedId === id) {
+      this.conversation = conversation ?? [];
+    }
+
+    // The bar below the composer offers the models and efforts of the session at once.
+    await this.loadCommands();
+  }
+
+  /**
+   * Reads the commands of the selected session anew. A process names them when it starts, so
+   * they can have changed since the session was selected.
+   */
+  async loadCommands(): Promise<void> {
+    const id = this.selectedId;
+    if (id === null) return;
+
+    const commands = await this.#bridge.loadSlashCommands(id);
+    if (this.selectedId === id) this.commands = commands;
+  }
+
+  /** Opens what the user picked in the "new session" dialog and shows it. */
+  async open(choice: NewSessionChoice): Promise<void> {
+    const session =
+      choice.kind === 'fresh'
+        ? await this.#bridge.startFreshSession(choice.project.path, choice.account)
+        : await this.#bridge.resumeSession(
+            choice.project.path,
+            choice.session.sessionId,
+            choice.session.title,
+            choice.account,
+          );
+
+    this.#takeSession(session);
+    await this.select(session.id);
+  }
+
+  /**
+   * Shows a session the search found: the one that is open in Tower, or else the earlier
+   * session, taken up on the account it was found for.
+   */
+  async openFound(found: {
+    projectPath: string;
+    sessionId: string;
+    title: string;
+    account: string;
+  }): Promise<void> {
+    const isOpen = this.list.some((session) => session.id === found.sessionId);
+    if (!isOpen) {
+      this.#takeSession(
+        await this.#bridge.resumeSession(
+          found.projectPath,
+          found.sessionId,
+          found.title,
+          found.account,
+        ),
+      );
+    }
+
+    await this.select(found.sessionId);
+  }
+
+  /** Sends a message to the selected session. Blank text is not sent. */
+  async send(text: string): Promise<void> {
+    if (this.selectedId === null || text.trim() === '') return;
+
+    await this.#bridge.sendMessage(this.selectedId, text);
+  }
+
+  /**
+   * Sends what the composer put together to the selected session: a text with its images
+   * and pasted texts. If it does not go out, all of it is back in the field, with the reason.
+   */
+  async sendComposed(composed: Composed): Promise<void> {
+    const id = this.selectedId;
+    if (id === null) return;
+    if (composed.images.length === 0 && composed.shown === null) return this.send(composed.text);
+
+    const images = composed.images.map(({ mediaType, data }) => ({ mediaType, data }));
+    try {
+      await this.#bridge.sendComposedMessage(id, composed.text, composed.shown, images);
+    } catch (error) {
+      this.composer.putBack(id, composed, error);
+      // What the user wrote since then stays; the text that did not go out stands before it.
+      const written = this.#drafts[id] ?? '';
+      const back = composed.shown ?? composed.text;
+      this.#drafts[id] = [back, written].filter((part) => part !== '').join('\n');
+      this.#keepDrafts();
+    }
+  }
+
+  /** Stops the turn the selected session is working on. */
+  async stopTurn(): Promise<void> {
+    if (this.selectedId === null) return;
+
+    try {
+      await this.#bridge.stopTurn(this.selectedId);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** Stops one subagent or shell of the selected session. Its turn goes on. */
+  async stopTask(taskId: string): Promise<void> {
+    if (this.selectedId === null) return;
+
+    try {
+      await this.#bridge.stopTask(this.selectedId, taskId);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** Changes how much the selected session does without asking. */
+  async setPermissionMode(mode: PermissionMode): Promise<void> {
+    if (this.selectedId === null) return;
+
+    try {
+      this.#takeSession(await this.#bridge.setPermissionMode(this.selectedId, mode));
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** Changes the selected session to the permission mode that follows its own. */
+  async nextPermissionMode(): Promise<void> {
+    if (this.selectedId === null) return;
+
+    try {
+      this.#takeSession(await this.#bridge.nextPermissionMode(this.selectedId));
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** Answers a request for a permission of the selected session. */
+  async decidePermission(requestId: string, allow: boolean): Promise<void> {
+    if (this.selectedId === null) return;
+
+    try {
+      await this.#bridge.decidePermission(this.selectedId, requestId, allow);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** Answers Claude's questions: per question what the user picked, in their order. */
+  async answerQuestions(requestId: string, picked: string[][]): Promise<void> {
+    if (this.selectedId === null) return;
+
+    try {
+      await this.#bridge.answerQuestions(this.selectedId, requestId, picked);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** Gives the session the name the user typed. The core says how it is called from now on. */
+  async rename(id: string, name: string): Promise<void> {
+    try {
+      await this.#bridge.renameSession(id, name);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /**
+   * Pins the session or takes the pin away. The core says where it stands from now on, so
+   * the list is read anew.
+   */
+  async pin(id: string, pinned: boolean): Promise<void> {
+    try {
+      await this.#bridge.pinSession(id, pinned);
+      await this.load();
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** Mutes the session, so it does not ask for attention, or lets it ask again. */
+  async mute(id: string, muted: boolean): Promise<void> {
+    try {
+      await this.#bridge.muteSession(id, muted);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** How many sessions in this state ask for attention. A muted session does not. */
+  asking(state: SessionState): number {
+    return this.list.filter((session) => session.state === state && !session.muted).length;
+  }
+
+  /** Closes the session. If Claude is working in it, the user is asked first. */
+  async close(id: string): Promise<void> {
+    try {
+      await this.#bridge.closeSession(id, false);
+    } catch (error) {
+      if ((error as { kind?: string }).kind === 'atWork') {
+        this.closingId = id;
+      } else {
+        this.#reportError(error);
+      }
+    }
+  }
+
+  /** The user confirmed closing the session Claude is working in. */
+  async confirmClose(): Promise<void> {
+    const id = this.closingId;
+    this.closingId = null;
+    if (id === null) return;
+
+    try {
+      await this.#bridge.closeSession(id, true);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  cancelClose(): void {
+    this.closingId = null;
+  }
+
+  /** The user confirmed quitting although sessions are at work. */
+  async confirmQuit(): Promise<void> {
+    this.quitRequest = null;
+    await this.#bridge.quit();
+  }
+
+  cancelQuit(): void {
+    this.quitRequest = null;
+  }
+
+  #forget(id: string): void {
+    this.list = this.list.filter((session) => session.id !== id);
+    delete this.#drafts[id];
+    this.#keepDrafts();
+
+    if (this.selectedId === id) {
+      this.selectedId = null;
+      this.conversation = [];
+    }
+  }
+
+  #takeSession(session: Session): void {
+    const known = this.list.some((candidate) => candidate.id === session.id);
+
+    this.list = known
+      ? this.list.map((candidate) => (candidate.id === session.id ? session : candidate))
+      : [...this.list, session];
+  }
+
+  #takeChange(change: ConversationChange): void {
+    if (change.sessionId !== this.selectedId) return;
+
+    this.conversation = [...this.conversation.slice(0, change.from), ...change.entries];
+  }
+}

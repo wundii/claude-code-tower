@@ -1,0 +1,351 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
+import App from './App.svelte';
+import { AccountsState } from './lib/accounts.svelte';
+import { createExampleBridge } from './lib/bridge';
+import { FileConflictsState } from './lib/fileConflicts.svelte';
+import { FileViewState } from './lib/fileView.svelte';
+import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
+import { SessionSearchState } from './lib/sessionSearch.svelte';
+import { createTranslate } from './lib/i18n';
+import { MemoryState } from './lib/memory.svelte';
+import { NewSessionState } from './lib/newSession.svelte';
+import { ProjectsState } from './lib/projects.svelte';
+import { SessionFilesState } from './lib/sessionFiles.svelte';
+import { SessionsState } from './lib/sessions.svelte';
+import { StashesState } from './lib/stashes.svelte';
+import { TimelineState } from './lib/timeline.svelte';
+import { UsageState } from './lib/usage.svelte';
+import { ToastsState } from './lib/toasts.svelte';
+import { TerminalsState } from './lib/terminals.svelte';
+import { fakeScreens } from './lib/terminals.testing';
+
+async function props() {
+  const bridge = createExampleBridge();
+  const shell = await bridge.loadAppShell();
+  const toasts = new ToastsState();
+  const projects = new ProjectsState(bridge, () => {});
+  await projects.load();
+
+  const sessions = new SessionsState(bridge);
+  await sessions.load();
+  const newSession = new NewSessionState(bridge, (choice) => void sessions.open(choice));
+
+  const usage = new UsageState(bridge);
+  await usage.load();
+  const accounts = new AccountsState(bridge);
+  const stashes = new StashesState(bridge);
+  const timeline = new TimelineState(bridge);
+  const file = new FileViewState(bridge);
+  const sessionFiles = new SessionFilesState(bridge);
+  const conflicts = new FileConflictsState(bridge);
+  await conflicts.load();
+  const memory = new MemoryState(bridge);
+  const search = new SessionSearchState();
+  const globalSearch = new GlobalSearchState(
+    bridge,
+    (picked) => void showPicked(picked, { projects, sessions, search }),
+    0,
+  );
+  const terminals = new TerminalsState(bridge, fakeScreens().create);
+
+  return {
+    shell,
+    projects,
+    sessions,
+    terminals,
+    toasts,
+    newSession,
+    usage,
+    accounts,
+    stashes,
+    timeline,
+    sessionFiles,
+    conflicts,
+    file,
+    memory,
+    search,
+    globalSearch,
+    windowFrame: bridge,
+  };
+}
+
+describe('App', () => {
+  it('shows the window in the language of the app shell', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+
+    render(App, { props: all });
+
+    expect(screen.getByLabelText(t('projects.title'))).toBeTruthy();
+    expect(screen.getByText(t('console.empty.title'))).toBeTruthy();
+  });
+
+  it('shows the projects in the side bar', async () => {
+    render(App, { props: await props() });
+
+    expect(screen.getByText('claude-code-tower')).toBeTruthy();
+  });
+
+  it('adds a project from the menu next to the name', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+
+    await fireEvent.click(screen.getByLabelText(t('app.menu')));
+    await fireEvent.click(screen.getByText(t('projects.add')));
+
+    expect(await screen.findAllByText('neues-projekt')).not.toHaveLength(0);
+  });
+
+  it('shows the branch of the selected project next to its name', async () => {
+    const all = await props();
+    render(App, { props: all });
+    expect(screen.queryByText('feature/usage')).toBeNull();
+
+    await fireEvent.click(screen.getByText('fb-dashboard'));
+
+    expect(await screen.findByText('feature/usage')).toBeTruthy();
+  });
+
+  it('counts the sessions by state in the footer', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+
+    render(App, { props: all });
+
+    expect(screen.getByText(t('footer.needs_you', { count: '2' }))).toBeTruthy();
+    expect(screen.getByText(t('footer.your_turn', { count: '1' }))).toBeTruthy();
+    expect(screen.getByText(t('footer.working', { count: '1' }))).toBeTruthy();
+  });
+
+  it('leaves a muted session out of the counts in the footer', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    const title = 'Richte das Linting ein';
+
+    await fireEvent.click(screen.getByLabelText(t('sessions.menu', { title })));
+    await fireEvent.click(screen.getByText(t('sessions.mute.on')));
+
+    expect(await screen.findByText(t('footer.needs_you', { count: '1' }))).toBeTruthy();
+  });
+
+  it('opens the dialog for a new session from a project', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+
+    await fireEvent.click(screen.getByLabelText(t('projects.menu', { name: 'claude-code-tower' })));
+    await fireEvent.click(screen.getByLabelText(`${t('sessions.new.open')}: claude-code-tower`));
+
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(await screen.findByText('Icon-Varianten zeichnen')).toBeTruthy();
+  });
+
+  it('shows the console of the session that is clicked', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    expect(screen.getByText(t('console.empty.title'))).toBeTruthy();
+
+    await fireEvent.click(screen.getByText('Welche Befehle hat das Makefile?'));
+
+    expect(await screen.findByText(/Das Makefile hat diese Befehle/)).toBeTruthy();
+    expect(screen.queryByText(t('console.empty.title'))).toBeNull();
+  });
+
+  it('opens a fresh session from the dialog and shows its empty console', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+
+    await fireEvent.click(screen.getByLabelText(t('projects.menu', { name: 'fb-dashboard' })));
+    await fireEvent.click(screen.getByLabelText(`${t('sessions.new.open')}: fb-dashboard`));
+    await fireEvent.click(await screen.findByText(t('sessions.new.fresh.title')));
+
+    const sidebar = within(screen.getByLabelText(t('projects.title')));
+    expect(await sidebar.findByText(t('sessions.untitled'))).toBeTruthy();
+    expect(await screen.findByLabelText(t('console.composer.placeholder'))).toBeTruthy();
+  });
+
+  it('asks before closing a session Claude is working in', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+
+    await fireEvent.click(
+      screen.getByLabelText(t('sessions.menu', { title: 'Schreib Tests für die Projektliste' })),
+    );
+    await fireEvent.click(
+      screen.getByLabelText(
+        t('sessions.close.label', { title: 'Schreib Tests für die Projektliste' }),
+      ),
+    );
+    expect(await screen.findByText(t('sessions.close.confirm'))).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole('button', { name: t('sessions.close.yes') }));
+
+    await waitFor(() =>
+      expect(screen.queryByText('Schreib Tests für die Projektliste')).toBeNull(),
+    );
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('shows a toast above the window', async () => {
+    const all = await props();
+
+    render(App, { props: all });
+    all.toasts.show('error', 'Etwas ging schief');
+
+    expect(await screen.findByRole('alert')).toBeTruthy();
+  });
+
+  it('opens the accounts from the menu next to the name', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+
+    await fireEvent.click(screen.getByLabelText(t('app.menu')));
+    await fireEvent.click(screen.getByText(t('accounts.manage')));
+
+    const dialog = await screen.findByRole('dialog', { name: t('accounts.title') });
+    expect(await within(dialog).findByText('/home/beispiel/.claude')).toBeTruthy();
+  });
+
+  it('shows the version from the app shell', async () => {
+    const all = await props();
+
+    render(App, { props: { ...all, shell: { ...all.shell, version: '9.8.7' } } });
+
+    expect(screen.getByText('Version 9.8.7')).toBeTruthy();
+  });
+
+  it('shows the usage of the account below the projects', async () => {
+    render(App, { props: await props() });
+
+    expect(screen.getAllByRole('meter')).toHaveLength(2);
+  });
+
+  it('opens the stashes of a project from its menu', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+
+    await fireEvent.click(screen.getByLabelText(t('projects.menu', { name: 'fb-dashboard' })));
+    await fireEvent.click(screen.getByText(t('stashes.open', { count: '2' })));
+
+    expect(
+      await screen.findByRole('dialog', { name: t('stashes.title', { name: 'fb-dashboard' }) }),
+    ).toBeTruthy();
+  });
+
+  it('shows the timeline of the selected session and from there a tool call', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(await screen.findByText('Welche Befehle hat das Makefile?'));
+
+    await fireEvent.click(screen.getByRole('button', { name: t('timeline.open') }));
+    await fireEvent.click(await screen.findByText('docs/befehle'));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(all.sessions.toolCallId).toBe('t3');
+  });
+
+  it('shows a file that the timeline names', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(await screen.findByText('Welche Befehle hat das Makefile?'));
+    await fireEvent.click(screen.getByRole('button', { name: t('timeline.open') }));
+    const path = '/home/beispiel/Projekte/claude-code-tower/README.md';
+
+    await fireEvent.click(await screen.findByLabelText(t('file.open', { path })));
+
+    expect(await screen.findByRole('heading', { name: 'README.md' })).toBeTruthy();
+  });
+
+  it('shows in the footer how much memory Tower uses', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+
+    render(App, { props: all });
+
+    expect(await screen.findByText(t('footer.memory', { megabytes: '184' }))).toBeTruthy();
+  });
+
+  it('moves the window when the mouse goes down on the title bar, not on its buttons', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    const startWindowDrag = vi.fn();
+    render(App, { props: { ...all, windowFrame: { ...all.windowFrame, startWindowDrag } } });
+
+    await fireEvent.mouseDown(screen.getByRole('button', { name: t('sessions.new.open') }));
+    expect(startWindowDrag).not.toHaveBeenCalled();
+
+    await fireEvent.mouseDown(screen.getByText('Tower'));
+    expect(startWindowDrag).toHaveBeenCalledOnce();
+  });
+
+  it('closes the window from the title bar', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    const closeWindow = vi.fn();
+    render(App, { props: { ...all, windowFrame: { ...all.windowFrame, closeWindow } } });
+
+    await fireEvent.click(screen.getByLabelText(t('window.close')));
+
+    expect(closeWindow).toHaveBeenCalledOnce();
+  });
+  it('shows the files of the selected session and from there one of them', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(await screen.findByText('Welche Befehle hat das Makefile?'));
+
+    await fireEvent.click(screen.getByRole('button', { name: t('files.open') }));
+    const dialog = await screen.findByRole('dialog', {
+      name: t('files.title', { title: 'Welche Befehle hat das Makefile?' }),
+    });
+    await fireEvent.click(await within(dialog).findByRole('button', { name: t('files.view') }));
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(await screen.findByRole('heading', { name: 'Makefile' })).toBeTruthy();
+  });
+
+  it('opens the search over all sessions from the menu and with Ctrl+Shift+F', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+
+    await fireEvent.click(screen.getByRole('button', { name: t('app.menu') }));
+    await fireEvent.click(screen.getByRole('menuitem', { name: t('search.all.title') }));
+    expect(await screen.findByRole('dialog', { name: t('search.all.title') })).toBeTruthy();
+
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    await fireEvent.keyDown(window, { key: 'F', ctrlKey: true, shiftKey: true });
+    expect(await screen.findByRole('dialog', { name: t('search.all.title') })).toBeTruthy();
+  });
+
+  it('opens the session of a hit of the search, with the search in its conversation', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    all.globalSearch.open();
+    const dialog = await screen.findByRole('dialog', { name: t('search.all.title') });
+    await fireEvent.input(within(dialog).getByLabelText(t('search.all.field')), {
+      target: { value: 'limit' },
+    });
+
+    await fireEvent.click(await within(dialog).findByText(/soll das/));
+
+    await waitFor(() => expect(all.sessions.selectedId).toBe('beispiel-limits'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(all.projects.selectedPath).toBe('/home/beispiel/Projekte/fb-dashboard');
+    const field = (await screen.findByLabelText(t('search.session.field'))) as HTMLInputElement;
+    expect(field.value).toBe('limit');
+  });
+});

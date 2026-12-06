@@ -1,0 +1,175 @@
+{
+  "text": "limit",
+  "found": {
+    "sessions": [
+      {
+        "projectPath": "/home/beispiel/Projekte/fb-dashboard",
+        "account": "main",
+        "sessionId": "beispiel-prognose",
+        "title": "Prognose für den Verbrauch",
+        "lastActiveSeconds": 1796470200,
+        "hits": [
+          {
+            "who": "claude",
+            "atSeconds": 1796470200,
+            "before": "…rechnet den Verbrauch der letzten Stunde hoch. Reicht das ",
+            "found": "Limit",
+            "after": " so nicht bis zum Reset, zeigt Tower einen Hinweis und nennt den Account, der noch Luft hat."
+          },
+          {
+            "who": "you",
+            "atSeconds": 1796469600,
+            "before": "Warne mich, wenn das Wochen",
+            "found": "limit",
+            "after": " bei diesem Tempo vor dem Reset voll ist"
+          }
+        ],
+        "hidden": 0,
+        "runningOutside": false
+      },
+      {
+        "projectPath": "/home/beispiel/Projekte/fb-dashboard",
+        "account": "main",
+        "sessionId": "beispiel-limits",
+        "title": "Limits der Accounts anzeigen",
+        "lastActiveSeconds": 1796397000,
+        "hits": [
+          {
+            "who": "title",
+            "atSeconds": null,
+            "before": "",
+            "found": "Limit",
+            "after": "s der Accounts anzeigen"
+          },
+          {
+            "who": "claude",
+            "atSeconds": 1796397000,
+            "before": "…80 % färbt sich der Ring rot, und daneben steht, wann das ",
+            "found": "Limit",
+            "after": " zurückgesetzt wird."
+          },
+          {
+            "who": "you",
+            "atSeconds": 1796396880,
+            "before": "und ab 80 % soll das ",
+            "found": "limit",
+            "after": " rot werden"
+          },
+          {
+            "who": "claude",
+            "atSeconds": 1796392940,
+            "before": "…zuerst, wie Claude Code den Verbrauch meldet: Das `rate_",
+            "found": "limit",
+            "after": "_event` nennt für jedes Limit die Auslastung und den Zeitpunkt, zu dem es zurückgesetzt wird."
+          },
+          {
+            "who": "you",
+            "atSeconds": 1796392920,
+            "before": "Zeig das 5-Stunden-",
+            "found": "Limit",
+            "after": " und das Wochenlimit pro Account in der Seitenleiste"
+          }
+        ],
+        "hidden": 0,
+        "runningOutside": false
+      }
+    ],
+    "more": false,
+    "tooShort": false
+  },
+  "foundWithTools": {
+    "sessions": [
+      {
+        "projectPath": "/home/beispiel/Projekte/fb-dashboard",
+        "account": "main",
+        "sessionId": "beispiel-prognose",
+        "title": "Prognose für den Verbrauch",
+        "lastActiveSeconds": 1796470200,
+        "hits": [
+          {
+            "who": "claude",
+            "atSeconds": 1796470200,
+            "before": "…rechnet den Verbrauch der letzten Stunde hoch. Reicht das ",
+            "found": "Limit",
+            "after": " so nicht bis zum Reset, zeigt Tower einen Hinweis und nennt den Account, der noch Luft hat."
+          },
+          {
+            "who": "you",
+            "atSeconds": 1796469600,
+            "before": "Warne mich, wenn das Wochen",
+            "found": "limit",
+            "after": " bei diesem Tempo vor dem Reset voll ist"
+          }
+        ],
+        "hidden": 0,
+        "runningOutside": false
+      },
+      {
+        "projectPath": "/home/beispiel/Projekte/fb-dashboard",
+        "account": "main",
+        "sessionId": "beispiel-limits",
+        "title": "Limits der Accounts anzeigen",
+        "lastActiveSeconds": 1796397000,
+        "hits": [
+          {
+            "who": "title",
+            "atSeconds": null,
+            "before": "",
+            "found": "Limit",
+            "after": "s der Accounts anzeigen"
+          },
+          {
+            "who": "claude",
+            "atSeconds": 1796397000,
+            "before": "…80 % färbt sich der Ring rot, und daneben steht, wann das ",
+            "found": "Limit",
+            "after": " zurückgesetzt wird."
+          },
+          {
+            "who": "you",
+            "atSeconds": 1796396880,
+            "before": "und ab 80 % soll das ",
+            "found": "limit",
+            "after": " rot werden"
+          },
+          {
+            "who": "claude",
+            "atSeconds": 1796392940,
+            "before": "…zuerst, wie Claude Code den Verbrauch meldet: Das `rate_",
+            "found": "limit",
+            "after": "_event` nennt für jedes Limit die Auslastung und den Zeitpunkt, zu dem es zurückgesetzt wird."
+          },
+          {
+            "who": "you",
+            "atSeconds": 1796392920,
+            "before": "Zeig das 5-Stunden-",
+            "found": "Limit",
+            "after": " und das Wochenlimit pro Account in der Seitenleiste"
+          }
+        ],
+        "hidden": 0,
+        "runningOutside": false
+      },
+      {
+        "projectPath": "/home/beispiel/Projekte/fb-dashboard",
+        "account": "main",
+        "sessionId": "beispiel-stash",
+        "title": "Balken für den Verbrauch",
+        "lastActiveSeconds": 0,
+        "hits": [
+          {
+            "who": "tool",
+            "atSeconds": 1796487600,
+            "before": "Bash git stash push -m \"Balken für die ",
+            "found": "Limit",
+            "after": "s, noch ohne Tests\""
+          }
+        ],
+        "hidden": 0,
+        "runningOutside": false
+      }
+    ],
+    "more": false,
+    "tooShort": false
+  }
+}

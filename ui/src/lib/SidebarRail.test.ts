@@ -1,0 +1,113 @@
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
+import { createExampleBridge } from './bridge';
+import { createTranslate } from './i18n';
+import { ProjectsState } from './projects.svelte';
+import { SessionsState } from './sessions.svelte';
+import SidebarRail from './SidebarRail.svelte';
+
+async function shown() {
+  const bridge = createExampleBridge();
+  const shell = await bridge.loadAppShell();
+  const t = createTranslate(shell.texts);
+  const projects = new ProjectsState(bridge, () => {});
+  await projects.load();
+  const sessions = new SessionsState(bridge);
+  await sessions.load();
+  render(SidebarRail, {
+    props: {
+      projects,
+      sessions,
+      accounts: await bridge.loadUsage(),
+      t,
+    },
+  });
+
+  return { projects, sessions, t };
+}
+
+describe('SidebarRail', () => {
+  it('stands for each project with two letters', async () => {
+    await shown();
+
+    expect(screen.getByLabelText('claude-code-tower').textContent?.trim()).toBe('CC');
+    expect(screen.getByLabelText('fb-dashboard').textContent?.trim()).toBe('FD');
+  });
+
+  it('selects the session of a dot, with its project', async () => {
+    const { projects, sessions } = await shown();
+
+    await fireEvent.click(screen.getByLabelText('Richte das Linting ein'));
+
+    expect(sessions.selected?.title).toBe('Richte das Linting ein');
+    expect(projects.selectedPath).toBe(sessions.selected?.projectPath);
+  });
+
+  it('shows the state of a session by the class of its dot', async () => {
+    await shown();
+
+    expect(screen.getByLabelText('Richte das Linting ein').classList.contains('needsYou')).toBe(
+      true,
+    );
+  });
+
+  it('shows the limits as rings and warns when one is close', async () => {
+    const { t } = await shown();
+
+    const fiveHour = screen.getByLabelText(
+      t('usage.ring', { limit: t('usage.five_hour'), percent: '86' }),
+    );
+    const week = screen.getByLabelText(
+      t('usage.ring', { limit: t('usage.seven_day'), percent: '41' }),
+    );
+
+    expect(fiveHour.classList.contains('high')).toBe(true);
+    expect(week.classList.contains('high')).toBe(false);
+  });
+
+  it('asks for the values of an account with a click on its rings or its name', async () => {
+    const bridge = createExampleBridge();
+    const t = createTranslate((await bridge.loadAppShell()).texts);
+    const asked: string[] = [];
+    render(SidebarRail, {
+      props: {
+        projects: new ProjectsState(bridge, () => {}),
+        sessions: new SessionsState(bridge),
+        accounts: await bridge.loadUsage(),
+        refreshing: ['main'],
+        onRefresh: (account: string) => asked.push(account),
+        t,
+      },
+    });
+    const name = screen.getByRole('button', { name: t('usage.refresh', { account: 'main' }) });
+
+    await fireEvent.click(name);
+    await fireEvent.click(screen.getAllByRole('meter')[0]!);
+
+    expect(asked).toEqual(['main', 'main']);
+    expect(name.getAttribute('aria-busy')).toBe('true');
+    expect(name.closest('.account')!.classList.contains('refreshing')).toBe(true);
+  });
+
+  it('shows a pinned session first in its project, with a pin', async () => {
+    await shown();
+
+    const pinned = screen.getByLabelText('Schreib Tests für die Projektliste');
+    const first = pinned.closest('.project')!.querySelector('.session');
+
+    expect(first).toBe(pinned);
+    expect(pinned.querySelector('.pin')).not.toBeNull();
+    expect(
+      screen.getByLabelText('Welche Befehle hat das Makefile?').querySelector('.pin'),
+    ).toBeNull();
+  });
+
+  it('shows the dot of a muted session subdued', async () => {
+    await shown();
+
+    expect(screen.getByLabelText('Räum die Abhängigkeiten auf').classList.contains('muted')).toBe(
+      true,
+    );
+    expect(screen.getByLabelText('Richte das Linting ein').classList.contains('muted')).toBe(false);
+  });
+});

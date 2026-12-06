@@ -1,0 +1,141 @@
+{
+  "files": {
+    "beispiel-1": {
+      "atWork": false,
+      "files": [
+        {
+          "path": "/home/beispiel/Projekte/claude-code-tower/Makefile",
+          "shownPath": "Makefile",
+          "actions": [
+            "read"
+          ],
+          "touchedSeconds": 1796562300,
+          "git": "unchanged",
+          "discardable": false,
+          "alsoChangedBy": []
+        },
+        {
+          "path": "/home/beispiel/Projekte/claude-code-tower/README.md",
+          "shownPath": "README.md",
+          "actions": [
+            "changed"
+          ],
+          "touchedSeconds": 1796562300,
+          "git": "modified",
+          "discardable": true,
+          "alsoChangedBy": [
+            {
+              "sessionId": "beispiel-2",
+              "title": "Schreib Tests für die Projektliste"
+            }
+          ]
+        },
+        {
+          "path": "/home/beispiel/Projekte/claude-code-tower/docs/befehle.md",
+          "shownPath": "docs/befehle.md",
+          "actions": [
+            "created"
+          ],
+          "touchedSeconds": 1796562300,
+          "git": "untracked",
+          "discardable": false,
+          "alsoChangedBy": []
+        },
+        {
+          "path": "/home/beispiel/Projekte/claude-code-tower/notizen.txt",
+          "shownPath": "notizen.txt",
+          "actions": [
+            "deleted"
+          ],
+          "touchedSeconds": 1796562300,
+          "git": "deleted",
+          "discardable": true,
+          "alsoChangedBy": []
+        }
+      ]
+    },
+    "beispiel-2": {
+      "atWork": true,
+      "files": [
+        {
+          "path": "/home/beispiel/Projekte/claude-code-tower/README.md",
+          "shownPath": "README.md",
+          "actions": [
+            "changed"
+          ],
+          "touchedSeconds": 1796563200,
+          "git": "modified",
+          "discardable": true,
+          "alsoChangedBy": [
+            {
+              "sessionId": "beispiel-1",
+              "title": "Welche Befehle hat das Makefile?"
+            }
+          ]
+        },
+        {
+          "path": "/home/beispiel/Projekte/claude-code-tower/ui/src/lib/ProjectList.svelte",
+          "shownPath": "ui/src/lib/ProjectList.svelte",
+          "actions": [
+            "read"
+          ],
+          "touchedSeconds": 1796563200,
+          "git": "unchanged",
+          "discardable": false,
+          "alsoChangedBy": []
+        },
+        {
+          "path": "/home/beispiel/Projekte/claude-code-tower/ui/src/lib/ProjectList.test.ts",
+          "shownPath": "ui/src/lib/ProjectList.test.ts",
+          "actions": [
+            "created"
+          ],
+          "touchedSeconds": 1796563200,
+          "git": "untracked",
+          "discardable": false,
+          "alsoChangedBy": []
+        }
+      ]
+    }
+  },
+  "diffs": {
+    "/home/beispiel/Projekte/claude-code-tower/Makefile": {
+      "diff": "",
+      "shortened": false
+    },
+    "/home/beispiel/Projekte/claude-code-tower/README.md": {
+      "diff": "diff --git a/README.md b/README.md\nindex 7c1d2e3..a4b5c6d 100644\n--- a/README.md\n+++ b/README.md\n@@ -8,6 +8,9 @@ Tower behält deine Claude-Code-Sessions im Blick.\n ## Entwicklung\n \n-Alle Befehle stehen im Makefile.\n+Alle Befehle laufen im Container und stehen im Makefile.\n+Eine Übersicht mit Beispielen gibt es in [docs/befehle.md](docs/befehle.md).\n+\n+Auf dem Host ist nur Docker nötig.\n \n ## Lizenz\n",
+      "shortened": false
+    },
+    "/home/beispiel/Projekte/claude-code-tower/docs/befehle.md": {
+      "diff": "diff --git a/docs/befehle.md b/docs/befehle.md\nnew file\n--- /dev/null\n+++ b/docs/befehle.md\n@@ -0,0 +1,7 @@\n+# Befehle\n+\n+Alle Befehle laufen im Container.\n+\n+- `make dev` startet die App mit Hot-Reload\n+- `make check` prüft Format, Lint und Typen\n+- `make test` lässt alle Tests laufen\n",
+      "shortened": false
+    },
+    "/home/beispiel/Projekte/claude-code-tower/notizen.txt": {
+      "diff": "diff --git a/notizen.txt b/notizen.txt\ndeleted file mode 100644\nindex 2f3a4b5..0000000\n--- a/notizen.txt\n+++ /dev/null\n@@ -1,3 +0,0 @@\n-make help ausprobieren\n-Befehle beschreiben\n-README verlinken\n",
+      "shortened": false
+    }
+  },
+  "conflicts": [
+    {
+      "sessionId": "beispiel-1",
+      "files": 1,
+      "others": [
+        {
+          "sessionId": "beispiel-2",
+          "title": "Schreib Tests für die Projektliste"
+        }
+      ]
+    },
+    {
+      "sessionId": "beispiel-2",
+      "files": 1,
+      "others": [
+        {
+          "sessionId": "beispiel-1",
+          "title": "Welche Befehle hat das Makefile?"
+        }
+      ]
+    }
+  ]
+}
