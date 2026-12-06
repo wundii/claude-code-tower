@@ -61,7 +61,7 @@ queued = "waits until Claude is done"
 
 [console.composer]
 stop = "Stop"
-stop_label = "Stop the turn, subagents included"
+stop_label = "Stop the turn, subagents included (Ctrl+X)"
 placeholder = "Message to Claude …"
 send = "Send"
 

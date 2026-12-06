@@ -338,6 +338,15 @@
     if (event.isComposing) return;
 
     const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
+    // Ctrl+X stops the turn that is running. With text selected it stays "cut".
+    const atWork = session?.state === 'working' || session?.state === 'needsYou';
+    const nothingSelected = field?.selectionStart === field?.selectionEnd;
+    if (onlyControl && event.key.toLowerCase() === 'x' && atWork && nothingSelected) {
+      event.preventDefault();
+      void sessions.stopTurn();
+      return;
+    }
+
     if (onlyControl && event.key.toLowerCase() === 'r') {
       event.preventDefault();
       historySearch?.show();

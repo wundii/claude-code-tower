@@ -593,4 +593,33 @@ describe('Console, permission mode', () => {
       ),
     ).toBeTruthy();
   });
+
+  it('stops the turn with Ctrl+X in the field, but cuts when text is selected', async () => {
+    const bridge = createExampleBridge();
+    const shell = await bridge.loadAppShell();
+    const t = createTranslate(shell.texts);
+    const sessions = new SessionsState(bridge);
+    await sessions.load();
+    await sessions.select('beispiel-2');
+    render(Console, {
+      props: {
+        sessions,
+        terminals: new TerminalsState(bridge, fakeScreens().create),
+        t,
+        locale: shell.locale,
+      },
+    });
+    const field = screen.getByLabelText(t('console.composer.placeholder')) as HTMLTextAreaElement;
+
+    await fireEvent.input(field, { target: { value: 'noch etwas' } });
+    field.setSelectionRange(0, 4);
+    await fireEvent.keyDown(field, { key: 'x', ctrlKey: true });
+    expect(sessions.selected?.state).toBe('working');
+
+    field.setSelectionRange(4, 4);
+    await fireEvent.keyDown(field, { key: 'x', ctrlKey: true });
+
+    expect(await screen.findByText(t('console.notice.turn_stopped'))).toBeTruthy();
+    expect(sessions.selected?.state).toBe('yourTurn');
+  });
 });

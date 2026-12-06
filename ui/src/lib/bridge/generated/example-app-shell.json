@@ -157,7 +157,7 @@
     "usage.ring": "{limit}: {percent} % verbraucht",
     "console.notice.turn_stopped": "Du hast die Runde abgebrochen.",
     "console.composer.stop": "Stopp",
-    "console.composer.stop_label": "Runde abbrechen, auch die Subagents",
+    "console.composer.stop_label": "Runde abbrechen, auch die Subagents (Strg+X)",
     "console.background.title": "Im Hintergrund",
     "console.background.stop": "„{description}“ stoppen",
     "console.tool.stop_task": "Subagent stoppen",

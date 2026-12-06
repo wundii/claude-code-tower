@@ -62,7 +62,7 @@ queued = "wartet, bis Claude fertig ist"
 
 [console.composer]
 stop = "Stopp"
-stop_label = "Runde abbrechen, auch die Subagents"
+stop_label = "Runde abbrechen, auch die Subagents (Strg+X)"
 placeholder = "Nachricht an Claude …"
 send = "Senden"
 
