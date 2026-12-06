@@ -1,3 +1,4 @@
+import { tick } from 'svelte';
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import Console from './Console.svelte';
@@ -158,7 +159,9 @@ describe('Console', () => {
   });
 
   it('leaves Tab alone in a field without a suggestion', async () => {
-    const { t } = await show('beispiel-1');
+    const { sessions, t } = await show('beispiel-1');
+    sessions.list = sessions.list.map((session) => ({ ...session, suggestion: null }));
+    await tick();
 
     const notPrevented = await fireEvent.keyDown(composer(t), { key: 'Tab' });
 

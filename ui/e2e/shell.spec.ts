@@ -190,15 +190,15 @@ test('a slash offers the commands and skills of the session', async ({ page }) =
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
 
-  await page.getByPlaceholder('Nachricht an Claude …').fill('/');
+  await page.getByLabel('Nachricht an Claude …').fill('/');
 
   await expect(page.getByRole('option', { name: /review-pr/ })).toBeVisible();
   await expect(page).toHaveScreenshot('slash-commands.png');
 
-  await page.getByPlaceholder('Nachricht an Claude …').fill('/ping');
+  await page.getByLabel('Nachricht an Claude …').fill('/ping');
   await page.keyboard.press('Enter');
 
-  await expect(page.getByPlaceholder('Nachricht an Claude …')).toHaveValue('/esdb:ping ');
+  await expect(page.getByLabel('Nachricht an Claude …')).toHaveValue('/esdb:ping ');
 });
 
 test('a command with a menu of its own opens the real terminal of the session', async ({
@@ -207,7 +207,7 @@ test('a command with a menu of its own opens the real terminal of the session', 
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
 
-  await page.getByPlaceholder('Nachricht an Claude …').fill('/mcp');
+  await page.getByLabel('Nachricht an Claude …').fill('/mcp');
   await page.keyboard.press('Enter');
 
   await expect(page.getByText('Echtes Terminal')).toBeVisible();
@@ -215,7 +215,7 @@ test('a command with a menu of its own opens the real terminal of the session', 
   await expect(page).toHaveScreenshot('terminal.png');
 
   await page.getByRole('button', { name: 'Zurück zu Tower' }).click();
-  await expect(page.getByPlaceholder('Nachricht an Claude …')).toBeVisible();
+  await expect(page.getByLabel('Nachricht an Claude …')).toBeVisible();
 });
 
 test('a subagent at work shows its progress, and its steps on a click', async ({ page }) => {

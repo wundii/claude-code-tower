@@ -50,8 +50,8 @@ function paste(target: HTMLElement, files: File[], text = '') {
   });
 }
 
-/** Claude Code suggests the next message of the selected session. */
-function suggest(sessions: SessionsState, suggestion: string) {
+/** Claude Code suggests the next message of the selected session, or nothing with `null`. */
+function suggest(sessions: SessionsState, suggestion: string | null) {
   sessions.list = sessions.list.map((session) =>
     session.id === sessions.selectedId ? { ...session, suggestion } : session,
   );
@@ -71,9 +71,12 @@ describe('the composer of the console', () => {
   });
 
   it('offers no quick answers as long as Claude Code suggests nothing', async () => {
-    const { t } = await show(YOUR_TURN);
+    const { sessions, t } = await show(YOUR_TURN);
+    suggest(sessions, null);
 
-    expect(screen.queryByRole('group', { name: t('console.quick.title') })).toBeNull();
+    await waitFor(() =>
+      expect(screen.queryByRole('group', { name: t('console.quick.title') })).toBeNull(),
+    );
   });
 
   it('offers no quick answers while Claude works', async () => {
