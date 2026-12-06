@@ -9,7 +9,7 @@ on:
   workflow_call:
 
 concurrency:
-  group: quality-${{ github.ref }}
+  group: ${{ github.workflow }}-quality-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
