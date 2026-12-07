@@ -1,0 +1,85 @@
+# Tower
+
+**Tower behält deine Claude-Code-Sessions im Blick.** Ein Desktop-Programm für Linux, das viele Sessions von [Claude Code](https://claude.com/claude-code) nebeneinander führt: Es zeigt, welche gerade arbeitet, welche auf dich wartet und welche dich braucht, und lässt dich in jeder davon schreiben, ohne zwischen Terminals zu wechseln.
+
+Tower ersetzt Claude Code nicht. Es startet und steuert das Claude Code, das auf deinem Rechner installiert und angemeldet ist.
+
+![Tower mit einer Session, in der du dran bist: links die Projekte mit ihren Sessions, rechts die Unterhaltung mit Schnellantworten und einem Vorschlag im Eingabefeld](assets/readme/session.png)
+
+## Was Tower kann
+
+- **Projekte und Sessions in einer Seitenleiste.** Ein Projekt ist ein Ordner, darunter stehen seine Sessions mit ihrem Zustand: arbeitet, du bist dran, braucht dich, ruht. Sessions lassen sich umbenennen, anpinnen und stummschalten.
+- **Neue Session oder eine frühere fortsetzen.** Der Dialog zeigt die fortsetzbaren Sessions des Ordners mit Titel, letzter Aktivität und letzter Nachricht.
+- **Die Unterhaltung, sauber gezeichnet.** Antworten laufen sichtbar ein, Markdown und Code stehen als Blöcke mit Kopier-Knopf, Werkzeugaufrufe als eine Zeile, die sich aufklappen lässt.
+- **Rückfragen zum Anklicken.** Berechtigungen erlaubst oder lehnst du mit einem Klick ab, Fragen mit Optionen beantwortest du über Knöpfe und Checkboxen.
+- **Ein Eingabefeld, das mitdenkt.** Was Claude Code als nächste Nachricht vorschlägt, steht grau im leeren Feld (Tab übernimmt). Dazu Schnellantworten auf Alt+1 bis Alt+3, frühere Eingaben mit den Pfeiltasten, eigene Vorlagen, Bilder aus der Zwischenablage und Dateien per Drag-and-drop.
+- **Dateien einer Session.** Was sie gelesen, angelegt, bearbeitet oder gelöscht hat, als Baum, mit Diff zum letzten Commit und „Änderung verwerfen“.
+- **Timeline.** Dateien, Branches, Commits, Pushes und Stashes in der Reihenfolge, in der sie passiert sind: für eine Session, ein Projekt oder alle Projekte.
+- **Verbrauch und Kontext.** 5-Stunden- und Wochenlimit des Accounts, dazu je Session Modell, Kontext-Füllstand und Kosten. Ab 80 % bietet Tower `/compact` an.
+- **Echtes Terminal bei Bedarf.** Jede Session lässt sich an ein Terminal übergeben, für alles, was die eigene Darstellung nicht abbildet.
+- **Suche** in einer Session (Strg+F) und über alle Sessions.
+
+![Eine Frage von Claude mit Optionen: eine Auswahl mit Knöpfen, eine mit Checkboxen](assets/readme/question.png)
+
+![Die Dateien einer Session als Baum, daneben der Diff der ausgewählten Datei](assets/readme/files.png)
+
+![Die Timeline aller Projekte: Branches, Dateien, Stashes, Commits und Pushes in ihrer Reihenfolge](assets/readme/timeline.png)
+
+## Voraussetzungen
+
+- Linux mit KDE oder GNOME, gebaut und getestet auf Ubuntu 26.04 (`amd64`). macOS und Windows werden nicht unterstützt.
+- Claude Code, installiert und angemeldet. `claude` muss im `PATH` liegen.
+
+## Installation
+
+Das `.deb` hängt am [neuesten Release](https://github.com/wundii/claude-code-tower/releases/latest):
+
+```sh
+sudo apt install ./Tower_<version>_amd64.deb
+```
+
+Danach steht „Tower“ im Startmenü. Tower lädt und installiert keine Updates selbst.
+
+## Entwicklung
+
+Alles läuft im Dev-Container, auf dem Host ist nur Docker nötig. Die Befehle stehen im `Makefile`:
+
+| Befehl | Zweck |
+| --- | --- |
+| `make dev` | App mit Hot-Reload starten, das Fenster erscheint auf dem Desktop |
+| `make ui` | Nur die Oberfläche im Browser, mit Beispieldaten und ohne Kern |
+| `make check` | Format, Lint, Typen, erzeugte Dateien aktuell |
+| `make test` | Tests von Kern, Brücke und Oberfläche |
+| `make e2e` | Screenshot-Tests der Oberfläche |
+| `make readme-shots` | Bilder dieser README neu aufnehmen |
+| `make audit` | Abhängigkeiten auf Sicherheitslücken und Lizenzen prüfen |
+| `make build` | `.deb` bauen, es liegt danach unter `target/release/bundle/deb/` |
+
+`make help` zeigt alle.
+
+### Aufbau
+
+Tower besteht aus drei Schichten, die Abhängigkeiten zeigen nur in eine Richtung:
+
+```
+Oberfläche  →  Brücke  →  Kern
+(Svelte 5)     (Tauri 2)   (Rust, ohne UI)
+```
+
+| Schicht | Ordner | Aufgabe |
+| --- | --- | --- |
+| Kern | `crates/tower-core` | Alles, was Tower tut und weiß: Sessions, Steuerung von Claude Code, Git, Verbrauch, Suche, Timeline, Texte, Themes |
+| Brücke | `crates/tower-app` | Reicht Befehle der Oberfläche an den Kern und Ereignisse des Kerns an die Oberfläche |
+| Oberfläche | `ui/` | Zeichnet, was der Kern meldet, und schickt, was der Benutzer will |
+
+Der Kern kennt weder Tauri noch den Browser und wird ohne Fenster getestet. Die TypeScript-Typen der Oberfläche entstehen aus den Rust-Typen des Kerns (`make bindings`).
+
+Die Bilder in dieser Datei zeigen Beispieldaten. `make readme-shots` nimmt sie neu auf (`assets/readme/`).
+
+### Releases
+
+Was sich ändert, steht in [`CHANGELOG.md`](CHANGELOG.md). Ein Release entsteht aus dem Changelog: Liegt auf `main` eine Version, zu der es noch keinen Tag gibt, laufen die Prüfungen, dann baut GitHub das `.deb` und veröffentlicht es mit dem Text aus dem Changelog.
+
+## Lizenz
+
+MIT

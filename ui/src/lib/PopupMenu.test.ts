@@ -30,6 +30,31 @@ describe('PopupMenu', () => {
     expect(button.getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('keeps a press beside the menu from what the menu stands in', async () => {
+    const { button } = show();
+    const pressed = vi.fn();
+    document.body.addEventListener('mousedown', pressed);
+    document.body.addEventListener('dblclick', pressed);
+    await fireEvent.click(button);
+    const backdrop = document.querySelector('.backdrop')!;
+
+    await fireEvent.mouseDown(backdrop);
+    await fireEvent.dblClick(backdrop);
+
+    expect(pressed).not.toHaveBeenCalled();
+    document.body.removeEventListener('mousedown', pressed);
+    document.body.removeEventListener('dblclick', pressed);
+  });
+
+  it('closes on a click beside the menu', async () => {
+    const { button } = show();
+    await fireEvent.click(button);
+
+    await fireEvent.click(document.querySelector('.backdrop')!);
+
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+  });
+
   it('runs the chosen entry and closes', async () => {
     const { remove, button } = show();
     await fireEvent.click(button);

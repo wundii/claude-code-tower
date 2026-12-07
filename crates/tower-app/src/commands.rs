@@ -63,6 +63,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             refresh_usage,
             load_memory,
             load_file,
+            load_file_image,
             open_in_editor,
             load_session_timeline,
             load_project_timeline,
@@ -341,6 +342,19 @@ pub fn load_memory(core: State<'_, Core>) -> Option<u32> {
 #[specta::specta]
 pub fn load_file(core: State<'_, Core>, path: String, project_path: Option<String>) -> FileView {
     core.file_view(project_path.as_deref().map(Path::new), &path)
+}
+
+/// A picture a document shows, as a `data:` URL. A relative path is taken from the folder the
+/// document lies in. `None` if there is no such picture to show.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_file_image(
+    core: State<'_, Core>,
+    path: String,
+    document_path: Option<String>,
+) -> Option<String> {
+    core.file_image(document_path.as_deref().map(Path::new), &path)
 }
 
 /// Opens the file in the user's editor, in the window of the project if one is given.

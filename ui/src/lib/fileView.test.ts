@@ -28,6 +28,15 @@ describe('FileViewState', () => {
     expect(file.path).toBeNull();
   });
 
+  it('loads a picture from where the shown document lies', async () => {
+    const loadFileImage = vi.fn(async () => 'data:image/png;base64,TWFu');
+    const file = new FileViewState({ ...createExampleBridge(), loadFileImage });
+    await file.open('/work/README.md', null);
+
+    expect(await file.loadImage('assets/fenster.png')).toBe('data:image/png;base64,TWFu');
+    expect(loadFileImage).toHaveBeenCalledWith('assets/fenster.png', '/work/README.md');
+  });
+
   it('opens a file in the editor with the project it belongs to', async () => {
     const openInEditor = vi.fn(async () => {});
     const bridge: Bridge = { ...createExampleBridge(), openInEditor };

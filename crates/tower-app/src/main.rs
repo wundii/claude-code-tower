@@ -74,6 +74,12 @@ fn main() -> ExitCode {
             };
             let core = Core::start(&ProcessEnvironment, outside, env!("CARGO_PKG_VERSION"))?
                 .with_wall_clock(Arc::new(local_clock()));
+            // A Tower started with `make dev` says so at its name.
+            let core = if cfg!(debug_assertions) {
+                core.in_development()
+            } else {
+                core
+            };
 
             // The window comes back as large as the user left it.
             if let Some(size) = core.window_size()

@@ -7,8 +7,12 @@
   import type { FileViewState } from './fileView.svelte';
   import { splitFrontMatter } from './frontMatter';
   import type { Translate } from './i18n';
+  import { provideImages } from './markdownImages';
 
   let { file, t }: { file: FileViewState; t: Translate } = $props();
+
+  // A document shows the pictures it names.
+  provideImages((source) => file.loadImage(source));
 
   const view = $derived(file.view);
   // While the text is on its way, the path that was asked for stands in.

@@ -46,6 +46,7 @@ pub struct Core {
     data_folder: PathBuf,
     wall_clock: Arc<dyn WallClock>,
     version: String,
+    development: bool,
     locale: Locale,
     texts: Texts,
     theme: Theme,
@@ -144,6 +145,7 @@ impl Core {
             window_size,
             templates,
             version: version.to_string(),
+            development: false,
             locale,
             texts,
             theme,
@@ -157,10 +159,19 @@ impl Core {
         })
     }
 
+    /// Says that this Tower was built for working on Tower itself. The UI shows that at its
+    /// name, so it is not taken for the installed one.
+    #[must_use]
+    pub fn in_development(mut self) -> Self {
+        self.development = true;
+        self
+    }
+
     /// What the UI needs before it can draw anything.
     pub fn app_shell(&self) -> AppShell {
         AppShell {
             version: self.version.clone(),
+            development: self.development,
             locale: self.locale,
             texts: self.texts.clone(),
             theme: self.theme.clone(),
@@ -355,6 +366,12 @@ impl Core {
     /// A file's text for looking at it. A relative path is taken from `base`.
     pub fn file_view(&self, base: Option<&Path>, path: &str) -> FileView {
         file_view::view(self.file_system.as_ref(), base, path)
+    }
+
+    /// A picture a document shows, as a `data:` URL. A relative path is taken from the folder
+    /// the document lies in. `None` if there is no such picture to show.
+    pub fn file_image(&self, document: Option<&Path>, path: &str) -> Option<String> {
+        file_view::image(self.file_system.as_ref(), document, path)
     }
 
     /// Opens the file in the user's editor, in the window of the project if one is given.
@@ -630,6 +647,12 @@ mod tests {
 
     fn german() -> Core {
         start("de_DE.UTF-8", &Arc::new(MemoryFileSystem::new()))
+    }
+
+    #[test]
+    fn the_app_shell_says_whether_tower_was_built_for_development() {
+        assert!(!german().app_shell().development);
+        assert!(german().in_development().app_shell().development);
     }
 
     #[test]

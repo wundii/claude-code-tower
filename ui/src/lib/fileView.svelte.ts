@@ -32,6 +32,16 @@ export class FileViewState {
     this.view = view;
   }
 
+  /**
+   * A picture the shown document names, as a URL the UI can draw. `null` if there is none
+   * to show. A relative path is taken from the folder the document lies in.
+   */
+  async loadImage(source: string): Promise<string | null> {
+    const document = this.view?.kind === 'text' ? this.view.path : null;
+
+    return this.#bridge.loadFileImage(source, document);
+  }
+
   /** Opens a file in the user's editor. If that fails, the reason is reported. */
   async openInEditor(path: string, projectPath: string | null): Promise<void> {
     try {

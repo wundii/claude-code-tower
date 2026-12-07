@@ -116,6 +116,15 @@ describe('parseMarkdown', () => {
     ]);
   });
 
+  it('reads a picture with where it lies and what it shows', () => {
+    expect(parseMarkdown('![Das Fenster](assets/fenster.png)')).toEqual([
+      {
+        kind: 'paragraph',
+        inline: [{ kind: 'image', source: 'assets/fenster.png', description: 'Das Fenster' }],
+      },
+    ]);
+  });
+
   it('keeps HTML and special characters as the text they are', () => {
     expect(parseMarkdown('a < b & c <i>x</i>\n\n<div>roh</div>')).toEqual([
       {

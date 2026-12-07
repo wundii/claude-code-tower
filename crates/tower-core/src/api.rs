@@ -15,6 +15,8 @@ use crate::theme::Theme;
 pub struct AppShell {
     /// Tower's version, e.g. `0.1.0`.
     pub version: String,
+    /// This Tower was built for working on Tower itself, not for use: its name says so.
+    pub development: bool,
     /// The language the texts are in.
     pub locale: Locale,
     pub texts: Texts,

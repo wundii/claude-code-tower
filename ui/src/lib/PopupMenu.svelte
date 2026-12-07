@@ -102,7 +102,16 @@
   </button>
 
   {#if open}
-    <div class="backdrop" role="presentation" onclick={close}></div>
+    <!-- A press beside the menu is meant for the menu alone. What the menu stands in must not
+         take it for its own: the title bar would start to move the window, and the click that
+         closes the menu would never arrive. -->
+    <div
+      class="backdrop"
+      role="presentation"
+      onclick={close}
+      onmousedown={(event) => event.stopPropagation()}
+      ondblclick={(event) => event.stopPropagation()}
+    ></div>
     <!-- svelte-ignore a11y_interactive_supports_focus -->
     <div
       class="menu {side}"

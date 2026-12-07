@@ -2,11 +2,12 @@
   // The side bar's content: the projects and the sessions of each.
   import EmptyState from './EmptyState.svelte';
   import PopupMenu, { type MenuItem } from './PopupMenu.svelte';
-  import type { Project, Session, SessionState } from './bridge';
+  import type { Project, Session } from './bridge';
   import type { FileConflictsState } from './fileConflicts.svelte';
   import type { Translate } from './i18n';
   import type { ProjectsState } from './projects.svelte';
   import type { SessionsState } from './sessions.svelte';
+  import { signalOf, type SessionSignal } from './sessionSignal';
 
   let {
     projects,
@@ -40,8 +41,10 @@
     return t('sessions.conflict', { sessions: names.join(', ') });
   }
 
-  function stateText(state: SessionState): string {
-    switch (state) {
+  function stateText(signal: SessionSignal): string {
+    switch (signal) {
+      case 'background':
+        return t('sessions.state.background');
       case 'resting':
         return t('sessions.state.resting');
       case 'working':
@@ -193,7 +196,7 @@
               <li>
                 {#if session.id === renamingId}
                   <form
-                    class="session {session.state}"
+                    class="session {signalOf(session)}"
                     onsubmit={(event) => {
                       event.preventDefault();
                       finishRename(true);
@@ -217,7 +220,7 @@
                   </form>
                 {:else}
                   <button
-                    class="session {session.state}"
+                    class="session {signalOf(session)}"
                     class:muted={session.muted}
                     type="button"
                     aria-current={session.id === sessions.selectedId}
@@ -301,7 +304,7 @@
                           <path d="M1.5 1.5l9 9" stroke="currentColor" stroke-linecap="round" />
                         </svg>
                       {/if}
-                      {stateText(session.state)}
+                      {stateText(signalOf(session))}
                     </span>
                   </button>
                 {/if}
@@ -472,7 +475,8 @@
     --state: var(--color-signal-needs-you);
   }
 
-  .session.inTerminal {
+  .session.inTerminal,
+  .session.background {
     --state: var(--color-signal-background);
   }
 

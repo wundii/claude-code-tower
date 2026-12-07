@@ -54,6 +54,7 @@ export type {
   SessionDetails,
   PermissionMode,
   EditorError,
+  BackgroundTask,
   FileView,
   TimelineEntry,
   TimelineEvent,
@@ -195,6 +196,11 @@ export interface Bridge {
   loadMemory(): Promise<number | null>;
   /** A file's text for looking at it. A relative path is taken from the project folder. */
   loadFile(path: string, projectPath: string | null): Promise<FileView>;
+  /**
+   * A picture a document shows, as a `data:` URL. A relative path is taken from the folder
+   * the document lies in. `null` if there is no such picture to show.
+   */
+  loadFileImage(path: string, documentPath: string | null): Promise<string | null>;
   /**
    * Opens the file in the user's editor, in the window of the project if one is given.
    * Rejects with an `EditorError`.
@@ -349,6 +355,7 @@ const tauriBridge: Bridge = {
   refreshUsage: (account) => commands.refreshUsage(account),
   loadMemory: () => commands.loadMemory(),
   loadFile: (path, projectPath) => commands.loadFile(path, projectPath),
+  loadFileImage: (path, documentPath) => commands.loadFileImage(path, documentPath),
   openInEditor: async (path, projectPath) => {
     await commands.openInEditor(path, projectPath);
   },

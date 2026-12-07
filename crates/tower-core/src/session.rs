@@ -1381,6 +1381,7 @@ impl Shared {
         }
         if let StreamEvent::Commands(named) = event {
             self.take_commands(live, named);
+            self.notice_a_turn_nobody_asked_for(live);
             return;
         }
         if let StreamEvent::ModeRefused { mode, .. } = event
@@ -1472,6 +1473,20 @@ impl Shared {
 
         let changed = [forgotten, settled].into_iter().flatten().min();
         self.announce_from(live, changed.unwrap_or(added));
+        self.announce(live);
+    }
+
+    /// Claude Code names its commands at the start of every turn. If the user is next then,
+    /// nobody sent a message: Claude Code began the turn itself, because work in the
+    /// background ended and it goes on with what that brought (seen 2026-12-07).
+    fn notice_a_turn_nobody_asked_for(&self, live: &mut Live) {
+        if live.session.state != SessionState::YourTurn {
+            return;
+        }
+        live.session.state = SessionState::Working;
+        // It was meant for the turn before this one.
+        live.session.suggestion = None;
+        live.session.turn_tokens = 0;
         self.announce(live);
     }
 
@@ -3039,6 +3054,32 @@ mod tests {
 
         assert_eq!(task_at_first_call(&setup, &session.id), None);
         assert_eq!(setup.sessions.list()[0].background.len(), 0);
+    }
+
+    #[test]
+    fn a_turn_claude_code_begins_itself_shows_the_session_at_work() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "Hello").unwrap();
+        setup.claude.print(r#"{"type":"system","subtype":"task_started","task_id":"a1","description":"Run the tests","task_type":"local_bash","is_backgrounded":true}"#);
+        setup
+            .claude
+            .print(r#"{"type":"result","subtype":"success","is_error":false}"#);
+        let after_the_turn = state(&setup, &session.id);
+
+        // The work in the background ended, and Claude Code goes on by itself.
+        setup.claude.print(r#"{"type":"system","subtype":"task_notification","task_id":"a1","status":"completed"}"#);
+        setup.claude.print(
+            r#"{"type":"system","subtype":"init","slash_commands":["compact"],"skills":[]}"#,
+        );
+        let in_its_own_turn = state(&setup, &session.id);
+        setup
+            .claude
+            .print(r#"{"type":"result","subtype":"success","is_error":false}"#);
+
+        assert_eq!(after_the_turn, SessionState::YourTurn);
+        assert_eq!(in_its_own_turn, SessionState::Working);
+        assert_eq!(state(&setup, &session.id), SessionState::YourTurn);
     }
 
     #[test]

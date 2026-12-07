@@ -81,6 +81,15 @@ describe('AnswerText', () => {
     expect(document.querySelector('a')).toBeNull();
   });
 
+  it('shows the description of a picture in its place, without loading it', () => {
+    show('![Das Fenster](https://example.org/fenster.png)');
+
+    expect(screen.getByText('Das Fenster').getAttribute('title')).toBe(
+      'https://example.org/fenster.png',
+    );
+    expect(document.querySelector('img')).toBeNull();
+  });
+
   it('puts a caret behind the text of an answer that is still being written', () => {
     show('Ich sehe mir **das** an', true);
 

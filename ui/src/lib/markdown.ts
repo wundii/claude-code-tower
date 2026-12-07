@@ -16,6 +16,7 @@ export type Inline =
   | { kind: 'code'; text: string }
   | { kind: 'strong' | 'emphasis' | 'strike'; inline: Inline[] }
   | { kind: 'link'; href: string; inline: Inline[] }
+  | { kind: 'image'; source: string; description: string }
   | { kind: 'break' };
 
 export interface ListItem {
@@ -60,9 +61,13 @@ function inlines(tokens: Token[] | undefined): Inline[] {
       case 'link':
         return [{ kind: 'link', href: (token as Tokens.Link).href, inline: inlines(token.tokens) }];
       case 'image':
-        // Pictures are not loaded; their description stands for them.
+        // Whether the picture is shown, or its description stands for it, decides who draws.
         return [
-          { kind: 'link', href: (token as Tokens.Image).href, inline: text(token.text as string) },
+          {
+            kind: 'image',
+            source: (token as Tokens.Image).href,
+            description: (token as Tokens.Image).text,
+          },
         ];
       case 'text':
         return token.tokens ? inlines(token.tokens) : text((token as Tokens.Text).text);

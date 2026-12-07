@@ -1,5 +1,6 @@
 <script lang="ts">
-  // The parts of a line of Markdown: text, bold, italic, code, links.
+  // The parts of a line of Markdown: text, bold, italic, code, links, pictures.
+  import MarkdownImage from './MarkdownImage.svelte';
   import MarkdownInline from './MarkdownInline.svelte';
   import StreamingText from './StreamingText.svelte';
   import type { Inline } from './markdown';
@@ -26,7 +27,10 @@
       <MarkdownInline inline={part.inline} {streaming} />
     </del>{:else if part.kind === 'link'}<span class="link" title={part.href}>
       <MarkdownInline inline={part.inline} {streaming} />
-    </span>{:else}<br />{/if}{/each}
+    </span>{:else if part.kind === 'image'}<MarkdownImage
+      source={part.source}
+      description={part.description}
+    />{:else}<br />{/if}{/each}
 
 <style>
   code {

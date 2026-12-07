@@ -3,6 +3,7 @@
 
 [app]
 name = "Tower"
+development = "dev."
 version = "Version {version}"
 menu = "Menü"
 
@@ -32,6 +33,7 @@ menu = "Aktionen für {title}"
 untitled = "Neue Session"
 
 [sessions.state]
+background = "arbeitet im Hintergrund"
 in_terminal = "im Terminal"
 resting = "ruht"
 working = "arbeitet"

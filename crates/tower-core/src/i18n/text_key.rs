@@ -11,6 +11,9 @@ use specta::Type;
 pub enum TextKey {
     #[serde(rename = "app.name")]
     AppName,
+    /// Stands before the name in a Tower that was built for working on Tower itself.
+    #[serde(rename = "app.development")]
+    AppDevelopment,
     /// Takes `{version}`.
     #[serde(rename = "app.version")]
     AppVersion,
@@ -291,6 +294,8 @@ pub enum TextKey {
     ConsoleNoticeCompacted,
     #[serde(rename = "sessions.state.in_terminal")]
     SessionsStateInTerminal,
+    #[serde(rename = "sessions.state.background")]
+    SessionsStateBackground,
     #[serde(rename = "terminal.open")]
     TerminalOpen,
     #[serde(rename = "terminal.open_label")]
@@ -651,8 +656,9 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 285] = [
+    pub const ALL: [TextKey; 287] = [
         TextKey::AppName,
+        TextKey::AppDevelopment,
         TextKey::AppVersion,
         TextKey::ProjectsTitle,
         TextKey::ProjectsAdd,
@@ -778,6 +784,7 @@ impl TextKey {
         TextKey::ConsoleCommandsSkill,
         TextKey::ConsoleNoticeCompacted,
         TextKey::SessionsStateInTerminal,
+        TextKey::SessionsStateBackground,
         TextKey::TerminalOpen,
         TextKey::TerminalOpenLabel,
         TextKey::TerminalTitle,
@@ -946,6 +953,7 @@ impl TextKey {
     pub const fn id(self) -> &'static str {
         match self {
             TextKey::AppName => "app.name",
+            TextKey::AppDevelopment => "app.development",
             TextKey::AppVersion => "app.version",
             TextKey::ProjectsTitle => "projects.title",
             TextKey::ProjectsAdd => "projects.add",
@@ -1071,6 +1079,7 @@ impl TextKey {
             TextKey::ConsoleCommandsSkill => "console.commands.skill",
             TextKey::ConsoleNoticeCompacted => "console.notice.compacted",
             TextKey::SessionsStateInTerminal => "sessions.state.in_terminal",
+            TextKey::SessionsStateBackground => "sessions.state.background",
             TextKey::TerminalOpen => "terminal.open",
             TextKey::TerminalOpenLabel => "terminal.open_label",
             TextKey::TerminalTitle => "terminal.title",

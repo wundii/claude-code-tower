@@ -1,5 +1,6 @@
 /* Only for the pictures of the screenshot tests: what changes with the clock is left out,
    so a picture is the same each time it is taken. */
 .activity .time {
-  visibility: hidden;
+  /* Gone, not only unseen: its width grows with the time, and would move what stands behind. */
+  display: none;
 }

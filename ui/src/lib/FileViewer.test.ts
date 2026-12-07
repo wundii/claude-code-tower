@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { createExampleBridge } from './bridge';
+import { createExampleBridge, type Bridge } from './bridge';
 import { FileViewState } from './fileView.svelte';
 import FileViewer from './FileViewer.svelte';
 import { createTranslate } from './i18n';
@@ -76,16 +76,17 @@ describe('FileViewer', () => {
     const markdown =
       '---\nname: release\n---\n\n# Befehle\n\n- [x] `make dev`\n\n| a | b |\n|---|---|\n| 1 | 2 |\n';
 
-    async function showMarkdown() {
+    async function showMarkdown(text = markdown, overrides: Partial<Bridge> = {}) {
       const file = new FileViewState({
         ...bridge,
         loadFile: async (path) => ({
           kind: 'text',
           path,
-          text: markdown,
+          text,
           language: 'markdown',
           shortened: false,
         }),
+        ...overrides,
       });
       await file.open('/work/tower/docs/befehle.md', null);
       render(FileViewer, { props: { file, t } });
@@ -97,6 +98,39 @@ describe('FileViewer', () => {
       expect(screen.getByRole('heading', { name: 'Befehle' })).toBeTruthy();
       expect(screen.getByRole('table')).toBeTruthy();
       expect(screen.getByRole('checkbox')).toBeTruthy();
+    });
+
+    it('shows the pictures the document names', async () => {
+      const loadFileImage = vi.fn(async () => 'data:image/png;base64,TWFu');
+
+      await showMarkdown('![Das Fenster](bilder/fenster.png)', { loadFileImage });
+
+      const picture = await screen.findByRole('img', { name: 'Das Fenster' });
+      expect(picture.getAttribute('src')).toBe('data:image/png;base64,TWFu');
+      expect(loadFileImage).toHaveBeenCalledWith(
+        'bilder/fenster.png',
+        '/work/tower/docs/befehle.md',
+      );
+    });
+
+    it('shows the description of a picture there is none of', async () => {
+      const loadFileImage = vi.fn(async () => null);
+
+      await showMarkdown('![Das Fenster](bilder/fehlt.png)', { loadFileImage });
+
+      await vi.waitFor(() => expect(loadFileImage).toHaveBeenCalled());
+      expect(screen.getByText('Das Fenster').getAttribute('title')).toBe('bilder/fehlt.png');
+      expect(screen.queryByRole('img')).toBeNull();
+    });
+
+    it('shows the description of a picture that could not be loaded', async () => {
+      const loadFileImage = vi.fn(() => Promise.reject(new Error('gone')));
+
+      await showMarkdown('![Das Fenster](bilder/fenster.png)', { loadFileImage });
+
+      await vi.waitFor(() => expect(loadFileImage).toHaveBeenCalled());
+      expect(await screen.findByText('Das Fenster')).toBeTruthy();
+      expect(screen.queryByRole('img')).toBeNull();
     });
 
     it('shows the settings at the start apart from the document', async () => {

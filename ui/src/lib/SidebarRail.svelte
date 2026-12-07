@@ -6,6 +6,7 @@
   import type { Translate } from './i18n';
   import type { ProjectsState } from './projects.svelte';
   import type { SessionsState } from './sessions.svelte';
+  import { signalOf } from './sessionSignal';
 
   let {
     projects,
@@ -73,7 +74,7 @@
           {@const title = session.title ?? t('sessions.untitled')}
           <button
             type="button"
-            class="session {session.state}"
+            class="session {signalOf(session)}"
             class:pinned={session.pinned}
             class:muted={session.muted}
             aria-label={title}
@@ -261,7 +262,8 @@
     --state: var(--color-signal-needs-you);
   }
 
-  .session.inTerminal {
+  .session.inTerminal,
+  .session.background {
     --state: var(--color-signal-background);
   }
 

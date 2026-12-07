@@ -22,6 +22,6 @@ crates/tower-app/gen/
 test-results/
 playwright-report/
 
-# Die Docs liegen in einem eigenen, privaten Repo (wundii/claude-code-tower-docs), das hier
-# im Ordner docs/ ausgecheckt ist. Sie werden nicht mit dem Code veröffentlicht.
+# private Repos
+.claude/
 docs/

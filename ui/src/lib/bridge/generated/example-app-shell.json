@@ -1,8 +1,10 @@
 {
   "version": "0.0.0",
+  "development": false,
   "locale": "de",
   "texts": {
     "app.name": "Tower",
+    "app.development": "dev.",
     "app.version": "Version {version}",
     "projects.title": "Projekte",
     "projects.add": "Projekt hinzufügen",
@@ -128,6 +130,7 @@
     "console.commands.skill": "Skill",
     "console.notice.compacted": "Claude Code hat die Unterhaltung verdichtet. Der Kontext ist wieder frei.",
     "sessions.state.in_terminal": "im Terminal",
+    "sessions.state.background": "arbeitet im Hintergrund",
     "terminal.open": "Terminal",
     "terminal.open_label": "Session im echten Terminal öffnen",
     "terminal.title": "Echtes Terminal",

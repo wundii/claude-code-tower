@@ -1,52 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Tower's icon: a control tower whose beacon sends radio waves, with sessions as dots in the sky.
+<!-- Tower's icon: a heavy, hand-cut T with a double outline, filled with the gradient of the wordmark
+     in the header (brand primary, primary end, highlight of the default theme).
      The PNG files next to it are made from this file: make icons -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#34406a"/>
-      <stop offset="1" stop-color="#121829"/>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1840"/>
+      <stop offset="1" stop-color="#0e0717"/>
     </linearGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8cc8ff"/>
-      <stop offset="1" stop-color="#4f9df5"/>
-    </linearGradient>
-    <linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6b789f"/>
-      <stop offset="1" stop-color="#3e4a70"/>
-    </linearGradient>
-    <radialGradient id="glow">
-      <stop offset="0" stop-color="#ff6b79" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#ff6b79" stop-opacity="0"/>
+    <radialGradient id="haze" cx="0.5" cy="0.55" r="0.55">
+      <stop offset="0" stop-color="#8a5cff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#8a5cff" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="84" y1="0" x2="430" y2="0">
+      <stop offset="0" stop-color="#ff2e88"/>
+      <stop offset="0.6" stop-color="#ff9a3d"/>
+      <stop offset="1" stop-color="#ffd75e"/>
+    </linearGradient>
+    <path id="t" d="M92 118 L420 98 L434 240 L366 248 L354 196 L316 198 L338 424 L174 436 L198 202 L158 204 L150 254 L80 250 Z"/>
   </defs>
 
   <!-- Background -->
-  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#sky)"/>
-  <rect x="25.5" y="25.5" width="461" height="461" rx="106.5" fill="none" stroke="#4a5788" stroke-opacity="0.6" stroke-width="3"/>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#night)"/>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#haze)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="106.5" fill="none" stroke="#3a2358" stroke-width="3"/>
 
-  <!-- Sessions in the sky -->
-  <circle cx="124" cy="196" r="20" fill="#6cb8ff"/>
-  <circle cx="112" cy="300" r="16" fill="#46527a"/>
-  <circle cx="396" cy="170" r="16" fill="#46527a"/>
-  <circle cx="404" cy="278" r="20" fill="#6cb8ff"/>
-
-  <!-- Beacon -->
-  <circle cx="256" cy="116" r="72" fill="url(#glow)"/>
-  <g fill="none" stroke="#ff7480" stroke-linecap="round" stroke-width="7">
-    <path d="M216 90 A48 48 0 0 0 216 142" stroke-opacity="0.75"/>
-    <path d="M296 90 A48 48 0 0 1 296 142" stroke-opacity="0.75"/>
-    <path d="M192 72 A76 76 0 0 0 192 160" stroke-opacity="0.35"/>
-    <path d="M320 72 A76 76 0 0 1 320 160" stroke-opacity="0.35"/>
+  <!-- The T: hard shadow, white outline, black outline, gradient -->
+  <g transform="rotate(-4 256 256)" stroke-linejoin="miter" stroke-miterlimit="6">
+    <use href="#t" transform="translate(12 16)" fill="#000000" stroke="#000000" stroke-width="40" opacity="0.55"/>
+    <use href="#t" fill="#ffffff" stroke="#ffffff" stroke-width="40"/>
+    <use href="#t" fill="#0e0717" stroke="#0e0717" stroke-width="22"/>
+    <use href="#t" fill="url(#brand)"/>
   </g>
-  <rect x="251" y="128" width="10" height="56" rx="5" fill="#6b789f"/>
-  <circle cx="256" cy="116" r="24" fill="#ff7480"/>
-
-  <!-- Tower -->
-  <path d="M236 262 L276 262 L292 412 L220 412 Z" fill="url(#shaft)"/>
-  <rect x="198" y="404" width="116" height="22" rx="8" fill="#6b789f"/>
-  <path d="M178 200 L334 200 L308 268 L204 268 Z" fill="url(#glass)"/>
-  <path d="M228 200 L238 268 M284 200 L274 268" fill="none" stroke="#1d2540" stroke-width="7"/>
-  <rect x="166" y="180" width="180" height="24" rx="10" fill="#7a88b0"/>
-  <rect x="196" y="262" width="120" height="16" rx="7" fill="#7a88b0"/>
 </svg>

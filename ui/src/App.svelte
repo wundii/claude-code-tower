@@ -190,7 +190,11 @@
         <path d="M6 1v12" stroke="currentColor" stroke-width="1.4" />
       </svg>
     </button>
-    <span class="wordmark">{t('app.name')}</span>
+    <span class="wordmark">
+      {#if shell.development}<span class="development">{t('app.development')}</span>{/if}{t(
+        'app.name',
+      )}
+    </span>
     {#if selectedProject}
       <span class="project">{selectedProject.name}</span>
       {#if selectedProject.branch !== null}

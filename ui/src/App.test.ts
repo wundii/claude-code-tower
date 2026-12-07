@@ -213,6 +213,22 @@ describe('App', () => {
     expect(await within(dialog).findByText('/home/beispiel/.claude')).toBeTruthy();
   });
 
+  it('says at its name that it was built for development', async () => {
+    const all = await props();
+
+    render(App, { props: { ...all, shell: { ...all.shell, development: true } } });
+
+    expect(screen.getByText(all.shell.texts['app.development'] ?? '')).toBeTruthy();
+  });
+
+  it('says nothing at its name when it was built for use', async () => {
+    const all = await props();
+
+    render(App, { props: all });
+
+    expect(screen.queryByText('dev.')).toBeNull();
+  });
+
   it('shows the version from the app shell', async () => {
     const all = await props();
 

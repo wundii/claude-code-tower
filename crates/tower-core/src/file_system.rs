@@ -59,6 +59,14 @@ pub trait FileSystem: Send + Sync {
     ///
     /// Fails if the file cannot be read.
     fn read_end(&self, path: &Path, max_bytes: u64) -> io::Result<String>;
+
+    /// The file's bytes as they are, or `None` if there is no such file or it is longer
+    /// than `max_bytes`. For files that are no text, like pictures.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file exists but cannot be read.
+    fn read_bytes(&self, path: &Path, max_bytes: u64) -> io::Result<Option<Vec<u8>>>;
 }
 
 /// The disk of the machine Tower runs on.
@@ -132,6 +140,15 @@ impl FileSystem for LocalFileSystem {
         file.read_to_end(&mut bytes)?;
 
         Ok(String::from_utf8_lossy(&bytes).into_owned())
+    }
+
+    fn read_bytes(&self, path: &Path, max_bytes: u64) -> io::Result<Option<Vec<u8>>> {
+        match std::fs::metadata(path) {
+            Ok(file) if file.len() > max_bytes => Ok(None),
+            Ok(_) => std::fs::read(path).map(Some),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(error) => Err(error),
+        }
     }
 }
 
@@ -240,6 +257,15 @@ impl FileSystem for MemoryFileSystem {
             .min(usize::try_from(max_bytes).unwrap_or(usize::MAX));
 
         Ok(String::from_utf8_lossy(&text.as_bytes()[text.len() - length..]).into_owned())
+    }
+
+    fn read_bytes(&self, path: &Path, max_bytes: u64) -> io::Result<Option<Vec<u8>>> {
+        let fits = |text: &String| u64::try_from(text.len()).is_ok_and(|size| size <= max_bytes);
+
+        Ok(lock(&self.files)
+            .get(path)
+            .filter(|text| fits(text))
+            .map(|text| text.as_bytes().to_vec()))
     }
 }
 
@@ -358,6 +384,38 @@ mod tests {
             "0123456789"
         );
         assert_eq!(LocalFileSystem.read_end(&file, 100).unwrap(), "0123456789");
+    }
+
+    #[test]
+    fn local_reads_the_bytes_of_a_file_that_is_not_too_long() {
+        let scratch = Scratch::new("bytes");
+        let file = scratch.0.join("picture.png");
+        std::fs::write(&file, [0x89, 0x50, 0xff]).unwrap();
+
+        assert_eq!(
+            LocalFileSystem.read_bytes(&file, 3).unwrap(),
+            Some(vec![0x89, 0x50, 0xff])
+        );
+        assert_eq!(LocalFileSystem.read_bytes(&file, 2).unwrap(), None);
+        assert_eq!(
+            LocalFileSystem
+                .read_bytes(&scratch.0.join("nothing.png"), 3)
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn memory_reads_the_bytes_of_a_file_that_is_not_too_long() {
+        let files = MemoryFileSystem::new();
+        files.add_file("/a/file", "012");
+
+        assert_eq!(
+            files.read_bytes(Path::new("/a/file"), 3).unwrap(),
+            Some(b"012".to_vec())
+        );
+        assert_eq!(files.read_bytes(Path::new("/a/file"), 2).unwrap(), None);
+        assert_eq!(files.read_bytes(Path::new("/a/nothing"), 3).unwrap(), None);
     }
 
     #[test]

@@ -516,9 +516,22 @@
           <ul class="background" aria-label={t('console.background.title')}>
             <li class="heading" aria-hidden="true">{t('console.background.title')}</li>
             {#each session.background as task (task.id)}
+              {@const call = sessions.callOfTask(task)}
               <li class="task">
                 <span class="pulse" aria-hidden="true"></span>
-                <span class="what">{task.description}</span>
+                {#if call !== null}
+                  <!-- A subagent: a click shows what it is doing. -->
+                  <button
+                    type="button"
+                    class="what open"
+                    title={t('console.tool.open', { name: task.description })}
+                    onclick={() => sessions.showToolCall(call)}
+                  >
+                    {task.description}
+                  </button>
+                {:else}
+                  <span class="what">{task.description}</span>
+                {/if}
                 <button
                   type="button"
                   class="stop-task"
@@ -886,6 +899,22 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .background .open {
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .background .open:hover,
+  .background .open:focus-visible {
+    color: var(--color-text-strong);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   /* Stops this one piece of work; the turn goes on. */

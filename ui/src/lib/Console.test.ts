@@ -518,6 +518,44 @@ describe('Console, work beside the turn', () => {
     expect(sessions.selected?.state).toBe('working');
   });
 
+  /** The subagent of the example goes on in the background of the selected session. */
+  function sendSubagentToBackground(sessions: SessionsState, description: string) {
+    const call = sessions.conversation.find((entry) => entry.kind === 'tool' && entry.task);
+    if (call?.kind !== 'tool' || !call.task) throw new Error('the example has no subagent');
+    const task = {
+      id: call.task,
+      description,
+      kind: 'local_agent',
+      backgrounded: true,
+      toolUseId: call.id,
+    };
+    sessions.list = sessions.list.map((session) =>
+      session.id === sessions.selectedId
+        ? { ...session, background: [...session.background, task] }
+        : session,
+    );
+  }
+
+  it('shows what a subagent in the background does on a click, and the conversation again', async () => {
+    const { sessions, t } = await show('beispiel-2');
+    sendSubagentToBackground(sessions, 'Sieh dich im Code um');
+
+    await fireEvent.click(await screen.findByRole('button', { name: 'Sieh dich im Code um' }));
+
+    expect(await screen.findByText(t('console.tool.steps'))).toBeTruthy();
+    expect(screen.getByText(t('console.tool.stop_task'))).toBeTruthy();
+
+    await fireEvent.click(screen.getByText(t('console.tool.back')));
+
+    expect(sessions.toolCallId).toBeNull();
+  });
+
+  it('offers nothing to look at for work in the background that no call is known of', async () => {
+    await show('beispiel-2');
+
+    expect(screen.getByText('make test im Hintergrund').tagName).toBe('SPAN');
+  });
+
   it('offers to stop no call that started nothing that runs', async () => {
     const { t } = await show('beispiel-1');
 

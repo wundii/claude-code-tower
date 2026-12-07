@@ -55,6 +55,33 @@
 
   $effect(() => backButton?.focus());
 
+  let stepList = $state<HTMLOListElement>();
+  /** The view stays at the newest step, until the user scrolls away from it. */
+  let following = $state(true);
+
+  /** Whether the newest step is in sight, give or take a line. */
+  function newestInSight(): boolean {
+    const newest = stepList?.lastElementChild;
+    const body = stepList?.closest('.body');
+    if (!newest || !body) return true;
+
+    return newest.getBoundingClientRect().top <= body.getBoundingClientRect().bottom + 40;
+  }
+
+  // Another call is followed from its start.
+  $effect(() => {
+    void sessions.toolCallId;
+    following = true;
+  });
+
+  // While the subagent works, what it does last stays in sight.
+  $effect(() => {
+    void steps.length;
+    if (outcome !== 'running' || !following) return;
+
+    stepList?.lastElementChild?.scrollIntoView?.({ block: 'nearest' });
+  });
+
   function onKeydown(event: KeyboardEvent) {
     if (event.key === 'Escape') sessions.showToolCall(null);
   }
@@ -122,11 +149,11 @@
 
   <!-- Another call gets a new element, so it fades in. -->
   {#key sessions.toolCallId}
-    <div class="body">
+    <div class="body" onscroll={() => (following = newestInSight())}>
       {#if steps.length > 0}
         <div class="part">
           <h3>{t('console.tool.steps')}</h3>
-          <ol class="steps">
+          <ol class="steps" bind:this={stepList}>
             {#each steps as step, index (index)}
               <li class={step.outcome} class:text={!step.name}>
                 {#if step.name}

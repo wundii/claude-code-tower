@@ -74,6 +74,11 @@ export const commands = {
 	loadMemory: (options?: InvokeOptions) => __TAURI_INVOKE<number | null>("load_memory", undefined, options),
 	/**  A file's text for looking at it. A relative path is taken from the project folder. */
 	loadFile: (path: string, projectPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<FileView>("load_file", { path, projectPath }, options),
+	/**
+	 *  A picture a document shows, as a `data:` URL. A relative path is taken from the folder the
+	 *  document lies in. `None` if there is no such picture to show.
+	 */
+	loadFileImage: (path: string, documentPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("load_file_image", { path, documentPath }, options),
 	/**  Opens the file in the user's editor, in the window of the project if one is given. */
 	openInEditor: (path: string, projectPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_in_editor", { path, projectPath }, options),
 	/**  What a session changed, oldest first. */
@@ -217,6 +222,8 @@ export type Answer =
 export type AppShell = {
 	/**  Tower's version, e.g. `0.1.0`. */
 	version: string,
+	/**  This Tower was built for working on Tower itself, not for use: its name says so. */
+	development: boolean,
 	/**  The language the texts are in. */
 	locale: Locale,
 	texts: Texts,
@@ -1174,6 +1181,8 @@ export type TextColors = {
  *  entry in [`TextKey::ALL`] and its wording in every catalog. Tests fail if one is missing.
  */
 export type TextKey = "app.name" | 
+/**  Stands before the name in a Tower that was built for working on Tower itself. */
+"app.development" | 
 /**  Takes `{version}`. */
 "app.version" | "projects.title" | "projects.add" | 
 /**  Takes `{name}`. */
@@ -1233,7 +1242,7 @@ export type TextKey = "app.name" |
 /**  Takes `{tokens}`. */
 "console.details.tokens" | 
 /**  Takes `{amount}`. */
-"console.details.cost" | "console.commands.label" | "console.commands.skill" | "console.notice.compacted" | "sessions.state.in_terminal" | "terminal.open" | "terminal.open_label" | "terminal.title" | "terminal.hint" | "terminal.back" | "terminal.error.at_work" | 
+"console.details.cost" | "console.commands.label" | "console.commands.skill" | "console.notice.compacted" | "sessions.state.in_terminal" | "sessions.state.background" | "terminal.open" | "terminal.open_label" | "terminal.title" | "terminal.hint" | "terminal.back" | "terminal.error.at_work" | 
 /**  Takes `{reason}`. */
 "terminal.error.not_started" | "console.details.model_menu" | "console.details.effort" | "console.details.effort_menu" | "console.details.compact" | "console.details.compact_label" | "console.details.model_unknown" | 
 /**  Takes `{mode}` and `{reason}`. */

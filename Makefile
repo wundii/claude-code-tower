@@ -12,7 +12,7 @@ E2E := docker compose run --rm e2e
 DIST := mkdir -p ui/dist &&
 INSTALL := pnpm install --frozen-lockfile
 
-.PHONY: help image install dev ui build check test test-claude e2e e2e-update fmt bindings audit version icons desktop-entry shell clean
+.PHONY: help image install dev ui build check test test-claude e2e e2e-update readme-shots fmt bindings audit version icons desktop-entry shell clean
 
 help: ## Diese Übersicht
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
@@ -47,6 +47,9 @@ e2e: ## Screenshot-Tests der Oberfläche (Beispieldaten)
 e2e-update: ## Referenzbilder der Screenshot-Tests neu aufnehmen
 	$(E2E) "npx playwright test --update-snapshots"
 
+readme-shots: ## Bilder der README neu aufnehmen (Beispieldaten) → assets/readme/
+	$(E2E) "npx playwright test --config playwright.readme.config.ts"
+
 fmt: ## Alles formatieren
 	$(RUN) "cargo fmt --all && pnpm format"
 
@@ -62,17 +65,19 @@ version: ## Version setzen, z. B. make version V=1.2.3 (ADR 0014)
 icons: ## App-Icons aus assets/icons/tower.svg erzeugen
 	$(RUN) "rsvg-convert -w 1024 -h 1024 assets/icons/tower.svg -o assets/icons/source.png && pnpm tauri icon assets/icons/source.png -o assets/icons && cd assets/icons && rm -rf android ios Square*.png StoreLogo.png icon.ico icon.icns"
 
-# Unter Wayland kommt das Fenster-Icon nicht aus der App, sondern aus dem Starter-Eintrag, der
-# zur App-ID des Fensters ("tower", der Name des Programms) passt. Das .deb bringt ihn mit; für
-# `make dev` legt dieses Ziel einen an. Läuft auf dem Host, nicht im Container.
-DESKTOP_ENTRY := $(HOME)/.local/share/applications/tower.desktop
-desktop-entry: ## Starter-Eintrag für `make dev` anlegen (Fenster-Icon unter Wayland)
+# Eintrag „Tower (dev)“ im Startmenü, der `make dev` startet. Läuft auf dem Host, nicht im
+# Container. Das Fenster-Icon kommt unter Wayland aus dem Starter-Eintrag, der zur App-ID des
+# Fensters ("tower") passt: Den bringt das installierte .deb mit.
+# Eigener Dateiname: `tower.desktop` würde den Eintrag des installierten Pakets überdecken,
+# und „Tower“ im Startmenü würde die Dev-App starten.
+DESKTOP_ENTRY := $(HOME)/.local/share/applications/tower-dev.desktop
+desktop-entry: ## Eintrag „Tower (dev)“ im Startmenü anlegen, der `make dev` startet
 	@mkdir -p $(dir $(DESKTOP_ENTRY))
 	@printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Tower (dev)' \
 		'Comment=Behält deine Claude-Code-Sessions im Blick' \
 		'Exec=make -C $(CURDIR) dev' 'Icon=$(CURDIR)/assets/icons/tower.svg' \
-		'Categories=Development;' 'StartupWMClass=tower' > $(DESKTOP_ENTRY)
-	@echo "$(DESKTOP_ENTRY) geschrieben. Tower neu starten, damit das Icon erscheint."
+		'Categories=Development;' 'Terminal=false' > $(DESKTOP_ENTRY)
+	@echo "$(DESKTOP_ENTRY) geschrieben: „Tower (dev)“ steht jetzt im Startmenü."
 
 shell: ## Shell im Dev-Container
 	docker compose run --rm --entrypoint bash tools

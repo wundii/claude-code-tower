@@ -3,6 +3,7 @@
 // the window little memory.
 
 import type {
+  BackgroundTask,
   SlashCommand,
   Bridge,
   ConversationChange,
@@ -107,6 +108,16 @@ export class SessionsState {
   /** The ids of the selected session's tool calls, in their order. */
   get toolCallIds(): string[] {
     return this.conversation.flatMap((entry) => (entry.kind === 'tool' ? [entry.id] : []));
+  }
+
+  /**
+   * The tool call that started a piece of work beside the turn, if the conversation has it:
+   * there the user sees what a subagent is doing. `null` if there is nothing to show.
+   */
+  callOfTask(task: BackgroundTask): string | null {
+    const call = task.toolUseId ?? null;
+
+    return call !== null && this.toolCallIds.includes(call) ? call : null;
   }
 
   /** Shows a tool call in full, or the conversation again with `null`. */

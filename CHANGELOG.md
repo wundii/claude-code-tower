@@ -6,6 +6,14 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- fix: Klick neben das Tower-Menü schließt es wieder, statt das Fenster zu sperren
+- chore: README mit Überblick, Installation und Screenshots
+- feat: Markdown-Dateien zeigen im Datei-Betrachter ihre Bilder
+- feat: Klick auf einen Subagenten unter „Im Hintergrund“ zeigt, was er gerade macht; die Ansicht folgt seinem neuesten Schritt
+- chore: Ein mit `make dev` gestartetes Tower trägt „dev.“ vor dem Namen im Kopf
+- feat: Neues Icon, ein kantiges T im Farbverlauf der Wortmarke
+- fix: Session zeigt „arbeitet im Hintergrund“, solange nach einer Runde noch Subagents oder Shells laufen, und „arbeitet“, wenn Claude Code danach von selbst weitermacht
+
 ## [0.1.0] - 2026-12-06
 
 - Init

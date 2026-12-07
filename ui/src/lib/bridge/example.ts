@@ -403,6 +403,9 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
         ? { kind: 'missing' }
         : ({ ...exampleFile, path: path.startsWith('/') ? path : exampleFile.path } as FileView),
 
+    // The example has no pictures: their descriptions stand for them.
+    loadFileImage: async () => null,
+
     // The example has no editor to start.
     openInEditor: async () => {},
 
