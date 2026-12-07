@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- chore: Screenshot-Tests bekommen im CI zwei weitere Versuche, wenn ein Bild einmal nicht passt
+
 ## [0.2.0] - 2026-12-07
 
 - fix: Klick neben das Tower-Menü schließt es wieder, statt das Fenster zu sperren

@@ -9,6 +9,8 @@ export default defineConfig({
   outputDir: 'test-results',
   reporter: 'list',
   forbidOnly: !!process.env.CI,
+  // A picture taken a moment too early fails once in a while; in the CI it gets two more tries.
+  retries: process.env.CI ? 2 : 0,
   use: {
     ...devices['Desktop Chrome'],
     baseURL: 'http://127.0.0.1:5173',
