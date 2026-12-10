@@ -64,6 +64,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_memory,
             load_file,
             load_file_image,
+            open_link,
             open_in_editor,
             load_session_timeline,
             load_project_timeline,
@@ -355,6 +356,15 @@ pub fn load_file_image(
     document_path: Option<String>,
 ) -> Option<String> {
     core.file_image(document_path.as_deref().map(Path::new), &path)
+}
+
+/// Opens an address on the web in the user's browser. Says whether that worked; anything
+/// that is no such address is not opened.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn open_link(address: String) -> bool {
+    tower_core::links::open(&address).is_ok()
 }
 
 /// Opens the file in the user's editor, in the window of the project if one is given.

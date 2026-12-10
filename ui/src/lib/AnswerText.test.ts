@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import AnswerText from './AnswerText.svelte';
 import { createExampleBridge } from './bridge';
 import { createTranslate } from './i18n';
+import { setLinkOpener } from './links';
 
 const shell = await createExampleBridge().loadAppShell();
 const t = createTranslate(shell.texts);
@@ -79,6 +80,21 @@ describe('AnswerText', () => {
       'https://example.org/doku',
     );
     expect(document.querySelector('a')).toBeNull();
+  });
+
+  it('opens a link on a click with Ctrl, and not on a plain click', async () => {
+    const opened: string[] = [];
+    setLinkOpener((address) => opened.push(address));
+    show('Siehe [die Doku](https://example.org/doku).');
+    const link = screen.getByText('die Doku');
+
+    await fireEvent.click(link);
+    expect(opened).toEqual([]);
+
+    await fireEvent.click(link, { ctrlKey: true });
+    expect(opened).toEqual(['https://example.org/doku']);
+
+    setLinkOpener(() => {});
   });
 
   it('shows the description of a picture in its place, without loading it', () => {

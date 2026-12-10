@@ -406,6 +406,9 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
     // The example has no pictures: their descriptions stand for them.
     loadFileImage: async () => null,
 
+    // The example opens no browser.
+    openLink: async () => false,
+
     // The example has no editor to start.
     openInEditor: async () => {},
 

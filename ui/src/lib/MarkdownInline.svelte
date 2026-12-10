@@ -1,5 +1,6 @@
 <script lang="ts">
   // The parts of a line of Markdown: text, bold, italic, code, links, pictures.
+  import { openOnCtrlClick } from './links';
   import MarkdownImage from './MarkdownImage.svelte';
   import MarkdownInline from './MarkdownInline.svelte';
   import StreamingText from './StreamingText.svelte';
@@ -25,7 +26,11 @@
       <MarkdownInline inline={part.inline} {streaming} />
     </em>{:else if part.kind === 'strike'}<del>
       <MarkdownInline inline={part.inline} {streaming} />
-    </del>{:else if part.kind === 'link'}<span class="link" title={part.href}>
+    </del>{:else if part.kind === 'link'}<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions --><span
+      class="link"
+      title={part.href}
+      onclick={(event) => openOnCtrlClick(event, part.href)}
+    >
       <MarkdownInline inline={part.inline} {streaming} />
     </span>{:else if part.kind === 'image'}<MarkdownImage
       source={part.source}
@@ -52,7 +57,7 @@
     color: var(--color-text-muted);
   }
 
-  /* Where a link leads shows as its tooltip. It cannot be followed yet. */
+  /* Where a link leads shows as its tooltip. Ctrl and a click opens it in the browser. */
   .link {
     color: var(--color-signal-working);
     text-decoration: underline;

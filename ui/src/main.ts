@@ -8,6 +8,7 @@ import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { keptIn } from './lib/kept';
+import { setLinkOpener } from './lib/links';
 import { MemoryState } from './lib/memory.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
 import { projectErrorText } from './lib/projectErrors';
@@ -70,6 +71,9 @@ const usage = new UsageState(bridge, (account, error) =>
 const accounts = new AccountsState(bridge, () => void usage.load());
 const stashes = new StashesState(bridge);
 const timeline = new TimelineState(bridge);
+// A link of a conversation opens in the user's browser.
+setLinkOpener((address) => void bridge.openLink(address));
+
 const file = new FileViewState(bridge, (reason) =>
   toasts.show('error', t('editor.error', { reason })),
 );

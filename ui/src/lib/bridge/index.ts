@@ -201,6 +201,8 @@ export interface Bridge {
    * the document lies in. `null` if there is no such picture to show.
    */
   loadFileImage(path: string, documentPath: string | null): Promise<string | null>;
+  /** Opens an address on the web in the user's browser. `false` if that did not work. */
+  openLink(address: string): Promise<boolean>;
   /**
    * Opens the file in the user's editor, in the window of the project if one is given.
    * Rejects with an `EditorError`.
@@ -356,6 +358,7 @@ const tauriBridge: Bridge = {
   loadMemory: () => commands.loadMemory(),
   loadFile: (path, projectPath) => commands.loadFile(path, projectPath),
   loadFileImage: (path, documentPath) => commands.loadFileImage(path, documentPath),
+  openLink: (address) => commands.openLink(address),
   openInEditor: async (path, projectPath) => {
     await commands.openInEditor(path, projectPath);
   },
