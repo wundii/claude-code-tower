@@ -8,6 +8,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 - chore: Screenshot-Tests bekommen im CI zwei weitere Versuche, wenn ein Bild einmal nicht passt
 - feat: Unterhaltung ist breiter: eine Linie aus 96 Zeichen, wie Claude Code sie zieht, passt in eine Nachricht und in eine Antwort, ohne umzubrechen
+- feat: Während einer Runde läuft kein Licht mehr über die Oberkante des Eingabefelds
 
 ## [0.2.0] - 2026-12-07
 

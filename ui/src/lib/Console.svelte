@@ -557,7 +557,7 @@
         {#if session?.state === 'yourTurn' && session.suggestion !== null}
           <QuickAnswers {t} onSend={(answer) => void run(answer)} />
         {/if}
-        <div class="card" class:working={session?.state === 'working'}>
+        <div class="card">
           {#if session}
             <ComposerAttachments
               composer={sessions.composer}
@@ -1055,48 +1055,5 @@
     cursor: not-allowed;
     opacity: 0.4;
     box-shadow: none;
-  }
-
-  /* While Claude works, a light runs along the top edge of the composer. */
-  .card.working {
-    position: relative;
-  }
-
-  .card.working::before {
-    position: absolute;
-    top: -1px;
-    right: 12px;
-    left: 12px;
-    height: 2px;
-    content: '';
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--color-brand-secondary),
-      var(--color-signal-working),
-      var(--color-brand-primary),
-      transparent
-    );
-    background-size: 50% 100%;
-    background-repeat: no-repeat;
-    border-radius: 2px;
-    animation: run 2.2s linear infinite;
-  }
-
-  @keyframes run {
-    from {
-      background-position: -100% 0;
-    }
-
-    to {
-      background-position: 200% 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .card.working::before {
-      background-position: 50% 0;
-      animation: none;
-    }
   }
 </style>
