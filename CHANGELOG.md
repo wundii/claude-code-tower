@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- chore: serde_json auf 1.0.157 angehoben, drei gemeldete Sicherheitslücken sind damit behoben
+
 ## [0.3.0] - 2026-12-10
 
 - chore: Screenshot-Tests bekommen im CI zwei weitere Versuche, wenn ein Bild einmal nicht passt
