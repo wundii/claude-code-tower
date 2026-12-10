@@ -24,7 +24,7 @@ pub use tool_call::{ToolCall, ToolField};
 
 use crate::accounts::Accounts;
 use crate::claude_stream;
-use crate::conversation::{Conversation, Entry, ToolOutcome};
+use crate::conversation::{Conversation, Entry, Notice, ToolOutcome};
 use crate::file_system::{FileInfo, FileSystem};
 use crate::running_sessions::RunningSessions;
 use crate::session_details::{self, SessionDetails};
@@ -290,6 +290,14 @@ impl ResumableSessions {
                     .and_then(|entry| time::seconds_since_1970(entry["timestamp"].as_str()?));
                 conversation.push(Entry::User { text, sent_seconds });
             }
+            // What Claude Code wrote in place of an answer that failed is shown as the failure
+            // it was, like while the session ran.
+            if let Some(reason) = api_error_of_line(line) {
+                conversation.push(Entry::Notice {
+                    notice: Notice::TurnFailed { reason },
+                });
+                continue;
+            }
             for event in claude_stream::parse(line) {
                 conversation.apply(&event);
             }
@@ -490,6 +498,25 @@ fn seconds(time: SystemTime) -> u32 {
         .map_or(0, |since| since.as_secs());
 
     u32::try_from(since).unwrap_or(u32::MAX)
+}
+
+/// The text of a line that stands for a failed request to the API (`isApiErrorMessage`), or
+/// `None` if the line is none. A subagent's failure is not the session's.
+fn api_error_of_line(line: &str) -> Option<String> {
+    if !line.contains("isApiErrorMessage") {
+        return None;
+    }
+    let entry: serde_json::Value = serde_json::from_str(line).ok()?;
+    if entry["isApiErrorMessage"] != true || entry["isSidechain"] == true {
+        return None;
+    }
+    let texts: Vec<&str> = entry["message"]["content"]
+        .as_array()?
+        .iter()
+        .filter_map(|block| block["text"].as_str())
+        .collect();
+
+    Some(texts.join("\n"))
 }
 
 #[cfg(test)]
@@ -827,6 +854,34 @@ mod tests {
         assert_eq!(
             changes,
             [("/work/other", "/early"), ("/work/my_app.v2", "/late")]
+        );
+    }
+
+    #[test]
+    fn the_history_of_a_session_shows_a_failed_request_as_the_failure_it_was() {
+        let files = Arc::new(MemoryFileSystem::new());
+        files.add_file(
+            format!("{FOLDER}/aaa.jsonl"),
+            &format!(
+                "{}\n{}\n",
+                json!({"type": "assistant", "message": {"content": [
+                    {"type": "text", "text": "Ich sehe nach."}]}}),
+                json!({"type": "assistant", "isApiErrorMessage": true, "error": "rate_limit",
+                    "message": {"content": [{"type": "text", "text": "You've hit your limit"}]}}),
+            ),
+        );
+
+        let history = sessions(&files, &[]).history(Path::new("/work/my_app.v2"), "aaa");
+
+        assert_eq!(history.len(), 2);
+        assert!(matches!(&history[0], Entry::Assistant { text, .. } if text == "Ich sehe nach."));
+        assert_eq!(
+            history[1],
+            Entry::Notice {
+                notice: Notice::TurnFailed {
+                    reason: "You've hit your limit".to_string()
+                }
+            }
         );
     }
 
