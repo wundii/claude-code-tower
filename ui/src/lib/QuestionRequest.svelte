@@ -116,7 +116,7 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    max-width: 720px;
+    max-width: var(--conversation-width);
     padding: 10px 14px;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);

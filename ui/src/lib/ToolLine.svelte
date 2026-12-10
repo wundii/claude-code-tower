@@ -72,7 +72,7 @@
     align-items: center;
     gap: 10px;
     width: 100%;
-    max-width: 720px;
+    max-width: var(--conversation-width);
     min-height: 30px;
     padding: 0 12px;
     text-align: left;

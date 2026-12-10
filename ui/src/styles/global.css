@@ -1,8 +1,13 @@
 /* Base styles of the window. Colours come from the theme's CSS variables (lib/theme.ts). */
 
 :root {
-  --font-text: 'Fira Sans', system-ui, sans-serif;
+  /* Fira Sans has no box-drawing characters. They come from Fira Code, so a line drawn with
+     them is as wide everywhere: 0.6em for each character. */
+  --font-text: 'Fira Sans', 'Fira Code', system-ui, sans-serif;
   --font-code: 'Fira Code', ui-monospace, monospace;
+  /* How wide the conversation is at most. A line as Claude Code draws them, 96 box-drawing
+     characters, fits into an answer without a break: 96 × 0.6em at 15px. */
+  --conversation-width: 864px;
 }
 
 *,

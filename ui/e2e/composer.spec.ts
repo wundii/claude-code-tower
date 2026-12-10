@@ -148,3 +148,36 @@ test('the templates: pick one, keep the text as a new one, rename, delete', asyn
     /zusammen, was du in dieser Session getan hast\.\n\nSieh dir den Diff an/,
   );
 });
+
+test('a line as wide as Claude Code draws them fits into a message and into an answer', async ({
+  page,
+}) => {
+  const line = '─'.repeat(96);
+  // Wide enough that the window is not what breaks the line.
+  await page.setViewportSize({ width: 1600, height: 760 });
+  await openSession(page);
+  const field = page.getByLabel('Nachricht an Claude …');
+
+  await field.fill('─');
+  await field.press('Enter');
+  const short = await page.locator('.entry.user').last().boundingBox();
+  await field.fill(line);
+  await field.press('Enter');
+  await expect(page.locator('.entry.user').last()).toHaveText(line);
+  const long = await page.locator('.entry.user').last().boundingBox();
+  const fitsIntoAnAnswer = await page
+    .locator('.entry.assistant')
+    .last()
+    .evaluate((answer, text) => {
+      const probe = document.createElement('span');
+      probe.style.whiteSpace = 'nowrap';
+      probe.textContent = text;
+      answer.append(probe);
+      const width = probe.getBoundingClientRect().width;
+      probe.remove();
+      return width <= parseFloat(getComputedStyle(answer).maxWidth);
+    }, line);
+
+  expect(long?.height).toBe(short?.height);
+  expect(fitsIntoAnAnswer).toBe(true);
+});

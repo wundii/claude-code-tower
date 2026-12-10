@@ -57,7 +57,7 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    max-width: 720px;
+    max-width: var(--conversation-width);
     padding: 8px 12px;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);

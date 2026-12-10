@@ -782,14 +782,13 @@
   }
 
   .entry {
-    max-width: 720px;
+    max-width: var(--conversation-width);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
 
   .user {
     align-self: flex-end;
-    max-width: 640px;
     padding: 8px 14px;
     color: var(--color-text-strong);
     background: linear-gradient(
