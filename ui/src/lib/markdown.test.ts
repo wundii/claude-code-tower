@@ -103,6 +103,14 @@ describe('parseMarkdown', () => {
     });
   });
 
+  it('leaves out the last entry of a list while it has only its marker', () => {
+    expect(parseMarkdown('So:\n\n-')).toMatchObject([{ kind: 'paragraph' }]);
+    expect(parseMarkdown('- eins\n- ')).toMatchObject([
+      { kind: 'list', items: [{ blocks: [{ kind: 'paragraph' }] }] },
+    ]);
+    expect(parseMarkdown('- eins\n- z')).toMatchObject([{ kind: 'list', items: [{}, {}] }]);
+  });
+
   it('reads a quote, a rule and a link', () => {
     expect(parseMarkdown('> Zitat\n\n---\n\n[Tower](https://example.org)')).toEqual([
       { kind: 'quote', blocks: [{ kind: 'paragraph', inline: [{ kind: 'text', text: 'Zitat' }] }] },

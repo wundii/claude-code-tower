@@ -113,15 +113,22 @@ function blocks(tokens: Token[]): Block[] {
         return [{ kind: 'quote', blocks: blocks(token.tokens ?? []) }];
       case 'list': {
         const list = token as Tokens.List;
+        const items = list.items.map((item) => ({
+          checked: item.task ? item.checked === true : null,
+          blocks: blocks(item.tokens),
+        }));
+        // The last entry of an answer that is still being written may have its marker only.
+        // It is drawn once it has something to show: an entry that stood there empty first
+        // kept its marker on a line of its own in WebKitGTK.
+        if (items.at(-1)?.blocks.length === 0) items.pop();
+        if (items.length === 0) return [];
+
         return [
           {
             kind: 'list',
             ordered: list.ordered,
             start: list.start === '' ? 1 : list.start,
-            items: list.items.map((item) => ({
-              checked: item.task ? item.checked === true : null,
-              blocks: blocks(item.tokens),
-            })),
+            items,
           },
         ];
       }
