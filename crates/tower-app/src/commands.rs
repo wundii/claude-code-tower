@@ -65,6 +65,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_file,
             load_file_image,
             open_link,
+            check_for_update,
             open_in_editor,
             load_session_timeline,
             load_project_timeline,
@@ -356,6 +357,15 @@ pub fn load_file_image(
     document_path: Option<String>,
 ) -> Option<String> {
     core.file_image(document_path.as_deref().map(Path::new), &path)
+}
+
+/// Whether there is a newer Tower than this one (spec 0002, U1). `None` if that cannot be
+/// found out. Runs beside the start; nothing waits for it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn check_for_update(core: State<'_, Core>) -> Option<tower_core::update_check::UpdateState> {
+    core.update_state()
 }
 
 /// Opens an address on the web in the user's browser. Says whether that worked; anything

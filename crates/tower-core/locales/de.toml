@@ -130,6 +130,10 @@ needs_you = "{count} brauchen dich"
 your_turn = "{count} du bist dran"
 working = "{count} arbeiten"
 memory = "RAM {megabytes} MB"
+update_current = "aktuell"
+update_available = "Version {version} verfügbar"
+update_toast = "Tower {version} ist verfügbar"
+update_open = "Zum Release"
 
 [console.code]
 copy = "Kopieren"

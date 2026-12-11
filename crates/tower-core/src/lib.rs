@@ -33,6 +33,7 @@ pub mod templates;
 pub mod terminal;
 pub mod theme;
 pub mod timeline;
+pub mod update_check;
 pub mod usage;
 pub mod usage_text;
 pub mod wall_clock;

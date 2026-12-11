@@ -129,6 +129,10 @@ needs_you = "{count} need you"
 your_turn = "{count} your turn"
 working = "{count} working"
 memory = "RAM {megabytes} MB"
+update_current = "up to date"
+update_available = "Version {version} available"
+update_toast = "Tower {version} is available"
+update_open = "Open release"
 
 [console.code]
 copy = "Copy"

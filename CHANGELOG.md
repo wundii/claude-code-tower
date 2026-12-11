@@ -7,6 +7,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - chore: serde_json auf 1.0.157 angehoben, drei gemeldete Sicherheitslücken sind damit behoben
+- feat: Tower prüft beim Start, ob es eine neuere Version gibt, meldet sie mit einem Knopf zum Release und zeigt den Stand in der Fußzeile
 
 ## [0.3.0] - 2026-12-10
 

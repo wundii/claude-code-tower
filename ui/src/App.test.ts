@@ -9,6 +9,7 @@ import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { MemoryState } from './lib/memory.svelte';
+import { UpdateState } from './lib/update.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
 import { ProjectsState } from './lib/projects.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
@@ -41,6 +42,7 @@ async function props() {
   const conflicts = new FileConflictsState(bridge);
   await conflicts.load();
   const memory = new MemoryState(bridge);
+  const update = new UpdateState(bridge);
   const search = new SessionSearchState();
   const globalSearch = new GlobalSearchState(
     bridge,
@@ -64,6 +66,7 @@ async function props() {
     conflicts,
     file,
     memory,
+    update,
     search,
     globalSearch,
     windowFrame: bridge,
@@ -280,6 +283,17 @@ describe('App', () => {
     await fireEvent.click(await screen.findByLabelText(t('file.open', { path })));
 
     expect(await screen.findByRole('heading', { name: 'README.md' })).toBeTruthy();
+  });
+
+  it('says in the footer that a newer version is available', async () => {
+    const all = await props();
+    const found = { kind: 'available', version: '9.9.9', url: 'https://github.com/x' } as const;
+    all.update.found = found;
+
+    render(App, { props: all });
+
+    const t = createTranslate(all.shell.texts);
+    expect(screen.getByText(t('footer.update_available', { version: '9.9.9' }))).toBeTruthy();
   });
 
   it('shows in the footer how much memory Tower uses', async () => {

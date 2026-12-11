@@ -167,6 +167,12 @@ impl Core {
         self
     }
 
+    /// Whether there is a newer Tower than this one. `None` if that cannot be found out.
+    /// Asks GitHub, so it takes a moment.
+    pub fn update_state(&self) -> Option<crate::update_check::UpdateState> {
+        crate::update_check::check(&self.version)
+    }
+
     /// What the UI needs before it can draw anything.
     pub fn app_shell(&self) -> AppShell {
         AppShell {

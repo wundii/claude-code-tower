@@ -14,6 +14,7 @@
   import type { SessionSearchState } from './lib/sessionSearch.svelte';
   import type { FileViewState } from './lib/fileView.svelte';
   import type { MemoryState } from './lib/memory.svelte';
+  import type { UpdateState } from './lib/update.svelte';
   import { slideFromRight } from './lib/motion';
   import { createTranslate } from './lib/i18n';
   import ConfirmDialog from './lib/ConfirmDialog.svelte';
@@ -56,6 +57,7 @@
     conflicts,
     file,
     memory,
+    update,
     search,
     globalSearch,
     windowFrame,
@@ -75,6 +77,7 @@
     conflicts: FileConflictsState;
     file: FileViewState;
     memory: MemoryState;
+    update: UpdateState;
     /** The search in the conversation of the shown session. */
     search: SessionSearchState;
     /** The search over all sessions. */
@@ -97,6 +100,8 @@
   }
 
   $effect(() => memory.watch());
+  // Once, at the start: is there a newer Tower?
+  $effect(() => void update.check());
 
   const t = $derived(createTranslate(shell.texts));
 
@@ -318,6 +323,13 @@
 
   <footer>
     <span>{t('app.version', { version: shell.version })}</span>
+    {#if update.found?.kind === 'current'}
+      <span class="update">{t('footer.update_current')}</span>
+    {:else if update.found?.kind === 'available'}
+      <span class="update available">
+        {t('footer.update_available', { version: update.found.version })}
+      </span>
+    {/if}
     {#if memory.megabytes !== null}
       <span class="memory">{t('footer.memory', { megabytes: `${memory.megabytes}` })}</span>
     {/if}

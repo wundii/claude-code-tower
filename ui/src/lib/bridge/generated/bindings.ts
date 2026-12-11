@@ -84,6 +84,11 @@ export const commands = {
 	 *  that is no such address is not opened.
 	 */
 	openLink: (address: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("open_link", { address }, options),
+	/**
+	 *  Whether there is a newer Tower than this one (spec 0002, U1). `None` if that cannot be
+	 *  found out. Runs beside the start; nothing waits for it.
+	 */
+	checkForUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateState | null>("check_for_update", undefined, options),
 	/**  Opens the file in the user's editor, in the window of the project if one is given. */
 	openInEditor: (path: string, projectPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_in_editor", { path, projectPath }, options),
 	/**  What a session changed, oldest first. */
@@ -1273,7 +1278,11 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "footer.working" | 
 /**  Takes `{megabytes}`. */
-"footer.memory" | "accounts.manage" | "accounts.title" | "accounts.hint" | 
+"footer.memory" | "footer.update_current" | 
+/**  Takes `{version}`. */
+"footer.update_available" | 
+/**  Takes `{version}`. */
+"footer.update_toast" | "footer.update_open" | "accounts.manage" | "accounts.title" | "accounts.hint" | 
 /**  Takes `{name}`. */
 "accounts.remove" | "accounts.name" | "accounts.add" | "accounts.pick" | "accounts.error.blank_name" | "accounts.error.name_taken" | 
 /**  Takes `{path}`. */
@@ -1465,6 +1474,17 @@ export type ToolField = {
 };
 
 export type ToolOutcome = "running" | "succeeded" | "failed";
+
+/**  What the check found. */
+export type UpdateState = 
+/**  This Tower is the newest one. */
+{ kind: "current" } | 
+/**  There is a newer one. */
+{ kind: "available"; 
+/**  Its version, e.g. `1.2.3`. */
+version: string; 
+/**  The page of its release. */
+url: string };
 
 /**  Why the usage of an account could not be asked for. */
 export type UsageError = 

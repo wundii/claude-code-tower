@@ -21,6 +21,7 @@ import type {
   ResumableSession,
   Session,
   FileView,
+  UpdateState,
   FileDiff,
   SessionConflict,
   SessionFiles,
@@ -56,6 +57,7 @@ export type {
   EditorError,
   BackgroundTask,
   FileView,
+  UpdateState,
   TimelineEntry,
   TimelineEvent,
   TimelineKind,
@@ -203,6 +205,8 @@ export interface Bridge {
   loadFileImage(path: string, documentPath: string | null): Promise<string | null>;
   /** Opens an address on the web in the user's browser. `false` if that did not work. */
   openLink(address: string): Promise<boolean>;
+  /** Whether there is a newer Tower than this one. `null` if that cannot be found out. */
+  checkForUpdate(): Promise<UpdateState | null>;
   /**
    * Opens the file in the user's editor, in the window of the project if one is given.
    * Rejects with an `EditorError`.
@@ -359,6 +363,7 @@ const tauriBridge: Bridge = {
   loadFile: (path, projectPath) => commands.loadFile(path, projectPath),
   loadFileImage: (path, documentPath) => commands.loadFileImage(path, documentPath),
   openLink: (address) => commands.openLink(address),
+  checkForUpdate: () => commands.checkForUpdate(),
   openInEditor: async (path, projectPath) => {
     await commands.openInEditor(path, projectPath);
   },

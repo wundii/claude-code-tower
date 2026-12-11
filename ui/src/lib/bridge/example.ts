@@ -409,6 +409,9 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
     // The example opens no browser.
     openLink: async () => false,
 
+    // The example asks nobody: the footer says nothing about a newer version.
+    checkForUpdate: async () => null,
+
     // The example has no editor to start.
     openInEditor: async () => {},
 

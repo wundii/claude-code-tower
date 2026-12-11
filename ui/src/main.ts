@@ -19,6 +19,7 @@ import { StashesState } from './lib/stashes.svelte';
 import { TerminalsState } from './lib/terminals.svelte';
 import { createXtermScreen } from './lib/xtermScreen';
 import { TimelineState } from './lib/timeline.svelte';
+import { UpdateState } from './lib/update.svelte';
 import { UsageState } from './lib/usage.svelte';
 import { usageErrorText } from './lib/usageErrors';
 import { applyTheme } from './lib/theme';
@@ -78,6 +79,13 @@ const file = new FileViewState(bridge, (reason) =>
   toasts.show('error', t('editor.error', { reason })),
 );
 const memory = new MemoryState(bridge);
+// A newer Tower is announced once, with the way to its release (spec 0002, U2).
+const update = new UpdateState(bridge, (version, url) =>
+  toasts.show('info', t('footer.update_toast', { version }), {
+    label: t('footer.update_open'),
+    run: () => void bridge.openLink(url),
+  }),
+);
 const search = new SessionSearchState();
 // A hit of the search over all sessions opens its session and, unless it is the title, the
 // search in that conversation at this hit.
@@ -121,6 +129,7 @@ export default mount(App, {
     conflicts,
     file,
     memory,
+    update,
     search,
     globalSearch,
     windowFrame: bridge,
