@@ -18,3 +18,27 @@ export function openOnCtrlClick(event: MouseEvent, address: string): void {
   event.preventDefault();
   opener(address);
 }
+
+/** The mark on the root element while Ctrl is held: a link then shows the hand that opens it. */
+export const LINK_KEY_MARK = 'linkKey';
+
+/**
+ * Marks the root element for as long as Ctrl is held, so that styles can tell. The pointer's
+ * moves count too: Ctrl may have gone down or up while another window had the keyboard.
+ */
+export function watchLinkKey(view: Window, root: HTMLElement): void {
+  const mark = (held: boolean) => {
+    if (held) root.dataset[LINK_KEY_MARK] = '';
+    else delete root.dataset[LINK_KEY_MARK];
+  };
+  // The event of Ctrl itself cannot be asked whether Ctrl is held: when the key goes up, some
+  // web views still say it is. So Ctrl's own events count by their kind.
+  const follow = (event: KeyboardEvent) => {
+    mark(event.key === 'Control' ? event.type === 'keydown' : event.ctrlKey);
+  };
+
+  view.addEventListener('keydown', follow);
+  view.addEventListener('keyup', follow);
+  view.addEventListener('mousemove', (event) => mark(event.ctrlKey));
+  view.addEventListener('blur', () => mark(false));
+}

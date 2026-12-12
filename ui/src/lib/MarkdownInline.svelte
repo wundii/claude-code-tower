@@ -64,4 +64,9 @@
     text-decoration-color: color-mix(in srgb, var(--color-signal-working) 50%, transparent);
     text-underline-offset: 3px;
   }
+
+  /* With Ctrl held, a click opens the link: the pointer says so. */
+  :global([data-link-key]) .link {
+    cursor: pointer;
+  }
 </style>

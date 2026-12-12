@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import AnswerText from './AnswerText.svelte';
 import { createExampleBridge } from './bridge';
 import { createTranslate } from './i18n';
-import { setLinkOpener } from './links';
+import { setLinkOpener, watchLinkKey } from './links';
 
 const shell = await createExampleBridge().loadAppShell();
 const t = createTranslate(shell.texts);
@@ -95,6 +95,25 @@ describe('AnswerText', () => {
     expect(opened).toEqual(['https://example.org/doku']);
 
     setLinkOpener(() => {});
+  });
+
+  it('marks the window while Ctrl is held, so that a link shows the hand', async () => {
+    const root = document.documentElement;
+    watchLinkKey(window, root);
+
+    await fireEvent.keyDown(window, { key: 'Control', ctrlKey: true });
+    expect(root.dataset.linkKey).toBe('');
+
+    // Some web views still call Ctrl held in the event of its own release.
+    await fireEvent.keyUp(window, { key: 'Control', ctrlKey: true });
+    expect(root.dataset.linkKey).toBeUndefined();
+
+    // Ctrl went down while another window had the keyboard: the pointer's move tells.
+    await fireEvent.mouseMove(window, { ctrlKey: true });
+    expect(root.dataset.linkKey).toBe('');
+
+    await fireEvent(window, new Event('blur'));
+    expect(root.dataset.linkKey).toBeUndefined();
   });
 
   it('shows the description of a picture in its place, without loading it', () => {
