@@ -443,6 +443,9 @@ pub enum TextKey {
     FooterUpdateToast,
     #[serde(rename = "footer.update_open")]
     FooterUpdateOpen,
+    /// Takes `{file}`.
+    #[serde(rename = "footer.update_install.deb")]
+    FooterUpdateInstallDeb,
     #[serde(rename = "accounts.manage")]
     AccountsManage,
     #[serde(rename = "accounts.title")]
@@ -699,7 +702,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 305] = [
+    pub const ALL: [TextKey; 306] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -894,6 +897,7 @@ impl TextKey {
         TextKey::FooterUpdateAvailable,
         TextKey::FooterUpdateToast,
         TextKey::FooterUpdateOpen,
+        TextKey::FooterUpdateInstallDeb,
         TextKey::AccountsManage,
         TextKey::AccountsTitle,
         TextKey::AccountsHint,
@@ -1207,6 +1211,7 @@ impl TextKey {
             TextKey::FooterUpdateAvailable => "footer.update_available",
             TextKey::FooterUpdateToast => "footer.update_toast",
             TextKey::FooterUpdateOpen => "footer.update_open",
+            TextKey::FooterUpdateInstallDeb => "footer.update_install.deb",
             TextKey::AccountsManage => "accounts.manage",
             TextKey::AccountsTitle => "accounts.title",
             TextKey::AccountsHint => "accounts.hint",

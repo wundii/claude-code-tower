@@ -150,8 +150,11 @@ working = "{count} arbeiten"
 memory = "RAM {megabytes} MB"
 update_current = "aktuell"
 update_available = "Version {version} verfügbar"
-update_toast = "Tower {version} ist verfügbar. Lade das .deb von der Release-Seite und installiere es im Ordner des Downloads mit: sudo apt install ./Tower_{version}_amd64.deb"
+update_toast = "Tower {version} ist verfügbar"
 update_open = "Zum Release"
+
+[footer.update_install]
+deb = "Lade das .deb von der Release-Seite und installiere es im Ordner des Downloads mit: sudo apt install ./{file}"
 
 [console.code]
 copy = "Kopieren"

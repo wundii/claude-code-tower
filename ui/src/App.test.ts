@@ -377,7 +377,12 @@ describe('App', () => {
 
   it('says in the footer that a newer version is available', async () => {
     const all = await props();
-    const found = { kind: 'available', version: '9.9.9', url: 'https://github.com/x' } as const;
+    const found = {
+      kind: 'available',
+      version: '9.9.9',
+      url: 'https://github.com/x',
+      install: null,
+    } as const;
     all.update.found = found;
 
     render(App, { props: all });

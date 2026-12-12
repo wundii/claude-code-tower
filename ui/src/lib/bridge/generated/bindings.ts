@@ -88,7 +88,7 @@ export const commands = {
 	 *  Whether there is a newer Tower than this one (spec 0002, U1). `None` if that cannot be
 	 *  found out. Runs beside the start; nothing waits for it.
 	 */
-	checkForUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateState | null>("check_for_update", undefined, options),
+	checkForUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateState_Serialize | null>("check_for_update", undefined, options),
 	/**  Opens the file in the user's editor, in the window of the project if one is given. */
 	openInEditor: (path: string, projectPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_in_editor", { path, projectPath }, options),
 	/**  What a session changed, oldest first. */
@@ -485,6 +485,16 @@ export type ImageAttachment = {
 	/**  The bytes of the image as base64. */
 	data: string,
 };
+
+/**
+ *  How a release gets onto a system. Each kind of system Tower is built for has its own way;
+ *  the UI has a text for each.
+ */
+export type Install = 
+/**  A Debian package from the page of the release, installed with `apt`. */
+{ kind: "deb"; 
+/**  The name of the package, e.g. `Tower_1.2.3_amd64.deb`. */
+file: string };
 
 /**  One limit of an account. */
 export type Limit = {
@@ -1287,7 +1297,9 @@ export type TextKey = "app.name" |
 /**  Takes `{version}`. */
 "footer.update_available" | 
 /**  Takes `{version}`. */
-"footer.update_toast" | "footer.update_open" | "accounts.manage" | "accounts.title" | "accounts.hint" | 
+"footer.update_toast" | "footer.update_open" | 
+/**  Takes `{file}`. */
+"footer.update_install.deb" | "accounts.manage" | "accounts.title" | "accounts.hint" | 
 /**  Takes `{name}`. */
 "accounts.remove" | "accounts.name" | "accounts.add" | "accounts.pick" | "accounts.error.blank_name" | "accounts.error.name_taken" | 
 /**  Takes `{path}`. */
@@ -1491,7 +1503,10 @@ export type ToolField = {
 export type ToolOutcome = "running" | "succeeded" | "failed";
 
 /**  What the check found. */
-export type UpdateState = 
+export type UpdateState = UpdateState_Serialize | UpdateState_Deserialize;
+
+/**  What the check found. */
+export type UpdateState_Deserialize = 
 /**  This Tower is the newest one. */
 { kind: "current" } | 
 /**  There is a newer one. */
@@ -1499,7 +1514,22 @@ export type UpdateState =
 /**  Its version, e.g. `1.2.3`. */
 version: string; 
 /**  The page of its release. */
-url: string };
+url: string; 
+/**  How it gets onto this system, if Tower knows a way for it. */
+install?: Install | null };
+
+/**  What the check found. */
+export type UpdateState_Serialize = 
+/**  This Tower is the newest one. */
+{ kind: "current" } | 
+/**  There is a newer one. */
+{ kind: "available"; 
+/**  Its version, e.g. `1.2.3`. */
+version: string; 
+/**  The page of its release. */
+url: string; 
+/**  How it gets onto this system, if Tower knows a way for it. */
+install: Install | null };
 
 /**  Why the usage of an account could not be asked for. */
 export type UsageError = 

@@ -28,7 +28,32 @@ pub enum UpdateState {
         version: String,
         /// The page of its release.
         url: String,
+        /// How it gets onto this system, if Tower knows a way for it.
+        install: Option<Install>,
     },
+}
+
+/// How a release gets onto a system. Each kind of system Tower is built for has its own way;
+/// the UI has a text for each.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum Install {
+    /// A Debian package from the page of the release, installed with `apt`.
+    Deb {
+        /// The name of the package, e.g. `Tower_1.2.3_amd64.deb`.
+        file: String,
+    },
+}
+
+/// How the release `version` gets onto a system of kind `os` and `architecture` (as
+/// `std::env::consts` name them). `None` where no package is built for.
+pub fn install_on(os: &str, architecture: &str, version: &str) -> Option<Install> {
+    match (os, architecture) {
+        ("linux", "x86_64") => Some(Install::Deb {
+            file: format!("Tower_{version}_amd64.deb"),
+        }),
+        _ => None,
+    }
 }
 
 /// Asks GitHub for the newest release and compares it with `own`. `None` if that is not
@@ -56,6 +81,7 @@ pub fn state_of(own: &str, answer: &str) -> Option<UpdateState> {
     Some(UpdateState::Available {
         version: version.to_string(),
         url: url.to_string(),
+        install: install_on(std::env::consts::OS, std::env::consts::ARCH, version),
     })
 }
 
@@ -132,8 +158,26 @@ mod tests {
             Some(UpdateState::Available {
                 version: "0.3.0".to_string(),
                 url: format!("{RELEASE_PAGE}tag/v0.3.0"),
+                install: install_on(std::env::consts::OS, std::env::consts::ARCH, "0.3.0"),
             })
         );
+    }
+
+    #[test]
+    fn a_release_is_installed_as_a_debian_package_on_linux() {
+        assert_eq!(
+            install_on("linux", "x86_64", "1.2.3"),
+            Some(Install::Deb {
+                file: "Tower_1.2.3_amd64.deb".to_string()
+            })
+        );
+    }
+
+    #[test]
+    fn a_system_without_a_package_gets_no_way_to_install() {
+        assert_eq!(install_on("linux", "aarch64", "1.2.3"), None);
+        assert_eq!(install_on("macos", "aarch64", "1.2.3"), None);
+        assert_eq!(install_on("windows", "x86_64", "1.2.3"), None);
     }
 
     #[test]

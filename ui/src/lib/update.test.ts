@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge, type Bridge } from './bridge';
-import { UpdateState } from './update.svelte';
+import { createTranslate } from './i18n';
+import { UpdateState, updateNotice } from './update.svelte';
 
 const available = {
   kind: 'available',
   version: '1.2.3',
   url: 'https://github.com/wundii/claude-code-tower/releases/tag/v1.2.3',
+  install: { kind: 'deb', file: 'Tower_1.2.3_amd64.deb' },
 } as const;
 
 function bridgeThatFinds(found: Awaited<ReturnType<Bridge['checkForUpdate']>>) {
@@ -25,7 +27,7 @@ describe('UpdateState', () => {
 
     expect(checkForUpdate).toHaveBeenCalledTimes(1);
     expect(announce).toHaveBeenCalledTimes(1);
-    expect(announce).toHaveBeenCalledWith('1.2.3', available.url);
+    expect(announce).toHaveBeenCalledWith(available);
     expect(update.found).toEqual(available);
   });
 
@@ -53,5 +55,23 @@ describe('UpdateState', () => {
     expect(announce).not.toHaveBeenCalled();
     expect(nothing.found).toBeNull();
     expect(failing.found).toBeNull();
+  });
+});
+
+describe('updateNotice', () => {
+  it('says how the version is installed where the core knows a way', async () => {
+    const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
+    const notice = updateNotice(t, available);
+
+    expect(notice).toContain(t('footer.update_toast', { version: '1.2.3' }));
+    expect(notice).toContain('sudo apt install ./Tower_1.2.3_amd64.deb');
+  });
+
+  it('only says that the version is there on a system without a known way', async () => {
+    const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
+
+    expect(updateNotice(t, { ...available, install: null })).toBe(
+      t('footer.update_toast', { version: '1.2.3' }),
+    );
   });
 });

@@ -22,7 +22,7 @@ import { StashesState } from './lib/stashes.svelte';
 import { TerminalsState } from './lib/terminals.svelte';
 import { createXtermScreen } from './lib/xtermScreen';
 import { TimelineState } from './lib/timeline.svelte';
-import { UpdateState } from './lib/update.svelte';
+import { UpdateState, updateNotice } from './lib/update.svelte';
 import { UsageState } from './lib/usage.svelte';
 import { usageErrorText } from './lib/usageErrors';
 import { applyTheme } from './lib/theme';
@@ -87,10 +87,10 @@ const file = new FileViewState(bridge, (reason) =>
 );
 const memory = new MemoryState(bridge);
 // A newer Tower is announced once, with the way to its release (spec 0002, U2).
-const update = new UpdateState(bridge, (version, url) =>
-  toasts.show('info', t('footer.update_toast', { version }), {
+const update = new UpdateState(bridge, (found) =>
+  toasts.show('info', updateNotice(t, found), {
     label: t('footer.update_open'),
-    run: () => void bridge.openLink(url),
+    run: () => void bridge.openLink(found.url),
   }),
 );
 const search = new SessionSearchState();
