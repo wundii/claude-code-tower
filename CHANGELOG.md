@@ -6,8 +6,6 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
-- chore: Der Ordner `tmp/` bleibt bei Lint und Formatprüfung außen vor
-- chore: Der Screenshot-Test zum Fehler-Toast hängt nicht mehr davon ab, wo die Maus zufällig steht
 - feat: Die Schriftgröße der gesamten Oberfläche lässt sich im Tower-Menü in drei Stufen einstellen: Standard, Groß und Sehr groß
 - feat: Der Hinweis auf eine neue Version nennt, wie sie installiert wird
 
