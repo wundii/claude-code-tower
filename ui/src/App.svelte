@@ -429,26 +429,46 @@
     font-weight: 800;
     letter-spacing: -0.02em;
     color: transparent;
-    background: linear-gradient(
-      90deg,
-      var(--color-brand-primary),
-      var(--color-brand-primary-end) 60%,
-      var(--color-brand-highlight)
-    );
+    /* Two layers, both cut to the letters: a narrow streak of light that waits beyond the left edge,
+       and Tower's colours underneath. */
+    background:
+      linear-gradient(
+          100deg,
+          transparent 44%,
+          color-mix(in srgb, white 90%, transparent) 50%,
+          transparent 56%
+        )
+        100% 0 / 250% 100% no-repeat,
+      linear-gradient(
+        90deg,
+        var(--color-brand-primary),
+        var(--color-brand-primary-end) 60%,
+        var(--color-brand-highlight)
+      );
     -webkit-background-clip: text;
     background-clip: text;
-    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--color-brand-primary) 75%, transparent));
-    /* The sign switches on once, when the window opens. */
-    animation: flicker 1600ms 1 both;
+    filter: blur(0)
+      drop-shadow(0 0 10px color-mix(in srgb, var(--color-brand-primary) 75%, transparent));
+    /* Once, when the window opens: the name comes into focus out of a haze, its glow flares up and
+       settles, and a streak of light runs across the letters. */
+    animation:
+      ignite 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 1 both,
+      glint 900ms cubic-bezier(0.4, 0, 0.2, 1) 550ms 1 both;
   }
 
-  @keyframes flicker {
-    0%,
-    18%,
-    22%,
-    60%,
-    64% {
-      opacity: 0.25;
+  @keyframes ignite {
+    0% {
+      opacity: 0;
+      transform: translateX(-10px) skewX(-14deg);
+      filter: blur(9px)
+        drop-shadow(0 0 0 color-mix(in srgb, var(--color-brand-primary) 0%, transparent));
+    }
+
+    55% {
+      opacity: 1;
+      transform: none;
+      filter: blur(0)
+        drop-shadow(0 0 24px color-mix(in srgb, var(--color-brand-primary) 100%, transparent));
     }
 
     19%,
@@ -456,6 +476,30 @@
     62%,
     100% {
       opacity: 1;
+      transform: none;
+      filter: blur(0)
+        drop-shadow(0 0 10px color-mix(in srgb, var(--color-brand-primary) 75%, transparent));
+    }
+  }
+
+  /* The streak crosses from beyond the left edge to beyond the right one. */
+  @keyframes glint {
+    from {
+      background-position:
+        100% 0,
+        0 0;
+    }
+
+    to {
+      background-position:
+        0 0,
+        0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wordmark {
+      animation: none;
     }
   }
 
