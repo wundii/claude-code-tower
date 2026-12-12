@@ -123,6 +123,11 @@ export const commands = {
 	loadSessionFiles: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionFiles_Serialize | null>("load_session_files", { sessionId }, options),
 	/**  How a file of a session differs from the last commit, or `None` if Git cannot say. */
 	loadFileDiff: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<FileDiff_Serialize | null>("load_file_diff", { sessionId, path }, options),
+	/**
+	 *  What each open session of a project folder has been doing: when it was last active and
+	 *  how many files it changed.
+	 */
+	loadSessionActivity: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionActivity_Serialize[]>("load_session_activity", { projectPath }, options),
 	/**  Puts a file of a session back to the state of the last commit. */
 	discardFileChange: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("discard_file_change", { sessionId, path }, options),
 	/**  The sessions that wrote to files another session in the same folder wrote to as well. */
@@ -761,6 +766,33 @@ export type SendError =
 
 /**  A session as the side bar shows it. */
 export type Session = Session_Serialize | Session_Deserialize;
+
+/**  What a session has been doing, in two figures for the overview of its project. */
+export type SessionActivity = SessionActivity_Serialize | SessionActivity_Deserialize;
+
+/**  What a session has been doing, in two figures for the overview of its project. */
+export type SessionActivity_Deserialize = {
+	sessionId: string,
+	/**
+	 *  When its transcript was last written, in seconds since 1970 (UTC). `None` for a
+	 *  session in which nothing was said yet.
+	 */
+	lastActiveSeconds?: number | null,
+	/**  How many files it created, changed or deleted, each counted once. */
+	changedFiles: number,
+};
+
+/**  What a session has been doing, in two figures for the overview of its project. */
+export type SessionActivity_Serialize = {
+	sessionId: string,
+	/**
+	 *  When its transcript was last written, in seconds since 1970 (UTC). `None` for a
+	 *  session in which nothing was said yet.
+	 */
+	lastActiveSeconds: number | null,
+	/**  How many files it created, changed or deleted, each counted once. */
+	changedFiles: number,
+};
 
 /**  A session that wrote to files other sessions wrote to as well. */
 export type SessionConflict = SessionConflict_Serialize | SessionConflict_Deserialize;
@@ -1431,7 +1463,11 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "projects.overview.label" | "projects.overview.sessions" | "projects.overview.no_sessions" | "projects.overview.folder_missing" | "projects.overview.changes" | "projects.overview.no_changes" | "projects.overview.loading" | 
 /**  Takes `{text}`. */
-"projects.overview.suggestion";
+"projects.overview.suggestion" | 
+/**  Takes `{when}`. */
+"projects.overview.last_active" | 
+/**  Takes `{count}`. */
+"projects.overview.changed_files";
 
 /**
  *  A wording for every [`TextKey`]. The core reads texts from it, and the UI receives it as a

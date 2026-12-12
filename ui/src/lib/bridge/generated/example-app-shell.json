@@ -331,7 +331,9 @@
     "projects.overview.changes": "Zuletzt geändert",
     "projects.overview.no_changes": "Noch keine Änderungen.",
     "projects.overview.loading": "Wird gelesen …",
-    "projects.overview.suggestion": "Vorschlag: {text}"
+    "projects.overview.suggestion": "Vorschlag: {text}",
+    "projects.overview.last_active": "Zuletzt aktiv {when}",
+    "projects.overview.changed_files": "Geänderte Dateien: {count}"
   },
   "theme": {
     "id": "default",

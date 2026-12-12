@@ -14,6 +14,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Hat Git zu einer Datei keinen Diff, weil die Änderung schon committet ist oder die Datei außerhalb des Projekts liegt, zeigen Dateien und Timeline, was die Session selbst an ihr geändert hat
 - feat: Der Dateibaum einer Session blendet Dateien aus, die Git ignoriert; der Schalter „Ignorierte“ zeigt sie wieder
 - feat: Die Dateien einer Session zeigen auch, was laut Git geändert ist, ohne dass die Session es über ein Datei-Werkzeug angefasst hat, etwa weil ein Skript geschrieben hat
+- feat: Die Session-Karten der Projektübersicht sind gleich hoch und zeigen ohne Vorschlag, wann die Session zuletzt aktiv war und wie viele Dateien sie geändert hat
 
 ## [0.4.0] - 2026-12-12
 

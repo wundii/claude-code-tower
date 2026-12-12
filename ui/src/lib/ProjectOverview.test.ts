@@ -108,6 +108,15 @@ describe('ProjectOverview', () => {
     ).toBeTruthy();
   });
 
+  it('tells what a session without a suggestion has been doing', async () => {
+    const { t } = await show('claude-code-tower');
+
+    const card = screen.getByText('Schreib Tests für die Projektliste').closest('button')!;
+
+    expect(card.textContent).toMatch(/Zuletzt aktiv .*2026/);
+    expect(card.textContent).toContain(t('projects.overview.changed_files', { count: '2' }));
+  });
+
   it('shows the model, how full the context is and the cost of a session', async () => {
     const bridge = createExampleBridge();
     const sessions = await bridge.listSessions();

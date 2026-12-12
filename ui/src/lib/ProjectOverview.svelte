@@ -45,6 +45,26 @@
   const dateTime = $derived(
     new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }),
   );
+
+  /**
+   * What a session has been doing, for a block that has no suggestion to show (S8): when it
+   * was last active and how many files it changed. Empty if neither is known.
+   */
+  function activityText(session: Session): string {
+    const activity = overview.activity.find((entry) => entry.sessionId === session.id);
+    if (!activity) return '';
+
+    const parts: string[] = [];
+    if (activity.lastActiveSeconds != null) {
+      const when = dateTime.format(activity.lastActiveSeconds * 1000);
+      parts.push(t('projects.overview.last_active', { when }));
+    }
+    if (activity.changedFiles > 0) {
+      parts.push(t('projects.overview.changed_files', { count: `${activity.changedFiles}` }));
+    }
+
+    return parts.join(' · ');
+  }
 </script>
 
 <section class="overview" aria-label={t('projects.overview.label', { name: project.name })}>
@@ -124,6 +144,8 @@
               <span class="line">
                 {t('projects.overview.suggestion', { text: session.suggestion })}
               </span>
+            {:else if activityText(session) !== ''}
+              <span class="line">{activityText(session)}</span>
             {/if}
             <span class="figures">
               {#if session.details.model}
@@ -318,6 +340,8 @@
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    /* Every block is as high as the highest one, in whatever row it stands. */
+    grid-auto-rows: 1fr;
     gap: 12px;
   }
 
@@ -329,6 +353,9 @@
     gap: 8px;
     width: 100%;
     height: 100%;
+    /* Room for the title, a line and the figures, so a block with little to say is not
+       smaller than one with all three. */
+    min-height: 96px;
     padding: 13px 14px;
     text-align: left;
     background: var(--color-surface-panel);

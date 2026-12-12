@@ -2,10 +2,12 @@
 //! shows how one differs from the last commit, discards the change of one, and tells which
 //! sessions write to the same files.
 
+use std::path::Path;
+
 use super::Core;
 use crate::git_changes::{self, DiscardError, FileDiff};
 use crate::session::SessionPlace;
-use crate::session_files::{self, SessionConflict, SessionFiles, SessionTouches};
+use crate::session_files::{self, SessionActivity, SessionConflict, SessionFiles, SessionTouches};
 
 impl Core {
     /// The files a session read, created, changed or deleted, the one touched last first,
@@ -92,6 +94,23 @@ impl Core {
         }
 
         git_changes::discard(self.git.as_ref(), &own.folder, &inside)
+    }
+
+    /// What each open session of the project folder has been doing: when it was last active
+    /// and how many files it changed. In the order of the list of sessions.
+    pub fn session_activity(&self, project: &Path) -> Vec<SessionActivity> {
+        self.sessions
+            .places()
+            .iter()
+            .filter(|place| place.folder == project)
+            .map(|place| SessionActivity {
+                session_id: place.session_id.clone(),
+                last_active_seconds: place
+                    .transcripts
+                    .last_active(&place.folder, &place.session_id),
+                changed_files: touches_of(place).changed_files(),
+            })
+            .collect()
     }
 
     /// The open sessions that wrote to files another open session in the same folder wrote
@@ -327,6 +346,27 @@ mod tests {
 
         assert_eq!(diff.diff, "-old\n+new\n");
         assert_eq!(diff.edits, Vec::new());
+    }
+
+    #[test]
+    fn tells_what_the_sessions_of_a_folder_have_been_doing() {
+        let setup = setup(git_with_status(&[]));
+        let id = session_with(
+            &setup,
+            &[
+                ("Edit", "/work/tower/src/main.rs"),
+                ("Write", "/work/tower/new.rs"),
+                ("Read", "/work/tower/Makefile"),
+            ],
+        );
+
+        let activity = setup.core.session_activity(Path::new(FOLDER));
+
+        assert_eq!(activity.len(), 1);
+        assert_eq!(activity[0].session_id, id);
+        assert_eq!(activity[0].changed_files, 2);
+        assert!(activity[0].last_active_seconds.is_some());
+        assert_eq!(setup.core.session_activity(Path::new("/elsewhere")), []);
     }
 
     #[test]

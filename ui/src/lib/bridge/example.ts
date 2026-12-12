@@ -4,6 +4,7 @@
 import type {
   DiscardError,
   FileDiff,
+  SessionActivity,
   SessionConflict,
   SessionFiles,
   Account,
@@ -555,6 +556,16 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
     },
 
     loadFileDiff: async (_sessionId, path) => fileDiffs.get(path) ?? null,
+
+    loadSessionActivity: async (projectPath) => {
+      const ofProject = new Set(
+        sessions.filter((session) => session.projectPath === projectPath).map(({ id }) => id),
+      );
+
+      return (exampleSessionFiles.activity as SessionActivity[]).filter((activity) =>
+        ofProject.has(activity.sessionId),
+      );
+    },
 
     // The example has no Git: the file just counts as unchanged from now on.
     discardFileChange: async (sessionId, path) => {

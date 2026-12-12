@@ -30,6 +30,8 @@ changes = "Recent changes"
 no_changes = "No changes yet."
 loading = "Loading …"
 suggestion = "Suggestion: {text}"
+last_active = "Last active {when}"
+changed_files = "Changed files: {count}"
 
 [projects.empty]
 title = "No projects yet"

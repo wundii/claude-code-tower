@@ -746,11 +746,17 @@ pub enum TextKey {
     /// Takes `{text}`.
     #[serde(rename = "projects.overview.suggestion")]
     ProjectsOverviewSuggestion,
+    /// Takes `{when}`.
+    #[serde(rename = "projects.overview.last_active")]
+    ProjectsOverviewLastActive,
+    /// Takes `{count}`.
+    #[serde(rename = "projects.overview.changed_files")]
+    ProjectsOverviewChangedFiles,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 329] = [
+    pub const ALL: [TextKey; 331] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1080,6 +1086,8 @@ impl TextKey {
         TextKey::ProjectsOverviewNoChanges,
         TextKey::ProjectsOverviewLoading,
         TextKey::ProjectsOverviewSuggestion,
+        TextKey::ProjectsOverviewLastActive,
+        TextKey::ProjectsOverviewChangedFiles,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -1417,6 +1425,8 @@ impl TextKey {
             TextKey::ProjectsOverviewNoChanges => "projects.overview.no_changes",
             TextKey::ProjectsOverviewLoading => "projects.overview.loading",
             TextKey::ProjectsOverviewSuggestion => "projects.overview.suggestion",
+            TextKey::ProjectsOverviewLastActive => "projects.overview.last_active",
+            TextKey::ProjectsOverviewChangedFiles => "projects.overview.changed_files",
         }
     }
 }

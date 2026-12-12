@@ -1,7 +1,7 @@
-// What the overview of a project shows besides its sessions (spec 0017): its latest changes
-// and the earlier sessions that can be taken up. Both come from the core and are read when
+// What the overview of a project shows besides its sessions (spec 0017): its latest changes,
+// the earlier sessions that can be taken up, and what each open session has been doing. Both come from the core and are read when
 // the overview opens.
-import type { Bridge, Project, ResumableSession, TimelineEntry } from './bridge';
+import type { Bridge, Project, ResumableSession, SessionActivity, TimelineEntry } from './bridge';
 
 /** How many of the latest changes the overview shows. */
 const SHOWN_CHANGES = 8;
@@ -13,7 +13,9 @@ export class ProjectOverviewState {
   changes = $state.raw<TimelineEntry[]>([]);
   /** The earlier sessions of the project's folder, the most recent first. */
   resumable = $state.raw<ResumableSession[]>([]);
-  /** Both are still on their way. */
+  /** What each open session of the project has been doing. */
+  activity = $state.raw<SessionActivity[]>([]);
+  /** Changes and earlier sessions are still on their way. */
   loading = $state(false);
 
   readonly #bridge: Bridge;
@@ -33,12 +35,14 @@ export class ProjectOverviewState {
     this.#path = path;
     this.changes = [];
     this.resumable = [];
+    this.activity = [];
     this.loading = path !== null;
     if (path === null) return;
 
-    const [timeline, resumable] = await Promise.all([
+    const [timeline, resumable, activity] = await Promise.all([
       this.#bridge.loadProjectTimeline(path).catch((): TimelineEntry[] => []),
       this.#bridge.listResumableSessions(path).catch((): ResumableSession[] => []),
+      this.#bridge.loadSessionActivity(path).catch((): SessionActivity[] => []),
     ]);
 
     // The user may have opened another overview in the meantime.
@@ -47,6 +51,7 @@ export class ProjectOverviewState {
     // The core orders the timeline by time, the oldest first: its end is the latest.
     this.changes = timeline.slice(-SHOWN_CHANGES).reverse();
     this.resumable = resumable.slice(0, SHOWN_RESUMABLE);
+    this.activity = activity;
     this.loading = false;
   }
 }

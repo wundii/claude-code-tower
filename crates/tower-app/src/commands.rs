@@ -24,7 +24,7 @@ use tower_core::resume::search::SearchResult;
 use tower_core::resume::{ResumableSession, TimelineEntry, ToolCall};
 use tower_core::session::{ConversationChange, Session, SessionError};
 use tower_core::session_details::PermissionMode;
-use tower_core::session_files::{SessionConflict, SessionFiles};
+use tower_core::session_files::{SessionActivity, SessionConflict, SessionFiles};
 use tower_core::slash_commands::SlashCommand;
 use tower_core::templates::{Template, TemplateError};
 use tower_core::terminal::TerminalSize;
@@ -80,6 +80,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_stash,
             load_session_files,
             load_file_diff,
+            load_session_activity,
             discard_file_change,
             load_file_conflicts,
             send_message,
@@ -447,6 +448,15 @@ pub fn load_stash(core: State<'_, Core>, project_path: String, index: u32) -> Op
 #[specta::specta]
 pub fn load_session_files(core: State<'_, Core>, session_id: String) -> Option<SessionFiles> {
     core.session_files(&session_id)
+}
+
+/// What each open session of a project folder has been doing: when it was last active and
+/// how many files it changed.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_session_activity(core: State<'_, Core>, project_path: String) -> Vec<SessionActivity> {
+    core.session_activity(Path::new(&project_path))
 }
 
 /// How a file of a session differs from the last commit, or `None` if Git cannot say.

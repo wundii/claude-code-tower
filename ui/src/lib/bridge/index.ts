@@ -23,6 +23,7 @@ import type {
   FileView,
   UpdateState,
   FileDiff,
+  SessionActivity,
   SessionConflict,
   SessionFiles,
   Stash,
@@ -45,6 +46,7 @@ export type {
   DiscardError,
   FileAction,
   FileDiff,
+  SessionActivity,
   GitState,
   OtherSession,
   SessionConflict,
@@ -253,6 +255,11 @@ export interface Bridge {
    * what Git says about each. `null` if Tower has no such session.
    */
   loadSessionFiles(sessionId: string): Promise<SessionFiles | null>;
+  /**
+   * What each open session of a project folder has been doing: when it was last active and
+   * how many files it changed.
+   */
+  loadSessionActivity(projectPath: string): Promise<SessionActivity[]>;
   /** How a file of a session differs from the last commit, or `null` if Git cannot say. */
   loadFileDiff(sessionId: string, path: string): Promise<FileDiff | null>;
   /**
@@ -398,6 +405,7 @@ const tauriBridge: Bridge = {
   loadStash: (projectPath, index) => commands.loadStash(projectPath, index),
   loadSessionFiles: (sessionId) => commands.loadSessionFiles(sessionId),
   loadFileDiff: (sessionId, path) => commands.loadFileDiff(sessionId, path),
+  loadSessionActivity: (projectPath) => commands.loadSessionActivity(projectPath),
   discardFileChange: async (sessionId, path) => {
     await commands.discardFileChange(sessionId, path);
   },

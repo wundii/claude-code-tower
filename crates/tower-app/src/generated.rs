@@ -23,7 +23,7 @@ use tower_core::resume::{TimelineEntry, ToolCall};
 use tower_core::running_sessions::FixedRunningSessions;
 use tower_core::session::Session;
 use tower_core::session::testing::{FakeClaude, RecordedEvents};
-use tower_core::session_files::{SessionConflict, SessionFiles};
+use tower_core::session_files::{SessionActivity, SessionConflict, SessionFiles};
 use tower_core::slash_commands::SlashCommand;
 use tower_core::usage::AccountUsage;
 use tower_core::{Core, Outside};
@@ -169,9 +169,11 @@ fn example_core() -> Core {
 
     example_conversations(&files);
     example_sessions_play(&core, &claude);
-    files.add_file(
+    // Last written on 2026-12-06 at 13:10 UTC.
+    files.add_file_modified(
         format!("{EXAMPLE_TRANSCRIPT_FOLDER}/beispiel-1.jsonl"),
         &example_tool_calls(),
+        SystemTime::UNIX_EPOCH + Duration::from_secs(1_796_562_605),
     );
     example_files_of_sessions(&files);
 
@@ -592,7 +594,8 @@ fn example_files_of_sessions(files: &MemoryFileSystem) {
         json!({"type": "assistant", "timestamp": "2026-12-06T13:20:00.000Z", "message": {"content": [
             {"type": "tool_use", "id": id, "name": tool, "input": {"file_path": format!("{EXAMPLE_WORK}/claude-code-tower/{path}")}}]}}).to_string()
     };
-    files.add_file(
+    // Last written on 2026-12-06 at 13:20 UTC.
+    files.add_file_modified(
         format!("{EXAMPLE_TRANSCRIPT_FOLDER}/beispiel-2.jsonl"),
         &[
             edit("w1", "Read", "ui/src/lib/ProjectList.svelte"),
@@ -600,6 +603,7 @@ fn example_files_of_sessions(files: &MemoryFileSystem) {
             edit("w3", "Edit", "README.md"),
         ]
         .join("\n"),
+        SystemTime::UNIX_EPOCH + Duration::from_secs(1_796_563_207),
     );
 }
 
@@ -612,6 +616,8 @@ struct ExampleSessionFiles {
     /// By the file's whole path.
     diffs: BTreeMap<String, FileDiff>,
     conflicts: Vec<SessionConflict>,
+    /// What the sessions of the first example project have been doing.
+    activity: Vec<SessionActivity>,
 }
 
 fn example_session_files() -> String {
@@ -634,6 +640,7 @@ fn example_session_files() -> String {
         files,
         diffs,
         conflicts: core.file_conflicts(),
+        activity: core.session_activity(&Path::new(EXAMPLE_WORK).join("claude-code-tower")),
     })
 }
 

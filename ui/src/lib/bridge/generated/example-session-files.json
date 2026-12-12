@@ -243,5 +243,22 @@
         }
       ]
     }
+  ],
+  "activity": [
+    {
+      "sessionId": "beispiel-1",
+      "lastActiveSeconds": 1796562605,
+      "changedFiles": 4
+    },
+    {
+      "sessionId": "beispiel-2",
+      "lastActiveSeconds": 1796563207,
+      "changedFiles": 2
+    },
+    {
+      "sessionId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "lastActiveSeconds": 1796115600,
+      "changedFiles": 0
+    }
   ]
 }

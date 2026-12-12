@@ -448,6 +448,21 @@ impl ResumableSessions {
         timeline::file_touches(&text)
     }
 
+    /// When the transcript of a session was last written, in seconds since 1970 (UTC).
+    /// `None` if it has none yet.
+    pub fn last_active(&self, project: &Path, session_id: &str) -> Option<u32> {
+        let name = format!("{session_id}.jsonl");
+        let files = self
+            .file_system
+            .list_files(&self.transcript_folder(project))
+            .ok()?;
+
+        files
+            .iter()
+            .find(|file| file.name == name)
+            .map(|file| seconds(file.modified))
+    }
+
     /// What a session itself wrote to a file, edit by edit, oldest first. Empty if its
     /// transcript cannot be read.
     pub fn file_edits(

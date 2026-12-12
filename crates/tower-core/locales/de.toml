@@ -31,6 +31,8 @@ changes = "Zuletzt geändert"
 no_changes = "Noch keine Änderungen."
 loading = "Wird gelesen …"
 suggestion = "Vorschlag: {text}"
+last_active = "Zuletzt aktiv {when}"
+changed_files = "Geänderte Dateien: {count}"
 
 [projects.empty]
 title = "Noch keine Projekte"

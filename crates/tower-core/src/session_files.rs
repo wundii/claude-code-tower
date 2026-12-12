@@ -53,6 +53,18 @@ pub struct SessionFile {
     pub also_changed_by: Vec<OtherSession>,
 }
 
+/// What a session has been doing, in two figures for the overview of its project.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionActivity {
+    pub session_id: String,
+    /// When its transcript was last written, in seconds since 1970 (UTC). `None` for a
+    /// session in which nothing was said yet.
+    pub last_active_seconds: Option<u32>,
+    /// How many files it created, changed or deleted, each counted once.
+    pub changed_files: u32,
+}
+
 /// Another session open in Tower.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -91,6 +103,11 @@ impl SessionTouches {
             .filter(|touch| touch.action.is_write())
             .map(|touch| whole_path(&self.folder, &touch.path))
             .collect()
+    }
+
+    /// How many files the session wrote to, each counted once.
+    pub fn changed_files(&self) -> u32 {
+        u32::try_from(self.written().len()).unwrap_or(u32::MAX)
     }
 
     fn as_other(&self) -> OtherSession {
@@ -300,6 +317,21 @@ mod tests {
 
     fn shown_paths(files: &[SessionFile]) -> Vec<&str> {
         files.iter().map(|file| file.shown_path.as_str()).collect()
+    }
+
+    #[test]
+    fn counts_each_file_the_session_wrote_to_once() {
+        let session = session(
+            "a",
+            vec![
+                touch("/work/tower/src/main.rs", FileAction::Changed, 10),
+                touch("src/main.rs", FileAction::Changed, 20),
+                touch("/work/tower/new.rs", FileAction::Created, 30),
+                touch("/work/tower/Makefile", FileAction::Read, 40),
+            ],
+        );
+
+        assert_eq!(session.changed_files(), 2);
     }
 
     #[test]
