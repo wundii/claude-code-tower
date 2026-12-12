@@ -7,6 +7,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - feat: Die drei Punkte an Projekten und Sessions der Seitenleiste zeigen sich erst unter dem Mauszeiger
+- feat: Der Wechsel zwischen Unterhaltung, Timeline, Dateien und Befehlen gleitet zur Seite
 
 ## [0.6.0] - 2026-12-12
 

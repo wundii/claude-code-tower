@@ -15,7 +15,7 @@
   import type { FileViewState } from './lib/fileView.svelte';
   import type { MemoryState } from './lib/memory.svelte';
   import type { UpdateState } from './lib/update.svelte';
-  import { slideFromRight } from './lib/motion';
+  import { slideFromRight, slideSideways } from './lib/motion';
   import { createTranslate } from './lib/i18n';
   import ConfirmDialog from './lib/ConfirmDialog.svelte';
   import NewSessionDialog from './lib/NewSessionDialog.svelte';
@@ -189,6 +189,22 @@
     files: 'files.open',
     commands: 'views.commands',
   };
+
+  /** How long one view of a session takes to slide to the next. */
+  const VIEW_SLIDE_MS = 320;
+
+  // A view slides in from the side its tab lies on, seen from the tab before, and the one
+  // before leaves to the other side (spec 0019, R9). Set before the views are drawn anew.
+  let viewSide = $state<1 | -1>(1);
+  let viewIndex = 0;
+
+  $effect.pre(() => {
+    const index = SESSION_VIEWS.indexOf(views.view);
+    if (index === viewIndex) return;
+
+    viewSide = index > viewIndex ? 1 : -1;
+    viewIndex = index;
+  });
 
   // A view reads what it shows when it comes up: the timeline anew each time, the files once
   // per session (they follow the session by themselves from then on).
@@ -403,41 +419,47 @@
               aside={views.view !== 'conversation'}
             />
             {#if views.view !== 'conversation'}
-              <div class="other">
-                {#if views.view === 'timeline'}
-                  <SessionTimelineView
-                    timeline={sessionTimeline}
-                    files={sessionFiles}
-                    {sessions}
-                    locale={shell.locale}
-                    {t}
-                    listWidth={viewListWidth}
-                    onShowCommand={(toolId) => sessions.showToolCall(toolId)}
-                    onShowFile={(path) => {
-                      views.show('files');
-                      void sessionFiles.select(path);
-                    }}
-                  />
-                {:else if views.view === 'files'}
-                  <SessionFilesView
-                    files={sessionFiles}
-                    locale={shell.locale}
-                    {t}
-                    listWidth={viewListWidth}
-                    onShowCommand={(toolId) => sessions.showToolCall(toolId)}
-                    onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
-                    onOpenInEditor={(path, projectPath) =>
-                      void file.openInEditor(path, projectPath)}
-                  />
-                {:else}
-                  <CommandsView
-                    {sessions}
-                    {t}
-                    listWidth={viewListWidth}
-                    onOpenFile={(path) => void file.open(path, session.projectPath)}
-                  />
-                {/if}
-              </div>
+              {#key views.view}
+                <div
+                  class="other"
+                  in:slideSideways={{ duration: VIEW_SLIDE_MS, side: viewSide }}
+                  out:slideSideways={{ duration: VIEW_SLIDE_MS, side: viewSide === 1 ? -1 : 1 }}
+                >
+                  {#if views.view === 'timeline'}
+                    <SessionTimelineView
+                      timeline={sessionTimeline}
+                      files={sessionFiles}
+                      {sessions}
+                      locale={shell.locale}
+                      {t}
+                      listWidth={viewListWidth}
+                      onShowCommand={(toolId) => sessions.showToolCall(toolId)}
+                      onShowFile={(path) => {
+                        views.show('files');
+                        void sessionFiles.select(path);
+                      }}
+                    />
+                  {:else if views.view === 'files'}
+                    <SessionFilesView
+                      files={sessionFiles}
+                      locale={shell.locale}
+                      {t}
+                      listWidth={viewListWidth}
+                      onShowCommand={(toolId) => sessions.showToolCall(toolId)}
+                      onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
+                      onOpenInEditor={(path, projectPath) =>
+                        void file.openInEditor(path, projectPath)}
+                    />
+                  {:else}
+                    <CommandsView
+                      {sessions}
+                      {t}
+                      listWidth={viewListWidth}
+                      onOpenFile={(path) => void file.open(path, session.projectPath)}
+                    />
+                  {/if}
+                </div>
+              {/key}
             {/if}
           </div>
         </div>
@@ -857,6 +879,7 @@
     position: relative;
     flex: 1;
     min-height: 0;
+    overflow: hidden;
   }
 
   .other {

@@ -33,3 +33,18 @@ export function slideFromRight(
     css: (progress) => `transform: translateX(${(1 - progress) * 100}%)`,
   };
 }
+
+/**
+ * Moves an element in from one side of its place, or out to it: `side` is 1 for the right
+ * edge and -1 for the left one.
+ */
+export function slideSideways(
+  _node: Element,
+  { duration, side }: { duration: number; side: 1 | -1 },
+): TransitionConfig {
+  return {
+    duration: motionDuration(duration),
+    easing: cubicOut,
+    css: (progress) => `transform: translateX(${(1 - progress) * 100 * side}%)`,
+  };
+}

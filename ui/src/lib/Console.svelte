@@ -702,12 +702,13 @@
     min-height: 0;
     transition:
       transform 320ms cubic-bezier(0.33, 1, 0.68, 1),
-      opacity 320ms;
+      visibility 320ms;
   }
 
+  /* The conversation is the first view: it leaves to the left and comes back from there. */
   .talk.aside {
-    opacity: 0;
-    transform: translateX(-30%);
+    visibility: hidden;
+    transform: translateX(-100%);
   }
 
   .conversation {
