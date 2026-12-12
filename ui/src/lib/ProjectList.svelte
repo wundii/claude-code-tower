@@ -1,13 +1,16 @@
 <script lang="ts">
-  // The side bar's content: the projects and the sessions of each.
+  // The side bar's content: the projects and the sessions of each. A project can be collapsed
+  // to its own row; a click on its name shows its overview (spec 0017).
   import EmptyState from './EmptyState.svelte';
   import PopupMenu, { type MenuItem } from './PopupMenu.svelte';
   import type { Project, Session } from './bridge';
+  import { CollapsedProjectsState } from './collapsedProjects.svelte';
   import type { FileConflictsState } from './fileConflicts.svelte';
   import type { Translate } from './i18n';
   import type { ProjectsState } from './projects.svelte';
   import type { SessionsState } from './sessions.svelte';
-  import { signalOf, type SessionSignal } from './sessionSignal';
+  import SessionMark from './SessionMark.svelte';
+  import { conflictText, signalOf, signalText } from './sessionSignal';
 
   let {
     projects,
@@ -19,6 +22,7 @@
     onSessionTimeline,
     onSessionFiles,
     conflicts,
+    collapsed = new CollapsedProjectsState(),
   }: {
     projects: ProjectsState;
     sessions: SessionsState;
@@ -30,32 +34,27 @@
     onSessionFiles: (session: Session) => void;
     /** Which sessions write to the same files as another one. */
     conflicts: FileConflictsState;
+    /** Which projects show their own row only. */
+    collapsed?: CollapsedProjectsState;
   } = $props();
 
-  /** The names of the sessions that write to the same files as this one, or `null`. */
-  function conflictText(session: Session): string | null {
-    const conflict = conflicts.of(session.id);
-    if (conflict === null) return null;
-
-    const names = conflict.others.map((other) => other.title ?? t('sessions.untitled'));
-    return t('sessions.conflict', { sessions: names.join(', ') });
+  /** Shows the overview of the project in the place of the console. */
+  function showOverview(project: Project) {
+    sessions.deselect();
+    projects.select(project.path);
   }
 
-  function stateText(signal: SessionSignal): string {
-    switch (signal) {
-      case 'background':
-        return t('sessions.state.background');
-      case 'resting':
-        return t('sessions.state.resting');
-      case 'working':
-        return t('sessions.state.working');
-      case 'yourTurn':
-        return t('sessions.state.your_turn');
-      case 'needsYou':
-        return t('sessions.state.needs_you');
-      case 'inTerminal':
-        return t('sessions.state.in_terminal');
-    }
+  /** The overview of this project is what the window shows. */
+  function showsOverview(project: Project): boolean {
+    return sessions.selected === null && project.path === projects.selectedPath;
+  }
+
+  /** The row of the project carries the selection: its overview is shown, or the session
+   *  that is shown lies in it and is hidden because the project is collapsed. */
+  function isMarked(project: Project): boolean {
+    if (showsOverview(project)) return true;
+
+    return sessions.selected?.projectPath === project.path && collapsed.has(project.path);
   }
 
   // Which session's name is being typed, and what stands in the field. Only for display:
@@ -132,15 +131,19 @@
   }
 
   let list = $state<HTMLDivElement>();
-  // Where the selected session's row sits, so the selection can glide to it.
+  // Where the row that carries the selection sits, so the selection can glide to it.
   let marker = $state<{ top: number; height: number } | null>(null);
 
   $effect(() => {
     void sessions.selectedId;
     void sessions.list;
-    void projects.list;
+    void projects.selectedPath;
+    // Every project is asked, so that collapsing any of them moves the selection along.
+    for (const project of projects.list) void collapsed.has(project.path);
 
-    const row = list?.querySelector<HTMLElement>('.session[aria-current="true"]');
+    const row = list?.querySelector<HTMLElement>(
+      '.session[aria-current="true"], .row[data-marked]',
+    );
     if (!list || !row) {
       marker = null;
       return;
@@ -170,29 +173,92 @@
     {/if}
 
     {#each projects.list as project (project.path)}
+      {@const ofProject = sessions.ofProject(project.path)}
+      {@const isCollapsed = ofProject.length > 0 && collapsed.has(project.path)}
       <section>
-        <div class="row">
+        <div class="row" data-marked={isMarked(project) ? '' : undefined}>
+          {#if ofProject.length > 0}
+            {@const foldLabel = t(isCollapsed ? 'projects.expand' : 'projects.collapse', {
+              name: project.name,
+            })}
+            <button
+              class="fold"
+              class:open={!isCollapsed}
+              type="button"
+              aria-expanded={!isCollapsed}
+              aria-label={foldLabel}
+              title={foldLabel}
+              onclick={() => collapsed.toggle(project.path)}
+            >
+              <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none">
+                <path
+                  d="M3.5 1.5 7 5 3.5 8.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          {:else}
+            <!-- A project without sessions has nothing to collapse; its name stays in line. -->
+            <span class="fold" aria-hidden="true"></span>
+          {/if}
           <button
             class="project"
             type="button"
             title={project.path}
-            aria-current={project.path === projects.selectedPath}
-            onclick={() => projects.select(project.path)}
+            aria-current={showsOverview(project)}
+            onclick={() => showOverview(project)}
           >
             <span class="name">{project.name}</span>
+            {#if project.branch != null}
+              <span class="branch">{project.branch}</span>
+            {/if}
             {#if project.folderMissing}
               <span class="badge">{t('projects.folder_missing')}</span>
             {/if}
+            {#if isCollapsed}
+              <!-- The sessions that are hidden still show their state. -->
+              <span class="dots">
+                {#each ofProject as session (session.id)}
+                  <span
+                    class="dot {signalOf(session)}"
+                    class:muted={session.muted}
+                    title={session.title ?? t('sessions.untitled')}
+                  ></span>
+                {/each}
+              </span>
+            {/if}
           </button>
+          {#if !project.folderMissing}
+            {@const addLabel = t('projects.new_session', { name: project.name })}
+            <button
+              class="add"
+              type="button"
+              aria-label={addLabel}
+              title={addLabel}
+              onclick={() => onNewSession(project)}
+            >
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path
+                  d="M6 1.5v9M1.5 6h9"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          {/if}
           <PopupMenu
             label={t('projects.menu', { name: project.name })}
             items={menuItems(project)}
           />
         </div>
 
-        {#if sessions.ofProject(project.path).length > 0}
+        {#if ofProject.length > 0 && !isCollapsed}
           <ul>
-            {#each sessions.ofProject(project.path) as session (session.id)}
+            {#each ofProject as session (session.id)}
               <li>
                 {#if session.id === renamingId}
                   <form
@@ -233,78 +299,22 @@
                     <span class="dot" aria-hidden="true"></span>
                     <span class="named">
                       {#if session.pinned}
-                        <svg
-                          class="mark"
-                          role="img"
-                          aria-label={t('sessions.pin.mark')}
-                          width="10"
-                          height="12"
-                          viewBox="0 0 10 12"
-                          fill="none"
-                        >
-                          <title>{t('sessions.pin.mark')}</title>
-                          <path
-                            d="M3 1h4l-.5 3.5L8.5 7h-7l2-2.5L3 1Z"
-                            fill="currentColor"
-                            stroke="currentColor"
-                            stroke-linejoin="round"
-                          />
-                          <path d="M5 7v4" stroke="currentColor" stroke-linecap="round" />
-                        </svg>
+                        <SessionMark kind="pinned" label={t('sessions.pin.mark')} />
                       {/if}
                       <span class="title">{session.title ?? t('sessions.untitled')}</span>
                     </span>
                     <span class="state">
-                      {#if conflictText(session) !== null}
-                        <!-- The names of the other sessions stand in the tooltip only, so
-                             that a row is named after its own session alone. -->
-                        <span
-                          class="conflict"
-                          role="img"
-                          aria-label={t('sessions.conflict_mark')}
-                          title={conflictText(session)}
-                        >
-                          <svg
-                            aria-hidden="true"
-                            width="12"
-                            height="12"
-                            viewBox="0 0 12 12"
-                            fill="none"
-                          >
-                            <path
-                              d="M6 1.5 11 10.5H1L6 1.5Z"
-                              stroke="currentColor"
-                              stroke-linejoin="round"
-                            />
-                            <path
-                              d="M6 5v2.5M6 9v.2"
-                              stroke="currentColor"
-                              stroke-linecap="round"
-                            />
-                          </svg>
-                        </span>
+                      {#if conflictText(conflicts, session, t) !== null}
+                        <SessionMark
+                          kind="conflict"
+                          label={t('sessions.conflict_mark')}
+                          title={conflictText(conflicts, session, t) ?? ''}
+                        />
                       {/if}
                       {#if session.muted}
-                        <svg
-                          class="mark"
-                          role="img"
-                          aria-label={t('sessions.mute.mark')}
-                          width="12"
-                          height="12"
-                          viewBox="0 0 12 12"
-                          fill="none"
-                        >
-                          <title>{t('sessions.mute.mark')}</title>
-                          <path
-                            d="M3 8.5v-3a3 3 0 0 1 6 0v3l1 1H2l1-1ZM5 11h2"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          />
-                          <path d="M1.5 1.5l9 9" stroke="currentColor" stroke-linecap="round" />
-                        </svg>
+                        <SessionMark kind="muted" label={t('sessions.mute.mark')} />
                       {/if}
-                      {stateText(signalOf(session))}
+                      {t(signalText(signalOf(session)))}
                     </span>
                   </button>
                 {/if}
@@ -391,9 +401,59 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     height: 28px;
-    padding: 0 0 0 8px;
+    padding: 0 0 0 2px;
+    border-radius: 6px;
+  }
+
+  /* The arrow that collapses a project. It points down while the sessions show. */
+  .fold {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: 18px;
+    height: 22px;
+    color: var(--color-text-faint);
+    border-radius: 4px;
+  }
+
+  button.fold:hover {
+    color: var(--color-text-strong);
+    background: var(--color-surface-hover);
+  }
+
+  .fold svg {
+    transition: transform 160ms ease;
+  }
+
+  .fold.open svg {
+    transform: rotate(90deg);
+  }
+
+  /* A new session in this project. Quiet until the row is pointed at. */
+  .add {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    width: 22px;
+    height: 22px;
+    color: var(--color-text-muted);
+    border-radius: 5px;
+    opacity: 0;
+    transition: opacity 140ms ease;
+  }
+
+  .row:hover .add,
+  .add:focus-visible {
+    opacity: 1;
+  }
+
+  .add:hover {
+    color: var(--color-text-strong);
+    background: var(--color-surface-hover);
   }
 
   .project {
@@ -409,6 +469,8 @@
   }
 
   .name {
+    flex: 0 1 auto;
+    min-width: 0;
     overflow: hidden;
     font-size: 13px;
     font-weight: 600;
@@ -418,8 +480,60 @@
   }
 
   .project:hover .name,
-  .project[aria-current='true'] .name {
+  .row[data-marked] .name {
     color: var(--color-text-strong);
+  }
+
+  .branch {
+    flex: 0 2 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-code);
+    font-size: 10.5px;
+    color: var(--color-text-faint);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The sessions of a collapsed project: one dot each, in the colour of its state. */
+  .dots {
+    flex: none;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    margin-left: 2px;
+  }
+
+  .dots .dot {
+    --state: var(--color-signal-ended);
+  }
+
+  .dots .working {
+    --state: var(--color-signal-working);
+  }
+
+  .dots .yourTurn {
+    --state: var(--color-signal-your-turn);
+  }
+
+  .dots .needsYou {
+    --state: var(--color-signal-needs-you);
+  }
+
+  .dots .inTerminal,
+  .dots .background {
+    --state: var(--color-signal-background);
+  }
+
+  .dots .resting,
+  .dots .muted {
+    box-shadow: none;
+  }
+
+  .dots .muted {
+    --state: var(--color-text-muted);
+
+    opacity: 0.6;
   }
 
   .badge {
@@ -538,19 +652,6 @@
     font-size: 11px;
     color: var(--state);
     transition: color 500ms;
-  }
-
-  /* The small pin and the sign of a muted session. */
-  .mark {
-    flex: none;
-    color: var(--color-text-muted);
-  }
-
-  /* Another session writes to the same files. */
-  .conflict {
-    flex: none;
-    display: grid;
-    color: var(--color-brand-highlight);
   }
 
   /* A muted session does not ask for attention: no colour of its state, no glow, no light. */

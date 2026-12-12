@@ -46,6 +46,17 @@ describe('SidebarRail', () => {
     expect(projects.selectedPath).toBe(sessions.selected?.projectPath);
   });
 
+  it('shows the overview of the project whose badge is clicked', async () => {
+    const { projects, sessions } = await shown();
+    await fireEvent.click(screen.getByLabelText('Richte das Linting ein'));
+
+    await fireEvent.click(screen.getByLabelText('claude-code-tower'));
+
+    expect(sessions.selected).toBeNull();
+    expect(projects.selectedPath).toBe('/home/beispiel/Projekte/claude-code-tower');
+    expect(screen.getByLabelText('claude-code-tower').getAttribute('aria-current')).toBe('true');
+  });
+
   it('shows the state of a session by the class of its dot', async () => {
     await shown();
 

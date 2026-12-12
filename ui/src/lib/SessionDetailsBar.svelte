@@ -6,6 +6,7 @@
   import type { Translate } from './i18n';
   import { modelName } from './modelName';
   import { modeName } from './permissionMode';
+  import { CONTEXT_HIGH_PERCENT, contextPercent, costText } from './sessionFigures';
 
   let {
     details,
@@ -32,27 +33,14 @@
     onCommand?: (command: string) => void;
   } = $props();
 
-  /** From here on the context is nearly full. */
-  const HIGH_PERCENT = 80;
+  const percent = $derived(contextPercent(details));
 
-  const percent = $derived(
-    details.contextTokens != null && details.contextWindow
-      ? Math.min(100, Math.round((details.contextTokens / details.contextWindow) * 100))
-      : null,
-  );
   const tokens = $derived(
     details.contextTokens != null
       ? new Intl.NumberFormat(locale, { notation: 'compact' }).format(details.contextTokens)
       : null,
   );
-  // Claude Code counts the cost in US dollars.
-  const cost = $derived(
-    details.costMilliUsd != null
-      ? new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(
-          details.costMilliUsd / 1000,
-        )
-      : null,
-  );
+  const cost = $derived(costText(details, locale));
 </script>
 
 <div class="details" role="group" aria-label={t('console.details.label')}>
@@ -104,13 +92,13 @@
     <span class="mode">{modeName(details.permissionMode, t)}</span>
   {/if}
   {#if percent !== null}
-    <span class="context" class:high={percent >= HIGH_PERCENT}>
+    <span class="context" class:high={percent >= CONTEXT_HIGH_PERCENT}>
       <span class="track" aria-hidden="true">
         <span class="fill" style:width="{percent}%"></span>
       </span>
       {t('console.details.context', { percent: `${percent}` })}
     </span>
-    {#if percent >= HIGH_PERCENT}
+    {#if percent >= CONTEXT_HIGH_PERCENT}
       <button
         type="button"
         class="compact"

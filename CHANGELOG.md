@@ -17,6 +17,9 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Der Schriftzug im Kopf erscheint beim Start aus dem Unscharfen, leuchtet kurz auf und ein Lichtstreifen läuft darüber, statt zu flackern
 - chore: Strg+Klick auf einen Link öffnet den Browser auch aus dem mit `make dev` gestarteten Tower
 - feat: Über einem Link zeigt der Zeiger bei gedrückter Strg-Taste die Hand
+- feat: Projekte in der Seitenleiste lassen sich ein- und ausklappen; eingeklappt zeigt die Zeile je Session einen Punkt in der Farbe ihres Zustands, am Projekt stehen sein Branch und ein Plus für eine neue Session
+- feat: Ein Klick auf den Namen eines Projekts zeigt rechts dessen Übersicht: Sessions als Karten, Branch, Stashes, letzte Änderungen und fortsetzbare Sessions
+- fix: Die Titelleiste nennt immer das Projekt dessen, was rechts steht, statt eines getrennt angeklickten Projekts
 
 ## [0.3.0] - 2026-12-10
 

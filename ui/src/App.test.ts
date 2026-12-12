@@ -12,6 +12,8 @@ import { MemoryState } from './lib/memory.svelte';
 import { UpdateState } from './lib/update.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
 import { ProjectsState } from './lib/projects.svelte';
+import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
+import { ProjectOverviewState } from './lib/projectOverview.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionsState } from './lib/sessions.svelte';
 import { StashesState } from './lib/stashes.svelte';
@@ -69,6 +71,8 @@ async function props() {
     update,
     search,
     globalSearch,
+    overview: new ProjectOverviewState(bridge),
+    collapsedProjects: new CollapsedProjectsState(),
     windowFrame: bridge,
   };
 }
@@ -101,14 +105,98 @@ describe('App', () => {
     expect(await screen.findAllByText('neues-projekt')).not.toHaveLength(0);
   });
 
-  it('shows the branch of the selected project next to its name', async () => {
+  it('names in the title bar the project the right side belongs to, with its branch', async () => {
     const all = await props();
     render(App, { props: all });
-    expect(screen.queryByText('feature/usage')).toBeNull();
+    const titleBar = within(document.querySelector('header') as HTMLElement);
+    expect(titleBar.queryByText('fb-dashboard')).toBeNull();
+
+    await fireEvent.click(screen.getByText('Räum die Abhängigkeiten auf'));
+
+    expect(await titleBar.findByText('fb-dashboard')).toBeTruthy();
+    expect(titleBar.getByText('feature/usage')).toBeTruthy();
+  });
+
+  it('shows the overview of a project in the place of the console when its name is clicked', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(screen.getByText('Welche Befehle hat das Makefile?'));
 
     await fireEvent.click(screen.getByText('fb-dashboard'));
 
-    expect(await screen.findByText('feature/usage')).toBeTruthy();
+    const overview = await screen.findByRole('region', {
+      name: t('projects.overview.label', { name: 'fb-dashboard' }),
+    });
+    expect(within(overview).getByText('Richte das Linting ein')).toBeTruthy();
+    expect(all.sessions.selectedId).toBeNull();
+    const titleBar = within(document.querySelector('header') as HTMLElement);
+    expect(titleBar.getByText('fb-dashboard')).toBeTruthy();
+    expect(titleBar.queryByText(t('files.open'))).toBeNull();
+  });
+
+  it('opens a session from its card in the overview', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(screen.getByText('fb-dashboard'));
+    const overview = await screen.findByRole('region', {
+      name: t('projects.overview.label', { name: 'fb-dashboard' }),
+    });
+
+    await fireEvent.click(within(overview).getByText('Richte das Linting ein'));
+
+    await waitFor(() => expect(all.sessions.selected?.title).toBe('Richte das Linting ein'));
+    expect(screen.queryByRole('region', { name: /fb-dashboard/ })).toBeNull();
+  });
+
+  it('shows the overview of its project when the shown session is closed', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    const title = 'Grundgerüst für Tauri und Svelte';
+    await fireEvent.click(screen.getByText(title));
+
+    await fireEvent.click(screen.getByLabelText(t('sessions.menu', { title })));
+    await fireEvent.click(screen.getByLabelText(t('sessions.close.label', { title })));
+
+    expect(
+      await screen.findByRole('region', {
+        name: t('projects.overview.label', { name: 'claude-code-tower' }),
+      }),
+    ).toBeTruthy();
+  });
+
+  it('takes up an earlier session from the overview and shows it', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(screen.getByText('claude-code-tower'));
+    const overview = await screen.findByRole('region', {
+      name: t('projects.overview.label', { name: 'claude-code-tower' }),
+    });
+
+    await fireEvent.click(await within(overview).findByText('Projekte in der Seitenleiste'));
+
+    await waitFor(() => expect(all.sessions.selected?.title).toBe('Projekte in der Seitenleiste'));
+  });
+
+  it('reads the changes of an overview once, not with every change of a session', async () => {
+    const all = await props();
+    const read = vi.spyOn(all.overview, 'show');
+    render(App, { props: all });
+    await fireEvent.click(screen.getByText('fb-dashboard'));
+    await waitFor(() =>
+      expect(read).toHaveBeenLastCalledWith(
+        expect.objectContaining({ path: '/home/beispiel/Projekte/fb-dashboard' }),
+      ),
+    );
+    const calls = read.mock.calls.length;
+
+    await all.projects.load();
+    await all.sessions.load();
+
+    expect(read.mock.calls.length).toBe(calls);
   });
 
   it('counts the sessions by state in the footer', async () => {

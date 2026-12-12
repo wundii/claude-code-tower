@@ -13,6 +13,8 @@ import { MemoryState } from './lib/memory.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
 import { projectErrorText } from './lib/projectErrors';
 import { ProjectsState } from './lib/projects.svelte';
+import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
+import { ProjectOverviewState } from './lib/projectOverview.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionsState } from './lib/sessions.svelte';
 import { StashesState } from './lib/stashes.svelte';
@@ -99,6 +101,9 @@ const sessionFiles = new SessionFilesState(bridge, () =>
   toasts.show('error', t('files.discard.error')),
 );
 const conflicts = new FileConflictsState(bridge);
+const overview = new ProjectOverviewState(bridge);
+// Which projects of the side bar are collapsed is the UI's own to keep.
+const collapsedProjects = new CollapsedProjectsState(kept);
 // What a session does to files shows when it stops working; then both ask the core again.
 bridge.onSessionChanged((session) => {
   void sessionFiles.sessionChanged(session);
@@ -133,6 +138,8 @@ export default mount(App, {
     update,
     search,
     globalSearch,
+    overview,
+    collapsedProjects,
     windowFrame: bridge,
     kept,
   },

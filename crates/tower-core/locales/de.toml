@@ -13,6 +13,19 @@ add = "Projekt hinzufügen"
 remove = "{name} entfernen"
 menu = "Aktionen für {name}"
 folder_missing = "Ordner fehlt"
+collapse = "{name} einklappen"
+expand = "{name} aufklappen"
+new_session = "Neue Session in {name}"
+
+[projects.overview]
+label = "Übersicht von {name}"
+sessions = "Sessions"
+no_sessions = "Noch keine Session in diesem Projekt."
+folder_missing = "Der Ordner dieses Projekts fehlt. Hier lässt sich nichts starten."
+changes = "Zuletzt geändert"
+no_changes = "Noch keine Änderungen."
+loading = "Wird gelesen …"
+suggestion = "Vorschlag: {text}"
 
 [projects.empty]
 title = "Noch keine Projekte"

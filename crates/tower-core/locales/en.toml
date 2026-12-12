@@ -12,6 +12,19 @@ add = "Add project"
 remove = "Remove {name}"
 menu = "Actions for {name}"
 folder_missing = "Folder missing"
+collapse = "Collapse {name}"
+expand = "Expand {name}"
+new_session = "New session in {name}"
+
+[projects.overview]
+label = "Overview of {name}"
+sessions = "Sessions"
+no_sessions = "No session in this project yet."
+folder_missing = "The folder of this project is missing. Nothing can be started here."
+changes = "Recent changes"
+no_changes = "No changes yet."
+loading = "Loading …"
+suggestion = "Suggestion: {text}"
 
 [projects.empty]
 title = "No projects yet"

@@ -662,11 +662,38 @@ pub enum TextKey {
     /// Takes `{number}`.
     #[serde(rename = "console.paste.remove")]
     ConsolePasteRemove,
+    /// Takes `{name}`.
+    #[serde(rename = "projects.collapse")]
+    ProjectsCollapse,
+    /// Takes `{name}`.
+    #[serde(rename = "projects.expand")]
+    ProjectsExpand,
+    /// Takes `{name}`.
+    #[serde(rename = "projects.new_session")]
+    ProjectsNewSession,
+    /// Takes `{name}`.
+    #[serde(rename = "projects.overview.label")]
+    ProjectsOverviewLabel,
+    #[serde(rename = "projects.overview.sessions")]
+    ProjectsOverviewSessions,
+    #[serde(rename = "projects.overview.no_sessions")]
+    ProjectsOverviewNoSessions,
+    #[serde(rename = "projects.overview.folder_missing")]
+    ProjectsOverviewFolderMissing,
+    #[serde(rename = "projects.overview.changes")]
+    ProjectsOverviewChanges,
+    #[serde(rename = "projects.overview.no_changes")]
+    ProjectsOverviewNoChanges,
+    #[serde(rename = "projects.overview.loading")]
+    ProjectsOverviewLoading,
+    /// Takes `{text}`.
+    #[serde(rename = "projects.overview.suggestion")]
+    ProjectsOverviewSuggestion,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 291] = [
+    pub const ALL: [TextKey; 302] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -958,6 +985,17 @@ impl TextKey {
         TextKey::ConsolePasteChip,
         TextKey::ConsolePasteShow,
         TextKey::ConsolePasteRemove,
+        TextKey::ProjectsCollapse,
+        TextKey::ProjectsExpand,
+        TextKey::ProjectsNewSession,
+        TextKey::ProjectsOverviewLabel,
+        TextKey::ProjectsOverviewSessions,
+        TextKey::ProjectsOverviewNoSessions,
+        TextKey::ProjectsOverviewFolderMissing,
+        TextKey::ProjectsOverviewChanges,
+        TextKey::ProjectsOverviewNoChanges,
+        TextKey::ProjectsOverviewLoading,
+        TextKey::ProjectsOverviewSuggestion,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -1257,6 +1295,17 @@ impl TextKey {
             TextKey::ConsolePasteChip => "console.paste.chip",
             TextKey::ConsolePasteShow => "console.paste.show",
             TextKey::ConsolePasteRemove => "console.paste.remove",
+            TextKey::ProjectsCollapse => "projects.collapse",
+            TextKey::ProjectsExpand => "projects.expand",
+            TextKey::ProjectsNewSession => "projects.new_session",
+            TextKey::ProjectsOverviewLabel => "projects.overview.label",
+            TextKey::ProjectsOverviewSessions => "projects.overview.sessions",
+            TextKey::ProjectsOverviewNoSessions => "projects.overview.no_sessions",
+            TextKey::ProjectsOverviewFolderMissing => "projects.overview.folder_missing",
+            TextKey::ProjectsOverviewChanges => "projects.overview.changes",
+            TextKey::ProjectsOverviewNoChanges => "projects.overview.no_changes",
+            TextKey::ProjectsOverviewLoading => "projects.overview.loading",
+            TextKey::ProjectsOverviewSuggestion => "projects.overview.suggestion",
         }
     }
 }

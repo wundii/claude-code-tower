@@ -172,6 +172,14 @@ export class SessionsState {
     await this.loadCommands();
   }
 
+  /** Shows no session any more. The session itself goes on as before. */
+  deselect(): void {
+    this.selectedId = null;
+    this.conversation = [];
+    this.toolCallId = null;
+    this.commands = [];
+  }
+
   /**
    * Reads the commands of the selected session anew. A process names them when it starts, so
    * they can have changed since the session was selected.

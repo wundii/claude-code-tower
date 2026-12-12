@@ -37,6 +37,9 @@
   import WindowControls from './lib/WindowControls.svelte';
   import type { UsageState } from './lib/usage.svelte';
   import type { ProjectsState } from './lib/projects.svelte';
+  import type { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
+  import ProjectOverview from './lib/ProjectOverview.svelte';
+  import type { ProjectOverviewState } from './lib/projectOverview.svelte';
   import TimelineDialog from './lib/TimelineDialog.svelte';
   import type { TimelineState } from './lib/timeline.svelte';
   import ToastStack from './lib/ToastStack.svelte';
@@ -60,6 +63,8 @@
     update,
     search,
     globalSearch,
+    overview,
+    collapsedProjects,
     windowFrame,
     kept = KEEPS_NOTHING,
   }: {
@@ -82,6 +87,10 @@
     search: SessionSearchState;
     /** The search over all sessions. */
     globalSearch: GlobalSearchState;
+    /** What the overview of a project shows besides its sessions. */
+    overview: ProjectOverviewState;
+    /** Which projects of the side bar are collapsed. */
+    collapsedProjects: CollapsedProjectsState;
     windowFrame: WindowFrame;
     /** Where the UI keeps things of the display across restarts. */
     kept?: Kept;
@@ -131,9 +140,31 @@
     kept.write(SIDEBAR_WIDTH, `${width}`);
   }
 
+  // The project the right side belongs to (spec 0017, A2): the one of the shown session, or
+  // the one whose overview is shown.
   const selectedProject = $derived(
     projects.list.find((project) => project.path === projects.selectedPath) ?? null,
   );
+
+  // The project follows the shown session, from wherever it was opened. When the session is
+  // closed, the overview of its project takes its place.
+  $effect(() => {
+    const shown = sessions.selected;
+    if (shown !== null) projects.select(shown.projectPath);
+  });
+
+  /** The project whose overview is shown: only while no session is. */
+  const overviewProject = $derived(sessions.selected === null ? selectedProject : null);
+  // The folder alone, so that the overview is read when another project is shown, and not
+  // each time the projects are read anew.
+  const overviewPath = $derived(overviewProject?.path ?? null);
+  const overviewFolderMissing = $derived(overviewProject?.folderMissing ?? false);
+
+  $effect(() => {
+    void overview.show(
+      overviewPath === null ? null : { path: overviewPath, folderMissing: overviewFolderMissing },
+    );
+  });
 
   /** Ctrl+Shift+F opens the search over all sessions. */
   function onShortcut(event: KeyboardEvent) {
@@ -277,6 +308,7 @@
             onSessionFiles={(session) =>
               void sessionFiles.open(session, session.title ?? t('sessions.untitled'))}
             {conflicts}
+            collapsed={collapsedProjects}
           />
         </div>
         <UsagePanel
@@ -298,7 +330,7 @@
       />
     {/if}
 
-    <main class:empty={!sessions.selected}>
+    <main class:empty={!sessions.selected && !overviewProject}>
       {#if sessions.selected}
         <Console
           {sessions}
@@ -309,6 +341,23 @@
           {t}
           onOpenFile={(path) => void file.open(path, sessions.selected?.projectPath ?? null)}
         />
+      {:else if overviewProject}
+        {@const project = overviewProject}
+        <div class="overview">
+          <ProjectOverview
+            {project}
+            sessions={sessions.ofProject(project.path)}
+            {overview}
+            {conflicts}
+            locale={shell.locale}
+            {t}
+            onOpenSession={(session) => void sessions.select(session.id)}
+            onResume={(session) => void sessions.open({ kind: 'resume', project, session })}
+            onNewSession={() => newSession.open(project)}
+            onTimeline={() => void timeline.openProject(project)}
+            onStashes={() => void stashes.open(project)}
+          />
+        </div>
       {:else}
         <div class="centered">
           <EmptyState title={t('console.empty.title')} hint={t('console.empty.hint')} />
@@ -471,9 +520,6 @@
         drop-shadow(0 0 24px color-mix(in srgb, var(--color-brand-primary) 100%, transparent));
     }
 
-    19%,
-    21%,
-    62%,
     100% {
       opacity: 1;
       transform: none;
@@ -621,6 +667,12 @@
     position: absolute;
     inset: 0;
     z-index: 10;
+  }
+
+  /* The overview of a project scrolls on its own, like the conversation. */
+  .overview {
+    height: 100%;
+    overflow-y: auto;
   }
 
   main.empty {

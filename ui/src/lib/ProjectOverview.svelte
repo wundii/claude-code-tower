@@ -1,0 +1,564 @@
+<script lang="ts">
+  // A project at a glance, in the place of the console (spec 0017): its sessions as cards,
+  // its branch and stashes, its latest changes and the earlier sessions that can be taken up.
+  import type { Locale, Project, ResumableSession, Session } from './bridge';
+  import type { FileConflictsState } from './fileConflicts.svelte';
+  import type { Translate } from './i18n';
+  import { modelName } from './modelName';
+  import type { ProjectOverviewState } from './projectOverview.svelte';
+  import { CONTEXT_HIGH_PERCENT, contextPercent, costText } from './sessionFigures';
+  import SessionMark from './SessionMark.svelte';
+  import { conflictText, signalOf, signalText } from './sessionSignal';
+  import { isFileChange, pathInProject, TIMELINE_KINDS } from './timelineKinds';
+
+  let {
+    project,
+    sessions,
+    overview,
+    conflicts,
+    locale,
+    t,
+    onOpenSession,
+    onResume,
+    onNewSession,
+    onTimeline,
+    onStashes,
+  }: {
+    project: Project;
+    /** The sessions of the project, in the order of the side bar. */
+    sessions: Session[];
+    /** The latest changes and the earlier sessions of the project. */
+    overview: ProjectOverviewState;
+    /** Which sessions write to the same files as another one. */
+    conflicts: FileConflictsState;
+    locale: Locale;
+    t: Translate;
+    /** Shows the session in the console. */
+    onOpenSession: (session: Session) => void;
+    /** Takes up an earlier session of the project's folder. */
+    onResume: (session: ResumableSession) => void;
+    onNewSession: () => void;
+    onTimeline: () => void;
+    onStashes: () => void;
+  } = $props();
+
+  const dateTime = $derived(
+    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }),
+  );
+</script>
+
+<section class="overview" aria-label={t('projects.overview.label', { name: project.name })}>
+  <header>
+    <h2>{project.name}</h2>
+    {#if project.branch != null}
+      <span class="branch">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <circle cx="3" cy="2.5" r="1.5" stroke="currentColor" />
+          <circle cx="3" cy="9.5" r="1.5" stroke="currentColor" />
+          <circle cx="9" cy="4" r="1.5" stroke="currentColor" />
+          <path d="M3 4v4M9 5.5c0 2-3 1.5-6 2.5" stroke="currentColor" />
+        </svg>
+        {project.branch}
+      </span>
+    {/if}
+    {#if project.folderMissing}
+      <span class="badge">{t('projects.folder_missing')}</span>
+    {/if}
+    <span class="spacer"></span>
+    {#if project.stashes > 0}
+      <button type="button" class="quiet" onclick={onStashes}>
+        {t('stashes.open', { count: `${project.stashes}` })}
+      </button>
+    {/if}
+    <button type="button" class="quiet" onclick={onTimeline}>{t('timeline.open')}</button>
+    {#if !project.folderMissing}
+      <button type="button" class="primary" onclick={onNewSession}>
+        {t('sessions.new.open')}
+      </button>
+    {/if}
+  </header>
+  <p class="path">{project.path}</p>
+
+  <h3>{t('projects.overview.sessions')}</h3>
+  {#if sessions.length === 0}
+    <p class="note">
+      {project.folderMissing
+        ? t('projects.overview.folder_missing')
+        : t('projects.overview.no_sessions')}
+    </p>
+  {:else}
+    <ul class="cards">
+      {#each sessions as session (session.id)}
+        {@const signal = signalOf(session)}
+        {@const percent = contextPercent(session.details)}
+        {@const cost = costText(session.details, locale)}
+        {@const conflict = conflictText(conflicts, session, t)}
+        <li>
+          <button
+            type="button"
+            class="card {signal}"
+            class:muted={session.muted}
+            onclick={() => onOpenSession(session)}
+          >
+            <span class="top">
+              <span class="dot" aria-hidden="true"></span>
+              {#if session.pinned}
+                <SessionMark kind="pinned" label={t('sessions.pin.mark')} />
+              {/if}
+              <span class="title">{session.title ?? t('sessions.untitled')}</span>
+              <span class="state">
+                {#if conflict !== null}
+                  <SessionMark
+                    kind="conflict"
+                    label={t('sessions.conflict_mark')}
+                    title={conflict}
+                  />
+                {/if}
+                {#if session.muted}
+                  <SessionMark kind="muted" label={t('sessions.mute.mark')} />
+                {/if}
+                {t(signalText(signal))}
+              </span>
+            </span>
+            {#if session.suggestion}
+              <span class="line">
+                {t('projects.overview.suggestion', { text: session.suggestion })}
+              </span>
+            {/if}
+            <span class="figures">
+              {#if session.details.model}
+                <span>{modelName(session.details.model)}</span>
+              {/if}
+              {#if percent !== null}
+                <span class="context" class:high={percent >= CONTEXT_HIGH_PERCENT}>
+                  <span class="bar" aria-hidden="true">
+                    <span class="fill" style:width="{percent}%"></span>
+                  </span>
+                  {t('console.details.context', { percent: `${percent}` })}
+                </span>
+              {/if}
+              {#if cost !== null}
+                <span class="cost" title={t('console.details.cost', { amount: cost })}>{cost}</span>
+              {/if}
+            </span>
+          </button>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+
+  {#if !project.folderMissing}
+    <div class="columns">
+      <div>
+        <h3>{t('projects.overview.changes')}</h3>
+        {#if overview.loading}
+          <p class="note">{t('projects.overview.loading')}</p>
+        {:else if overview.changes.length === 0}
+          <p class="note">{t('projects.overview.no_changes')}</p>
+        {:else}
+          <ul class="rows">
+            {#each overview.changes as entry, index (index)}
+              {@const kind = TIMELINE_KINDS[entry.event.kind]}
+              {@const at = entry.event.atSeconds}
+              <li class="change {kind.tone}">
+                <time>{at != null ? dateTime.format(at * 1000) : ''}</time>
+                <span class="what">
+                  <span class="kind">{t(kind.text)}</span>
+                  <span class="subject" title={entry.event.subject}>
+                    {isFileChange(entry.event.kind)
+                      ? pathInProject(entry.event.subject, project.path)
+                      : entry.event.subject}
+                  </span>
+                  <span class="by">{entry.sessionTitle ?? t('sessions.untitled')}</span>
+                </span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+      <div>
+        <h3>{t('sessions.new.resume.title')}</h3>
+        {#if overview.loading}
+          <p class="note">{t('projects.overview.loading')}</p>
+        {:else if overview.resumable.length === 0}
+          <p class="note">{t('sessions.new.resume.empty')}</p>
+        {:else}
+          <ul class="rows">
+            {#each overview.resumable as earlier (earlier.sessionId)}
+              <li>
+                <button
+                  type="button"
+                  class="earlier"
+                  disabled={earlier.runningOutside}
+                  onclick={() => onResume(earlier)}
+                >
+                  <span class="title">{earlier.title}</span>
+                  {#if earlier.runningOutside}
+                    <span class="badge">{t('sessions.new.running_outside')}</span>
+                  {/if}
+                  <time>{dateTime.format(earlier.lastActiveSeconds * 1000)}</time>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+    </div>
+  {/if}
+</section>
+
+<style>
+  .overview {
+    max-width: 1040px;
+    padding: 24px 28px 32px;
+  }
+
+  button {
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  h2 {
+    margin: 0 4px 0 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-text-strong);
+  }
+
+  .spacer {
+    flex: 1;
+  }
+
+  .branch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-brand-secondary-end);
+    border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
+    border-radius: 999px;
+  }
+
+  .badge {
+    flex: none;
+    padding: 1px 7px;
+    font-size: 11px;
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 999px;
+  }
+
+  .quiet {
+    height: 28px;
+    padding: 0 12px;
+    color: var(--color-text-normal);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 6px;
+  }
+
+  .quiet:hover {
+    color: var(--color-text-strong);
+    border-color: var(--color-brand-primary);
+  }
+
+  .primary {
+    height: 30px;
+    padding: 0 14px;
+    font-weight: 700;
+    color: var(--color-surface-ink);
+    background: linear-gradient(
+      90deg,
+      var(--color-brand-secondary),
+      var(--color-brand-secondary-end)
+    );
+    border-radius: 8px;
+    box-shadow: 0 0 18px color-mix(in srgb, var(--color-brand-secondary-end) 45%, transparent);
+  }
+
+  .path {
+    margin: 4px 0 0;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-text-faint);
+  }
+
+  h3 {
+    margin: 26px 0 10px;
+    font-family: var(--font-code);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--color-text-faint);
+    text-transform: uppercase;
+  }
+
+  .note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    --state: var(--color-signal-ended);
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 13px 14px;
+    text-align: left;
+    background: var(--color-surface-panel);
+    border: 1px solid var(--color-surface-line);
+    border-left: 3px solid var(--state);
+    border-radius: 10px;
+    transition:
+      background 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .card:hover {
+    background: var(--color-surface-raised);
+    border-top-color: var(--color-surface-line-strong);
+    border-right-color: var(--color-surface-line-strong);
+    border-bottom-color: var(--color-surface-line-strong);
+  }
+
+  .card.working {
+    --state: var(--color-signal-working);
+  }
+
+  .card.yourTurn {
+    --state: var(--color-signal-your-turn);
+  }
+
+  .card.needsYou {
+    --state: var(--color-signal-needs-you);
+
+    box-shadow: 0 0 18px color-mix(in srgb, var(--color-signal-needs-you) 22%, transparent);
+  }
+
+  .card.inTerminal,
+  .card.background {
+    --state: var(--color-signal-background);
+  }
+
+  /* A muted session does not ask for attention: no colour of its state, no glow. */
+  .card.muted {
+    --state: var(--color-text-muted);
+
+    box-shadow: none;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: var(--state);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--state);
+  }
+
+  .card.resting .dot,
+  .card.muted .dot {
+    box-shadow: none;
+  }
+
+  .title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card .title {
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .state {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: var(--state);
+  }
+
+  .line {
+    overflow: hidden;
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .figures {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 16px;
+    margin-top: auto;
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: var(--color-text-faint);
+  }
+
+  .context {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bar {
+    width: 54px;
+    height: 4px;
+    overflow: hidden;
+    background: var(--color-surface-raised);
+    border-radius: 2px;
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--color-brand-secondary-end);
+    border-radius: 2px;
+  }
+
+  .context.high {
+    color: var(--color-signal-your-turn);
+  }
+
+  .context.high .fill {
+    background: var(--color-signal-your-turn);
+  }
+
+  .cost {
+    margin-left: auto;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .rows li {
+    border-bottom: 1px solid var(--color-surface-line);
+  }
+
+  time {
+    flex: none;
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: var(--color-text-faint);
+    white-space: nowrap;
+  }
+
+  .change {
+    --tone: var(--color-brand-secondary-end);
+
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+    padding: 6px 0;
+    font-size: 12.5px;
+  }
+
+  .change.made {
+    --tone: var(--color-feedback-success);
+  }
+
+  .change.gone {
+    --tone: var(--color-feedback-error);
+  }
+
+  .change.sent {
+    --tone: var(--color-brand-highlight);
+  }
+
+  .what {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  .kind {
+    color: var(--tone);
+  }
+
+  .subject {
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-code);
+    font-size: 11.5px;
+    color: var(--color-text-normal);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .by {
+    width: 100%;
+    overflow: hidden;
+    font-size: 11.5px;
+    color: var(--color-text-faint);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .earlier {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 6px;
+    font-size: 12.5px;
+    text-align: left;
+    border-radius: 6px;
+  }
+
+  .earlier:hover:not(:disabled) {
+    color: var(--color-text-strong);
+    background: var(--color-surface-hover);
+  }
+
+  .earlier:disabled {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+  }
+</style>

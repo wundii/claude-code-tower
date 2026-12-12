@@ -293,7 +293,18 @@
     "console.paste.placeholder": "[Eingefügter Text #{number} · Zeilen: {lines} · Zeichen: {characters}]",
     "console.paste.chip": "Text {number}",
     "console.paste.show": "Eingefügten Text {number} ansehen",
-    "console.paste.remove": "Eingefügten Text {number} entfernen"
+    "console.paste.remove": "Eingefügten Text {number} entfernen",
+    "projects.collapse": "{name} einklappen",
+    "projects.expand": "{name} aufklappen",
+    "projects.new_session": "Neue Session in {name}",
+    "projects.overview.label": "Übersicht von {name}",
+    "projects.overview.sessions": "Sessions",
+    "projects.overview.no_sessions": "Noch keine Session in diesem Projekt.",
+    "projects.overview.folder_missing": "Der Ordner dieses Projekts fehlt. Hier lässt sich nichts starten.",
+    "projects.overview.changes": "Zuletzt geändert",
+    "projects.overview.no_changes": "Noch keine Änderungen.",
+    "projects.overview.loading": "Wird gelesen …",
+    "projects.overview.suggestion": "Vorschlag: {text}"
   },
   "theme": {
     "id": "default",

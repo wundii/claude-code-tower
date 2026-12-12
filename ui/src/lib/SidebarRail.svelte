@@ -1,7 +1,8 @@
 <script lang="ts">
   // The side bar when it is collapsed: a narrow rail. Each project is a badge with its
-  // initials, each session a dot in the colour of its state, and the limits are rings. A
-  // click on the rings of an account asks Claude Code for its values as they are now.
+  // initials (a click shows the project's overview, spec 0017), each session a dot in the
+  // colour of its state, and the limits are rings. A click on the rings of an account asks
+  // Claude Code for its values as they are now.
   import type { AccountUsage, Limit, Locale, Session } from './bridge';
   import type { Translate } from './i18n';
   import type { ProjectsState } from './projects.svelte';
@@ -43,6 +44,16 @@
     return letters.toUpperCase();
   }
 
+  /** Shows the overview of the project in the place of the console. */
+  function showOverview(projectPath: string) {
+    sessions.deselect();
+    projects.select(projectPath);
+  }
+
+  function showsOverview(projectPath: string): boolean {
+    return sessions.selected === null && projectPath === projects.selectedPath;
+  }
+
   function pick(session: Session) {
     projects.select(session.projectPath);
     void sessions.select(session.id);
@@ -66,10 +77,11 @@
           type="button"
           class="badge"
           class:selected={project.path === projects.selectedPath}
+          aria-current={showsOverview(project.path) ? 'true' : undefined}
           class:missing={project.folderMissing}
           aria-label={project.name}
           title={project.name}
-          onclick={() => projects.select(project.path)}
+          onclick={() => showOverview(project.path)}
         >
           {initials(project.name)}
         </button>

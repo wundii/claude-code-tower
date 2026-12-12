@@ -7,16 +7,40 @@ test('the empty window', async ({ page }) => {
   await expect(page).toHaveScreenshot('shell-empty.png');
 });
 
-test('projects in the side bar, one selected, one with a missing folder', async ({ page }) => {
+test('projects in the side bar, the overview of one, one with a missing folder', async ({
+  page,
+}) => {
   await page.goto('/');
 
-  await page
-    .getByRole('button', { name: /fb-dashboard/ })
-    .first()
-    .click();
+  await page.getByText('fb-dashboard', { exact: true }).first().click();
 
   await expect(page.getByText('Ordner fehlt')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Übersicht von fb-dashboard' })).toBeVisible();
   await expect(page).toHaveScreenshot('projects.png');
+});
+
+test('the overview of a project with its sessions, changes and earlier sessions', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  await page.getByText('claude-code-tower', { exact: true }).first().click();
+
+  const overview = page.getByRole('region', { name: 'Übersicht von claude-code-tower' });
+  await expect(overview.getByText('Projekte in der Seitenleiste')).toBeVisible();
+  await expect(page).toHaveScreenshot('project-overview.png');
+});
+
+test('a collapsed project shows a dot for each session and carries the selection', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByText('Richte das Linting ein').first().click();
+
+  await page.getByRole('button', { name: 'fb-dashboard einklappen' }).click();
+
+  await expect(page.getByRole('button', { name: 'fb-dashboard aufklappen' })).toBeVisible();
+  await expect(page).toHaveScreenshot('project-collapsed.png');
 });
 
 test('a project that was just added is selected', async ({ page }) => {

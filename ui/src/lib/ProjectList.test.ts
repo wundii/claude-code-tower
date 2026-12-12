@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import ProjectList from './ProjectList.svelte';
 import { createExampleBridge } from './bridge';
 import type { Bridge } from './bridge';
+import { CollapsedProjectsState } from './collapsedProjects.svelte';
 import { createTranslate } from './i18n';
 import { FileConflictsState } from './fileConflicts.svelte';
 import { ProjectsState } from './projects.svelte';
@@ -23,6 +24,7 @@ async function show(bridge: Bridge) {
   await projects.load();
   const sessions = new SessionsState(bridge);
   await sessions.load();
+  const collapsed = new CollapsedProjectsState();
 
   render(ProjectList, {
     props: {
@@ -35,10 +37,12 @@ async function show(bridge: Bridge) {
       onSessionTimeline,
       onSessionFiles,
       conflicts,
+      collapsed,
     },
   });
 
   return {
+    collapsed,
     projects,
     sessions,
     t,
@@ -75,12 +79,102 @@ describe('ProjectList', () => {
     expect(screen.getAllByText(t('projects.folder_missing'))).toHaveLength(1);
   });
 
-  it('selects the project that is clicked', async () => {
-    const { projects } = await show(createExampleBridge());
+  it('shows the overview of the project whose name is clicked: no session is shown any more', async () => {
+    const { projects, sessions } = await show(createExampleBridge());
+    await fireEvent.click(screen.getByText('Welche Befehle hat das Makefile?'));
 
     await fireEvent.click(screen.getByText('fb-dashboard'));
 
     expect(projects.selectedPath).toBe('/home/beispiel/Projekte/fb-dashboard');
+    expect(sessions.selectedId).toBeNull();
+    const name = screen.getByText('fb-dashboard');
+    expect(name.closest('button')?.getAttribute('aria-current')).toBe('true');
+    expect(name.closest('.row')?.hasAttribute('data-marked')).toBe(true);
+  });
+
+  it('shows the branch of a project behind its name', async () => {
+    await show(createExampleBridge());
+
+    expect(screen.getByText('fb-dashboard').closest('button')?.textContent).toContain(
+      'feature/usage',
+    );
+  });
+
+  it('collapses a project to its row and shows a dot for each hidden session', async () => {
+    const { t } = await show(createExampleBridge());
+    const arrow = screen.getByLabelText(t('projects.collapse', { name: 'fb-dashboard' }));
+    expect(arrow.getAttribute('aria-expanded')).toBe('true');
+
+    await fireEvent.click(arrow);
+
+    expect(screen.queryByText('Richte das Linting ein')).toBeNull();
+    expect(screen.getByText('Welche Befehle hat das Makefile?')).toBeTruthy();
+    const row = screen.getByText('fb-dashboard').closest('.row') as HTMLElement;
+    const dots = [...row.querySelectorAll('.dots .dot')];
+    expect(dots.map((dot) => dot.getAttribute('title'))).toEqual([
+      'Räum die Abhängigkeiten auf',
+      'Aktualisiere die Abhängigkeiten',
+      'Richte das Linting ein',
+    ]);
+    expect(dots[0]?.classList.contains('muted')).toBe(true);
+    expect(dots[1]?.classList.contains('needsYou')).toBe(true);
+    expect(
+      screen
+        .getByLabelText(t('projects.expand', { name: 'fb-dashboard' }))
+        .getAttribute('aria-expanded'),
+    ).toBe('false');
+  });
+
+  it('opens a collapsed project again', async () => {
+    const { t } = await show(createExampleBridge());
+    await fireEvent.click(screen.getByLabelText(t('projects.collapse', { name: 'fb-dashboard' })));
+
+    await fireEvent.click(screen.getByLabelText(t('projects.expand', { name: 'fb-dashboard' })));
+
+    expect(screen.getByText('Richte das Linting ein')).toBeTruthy();
+  });
+
+  it('has no arrow at a project without sessions', async () => {
+    const { t } = await show(createExampleBridge());
+
+    expect(
+      screen.queryByLabelText(t('projects.collapse', { name: 'altes-experiment' })),
+    ).toBeNull();
+  });
+
+  it('puts the selection on the row of a collapsed project that holds the shown session', async () => {
+    const { t, sessions } = await show(createExampleBridge());
+    await fireEvent.click(screen.getByText('Richte das Linting ein'));
+    const row = screen.getByText('fb-dashboard').closest('.row') as HTMLElement;
+    expect(row.hasAttribute('data-marked')).toBe(false);
+
+    await fireEvent.click(screen.getByLabelText(t('projects.collapse', { name: 'fb-dashboard' })));
+
+    expect(row.hasAttribute('data-marked')).toBe(true);
+    expect(sessions.selected?.title).toBe('Richte das Linting ein');
+  });
+
+  it('leaves a collapsed project collapsed when a session in it is shown', async () => {
+    const { t, sessions, collapsed } = await show(createExampleBridge());
+    await fireEvent.click(screen.getByLabelText(t('projects.collapse', { name: 'fb-dashboard' })));
+
+    await sessions.select('beispiel-5');
+
+    expect(collapsed.has('/home/beispiel/Projekte/fb-dashboard')).toBe(true);
+    expect(screen.queryByText('Richte das Linting ein')).toBeNull();
+  });
+
+  it('asks for a new session from the plus of a project, which a missing folder lacks', async () => {
+    const { t, onNewSession } = await show(createExampleBridge());
+
+    await fireEvent.click(
+      screen.getByLabelText(t('projects.new_session', { name: 'fb-dashboard' })),
+    );
+
+    expect(onNewSession).toHaveBeenCalledWith(expect.objectContaining({ name: 'fb-dashboard' }));
+    expect(
+      screen.queryByLabelText(t('projects.new_session', { name: 'altes-experiment' })),
+    ).toBeNull();
   });
 
   it('removes a project', async () => {

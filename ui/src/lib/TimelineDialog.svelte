@@ -1,9 +1,10 @@
 <script lang="ts">
   // What a session or the sessions of a project changed: files, branches, commits, pushes and
   // stashes, the oldest at the top. It opens at the newest.
-  import type { Locale, TextKey, TimelineEntry, TimelineKind } from './bridge';
+  import type { Locale, TextKey, TimelineEntry } from './bridge';
   import type { Translate } from './i18n';
   import type { TimelineState } from './timeline.svelte';
+  import { isFileChange, pathInProject, TIMELINE_KINDS } from './timelineKinds';
   import { countsOf, fits, passes, TIMELINE_FILTERS, type TimelineFilter } from './timelineFilter';
 
   let {
@@ -24,21 +25,6 @@
     /** Opens such a file in the user's editor. */
     onOpenInEditor: (path: string, projectPath: string) => void;
   } = $props();
-
-  const KINDS: Record<TimelineKind, { text: TextKey; tone: 'made' | 'changed' | 'gone' | 'sent' }> =
-    {
-      fileCreated: { text: 'timeline.kind.file_created', tone: 'made' },
-      fileChanged: { text: 'timeline.kind.file_changed', tone: 'changed' },
-      fileDeleted: { text: 'timeline.kind.file_deleted', tone: 'gone' },
-      branchCreated: { text: 'timeline.kind.branch_created', tone: 'made' },
-      branchUpdated: { text: 'timeline.kind.branch_updated', tone: 'changed' },
-      branchDeleted: { text: 'timeline.kind.branch_deleted', tone: 'gone' },
-      commit: { text: 'timeline.kind.commit', tone: 'sent' },
-      push: { text: 'timeline.kind.push', tone: 'sent' },
-      stashCreated: { text: 'timeline.kind.stash_created', tone: 'made' },
-      stashUpdated: { text: 'timeline.kind.stash_updated', tone: 'changed' },
-      stashDeleted: { text: 'timeline.kind.stash_deleted', tone: 'gone' },
-    };
 
   const scope = $derived(timeline.scope);
   const title = $derived(
@@ -63,7 +49,8 @@
   /** The changes that fit the search and the chosen kind. */
   const shown = $derived(
     timeline.entries.filter(
-      (entry) => passes(entry, filter) && fits(entry, query, t(KINDS[entry.event.kind].text)),
+      (entry) =>
+        passes(entry, filter) && fits(entry, query, t(TIMELINE_KINDS[entry.event.kind].text)),
     ),
   );
 
@@ -105,15 +92,9 @@
     return path.split('/').filter(Boolean).pop() ?? path;
   }
 
-  function isFile(kind: TimelineKind): boolean {
-    return kind === 'fileCreated' || kind === 'fileChanged' || kind === 'fileDeleted';
-  }
-
   /** A file's path in two parts: the folder, shown from the project on, and the name. */
   function pathParts(path: string, projectPath: string): { folder: string; name: string } {
-    const inProject = path.startsWith(`${projectPath}/`)
-      ? path.slice(projectPath.length + 1)
-      : path;
+    const inProject = pathInProject(path, projectPath);
     const cut = inProject.lastIndexOf('/') + 1;
 
     return { folder: inProject.slice(0, cut), name: inProject.slice(cut) };
@@ -189,7 +170,7 @@
           {/if}
           <ol>
             {#each group.entries as entry, position (position)}
-              {@const kind = KINDS[entry.event.kind]}
+              {@const kind = TIMELINE_KINDS[entry.event.kind]}
               {@const event = entry.event}
               {#if scope?.kind !== 'session' && entry.sessionId !== group.entries[position - 1]?.sessionId}
                 <li class="by">
@@ -207,7 +188,7 @@
                 <div class="card">
                   <span class="kind">{t(kind.text)}</span>
                   {#snippet subject()}
-                    {#if isFile(event.kind)}
+                    {#if isFileChange(event.kind)}
                       {@const parts = pathParts(event.subject, entry.projectPath)}
                       <span class="folder">{parts.folder}</span><span class="name">
                         {parts.name}

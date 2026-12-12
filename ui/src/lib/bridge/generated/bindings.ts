@@ -1332,7 +1332,17 @@ export type TextKey = "app.name" |
 /**  Takes `{number}`. */
 "console.paste.show" | 
 /**  Takes `{number}`. */
-"console.paste.remove";
+"console.paste.remove" | 
+/**  Takes `{name}`. */
+"projects.collapse" | 
+/**  Takes `{name}`. */
+"projects.expand" | 
+/**  Takes `{name}`. */
+"projects.new_session" | 
+/**  Takes `{name}`. */
+"projects.overview.label" | "projects.overview.sessions" | "projects.overview.no_sessions" | "projects.overview.folder_missing" | "projects.overview.changes" | "projects.overview.no_changes" | "projects.overview.loading" | 
+/**  Takes `{text}`. */
+"projects.overview.suggestion";
 
 /**
  *  A wording for every [`TextKey`]. The core reads texts from it, and the UI receives it as a
