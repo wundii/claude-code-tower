@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-12
+
 - feat: Der Datei-Betrachter zeigt Bilder: groß mit Zoom und Verschieben, Maßen und Dateigröße, darunter die anderen Bilder des Ordners zum Durchblättern
 - feat: Die Antworten auf Rückfragen von Claude stehen in der Unterhaltung hervorgehoben, mit Haken und farbigem Grund
 - fix: Die Kästchen einer Rückfrage mit mehreren Antworten sind auch ohne Haken klar zu sehen
