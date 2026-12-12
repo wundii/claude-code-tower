@@ -2108,7 +2108,7 @@ mod tests {
         setup.claude.print(DONE);
 
         assert_eq!(setup.claude.sent().len(), 2);
-        assert!(setup.sessions.list()[0].queued.is_empty());
+        assert_eq!(setup.sessions.list()[0].queued, [] as [String; 0]);
     }
 
     #[test]
