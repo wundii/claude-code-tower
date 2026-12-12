@@ -59,6 +59,9 @@ test('an error as a toast', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Projekt hinzufügen' }).click();
 
   await expect(page.getByRole('alert')).toContainText('kein-ordner ist kein Ordner.');
+  // The menu item lay over a project row: without a move, the row may or may not count as
+  // hovered once the menu is gone, and its plus would come and go between runs.
+  await page.mouse.move(700, 500);
   await expect(page).toHaveScreenshot('toast-error.png');
 });
 
