@@ -104,6 +104,7 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
   );
   const sessionListeners: ((session: Session) => void)[] = [];
   const closedListeners: ((sessionId: string) => void)[] = [];
+  const renewedListeners: ((formerId: string, session: Session) => void)[] = [];
   const conversationListeners: ((change: ConversationChange) => void)[] = [];
   const terminalListeners: ((sessionId: string, bytes: Uint8Array) => void)[] = [];
   let newSessions = 0;
@@ -190,10 +191,32 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
   }
 
   // The example answers at once, with a fixed text.
+  // Like Claude Code with `/clear`: the session goes on with an empty conversation under a
+  // new id, in its place.
+  function clear(session: Session): void {
+    const renewed: Session = {
+      ...session,
+      id: `${session.id}-neu`,
+      title: null,
+      state: 'yourTurn',
+    };
+    sessions = sessions.map((candidate) => (candidate.id === session.id ? renewed : candidate));
+    conversations.delete(session.id);
+    conversations.set(renewed.id, []);
+    renewedListeners.forEach((listener) => listener(session.id, renewed));
+    conversationListeners.forEach((listener) =>
+      listener({ sessionId: renewed.id, from: 0, entries: [] }),
+    );
+  }
+
   function answer(sessionId: string, text: string): void {
     const session = sessions.find((candidate) => candidate.id === sessionId);
     const conversation = conversations.get(sessionId);
     if (!session || !conversation) throw { kind: 'unknownSession' };
+    if (text.trim() === '/clear') {
+      clear(session);
+      return;
+    }
 
     const added: Entry[] = [
       { kind: 'user', text, sentSeconds: Math.floor(Date.now() / 1000) },
@@ -657,6 +680,10 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
 
     onSessionClosed: (listener) => {
       closedListeners.push(listener);
+    },
+
+    onSessionRenewed: (listener) => {
+      renewedListeners.push(listener);
     },
 
     onQuitRequested: () => {},

@@ -178,6 +178,21 @@ describe('SessionsState', () => {
     expect(reported).toEqual([failure, failure]);
   });
 
+  it('follows a session that goes on under a new id after /clear, in its place', async () => {
+    const sessions = await loaded();
+    await sessions.select('beispiel-1');
+    const place = sessions.list.findIndex((session) => session.id === 'beispiel-1');
+    sessions.draft = 'Danach weiter';
+
+    await sessions.send('/clear');
+
+    expect(sessions.list[place]?.id).toBe('beispiel-1-neu');
+    expect(sessions.list.some((session) => session.id === 'beispiel-1')).toBe(false);
+    expect(sessions.selectedId).toBe('beispiel-1-neu');
+    expect(sessions.conversation).toEqual([]);
+    expect(sessions.draft).toBe('Danach weiter');
+  });
+
   it('closes a session that is not at work right away', async () => {
     const sessions = await loaded();
     await sessions.select('beispiel-1');

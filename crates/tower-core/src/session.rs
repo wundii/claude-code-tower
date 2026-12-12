@@ -100,6 +100,8 @@ pub trait SessionEvents: Send + Sync {
     fn conversation_changed(&self, change: &ConversationChange);
     /// The session is gone from Tower.
     fn session_closed(&self, session_id: &str);
+    /// The session goes on under a new id (`/clear`). It stays where it was.
+    fn session_renewed(&self, former_id: &str, session: &Session);
     /// Claude Code reported how much of the account's limits is used.
     fn usage_changed(&self, usage: &AccountUsage);
     /// The program in the session's terminal wrote this to its screen.
@@ -236,6 +238,11 @@ struct Live {
     /// The conversation so far is still in the transcript only. It is read when it is needed,
     /// so a start with many sessions stays fast.
     history_pending: bool,
+    /// Claude Code began a new conversation and names its id with the next `init` line.
+    reset_pending: bool,
+    /// The ids the session had before, while its process still runs: the process's output
+    /// is taken in under the id it started with.
+    former_ids: Vec<String>,
 }
 
 impl Sessions {
@@ -462,6 +469,8 @@ impl Sessions {
             process_number: 0,
             has_transcript,
             history_pending: false,
+            reset_pending: false,
+            former_ids: Vec::new(),
             cost_before: 0,
             commands: Vec::new(),
             tasks: Vec::new(),
@@ -1330,7 +1339,7 @@ impl Shared {
             return;
         };
         let mut all = shared.lock();
-        let Some(live) = find(&mut all, session_id) else {
+        let Some(live) = find_running(&mut all, session_id) else {
             return;
         };
         if live.process_number != process_number {
@@ -1348,9 +1357,30 @@ impl Shared {
         shared.persist(&all);
     }
 
+    /// Takes what an event says about the account or about which conversation the process
+    /// works on. `true` if that is all the event says: it changes nothing a session shows.
+    fn take_beside_the_conversation(&self, live: &mut Live, event: &StreamEvent) -> bool {
+        match event {
+            StreamEvent::Usage(report) => {
+                let _ = self.take_usage(&live.account, report);
+                true
+            }
+            StreamEvent::ConversationReset => {
+                live.reset_pending = true;
+                true
+            }
+            StreamEvent::Started { session_id } => {
+                if live.reset_pending && *session_id != live.session.id {
+                    self.renew(live, session_id);
+                }
+                true
+            }
+            _ => false,
+        }
+    }
+
     fn take_event(self: &Arc<Self>, live: &mut Live, event: &StreamEvent) {
-        if let StreamEvent::Usage(report) = event {
-            let _ = self.take_usage(&live.account, report);
+        if self.take_beside_the_conversation(live, event) {
             return;
         }
         match event {
@@ -1476,6 +1506,30 @@ impl Shared {
         self.announce(live);
     }
 
+    /// Claude Code began a new conversation under `new_id` (`/clear`). The session goes on
+    /// with it in its place: empty, without a title, cost and context from zero. The old
+    /// conversation stays on the disk and can be resumed.
+    fn renew(&self, live: &mut Live, new_id: &str) {
+        let former_id = std::mem::replace(&mut live.session.id, new_id.to_string());
+        live.former_ids.push(former_id.clone());
+        live.reset_pending = false;
+
+        live.session.title = None;
+        live.session.suggestion = None;
+        live.conversation = Conversation::default();
+        live.requests.clear();
+        live.history_pending = false;
+        // Claude Code writes the new transcript at once, so a new process resumes it.
+        live.has_transcript = true;
+        live.cost_before = 0;
+        live.session.details.cost_milli_usd = None;
+        live.session.details.context_tokens = None;
+
+        live.session.queued = live.queued.iter().map(Outgoing::shown).collect();
+        self.events.session_renewed(&former_id, &live.session);
+        self.announce_from(live, 0);
+    }
+
     /// Claude Code names its commands at the start of every turn. If the user is next then,
     /// nobody sent a message: Claude Code began the turn itself, because work in the
     /// background ended and it goes on with what that brought (seen 2026-12-07).
@@ -1561,6 +1615,8 @@ impl Live {
             process_number: 0,
             has_transcript: stored.started,
             history_pending: stored.started,
+            reset_pending: false,
+            former_ids: Vec::new(),
             cost_before: 0,
             commands: Vec::new(),
             tasks: Vec::new(),
@@ -1600,6 +1656,13 @@ impl Live {
 
 fn find<'a>(all: &'a mut [Live], session_id: &str) -> Option<&'a mut Live> {
     all.iter_mut().find(|live| live.session.id == session_id)
+}
+
+/// The session a process works for, which may have had this id before (`/clear`).
+fn find_running<'a>(all: &'a mut [Live], session_id: &str) -> Option<&'a mut Live> {
+    all.iter_mut().find(|live| {
+        live.session.id == session_id || live.former_ids.iter().any(|id| id == session_id)
+    })
 }
 
 /// One line of at most `length` characters.
@@ -1752,6 +1815,8 @@ pub mod testing {
         pub sessions: Mutex<Vec<Session>>,
         pub conversations: Mutex<Vec<ConversationChange>>,
         pub closed: Mutex<Vec<String>>,
+        /// The former id and the session of each renewal.
+        pub renewed: Mutex<Vec<(String, Session)>>,
         pub usage: Mutex<Vec<AccountUsage>>,
         /// What the terminals wrote, as text, in one piece.
         pub terminal: Mutex<String>,
@@ -1777,6 +1842,13 @@ pub mod testing {
                 .lock()
                 .unwrap_or_else(PoisonError::into_inner)
                 .push(session_id.to_string());
+        }
+
+        fn session_renewed(&self, former_id: &str, session: &Session) {
+            self.renewed
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push((former_id.to_string(), session.clone()));
         }
 
         fn usage_changed(&self, usage: &AccountUsage) {
@@ -3082,6 +3154,83 @@ mod tests {
         assert_eq!(state(&setup, &session.id), SessionState::YourTurn);
     }
 
+    const ONE_ANSWERED: &str = r#"{"type":"result","subtype":"success","is_error":false}"#;
+    const RESET: &str = r#"{"type":"conversation_reset","new_conversation_id":"c9","trigger":"clear","session_id":"id-1"}"#;
+    const NEW_INIT: &str = r#"{"type":"system","subtype":"init","session_id":"new-1","model":"claude-haiku-5-5","permissionMode":"plan","slash_commands":[],"skills":[]}"#;
+    const CLEARED: &str = r#"{"type":"result","subtype":"success","is_error":false,"num_turns":0,"total_cost_usd":0,"session_id":"new-1"}"#;
+
+    /// A session that had one turn and then got `/clear`, as Claude Code answers it.
+    fn cleared(setup: &Setup) -> Session {
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "Hello").unwrap();
+        setup.claude.print(r#"{"type":"system","subtype":"init","session_id":"id-1","slash_commands":[],"skills":[]}"#);
+        setup
+            .claude
+            .print(r#"{"type":"assistant","message":{"content":[{"type":"text","text":"Hi."}]}}"#);
+        setup.claude.print(
+            r#"{"type":"result","subtype":"success","is_error":false,"total_cost_usd":0.5}"#,
+        );
+        setup.sessions.send(&session.id, "/clear").unwrap();
+        setup.claude.print(RESET);
+        setup.claude.print(NEW_INIT);
+        setup.claude.print(CLEARED);
+        session
+    }
+
+    #[test]
+    fn clear_goes_on_with_the_new_conversation_in_the_same_place() {
+        let setup = setup();
+        let other = setup.sessions.start_fresh(Path::new("/work/shop"));
+        let session = cleared(&setup);
+        let listed = setup.sessions.list();
+
+        let ids: Vec<_> = listed.iter().map(|one| one.id.as_str()).collect();
+        assert_eq!(ids, [other.id.as_str(), "new-1"]);
+        let renewed = setup.events.renewed.lock().unwrap().clone();
+        assert_eq!(renewed.len(), 1);
+        assert_eq!(renewed[0].0, session.id);
+        assert_eq!(renewed[0].1.id, "new-1");
+        assert_eq!(listed[1].state, SessionState::YourTurn);
+        assert_eq!(listed[1].title, None);
+        assert_eq!(setup.sessions.conversation("new-1"), Some(Vec::new()));
+        assert_eq!(setup.sessions.conversation(&session.id), None);
+    }
+
+    #[test]
+    fn clear_keeps_the_process_and_starts_cost_and_context_from_zero() {
+        let setup = setup();
+        let _ = cleared(&setup);
+        let details = setup.sessions.list()[0].details.clone();
+
+        setup.sessions.send("new-1", "Next").unwrap();
+        setup.claude.print(
+            r#"{"type":"assistant","message":{"content":[{"type":"text","text":"Fine."}]}}"#,
+        );
+
+        assert_eq!(setup.claude.launches().len(), 1);
+        assert_eq!(details.cost_milli_usd, Some(0));
+        assert_eq!(details.context_tokens, None);
+        assert_eq!(details.model.as_deref(), Some("claude-haiku-5-5"));
+        assert_eq!(
+            setup.sessions.conversation("new-1").unwrap().len(),
+            2,
+            "the new conversation takes the answer of the old process"
+        );
+    }
+
+    #[test]
+    fn clear_without_a_new_id_changes_nothing() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "Hello").unwrap();
+
+        setup.claude.print(r#"{"type":"system","subtype":"init","session_id":"id-1","slash_commands":[],"skills":[]}"#);
+        setup.claude.print(ONE_ANSWERED);
+
+        assert_eq!(setup.sessions.list()[0].id, session.id);
+        assert!(setup.events.renewed.lock().unwrap().is_empty());
+    }
+
     #[test]
     fn work_that_is_sent_to_the_background_later_shows_from_then_on() {
         let setup = setup();
@@ -3111,6 +3260,26 @@ mod tests {
         let details = &after.list()[0].details;
         assert_eq!(details.model.as_deref(), Some("claude-fable-5-2"));
         assert_eq!(details.context_tokens, Some(42_000));
+    }
+
+    #[test]
+    fn after_clear_a_restart_goes_on_with_the_new_conversation() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let claude = Arc::new(FakeClaude::new());
+        let before = started_with(&files, &claude);
+        let session = before.start_fresh(Path::new("/work/tower"));
+        before.send(&session.id, "/clear").unwrap();
+        claude.print(RESET);
+        claude.print(NEW_INIT);
+        claude.print(CLEARED);
+
+        let after = started_with(&files, &claude);
+        after.send("new-1", "Hello again").unwrap();
+
+        assert_eq!(after.list()[0].id, "new-1");
+        let launch = claude.launches().last().cloned().unwrap();
+        assert_eq!(launch.session_id, "new-1");
+        assert!(launch.resume);
     }
 
     #[test]

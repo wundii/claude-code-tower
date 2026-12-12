@@ -262,13 +262,15 @@ impl Conversation {
 
                 Some(changed.unwrap_or(added))
             }
-            // Usage is about the account and details are about the session, not about this
-            // conversation.
+            // Usage is about the account, details and the conversation's id are about the
+            // session, not about this conversation.
             StreamEvent::Usage(_)
             | StreamEvent::Details(_)
             | StreamEvent::Commands(_)
             | StreamEvent::Written { .. }
-            | StreamEvent::Suggestion(_) => None,
+            | StreamEvent::Suggestion(_)
+            | StreamEvent::Started { .. }
+            | StreamEvent::ConversationReset => None,
             StreamEvent::TaskStarted(started) => self.task_started(started),
             StreamEvent::TaskChanged { id, ended, .. } => {
                 ended.then(|| self.task_ended(id)).flatten()

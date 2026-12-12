@@ -69,6 +69,12 @@ pub enum StreamEvent {
     TurnStopped,
     /// What Claude Code expects the user to write next. It comes after the end of a turn.
     Suggestion(String),
+    /// The process names the id of the conversation it works on. It does so before every
+    /// turn (`system`/`init`).
+    Started { session_id: String },
+    /// Claude Code began a new conversation (`/clear`). Its id comes with the next
+    /// `Started`; the line itself still names the old one (seen 2026-12-12).
+    ConversationReset,
 }
 
 /// The events of one line. Most lines have none or one.
@@ -91,6 +97,7 @@ pub fn parse(line: &str) -> Vec<StreamEvent> {
     // The details come first: at the end of a turn they are known before the turn is over.
     let details = session_details::of_line(&entry).map(StreamEvent::Details);
     let commands = slash_commands::of_init(&entry).map(StreamEvent::Commands);
+    let started = started(&entry);
     let events: Vec<StreamEvent> = match entry["type"].as_str() {
         Some("stream_event") => text_delta(&entry["event"])
             .or_else(|| written(&entry["event"]))
@@ -108,10 +115,28 @@ pub fn parse(line: &str) -> Vec<StreamEvent> {
             .map(StreamEvent::Usage)
             .into_iter()
             .collect(),
+        Some("conversation_reset") => vec![StreamEvent::ConversationReset],
         _ => Vec::new(),
     };
 
-    commands.into_iter().chain(details).chain(events).collect()
+    started
+        .into_iter()
+        .chain(commands)
+        .chain(details)
+        .chain(events)
+        .collect()
+}
+
+/// The id of the conversation an `init` line names.
+fn started(entry: &Value) -> Option<StreamEvent> {
+    if entry["type"] != "system" || entry["subtype"] != "init" {
+        return None;
+    }
+    let session_id = entry["session_id"].as_str()?;
+
+    Some(StreamEvent::Started {
+        session_id: session_id.to_string(),
+    })
 }
 
 /// The next message Claude Code suggests. A blank one is none.
@@ -733,6 +758,27 @@ mod tests {
             panic!("expected the commands, got {events:?}");
         };
         assert_eq!(named.names, ["compact"]);
+    }
+
+    #[test]
+    fn an_init_line_names_the_conversation_first() {
+        let line = r#"{"type":"system","subtype":"init","session_id":"s2","slash_commands":[],"skills":[]}"#;
+
+        let events = parse(line);
+
+        assert_eq!(
+            events.first(),
+            Some(&StreamEvent::Started {
+                session_id: "s2".to_string()
+            })
+        );
+    }
+
+    #[test]
+    fn clear_resets_the_conversation() {
+        let line = r#"{"type":"conversation_reset","new_conversation_id":"c9","trigger":"clear","session_id":"s1"}"#;
+
+        assert_eq!(parse(line), [StreamEvent::ConversationReset]);
     }
 
     #[test]

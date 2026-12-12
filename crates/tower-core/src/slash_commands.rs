@@ -38,11 +38,6 @@ const NEED_A_TERMINAL: [&str; 16] = [
     "usage",
 ];
 
-/// Commands Tower does not offer although Claude Code takes them. `clear` starts a new
-/// conversation under a new id, which Tower cannot follow yet: it would go on showing and
-/// resuming the old one.
-const NOT_IN_TOWER: [&str; 1] = ["clear"];
-
 /// One command, as the UI offers it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -133,7 +128,6 @@ pub fn described(
         .chain(&unnamed)
         // Claude Code lists a few commands that are only for itself.
         .filter(|name| !name.starts_with("__"))
-        .filter(|name| !NOT_IN_TOWER.contains(&name.as_str()))
         .map(|name| SlashCommand {
             name: name.clone(),
             description: files_of(claude_folder, project, named, name)
@@ -269,11 +263,10 @@ mod tests {
             .map(|command| command.name.as_str())
             .collect();
         assert_eq!(
-            names[..5],
-            ["compact", "deploy", "esdb:ping", "review", "color"]
+            names[..6],
+            ["compact", "deploy", "esdb:ping", "review", "color", "clear"]
         );
         assert!(!names.contains(&"__internal"));
-        assert!(!names.contains(&"clear"));
     }
 
     #[test]

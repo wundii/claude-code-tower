@@ -307,6 +307,11 @@ export interface Bridge {
   closeWindow(): void;
   /** Calls `listener` with the id of each session that was closed. */
   onSessionClosed(listener: (sessionId: string) => void): void;
+  /**
+   * Calls `listener` when a session goes on under a new id (`/clear`), with the id it had
+   * before. The session stays where it was.
+   */
+  onSessionRenewed(listener: (formerId: string, session: Session) => void): void;
   /** Calls `listener` when the user wants to quit while `atWork` sessions are at work. */
   onQuitRequested(listener: (atWork: number) => void): void;
   /** Calls `listener` whenever a session is opened or changes, for as long as Tower runs. */
@@ -428,6 +433,11 @@ const tauriBridge: Bridge = {
   closeWindow: () => void commands.windowClose(),
   onSessionClosed: (listener) => {
     void listen<string>('session-closed', (event) => listener(event.payload));
+  },
+  onSessionRenewed: (listener) => {
+    void listen<{ formerId: string; session: Session }>('session-renewed', (event) =>
+      listener(event.payload.formerId, event.payload.session),
+    );
   },
   onQuitRequested: (listener) => {
     void listen<number>('quit-requested', (event) => listener(event.payload));

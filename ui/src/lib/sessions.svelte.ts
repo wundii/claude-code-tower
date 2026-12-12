@@ -76,6 +76,7 @@ export class SessionsState {
     bridge.onSessionChanged((session) => this.#takeSession(session));
     bridge.onConversationChanged((change) => this.#takeChange(change));
     bridge.onSessionClosed((id) => this.#forget(id));
+    bridge.onSessionRenewed((formerId, session) => this.#renew(formerId, session));
     bridge.onQuitRequested((atWork) => (this.quitRequest = atWork));
   }
 
@@ -403,6 +404,22 @@ export class SessionsState {
     if (this.selectedId === id) {
       this.selectedId = null;
       this.conversation = [];
+    }
+  }
+
+  /** The session goes on under a new id (`/clear`): in its place, with its unsent text. */
+  #renew(formerId: string, session: Session): void {
+    this.list = this.list.map((candidate) => (candidate.id === formerId ? session : candidate));
+
+    const draft = this.#drafts[formerId];
+    delete this.#drafts[formerId];
+    if (draft !== undefined) this.#drafts[session.id] = draft;
+    this.#keepDrafts();
+
+    if (this.selectedId === formerId) {
+      this.selectedId = session.id;
+      this.conversation = [];
+      this.toolCallId = null;
     }
   }
 
