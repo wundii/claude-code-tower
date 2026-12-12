@@ -153,11 +153,34 @@ working = "{count} arbeiten"
 memory = "RAM {megabytes} MB"
 update_current = "aktuell"
 update_available = "Version {version} verfügbar"
-update_toast = "Tower {version} ist verfügbar"
+update_title = "Tower {version}"
+update_own = "du hast {version}"
+update_news = "Was ist neu"
+update_more = "Weitere Änderungen stehen auf der Release-Seite."
+update_install_title = "Installieren"
+update_download = "Paket laden"
 update_open = "Zum Release"
 
 [footer.update_install]
-deb = "Lade das .deb von der Release-Seite und installiere es im Ordner des Downloads mit: sudo apt install ./{file}"
+deb = "Paket laden, dann im Ordner des Downloads ausführen:"
+
+[footer.update_note]
+feat = "Neu"
+fix = "Behoben"
+chore = "Intern"
+other = "Geändert"
+
+[plugins]
+title = "Plugins von Claude Code"
+checking = "Plugins werden geprüft …"
+current = "aktuell"
+available = "Update auf {version}"
+available_unnamed = "Update verfügbar"
+unknown = "unbekannt"
+summary_current = "Alle {count} sind aktuell"
+summary_updates = "Updates verfügbar: {count}"
+stale = "Die Kataloge ließen sich nicht auffrischen. Verglichen ist mit dem zuletzt bekannten Stand."
+update_hint = "Befehl im Terminal ausführen. Das Update gilt für neue Sessions."
 
 [console.code]
 copy = "Kopieren"

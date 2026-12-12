@@ -360,3 +360,15 @@ test('the menu of Tower with the text sizes', async ({ page }) => {
   await expect(page.getByRole('menuitemradio', { name: 'Schriftgröße: Standard' })).toBeVisible();
   await expect(page).toHaveScreenshot('tower-menu.png');
 });
+
+test('a newer Tower: the mark in the footer opens what is new and how to install', async ({
+  page,
+}) => {
+  await page.goto('/?update=available');
+
+  await page.getByRole('button', { name: 'Version 0.6.0 verfügbar' }).click();
+
+  await expect(page.getByRole('dialog', { name: 'Tower 0.6.0' })).toBeVisible();
+  await expect(page.getByText('sudo apt install ./Tower_0.6.0_amd64.deb')).toBeVisible();
+  await expect(page).toHaveScreenshot('update-notice.png');
+});

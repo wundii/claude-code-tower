@@ -6,8 +6,10 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: Eine neue Version von Tower steht als Marke in der Fußzeile statt als Meldung; ein Klick zeigt, was neu ist, den Befehl zur Installation zum Kopieren und einen Knopf, der das Paket lädt
 - feat: Die drei Punkte an Projekten und Sessions der Seitenleiste zeigen sich erst unter dem Mauszeiger
 - feat: Der Wechsel zwischen Unterhaltung, Timeline, Dateien und Befehlen gleitet zur Seite
+- feat: Tower prüft beim Start, ob die Plugins von Claude Code aktuell sind, und zeigt sie mit möglichen Updates auf der Startseite
 
 ## [0.6.0] - 2026-12-12
 

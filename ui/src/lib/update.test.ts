@@ -1,14 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createExampleBridge, type Bridge } from './bridge';
-import { createTranslate } from './i18n';
-import { UpdateState, updateNotice } from './update.svelte';
-
-const available = {
-  kind: 'available',
-  version: '1.2.3',
-  url: 'https://github.com/wundii/claude-code-tower/releases/tag/v1.2.3',
-  install: { kind: 'deb', file: 'Tower_1.2.3_amd64.deb' },
-} as const;
+import { createExampleBridge, EXAMPLE_UPDATE, type Bridge } from './bridge';
+import { UpdateState } from './update.svelte';
 
 function bridgeThatFinds(found: Awaited<ReturnType<Bridge['checkForUpdate']>>) {
   const checkForUpdate = vi.fn(async () => found);
@@ -17,61 +9,36 @@ function bridgeThatFinds(found: Awaited<ReturnType<Bridge['checkForUpdate']>>) {
 }
 
 describe('UpdateState', () => {
-  it('announces a newer version once, however often it is asked', async () => {
-    const { bridge, checkForUpdate } = bridgeThatFinds(available);
-    const announce = vi.fn();
-    const update = new UpdateState(bridge, announce);
+  it('asks once and keeps a newer version', async () => {
+    const { bridge, checkForUpdate } = bridgeThatFinds(EXAMPLE_UPDATE);
+    const update = new UpdateState(bridge);
 
     await update.check();
     await update.check();
 
     expect(checkForUpdate).toHaveBeenCalledTimes(1);
-    expect(announce).toHaveBeenCalledTimes(1);
-    expect(announce).toHaveBeenCalledWith(available);
-    expect(update.found).toEqual(available);
+    expect(update.found).toEqual(EXAMPLE_UPDATE);
   });
 
-  it('announces nothing when this Tower is the newest', async () => {
-    const announce = vi.fn();
-    const update = new UpdateState(bridgeThatFinds({ kind: 'current' }).bridge, announce);
+  it('keeps that this version is the newest one', async () => {
+    const update = new UpdateState(bridgeThatFinds({ kind: 'current' }).bridge);
 
     await update.check();
 
-    expect(announce).not.toHaveBeenCalled();
     expect(update.found).toEqual({ kind: 'current' });
   });
 
-  it('stays silent when the check finds nothing out or fails', async () => {
-    const announce = vi.fn();
-    const nothing = new UpdateState(bridgeThatFinds(null).bridge, announce);
-    const failing = new UpdateState(
-      { ...createExampleBridge(), checkForUpdate: () => Promise.reject(new Error('offline')) },
-      announce,
-    );
+  it('knows nothing if the check finds nothing out or fails', async () => {
+    const nothing = new UpdateState(bridgeThatFinds(null).bridge);
+    const failing = new UpdateState({
+      ...createExampleBridge(),
+      checkForUpdate: () => Promise.reject(new Error('offline')),
+    } as Bridge);
 
     await nothing.check();
     await failing.check();
 
-    expect(announce).not.toHaveBeenCalled();
     expect(nothing.found).toBeNull();
     expect(failing.found).toBeNull();
-  });
-});
-
-describe('updateNotice', () => {
-  it('says how the version is installed where the core knows a way', async () => {
-    const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
-    const notice = updateNotice(t, available);
-
-    expect(notice).toContain(t('footer.update_toast', { version: '1.2.3' }));
-    expect(notice).toContain('sudo apt install ./Tower_1.2.3_amd64.deb');
-  });
-
-  it('only says that the version is there on a system without a known way', async () => {
-    const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
-
-    expect(updateNotice(t, { ...available, install: null })).toBe(
-      t('footer.update_toast', { version: '1.2.3' }),
-    );
   });
 });

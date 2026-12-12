@@ -14,6 +14,8 @@ import type {
   AccountUsage,
   UsageError,
   Stash,
+  PluginCheck,
+  UpdateState,
   StashContent,
   AppShell,
   ConversationChange,
@@ -97,7 +99,61 @@ function folderName(path: string): string {
   return path.split('/').filter(Boolean).pop() ?? path;
 }
 
-export function createExampleBridge(options: { empty?: boolean; folder?: string } = {}): Bridge {
+/** A newer Tower, as the check finds it, for tests and screenshots. */
+export const EXAMPLE_UPDATE: Extract<UpdateState, { kind: 'available' }> = {
+  kind: 'available',
+  version: '0.6.0',
+  url: 'https://github.com/wundii/claude-code-tower/releases/tag/v0.6.0',
+  install: {
+    kind: 'deb',
+    file: 'Tower_0.6.0_amd64.deb',
+    command: 'sudo apt install ./Tower_0.6.0_amd64.deb',
+    download:
+      'https://github.com/wundii/claude-code-tower/releases/download/v0.6.0/Tower_0.6.0_amd64.deb',
+  },
+  notes: [
+    { kind: 'feat', text: 'Der Datei-Betrachter zeigt Bilder mit Zoom und Filmstreifen' },
+    { kind: 'feat', text: 'Antworten auf Rückfragen stehen hervorgehoben in der Unterhaltung' },
+    { kind: 'fix', text: 'Kästchen einer Rückfrage sind auch ohne Haken klar zu sehen' },
+  ],
+  moreNotes: false,
+};
+
+/** The plugins of Claude Code as the check finds them, for tests and screenshots. */
+export const EXAMPLE_PLUGINS: PluginCheck = {
+  refreshed: true,
+  plugins: [
+    {
+      id: 'phoenix-framework@fastbill-internal',
+      name: 'phoenix-framework',
+      marketplace: 'fastbill-internal',
+      version: '3.6.0',
+      state: {
+        kind: 'available',
+        version: '3.7.0',
+        command: 'claude plugin update phoenix-framework@fastbill-internal',
+      },
+    },
+    {
+      id: 'esdb@thenativeweb',
+      name: 'esdb',
+      marketplace: 'thenativeweb',
+      version: '1.0.0',
+      state: { kind: 'current' },
+    },
+    {
+      id: 'frontend-design@claude-plugins-official',
+      name: 'frontend-design',
+      marketplace: 'claude-plugins-official',
+      version: '1.1.1',
+      state: { kind: 'current' },
+    },
+  ],
+};
+
+export function createExampleBridge(
+  options: { empty?: boolean; folder?: string; update?: boolean } = {},
+): Bridge {
   let projects: Project[] = options.empty ? [] : (exampleProjects as Project[]);
 
   let sessions: Session[] = options.empty ? [] : (exampleSessions.sessions as Session[]);
@@ -444,7 +500,8 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
     openLink: async () => false,
 
     // The example asks nobody: the footer says nothing about a newer version.
-    checkForUpdate: async () => null,
+    checkForUpdate: async () => (options.update ? EXAMPLE_UPDATE : null),
+    checkPluginUpdates: async () => (options.empty ? null : EXAMPLE_PLUGINS),
 
     // The example has no editor to start.
     openInEditor: async () => {},

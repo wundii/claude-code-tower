@@ -152,11 +152,34 @@ working = "{count} working"
 memory = "RAM {megabytes} MB"
 update_current = "up to date"
 update_available = "Version {version} available"
-update_toast = "Tower {version} is available"
+update_title = "Tower {version}"
+update_own = "you have {version}"
+update_news = "What is new"
+update_more = "The release page lists further changes."
+update_install_title = "Install"
+update_download = "Download package"
 update_open = "Open release"
 
 [footer.update_install]
-deb = "Download the .deb from the release page and install it from the download folder with: sudo apt install ./{file}"
+deb = "Download the package, then run in the download folder:"
+
+[footer.update_note]
+feat = "New"
+fix = "Fixed"
+chore = "Internal"
+other = "Changed"
+
+[plugins]
+title = "Plugins of Claude Code"
+checking = "Checking plugins …"
+current = "up to date"
+available = "Update to {version}"
+available_unnamed = "Update available"
+unknown = "unknown"
+summary_current = "All {count} are up to date"
+summary_updates = "Updates available: {count}"
+stale = "The catalogs could not be refreshed. Compared with what was known before."
+update_hint = "Run the command in a terminal. The update applies to new sessions."
 
 [console.code]
 copy = "Copy"

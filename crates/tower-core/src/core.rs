@@ -57,6 +57,8 @@ pub struct Core {
     git: Arc<dyn GitRunner>,
     editor: Arc<dyn Editor>,
     file_system: Arc<dyn FileSystem>,
+    /// The config folder of Claude Code's main account.
+    claude_folder: PathBuf,
     window_size: KeptWindowSize,
     templates: KeptTemplates,
 }
@@ -121,7 +123,7 @@ impl Core {
             claude_folder.clone(),
         ));
         let resumable = Arc::new(
-            ResumableSessions::new(file_system.clone(), running_sessions, claude_folder)
+            ResumableSessions::new(file_system.clone(), running_sessions, claude_folder.clone())
                 .with_accounts(accounts.clone())
                 .with_names(folder.join(SESSION_NAMES_FILE)),
         );
@@ -156,6 +158,7 @@ impl Core {
             git,
             editor,
             file_system,
+            claude_folder,
         })
     }
 
@@ -171,6 +174,12 @@ impl Core {
     /// Asks GitHub, so it takes a moment.
     pub fn update_state(&self) -> Option<crate::update_check::UpdateState> {
         crate::update_check::check(&self.version)
+    }
+
+    /// Whether the plugins of Claude Code are up to date (spec 0020). `None` if none are
+    /// installed. Lets Claude Code refresh its catalogs first, so it takes a while.
+    pub fn plugin_updates(&self) -> Option<crate::plugin_updates::PluginCheck> {
+        crate::plugin_updates::check(self.file_system.as_ref(), &self.claude_folder)
     }
 
     /// What the UI needs before it can draw anything.

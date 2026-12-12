@@ -1,0 +1,243 @@
+<script lang="ts">
+  // The plugins of Claude Code on the start page: which are installed, in which version,
+  // and for which there is an update (spec 0020). The command that updates one can be copied.
+  import type { Translate } from './i18n';
+  import type { PluginUpdatesState } from './pluginUpdates.svelte';
+
+  let { plugins, t }: { plugins: PluginUpdatesState; t: Translate } = $props();
+
+  /** How long a button says that its command was copied. */
+  const COPIED_MS = 1500;
+
+  /** The id of the plugin whose command was just copied. */
+  let copiedId = $state<string | null>(null);
+
+  const found = $derived(plugins.found);
+
+  async function copy(id: string, command: string) {
+    await navigator.clipboard.writeText(command);
+
+    copiedId = id;
+    setTimeout(() => {
+      if (copiedId === id) copiedId = null;
+    }, COPIED_MS);
+  }
+</script>
+
+{#if plugins.checking}
+  <p class="checking" role="status">{t('plugins.checking')}</p>
+{:else if found !== null}
+  <section aria-label={t('plugins.title')}>
+    <header>
+      <h2>{t('plugins.title')}</h2>
+      <span class="summary" class:updates={plugins.updates > 0}>
+        {plugins.updates > 0
+          ? t('plugins.summary_updates', { count: `${plugins.updates}` })
+          : t('plugins.summary_current', { count: `${found.plugins.length}` })}
+      </span>
+    </header>
+
+    <ul>
+      {#each found.plugins as plugin (plugin.id)}
+        {@const state = plugin.state}
+        <li class={state.kind}>
+          <div class="line">
+            <span class="name">{plugin.name}</span>
+            <span class="marketplace">{plugin.marketplace}</span>
+            <span class="version">{plugin.version}</span>
+            <span class="state">
+              {#if state.kind === 'available'}
+                {state.version != null
+                  ? t('plugins.available', { version: state.version })
+                  : t('plugins.available_unnamed')}
+              {:else if state.kind === 'current'}
+                {t('plugins.current')}
+              {:else}
+                {t('plugins.unknown')}
+              {/if}
+            </span>
+          </div>
+          {#if state.kind === 'available'}
+            <div class="command">
+              <code>{state.command}</code>
+              <button
+                type="button"
+                class:copied={copiedId === plugin.id}
+                onclick={() => void copy(plugin.id, state.command)}
+              >
+                {copiedId === plugin.id ? t('console.code.copied') : t('console.code.copy')}
+              </button>
+            </div>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+
+    {#if plugins.updates > 0}
+      <p class="hint">{t('plugins.update_hint')}</p>
+    {/if}
+    {#if !found.refreshed}
+      <p class="hint stale">{t('plugins.stale')}</p>
+    {/if}
+  </section>
+{/if}
+
+<style>
+  .checking {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--color-text-faint);
+    text-align: center;
+  }
+
+  section {
+    padding: 14px 16px;
+    font-size: 13px;
+    text-align: left;
+    background: var(--color-surface-panel);
+    border: 1px solid var(--color-surface-line);
+    border-radius: 12px;
+  }
+
+  header {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--color-text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .summary {
+    font-family: var(--font-code);
+    font-size: 11.5px;
+    color: var(--color-feedback-success);
+  }
+
+  .summary.updates {
+    color: var(--color-signal-your-turn);
+  }
+
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 7px 0;
+    border-top: 1px solid var(--color-surface-line);
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 2px 14px;
+    align-items: baseline;
+  }
+
+  .name {
+    overflow: hidden;
+    font-weight: 600;
+    color: var(--color-text-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .marketplace {
+    grid-row: 2;
+    grid-column: 1;
+    overflow: hidden;
+    font-size: 11.5px;
+    color: var(--color-text-faint);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .version {
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .state {
+    --tone: var(--color-text-faint);
+
+    min-width: 118px;
+    padding: 0 8px;
+    font-family: var(--font-code);
+    font-size: 11.5px;
+    color: var(--tone);
+    text-align: center;
+    background: color-mix(in srgb, var(--tone) 12%, transparent);
+    border-radius: 20px;
+  }
+
+  .current .state {
+    --tone: var(--color-feedback-success);
+  }
+
+  .available .state {
+    --tone: var(--color-signal-your-turn);
+  }
+
+  .command {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 6px 5px 10px;
+    margin-top: 7px;
+    background: var(--color-surface-ink);
+    border: 1px solid var(--color-surface-line);
+    border-radius: 7px;
+  }
+
+  code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-text-strong);
+    white-space: nowrap;
+    user-select: text;
+  }
+
+  button {
+    flex: none;
+    padding: 3px 9px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--color-text-normal);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 7px;
+  }
+
+  button:hover {
+    background: var(--color-surface-hover);
+  }
+
+  button.copied {
+    color: var(--color-feedback-success);
+  }
+
+  .hint {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--color-text-faint);
+  }
+
+  .stale {
+    color: var(--color-signal-your-turn);
+  }
+</style>

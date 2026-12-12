@@ -66,6 +66,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_file_image,
             open_link,
             check_for_update,
+            check_plugin_updates,
             open_in_editor,
             load_session_timeline,
             load_project_timeline,
@@ -369,6 +370,17 @@ pub fn load_file_image(
 #[specta::specta]
 pub fn check_for_update(core: State<'_, Core>) -> Option<tower_core::update_check::UpdateState> {
     core.update_state()
+}
+
+/// Whether the plugins of Claude Code are up to date (spec 0020). `None` if none are
+/// installed. Runs beside the start; nothing waits for it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn check_plugin_updates(
+    core: State<'_, Core>,
+) -> Option<tower_core::plugin_updates::PluginCheck> {
+    core.plugin_updates()
 }
 
 /// Opens an address on the web in the user's browser. Says whether that worked; anything

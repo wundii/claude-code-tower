@@ -10,6 +10,7 @@ import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { MemoryState } from './lib/memory.svelte';
 import { UpdateState } from './lib/update.svelte';
+import { PluginUpdatesState } from './lib/pluginUpdates.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
 import { ProjectsState } from './lib/projects.svelte';
 import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
@@ -48,6 +49,7 @@ async function props() {
   await conflicts.load();
   const memory = new MemoryState(bridge);
   const update = new UpdateState(bridge);
+  const plugins = new PluginUpdatesState(bridge);
   const search = new SessionSearchState();
   const globalSearch = new GlobalSearchState(
     bridge,
@@ -72,6 +74,7 @@ async function props() {
     file,
     memory,
     update,
+    plugins,
     search,
     globalSearch,
     overview: new ProjectOverviewState(bridge),
@@ -431,13 +434,14 @@ describe('App', () => {
 
   it('says in the footer that a newer version is available', async () => {
     const all = await props();
-    const found = {
+    all.update.found = {
       kind: 'available',
       version: '9.9.9',
       url: 'https://github.com/x',
       install: null,
-    } as const;
-    all.update.found = found;
+      notes: [],
+      moreNotes: false,
+    };
 
     render(App, { props: all });
 

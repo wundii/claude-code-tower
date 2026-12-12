@@ -489,13 +489,54 @@ pub enum TextKey {
     #[serde(rename = "footer.update_available")]
     FooterUpdateAvailable,
     /// Takes `{version}`.
-    #[serde(rename = "footer.update_toast")]
-    FooterUpdateToast,
+    #[serde(rename = "footer.update_title")]
+    FooterUpdateTitle,
+    /// Takes `{version}`.
+    #[serde(rename = "footer.update_own")]
+    FooterUpdateOwn,
+    #[serde(rename = "footer.update_news")]
+    FooterUpdateNews,
+    #[serde(rename = "footer.update_more")]
+    FooterUpdateMore,
+    #[serde(rename = "footer.update_install_title")]
+    FooterUpdateInstallTitle,
+    #[serde(rename = "footer.update_download")]
+    FooterUpdateDownload,
     #[serde(rename = "footer.update_open")]
     FooterUpdateOpen,
-    /// Takes `{file}`.
     #[serde(rename = "footer.update_install.deb")]
     FooterUpdateInstallDeb,
+    #[serde(rename = "footer.update_note.feat")]
+    FooterUpdateNoteFeat,
+    #[serde(rename = "footer.update_note.fix")]
+    FooterUpdateNoteFix,
+    #[serde(rename = "footer.update_note.chore")]
+    FooterUpdateNoteChore,
+    #[serde(rename = "footer.update_note.other")]
+    FooterUpdateNoteOther,
+    #[serde(rename = "plugins.title")]
+    PluginsTitle,
+    #[serde(rename = "plugins.checking")]
+    PluginsChecking,
+    #[serde(rename = "plugins.current")]
+    PluginsCurrent,
+    /// Takes `{version}`.
+    #[serde(rename = "plugins.available")]
+    PluginsAvailable,
+    #[serde(rename = "plugins.available_unnamed")]
+    PluginsAvailableUnnamed,
+    #[serde(rename = "plugins.unknown")]
+    PluginsUnknown,
+    /// Takes `{count}`.
+    #[serde(rename = "plugins.summary_current")]
+    PluginsSummaryCurrent,
+    /// Takes `{count}`.
+    #[serde(rename = "plugins.summary_updates")]
+    PluginsSummaryUpdates,
+    #[serde(rename = "plugins.stale")]
+    PluginsStale,
+    #[serde(rename = "plugins.update_hint")]
+    PluginsUpdateHint,
     #[serde(rename = "accounts.manage")]
     AccountsManage,
     #[serde(rename = "accounts.title")]
@@ -768,7 +809,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 336] = [
+    pub const ALL: [TextKey; 355] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -984,9 +1025,28 @@ impl TextKey {
         TextKey::FooterMemory,
         TextKey::FooterUpdateCurrent,
         TextKey::FooterUpdateAvailable,
-        TextKey::FooterUpdateToast,
+        TextKey::FooterUpdateTitle,
+        TextKey::FooterUpdateOwn,
+        TextKey::FooterUpdateNews,
+        TextKey::FooterUpdateMore,
+        TextKey::FooterUpdateInstallTitle,
+        TextKey::FooterUpdateDownload,
         TextKey::FooterUpdateOpen,
         TextKey::FooterUpdateInstallDeb,
+        TextKey::FooterUpdateNoteFeat,
+        TextKey::FooterUpdateNoteFix,
+        TextKey::FooterUpdateNoteChore,
+        TextKey::FooterUpdateNoteOther,
+        TextKey::PluginsTitle,
+        TextKey::PluginsChecking,
+        TextKey::PluginsCurrent,
+        TextKey::PluginsAvailable,
+        TextKey::PluginsAvailableUnnamed,
+        TextKey::PluginsUnknown,
+        TextKey::PluginsSummaryCurrent,
+        TextKey::PluginsSummaryUpdates,
+        TextKey::PluginsStale,
+        TextKey::PluginsUpdateHint,
         TextKey::AccountsManage,
         TextKey::AccountsTitle,
         TextKey::AccountsHint,
@@ -1328,9 +1388,28 @@ impl TextKey {
             TextKey::FooterMemory => "footer.memory",
             TextKey::FooterUpdateCurrent => "footer.update_current",
             TextKey::FooterUpdateAvailable => "footer.update_available",
-            TextKey::FooterUpdateToast => "footer.update_toast",
+            TextKey::FooterUpdateTitle => "footer.update_title",
+            TextKey::FooterUpdateOwn => "footer.update_own",
+            TextKey::FooterUpdateNews => "footer.update_news",
+            TextKey::FooterUpdateMore => "footer.update_more",
+            TextKey::FooterUpdateInstallTitle => "footer.update_install_title",
+            TextKey::FooterUpdateDownload => "footer.update_download",
             TextKey::FooterUpdateOpen => "footer.update_open",
             TextKey::FooterUpdateInstallDeb => "footer.update_install.deb",
+            TextKey::FooterUpdateNoteFeat => "footer.update_note.feat",
+            TextKey::FooterUpdateNoteFix => "footer.update_note.fix",
+            TextKey::FooterUpdateNoteChore => "footer.update_note.chore",
+            TextKey::FooterUpdateNoteOther => "footer.update_note.other",
+            TextKey::PluginsTitle => "plugins.title",
+            TextKey::PluginsChecking => "plugins.checking",
+            TextKey::PluginsCurrent => "plugins.current",
+            TextKey::PluginsAvailable => "plugins.available",
+            TextKey::PluginsAvailableUnnamed => "plugins.available_unnamed",
+            TextKey::PluginsUnknown => "plugins.unknown",
+            TextKey::PluginsSummaryCurrent => "plugins.summary_current",
+            TextKey::PluginsSummaryUpdates => "plugins.summary_updates",
+            TextKey::PluginsStale => "plugins.stale",
+            TextKey::PluginsUpdateHint => "plugins.update_hint",
             TextKey::AccountsManage => "accounts.manage",
             TextKey::AccountsTitle => "accounts.title",
             TextKey::AccountsHint => "accounts.hint",

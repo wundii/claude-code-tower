@@ -22,6 +22,7 @@ import type {
   Session,
   FileView,
   UpdateState,
+  PluginCheck,
   FileDiff,
   SessionActivity,
   SessionConflict,
@@ -60,6 +61,7 @@ export type {
   BackgroundTask,
   FileView,
   UpdateState,
+  PluginCheck,
   TimelineEntry,
   TimelineEvent,
   TimelineKind,
@@ -96,7 +98,7 @@ export type {
   ThemeColors,
 } from './generated/bindings';
 
-export { createExampleBridge } from './example';
+export { createExampleBridge, EXAMPLE_PLUGINS, EXAMPLE_UPDATE } from './example';
 
 /** What the title bar does with the window. */
 export type WindowFrame = Pick<
@@ -209,6 +211,11 @@ export interface Bridge {
   openLink(address: string): Promise<boolean>;
   /** Whether there is a newer Tower than this one. `null` if that cannot be found out. */
   checkForUpdate(): Promise<UpdateState | null>;
+  /**
+   * Whether the plugins of Claude Code are up to date. `null` if none are installed. Takes
+   * a while: Claude Code refreshes its catalogs first.
+   */
+  checkPluginUpdates(): Promise<PluginCheck | null>;
   /**
    * Opens the file in the user's editor, in the window of the project if one is given.
    * Rejects with an `EditorError`.
@@ -383,6 +390,7 @@ const tauriBridge: Bridge = {
   loadFileImage: (path, documentPath) => commands.loadFileImage(path, documentPath),
   openLink: (address) => commands.openLink(address),
   checkForUpdate: () => commands.checkForUpdate(),
+  checkPluginUpdates: () => commands.checkPluginUpdates(),
   openInEditor: async (path, projectPath) => {
     await commands.openInEditor(path, projectPath);
   },
@@ -484,10 +492,11 @@ export function createBridge(): Bridge {
   }
 
   // For screenshots: `?example=empty` starts without projects, `?folder=…` is what the folder
-  // dialog "picks".
+  // dialog "picks", `?update=available` finds a newer Tower.
   const query = new URLSearchParams(window.location.search);
   return createExampleBridge({
     empty: query.get('example') === 'empty',
     folder: query.get('folder') ?? undefined,
+    update: query.get('update') === 'available',
   });
 }

@@ -15,6 +15,9 @@
   import type { FileViewState } from './lib/fileView.svelte';
   import type { MemoryState } from './lib/memory.svelte';
   import type { UpdateState } from './lib/update.svelte';
+  import type { PluginUpdatesState } from './lib/pluginUpdates.svelte';
+  import PluginUpdates from './lib/PluginUpdates.svelte';
+  import UpdateNotice from './lib/UpdateNotice.svelte';
   import { slideFromRight, slideSideways } from './lib/motion';
   import { createTranslate } from './lib/i18n';
   import ConfirmDialog from './lib/ConfirmDialog.svelte';
@@ -69,6 +72,7 @@
     file,
     memory,
     update,
+    plugins,
     search,
     globalSearch,
     overview,
@@ -99,6 +103,8 @@
     file: FileViewState;
     memory: MemoryState;
     update: UpdateState;
+    /** Whether the plugins of Claude Code are up to date, shown on the start page. */
+    plugins: PluginUpdatesState;
     /** The search in the conversation of the shown session. */
     search: SessionSearchState;
     /** The search over all sessions. */
@@ -128,6 +134,7 @@
   $effect(() => memory.watch());
   // Once, at the start: is there a newer Tower?
   $effect(() => void update.check());
+  $effect(() => void plugins.check());
 
   const t = $derived(createTranslate(shell.texts));
 
@@ -481,8 +488,11 @@
           />
         </div>
       {:else}
-        <div class="centered">
-          <EmptyState title={t('console.empty.title')} hint={t('console.empty.hint')} />
+        <div class="start">
+          <div class="centered">
+            <EmptyState title={t('console.empty.title')} hint={t('console.empty.hint')} />
+          </div>
+          <PluginUpdates {plugins} {t} />
         </div>
       {/if}
       {#if file.path !== null}
@@ -498,9 +508,7 @@
     {#if update.found?.kind === 'current'}
       <span class="update">{t('footer.update_current')}</span>
     {:else if update.found?.kind === 'available'}
-      <span class="update available">
-        {t('footer.update_available', { version: update.found.version })}
-      </span>
+      <UpdateNotice found={update.found} own={shell.version} {t} />
     {/if}
     {#if memory.megabytes !== null}
       <span class="memory">{t('footer.memory', { megabytes: `${memory.megabytes}` })}</span>
@@ -897,6 +905,21 @@
   main.empty {
     display: grid;
     place-items: center;
+  }
+
+  /* The start page: the hint that no session is chosen, below it the plugins. */
+  .start {
+    display: grid;
+    gap: 28px;
+    justify-items: center;
+    width: min(520px, 100% - 48px);
+    max-height: 100%;
+    padding: 24px 0;
+    overflow-y: auto;
+  }
+
+  .start > :global(section) {
+    width: 100%;
   }
 
   .centered {

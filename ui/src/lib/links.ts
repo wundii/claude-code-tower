@@ -11,6 +11,11 @@ export function setLinkOpener(open: OpenLink): void {
   opener = open;
 }
 
+/** Opens an address the app itself offers, e.g. the page of a release. */
+export function openLink(address: string): void {
+  opener(address);
+}
+
 /** Opens the link, if the click on it was meant to: with Ctrl held, as in editors and terminals. */
 export function openOnCtrlClick(event: MouseEvent, address: string): void {
   if (!event.ctrlKey || event.button !== 0) return;

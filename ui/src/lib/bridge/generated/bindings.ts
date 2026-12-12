@@ -89,6 +89,11 @@ export const commands = {
 	 *  found out. Runs beside the start; nothing waits for it.
 	 */
 	checkForUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateState_Serialize | null>("check_for_update", undefined, options),
+	/**
+	 *  Whether the plugins of Claude Code are up to date (spec 0020). `None` if none are
+	 *  installed. Runs beside the start; nothing waits for it.
+	 */
+	checkPluginUpdates: (options?: InvokeOptions) => __TAURI_INVOKE<PluginCheck_Serialize | null>("check_plugin_updates", undefined, options),
 	/**  Opens the file in the user's editor, in the window of the project if one is given. */
 	openInEditor: (path: string, projectPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_in_editor", { path, projectPath }, options),
 	/**  What a session changed, oldest first. */
@@ -572,11 +577,35 @@ export type ImageAttachment = {
  *  How a release gets onto a system. Each kind of system Tower is built for has its own way;
  *  the UI has a text for each.
  */
-export type Install = 
+export type Install = Install_Serialize | Install_Deserialize;
+
+/**
+ *  How a release gets onto a system. Each kind of system Tower is built for has its own way;
+ *  the UI has a text for each.
+ */
+export type Install_Deserialize = 
 /**  A Debian package from the page of the release, installed with `apt`. */
 { kind: "deb"; 
 /**  The name of the package, e.g. `Tower_1.2.3_amd64.deb`. */
-file: string };
+file: string; 
+/**  The command that installs it, run in the folder it was loaded to. */
+command: string; 
+/**  Where the package is loaded from, if the release names it. */
+download?: string | null };
+
+/**
+ *  How a release gets onto a system. Each kind of system Tower is built for has its own way;
+ *  the UI has a text for each.
+ */
+export type Install_Serialize = 
+/**  A Debian package from the page of the release, installed with `apt`. */
+{ kind: "deb"; 
+/**  The name of the package, e.g. `Tower_1.2.3_amd64.deb`. */
+file: string; 
+/**  The command that installs it, run in the folder it was loaded to. */
+command: string; 
+/**  Where the package is loaded from, if the release names it. */
+download: string | null };
 
 /**  One limit of an account. */
 export type Limit = {
@@ -588,6 +617,17 @@ export type Limit = {
 
 /**  A language Tower has a catalog for. For the UI it is the two-letter language code. */
 export type Locale = "de" | "en";
+
+/**  What kind of change a note tells. */
+export type NoteKind = 
+/**  Tower can do something new. */
+"feat" | 
+/**  Something that went wrong works now. */
+"fix" | 
+/**  Nothing the user notices. */
+"chore" | 
+/**  A note that names no kind. */
+"other";
 
 export type Notice = 
 /**  Claude Code reported that the turn failed. */
@@ -634,6 +674,85 @@ export type PermissionMode =
 "dontAsk" | 
 /**  Nothing needs a permission. */
 "bypassPermissions";
+
+/**  What the check found about all installed plugins. */
+export type PluginCheck = PluginCheck_Serialize | PluginCheck_Deserialize;
+
+/**  What the check found about all installed plugins. */
+export type PluginCheck_Deserialize = {
+	/**  The installed plugins: those with an update first, then by name. */
+	plugins: PluginVersion_Deserialize[],
+	/**
+	 *  The catalogs were refreshed before the comparison. If not (offline, no `claude`),
+	 *  the comparison only knows what Claude Code knew before.
+	 */
+	refreshed: boolean,
+};
+
+/**  What the check found about all installed plugins. */
+export type PluginCheck_Serialize = {
+	/**  The installed plugins: those with an update first, then by name. */
+	plugins: PluginVersion_Serialize[],
+	/**
+	 *  The catalogs were refreshed before the comparison. If not (offline, no `claude`),
+	 *  the comparison only knows what Claude Code knew before.
+	 */
+	refreshed: boolean,
+};
+
+/**  How an installed plugin stands against what its marketplace offers. */
+export type PluginState = PluginState_Serialize | PluginState_Deserialize;
+
+/**  How an installed plugin stands against what its marketplace offers. */
+export type PluginState_Deserialize = 
+/**  Nothing newer is offered. */
+{ kind: "current" } | 
+/**  Something newer is offered. */
+{ kind: "available"; 
+/**  The newer version, if the marketplace names one. */
+version?: string | null; 
+/**  The command that updates the plugin. */
+command: string } | 
+/**  It cannot be told: the marketplace is gone, or names neither version nor repository. */
+{ kind: "unknown" };
+
+/**  How an installed plugin stands against what its marketplace offers. */
+export type PluginState_Serialize = 
+/**  Nothing newer is offered. */
+{ kind: "current" } | 
+/**  Something newer is offered. */
+{ kind: "available"; 
+/**  The newer version, if the marketplace names one. */
+version: string | null; 
+/**  The command that updates the plugin. */
+command: string } | 
+/**  It cannot be told: the marketplace is gone, or names neither version nor repository. */
+{ kind: "unknown" };
+
+/**  One installed plugin and how it stands. */
+export type PluginVersion = PluginVersion_Serialize | PluginVersion_Deserialize;
+
+/**  One installed plugin and how it stands. */
+export type PluginVersion_Deserialize = {
+	/**  How Claude Code names it: `name@marketplace`. */
+	id: string,
+	name: string,
+	marketplace: string,
+	/**  The installed version. */
+	version: string,
+	state: PluginState_Deserialize,
+};
+
+/**  One installed plugin and how it stands. */
+export type PluginVersion_Serialize = {
+	/**  How Claude Code names it: `name@marketplace`. */
+	id: string,
+	name: string,
+	marketplace: string,
+	/**  The installed version. */
+	version: string,
+	state: PluginState_Serialize,
+};
 
 /**  A folder the user added to Tower. */
 export type Project = Project_Serialize | Project_Deserialize;
@@ -688,6 +807,13 @@ export type Question = {
 export type QuestionOption = {
 	label: string,
 	description: string,
+};
+
+/**  One change of a release, as its notes tell it. */
+export type ReleaseNote = {
+	kind: NoteKind,
+	/**  What changes, without the kind in front. */
+	text: string,
 };
 
 export type ResumableSession = ResumableSession_Serialize | ResumableSession_Deserialize;
@@ -1420,9 +1546,15 @@ export type TextKey = "app.name" |
 /**  Takes `{version}`. */
 "footer.update_available" | 
 /**  Takes `{version}`. */
-"footer.update_toast" | "footer.update_open" | 
-/**  Takes `{file}`. */
-"footer.update_install.deb" | "accounts.manage" | "accounts.title" | "accounts.hint" | 
+"footer.update_title" | 
+/**  Takes `{version}`. */
+"footer.update_own" | "footer.update_news" | "footer.update_more" | "footer.update_install_title" | "footer.update_download" | "footer.update_open" | "footer.update_install.deb" | "footer.update_note.feat" | "footer.update_note.fix" | "footer.update_note.chore" | "footer.update_note.other" | "plugins.title" | "plugins.checking" | "plugins.current" | 
+/**  Takes `{version}`. */
+"plugins.available" | "plugins.available_unnamed" | "plugins.unknown" | 
+/**  Takes `{count}`. */
+"plugins.summary_current" | 
+/**  Takes `{count}`. */
+"plugins.summary_updates" | "plugins.stale" | "plugins.update_hint" | "accounts.manage" | "accounts.title" | "accounts.hint" | 
 /**  Takes `{name}`. */
 "accounts.remove" | "accounts.name" | "accounts.add" | "accounts.pick" | "accounts.error.blank_name" | "accounts.error.name_taken" | 
 /**  Takes `{path}`. */
@@ -1643,7 +1775,11 @@ version: string;
 /**  The page of its release. */
 url: string; 
 /**  How it gets onto this system, if Tower knows a way for it. */
-install?: Install | null };
+install?: Install_Deserialize | null; 
+/**  What it changes, in the order of its notes; at most [`NOTES_LIMIT`]. */
+notes: ReleaseNote[]; 
+/**  The release has more changes than `notes` tells. */
+moreNotes: boolean };
 
 /**  What the check found. */
 export type UpdateState_Serialize = 
@@ -1656,7 +1792,11 @@ version: string;
 /**  The page of its release. */
 url: string; 
 /**  How it gets onto this system, if Tower knows a way for it. */
-install: Install | null };
+install: Install_Serialize | null; 
+/**  What it changes, in the order of its notes; at most [`NOTES_LIMIT`]. */
+notes: ReleaseNote[]; 
+/**  The release has more changes than `notes` tells. */
+moreNotes: boolean };
 
 /**  Why the usage of an account could not be asked for. */
 export type UsageError = 

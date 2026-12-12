@@ -15,6 +15,8 @@ const LATEST_RELEASE: &str =
 const RELEASE_PAGE: &str = "https://github.com/wundii/claude-code-tower/releases/";
 /// How long the question may take, in seconds.
 const TIME_LIMIT: &str = "8";
+/// How many of a release's changes are told; the page of the release has all of them.
+const NOTES_LIMIT: usize = 8;
 
 /// What the check found.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -23,6 +25,7 @@ pub enum UpdateState {
     /// This Tower is the newest one.
     Current,
     /// There is a newer one.
+    #[serde(rename_all = "camelCase")]
     Available {
         /// Its version, e.g. `1.2.3`.
         version: String,
@@ -30,7 +33,34 @@ pub enum UpdateState {
         url: String,
         /// How it gets onto this system, if Tower knows a way for it.
         install: Option<Install>,
+        /// What it changes, in the order of its notes; at most [`NOTES_LIMIT`].
+        notes: Vec<ReleaseNote>,
+        /// The release has more changes than `notes` tells.
+        more_notes: bool,
     },
+}
+
+/// One change of a release, as its notes tell it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ReleaseNote {
+    pub kind: NoteKind,
+    /// What changes, without the kind in front.
+    pub text: String,
+}
+
+/// What kind of change a note tells.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum NoteKind {
+    /// Tower can do something new.
+    Feat,
+    /// Something that went wrong works now.
+    Fix,
+    /// Nothing the user notices.
+    Chore,
+    /// A note that names no kind.
+    Other,
 }
 
 /// How a release gets onto a system. Each kind of system Tower is built for has its own way;
@@ -42,6 +72,10 @@ pub enum Install {
     Deb {
         /// The name of the package, e.g. `Tower_1.2.3_amd64.deb`.
         file: String,
+        /// The command that installs it, run in the folder it was loaded to.
+        command: String,
+        /// Where the package is loaded from, if the release names it.
+        download: Option<String>,
     },
 }
 
@@ -49,10 +83,71 @@ pub enum Install {
 /// `std::env::consts` name them). `None` where no package is built for.
 pub fn install_on(os: &str, architecture: &str, version: &str) -> Option<Install> {
     match (os, architecture) {
-        ("linux", "x86_64") => Some(Install::Deb {
-            file: format!("Tower_{version}_amd64.deb"),
-        }),
+        ("linux", "x86_64") => {
+            let file = format!("Tower_{version}_amd64.deb");
+
+            Some(Install::Deb {
+                command: format!("sudo apt install ./{file}"),
+                file,
+                download: None,
+            })
+        }
         _ => None,
+    }
+}
+
+/// The way to install with the address of its package, where the release has a file of
+/// that name on its own pages.
+fn with_download(install: Install, release: &serde_json::Value) -> Install {
+    let Install::Deb { file, command, .. } = install;
+    let download = release["assets"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|asset| asset["name"].as_str() == Some(file.as_str()))
+        .filter_map(|asset| asset["browser_download_url"].as_str())
+        .find(|url| url.starts_with(RELEASE_PAGE))
+        .map(str::to_string);
+
+    Install::Deb {
+        file,
+        command,
+        download,
+    }
+}
+
+/// The changes the notes of a release tell: its list items, each with the kind it names
+/// (`- feat: …`). Everything else in the notes is left out.
+pub fn notes_of(body: &str) -> Vec<ReleaseNote> {
+    body.lines()
+        .filter_map(|line| {
+            let line = line.trim();
+            line.strip_prefix("- ").or_else(|| line.strip_prefix("* "))
+        })
+        .map(str::trim)
+        .filter(|item| !item.is_empty())
+        .map(note)
+        .collect()
+}
+
+/// One list item as a note. A `!` behind the kind (a change that breaks something) is
+/// not told apart.
+fn note(item: &str) -> ReleaseNote {
+    let typed = item.split_once(": ").and_then(|(kind, text)| {
+        let kind = match kind.strip_suffix('!').unwrap_or(kind) {
+            "feat" => NoteKind::Feat,
+            "fix" => NoteKind::Fix,
+            "chore" => NoteKind::Chore,
+            _ => return None,
+        };
+
+        Some((kind, text.trim()))
+    });
+    let (kind, text) = typed.unwrap_or((NoteKind::Other, item));
+
+    ReleaseNote {
+        kind,
+        text: text.to_string(),
     }
 }
 
@@ -78,10 +173,17 @@ pub fn state_of(own: &str, answer: &str) -> Option<UpdateState> {
         .as_str()
         .filter(|url| url.starts_with(RELEASE_PAGE))?;
 
+    let mut notes = notes_of(release["body"].as_str().unwrap_or_default());
+    let more_notes = notes.len() > NOTES_LIMIT;
+    notes.truncate(NOTES_LIMIT);
+
     Some(UpdateState::Available {
         version: version.to_string(),
         url: url.to_string(),
-        install: install_on(std::env::consts::OS, std::env::consts::ARCH, version),
+        install: install_on(std::env::consts::OS, std::env::consts::ARCH, version)
+            .map(|install| with_download(install, &release)),
+        notes,
+        more_notes,
     })
 }
 
@@ -159,7 +261,78 @@ mod tests {
                 version: "0.3.0".to_string(),
                 url: format!("{RELEASE_PAGE}tag/v0.3.0"),
                 install: install_on(std::env::consts::OS, std::env::consts::ARCH, "0.3.0"),
+                notes: Vec::new(),
+                more_notes: false,
             })
+        );
+    }
+
+    fn note_of(kind: NoteKind, text: &str) -> ReleaseNote {
+        ReleaseNote {
+            kind,
+            text: text.to_string(),
+        }
+    }
+
+    #[test]
+    fn the_notes_of_a_release_are_its_list_items_with_their_kind() {
+        let body = "Intro\r\n\r\n- feat: Bilder\r\n- fix!: Kästchen\n* chore: Build\n- Ohne Art: bleibt\n-\n";
+
+        assert_eq!(
+            notes_of(body),
+            vec![
+                note_of(NoteKind::Feat, "Bilder"),
+                note_of(NoteKind::Fix, "Kästchen"),
+                note_of(NoteKind::Chore, "Build"),
+                note_of(NoteKind::Other, "Ohne Art: bleibt"),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_release_tells_its_first_notes_and_that_there_are_more() {
+        let items = (0..=NOTES_LIMIT)
+            .map(|n| format!("- fix: {n}"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let answer = serde_json::json!({
+            "tag_name": "v0.3.0",
+            "html_url": format!("{RELEASE_PAGE}tag/v0.3.0"),
+            "body": items,
+        })
+        .to_string();
+
+        let Some(UpdateState::Available {
+            notes, more_notes, ..
+        }) = state_of("0.2.0", &answer)
+        else {
+            panic!("a newer release is available");
+        };
+
+        assert_eq!(notes.len(), NOTES_LIMIT);
+        assert_eq!(notes[0], note_of(NoteKind::Fix, "0"));
+        assert!(more_notes);
+    }
+
+    #[test]
+    fn the_package_is_loaded_from_the_pages_of_the_release_only() {
+        let install = install_on("linux", "x86_64", "1.2.3").expect("a way for linux");
+        let from = |url: &str| {
+            let release = serde_json::json!({"assets": [
+                {"name": "other.txt", "browser_download_url": format!("{RELEASE_PAGE}download/v1.2.3/other.txt")},
+                {"name": "Tower_1.2.3_amd64.deb", "browser_download_url": url},
+            ]});
+            let Install::Deb { download, .. } = with_download(install.clone(), &release);
+
+            download
+        };
+        let own = format!("{RELEASE_PAGE}download/v1.2.3/Tower_1.2.3_amd64.deb");
+
+        assert_eq!(from(&own), Some(own.clone()));
+        assert_eq!(from("https://example.org/Tower_1.2.3_amd64.deb"), None);
+        assert_eq!(
+            with_download(install.clone(), &serde_json::json!({})),
+            install
         );
     }
 
@@ -168,7 +341,9 @@ mod tests {
         assert_eq!(
             install_on("linux", "x86_64", "1.2.3"),
             Some(Install::Deb {
-                file: "Tower_1.2.3_amd64.deb".to_string()
+                file: "Tower_1.2.3_amd64.deb".to_string(),
+                command: "sudo apt install ./Tower_1.2.3_amd64.deb".to_string(),
+                download: None,
             })
         );
     }
