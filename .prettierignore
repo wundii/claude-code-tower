@@ -1,6 +1,7 @@
 .idea/
 docs/
 node_modules/
+tmp/
 crates/
 ui/dist/
 target/

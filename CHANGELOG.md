@@ -6,6 +6,9 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- chore: Der Ordner `tmp/` bleibt bei Lint und Formatprüfung außen vor
+- chore: Der Screenshot-Test zum Fehler-Toast hängt nicht mehr davon ab, wo die Maus zufällig steht
+
 ## [0.4.0] - 2026-12-12
 
 - chore: serde_json auf 1.0.157 angehoben, drei gemeldete Sicherheitslücken sind damit behoben

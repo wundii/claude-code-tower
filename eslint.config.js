@@ -8,6 +8,7 @@ export default ts.config(
   {
     ignores: [
       'node_modules/',
+      'tmp/',
       '**/target/',
       'ui/dist/',
       'crates/',
