@@ -58,7 +58,7 @@
     <fieldset disabled={answer.kind !== 'open'}>
       <legend>
         {#if question.header !== ''}<span class="header">{question.header}</span>{/if}
-        {question.question}
+        <span class="text">{question.question}</span>
       </legend>
 
       {#if answer.kind === 'given'}
@@ -144,17 +144,9 @@
     }
   }
 
+  /* A question can run to several sentences: it reads as calm text, the frame is what's loud. */
   .open legend {
-    font-size: 18px;
-    font-style: italic;
-    font-weight: 800;
-    text-shadow: 0 0 14px color-mix(in srgb, var(--color-brand-primary) 90%, transparent);
-  }
-
-  .open .header {
-    font-style: normal;
-    text-shadow: none;
-    vertical-align: middle;
+    font-size: 15.5px;
   }
 
   fieldset {
@@ -170,12 +162,18 @@
   legend {
     margin-bottom: 8px;
     padding: 0;
-    font-weight: 600;
-    color: var(--color-text-strong);
+    color: var(--color-text-normal);
+  }
+
+  .text {
+    display: block;
+    max-width: 72ch;
+    line-height: 1.6;
   }
 
   .header {
-    margin-right: 8px;
+    display: inline-block;
+    margin-bottom: 8px;
     padding: 2px 8px;
     font-size: 11px;
     font-weight: 400;
