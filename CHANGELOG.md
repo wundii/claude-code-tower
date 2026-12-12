@@ -15,6 +15,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Fragen von Claude stehen als ruhiger, gut lesbarer Text im Fragenblock statt fett, kursiv und leuchtend; das Etikett steht in eigener Zeile darüber
 - feat: In der eingeklappten Seitenleiste nennt der Tooltip eines Rings auch, wann das Limit neu beginnt, wie in der ausgeklappten
 - feat: Der Schriftzug im Kopf erscheint beim Start aus dem Unscharfen, leuchtet kurz auf und ein Lichtstreifen läuft darüber, statt zu flackern
+- chore: Strg+Klick auf einen Link öffnet den Browser auch aus dem mit `make dev` gestarteten Tower
 
 ## [0.3.0] - 2026-12-10
 

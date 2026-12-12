@@ -1,0 +1,24 @@
+#!/bin/sh
+# Stands in for xdg-open inside the dev container (`make dev`): the container has no browser,
+# so the real xdg-open finds nothing to open an address with. This asks the desktop portal of
+# the host, over the desktop session's D-Bus, to open the address in the user's browser.
+# Anything that is no address on the web goes to the real xdg-open.
+#
+# The installed app (.deb) runs on the host and uses the host's xdg-open; it never sees this.
+set -eu
+
+case "${1:-}" in
+  http://* | https://*) ;;
+  *) exec /usr/bin/xdg-open "$@" ;;
+esac
+
+# One GVariant string: backslashes and single quotes are escaped.
+quote() {
+  printf "'%s'" "$(printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e "s/'/\\\\'/g")"
+}
+
+exec gdbus call --session \
+  --dest org.freedesktop.portal.Desktop \
+  --object-path /org/freedesktop/portal/desktop \
+  --method org.freedesktop.portal.OpenURI.OpenURI \
+  "" "$(quote "$1")" "{}" >/dev/null
