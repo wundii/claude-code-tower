@@ -147,6 +147,22 @@ test('Claude asks questions, one with buttons and one with checkboxes', async ({
   await expect(page).toHaveScreenshot('console-question.png');
 });
 
+test('the answers to Claude’s questions stand out in the conversation', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /Richte das Linting ein/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: /ESLint/ }).click();
+  await page.getByLabel(/In der CI/).check();
+  await page.getByRole('button', { name: 'Antworten' }).click();
+
+  await expect(page.getByRole('button', { name: 'Antworten' })).toHaveCount(0);
+  await page.mouse.move(700, 500);
+  await expect(page).toHaveScreenshot('console-question-answered.png');
+});
+
 test('closing a session Claude is working in asks first', async ({ page }) => {
   await page.goto('/');
 

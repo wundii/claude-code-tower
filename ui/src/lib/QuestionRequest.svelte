@@ -62,7 +62,12 @@
       </legend>
 
       {#if answer.kind === 'given'}
-        <p class="given">{answer.answers[index]}</p>
+        <p class="given">
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 6.5l2.8 2.8L10 3.5" stroke="currentColor" stroke-width="1.8" />
+          </svg>
+          <span>{answer.answers[index]}</span>
+        </p>
       {:else if answer.kind === 'dropped'}
         <p class="dropped">{t('console.request.dropped')}</p>
       {:else}
@@ -223,10 +228,41 @@
     color: var(--color-text-muted);
   }
 
+  /* Drawn by Tower, not by the system: the system's empty box is dark on the dark ground in
+     some web views and then cannot be told from no box at all. */
   input[type='checkbox'] {
     flex: none;
     align-self: center;
-    accent-color: var(--color-feedback-info);
+    display: grid;
+    place-content: center;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    appearance: none;
+    background: var(--color-surface-ink);
+    border: 1.5px solid var(--color-text-muted);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .option:hover input[type='checkbox'] {
+    border-color: var(--color-text-strong);
+  }
+
+  input[type='checkbox']:checked {
+    background: var(--color-feedback-info);
+    border-color: var(--color-feedback-info);
+  }
+
+  /* The tick: two sides of a small box, turned. */
+  input[type='checkbox']:checked::after {
+    width: 5px;
+    height: 9px;
+    margin-top: -2px;
+    content: '';
+    border: solid var(--color-surface-ink);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
   }
 
   .own {
@@ -246,6 +282,27 @@
   .dropped {
     margin: 0;
     color: var(--color-text-normal);
+  }
+
+  /* What the user answered stands out from the question: it is what was decided. */
+  p.given {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 12px 6px 10px;
+    font-weight: 600;
+    color: var(--color-text-strong);
+    background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
+    border-left: 3px solid var(--color-brand-secondary);
+    border-radius: 0 6px 6px 0;
+  }
+
+  p.given svg {
+    flex: none;
+    color: var(--color-brand-secondary-end);
+    translate: 0 1px;
   }
 
   .dropped {
