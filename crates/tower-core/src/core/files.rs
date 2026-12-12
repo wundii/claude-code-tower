@@ -2,10 +2,11 @@
 //! shows how one differs from the last commit, discards the change of one, and tells which
 //! sessions write to the same files.
 
-use std::path::Path;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 use super::Core;
-use crate::git_changes::{self, DiscardError, FileDiff};
+use crate::git_changes::{self, DiscardError, FileDiff, GitState, GitStatus};
 use crate::session::SessionPlace;
 use crate::session_files::{self, SessionActivity, SessionConflict, SessionFiles, SessionTouches};
 
@@ -18,13 +19,13 @@ impl Core {
         let places = self.sessions.places();
         let own = places.iter().find(|place| place.session_id == session_id)?;
 
+        let status = git_changes::status(self.git.as_ref(), &own.folder);
         // Only sessions in the same folder can be in the way; the others are not read.
         let others: Vec<SessionTouches> = places
             .iter()
             .filter(|place| place.session_id != session_id && place.folder == own.folder)
-            .map(touches_of)
+            .map(|place| unsettled(touches_of(place), &status))
             .collect();
-        let status = git_changes::status(self.git.as_ref(), &own.folder);
 
         let touched = session_files::files(&touches_of(own), &status, &others);
         let changed = git_changes::changed_files(self.git.as_ref(), &own.folder);
@@ -114,7 +115,8 @@ impl Core {
     }
 
     /// The open sessions that wrote to files another open session in the same folder wrote
-    /// to as well.
+    /// to as well. Files that are as in the last commit again do not count: what both wrote
+    /// is committed or undone, so nothing is at stake any more.
     pub fn file_conflicts(&self) -> Vec<SessionConflict> {
         let places = self.sessions.places();
 
@@ -129,8 +131,34 @@ impl Core {
             .map(touches_of)
             .collect();
 
+        // Git is asked once per folder, however many sessions work in it.
+        let mut statuses: BTreeMap<PathBuf, GitStatus> = BTreeMap::new();
+        let sessions: Vec<SessionTouches> = sessions
+            .into_iter()
+            .map(|session| {
+                let status = statuses
+                    .entry(session.folder.clone())
+                    .or_insert_with(|| git_changes::status(self.git.as_ref(), &session.folder));
+                unsettled(session, status)
+            })
+            .collect();
+
         session_files::conflicts(&sessions)
     }
+}
+
+/// The session without the writes to files that are as in the last commit again. A file
+/// Git cannot tell about, outside the folder or in no repository, stays.
+fn unsettled(mut session: SessionTouches, status: &GitStatus) -> SessionTouches {
+    let folder = session.folder.clone();
+    session.touches.retain(|touch| {
+        let settled = session_files::path_in_folder(&folder, &touch.path)
+            .is_some_and(|inside| status.state_of(&inside) == GitState::Unchanged);
+
+        !(touch.action.is_write() && settled)
+    });
+
+    session
 }
 
 /// Reads from the session's transcript what it did to files.
@@ -317,7 +345,7 @@ mod tests {
 
     #[test]
     fn a_file_names_the_other_session_in_the_folder_that_changed_it_too() {
-        let setup = setup(git_with_status(&[]));
+        let setup = setup(git_with_status(&[" M src/main.rs"]));
         let first = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
         let second = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
 
@@ -513,6 +541,28 @@ mod tests {
             .map(|conflict| (conflict.session_id.as_str(), conflict.files))
             .collect();
         assert_eq!(seen, [(first.as_str(), 1), (second.as_str(), 1)]);
+    }
+
+    #[test]
+    fn sessions_are_out_of_each_others_way_once_the_file_is_as_in_the_last_commit() {
+        let setup = setup(git_with_status(&[" M src/other.rs"]));
+        let first = session_with(
+            &setup,
+            &[
+                ("Edit", "/work/tower/src/main.rs"),
+                ("Edit", "/work/tower/src/other.rs"),
+            ],
+        );
+        session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
+
+        assert_eq!(setup.core.file_conflicts(), []);
+        let listed = setup.core.session_files(&first).unwrap();
+        assert!(
+            listed
+                .files
+                .iter()
+                .all(|file| file.also_changed_by.is_empty())
+        );
     }
 
     #[test]

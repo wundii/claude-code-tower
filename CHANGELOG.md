@@ -15,6 +15,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Der Dateibaum einer Session blendet Dateien aus, die Git ignoriert; der Schalter „Ignorierte“ zeigt sie wieder
 - feat: Die Dateien einer Session zeigen auch, was laut Git geändert ist, ohne dass die Session es über ein Datei-Werkzeug angefasst hat, etwa weil ein Skript geschrieben hat
 - feat: Die Session-Karten der Projektübersicht sind gleich hoch und zeigen ohne Vorschlag, wann die Session zuletzt aktiv war und wie viele Dateien sie geändert hat
+- fix: Das Warnzeichen für Sessions, die dieselben Dateien bearbeiten, verschwindet, sobald diese Dateien committet oder zurückgesetzt sind
 
 ## [0.4.0] - 2026-12-12
 
