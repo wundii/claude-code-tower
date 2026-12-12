@@ -165,6 +165,11 @@ export const commands = {
 	 *  user is asked first.
 	 */
 	windowClose: (options?: InvokeOptions) => __TAURI_INVOKE<void>("window_close", undefined, options),
+	/**
+	 *  Shows all the window holds larger: `factor` 1.0 is the size the UI is drawn for. The UI
+	 *  offers a few steps (spec 0018); whatever else arrives is brought into that range.
+	 */
+	windowSetZoom: (factor: number | null, options?: InvokeOptions) => __TAURI_INVOKE<void>("window_set_zoom", { factor }, options),
 };
 
 /* Types */
@@ -1270,7 +1275,7 @@ export type TextKey = "app.name" |
 /**  Takes `{time}`. */
 "console.activity.spoken" | 
 /**  Takes `{count}`, e.g. `2,3k`. */
-"console.activity.tokens" | "app.menu" | "sidebar.resize" | 
+"console.activity.tokens" | "app.menu" | "app.text_size.default" | "app.text_size.large" | "app.text_size.larger" | "sidebar.resize" | 
 /**  Takes `{count}`. */
 "footer.needs_you" | 
 /**  Takes `{count}`. */

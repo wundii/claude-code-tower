@@ -38,6 +38,7 @@
   import type { UsageState } from './lib/usage.svelte';
   import type { ProjectsState } from './lib/projects.svelte';
   import type { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
+  import { TEXT_SIZES, type TextSizeState } from './lib/textSize.svelte';
   import ProjectOverview from './lib/ProjectOverview.svelte';
   import type { ProjectOverviewState } from './lib/projectOverview.svelte';
   import TimelineDialog from './lib/TimelineDialog.svelte';
@@ -65,6 +66,7 @@
     globalSearch,
     overview,
     collapsedProjects,
+    textSize,
     windowFrame,
     kept = KEEPS_NOTHING,
   }: {
@@ -91,6 +93,7 @@
     overview: ProjectOverviewState;
     /** Which projects of the side bar are collapsed. */
     collapsedProjects: CollapsedProjectsState;
+    textSize: TextSizeState;
     windowFrame: WindowFrame;
     /** Where the UI keeps things of the display across restarts. */
     kept?: Kept;
@@ -211,6 +214,11 @@
           label: collapsed ? t('sidebar.expand') : t('sidebar.collapse'),
           run: () => collapse(!collapsed),
         },
+        ...TEXT_SIZES.map((size) => ({
+          label: t(`app.text_size.${size}`),
+          checked: textSize.size === size,
+          run: () => textSize.choose(size),
+        })),
       ]}
     />
     <button

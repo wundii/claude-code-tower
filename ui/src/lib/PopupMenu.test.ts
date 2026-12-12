@@ -85,4 +85,23 @@ describe('PopupMenu', () => {
 
     expect(document.activeElement?.textContent?.trim()).toBe('Entfernen');
   });
+
+  it('marks the one of several choices that holds', async () => {
+    render(PopupMenu, {
+      props: {
+        label: 'Größe',
+        items: [
+          { label: 'Klein', checked: false, run: vi.fn() },
+          { label: 'Groß', checked: true, run: vi.fn() },
+        ],
+      },
+    });
+
+    await fireEvent.click(screen.getByLabelText('Größe'));
+
+    const choices = screen.getAllByRole('menuitemradio');
+    expect(choices.map((choice) => choice.getAttribute('aria-checked'))).toEqual(['false', 'true']);
+    expect(choices[0]?.querySelector('.check')).toBeNull();
+    expect(choices[1]?.querySelector('.check')).toBeInstanceOf(SVGElement);
+  });
 });

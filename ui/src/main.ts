@@ -14,6 +14,7 @@ import { NewSessionState } from './lib/newSession.svelte';
 import { projectErrorText } from './lib/projectErrors';
 import { ProjectsState } from './lib/projects.svelte';
 import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
+import { TextSizeState } from './lib/textSize.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionsState } from './lib/sessions.svelte';
@@ -47,12 +48,15 @@ const shell = await bridge.loadAppShell();
 applyTheme(document.documentElement, shell.theme);
 document.documentElement.lang = shell.locale;
 
+// The window starts in the text size the user chose (spec 0018, M1).
+const kept = keptIn(window.localStorage);
+const textSize = new TextSizeState((factor) => bridge.setWindowZoom(factor), kept);
+
 const t = createTranslate(shell.texts);
 const toasts = new ToastsState();
 const projects = new ProjectsState(bridge, (error) =>
   toasts.show('error', projectErrorText(t, error)),
 );
-const kept = keptIn(window.localStorage);
 const sessions = new SessionsState(
   bridge,
   () => toasts.show('error', t('console.request.error')),
@@ -140,6 +144,7 @@ export default mount(App, {
     globalSearch,
     overview,
     collapsedProjects,
+    textSize,
     windowFrame: bridge,
     kept,
   },

@@ -305,6 +305,8 @@ export interface Bridge {
   toggleMaximizeWindow(): void;
   /** Asks to close the window. If sessions are at work, the user is asked first. */
   closeWindow(): void;
+  /** Shows all the window holds larger; 1 is the size the UI is drawn for. */
+  setWindowZoom(factor: number): void;
   /** Calls `listener` with the id of each session that was closed. */
   onSessionClosed(listener: (sessionId: string) => void): void;
   /**
@@ -431,6 +433,7 @@ const tauriBridge: Bridge = {
   minimizeWindow: () => void commands.windowMinimize(),
   toggleMaximizeWindow: () => void commands.windowToggleMaximize(),
   closeWindow: () => void commands.windowClose(),
+  setWindowZoom: (factor) => void commands.windowSetZoom(factor),
   onSessionClosed: (listener) => {
     void listen<string>('session-closed', (event) => listener(event.payload));
   },

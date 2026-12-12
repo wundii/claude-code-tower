@@ -6,6 +6,11 @@ development = "dev."
 version = "Version {version}"
 menu = "Menu"
 
+[app.text_size]
+default = "Text size: Default"
+large = "Text size: Large"
+larger = "Text size: Larger"
+
 [projects]
 title = "Projects"
 add = "Add project"

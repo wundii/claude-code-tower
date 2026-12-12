@@ -7,6 +7,8 @@
     /** The entry removes something. */
     danger?: boolean;
     disabled?: boolean;
+    /** The entry is one of several choices: `true` marks the one that holds. */
+    checked?: boolean;
     run: () => void;
   }
 </script>
@@ -125,12 +127,23 @@
         <button
           class:danger={item.danger}
           type="button"
-          role="menuitem"
+          role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+          aria-checked={item.checked}
           aria-label={item.ariaLabel}
           disabled={item.disabled}
           onclick={() => choose(item)}
         >
           {item.label}
+          {#if item.checked}
+            <svg class="check" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
+              <path
+                d="M2 6.5l2.8 2.8L10 3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+            </svg>
+          {/if}
         </button>
       {/each}
     </div>
@@ -203,6 +216,10 @@
   }
 
   .menu button {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
     min-height: 32px;
     padding: 0 10px;
     text-align: left;
@@ -212,6 +229,11 @@
 
   .menu button:hover:not(:disabled) {
     background: var(--color-surface-hover);
+  }
+
+  .check {
+    flex: none;
+    color: var(--color-brand-primary);
   }
 
   .menu button.danger {

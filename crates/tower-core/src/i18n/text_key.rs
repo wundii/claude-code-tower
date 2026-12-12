@@ -413,6 +413,12 @@ pub enum TextKey {
     ConsoleActivityTokens,
     #[serde(rename = "app.menu")]
     AppMenu,
+    #[serde(rename = "app.text_size.default")]
+    AppTextSizeDefault,
+    #[serde(rename = "app.text_size.large")]
+    AppTextSizeLarge,
+    #[serde(rename = "app.text_size.larger")]
+    AppTextSizeLarger,
     #[serde(rename = "sidebar.resize")]
     SidebarResize,
     /// Takes `{count}`.
@@ -693,7 +699,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 302] = [
+    pub const ALL: [TextKey; 305] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -876,6 +882,9 @@ impl TextKey {
         TextKey::ConsoleActivitySpoken,
         TextKey::ConsoleActivityTokens,
         TextKey::AppMenu,
+        TextKey::AppTextSizeDefault,
+        TextKey::AppTextSizeLarge,
+        TextKey::AppTextSizeLarger,
         TextKey::SidebarResize,
         TextKey::FooterNeedsYou,
         TextKey::FooterYourTurn,
@@ -1186,6 +1195,9 @@ impl TextKey {
             TextKey::ConsoleActivitySpoken => "console.activity.spoken",
             TextKey::ConsoleActivityTokens => "console.activity.tokens",
             TextKey::AppMenu => "app.menu",
+            TextKey::AppTextSizeDefault => "app.text_size.default",
+            TextKey::AppTextSizeLarge => "app.text_size.large",
+            TextKey::AppTextSizeLarger => "app.text_size.larger",
             TextKey::SidebarResize => "sidebar.resize",
             TextKey::FooterNeedsYou => "footer.needs_you",
             TextKey::FooterYourTurn => "footer.your_turn",

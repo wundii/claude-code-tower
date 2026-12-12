@@ -677,6 +677,7 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
     minimizeWindow: () => {},
     toggleMaximizeWindow: () => {},
     closeWindow: () => {},
+    setWindowZoom: () => {},
 
     onSessionClosed: (listener) => {
       closedListeners.push(listener);

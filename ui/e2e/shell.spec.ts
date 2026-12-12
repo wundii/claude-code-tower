@@ -317,3 +317,12 @@ test('a click on the model offers the models and sends the choice', async ({ pag
   await page.getByRole('menuitem', { name: 'Opus' }).click();
   await expect(page.getByText('/model opus')).toBeVisible();
 });
+
+test('the menu of Tower with the text sizes', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+
+  await expect(page.getByRole('menuitemradio', { name: 'Schriftgröße: Standard' })).toBeVisible();
+  await expect(page).toHaveScreenshot('tower-menu.png');
+});

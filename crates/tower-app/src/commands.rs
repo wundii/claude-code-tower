@@ -97,6 +97,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             window_minimize,
             window_toggle_maximize,
             window_close,
+            window_set_zoom,
         ])
 }
 
@@ -655,6 +656,24 @@ pub fn window_close(window: tauri::Window) {
     let _ = window.close();
 }
 
+/// Shows all the window holds larger: `factor` 1.0 is the size the UI is drawn for. The UI
+/// offers a few steps (spec 0018); whatever else arrives is brought into that range.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn window_set_zoom(window: tauri::WebviewWindow, factor: f64) {
+    let _ = window.set_zoom(zoom_in_range(factor));
+}
+
+/// The scale the window takes for a wished one: between the drawn size and twice of it.
+fn zoom_in_range(factor: f64) -> f64 {
+    if factor.is_finite() {
+        factor.clamp(1.0, 2.0)
+    } else {
+        1.0
+    }
+}
+
 /// Sends a message as the composer put it together: with images (then the text can be
 /// blank), or with a large pasted text that the conversation shows as `shown` only.
 #[allow(clippy::needless_pass_by_value)]
@@ -733,4 +752,21 @@ pub fn remove_template(
     name: String,
 ) -> Result<Vec<Template>, TemplateError> {
     core.remove_template(&name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::zoom_in_range;
+
+    #[test]
+    fn keeps_a_zoom_of_the_offered_steps() {
+        assert!((zoom_in_range(1.15) - 1.15).abs() < f64::EPSILON);
+    }
+
+    #[test]
+    fn brings_a_zoom_outside_the_range_back_into_it() {
+        assert!((zoom_in_range(0.2) - 1.0).abs() < f64::EPSILON);
+        assert!((zoom_in_range(9.0) - 2.0).abs() < f64::EPSILON);
+        assert!((zoom_in_range(f64::NAN) - 1.0).abs() < f64::EPSILON);
+    }
 }

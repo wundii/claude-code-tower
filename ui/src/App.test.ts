@@ -13,6 +13,7 @@ import { UpdateState } from './lib/update.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
 import { ProjectsState } from './lib/projects.svelte';
 import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
+import { TextSizeState } from './lib/textSize.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionsState } from './lib/sessions.svelte';
@@ -73,6 +74,7 @@ async function props() {
     globalSearch,
     overview: new ProjectOverviewState(bridge),
     collapsedProjects: new CollapsedProjectsState(),
+    textSize: new TextSizeState(() => {}),
     windowFrame: bridge,
   };
 }
@@ -404,6 +406,24 @@ describe('App', () => {
 
     await fireEvent.mouseDown(screen.getByText('Tower'));
     expect(startWindowDrag).toHaveBeenCalledOnce();
+  });
+
+  it('offers the text sizes in the menu and marks the chosen one', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    const apply = vi.fn();
+    render(App, { props: { ...all, textSize: new TextSizeState(apply) } });
+
+    await fireEvent.click(screen.getByRole('button', { name: t('app.menu') }));
+    const standard = screen.getByRole('menuitemradio', { name: t('app.text_size.default') });
+    expect(standard.getAttribute('aria-checked')).toBe('true');
+    await fireEvent.click(screen.getByRole('menuitemradio', { name: t('app.text_size.large') }));
+
+    expect(apply).toHaveBeenLastCalledWith(1.15);
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    await fireEvent.click(screen.getByRole('button', { name: t('app.menu') }));
+    const large = screen.getByRole('menuitemradio', { name: t('app.text_size.large') });
+    expect(large.getAttribute('aria-checked')).toBe('true');
   });
 
   it('closes the window from the title bar', async () => {
