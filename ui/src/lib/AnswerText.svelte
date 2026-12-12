@@ -23,4 +23,9 @@
     gap: 12px;
     white-space: normal;
   }
+
+  /* Only tables may grow past the width of the conversation; the rest keeps it. */
+  .answer > :global(:not(.scroller)) {
+    max-width: var(--conversation-width);
+  }
 </style>

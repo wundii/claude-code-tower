@@ -174,9 +174,12 @@
     border-left: 3px solid var(--color-brand-secondary);
   }
 
-  /* A wide table scrolls by itself instead of widening the console. */
+  /* A table may grow past the width of the answer, up to 85 % of the conversation, measured
+     from the left. Beyond that it scrolls by itself instead of widening the console. */
   .scroller {
-    max-width: 100%;
+    width: max-content;
+    min-width: 100%;
+    max-width: 85cqw;
     overflow-x: auto;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);

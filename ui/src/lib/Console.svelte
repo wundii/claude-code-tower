@@ -729,6 +729,8 @@
     min-height: 0;
     padding: 24px 28px 20px;
     overflow-y: auto;
+    /* Tables in an answer measure their width against the conversation. */
+    container-type: inline-size;
     /* Text can be marked and copied (K4). */
     user-select: text;
     animation: swap 240ms ease-out both;
@@ -812,7 +814,11 @@
     color: var(--color-text-muted);
   }
 
+  /* An answer is as wide as its text, or as its widest table (up to 85 % of the
+     conversation), so the frame of a search hit encloses the table as well. */
   .assistant {
+    align-self: flex-start;
+    max-width: 85cqw;
     font-size: 15px;
     line-height: 1.6;
     color: var(--color-text-normal);

@@ -11,6 +11,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Ein Listenpunkt einer einlaufenden Antwort erscheint erst mit seinem Text, statt zuerst als einzelner Punkt
 - fix: Nach einem Modellwechsel über das Menü zeigt die Leiste sofort das neue Modell, nicht erst nach der nächsten Antwort
 - feat: `/clear` steht in der Befehlsauswahl; die Session macht danach an ihrem Platz mit der neuen, leeren Unterhaltung weiter
+- feat: Tabellen in einer Antwort dürfen breiter als der übrige Text werden, bis 85 % der Breite des Gesprächs
 
 ## [0.3.0] - 2026-12-10
 
