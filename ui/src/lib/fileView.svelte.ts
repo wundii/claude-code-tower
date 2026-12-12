@@ -1,4 +1,5 @@
-// The file the user is looking at. Its text comes from the core; Tower only shows files.
+// The file the user is looking at. Its text or picture comes from the core; Tower only shows
+// files.
 
 import type { Bridge, FileView } from './bridge';
 
@@ -21,9 +22,11 @@ export class FileViewState {
 
   /** Shows the file. A relative path is taken from the project folder. */
   async open(path: string, projectPath: string | null): Promise<void> {
+    // Leafing through the pictures of a folder keeps the shown one until the next is there.
+    const leafing = this.view?.kind === 'image' && this.view.siblings.includes(path);
     this.path = path;
     this.projectPath = projectPath;
-    this.view = undefined;
+    if (!leafing) this.view = undefined;
 
     const view = await this.#bridge.loadFile(path, projectPath);
     // The user may have closed the view or opened another file in the meantime.
@@ -40,6 +43,11 @@ export class FileViewState {
     const document = this.view?.kind === 'text' ? this.view.path : null;
 
     return this.#bridge.loadFileImage(source, document);
+  }
+
+  /** A picture by its whole path, as a URL the UI can draw. `null` if it cannot be shown. */
+  async loadPicture(path: string): Promise<string | null> {
+    return this.#bridge.loadFileImage(path, null);
   }
 
   /** Opens a file in the user's editor. If that fails, the reason is reported. */

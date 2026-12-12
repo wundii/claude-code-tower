@@ -1,4 +1,5 @@
-//! A file's text for looking at it in Tower. Tower only shows files; it never changes them.
+//! A file's text or picture for looking at it in Tower. Tower only shows files; it never
+//! changes them.
 
 use std::path::{Path, PathBuf};
 
@@ -24,6 +25,21 @@ pub enum FileView {
         /// The file was longer than Tower shows; its end is missing.
         shortened: bool,
     },
+    /// A picture, with the other pictures of its folder to leaf through.
+    #[serde(rename_all = "camelCase")]
+    Image {
+        /// The whole path of the file.
+        path: String,
+        /// The picture as a `data:` URL the UI can draw.
+        data: String,
+        /// The kind of picture as people name it, like `PNG`.
+        format: String,
+        /// How large the file is, in bytes.
+        bytes: u32,
+        /// The whole paths of the pictures in the same folder, this one among them, by name.
+        /// At most `SIBLINGS_LIMIT` of them.
+        siblings: Vec<String>,
+    },
     /// There is no such file (any more).
     Missing,
     /// The file is no text, or it cannot be read.
@@ -34,6 +50,10 @@ pub enum FileView {
 /// `base`, as tools name files relative to the folder they work in.
 pub fn view(file_system: &dyn FileSystem, base: Option<&Path>, path: &str) -> FileView {
     let path = whole_path(base, path);
+
+    if let Some(picture) = picture(file_system, &path) {
+        return picture;
+    }
 
     match file_system.read_text(&path) {
         Ok(Some(text)) => {
@@ -48,6 +68,57 @@ pub fn view(file_system: &dyn FileSystem, base: Option<&Path>, path: &str) -> Fi
         }
         Ok(None) => FileView::Missing,
         Err(_) => FileView::NotText,
+    }
+}
+
+/// How many pictures of a folder are offered to leaf through.
+pub const SIBLINGS_LIMIT: usize = 500;
+
+/// The file as a picture, if its name says it is one and it can be shown. A picture that is
+/// missing or too big is none: it is then told about like any other file.
+fn picture(file_system: &dyn FileSystem, path: &Path) -> Option<FileView> {
+    let media_type = image_type(path)?;
+    let bytes = file_system.read_bytes(path, IMAGE_LIMIT).ok()??;
+
+    Some(FileView::Image {
+        path: path.to_string_lossy().into_owned(),
+        data: format!("data:{media_type};base64,{}", base64(&bytes)),
+        format: format_name(media_type).to_string(),
+        bytes: u32::try_from(bytes.len()).unwrap_or(u32::MAX),
+        siblings: siblings(file_system, path),
+    })
+}
+
+/// The pictures in the folder of this one, by name without regard to case.
+fn siblings(file_system: &dyn FileSystem, path: &Path) -> Vec<String> {
+    let Some(folder) = path.parent() else {
+        return Vec::new();
+    };
+    let mut names: Vec<String> = file_system
+        .list_files(folder)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|file| file.name)
+        .filter(|name| image_type(Path::new(name)).is_some())
+        .collect();
+    names.sort_by_key(|name| name.to_lowercase());
+
+    names
+        .iter()
+        .take(SIBLINGS_LIMIT)
+        .map(|name| folder.join(name).to_string_lossy().into_owned())
+        .collect()
+}
+
+/// The kind of picture as people name it.
+fn format_name(media_type: &str) -> &'static str {
+    match media_type {
+        "image/png" => "PNG",
+        "image/jpeg" => "JPEG",
+        "image/gif" => "GIF",
+        "image/webp" => "WebP",
+        "image/avif" => "AVIF",
+        _ => "SVG",
     }
 }
 
@@ -185,6 +256,38 @@ mod tests {
                 false
             )
         );
+    }
+
+    #[test]
+    fn shows_a_picture_with_the_other_pictures_of_its_folder() {
+        let files = MemoryFileSystem::new();
+        files.add_file("/work/shots/b.png", "abc");
+        files.add_file("/work/shots/A.jpg", "x");
+        files.add_file("/work/shots/notes.txt", "x");
+        files.add_file("/work/other/c.png", "x");
+
+        let view = view(&files, None, "/work/shots/b.png");
+
+        assert_eq!(
+            view,
+            FileView::Image {
+                path: "/work/shots/b.png".to_string(),
+                data: "data:image/png;base64,YWJj".to_string(),
+                format: "PNG".to_string(),
+                bytes: 3,
+                siblings: vec![
+                    "/work/shots/A.jpg".to_string(),
+                    "/work/shots/b.png".to_string()
+                ],
+            }
+        );
+    }
+
+    #[test]
+    fn a_picture_that_is_not_there_is_missing() {
+        let files = MemoryFileSystem::new();
+
+        assert_eq!(view(&files, None, "/work/shots/b.png"), FileView::Missing);
     }
 
     #[test]

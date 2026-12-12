@@ -556,11 +556,11 @@ fn example_git_changes(git: &mut FakeGit) {
     git.answer(&["rev-parse", "--show-prefix"], "\n");
     git.answer(
         &["status", "--porcelain=v1", "-z", "--ignored"],
-        " M README.md\0 D notizen.txt\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0!! target/\0",
+        " M README.md\0 D notizen.txt\0?? assets/skizze.svg\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0!! target/\0",
     );
     git.answer(
         &["status", "--porcelain=v1", "-z", "--untracked-files=all"],
-        " M README.md\0 M CHANGELOG.md\0 D notizen.txt\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0",
+        " M README.md\0 M CHANGELOG.md\0 D notizen.txt\0?? assets/skizze.svg\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0",
     );
     git.answer(
         &diff_of("CHANGELOG.md"),
@@ -590,6 +590,13 @@ fn example_files_of_sessions(files: &MemoryFileSystem) {
         "# Befehle\n\nAlle Befehle laufen im Container.\n\n- `make dev` startet die App mit Hot-Reload\n- `make check` prüft Format, Lint und Typen\n- `make test` lässt alle Tests laufen\n",
     );
 
+    for (name, picture) in EXAMPLE_PICTURES {
+        files.add_file(
+            format!("{EXAMPLE_WORK}/claude-code-tower/assets/{name}"),
+            picture,
+        );
+    }
+
     let edit = |id: &str, tool: &str, path: &str| {
         json!({"type": "assistant", "timestamp": "2026-12-06T13:20:00.000Z", "message": {"content": [
             {"type": "tool_use", "id": id, "name": tool, "input": {"file_path": format!("{EXAMPLE_WORK}/claude-code-tower/{path}")}}]}}).to_string()
@@ -605,6 +612,43 @@ fn example_files_of_sessions(files: &MemoryFileSystem) {
         .join("\n"),
         SystemTime::UNIX_EPOCH + Duration::from_secs(1_796_563_207),
     );
+}
+
+/// Pictures in the first example project, drawn as SVG so that they are text like every
+/// other example file: a wide one, a high one and a square one.
+const EXAMPLE_PICTURES: [(&str, &str); 3] = [
+    (
+        "ablauf.svg",
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="#1b1033"/><g fill="none" stroke="#7dd3fc" stroke-width="4"><rect x="50" y="130" width="140" height="100" rx="14"/><rect x="250" y="130" width="140" height="100" rx="14"/><rect x="450" y="130" width="140" height="100" rx="14"/><path d="M190 180h60M390 180h60"/></g><g fill="#f5f3ff" font-family="sans-serif" font-size="22" text-anchor="middle"><text x="120" y="188">Kern</text><text x="320" y="188">Brücke</text><text x="520" y="188">Oberfläche</text></g></svg>"##,
+    ),
+    (
+        "skizze.svg",
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="360" height="480" viewBox="0 0 360 480"><rect width="360" height="480" fill="#fdf6e3"/><rect x="40" y="40" width="280" height="60" rx="8" fill="#c084fc"/><rect x="40" y="120" width="90" height="320" rx="8" fill="#fb7185"/><rect x="150" y="120" width="170" height="320" rx="8" fill="#38bdf8"/></svg>"##,
+    ),
+    (
+        "zeichen.svg",
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><rect width="200" height="200" rx="40" fill="#22103f"/><path d="M60 150V70l40-30 40 30v80z" fill="none" stroke="#fb923c" stroke-width="10" stroke-linejoin="round"/><circle cx="100" cy="100" r="14" fill="#f472b6"/></svg>"##,
+    ),
+];
+
+/// The example pictures as the viewer gets them, by their whole path.
+fn example_pictures() -> String {
+    let core = example_core();
+    let pictures: BTreeMap<String, tower_core::file_view::FileView> = EXAMPLE_PICTURES
+        .iter()
+        .map(|(name, _)| {
+            let path = format!("{EXAMPLE_WORK}/claude-code-tower/assets/{name}");
+            let view = core.file_view(None, &path);
+            (path, view)
+        })
+        .collect();
+
+    pretty_json(&pictures)
+}
+
+#[test]
+fn generated_example_pictures_are_up_to_date() {
+    assert_up_to_date("example-pictures.json", &example_pictures());
 }
 
 /// The files of the example sessions that touched some, how each file of the first one

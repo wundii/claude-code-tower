@@ -465,7 +465,7 @@
       {/if}
       {#if file.path !== null}
         <div class="file" transition:slideFromRight={{ duration: 320 }}>
-          <FileViewer {file} {t} />
+          <FileViewer {file} locale={shell.locale} {t} />
         </div>
       {/if}
     </main>

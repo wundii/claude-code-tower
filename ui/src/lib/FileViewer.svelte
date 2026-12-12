@@ -1,22 +1,26 @@
 <script lang="ts">
   // A file to look at, in place of the console: its text with line numbers, coloured like in
-  // an editor. A Markdown file is shown as the document it describes; its source is one
+  // an editor, or the picture it is. A Markdown file is shown as the document it describes; its source is one
   // click away. Tower only shows files; it never changes them.
   import AnswerText from './AnswerText.svelte';
+  import type { Locale } from './bridge';
   import CodeBlock from './CodeBlock.svelte';
   import type { FileViewState } from './fileView.svelte';
   import { splitFrontMatter } from './frontMatter';
   import type { Translate } from './i18n';
+  import ImageView from './ImageView.svelte';
   import { provideImages } from './markdownImages';
 
-  let { file, t }: { file: FileViewState; t: Translate } = $props();
+  let { file, locale, t }: { file: FileViewState; locale: Locale; t: Translate } = $props();
 
   // A document shows the pictures it names.
   provideImages((source) => file.loadImage(source));
 
   const view = $derived(file.view);
   // While the text is on its way, the path that was asked for stands in.
-  const path = $derived(view?.kind === 'text' ? view.path : (file.path ?? ''));
+  const path = $derived(
+    view?.kind === 'text' || view?.kind === 'image' ? view.path : (file.path ?? ''),
+  );
   const name = $derived(path.split('/').pop() ?? path);
   const folder = $derived(path.slice(0, path.length - name.length));
 
@@ -74,8 +78,16 @@
     </button>
   </header>
 
-  <div class="body" class:source={!isMarkdown || asSource}>
-    {#if view?.kind === 'text' && isMarkdown && !asSource && document}
+  <div class="body" class:source={!isMarkdown || asSource} class:still={view?.kind === 'image'}>
+    {#if view?.kind === 'image'}
+      <ImageView
+        picture={view}
+        {locale}
+        {t}
+        onShow={(shown) => void file.open(shown, file.projectPath)}
+        loadThumb={(shown) => file.loadPicture(shown)}
+      />
+    {:else if view?.kind === 'text' && isMarkdown && !asSource && document}
       <article class="document">
         {#if document.frontMatter !== null}
           <div class="front-matter" aria-label={t('file.front_matter')}>
@@ -237,6 +249,11 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
+  }
+
+  /* A picture fills the room and moves in it; nothing scrolls. */
+  .body.still {
+    overflow: hidden;
   }
 
   /* The code fills the view: no frame of its own. */

@@ -12,7 +12,7 @@ const t = createTranslate(shell.texts);
 async function show(path = '/work/tower/src/usage.rs') {
   const file = new FileViewState(bridge);
   await file.open(path, null);
-  render(FileViewer, { props: { file, t } });
+  render(FileViewer, { props: { file, locale: shell.locale, t } });
 
   return file;
 }
@@ -89,7 +89,7 @@ describe('FileViewer', () => {
         ...overrides,
       });
       await file.open('/work/tower/docs/befehle.md', null);
-      render(FileViewer, { props: { file, t } });
+      render(FileViewer, { props: { file, locale: shell.locale, t } });
     }
 
     it('shows the document the file describes', async () => {

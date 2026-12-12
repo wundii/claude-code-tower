@@ -222,6 +222,20 @@ test('a file to look at, in the colours of an editor', async ({ page }) => {
   await expect(page).toHaveScreenshot('file-viewer.png');
 });
 
+test('a picture to look at, with the pictures of its folder below', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
+  const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^skizze\.svg/ }).click();
+
+  await files.getByRole('button', { name: 'Ansehen' }).click();
+
+  await expect(page.getByRole('heading', { name: 'skizze.svg' })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Bilder im Ordner' }).locator('img')).toHaveCount(3);
+  await expect(page).toHaveScreenshot('image-viewer.png');
+});
+
 test('the earlier inputs of a session, to search and take again', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();

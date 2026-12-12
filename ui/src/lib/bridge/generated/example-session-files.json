@@ -84,6 +84,15 @@
           "alsoChangedBy": []
         },
         {
+          "path": "/home/beispiel/Projekte/claude-code-tower/assets/skizze.svg",
+          "shownPath": "assets/skizze.svg",
+          "actions": [],
+          "touchedSeconds": null,
+          "git": "untracked",
+          "discardable": false,
+          "alsoChangedBy": []
+        },
+        {
           "path": "/home/beispiel/Projekte/claude-code-tower/ui/src/lib/ProjectList.test.ts",
           "shownPath": "ui/src/lib/ProjectList.test.ts",
           "actions": [],
@@ -154,6 +163,15 @@
           "alsoChangedBy": []
         },
         {
+          "path": "/home/beispiel/Projekte/claude-code-tower/assets/skizze.svg",
+          "shownPath": "assets/skizze.svg",
+          "actions": [],
+          "touchedSeconds": null,
+          "git": "untracked",
+          "discardable": false,
+          "alsoChangedBy": []
+        },
+        {
           "path": "/home/beispiel/Projekte/claude-code-tower/docs/befehle.md",
           "shownPath": "docs/befehle.md",
           "actions": [],
@@ -180,6 +198,12 @@
     },
     "/home/beispiel/Projekte/claude-code-tower/README.md": {
       "diff": "diff --git a/README.md b/README.md\nindex 7c1d2e3..a4b5c6d 100644\n--- a/README.md\n+++ b/README.md\n@@ -8,6 +8,9 @@ Tower behält deine Claude-Code-Sessions im Blick.\n ## Entwicklung\n \n-Alle Befehle stehen im Makefile.\n+Alle Befehle laufen im Container und stehen im Makefile.\n+Eine Übersicht mit Beispielen gibt es in [docs/befehle.md](docs/befehle.md).\n+\n+Auf dem Host ist nur Docker nötig.\n \n ## Lizenz\n",
+      "shortened": false,
+      "compared": true,
+      "edits": []
+    },
+    "/home/beispiel/Projekte/claude-code-tower/assets/skizze.svg": {
+      "diff": "diff --git a/assets/skizze.svg b/assets/skizze.svg\nnew file\n--- /dev/null\n+++ b/assets/skizze.svg\n@@ -0,0 +1,1 @@\n+<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"360\" height=\"480\" viewBox=\"0 0 360 480\"><rect width=\"360\" height=\"480\" fill=\"#fdf6e3\"/><rect x=\"40\" y=\"40\" width=\"280\" height=\"60\" rx=\"8\" fill=\"#c084fc\"/><rect x=\"40\" y=\"120\" width=\"90\" height=\"320\" rx=\"8\" fill=\"#fb7185\"/><rect x=\"150\" y=\"120\" width=\"170\" height=\"320\" rx=\"8\" fill=\"#38bdf8\"/></svg>\n",
       "shortened": false,
       "compared": true,
       "edits": []

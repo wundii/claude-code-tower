@@ -96,7 +96,7 @@ describe('SessionFilesView', () => {
 
     const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
     await fireEvent.click(
-      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.git')}\\s*2$`) }),
+      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.git')}\\s*3$`) }),
     );
 
     expect(screen.queryByText('README.md', { selector: '.name' })).toBeNull();
@@ -206,7 +206,7 @@ describe('SessionFilesView', () => {
     await show();
     const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
     expect(
-      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.all')}\\s*7$`) }),
+      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.all')}\\s*8$`) }),
     ).toBeTruthy();
 
     await fireEvent.click(

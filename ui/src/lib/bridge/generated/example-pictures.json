@@ -1,0 +1,38 @@
+{
+  "/home/beispiel/Projekte/claude-code-tower/assets/ablauf.svg": {
+    "kind": "image",
+    "path": "/home/beispiel/Projekte/claude-code-tower/assets/ablauf.svg",
+    "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgNjQwIDM2MCI+PHJlY3Qgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzNjAiIGZpbGw9IiMxYjEwMzMiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM3ZGQzZmMiIHN0cm9rZS13aWR0aD0iNCI+PHJlY3QgeD0iNTAiIHk9IjEzMCIgd2lkdGg9IjE0MCIgaGVpZ2h0PSIxMDAiIHJ4PSIxNCIvPjxyZWN0IHg9IjI1MCIgeT0iMTMwIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjEwMCIgcng9IjE0Ii8+PHJlY3QgeD0iNDUwIiB5PSIxMzAiIHdpZHRoPSIxNDAiIGhlaWdodD0iMTAwIiByeD0iMTQiLz48cGF0aCBkPSJNMTkwIDE4MGg2ME0zOTAgMTgwaDYwIi8+PC9nPjxnIGZpbGw9IiNmNWYzZmYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj48dGV4dCB4PSIxMjAiIHk9IjE4OCI+S2VybjwvdGV4dD48dGV4dCB4PSIzMjAiIHk9IjE4OCI+QnLDvGNrZTwvdGV4dD48dGV4dCB4PSI1MjAiIHk9IjE4OCI+T2JlcmZsw6RjaGU8L3RleHQ+PC9nPjwvc3ZnPg==",
+    "format": "SVG",
+    "bytes": 586,
+    "siblings": [
+      "/home/beispiel/Projekte/claude-code-tower/assets/ablauf.svg",
+      "/home/beispiel/Projekte/claude-code-tower/assets/skizze.svg",
+      "/home/beispiel/Projekte/claude-code-tower/assets/zeichen.svg"
+    ]
+  },
+  "/home/beispiel/Projekte/claude-code-tower/assets/skizze.svg": {
+    "kind": "image",
+    "path": "/home/beispiel/Projekte/claude-code-tower/assets/skizze.svg",
+    "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjAiIGhlaWdodD0iNDgwIiB2aWV3Qm94PSIwIDAgMzYwIDQ4MCI+PHJlY3Qgd2lkdGg9IjM2MCIgaGVpZ2h0PSI0ODAiIGZpbGw9IiNmZGY2ZTMiLz48cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSIyODAiIGhlaWdodD0iNjAiIHJ4PSI4IiBmaWxsPSIjYzA4NGZjIi8+PHJlY3QgeD0iNDAiIHk9IjEyMCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjMyMCIgcng9IjgiIGZpbGw9IiNmYjcxODUiLz48cmVjdCB4PSIxNTAiIHk9IjEyMCIgd2lkdGg9IjE3MCIgaGVpZ2h0PSIzMjAiIHJ4PSI4IiBmaWxsPSIjMzhiZGY4Ii8+PC9zdmc+",
+    "format": "SVG",
+    "bytes": 345,
+    "siblings": [
+      "/home/beispiel/Projekte/claude-code-tower/assets/ablauf.svg",
+      "/home/beispiel/Projekte/claude-code-tower/assets/skizze.svg",
+      "/home/beispiel/Projekte/claude-code-tower/assets/zeichen.svg"
+    ]
+  },
+  "/home/beispiel/Projekte/claude-code-tower/assets/zeichen.svg": {
+    "kind": "image",
+    "path": "/home/beispiel/Projekte/claude-code-tower/assets/zeichen.svg",
+    "data": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgMjAwIDIwMCI+PHJlY3Qgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIHJ4PSI0MCIgZmlsbD0iIzIyMTAzZiIvPjxwYXRoIGQ9Ik02MCAxNTBWNzBsNDAtMzAgNDAgMzB2ODB6IiBmaWxsPSJub25lIiBzdHJva2U9IiNmYjkyM2MiIHN0cm9rZS13aWR0aD0iMTAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9IjE0IiBmaWxsPSIjZjQ3MmI2Ii8+PC9zdmc+",
+    "format": "SVG",
+    "bytes": 306,
+    "siblings": [
+      "/home/beispiel/Projekte/claude-code-tower/assets/ablauf.svg",
+      "/home/beispiel/Projekte/claude-code-tower/assets/skizze.svg",
+      "/home/beispiel/Projekte/claude-code-tower/assets/zeichen.svg"
+    ]
+  }
+}

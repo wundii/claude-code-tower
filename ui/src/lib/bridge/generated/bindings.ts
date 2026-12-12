@@ -527,6 +527,21 @@ path: string;
 language: string; text: string; 
 /**  The file was longer than Tower shows; its end is missing. */
 shortened: boolean } | 
+/**  A picture, with the other pictures of its folder to leaf through. */
+{ kind: "image"; 
+/**  The whole path of the file. */
+path: string; 
+/**  The picture as a `data:` URL the UI can draw. */
+data: string; 
+/**  The kind of picture as people name it, like `PNG`. */
+format: string; 
+/**  How large the file is, in bytes. */
+bytes: number; 
+/**
+ *  The whole paths of the pictures in the same folder, this one among them, by name.
+ *  At most `SIBLINGS_LIMIT` of them.
+ */
+siblings: string[] } | 
 /**  There is no such file (any more). */
 { kind: "missing" } | 
 /**  The file is no text, or it cannot be read. */
@@ -1355,7 +1370,11 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "timeline.title.project" | "timeline.empty" | "timeline.kind.file_created" | "timeline.kind.file_changed" | "timeline.kind.file_deleted" | "timeline.kind.branch_created" | "timeline.kind.branch_updated" | "timeline.kind.branch_deleted" | "timeline.kind.commit" | "timeline.kind.push" | "timeline.kind.stash_created" | "timeline.kind.stash_updated" | "timeline.kind.stash_deleted" | 
 /**  Takes `{path}`. */
-"file.open" | "file.missing" | "file.not_text" | "file.shortened" | "window.minimize" | "window.maximize" | "window.close" | 
+"file.open" | "file.missing" | "file.not_text" | 
+/**  Takes `{width}`, `{height}`, `{size}` and `{format}`. */
+"file.image.info" | "file.image.fit" | "file.image.actual" | "file.image.strip" | 
+/**  Takes `{name}`. */
+"file.image.show" | "file.shortened" | "window.minimize" | "window.maximize" | "window.close" | 
 /**  Takes `{title}`. */
 "sessions.rename.label" | "sessions.rename.field" | "editor.open" | 
 /**  Takes `{reason}`. */

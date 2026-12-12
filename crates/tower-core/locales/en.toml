@@ -228,6 +228,13 @@ missing = "This file does not exist (any more)."
 not_text = "This file is no text and cannot be shown."
 shortened = "The file is too long and ends here."
 
+[file.image]
+info = "{width} × {height} px · {size} · {format}"
+fit = "Fit"
+actual = "Actual size"
+strip = "Pictures in the folder"
+show = "Show {name}"
+
 [window]
 minimize = "Minimize"
 maximize = "Maximize or restore"

@@ -229,6 +229,13 @@ missing = "Diese Datei gibt es nicht (mehr)."
 not_text = "Diese Datei ist kein Text und lässt sich nicht anzeigen."
 shortened = "Die Datei ist zu lang und endet hier."
 
+[file.image]
+info = "{width} × {height} px · {size} · {format}"
+fit = "Einpassen"
+actual = "Originalgröße"
+strip = "Bilder im Ordner"
+show = "{name} zeigen"
+
 [window]
 minimize = "Minimieren"
 maximize = "Maximieren oder wiederherstellen"

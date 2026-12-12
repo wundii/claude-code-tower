@@ -33,6 +33,7 @@ describe('SessionFilesState', () => {
       'notizen.txt',
       'target/build.log',
       'CHANGELOG.md',
+      'assets/skizze.svg',
       'ui/src/lib/ProjectList.test.ts',
     ]);
     expect(files.selectedPath).toBe(MAKEFILE);

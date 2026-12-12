@@ -33,6 +33,7 @@ import exampleAppShell from './generated/example-app-shell.json';
 import exampleProjects from './generated/example-projects.json';
 import exampleResumableSessions from './generated/example-resumable-sessions.json';
 import exampleFile from './generated/example-file.json';
+import examplePictures from './generated/example-pictures.json';
 import exampleSessions from './generated/example-sessions.json';
 import exampleStashes from './generated/example-stashes.json';
 import exampleSearch from './generated/example-search.json';
@@ -422,13 +423,22 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
     loadMemory: async () => EXAMPLE_MEMORY_MEGABYTES,
 
     // The example has one file's text, whatever the path. A path that says so is missing.
-    loadFile: async (path) =>
-      path.includes('fehlt')
-        ? { kind: 'missing' }
-        : ({ ...exampleFile, path: path.startsWith('/') ? path : exampleFile.path } as FileView),
+    loadFile: async (path) => {
+      if (path.includes('fehlt')) return { kind: 'missing' };
 
-    // The example has no pictures: their descriptions stand for them.
-    loadFileImage: async () => null,
+      const picture = (examplePictures as Record<string, FileView>)[path];
+      if (picture) return picture;
+
+      return { ...exampleFile, path: path.startsWith('/') ? path : exampleFile.path } as FileView;
+    },
+
+    // Only the pictures of the example project can be drawn; for the ones a document names,
+    // their descriptions stand.
+    loadFileImage: async (path) => {
+      const picture = (examplePictures as Record<string, FileView>)[path];
+
+      return picture?.kind === 'image' ? picture.data : null;
+    },
 
     // The example opens no browser.
     openLink: async () => false,

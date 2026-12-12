@@ -242,6 +242,18 @@ pub enum TextKey {
     FileMissing,
     #[serde(rename = "file.not_text")]
     FileNotText,
+    /// Takes `{width}`, `{height}`, `{size}` and `{format}`.
+    #[serde(rename = "file.image.info")]
+    FileImageInfo,
+    #[serde(rename = "file.image.fit")]
+    FileImageFit,
+    #[serde(rename = "file.image.actual")]
+    FileImageActual,
+    #[serde(rename = "file.image.strip")]
+    FileImageStrip,
+    /// Takes `{name}`.
+    #[serde(rename = "file.image.show")]
+    FileImageShow,
     #[serde(rename = "file.shortened")]
     FileShortened,
     #[serde(rename = "window.minimize")]
@@ -756,7 +768,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 331] = [
+    pub const ALL: [TextKey; 336] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -861,6 +873,11 @@ impl TextKey {
         TextKey::FileOpen,
         TextKey::FileMissing,
         TextKey::FileNotText,
+        TextKey::FileImageInfo,
+        TextKey::FileImageFit,
+        TextKey::FileImageActual,
+        TextKey::FileImageStrip,
+        TextKey::FileImageShow,
         TextKey::FileShortened,
         TextKey::WindowMinimize,
         TextKey::WindowMaximize,
@@ -1200,6 +1217,11 @@ impl TextKey {
             TextKey::FileOpen => "file.open",
             TextKey::FileMissing => "file.missing",
             TextKey::FileNotText => "file.not_text",
+            TextKey::FileImageInfo => "file.image.info",
+            TextKey::FileImageFit => "file.image.fit",
+            TextKey::FileImageActual => "file.image.actual",
+            TextKey::FileImageStrip => "file.image.strip",
+            TextKey::FileImageShow => "file.image.show",
             TextKey::FileShortened => "file.shortened",
             TextKey::WindowMinimize => "window.minimize",
             TextKey::WindowMaximize => "window.maximize",
