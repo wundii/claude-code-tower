@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: Die drei Punkte an Projekten und Sessions der Seitenleiste zeigen sich erst unter dem Mauszeiger
+
 ## [0.6.0] - 2026-12-12
 
 - feat: Der Datei-Betrachter zeigt Bilder: groß mit Zoom und Verschieben, Maßen und Dateigröße, darunter die anderen Bilder des Ordners zum Durchblättern

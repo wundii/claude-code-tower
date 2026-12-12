@@ -701,4 +701,20 @@
     border-radius: 5px;
     outline: none;
   }
+
+  /* The three dots of a project and of a session show only under the pointer, with the
+     keyboard on them, or while their menu is open: many rows of dots would be noise. */
+  .row :global(.more),
+  li :global(.more) {
+    opacity: 0;
+  }
+
+  .row:hover :global(.more),
+  li:hover :global(.more),
+  .row :global(.more:focus-visible),
+  li :global(.more:focus-visible),
+  .row :global(.more.open),
+  li :global(.more.open) {
+    opacity: 1;
+  }
 </style>
