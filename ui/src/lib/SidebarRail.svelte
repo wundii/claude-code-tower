@@ -2,16 +2,18 @@
   // The side bar when it is collapsed: a narrow rail. Each project is a badge with its
   // initials, each session a dot in the colour of its state, and the limits are rings. A
   // click on the rings of an account asks Claude Code for its values as they are now.
-  import type { AccountUsage, Limit, Session } from './bridge';
+  import type { AccountUsage, Limit, Locale, Session } from './bridge';
   import type { Translate } from './i18n';
   import type { ProjectsState } from './projects.svelte';
   import type { SessionsState } from './sessions.svelte';
   import { signalOf } from './sessionSignal';
+  import { resetsAt } from './usageTime';
 
   let {
     projects,
     sessions,
     accounts,
+    locale,
     t,
     refreshing = [],
     onRefresh = () => {},
@@ -19,6 +21,7 @@
     projects: ProjectsState;
     sessions: SessionsState;
     accounts: AccountUsage[];
+    locale: Locale;
     t: Translate;
     /** The accounts whose values are being asked for right now. */
     refreshing?: string[];
@@ -122,7 +125,14 @@
           {usage.account}
         </button>
         {#each rings(usage) as { name, limit } (name)}
-          {@const spoken = t('usage.ring', { limit: name, percent: `${limit.usedPercent}` })}
+          {@const when = resetsAt(limit, locale)}
+          <!-- Screen readers hear what the bars of the open sidebar say. The tooltip leaves out
+               the percent, which stands in the ring, but names the limit, which does not. -->
+          {@const spoken = t('usage.spoken', {
+            limit: name,
+            percent: `${limit.usedPercent}`,
+            when,
+          })}
           <div
             class="ring"
             class:high={limit.usedPercent >= HIGH_PERCENT}
@@ -131,7 +141,7 @@
             aria-valuemax="100"
             aria-valuenow={limit.usedPercent}
             aria-label={spoken}
-            title={spoken}
+            title={`${name}: ${t('usage.resets', { when })}`}
           >
             <svg aria-hidden="true" width="38" height="38" viewBox="0 0 38 38">
               <circle class="track" cx="19" cy="19" r="15" />

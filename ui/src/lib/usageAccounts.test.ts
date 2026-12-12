@@ -39,7 +39,7 @@ describe('the usage of several accounts', () => {
     const projects = new ProjectsState(bridge, () => {});
     const sessions = new SessionsState(bridge);
 
-    render(SidebarRail, { props: { projects, sessions, accounts: both, t } });
+    render(SidebarRail, { props: { projects, sessions, accounts: both, locale: 'de', t } });
 
     const work = screen.getByRole('group', { name: 'arbeit' });
     expect(within(work).getByText('arbeit')).toBeTruthy();

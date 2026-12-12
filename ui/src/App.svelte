@@ -255,6 +255,7 @@
           {projects}
           {sessions}
           accounts={usage.accounts}
+          locale={shell.locale}
           refreshing={usage.refreshing}
           onRefresh={(account) => void usage.refresh(account)}
           {t}

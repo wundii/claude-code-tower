@@ -4,6 +4,7 @@
   // for its values as they are now.
   import type { AccountUsage, Limit, Locale } from './bridge';
   import type { Translate } from './i18n';
+  import { resetsAt } from './usageTime';
 
   let {
     accounts,
@@ -27,12 +28,8 @@
   /** From here on a bar warns that the limit is close. */
   const HIGH_PERCENT = 80;
 
-  const whenFormat = $derived(
-    new Intl.DateTimeFormat(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' }),
-  );
-
   function when(limit: Limit): string {
-    return whenFormat.format(new Date(limit.resetsAtSeconds * 1000));
+    return resetsAt(limit, locale);
   }
 
   function limits(usage: AccountUsage): { name: string; limit: Limit }[] {

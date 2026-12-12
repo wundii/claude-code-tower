@@ -5,6 +5,7 @@ import { createTranslate } from './i18n';
 import { ProjectsState } from './projects.svelte';
 import { SessionsState } from './sessions.svelte';
 import SidebarRail from './SidebarRail.svelte';
+import { resetsAt } from './usageTime';
 
 async function shown() {
   const bridge = createExampleBridge();
@@ -14,16 +15,18 @@ async function shown() {
   await projects.load();
   const sessions = new SessionsState(bridge);
   await sessions.load();
+  const accounts = await bridge.loadUsage();
   render(SidebarRail, {
     props: {
       projects,
       sessions,
-      accounts: await bridge.loadUsage(),
+      accounts,
+      locale: shell.locale,
       t,
     },
   });
 
-  return { projects, sessions, t };
+  return { projects, sessions, t, accounts, locale: shell.locale };
 }
 
 describe('SidebarRail', () => {
@@ -51,14 +54,26 @@ describe('SidebarRail', () => {
     );
   });
 
-  it('shows the limits as rings and warns when one is close', async () => {
-    const { t } = await shown();
+  it('shows the limits as rings, says when they reset and warns when one is close', async () => {
+    const { t, accounts, locale } = await shown();
+    const usage = accounts[0]!;
 
     const fiveHour = screen.getByLabelText(
-      t('usage.ring', { limit: t('usage.five_hour'), percent: '86' }),
+      t('usage.spoken', {
+        limit: t('usage.five_hour'),
+        percent: '86',
+        when: resetsAt(usage.fiveHour!, locale),
+      }),
     );
     const week = screen.getByLabelText(
-      t('usage.ring', { limit: t('usage.seven_day'), percent: '41' }),
+      t('usage.spoken', {
+        limit: t('usage.seven_day'),
+        percent: '41',
+        when: resetsAt(usage.sevenDay!, locale),
+      }),
+    );
+    expect(fiveHour.getAttribute('title')).toBe(
+      `${t('usage.five_hour')}: ${t('usage.resets', { when: resetsAt(usage.fiveHour!, locale) })}`,
     );
 
     expect(fiveHour.classList.contains('high')).toBe(true);
@@ -74,6 +89,7 @@ describe('SidebarRail', () => {
         projects: new ProjectsState(bridge, () => {}),
         sessions: new SessionsState(bridge),
         accounts: await bridge.loadUsage(),
+        locale: 'de',
         refreshing: ['main'],
         onRefresh: (account: string) => asked.push(account),
         t,

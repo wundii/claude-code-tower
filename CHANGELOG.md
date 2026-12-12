@@ -13,6 +13,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: `/clear` steht in der Befehlsauswahl; die Session macht danach an ihrem Platz mit der neuen, leeren Unterhaltung weiter
 - feat: Tabellen in einer Antwort dürfen breiter als der übrige Text werden, bis 85 % der Breite des Gesprächs
 - feat: Fragen von Claude stehen als ruhiger, gut lesbarer Text im Fragenblock statt fett, kursiv und leuchtend; das Etikett steht in eigener Zeile darüber
+- feat: In der eingeklappten Seitenleiste nennt der Tooltip eines Rings auch, wann das Limit neu beginnt, wie in der ausgeklappten
 
 ## [0.3.0] - 2026-12-10
 
