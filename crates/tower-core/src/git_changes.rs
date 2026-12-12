@@ -13,12 +13,13 @@ use specta::Type;
 
 use crate::file_system::FileSystem;
 use crate::git_stash::{self, GitRunner};
+use crate::timeline::FileEdit;
 
 /// How a file differs from the last commit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub enum GitState {
-    /// As in the last commit (or ignored by Git).
+    /// As in the last commit.
     Unchanged,
     Modified,
     /// New and already added to the index.
@@ -26,6 +27,8 @@ pub enum GitState {
     /// New and not known to Git.
     Untracked,
     Deleted,
+    /// Not known to Git and named in a `.gitignore`: built or fetched, not written.
+    Ignored,
     /// The folder is in no repository, or `git` cannot be run.
     NoRepository,
 }
@@ -45,6 +48,12 @@ pub struct FileDiff {
     pub diff: String,
     /// The diff was longer than Tower shows; its end is missing.
     pub shortened: bool,
+    /// Git could compare the file with the last commit. It cannot for a file outside the
+    /// folder or its repository, one that is gone again, and one that is no text.
+    pub compared: bool,
+    /// What the session itself wrote to the file, oldest first. Only given when there is no
+    /// diff: the session's work is committed already or undone again, or Git cannot compare.
+    pub edits: Vec<FileEdit>,
 }
 
 /// Why a file could not be put back.
@@ -120,9 +129,29 @@ impl ChangedPath {
 const LITERAL: &str = "--literal-pathspecs";
 /// Where the folder lies in its repository: empty at the top, otherwise like `ui/src/`.
 const PREFIX: [&str; 2] = ["rev-parse", "--show-prefix"];
-/// One entry per changed file, ended by a NUL, paths unquoted and from the top of the
+/// One entry per changed or ignored file, ended by a NUL, paths unquoted and from the top of the
 /// repository on.
-const STATUS: [&str; 3] = ["status", "--porcelain=v1", "-z"];
+const STATUS: [&str; 4] = ["status", "--porcelain=v1", "-z", "--ignored"];
+
+/// Like `STATUS`, but every file of an untracked folder by itself and nothing ignored.
+const CHANGED_FILES: [&str; 4] = ["status", "--porcelain=v1", "-z", "--untracked-files=all"];
+
+/// Every file of the folder that differs from the last commit, with its path from the
+/// folder on, in the order Git names them. Empty if the folder is in no repository.
+pub fn changed_files(git: &dyn GitRunner, folder: &Path) -> Vec<(String, GitState)> {
+    let Some(prefix) = run(git, folder, &PREFIX) else {
+        return Vec::new();
+    };
+    let Some(entries) = run(git, folder, &CHANGED_FILES) else {
+        return Vec::new();
+    };
+
+    parse_status(&entries, prefix.trim_end_matches('\n'))
+        .into_iter()
+        .filter(|entry| !entry.path.ends_with('/'))
+        .map(|entry| (entry.path, entry.state))
+        .collect()
+}
 
 /// Asks Git which files of the folder differ from the last commit.
 pub fn status(git: &dyn GitRunner, folder: &Path) -> GitStatus {
@@ -144,8 +173,9 @@ pub fn diff(
     folder: &Path,
     path: &str,
 ) -> Option<FileDiff> {
-    let diff = if status(git, folder).state_of(path) == GitState::Untracked {
-        // Git has nothing to compare an untracked file with: all of it is new.
+    let state = status(git, folder).state_of(path);
+    let diff = if matches!(state, GitState::Untracked | GitState::Ignored) {
+        // Git has nothing to compare a file with that it does not know: all of it is new.
         let text = file_system.read_text(&folder.join(path)).ok().flatten()?;
         all_added(path, &text)
     } else {
@@ -165,6 +195,8 @@ pub fn diff(
     Some(FileDiff {
         diff: shown.diff,
         shortened: shown.shortened,
+        compared: true,
+        edits: Vec::new(),
     })
 }
 
@@ -235,6 +267,7 @@ fn parse_status(entries: &str, prefix: &str) -> Vec<ChangedPath> {
 fn state(in_index: &str, in_folder: &str) -> GitState {
     match (in_index, in_folder) {
         ("?", _) => GitState::Untracked,
+        ("!", _) => GitState::Ignored,
         // Not in the last commit, whatever happened to it since.
         ("A", _) => GitState::Added,
         ("D", _) | (_, "D") => GitState::Deleted,
@@ -243,7 +276,7 @@ fn state(in_index: &str, in_folder: &str) -> GitState {
 }
 
 /// A diff that adds every line of the text, as Git writes it for a new file.
-fn all_added(path: &str, text: &str) -> String {
+pub(crate) fn all_added(path: &str, text: &str) -> String {
     let lines: Vec<&str> = text.lines().collect();
     let mut diff = format!(
         "diff --git a/{path} b/{path}\nnew file\n--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,{} @@\n",
@@ -342,6 +375,42 @@ mod tests {
     }
 
     #[test]
+    fn lists_every_changed_file_of_the_folder() {
+        let mut git = FakeGit::new();
+        git.answer(&PREFIX, "ui/\n");
+        git.answer(
+            &CHANGED_FILES,
+            " M ui/src/main.ts\0?? ui/drafts/a.md\0 M README.md\0",
+        );
+
+        let changed = changed_files(&git, folder());
+
+        assert_eq!(
+            changed,
+            [
+                ("src/main.ts".to_string(), GitState::Modified),
+                ("drafts/a.md".to_string(), GitState::Untracked),
+            ]
+        );
+    }
+
+    #[test]
+    fn no_repository_has_no_changed_files() {
+        assert_eq!(changed_files(&FakeGit::new(), folder()), Vec::new());
+    }
+
+    #[test]
+    fn a_file_in_an_ignored_folder_is_ignored() {
+        let git = git_with_status("", &["!! target/", "!! .env"]);
+
+        let status = status(&git, folder());
+
+        assert_eq!(status.state_of("target/debug/tower"), GitState::Ignored);
+        assert_eq!(status.state_of(".env"), GitState::Ignored);
+        assert_eq!(status.state_of("src/main.rs"), GitState::Unchanged);
+    }
+
+    #[test]
     fn a_renamed_file_is_deleted_under_its_old_name_and_added_under_its_new_one() {
         let git = git_with_status("", &["R  new.rs", "old.rs", " M other.rs"]);
 
@@ -408,6 +477,8 @@ mod tests {
             Some(FileDiff {
                 diff: "-old\n+new\n".to_string(),
                 shortened: false,
+                compared: true,
+                edits: Vec::new(),
             })
         );
     }

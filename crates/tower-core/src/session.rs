@@ -880,6 +880,34 @@ impl Sessions {
         Ok(())
     }
 
+    /// Takes back a message that waits for the end of the turn: the `index`-th one in the
+    /// line, if it is still the one with the text `shown`. If Claude Code got it meanwhile,
+    /// or the line moved on, nothing changes.
+    ///
+    /// # Errors
+    ///
+    /// Fails if Tower has no such session.
+    pub fn withdraw_queued(
+        &self,
+        session_id: &str,
+        index: usize,
+        shown: &str,
+    ) -> Result<(), SessionError> {
+        let mut all = self.shared.lock();
+        let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
+
+        if live
+            .queued
+            .get(index)
+            .is_some_and(|message| message.shown() == shown)
+        {
+            live.queued.remove(index);
+            self.shared.announce(live);
+        }
+
+        Ok(())
+    }
+
     /// Answers a request for a permission (spec 0001, R1 to R3).
     ///
     /// # Errors
@@ -2060,6 +2088,55 @@ mod tests {
         assert_eq!(setup.sessions.list()[0].queued, ["Three"]);
         assert_eq!(state(&setup, &session.id), SessionState::Working);
         assert_eq!(setup.sessions.conversation(&session.id).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_waiting_message_can_be_taken_back() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "One").unwrap();
+        setup.sessions.send(&session.id, "Two").unwrap();
+        setup.sessions.send(&session.id, "Three").unwrap();
+
+        setup
+            .sessions
+            .withdraw_queued(&session.id, 0, "Two")
+            .unwrap();
+
+        assert_eq!(setup.sessions.list()[0].queued, ["Three"]);
+
+        setup.claude.print(DONE);
+
+        assert_eq!(setup.claude.sent().len(), 2);
+        assert!(setup.sessions.list()[0].queued.is_empty());
+    }
+
+    #[test]
+    fn a_message_claude_got_meanwhile_is_not_taken_back_in_its_place() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "One").unwrap();
+        setup.sessions.send(&session.id, "Two").unwrap();
+        setup.sessions.send(&session.id, "Three").unwrap();
+        setup.claude.print(DONE);
+
+        // The user still saw "Two" first in the line.
+        setup
+            .sessions
+            .withdraw_queued(&session.id, 0, "Two")
+            .unwrap();
+
+        assert_eq!(setup.sessions.list()[0].queued, ["Three"]);
+    }
+
+    #[test]
+    fn taking_back_a_message_needs_a_known_session() {
+        let setup = setup();
+
+        assert!(matches!(
+            setup.sessions.withdraw_queued("nobody", 0, "Two"),
+            Err(SessionError::UnknownSession)
+        ));
     }
 
     const SUGGESTED: &str = r#"{"type":"prompt_suggestion","suggestion":"Take the first way"}"#;

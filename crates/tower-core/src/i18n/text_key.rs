@@ -72,6 +72,8 @@ pub enum TextKey {
     ConsoleComposerSend,
     #[serde(rename = "console.queued")]
     ConsoleQueued,
+    #[serde(rename = "console.withdraw_queued")]
+    ConsoleWithdrawQueued,
     #[serde(rename = "console.tool.running")]
     ConsoleToolRunning,
     #[serde(rename = "console.tool.failed")]
@@ -411,6 +413,42 @@ pub enum TextKey {
     /// Takes `{count}`, e.g. `2,3k`.
     #[serde(rename = "console.activity.tokens")]
     ConsoleActivityTokens,
+    #[serde(rename = "views.label")]
+    ViewsLabel,
+    #[serde(rename = "views.conversation")]
+    ViewsConversation,
+    #[serde(rename = "views.commands")]
+    ViewsCommands,
+    #[serde(rename = "views.commands_empty")]
+    ViewsCommandsEmpty,
+    #[serde(rename = "views.news")]
+    ViewsNews,
+    #[serde(rename = "views.show_in_files")]
+    ViewsShowInFiles,
+    #[serde(rename = "views.show_command")]
+    ViewsShowCommand,
+    #[serde(rename = "views.resize")]
+    ViewsResize,
+    /// Takes `{name}`.
+    #[serde(rename = "files.menu")]
+    FilesMenu,
+    #[serde(rename = "files.copy_path")]
+    FilesCopyPath,
+    #[serde(rename = "files.diff.committed")]
+    FilesDiffCommitted,
+    #[serde(rename = "files.edits.title")]
+    FilesEditsTitle,
+    #[serde(rename = "files.filter.label")]
+    FilesFilterLabel,
+    #[serde(rename = "files.filter.all")]
+    FilesFilterAll,
+    #[serde(rename = "files.filter.changed")]
+    FilesFilterChanged,
+    #[serde(rename = "files.filter.read")]
+    FilesFilterRead,
+    /// Takes `{line}`.
+    #[serde(rename = "diff.line")]
+    DiffLine,
     #[serde(rename = "app.menu")]
     AppMenu,
     #[serde(rename = "app.text_size.default")]
@@ -546,6 +584,12 @@ pub enum TextKey {
     FilesActionChanged,
     #[serde(rename = "files.action.deleted")]
     FilesActionDeleted,
+    #[serde(rename = "files.action.other")]
+    FilesActionOther,
+    #[serde(rename = "files.other_hint")]
+    FilesOtherHint,
+    #[serde(rename = "files.filter.git")]
+    FilesFilterGit,
     #[serde(rename = "files.git.unchanged")]
     FilesGitUnchanged,
     #[serde(rename = "files.git.modified")]
@@ -556,6 +600,10 @@ pub enum TextKey {
     FilesGitUntracked,
     #[serde(rename = "files.git.deleted")]
     FilesGitDeleted,
+    #[serde(rename = "files.git.ignored")]
+    FilesGitIgnored,
+    #[serde(rename = "files.filter.ignored")]
+    FilesFilterIgnored,
     #[serde(rename = "files.git.no_repository")]
     FilesGitNoRepository,
     #[serde(rename = "files.git.outside")]
@@ -702,7 +750,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 306] = [
+    pub const ALL: [TextKey; 329] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -732,6 +780,7 @@ impl TextKey {
         TextKey::ConsoleComposerPlaceholder,
         TextKey::ConsoleComposerSend,
         TextKey::ConsoleQueued,
+        TextKey::ConsoleWithdrawQueued,
         TextKey::ConsoleToolRunning,
         TextKey::ConsoleToolFailed,
         TextKey::ConsoleNoticeTurnFailed,
@@ -884,6 +933,23 @@ impl TextKey {
         TextKey::ConsoleActivityElapsed,
         TextKey::ConsoleActivitySpoken,
         TextKey::ConsoleActivityTokens,
+        TextKey::ViewsLabel,
+        TextKey::ViewsConversation,
+        TextKey::ViewsCommands,
+        TextKey::ViewsCommandsEmpty,
+        TextKey::ViewsNews,
+        TextKey::ViewsShowInFiles,
+        TextKey::ViewsShowCommand,
+        TextKey::ViewsResize,
+        TextKey::FilesMenu,
+        TextKey::FilesCopyPath,
+        TextKey::FilesDiffCommitted,
+        TextKey::FilesEditsTitle,
+        TextKey::FilesFilterLabel,
+        TextKey::FilesFilterAll,
+        TextKey::FilesFilterChanged,
+        TextKey::FilesFilterRead,
+        TextKey::DiffLine,
         TextKey::AppMenu,
         TextKey::AppTextSizeDefault,
         TextKey::AppTextSizeLarge,
@@ -944,11 +1010,16 @@ impl TextKey {
         TextKey::FilesActionCreated,
         TextKey::FilesActionChanged,
         TextKey::FilesActionDeleted,
+        TextKey::FilesActionOther,
+        TextKey::FilesOtherHint,
+        TextKey::FilesFilterGit,
         TextKey::FilesGitUnchanged,
         TextKey::FilesGitModified,
         TextKey::FilesGitAdded,
         TextKey::FilesGitUntracked,
         TextKey::FilesGitDeleted,
+        TextKey::FilesGitIgnored,
+        TextKey::FilesFilterIgnored,
         TextKey::FilesGitNoRepository,
         TextKey::FilesGitOutside,
         TextKey::FilesDiscardOpen,
@@ -1046,6 +1117,7 @@ impl TextKey {
             TextKey::ConsoleComposerPlaceholder => "console.composer.placeholder",
             TextKey::ConsoleComposerSend => "console.composer.send",
             TextKey::ConsoleQueued => "console.queued",
+            TextKey::ConsoleWithdrawQueued => "console.withdraw_queued",
             TextKey::ConsoleToolRunning => "console.tool.running",
             TextKey::ConsoleToolFailed => "console.tool.failed",
             TextKey::ConsoleNoticeTurnFailed => "console.notice.turn_failed",
@@ -1198,6 +1270,23 @@ impl TextKey {
             TextKey::ConsoleActivityElapsed => "console.activity.elapsed",
             TextKey::ConsoleActivitySpoken => "console.activity.spoken",
             TextKey::ConsoleActivityTokens => "console.activity.tokens",
+            TextKey::ViewsLabel => "views.label",
+            TextKey::ViewsConversation => "views.conversation",
+            TextKey::ViewsCommands => "views.commands",
+            TextKey::ViewsCommandsEmpty => "views.commands_empty",
+            TextKey::ViewsNews => "views.news",
+            TextKey::ViewsShowInFiles => "views.show_in_files",
+            TextKey::ViewsShowCommand => "views.show_command",
+            TextKey::ViewsResize => "views.resize",
+            TextKey::FilesMenu => "files.menu",
+            TextKey::FilesCopyPath => "files.copy_path",
+            TextKey::FilesDiffCommitted => "files.diff.committed",
+            TextKey::FilesEditsTitle => "files.edits.title",
+            TextKey::FilesFilterLabel => "files.filter.label",
+            TextKey::FilesFilterAll => "files.filter.all",
+            TextKey::FilesFilterChanged => "files.filter.changed",
+            TextKey::FilesFilterRead => "files.filter.read",
+            TextKey::DiffLine => "diff.line",
             TextKey::AppMenu => "app.menu",
             TextKey::AppTextSizeDefault => "app.text_size.default",
             TextKey::AppTextSizeLarge => "app.text_size.large",
@@ -1258,11 +1347,16 @@ impl TextKey {
             TextKey::FilesActionCreated => "files.action.created",
             TextKey::FilesActionChanged => "files.action.changed",
             TextKey::FilesActionDeleted => "files.action.deleted",
+            TextKey::FilesActionOther => "files.action.other",
+            TextKey::FilesOtherHint => "files.other_hint",
+            TextKey::FilesFilterGit => "files.filter.git",
             TextKey::FilesGitUnchanged => "files.git.unchanged",
             TextKey::FilesGitModified => "files.git.modified",
             TextKey::FilesGitAdded => "files.git.added",
             TextKey::FilesGitUntracked => "files.git.untracked",
             TextKey::FilesGitDeleted => "files.git.deleted",
+            TextKey::FilesGitIgnored => "files.git.ignored",
+            TextKey::FilesFilterIgnored => "files.filter.ignored",
             TextKey::FilesGitNoRepository => "files.git.no_repository",
             TextKey::FilesGitOutside => "files.git.outside",
             TextKey::FilesDiscardOpen => "files.discard.open",

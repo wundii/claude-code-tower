@@ -399,6 +399,18 @@
       "sessionId": "beispiel-1",
       "sessionTitle": null,
       "event": {
+        "kind": "fileChanged",
+        "subject": "/home/beispiel/Projekte/claude-code-tower/docker-compose.yml",
+        "atSeconds": 1796562300,
+        "toolId": "t5b",
+        "failed": false
+      }
+    },
+    {
+      "projectPath": "/home/beispiel/Projekte/claude-code-tower",
+      "sessionId": "beispiel-1",
+      "sessionTitle": null,
+      "event": {
         "kind": "fileDeleted",
         "subject": "notizen.txt",
         "atSeconds": 1796562300,

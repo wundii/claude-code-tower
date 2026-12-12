@@ -14,6 +14,8 @@ import { NewSessionState } from './lib/newSession.svelte';
 import { ProjectsState } from './lib/projects.svelte';
 import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
 import { TextSizeState } from './lib/textSize.svelte';
+import { SessionViewState } from './lib/sessionView.svelte';
+import { ViewListWidthState } from './lib/viewListWidth.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionsState } from './lib/sessions.svelte';
@@ -74,6 +76,9 @@ async function props() {
     globalSearch,
     overview: new ProjectOverviewState(bridge),
     collapsedProjects: new CollapsedProjectsState(),
+    sessionTimeline: new TimelineState(bridge),
+    views: new SessionViewState(sessions),
+    viewListWidth: new ViewListWidthState(),
     textSize: new TextSizeState(() => {}),
     windowFrame: bridge,
   };
@@ -349,30 +354,79 @@ describe('App', () => {
     ).toBeTruthy();
   });
 
-  it('shows the timeline of the selected session and from there a tool call', async () => {
+  it('shows the views of the selected session as tabs and names the shown one', async () => {
     const all = await props();
     const t = createTranslate(all.shell.texts);
     render(App, { props: all });
     await fireEvent.click(await screen.findByText('Welche Befehle hat das Makefile?'));
+    const tabs = within(screen.getByRole('group', { name: t('views.label') }));
+    expect(
+      tabs.getByRole('button', { name: t('views.conversation') }).getAttribute('aria-pressed'),
+    ).toBe('true');
 
-    await fireEvent.click(screen.getByRole('button', { name: t('timeline.open') }));
-    await fireEvent.click(await screen.findByText('docs/befehle'));
+    await fireEvent.click(tabs.getByRole('button', { name: t('timeline.open') }));
 
+    expect(
+      tabs.getByRole('button', { name: t('timeline.open') }).getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(await screen.findByRole('region', { name: t('timeline.open') })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(all.sessions.toolCallId).toBe('t3');
   });
 
-  it('shows a file that the timeline names', async () => {
+  it('shows the command of a change of the timeline in the commands', async () => {
     const all = await props();
     const t = createTranslate(all.shell.texts);
     render(App, { props: all });
     await fireEvent.click(await screen.findByText('Welche Befehle hat das Makefile?'));
-    await fireEvent.click(screen.getByRole('button', { name: t('timeline.open') }));
-    const path = '/home/beispiel/Projekte/claude-code-tower/README.md';
+    const tabs = within(screen.getByRole('group', { name: t('views.label') }));
+    await fireEvent.click(tabs.getByRole('button', { name: t('timeline.open') }));
 
-    await fireEvent.click(await screen.findByLabelText(t('file.open', { path })));
+    await fireEvent.click(await screen.findByText('docs/befehle'));
+    await fireEvent.click(screen.getByRole('button', { name: t('views.show_command') }));
 
-    expect(await screen.findByRole('heading', { name: 'README.md' })).toBeTruthy();
+    expect(all.sessions.toolCallId).toBe('t3');
+    expect(
+      tabs.getByRole('button', { name: t('views.commands') }).getAttribute('aria-pressed'),
+    ).toBe('true');
+  });
+
+  it('starts another session with its conversation', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(await screen.findByText('Welche Befehle hat das Makefile?'));
+    const tabs = () => within(screen.getByRole('group', { name: t('views.label') }));
+    await fireEvent.click(tabs().getByRole('button', { name: t('files.open') }));
+
+    await fireEvent.click(await screen.findByText('Richte das Linting ein'));
+
+    await waitFor(() =>
+      expect(
+        tabs()
+          .getByRole('button', { name: t('views.conversation') })
+          .getAttribute('aria-pressed'),
+      ).toBe('true'),
+    );
+  });
+
+  it('shows a file of the timeline in the files', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(await screen.findByText('Welche Befehle hat das Makefile?'));
+    const tabs = within(screen.getByRole('group', { name: t('views.label') }));
+    await fireEvent.click(tabs.getByRole('button', { name: t('timeline.open') }));
+    const timeline = within(await screen.findByRole('region', { name: t('timeline.open') }));
+
+    await fireEvent.click(await timeline.findByText('README.md', { selector: '.subject' }));
+    await fireEvent.click(await timeline.findByRole('button', { name: t('views.show_in_files') }));
+
+    expect(tabs.getByRole('button', { name: t('files.open') }).getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(all.sessionFiles.selectedPath).toBe(
+      '/home/beispiel/Projekte/claude-code-tower/README.md',
+    );
   });
 
   it('says in the footer that a newer version is available', async () => {
@@ -446,12 +500,11 @@ describe('App', () => {
     const t = createTranslate(all.shell.texts);
     render(App, { props: all });
     await fireEvent.click(await screen.findByText('Welche Befehle hat das Makefile?'));
+    const tabs = within(screen.getByRole('group', { name: t('views.label') }));
 
-    await fireEvent.click(screen.getByRole('button', { name: t('files.open') }));
-    const dialog = await screen.findByRole('dialog', {
-      name: t('files.title', { title: 'Welche Befehle hat das Makefile?' }),
-    });
-    await fireEvent.click(await within(dialog).findByRole('button', { name: t('files.view') }));
+    await fireEvent.click(tabs.getByRole('button', { name: t('files.open') }));
+    const files = within(await screen.findByRole('region', { name: t('files.open') }));
+    await fireEvent.click(await files.findByRole('button', { name: t('files.view') }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(await screen.findByRole('heading', { name: 'Makefile' })).toBeTruthy();

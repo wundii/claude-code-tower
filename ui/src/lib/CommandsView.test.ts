@@ -1,0 +1,57 @@
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
+import { createExampleBridge } from './bridge';
+import CommandsView from './CommandsView.svelte';
+import { createTranslate } from './i18n';
+import { SessionsState } from './sessions.svelte';
+
+async function show(sessionId = 'beispiel-1') {
+  const bridge = createExampleBridge();
+  const t = createTranslate((await bridge.loadAppShell()).texts);
+  const sessions = new SessionsState(bridge);
+  await sessions.load();
+  await sessions.select(sessionId);
+  render(CommandsView, { props: { sessions, t } });
+
+  return { sessions, t };
+}
+
+describe('CommandsView', () => {
+  it('lists the tool calls of the session in their order', async () => {
+    const { sessions } = await show();
+
+    const rows = within(screen.getByRole('list')).getAllByRole('button');
+
+    expect(rows).toHaveLength(sessions.toolCallIds.length);
+    expect(rows[0]?.textContent).toContain('1');
+    expect(rows[1]?.textContent).toContain('Bash');
+  });
+
+  it('marks a call that failed', async () => {
+    const { t } = await show();
+
+    const failed = within(screen.getByRole('list'))
+      .getAllByRole('button')
+      .filter((row) => row.textContent?.includes(t('console.tool.failed')));
+
+    expect(failed.length).toBeGreaterThan(0);
+  });
+
+  it('shows the picked call in full and marks its row', async () => {
+    const { sessions } = await show();
+    const rows = within(screen.getByRole('list')).getAllByRole('button');
+
+    await fireEvent.click(rows[1]!);
+
+    expect(sessions.toolCallId).toBe(sessions.toolCallIds[1]);
+    expect(rows[1]?.getAttribute('aria-current')).toBe('true');
+    expect(await screen.findByText('description')).toBeTruthy();
+  });
+
+  it('says that a session has run no command yet', async () => {
+    const { sessions, t } = await show();
+    sessions.conversation = [];
+
+    expect(await screen.findByText(t('views.commands_empty'))).toBeTruthy();
+  });
+});

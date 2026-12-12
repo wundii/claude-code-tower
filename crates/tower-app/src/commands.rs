@@ -72,6 +72,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_global_timeline,
             search_sessions,
             stop_turn,
+            withdraw_queued,
             stop_task,
             set_permission_mode,
             next_permission_mode,
@@ -556,6 +557,19 @@ pub fn next_permission_mode(
 #[specta::specta]
 pub fn stop_turn(core: State<'_, Core>, session_id: String) -> Result<(), SessionError> {
     core.stop_turn(&session_id)
+}
+
+/// Takes back a message that waits for the end of the turn, if it still waits.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn withdraw_queued(
+    core: State<'_, Core>,
+    session_id: String,
+    index: u32,
+    shown: String,
+) -> Result<(), SessionError> {
+    core.withdraw_queued(&session_id, index as usize, &shown)
 }
 
 /// Stops one subagent or shell that runs beside the turn of a session.

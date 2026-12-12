@@ -31,7 +31,7 @@ pub struct SessionFiles {
     pub files: Vec<SessionFile>,
 }
 
-/// One file a session touched.
+/// One file a session touched, or one that changed in its folder.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SessionFile {
@@ -39,7 +39,8 @@ pub struct SessionFile {
     pub path: String,
     /// The path as it is shown: from the session's folder on, or whole if it lies elsewhere.
     pub shown_path: String,
-    /// What the session did to it, each action once.
+    /// What the session did to it, each action once. Empty for a file that differs from the
+    /// last commit without the session being known to have touched it.
     pub actions: Vec<FileAction>,
     /// When the session last touched it, in seconds since 1970 (UTC), if that is known.
     pub touched_seconds: Option<u32>,
@@ -142,6 +143,37 @@ pub fn files(
     files
 }
 
+/// Adds the files of the folder that differ from the last commit though the session is not
+/// known to have touched them: its transcript only tells of what the file tools did, not of
+/// what a script wrote. They have no action, stand after the session's files, and may as
+/// well be the work of somebody else. `changed` names them from the folder on.
+pub fn with_changed(
+    mut files: Vec<SessionFile>,
+    folder: &Path,
+    changed: &[(String, GitState)],
+) -> Vec<SessionFile> {
+    let known: BTreeSet<String> = files.iter().map(|file| file.path.clone()).collect();
+
+    for (inside, state) in changed {
+        let path = whole_path(folder, inside);
+        if known.contains(&path) {
+            continue;
+        }
+        files.push(SessionFile {
+            path,
+            shown_path: inside.clone(),
+            actions: Vec::new(),
+            touched_seconds: None,
+            git: Some(*state),
+            // Only what the session wrote can be discarded from its view.
+            discardable: false,
+            also_changed_by: Vec::new(),
+        });
+    }
+
+    files
+}
+
 /// The sessions that wrote to files another session in the same folder wrote to as well.
 /// Sessions without such a file are left out.
 pub fn conflicts(sessions: &[SessionTouches]) -> Vec<SessionConflict> {
@@ -205,7 +237,7 @@ fn untouched(folder: &Path, path: String, status: &GitStatus) -> SessionFile {
 
 /// The path from the root on, without `.` and `..`. A path that does not start at the root
 /// is taken from the folder, as tools name files from the folder they work in.
-fn whole_path(folder: &Path, path: &str) -> String {
+pub(crate) fn whole_path(folder: &Path, path: &str) -> String {
     let mut whole = PathBuf::new();
     for component in folder.join(path).components() {
         match component {
@@ -257,7 +289,7 @@ mod tests {
         let mut git = FakeGit::new();
         git.answer(&["rev-parse", "--show-prefix"], "\n");
         let listed = entries.join("\0") + "\0";
-        git.answer(&["status", "--porcelain=v1", "-z"], &listed);
+        git.answer(&["status", "--porcelain=v1", "-z", "--ignored"], &listed);
 
         git_changes::status(&git, Path::new(FOLDER))
     }
@@ -268,6 +300,27 @@ mod tests {
 
     fn shown_paths(files: &[SessionFile]) -> Vec<&str> {
         files.iter().map(|file| file.shown_path.as_str()).collect()
+    }
+
+    #[test]
+    fn files_git_names_as_changed_follow_the_ones_of_the_session() {
+        let session = session(
+            "a",
+            vec![touch("/work/tower/src/main.rs", FileAction::Changed, 30)],
+        );
+        let own = files(&session, &status(&[" M src/main.rs"]), &[]);
+        let changed = [
+            ("src/main.rs".to_string(), GitState::Modified),
+            ("CHANGELOG.md".to_string(), GitState::Modified),
+        ];
+
+        let files = with_changed(own, Path::new(FOLDER), &changed);
+
+        assert_eq!(shown_paths(&files), ["src/main.rs", "CHANGELOG.md"]);
+        assert_eq!(files[1].path, "/work/tower/CHANGELOG.md");
+        assert_eq!(files[1].actions, []);
+        assert_eq!(files[1].git, Some(GitState::Modified));
+        assert!(!files[1].discardable);
     }
 
     #[test]

@@ -1,7 +1,7 @@
 <script lang="ts">
-  // One tool call in full, in place of the conversation: everything Claude handed to the
-  // tool and what came back. From here the user steps to the calls before and after, or
-  // back to the conversation.
+  // One tool call in full, as the detail of the commands of a session: everything Claude
+  // handed to the tool and what came back. From here the user steps to the calls before and
+  // after; Escape leads back to the conversation.
   import CodeBlock from './CodeBlock.svelte';
   import type { ToolCall } from './bridge';
   import type { Translate } from './i18n';
@@ -37,7 +37,6 @@
 
   let call = $state<ToolCall | null>(null);
   let loaded = $state(false);
-  let backButton = $state<HTMLButtonElement>();
 
   // Reads the call when another one is shown, and again when it ends.
   $effect(() => {
@@ -52,8 +51,6 @@
       loaded = true;
     });
   });
-
-  $effect(() => backButton?.focus());
 
   let stepList = $state<HTMLOListElement>();
   /** The view stays at the newest step, until the user scrolls away from it. */
@@ -91,18 +88,6 @@
 
 <section class="view" aria-label={entry?.kind === 'tool' ? entry.name : undefined}>
   <header>
-    <button
-      class="back"
-      type="button"
-      bind:this={backButton}
-      onclick={() => sessions.showToolCall(null)}
-    >
-      <svg aria-hidden="true" width="7" height="12" viewBox="0 0 7 12" fill="none">
-        <path d="M6 1L1 6l5 5" stroke="currentColor" stroke-width="1.6" />
-      </svg>
-      {t('console.tool.back')}
-    </button>
-
     {#if entry?.kind === 'tool'}
       <h2>{entry.name}</h2>
       {#if outcome === 'running'}

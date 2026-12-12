@@ -273,6 +273,17 @@ export class SessionsState {
     }
   }
 
+  /** Takes back a message of the selected session that waits for the end of the turn. */
+  async withdrawQueued(index: number, shown: string): Promise<void> {
+    if (this.selectedId === null) return;
+
+    try {
+      await this.#bridge.withdrawQueued(this.selectedId, index, shown);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
   /** Stops one subagent or shell of the selected session. Its turn goes on. */
   async stopTask(taskId: string): Promise<void> {
     if (this.selectedId === null) return;

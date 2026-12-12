@@ -104,6 +104,8 @@ export const commands = {
 	searchSessions: (text: string, withTools: boolean, options?: InvokeOptions) => __TAURI_INVOKE<SearchResult_Serialize>("search_sessions", { text, withTools }, options),
 	/**  Stops the turn a session is working on. */
 	stopTurn: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("stop_turn", { sessionId }, options),
+	/**  Takes back a message that waits for the end of the turn, if it still waits. */
+	withdrawQueued: (sessionId: string, index: number, shown: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("withdraw_queued", { sessionId, index, shown }, options),
 	/**  Stops one subagent or shell that runs beside the turn of a session. */
 	stopTask: (sessionId: string, taskId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("stop_task", { sessionId, taskId }, options),
 	/**  Changes how much the session does without asking. */
@@ -120,7 +122,7 @@ export const commands = {
 	 */
 	loadSessionFiles: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionFiles_Serialize | null>("load_session_files", { sessionId }, options),
 	/**  How a file of a session differs from the last commit, or `None` if Git cannot say. */
-	loadFileDiff: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<FileDiff | null>("load_file_diff", { sessionId, path }, options),
+	loadFileDiff: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<FileDiff_Serialize | null>("load_file_diff", { sessionId, path }, options),
 	/**  Puts a file of a session back to the state of the last commit. */
 	discardFileChange: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("discard_file_change", { sessionId, path }, options),
 	/**  The sessions that wrote to files another session in the same folder wrote to as well. */
@@ -447,8 +449,66 @@ export type FeedbackColors = {
 export type FileAction = "read" | "created" | "changed" | "deleted";
 
 /**  How a file differs from the last commit, as a unified diff. */
-export type FileDiff = {
+export type FileDiff = FileDiff_Serialize | FileDiff_Deserialize;
+
+/**  How a file differs from the last commit, as a unified diff. */
+export type FileDiff_Deserialize = {
 	/**  Empty if the file does not differ. */
+	diff: string,
+	/**  The diff was longer than Tower shows; its end is missing. */
+	shortened: boolean,
+	/**
+	 *  Git could compare the file with the last commit. It cannot for a file outside the
+	 *  folder or its repository, one that is gone again, and one that is no text.
+	 */
+	compared: boolean,
+	/**
+	 *  What the session itself wrote to the file, oldest first. Only given when there is no
+	 *  diff: the session's work is committed already or undone again, or Git cannot compare.
+	 */
+	edits: FileEdit_Deserialize[],
+};
+
+/**  How a file differs from the last commit, as a unified diff. */
+export type FileDiff_Serialize = {
+	/**  Empty if the file does not differ. */
+	diff: string,
+	/**  The diff was longer than Tower shows; its end is missing. */
+	shortened: boolean,
+	/**
+	 *  Git could compare the file with the last commit. It cannot for a file outside the
+	 *  folder or its repository, one that is gone again, and one that is no text.
+	 */
+	compared: boolean,
+	/**
+	 *  What the session itself wrote to the file, oldest first. Only given when there is no
+	 *  diff: the session's work is committed already or undone again, or Git cannot compare.
+	 */
+	edits: FileEdit_Serialize[],
+};
+
+/**  One time the session wrote to a file. */
+export type FileEdit = FileEdit_Serialize | FileEdit_Deserialize;
+
+/**  One time the session wrote to a file. */
+export type FileEdit_Deserialize = {
+	/**  The tool call that wrote. */
+	toolId: string,
+	/**  When, in seconds since 1970 (UTC). `None` if the transcript line has no time. */
+	atSeconds?: number | null,
+	/**  What the edit changed, as a unified diff. */
+	diff: string,
+	/**  The diff was longer than Tower shows; its end is missing. */
+	shortened: boolean,
+};
+
+/**  One time the session wrote to a file. */
+export type FileEdit_Serialize = {
+	/**  The tool call that wrote. */
+	toolId: string,
+	/**  When, in seconds since 1970 (UTC). `None` if the transcript line has no time. */
+	atSeconds: number | null,
+	/**  What the edit changed, as a unified diff. */
 	diff: string,
 	/**  The diff was longer than Tower shows; its end is missing. */
 	shortened: boolean,
@@ -469,12 +529,14 @@ shortened: boolean } |
 
 /**  How a file differs from the last commit. */
 export type GitState = 
-/**  As in the last commit (or ignored by Git). */
+/**  As in the last commit. */
 "unchanged" | "modified" | 
 /**  New and already added to the index. */
 "added" | 
 /**  New and not known to Git. */
 "untracked" | "deleted" | 
+/**  Not known to Git and named in a `.gitignore`: built or fetched, not written. */
+"ignored" | 
 /**  The folder is in no repository, or `git` cannot be run. */
 "noRepository";
 
@@ -788,16 +850,19 @@ export type SessionError =
 /**  Tower does not let a session change to this permission mode. */
 { kind: "modeNotOffered" };
 
-/**  One file a session touched. */
+/**  One file a session touched, or one that changed in its folder. */
 export type SessionFile = SessionFile_Serialize | SessionFile_Deserialize;
 
-/**  One file a session touched. */
+/**  One file a session touched, or one that changed in its folder. */
 export type SessionFile_Deserialize = {
 	/**  The whole path, from the root on. */
 	path: string,
 	/**  The path as it is shown: from the session's folder on, or whole if it lies elsewhere. */
 	shownPath: string,
-	/**  What the session did to it, each action once. */
+	/**
+	 *  What the session did to it, each action once. Empty for a file that differs from the
+	 *  last commit without the session being known to have touched it.
+	 */
 	actions: FileAction[],
 	/**  When the session last touched it, in seconds since 1970 (UTC), if that is known. */
 	touchedSeconds?: number | null,
@@ -812,13 +877,16 @@ export type SessionFile_Deserialize = {
 	alsoChangedBy: OtherSession_Deserialize[],
 };
 
-/**  One file a session touched. */
+/**  One file a session touched, or one that changed in its folder. */
 export type SessionFile_Serialize = {
 	/**  The whole path, from the root on. */
 	path: string,
 	/**  The path as it is shown: from the session's folder on, or whole if it lies elsewhere. */
 	shownPath: string,
-	/**  What the session did to it, each action once. */
+	/**
+	 *  What the session did to it, each action once. Empty for a file that differs from the
+	 *  last commit without the session being known to have touched it.
+	 */
 	actions: FileAction[],
 	/**  When the session last touched it, in seconds since 1970 (UTC), if that is known. */
 	touchedSeconds: number | null,
@@ -1215,7 +1283,7 @@ export type TextKey = "app.name" |
 /**  Takes `{path}`. */
 "projects.error.not_a_folder" | "projects.error.storage" | "toast.dismiss" | "sessions.new.open" | 
 /**  Takes `{name}`. */
-"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.tool.running" | "console.tool.failed" | 
+"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.tool.running" | "console.tool.failed" | 
 /**  Takes `{reason}`. */
 "console.notice.turn_failed" | "console.notice.process_ended" | 
 /**  Takes `{reason}`. */
@@ -1285,7 +1353,11 @@ export type TextKey = "app.name" |
 /**  Takes `{time}`. */
 "console.activity.spoken" | 
 /**  Takes `{count}`, e.g. `2,3k`. */
-"console.activity.tokens" | "app.menu" | "app.text_size.default" | "app.text_size.large" | "app.text_size.larger" | "sidebar.resize" | 
+"console.activity.tokens" | "views.label" | "views.conversation" | "views.commands" | "views.commands_empty" | "views.news" | "views.show_in_files" | "views.show_command" | "views.resize" | 
+/**  Takes `{name}`. */
+"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.all" | "files.filter.changed" | "files.filter.read" | 
+/**  Takes `{line}`. */
+"diff.line" | "app.menu" | "app.text_size.default" | "app.text_size.large" | "app.text_size.larger" | "sidebar.resize" | 
 /**  Takes `{count}`. */
 "footer.needs_you" | 
 /**  Takes `{count}`. */
@@ -1315,7 +1387,7 @@ export type TextKey = "app.name" |
 /**  Takes `{title}`. */
 "files.title" | "files.empty" | 
 /**  Takes `{sessions}`. */
-"files.conflict" | "files.view" | "files.action.read" | "files.action.created" | "files.action.changed" | "files.action.deleted" | "files.git.unchanged" | "files.git.modified" | "files.git.added" | "files.git.untracked" | "files.git.deleted" | "files.git.no_repository" | "files.git.outside" | "files.discard.open" | 
+"files.conflict" | "files.view" | "files.action.read" | "files.action.created" | "files.action.changed" | "files.action.deleted" | "files.action.other" | "files.other_hint" | "files.filter.git" | "files.git.unchanged" | "files.git.modified" | "files.git.added" | "files.git.untracked" | "files.git.deleted" | "files.git.ignored" | "files.filter.ignored" | "files.git.no_repository" | "files.git.outside" | "files.discard.open" | 
 /**  Takes `{path}`. */
 "files.discard.confirm" | "files.discard.yes" | "files.discard.at_work" | "files.discard.new_file" | "files.discard.error" | "files.diff.none" | "files.diff.unknown" | "files.diff.shortened" | 
 /**  Takes `{sessions}`. */

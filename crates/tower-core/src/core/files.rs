@@ -8,7 +8,9 @@ use crate::session::SessionPlace;
 use crate::session_files::{self, SessionConflict, SessionFiles, SessionTouches};
 
 impl Core {
-    /// The files a session read, created, changed or deleted, the one touched last first.
+    /// The files a session read, created, changed or deleted, the one touched last first,
+    /// then the files of its folder that differ from the last commit without it being known
+    /// to have touched them.
     /// `None` if Tower has no such session.
     pub fn session_files(&self, session_id: &str) -> Option<SessionFiles> {
         let places = self.sessions.places();
@@ -22,25 +24,44 @@ impl Core {
             .collect();
         let status = git_changes::status(self.git.as_ref(), &own.folder);
 
+        let touched = session_files::files(&touches_of(own), &status, &others);
+        let changed = git_changes::changed_files(self.git.as_ref(), &own.folder);
+
         Some(SessionFiles {
             at_work: own.at_work,
-            files: session_files::files(&touches_of(own), &status, &others),
+            files: session_files::with_changed(touched, &own.folder, &changed),
         })
     }
 
-    /// How a file differs from the last commit, seen from the folder of the session. `None`
-    /// if there is no such session, the file lies outside its folder, or Git cannot say.
+    /// How a file differs from the last commit, seen from the folder of the session. If
+    /// there is no diff, because nothing differs or because Git cannot compare the file, the
+    /// edits the session made to it are given along. `None` if there is no such session.
     pub fn session_file_diff(&self, session_id: &str, path: &str) -> Option<FileDiff> {
         let places = self.sessions.places();
         let own = places.iter().find(|place| place.session_id == session_id)?;
-        let inside = session_files::path_in_folder(&own.folder, path)?;
 
-        git_changes::diff(
-            self.git.as_ref(),
-            self.file_system.as_ref(),
-            &own.folder,
-            &inside,
-        )
+        let compared = session_files::path_in_folder(&own.folder, path).and_then(|inside| {
+            git_changes::diff(
+                self.git.as_ref(),
+                self.file_system.as_ref(),
+                &own.folder,
+                &inside,
+            )
+        });
+        let mut diff = compared.unwrap_or(FileDiff {
+            diff: String::new(),
+            shortened: false,
+            compared: false,
+            edits: Vec::new(),
+        });
+        if diff.diff.is_empty() {
+            // Git has nothing to show, so the session's own edits say what it did.
+            diff.edits = own
+                .transcripts
+                .file_edits(&own.folder, &own.session_id, path);
+        }
+
+        Some(diff)
     }
 
     /// Puts a file of the session back to the state of the last commit. What the file held
@@ -133,6 +154,16 @@ mod tests {
         "src/main.rs",
     ];
 
+    const DIFF_MAIN: [&str; 7] = [
+        "--literal-pathspecs",
+        "diff",
+        "--no-color",
+        "--no-ext-diff",
+        "HEAD",
+        "--",
+        "src/main.rs",
+    ];
+
     struct Home;
 
     impl Environment for Home {
@@ -174,7 +205,7 @@ mod tests {
         let mut git = FakeGit::new();
         git.answer(&["rev-parse", "--show-prefix"], "\n");
         let listed = entries.join("\0") + "\0";
-        git.answer(&["status", "--porcelain=v1", "-z"], &listed);
+        git.answer(&["status", "--porcelain=v1", "-z", "--ignored"], &listed);
         git
     }
 
@@ -285,18 +316,7 @@ mod tests {
     #[test]
     fn shows_how_a_file_differs_from_the_last_commit() {
         let mut git = git_with_status(&[" M src/main.rs"]);
-        git.answer(
-            &[
-                "--literal-pathspecs",
-                "diff",
-                "--no-color",
-                "--no-ext-diff",
-                "HEAD",
-                "--",
-                "src/main.rs",
-            ],
-            "-old\n+new\n",
-        );
+        git.answer(&DIFF_MAIN, "-old\n+new\n");
         let setup = setup(git);
         let id = session_with(&setup, &[]);
 
@@ -306,6 +326,44 @@ mod tests {
             .unwrap();
 
         assert_eq!(diff.diff, "-old\n+new\n");
+        assert_eq!(diff.edits, Vec::new());
+    }
+
+    #[test]
+    fn a_file_that_does_not_differ_comes_with_the_edits_of_the_session() {
+        let mut git = git_with_status(&[]);
+        git.answer(&DIFF_MAIN, "");
+        let setup = setup(git);
+        let id = session_with(&setup, &[]);
+        let edited = json!({
+            "type": "user",
+            "message": {"content": [{"type": "tool_result", "tool_use_id": "t1"}]},
+            "toolUseResult": {
+                "filePath": "/work/tower/src/main.rs",
+                "structuredPatch": [
+                    {"oldStart": 1, "oldLines": 1, "newStart": 1, "newLines": 1,
+                     "lines": ["-old", "+new"]},
+                ],
+            },
+        });
+        setup.files.add_file(
+            format!("/home/me/.claude/projects/-work-tower/{id}.jsonl"),
+            &edited.to_string(),
+        );
+
+        let diff = setup
+            .core
+            .session_file_diff(&id, "/work/tower/src/main.rs")
+            .unwrap();
+
+        assert_eq!(diff.diff, "");
+        assert_eq!(diff.edits.len(), 1);
+        assert_eq!(diff.edits[0].tool_id, "t1");
+        assert!(
+            diff.edits[0]
+                .diff
+                .ends_with("@@ -1,1 +1,1 @@\n-old\n+new\n")
+        );
     }
 
     #[test]
@@ -313,7 +371,10 @@ mod tests {
         let setup = setup(git_with_status(&[]));
         let id = session_with(&setup, &[]);
 
-        assert_eq!(setup.core.session_file_diff(&id, "/etc/hosts"), None);
+        let diff = setup.core.session_file_diff(&id, "/etc/hosts").unwrap();
+
+        assert!(!diff.compared);
+        assert_eq!(diff.diff, "");
     }
 
     #[test]

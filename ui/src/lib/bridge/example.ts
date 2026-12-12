@@ -460,6 +460,17 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
       return (withTools ? exampleSearch.foundWithTools : exampleSearch.found) as SearchResult;
     },
 
+    withdrawQueued: async (sessionId, index, shown) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+      if (session.queued[index] !== shown) return;
+
+      const queued = session.queued.filter((_, position) => position !== index);
+      const changed: Session = { ...session, queued };
+      sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
+      sessionListeners.forEach((listener) => listener(changed));
+    },
+
     // The example's turn ends at once when it is stopped.
     stopTurn: async (sessionId) => {
       const session = sessions.find((candidate) => candidate.id === sessionId);
@@ -566,7 +577,7 @@ export function createExampleBridge(options: { empty?: boolean; folder?: string 
         );
         sessionFiles.set(id, { ...other, files });
       }
-      fileDiffs.set(path, { diff: '', shortened: false });
+      fileDiffs.set(path, { diff: '', shortened: false, compared: true, edits: [] });
     },
 
     loadFileConflicts: async () =>

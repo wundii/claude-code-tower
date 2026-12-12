@@ -157,7 +157,7 @@ test('closing a session Claude is working in asks first', async ({ page }) => {
   await expect(page).toHaveScreenshot('session-close-confirm.png');
 });
 
-test('a tool call in full, in place of the conversation', async ({ page }) => {
+test('a tool call in full, in the commands of the session', async ({ page }) => {
   await page.goto('/');
 
   await page
@@ -185,18 +185,22 @@ test('the timeline of a session', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
 
-  await page.getByRole('button', { name: 'Timeline' }).click();
+  await page.getByRole('button', { name: 'Timeline', exact: true }).click();
 
-  await expect(page.getByText('Branch erstellt')).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Timeline' }).getByText('Branch erstellt'),
+  ).toBeVisible();
   await expect(page).toHaveScreenshot('timeline.png');
 });
 
 test('a file to look at, in the colours of an editor', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
-  await page.getByRole('button', { name: 'Timeline' }).click();
+  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
+  const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^README\.md/ }).click();
 
-  await page.getByLabel(/README\.md ansehen/).click();
+  await files.getByRole('button', { name: 'Ansehen' }).click();
 
   await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
   await expect(page).toHaveScreenshot('file-viewer.png');

@@ -47,4 +47,16 @@ describe('Splitter', () => {
 
     expect(onResize.mock.calls).toEqual([[620], [200]]);
   });
+
+  it('measures the width from where the left part starts', async () => {
+    const onResize = vi.fn();
+    render(Splitter, {
+      props: { width: 320, min: 200, max: 620, label: 'Liste', origin: () => 300, onResize },
+    });
+
+    await fireEvent.pointerDown(screen.getByLabelText('Liste'));
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 710 }));
+
+    expect(onResize).toHaveBeenLastCalledWith(410);
+  });
 });

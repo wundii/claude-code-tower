@@ -9,6 +9,11 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Schriftgröße der gesamten Oberfläche lässt sich im Tower-Menü in drei Stufen einstellen: Standard, Groß und Sehr groß
 - feat: Der Hinweis auf eine neue Version nennt, wie sie installiert wird
 - feat: In der zugeklappten Seitenleiste sendet der Punkt einer arbeitenden Session Lichtringe aus
+- feat: Timeline, Dateien und Befehle einer Session sind Reiter neben der Unterhaltung statt Dialoge, mit gleichem Aufbau: Liste links, Detail rechts, einheitlicher Diff mit Zeilennummern
+- feat: Eine Nachricht, die wartet, bis Claude fertig ist, lässt sich mit „Nicht mehr senden“ zurücknehmen
+- feat: Hat Git zu einer Datei keinen Diff, weil die Änderung schon committet ist oder die Datei außerhalb des Projekts liegt, zeigen Dateien und Timeline, was die Session selbst an ihr geändert hat
+- feat: Der Dateibaum einer Session blendet Dateien aus, die Git ignoriert; der Schalter „Ignorierte“ zeigt sie wieder
+- feat: Die Dateien einer Session zeigen auch, was laut Git geändert ist, ohne dass die Session es über ein Datei-Werkzeug angefasst hat, etwa weil ein Skript geschrieben hat
 
 ## [0.4.0] - 2026-12-12
 

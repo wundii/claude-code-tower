@@ -1,8 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
 import { createTranslate } from './i18n';
-import SessionFilesDialog from './SessionFilesDialog.svelte';
+import SessionFilesView from './SessionFilesView.svelte';
 import { SessionFilesState } from './sessionFiles.svelte';
 
 const README = '/home/beispiel/Projekte/claude-code-tower/README.md';
@@ -19,16 +19,19 @@ async function show(sessionId = 'beispiel-1') {
   await files.open(session, 'Makefile');
   const onOpenFile = vi.fn();
   const onOpenInEditor = vi.fn();
-  render(SessionFilesDialog, { props: { files, t, onOpenFile, onOpenInEditor } });
+  const onShowCommand = vi.fn();
+  render(SessionFilesView, {
+    props: { files, locale: 'de', t, onShowCommand, onOpenFile, onOpenInEditor },
+  });
 
-  return { bridge, files, onOpenFile, onOpenInEditor };
+  return { bridge, files, onOpenFile, onOpenInEditor, onShowCommand };
 }
 
 function row(name: string): HTMLElement {
   return screen.getByText(name, { selector: '.name' }).closest('button')!;
 }
 
-describe('SessionFilesDialog', () => {
+describe('SessionFilesView', () => {
   it('lists the files with what the session did and what Git says', async () => {
     await show();
 
@@ -55,7 +58,7 @@ describe('SessionFilesDialog', () => {
     await fireEvent.click(row('README.md'));
 
     await waitFor(() =>
-      expect(document.querySelector('pre')?.textContent).toContain('Auf dem Host ist nur Docker'),
+      expect(document.querySelector('.diff')?.textContent).toContain('Auf dem Host ist nur Docker'),
     );
   });
 
@@ -63,6 +66,56 @@ describe('SessionFilesDialog', () => {
     await show();
 
     expect(screen.getByText(t('files.diff.none'))).toBeTruthy();
+  });
+
+  it('shows what the session wrote to a file whose change is committed already', async () => {
+    const { onShowCommand } = await show();
+
+    await fireEvent.click(row('docker-compose.yml'));
+
+    await waitFor(() => expect(screen.getByText(t('files.diff.committed'))).toBeTruthy());
+    expect(screen.getByText(t('files.edits.title'))).toBeTruthy();
+    expect(document.querySelector('.diff')?.textContent).toContain('tty: true');
+
+    await fireEvent.click(screen.getByRole('button', { name: t('views.show_command') }));
+
+    expect(onShowCommand).toHaveBeenCalledWith('t5b');
+  });
+
+  it('lists the files only Git names as changed, apart and with a note', async () => {
+    await show();
+
+    expect(row('CHANGELOG.md').querySelector('.letter')?.textContent).toBe('?');
+
+    await fireEvent.click(row('CHANGELOG.md'));
+
+    await waitFor(() =>
+      expect(document.querySelector('.diff')?.textContent).toContain('Befehle des Makefiles'),
+    );
+    expect(screen.getByText(t('files.other_hint'))).toBeTruthy();
+
+    const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
+    await fireEvent.click(
+      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.git')}\\s*2$`) }),
+    );
+
+    expect(screen.queryByText('README.md', { selector: '.name' })).toBeNull();
+    expect(row('CHANGELOG.md')).toBeTruthy();
+  });
+
+  it('hides the files Git ignores until the user asks for them', async () => {
+    await show();
+    const ignored = screen.getByRole('button', {
+      name: new RegExp(`^${t('files.filter.ignored')}\\s*1$`),
+    });
+
+    expect(screen.queryByText('build.log', { selector: '.name' })).toBeNull();
+    expect(ignored.getAttribute('aria-pressed')).toBe('false');
+
+    await fireEvent.click(ignored);
+
+    expect(row('build.log')).toBeTruthy();
+    expect(ignored.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('shows the picked file in Tower and opens it in the editor', async () => {
@@ -139,17 +192,44 @@ describe('SessionFilesDialog', () => {
     expect(screen.getByText(t('files.empty'))).toBeTruthy();
   });
 
-  it('closes on Escape, but not while the question is open', async () => {
-    const { files } = await show();
+  it('marks each file with a letter for what the session did to it', async () => {
+    await show();
+
+    const letter = (name: string) => row(name).querySelector('.letter')?.textContent;
+    expect(letter('README.md')).toBe('M');
+    expect(letter('befehle.md')).toBe('N');
+    expect(letter('notizen.txt')).toBe('D');
+    expect(letter('Makefile')).toBe('·');
+  });
+
+  it('narrows the files to the changed and to the read ones', async () => {
+    await show();
+    const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
+    expect(
+      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.all')}\\s*7$`) }),
+    ).toBeTruthy();
+
+    await fireEvent.click(
+      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.read')}\\s*1$`) }),
+    );
+
+    expect(screen.queryByText('README.md', { selector: '.name' })).toBeNull();
+    expect(row('Makefile')).toBeTruthy();
+
+    await fireEvent.click(
+      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.changed')}\\s*4$`) }),
+    );
+
+    expect(screen.queryByText('Makefile', { selector: '.name' })).toBeNull();
+    expect(row('README.md')).toBeTruthy();
+  });
+
+  it('counts the lines that came and went above the diff', async () => {
+    await show();
+
     await fireEvent.click(row('README.md'));
-    await fireEvent.click(screen.getByRole('button', { name: t('files.discard.open') }));
 
-    await fireEvent.keyDown(window, { key: 'Escape' });
-    expect(files.sessionId).toBe('beispiel-1');
-    expect(files.asking).toBeNull();
-    await fireEvent.keyDown(window, { key: 'Escape' });
-
-    expect(files.sessionId).toBeNull();
+    await waitFor(() => expect(document.querySelector('.lines')?.textContent).toMatch(/\+\d+/));
   });
 
   it('shows the files as a tree under the project folder and closes a folder on a click', async () => {
@@ -164,5 +244,30 @@ describe('SessionFilesDialog', () => {
     expect(docs.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByText('befehle.md', { selector: '.name' })).toBeNull();
     expect(screen.getByText('README.md', { selector: '.name' })).toBeTruthy();
+  });
+
+  it('lets the line between tree and diff be moved', async () => {
+    await show();
+    const line = screen.getByRole('button', { name: t('views.resize') });
+    const tree = document.querySelector<HTMLElement>('.view-list')!;
+    expect(tree.style.width).toBe('380px');
+
+    await fireEvent.keyDown(line, { key: 'ArrowRight' });
+
+    expect(tree.style.width).toBe('396px');
+  });
+
+  it('copies the whole path of a file from its menu', async () => {
+    await show();
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+
+    await fireEvent.click(
+      screen.getByRole('button', { name: t('files.menu', { name: 'README.md' }) }),
+    );
+    await fireEvent.click(screen.getByRole('menuitem', { name: t('files.copy_path') }));
+
+    expect(writeText).toHaveBeenCalledWith(README);
+    vi.unstubAllGlobals();
   });
 });

@@ -18,6 +18,8 @@ import { TextSizeState } from './lib/textSize.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionsState } from './lib/sessions.svelte';
+import { SessionViewState } from './lib/sessionView.svelte';
+import { ViewListWidthState } from './lib/viewListWidth.svelte';
 import { StashesState } from './lib/stashes.svelte';
 import { TerminalsState } from './lib/terminals.svelte';
 import { createXtermScreen } from './lib/xtermScreen';
@@ -78,6 +80,10 @@ const usage = new UsageState(bridge, (account, error) =>
 const accounts = new AccountsState(bridge, () => void usage.load());
 const stashes = new StashesState(bridge);
 const timeline = new TimelineState(bridge);
+// The views of the shown session (spec 0019); its timeline is read apart from the dialog's.
+const sessionTimeline = new TimelineState(bridge);
+const views = new SessionViewState(sessions);
+const viewListWidth = new ViewListWidthState(kept);
 // A link of a conversation opens in the user's browser.
 setLinkOpener((address) => void bridge.openLink(address));
 watchLinkKey(window, document.documentElement);
@@ -135,6 +141,9 @@ export default mount(App, {
     accounts,
     stashes,
     timeline,
+    sessionTimeline,
+    views,
+    viewListWidth,
     sessionFiles,
     conflicts,
     file,

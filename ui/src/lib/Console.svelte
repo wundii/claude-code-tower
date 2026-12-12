@@ -34,9 +34,7 @@
   import { matching, needsTerminal, typedCommand, withCommand } from './slashCommands';
   import type { TerminalsState } from './terminals.svelte';
   import TerminalView from './TerminalView.svelte';
-  import ToolCallView from './ToolCallView.svelte';
   import ToolLine from './ToolLine.svelte';
-  import { slideFromRight } from './motion';
   import type { SessionsState } from './sessions.svelte';
 
   let {
@@ -46,7 +44,7 @@
     locale,
     modes = [],
     search = new SessionSearchState(),
-    onOpenFile,
+    aside = false,
   }: {
     sessions: SessionsState;
     terminals: TerminalsState;
@@ -56,8 +54,8 @@
     modes?: PermissionMode[];
     /** The search in the conversation. Handed in if something else opens it, too. */
     search?: SessionSearchState;
-    /** Shows a file a tool call names. */
-    onOpenFile?: (path: string) => void;
+    /** Another view of the session is shown in place of the conversation (spec 0019). */
+    aside?: boolean;
   } = $props();
 
   let scroller = $state<HTMLDivElement>();
@@ -103,9 +101,7 @@
   });
 
   // The search in the conversation (umfang.md, "Suche in der Session").
-  const searchable = $derived(
-    session != null && session.state !== 'inTerminal' && sessions.toolCallId === null,
-  );
+  const searchable = $derived(session != null && session.state !== 'inTerminal' && !aside);
   /** The places of the entries that hold the text, while the search is open. */
   const matches = $derived(
     search.shown && searchable ? findMatches(sessions.conversation, search.query, search.lens) : [],
@@ -431,12 +427,8 @@
   {#if session?.state === 'inTerminal'}
     <TerminalView {terminals} sessionId={session.id} {t} />
   {:else}
-    <!-- The conversation steps aside while a tool call is shown in full. -->
-    <div
-      class="talk"
-      class:aside={sessions.toolCallId !== null}
-      inert={sessions.toolCallId !== null}
-    >
+    <!-- The conversation steps aside while another view of the session is shown. -->
+    <div class="talk" class:aside inert={aside}>
       <!-- Another session gets a new element, so its conversation fades in. -->
       {#key sessions.selectedId}
         <div
@@ -484,7 +476,16 @@
           {#each session?.queued ?? [] as text, index (index)}
             <div class="entry user queued">
               {text}
-              <span class="hint">{t('console.queued')}</span>
+              <span class="hint">
+                <span>{t('console.queued')}</span>
+                <button
+                  type="button"
+                  class="withdraw"
+                  onclick={() => void sessions.withdrawQueued(index, text)}
+                >
+                  {t('console.withdraw_queued')}
+                </button>
+              </span>
             </div>
           {/each}
         </div>
@@ -683,12 +684,6 @@
         {/if}
       </form>
     </div>
-
-    {#if sessions.toolCallId !== null}
-      <div class="detail" transition:slideFromRight={{ duration: 320 }}>
-        <ToolCallView {sessions} {t} {onOpenFile} />
-      </div>
-    {/if}
   {/if}
 </div>
 
@@ -713,12 +708,6 @@
   .talk.aside {
     opacity: 0;
     transform: translateX(-30%);
-  }
-
-  .detail {
-    position: absolute;
-    inset: 0;
-    background: var(--color-surface-ink);
   }
 
   .conversation {
@@ -808,10 +797,29 @@
   }
 
   .hint {
-    display: block;
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
     margin-top: 4px;
     font-size: 11px;
     color: var(--color-text-muted);
+  }
+
+  /* Takes back a message that waits: plain until it is pointed at. */
+  .withdraw {
+    padding: 0;
+    font: inherit;
+    color: var(--color-text-muted);
+    text-decoration: underline dotted;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .withdraw:hover,
+  .withdraw:focus-visible {
+    color: var(--color-text-strong);
+    text-decoration-style: solid;
   }
 
   /* An answer is as wide as its text, or as its widest table (up to 85 % of the

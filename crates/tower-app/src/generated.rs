@@ -278,6 +278,9 @@ fn example_tool_calls() -> String {
     [
         tool_use("t1", "Read", json!({"file_path": "/home/beispiel/Projekte/claude-code-tower/Makefile", "limit": 40})),
         tool_result("t1", "     1\tRUN := docker compose run --rm tools\n     2\t\n     3\tdev: ## App mit Hot-Reload starten\n     4\t\tdocker compose up dev\n     5\t\n     6\tcheck: ## Format, Lint, Typen\n     7\t\t$(RUN) \"cargo clippy && pnpm lint\"", false),
+        // A file Git ignores: the files view leaves it out until it is asked for.
+        tool_use("t1b", "Read", json!({"file_path": "/home/beispiel/Projekte/claude-code-tower/target/build.log"})),
+        tool_result("t1b", "     1\tCompiling tower v0.1.0\n     2\tFinished dev profile", false),
         tool_use("t2", "Bash", json!({"command": "cd /home/beispiel/Projekte/claude-code-tower \\\n  && make help \\\n  | sort", "description": "Listet die Befehle des Makefiles auf", "timeout": 10000})),
         tool_result("t2", "/bin/bash: Zeile 1: make: Kommando nicht gefunden.\n\nExit code 127", true),
         tool_use("t3", "Bash", json!({"command": "git checkout -b docs/befehle"})),
@@ -286,6 +289,10 @@ fn example_tool_calls() -> String {
         tool_result("t4", "File created", false),
         tool_use("t5", "Edit", json!({"file_path": "/home/beispiel/Projekte/claude-code-tower/README.md", "old_string": "a", "new_string": "b"})),
         tool_result("t5", "File updated", false),
+        // The session's work on this file is committed: Git shows no difference, so the
+        // files view falls back to what Claude Code noted about the edit.
+        tool_use("t5b", "Edit", json!({"file_path": "/home/beispiel/Projekte/claude-code-tower/docker-compose.yml", "old_string": "    command: make dev", "new_string": "    command: make dev\n    tty: true"})),
+        json!({"type": "user", "timestamp": "2026-12-06T13:06:00.000Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "t5b", "content": "File updated", "is_error": false}]}, "toolUseResult": {"filePath": "/home/beispiel/Projekte/claude-code-tower/docker-compose.yml", "structuredPatch": [{"oldStart": 4, "oldLines": 3, "newStart": 4, "newLines": 4, "lines": ["     build: .", "     command: make dev", "+    tty: true", "     volumes:"]}]}}).to_string(),
         tool_use("t6", "Bash", json!({"command": "rm notizen.txt && git stash push -m \"Experiment mit make help\""})),
         tool_result("t6", "Saved working directory", false),
         tool_use("t7", "Bash", json!({"command": "git commit -m \"Befehle des Makefiles beschreiben\" && git push origin docs/befehle"})),
@@ -546,8 +553,16 @@ fn example_git_changes(git: &mut FakeGit) {
 
     git.answer(&["rev-parse", "--show-prefix"], "\n");
     git.answer(
-        &["status", "--porcelain=v1", "-z"],
-        " M README.md\0 D notizen.txt\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0",
+        &["status", "--porcelain=v1", "-z", "--ignored"],
+        " M README.md\0 D notizen.txt\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0!! target/\0",
+    );
+    git.answer(
+        &["status", "--porcelain=v1", "-z", "--untracked-files=all"],
+        " M README.md\0 M CHANGELOG.md\0 D notizen.txt\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0",
+    );
+    git.answer(
+        &diff_of("CHANGELOG.md"),
+        "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 1a2b3c4..5d6e7f8 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -1,3 +1,4 @@\n ## [Unreleased]\n \n+- chore: Befehle des Makefiles sind beschrieben\n \n",
     );
     git.answer(
         &diff_of("README.md"),
@@ -558,11 +573,16 @@ fn example_git_changes(git: &mut FakeGit) {
         "diff --git a/notizen.txt b/notizen.txt\ndeleted file mode 100644\nindex 2f3a4b5..0000000\n--- a/notizen.txt\n+++ /dev/null\n@@ -1,3 +0,0 @@\n-make help ausprobieren\n-Befehle beschreiben\n-README verlinken\n",
     );
     git.answer(&diff_of("Makefile"), "");
+    git.answer(&diff_of("docker-compose.yml"), "");
 }
 
 /// A new file of the first example session, and the transcript of the second one, which
 /// wrote to a file the first one changed too.
 fn example_files_of_sessions(files: &MemoryFileSystem) {
+    files.add_file(
+        format!("{EXAMPLE_WORK}/claude-code-tower/target/build.log"),
+        "Compiling tower v0.1.0\nFinished dev profile\n",
+    );
     files.add_file(
         format!("{EXAMPLE_WORK}/claude-code-tower/docs/befehle.md"),
         "# Befehle\n\nAlle Befehle laufen im Container.\n\n- `make dev` startet die App mit Hot-Reload\n- `make check` prüft Format, Lint und Typen\n- `make test` lässt alle Tests laufen\n",

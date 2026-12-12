@@ -79,6 +79,7 @@ hint = "Wähle links eine Session, um ihre Konsole zu sehen."
 
 [console]
 queued = "wartet, bis Claude fertig ist"
+withdraw_queued = "Nicht mehr senden"
 
 [console.composer]
 stop = "Stopp"
@@ -349,17 +350,21 @@ tool = "Tool"
 title = "Titel"
 
 [files]
+menu = "Aktionen für {name}"
+copy_path = "Pfad kopieren"
 open = "Dateien"
 title = "Dateien von {title}"
 empty = "Diese Session hat noch keine Datei angefasst."
 conflict = "Auch bearbeitet von: {sessions}"
 view = "Ansehen"
+other_hint = "Tower weiß nicht, ob diese Session die Datei geändert hat: Git meldet sie als geändert, im Verlauf der Session steht dazu kein Datei-Werkzeug. Das kann ein Skript der Session gewesen sein, eine andere Session oder du."
 
 [files.action]
 read = "gelesen"
 created = "angelegt"
 changed = "bearbeitet"
 deleted = "gelöscht"
+other = "nur laut Git geändert"
 
 [files.git]
 unchanged = "Git: unverändert"
@@ -367,6 +372,7 @@ modified = "Git: geändert"
 added = "Git: neu"
 untracked = "Git: nicht versioniert"
 deleted = "Git: gelöscht"
+ignored = "Git: ignoriert"
 no_repository = "kein Repository"
 outside = "außerhalb des Projekts"
 
@@ -378,7 +384,11 @@ at_work = "Die Session arbeitet gerade. Verwerfen geht, sobald sie fertig ist."
 new_file = "Die Datei ist neu, im letzten Commit gibt es sie nicht. Tower löscht keine Dateien."
 error = "Die Änderung ließ sich nicht verwerfen."
 
+[files.edits]
+title = "Was die Session an der Datei geändert hat"
+
 [files.diff]
+committed = "Kein Unterschied zum letzten Commit: Die Änderung der Session ist schon committet oder wieder zurückgenommen."
 none = "Kein Unterschied zum letzten Commit."
 unknown = "Für diese Datei gibt es keinen Diff."
 shortened = "Der Diff ist zu lang und endet hier."
@@ -436,3 +446,24 @@ tokens = "{count} Token"
 working = "Claude arbeitet"
 elapsed = "seit {time}"
 spoken = "Claude arbeitet seit {time}"
+
+[views]
+label = "Ansichten der Session"
+conversation = "Unterhaltung"
+commands = "Befehle"
+commands_empty = "Diese Session hat noch keinen Befehl ausgeführt."
+news = "Neues"
+show_in_files = "In Dateien zeigen"
+show_command = "Befehl zeigen"
+resize = "Breite der Liste ändern, mit den Pfeiltasten oder durch Ziehen"
+
+[files.filter]
+label = "Dateien eingrenzen"
+all = "Alle"
+changed = "Geändert"
+read = "Gelesen"
+git = "Nur laut Git"
+ignored = "Ignorierte"
+
+[diff]
+line = "Zeile {line}"

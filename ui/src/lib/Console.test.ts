@@ -1,6 +1,7 @@
 import { tick } from 'svelte';
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
+import CommandsView from './CommandsView.svelte';
 import Console from './Console.svelte';
 import { createExampleBridge } from './bridge';
 import { EXAMPLE_ANSWER } from './bridge/example';
@@ -19,6 +20,8 @@ async function show(sessionId: string) {
 
   const terminals = new TerminalsState(bridge, fakeScreens().create);
   render(Console, { props: { sessions, terminals, t, locale: shell.locale } });
+  // A tool call in full is shown by the view of the commands, as in the app.
+  render(CommandsView, { props: { sessions, t } });
 
   return { sessions, t };
 }
@@ -60,12 +63,13 @@ function foundInputs(): (string | undefined)[] {
 describe('Console', () => {
   it('shows what the user wrote, what Claude answered and the tool calls as lines', async () => {
     const { t } = await show('beispiel-1');
+    const talk = within(document.querySelector<HTMLElement>('.console')!);
 
-    expect(screen.getByText('Welche Befehle hat das Makefile?')).toBeTruthy();
-    expect(screen.getByText(/Das Makefile hat diese Befehle/)).toBeTruthy();
+    expect(talk.getByText('Welche Befehle hat das Makefile?')).toBeTruthy();
+    expect(talk.getByText(/Das Makefile hat diese Befehle/)).toBeTruthy();
     // Once as the tool's line, once as code in the answer.
-    expect(screen.getAllByText('make help')).toHaveLength(2);
-    expect(screen.getAllByText(t('console.tool.failed'))).toHaveLength(1);
+    expect(talk.getAllByText('make help')).toHaveLength(2);
+    expect(talk.getAllByText(t('console.tool.failed'))).toHaveLength(1);
   });
 
   it('marks an answer that is still being written and a tool call that runs', async () => {
@@ -82,6 +86,15 @@ describe('Console', () => {
 
     expect(screen.getByText(/und für den Dialog bitte auch/)).toBeTruthy();
     expect(screen.getByText(t('console.queued'))).toBeTruthy();
+  });
+
+  it('takes back a message that waits for the end of the turn', async () => {
+    const { t } = await show('beispiel-2');
+
+    await fireEvent.click(screen.getByRole('button', { name: t('console.withdraw_queued') }));
+
+    expect(screen.queryByText(/und für den Dialog bitte auch/)).toBeNull();
+    expect(screen.queryByText(t('console.queued'))).toBeNull();
   });
 
   it('says so if the process of Claude Code ended', async () => {
@@ -206,7 +219,7 @@ describe('Console', () => {
     ).toBeTruthy();
   });
 
-  it('steps from a tool call to the one before and back to the conversation', async () => {
+  it('steps from a tool call to the one before and leaves it with Escape', async () => {
     const { sessions, t } = await show('beispiel-1');
     await fireEvent.click(screen.getAllByTitle(t('console.tool.open', { name: 'Bash' }))[0]!);
 
@@ -217,7 +230,7 @@ describe('Console', () => {
       true,
     );
 
-    await fireEvent.click(screen.getByText(t('console.tool.back')));
+    await fireEvent.keyDown(window, { key: 'Escape' });
 
     expect(sessions.toolCallId).toBeNull();
   });
@@ -457,8 +470,10 @@ describe('Console', () => {
         terminals: new TerminalsState(bridge, fakeScreens().create),
         t,
         locale: shell.locale,
-        onOpenFile: (path: string) => opened.push(path),
       },
+    });
+    render(CommandsView, {
+      props: { sessions, t, onOpenFile: (path: string) => opened.push(path) },
     });
     const read = sessions.conversation.find(
       (entry) => entry.kind === 'tool' && entry.name === 'Read',
@@ -545,7 +560,7 @@ describe('Console, work beside the turn', () => {
     expect(await screen.findByText(t('console.tool.steps'))).toBeTruthy();
     expect(screen.getByText(t('console.tool.stop_task'))).toBeTruthy();
 
-    await fireEvent.click(screen.getByText(t('console.tool.back')));
+    await fireEvent.keyDown(window, { key: 'Escape' });
 
     expect(sessions.toolCallId).toBeNull();
   });

@@ -448,6 +448,24 @@ impl ResumableSessions {
         timeline::file_touches(&text)
     }
 
+    /// What a session itself wrote to a file, edit by edit, oldest first. Empty if its
+    /// transcript cannot be read.
+    pub fn file_edits(
+        &self,
+        project: &Path,
+        session_id: &str,
+        file: &str,
+    ) -> Vec<timeline::FileEdit> {
+        let path = self
+            .transcript_folder(project)
+            .join(format!("{session_id}.jsonl"));
+        let Ok(Some(text)) = self.file_system.read_text(&path) else {
+            return Vec::new();
+        };
+
+        timeline::file_edits(&text, project, file)
+    }
+
     /// One tool call of a session with all of its input and output, or `None` if the
     /// transcript does not have it.
     pub fn tool_call(&self, project: &Path, session_id: &str, tool_id: &str) -> Option<ToolCall> {

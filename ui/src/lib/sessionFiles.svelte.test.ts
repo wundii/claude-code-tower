@@ -28,11 +28,15 @@ describe('SessionFilesState', () => {
     expect(files.list.map((file) => file.shownPath)).toEqual([
       'Makefile',
       'README.md',
+      'docker-compose.yml',
       'docs/befehle.md',
       'notizen.txt',
+      'target/build.log',
+      'CHANGELOG.md',
+      'ui/src/lib/ProjectList.test.ts',
     ]);
     expect(files.selectedPath).toBe(MAKEFILE);
-    expect(files.diff).toEqual({ diff: '', shortened: false });
+    expect(files.diff).toEqual({ diff: '', shortened: false, compared: true, edits: [] });
   });
 
   it('shows how another file differs when it is selected', async () => {
@@ -84,7 +88,7 @@ describe('SessionFilesState', () => {
     expect(files.selectedPath).toBe(README);
     expect(files.selected?.git).toBe('unchanged');
     expect(files.selected?.discardable).toBe(false);
-    expect(files.diff).toEqual({ diff: '', shortened: false });
+    expect(files.diff).toEqual({ diff: '', shortened: false, compared: true, edits: [] });
   });
 
   it('reports when the change could not be discarded', async () => {
@@ -137,5 +141,16 @@ describe('SessionFilesState', () => {
     await selecting;
 
     expect(files.diff).toBeUndefined();
+  });
+
+  it('leaves out the files Git ignores until they are asked for', async () => {
+    const files = await opened(createExampleBridge());
+
+    expect(files.ignoredCount).toBe(1);
+    expect(files.shown.map((file) => file.shownPath)).not.toContain('target/build.log');
+
+    files.showIgnored = true;
+
+    expect(files.shown.map((file) => file.shownPath)).toContain('target/build.log');
   });
 });

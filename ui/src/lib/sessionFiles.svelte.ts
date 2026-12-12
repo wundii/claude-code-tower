@@ -16,6 +16,8 @@ export class SessionFilesState {
   loaded = $state(false);
   /** Claude is working in the session, so nothing can be discarded right now. */
   atWork = $state(false);
+  /** Files Git ignores are listed too. They are left out until the user asks for them. */
+  showIgnored = $state(false);
   selectedPath = $state<string | null>(null);
   /** How the selected file differs: `undefined` while on its way, `null` if Git cannot say. */
   diff = $state<FileDiff | null | undefined>(undefined);
@@ -31,6 +33,16 @@ export class SessionFilesState {
   constructor(bridge: Bridge, reportError: () => void = () => {}) {
     this.#bridge = bridge;
     this.#reportError = reportError;
+  }
+
+  /** The files that are listed: all of them, or all but the ones Git ignores. */
+  get shown(): SessionFile[] {
+    return this.showIgnored ? this.list : this.list.filter((file) => file.git !== 'ignored');
+  }
+
+  /** How many files Git ignores. */
+  get ignoredCount(): number {
+    return this.list.filter((file) => file.git === 'ignored').length;
   }
 
   get selected(): SessionFile | null {
@@ -118,7 +130,7 @@ export class SessionFilesState {
     this.loaded = true;
 
     const kept = this.list.find((file) => file.path === this.selectedPath);
-    const shown = kept ?? this.list.at(0);
+    const shown = kept ?? this.shown.at(0) ?? this.list.at(0);
     if (shown) {
       await this.select(shown.path);
     } else {

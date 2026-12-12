@@ -26,6 +26,7 @@
   }: {
     label: string;
     items: MenuItem[];
+    /** Three dots one above the other, or three bars. */
     icon?: 'dots' | 'bars';
     /** The edge of the button the menu is aligned with. */
     side?: 'left' | 'right';

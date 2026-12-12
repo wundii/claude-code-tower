@@ -2,7 +2,7 @@
   // The window's frame: header, the side bar with the projects on the left, the console of
   // the selected session on the right, footer. The line between side bar and console can be
   // dragged.
-  import type { AppShell, WindowFrame } from './lib/bridge';
+  import type { AppShell, Session, TextKey, WindowFrame } from './lib/bridge';
   import AccountsDialog from './lib/AccountsDialog.svelte';
   import type { AccountsState } from './lib/accounts.svelte';
   import Console from './lib/Console.svelte';
@@ -24,7 +24,6 @@
   import ProjectList from './lib/ProjectList.svelte';
   import type { SessionsState } from './lib/sessions.svelte';
   import type { TerminalsState } from './lib/terminals.svelte';
-  import SessionFilesDialog from './lib/SessionFilesDialog.svelte';
   import type { SessionFilesState } from './lib/sessionFiles.svelte';
   import SidebarRail from './lib/SidebarRail.svelte';
   import { KEEPS_NOTHING, type Kept } from './lib/kept';
@@ -42,6 +41,11 @@
   import ProjectOverview from './lib/ProjectOverview.svelte';
   import type { ProjectOverviewState } from './lib/projectOverview.svelte';
   import TimelineDialog from './lib/TimelineDialog.svelte';
+  import CommandsView from './lib/CommandsView.svelte';
+  import SessionFilesView from './lib/SessionFilesView.svelte';
+  import SessionTimelineView from './lib/SessionTimelineView.svelte';
+  import type { ViewListWidthState } from './lib/viewListWidth.svelte';
+  import { SESSION_VIEWS, type SessionView, type SessionViewState } from './lib/sessionView.svelte';
   import type { TimelineState } from './lib/timeline.svelte';
   import ToastStack from './lib/ToastStack.svelte';
   import type { ToastsState } from './lib/toasts.svelte';
@@ -57,6 +61,9 @@
     accounts,
     stashes,
     timeline,
+    sessionTimeline,
+    views,
+    viewListWidth,
     sessionFiles,
     conflicts,
     file,
@@ -79,7 +86,14 @@
     usage: UsageState;
     accounts: AccountsState;
     stashes: StashesState;
+    /** The timeline of a project or of all projects, in its dialog. */
     timeline: TimelineState;
+    /** The timeline of the shown session, one of its views. */
+    sessionTimeline: TimelineState;
+    /** Which view of the shown session stands on the right. */
+    views: SessionViewState;
+    /** How wide the list of those views is. */
+    viewListWidth: ViewListWidthState;
     sessionFiles: SessionFilesState;
     conflicts: FileConflictsState;
     file: FileViewState;
@@ -169,6 +183,40 @@
     );
   });
 
+  const VIEW_TEXTS: Record<SessionView, TextKey> = {
+    conversation: 'views.conversation',
+    timeline: 'timeline.open',
+    files: 'files.open',
+    commands: 'views.commands',
+  };
+
+  // A view reads what it shows when it comes up: the timeline anew each time, the files once
+  // per session (they follow the session by themselves from then on).
+  const shownId = $derived(sessions.selectedId);
+  const shownView = $derived(views.view);
+
+  $effect(() => {
+    void shownId;
+    const view = shownView;
+
+    untrack(() => {
+      const session = sessions.selected;
+      if (session === null) return;
+
+      const title = session.title ?? t('sessions.untitled');
+      if (view === 'timeline') void sessionTimeline.openSession(session, title);
+      if ((view === 'timeline' || view === 'files') && sessionFiles.sessionId !== session.id) {
+        void sessionFiles.open(session, title);
+      }
+    });
+  });
+
+  /** Shows a session with one of its views, e.g. from its menu in the side bar. */
+  async function showSessionView(session: Session, view: SessionView) {
+    await sessions.select(session.id);
+    views.show(view);
+  }
+
   /** Ctrl+Shift+F opens the search over all sessions. */
   function onShortcut(event: KeyboardEvent) {
     const controlAndShift = event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey;
@@ -254,21 +302,6 @@
       {/if}
     {/if}
     <span class="spacer"></span>
-    {#if sessions.selected}
-      {@const session = sessions.selected}
-      <button
-        type="button"
-        onclick={() => void timeline.openSession(session, session.title ?? t('sessions.untitled'))}
-      >
-        {t('timeline.open')}
-      </button>
-      <button
-        type="button"
-        onclick={() => void sessionFiles.open(session, session.title ?? t('sessions.untitled'))}
-      >
-        {t('files.open')}
-      </button>
-    {/if}
     <button
       type="button"
       disabled={!selectedProject || selectedProject.folderMissing}
@@ -311,10 +344,8 @@
             onNewSession={(project) => newSession.open(project)}
             onStashes={(project) => void stashes.open(project)}
             onTimeline={(project) => void timeline.openProject(project)}
-            onSessionTimeline={(session) =>
-              void timeline.openSession(session, session.title ?? t('sessions.untitled'))}
-            onSessionFiles={(session) =>
-              void sessionFiles.open(session, session.title ?? t('sessions.untitled'))}
+            onSessionTimeline={(session) => void showSessionView(session, 'timeline')}
+            onSessionFiles={(session) => void showSessionView(session, 'files')}
             {conflicts}
             collapsed={collapsedProjects}
           />
@@ -340,15 +371,76 @@
 
     <main class:empty={!sessions.selected && !overviewProject}>
       {#if sessions.selected}
-        <Console
-          {sessions}
-          {terminals}
-          locale={shell.locale}
-          modes={shell.permissionModes}
-          {search}
-          {t}
-          onOpenFile={(path) => void file.open(path, sessions.selected?.projectPath ?? null)}
-        />
+        {@const session = sessions.selected}
+        <div class="session">
+          <div class="place">
+            <span class="where">
+              <strong>{session.title ?? t('sessions.untitled')}</strong>
+            </span>
+            <div class="views" role="group" aria-label={t('views.label')}>
+              {#each SESSION_VIEWS as view (view)}
+                <button
+                  type="button"
+                  aria-pressed={views.view === view}
+                  onclick={() => views.show(view)}
+                >
+                  {t(VIEW_TEXTS[view])}
+                  {#if view === 'conversation' && views.conversationHasNews}
+                    <span class="news" role="img" aria-label={t('views.news')}></span>
+                  {/if}
+                </button>
+              {/each}
+            </div>
+          </div>
+          <div class="shown">
+            <Console
+              {sessions}
+              {terminals}
+              locale={shell.locale}
+              modes={shell.permissionModes}
+              {search}
+              {t}
+              aside={views.view !== 'conversation'}
+            />
+            {#if views.view !== 'conversation'}
+              <div class="other">
+                {#if views.view === 'timeline'}
+                  <SessionTimelineView
+                    timeline={sessionTimeline}
+                    files={sessionFiles}
+                    {sessions}
+                    locale={shell.locale}
+                    {t}
+                    listWidth={viewListWidth}
+                    onShowCommand={(toolId) => sessions.showToolCall(toolId)}
+                    onShowFile={(path) => {
+                      views.show('files');
+                      void sessionFiles.select(path);
+                    }}
+                  />
+                {:else if views.view === 'files'}
+                  <SessionFilesView
+                    files={sessionFiles}
+                    locale={shell.locale}
+                    {t}
+                    listWidth={viewListWidth}
+                    onShowCommand={(toolId) => sessions.showToolCall(toolId)}
+                    onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
+                    onOpenInEditor={(path, projectPath) =>
+                      void file.openInEditor(path, projectPath)}
+                  />
+                {:else}
+                  <CommandsView
+                    {sessions}
+                    {t}
+                    listWidth={viewListWidth}
+                    onOpenFile={(path) => void file.open(path, session.projectPath)}
+                  />
+                {/if}
+              </div>
+            {/if}
+          </div>
+        </div>
       {:else if overviewProject}
         {@const project = overviewProject}
         <div class="overview">
@@ -412,18 +504,6 @@
     }}
     onOpenFile={(path, projectPath) => {
       timeline.close();
-      void file.open(path, projectPath);
-    }}
-    onOpenInEditor={(path, projectPath) => void file.openInEditor(path, projectPath)}
-  />
-{/if}
-
-{#if sessionFiles.sessionId !== null}
-  <SessionFilesDialog
-    files={sessionFiles}
-    {t}
-    onOpenFile={(path, projectPath) => {
-      sessionFiles.close();
       void file.open(path, projectPath);
     }}
     onOpenInEditor={(path, projectPath) => void file.openInEditor(path, projectPath)}
@@ -675,6 +755,114 @@
     position: absolute;
     inset: 0;
     z-index: 10;
+  }
+
+  /* A session with its views (spec 0019): the place line with the tabs, below it the view. */
+  .session {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .place {
+    flex: none;
+    display: flex;
+    gap: 18px;
+    align-items: stretch;
+    min-height: 42px;
+    padding: 0 12px 0 18px;
+    border-bottom: 1px solid var(--color-surface-line);
+  }
+
+  .where {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--color-text-faint);
+    white-space: nowrap;
+  }
+
+  .where strong {
+    overflow: hidden;
+    font-weight: 600;
+    color: var(--color-text-strong);
+    text-overflow: ellipsis;
+  }
+
+  .views {
+    position: relative;
+    flex: none;
+    display: flex;
+    gap: 2px;
+    padding-left: 12px;
+  }
+
+  /* A short line parts the name of the session from its tabs. */
+  .views::before {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 1px;
+    height: 16px;
+    content: '';
+    background: var(--color-surface-line-strong);
+    transform: translateY(-50%);
+  }
+
+  .views button {
+    position: relative;
+    padding: 0 13px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .views button:hover {
+    color: var(--color-text-strong);
+  }
+
+  .views button[aria-pressed='true'] {
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .views button[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 8px -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
+    border-radius: 2px;
+    box-shadow: 0 0 10px var(--color-brand-primary);
+  }
+
+  /* Something new in the conversation while another view is shown. */
+  .news {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: 5px;
+    vertical-align: middle;
+    background: var(--color-signal-your-turn);
+    border-radius: 50%;
+  }
+
+  .shown {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .other {
+    position: absolute;
+    inset: 0;
+    background: var(--color-surface-ink);
   }
 
   /* The overview of a project scrolls on its own, like the conversation. */

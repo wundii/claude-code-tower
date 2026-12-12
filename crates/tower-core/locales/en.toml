@@ -78,6 +78,7 @@ hint = "Pick a session on the left to see its console."
 
 [console]
 queued = "waits until Claude is done"
+withdraw_queued = "Don't send"
 
 [console.composer]
 stop = "Stop"
@@ -348,17 +349,21 @@ tool = "Tool"
 title = "Title"
 
 [files]
+menu = "Actions for {name}"
+copy_path = "Copy path"
 open = "Files"
 title = "Files of {title}"
 empty = "This session has not touched a file yet."
 conflict = "Also edited by: {sessions}"
 view = "View"
+other_hint = "Tower cannot tell whether this session changed the file: Git reports it as changed, but the session used no file tool on it. It may have been a script of the session, another session, or you."
 
 [files.action]
 read = "read"
 created = "created"
 changed = "edited"
 deleted = "deleted"
+other = "changed by Git's account only"
 
 [files.git]
 unchanged = "Git: unchanged"
@@ -366,6 +371,7 @@ modified = "Git: modified"
 added = "Git: added"
 untracked = "Git: untracked"
 deleted = "Git: deleted"
+ignored = "Git: ignored"
 no_repository = "no repository"
 outside = "outside the project"
 
@@ -377,7 +383,11 @@ at_work = "The session is working. You can discard once it is done."
 new_file = "The file is new and not part of the last commit. Tower does not delete files."
 error = "The change could not be discarded."
 
+[files.edits]
+title = "What the session changed in the file"
+
 [files.diff]
+committed = "No difference from the last commit: the change of the session is already committed or was taken back."
 none = "No difference to the last commit."
 unknown = "There is no diff for this file."
 shortened = "The diff is too long and ends here."
@@ -435,3 +445,24 @@ tokens = "{count} tokens"
 working = "Claude is working"
 elapsed = "for {time}"
 spoken = "Claude has been working for {time}"
+
+[views]
+label = "Views of the session"
+conversation = "Conversation"
+commands = "Commands"
+commands_empty = "This session has not run a command yet."
+news = "New"
+show_in_files = "Show in files"
+show_command = "Show command"
+resize = "Change the width of the list, with the arrow keys or by dragging"
+
+[files.filter]
+label = "Narrow the files"
+all = "All"
+changed = "Changed"
+read = "Read"
+git = "By Git only"
+ignored = "Ignored"
+
+[diff]
+line = "Line {line}"

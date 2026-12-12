@@ -31,6 +31,7 @@
 //! - a checkout of a branch whose name looks like a path (`git checkout docs/v1.x`).
 
 mod command;
+mod edits;
 mod files;
 mod git;
 mod shell;
@@ -44,6 +45,7 @@ use serde::Serialize;
 use serde_json::Value;
 use specta::Type;
 
+pub use edits::{FileEdit, file_edits};
 pub use touches::{FileAction, FileTouch, file_touches};
 
 /// One change a session made.

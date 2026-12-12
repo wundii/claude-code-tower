@@ -1,17 +1,20 @@
 <script lang="ts">
-  // The line between the side bar and the console. Dragging it, or the arrow keys while it
-  // has the focus, change the width of the side bar.
+  // The line between two parts that stand side by side, such as the side bar and the console.
+  // Dragging it, or the arrow keys while it has the focus, change the width of the left part.
   let {
     width,
     min,
     max,
     label,
+    origin = () => 0,
     onResize,
   }: {
     width: number;
     min: number;
     max: number;
     label: string;
+    /** Where the left part starts, from the window's left edge on. The side bar starts at it. */
+    origin?: () => number;
     onResize: (width: number) => void;
   } = $props();
 
@@ -24,8 +27,9 @@
   function startDrag(event: PointerEvent) {
     event.preventDefault();
 
-    // The side bar starts at the window's left edge, so the pointer's x is its width.
-    const move = (moved: PointerEvent) => onResize(clamp(moved.clientX));
+    // The pointer's distance from where the left part starts is its width.
+    const start = origin();
+    const move = (moved: PointerEvent) => onResize(clamp(moved.clientX - start));
     const stop = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', stop);

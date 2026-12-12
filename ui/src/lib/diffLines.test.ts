@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { diffLines } from './diffLines';
+
+const CHANGED = `diff --git a/README.md b/README.md
+index 7c1d2e3..a4b5c6d 100644
+--- a/README.md
++++ b/README.md
+@@ -8,4 +8,5 @@ Tower behält deine Sessions im Blick.
+ ## Entwicklung
+ 
+-Alle Befehle stehen im Makefile.
++Alle Befehle laufen im Container.
++Auf dem Host ist nur Docker nötig.
+ ## Lizenz
+`;
+
+describe('diffLines', () => {
+  it('leaves out the header of Git and numbers the lines of both states', () => {
+    const lines = diffLines(CHANGED);
+
+    expect(lines?.rows).toEqual([
+      { kind: 'section', line: 8, context: 'Tower behält deine Sessions im Blick.' },
+      { kind: 'same', oldLine: 8, newLine: 8, text: '## Entwicklung' },
+      { kind: 'same', oldLine: 9, newLine: 9, text: '' },
+      { kind: 'removed', oldLine: 10, text: 'Alle Befehle stehen im Makefile.' },
+      { kind: 'added', newLine: 10, text: 'Alle Befehle laufen im Container.' },
+      { kind: 'added', newLine: 11, text: 'Auf dem Host ist nur Docker nötig.' },
+      { kind: 'same', oldLine: 11, newLine: 12, text: '## Lizenz' },
+    ]);
+  });
+
+  it('counts the lines that came and went', () => {
+    expect(diffLines(CHANGED)).toMatchObject({ added: 2, removed: 1 });
+  });
+
+  it('names the place of a new and of a removed file', () => {
+    const made = diffLines('--- /dev/null\n+++ b/neu.md\n@@ -0,0 +1,2 @@\n+eins\n+zwei\n');
+    const gone = diffLines('--- a/alt.md\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-eins\n-zwei\n');
+
+    expect(made?.rows[0]).toEqual({ kind: 'section', line: 1, context: '' });
+    expect(made?.rows[2]).toEqual({ kind: 'added', newLine: 2, text: 'zwei' });
+    expect(gone?.rows[0]).toEqual({ kind: 'section', line: 1, context: '' });
+    expect(gone?.rows[2]).toEqual({ kind: 'removed', oldLine: 2, text: 'zwei' });
+  });
+
+  it('starts anew at each section and skips the remark about the last line break', () => {
+    const lines = diffLines(
+      '@@ -1,1 +1,1 @@\n-a\n+b\n\\ No newline at end of file\n@@ -40,1 +40,2 @@ fn main()\n c\n+d\n',
+    );
+
+    expect(lines?.rows.at(-1)).toEqual({ kind: 'added', newLine: 41, text: 'd' });
+    expect(lines?.rows.filter((row) => row.kind === 'section')).toHaveLength(2);
+    expect(lines).toMatchObject({ added: 2, removed: 1 });
+  });
+
+  it('gives nothing for what has no section', () => {
+    expect(diffLines('')).toBeNull();
+    expect(diffLines('Binary files a/bild.png and b/bild.png differ\n')).toBeNull();
+  });
+});

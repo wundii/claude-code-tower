@@ -227,6 +227,11 @@ export interface Bridge {
   /** Stops the turn the session is working on, with its subagents. */
   stopTurn(sessionId: string): Promise<void>;
   /**
+   * Takes back the `index`-th message that waits for the end of the turn, if it is still the
+   * one with the text `shown`. Rejects with a `SessionError`.
+   */
+  withdrawQueued(sessionId: string, index: number, shown: string): Promise<void>;
+  /**
    * Stops one subagent or shell that runs beside the turn of the session. The turn and all
    * other work go on. Rejects with a `SessionError`.
    */
@@ -383,6 +388,9 @@ const tauriBridge: Bridge = {
   },
   stopTask: async (sessionId, taskId) => {
     await commands.stopTask(sessionId, taskId);
+  },
+  withdrawQueued: async (sessionId, index, shown) => {
+    await commands.withdrawQueued(sessionId, index, shown);
   },
   setPermissionMode: (sessionId, mode) => commands.setPermissionMode(sessionId, mode),
   nextPermissionMode: (sessionId) => commands.nextPermissionMode(sessionId),

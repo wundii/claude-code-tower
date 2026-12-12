@@ -333,6 +333,20 @@ impl Core {
         self.sessions.stop_turn(session_id)
     }
 
+    /// Takes back a message that waits for the end of the turn, if it still waits.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such session.
+    pub fn withdraw_queued(
+        &self,
+        session_id: &str,
+        index: usize,
+        shown: &str,
+    ) -> Result<(), SessionError> {
+        self.sessions.withdraw_queued(session_id, index, shown)
+    }
+
     /// Stops one subagent or shell that runs beside the turn of a session. The turn and
     /// all other work go on.
     ///
