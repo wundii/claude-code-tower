@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
 - feat: Die Schriftgröße der gesamten Oberfläche lässt sich im Tower-Menü in drei Stufen einstellen: Standard, Groß und Sehr groß
 - feat: Der Hinweis auf eine neue Version nennt, wie sie installiert wird
 - feat: In der zugeklappten Seitenleiste sendet der Punkt einer arbeitenden Session Lichtringe aus
