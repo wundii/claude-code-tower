@@ -60,9 +60,9 @@ test('the files of a session with the diff of one', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: 'Dateien von Welche Befehle hat das Makefile?' });
-  await dialog.getByRole('button', { name: /README\.md/ }).click();
-  await expect(dialog.getByText('Auf dem Host ist nur Docker nötig.')).toBeVisible();
+  const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^README\.md/ }).click();
+  await expect(files.getByText('Auf dem Host ist nur Docker nötig.')).toBeVisible();
 
   await take(page, 'files');
 });
