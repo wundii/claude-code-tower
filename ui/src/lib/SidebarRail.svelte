@@ -306,6 +306,34 @@
     box-shadow: none;
   }
 
+  /* A session that works and is not on screen: a ring of light keeps leaving its dot, like
+     the light that runs through its row in the open list. */
+  .session.working:not(.muted, [aria-current='true'], :hover)::after {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 9px;
+    height: 9px;
+    margin: auto;
+    content: '';
+    border: 1.5px solid var(--state);
+    border-radius: 50%;
+    animation: ripple 2400ms ease-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes ripple {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(2.6);
+    }
+  }
+
   .usage {
     display: flex;
     flex: none;
@@ -402,6 +430,10 @@
   @media (prefers-reduced-motion: reduce) {
     .used {
       transition: none;
+    }
+
+    .session.working::after {
+      display: none;
     }
 
     /* Without motion the rings stay dimmed until the answer is here. */
