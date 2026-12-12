@@ -140,6 +140,11 @@ pub fn of_line(entry: &Value) -> Option<SessionDetails> {
             ..SessionDetails::default()
         },
         "result" => of_result(entry),
+        // In a transcript, what `/model` answered is a line of its own (seen 2026-12-12).
+        "system" if entry["subtype"] == "local_command" => SessionDetails {
+            model: entry["content"].as_str().and_then(model_set_by),
+            ..SessionDetails::default()
+        },
         _ => return None,
     };
 
@@ -179,12 +184,32 @@ fn of_answer(message: &Value) -> SessionDetails {
     let counted = usage["input_tokens"].is_u64();
     let tokens: u64 = parts.iter().filter_map(|part| usage[part].as_u64()).sum();
 
+    let model = match text(&message["model"]) {
+        // Claude Code writes answers of its own, such as error texts, under this name. The
+        // one to `/model` names the model that answers from then on.
+        Some(model) if model == "<synthetic>" => message["content"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|block| block["text"].as_str())
+            .find_map(model_set_by),
+        model => model,
+    };
+
     SessionDetails {
-        // Claude Code writes answers of its own, such as error texts, under this name.
-        model: text(&message["model"]).filter(|model| model != "<synthetic>"),
+        model,
         context_tokens: counted.then(|| u32::try_from(tokens).unwrap_or(u32::MAX)),
         ..SessionDetails::default()
     }
+}
+
+/// The model Claude Code's answer to `/model` names, as it writes it (e.g. `Opus 5.5`).
+/// Until the next answer of the model, nothing else names the new one (seen 2026-12-12).
+fn model_set_by(text: &str) -> Option<String> {
+    let (_, rest) = text.split_once("Set model to `")?;
+    let (name, _) = rest.split_once('`')?;
+
+    (!name.trim().is_empty()).then(|| name.to_string())
 }
 
 /// The end of a turn says what the process has cost so far and how large the context of
@@ -372,6 +397,35 @@ mod tests {
         let details = of_line(&line).unwrap();
 
         assert_eq!(details.model, None);
+    }
+
+    #[test]
+    fn the_answer_to_a_model_change_names_the_new_model() {
+        let line = json!({"type": "assistant", "message": {"model": "<synthetic>", "content": [
+            {"type": "text", "text": "Set model to `Opus 5.5` for this session only"}]}});
+
+        assert_eq!(of_line(&line).unwrap().model.as_deref(), Some("Opus 5.5"));
+    }
+
+    #[test]
+    fn a_transcript_names_the_model_a_change_set() {
+        let end = [
+            json!({"type": "system", "subtype": "init", "model": "claude-fable-5-2"}),
+            json!({"type": "system", "subtype": "local_command",
+                "content": "<local-command-stdout>Set model to `Opus 5.5` for this session only</local-command-stdout>"}),
+        ]
+        .map(|line| line.to_string())
+        .join("\n");
+
+        assert_eq!(of_transcript_end(&end).model.as_deref(), Some("Opus 5.5"));
+    }
+
+    #[test]
+    fn another_answer_claude_code_wrote_itself_leaves_the_model() {
+        let line = json!({"type": "assistant", "message": {"model": "<synthetic>", "content": [
+            {"type": "text", "text": "Set model to nothing"}]}});
+
+        assert_eq!(of_line(&line).and_then(|details| details.model), None);
     }
 
     #[test]

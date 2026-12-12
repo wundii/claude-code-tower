@@ -9,6 +9,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - chore: serde_json auf 1.0.157 angehoben, drei gemeldete Sicherheitslücken sind damit behoben
 - feat: Tower prüft beim Start, ob es eine neuere Version gibt, meldet sie mit einem Knopf zum Release und zeigt den Stand in der Fußzeile
 - fix: Ein Listenpunkt einer einlaufenden Antwort erscheint erst mit seinem Text, statt zuerst als einzelner Punkt
+- fix: Nach einem Modellwechsel über das Menü zeigt die Leiste sofort das neue Modell, nicht erst nach der nächsten Antwort
 
 ## [0.3.0] - 2026-12-10
 
