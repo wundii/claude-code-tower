@@ -15,7 +15,8 @@
 
 <script lang="ts">
   // A button with three dots or three bars that opens a small menu below it. A click next to
-  // the menu, Escape or a chosen entry close it.
+  // the menu, Escape or a chosen entry close it. The three dots show no tip on hover: they
+  // stand next to what they belong to, and a tip there would only get in the way.
   import { pop } from './motion';
 
   let {
@@ -77,7 +78,7 @@
     class="more"
     class:open
     type="button"
-    title={label}
+    title={icon === 'bars' ? label : undefined}
     aria-label={label}
     aria-haspopup="menu"
     aria-expanded={open}

@@ -7,6 +7,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - feat: Der Zustand einer Session steht in der Seitenleiste ganz rechts; beim Darüberfahren treten die drei Punkte an seine Stelle
+- feat: Die drei Punkte eines Menüs zeigen beim Darüberfahren keinen Hinweis mehr
 
 ## [0.8.0] - 2026-12-14
 

@@ -20,6 +20,19 @@ function show() {
 }
 
 describe('PopupMenu', () => {
+  it('names its three dots for a screen reader but shows no tip on hover', () => {
+    const { button } = show();
+
+    expect(button.getAttribute('aria-label')).toBe('Aktionen');
+    expect(button.hasAttribute('title')).toBe(false);
+  });
+
+  it('keeps the tip on the three bars', () => {
+    render(PopupMenu, { props: { label: 'Menü', icon: 'bars', items: [] } });
+
+    expect(screen.getByLabelText('Menü').getAttribute('title')).toBe('Menü');
+  });
+
   it('shows its entries only once it is opened', async () => {
     const { button } = show();
     expect(screen.queryByRole('menu')).toBeNull();
