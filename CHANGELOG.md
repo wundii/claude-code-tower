@@ -17,6 +17,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Ein Diff nennt über jedem Abschnitt alle Zeilen, die er umfasst, und bei einer neuen Datei „Neue Datei“ mit der Zahl ihrer Zeilen statt „Zeile 1“
 - feat: Bei einem Bild zeigt die Vorschau unter „Dateien“ und in der Timeline das Bild selbst, statt „Binary files differ“ oder nur einen Hinweis, dass es keinen Diff gibt
 - fix: Die Dateiansicht gleitet ruhig von rechts herein, mit ihrem Inhalt: Sie springt nicht mehr erst zu weit und kommt nicht mehr leer
+- fix: Ein eingepasstes Bild in der Dateiansicht liegt auf ganzen Bildschirmpixeln und wirkt dadurch schärfer
 - fix: Ist eine Datei außerhalb des Projekts nicht mehr da, sagt die Vorschau das, statt dass es für sie keinen Diff gibt
 
 ## [0.7.1] - 2026-12-14

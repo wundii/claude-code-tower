@@ -53,6 +53,32 @@
   );
   const shownScale = $derived(zoom.scale ?? fitScale);
 
+  /**
+   * A length on whole pixels of the screen. A picture that starts or ends between two of
+   * them is smeared over both and looks blurred; on whole pixels it stays sharp.
+   */
+  function onPixels(length: number): number {
+    const ratio =
+      typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1;
+    return Math.round(length * ratio) / ratio;
+  }
+
+  /** Where the picture lies on the stage: in the middle, moved by the user. */
+  const placed = $derived(
+    natural
+      ? (() => {
+          const width = onPixels(natural.width * shownScale);
+          const height = onPixels(natural.height * shownScale);
+          return {
+            width,
+            height,
+            left: onPixels((stageWidth - width) / 2 + zoom.x),
+            top: onPixels((stageHeight - height) / 2 + zoom.y),
+          };
+        })()
+      : null,
+  );
+
   const percent = $derived(
     new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(
       shownScale,
@@ -187,9 +213,11 @@
       src={picture.data}
       alt={nameOf(picture.path)}
       draggable="false"
-      style:width={natural ? `${natural.width * shownScale}px` : null}
-      style:height={natural ? `${natural.height * shownScale}px` : null}
-      style:translate="calc(-50% + {zoom.x}px) calc(-50% + {zoom.y}px)"
+      class:placed={placed !== null}
+      style:width={placed ? `${placed.width}px` : null}
+      style:height={placed ? `${placed.height}px` : null}
+      style:left={placed ? `${placed.left}px` : null}
+      style:top={placed ? `${placed.top}px` : null}
       onload={(event) => {
         const image = event.currentTarget as HTMLImageElement;
         natural = { width: image.naturalWidth, height: image.naturalHeight };
@@ -308,12 +336,19 @@
     cursor: grabbing;
   }
 
+  /* Until its measures are known, the picture stands in the middle by itself. */
   .stage img {
     position: absolute;
     top: 50%;
     left: 50%;
     max-width: none;
     user-select: none;
+    translate: -50% -50%;
+  }
+
+  /* Then it lies on whole pixels (see onPixels): a shift by half its size would not. */
+  .stage img.placed {
+    translate: none;
   }
 
   .strip {
