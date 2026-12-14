@@ -32,7 +32,10 @@ describe('PluginUpdates', () => {
     expect(screen.getAllByText(t('plugins.current'))).toHaveLength(2);
     expect(screen.getByText(t('plugins.summary_updates', { count: '1' }))).toBeTruthy();
     expect(screen.getByText(t('plugins.update_hint'))).toBeTruthy();
-    expect(screen.queryByText(t('plugins.stale'))).toBeNull();
+    expect(
+      screen.queryByText(t('plugins.stale', { marketplaces: '' }), { exact: false }),
+    ).toBeNull();
+    expect(screen.queryByText(/m, n/)).toBeNull();
   });
 
   it('copies the command that updates a plugin', async () => {
@@ -50,7 +53,7 @@ describe('PluginUpdates', () => {
 
   it('says that all are up to date, and when the catalogs are not fresh', async () => {
     const t = await shown({
-      refreshed: false,
+      unreachable: ['m', 'n'],
       plugins: [
         { id: 'a@m', name: 'a', marketplace: 'm', version: '1.0.0', state: { kind: 'current' } },
         { id: 'b@m', name: 'b', marketplace: 'm', version: '1.0.0', state: { kind: 'unknown' } },
@@ -66,13 +69,13 @@ describe('PluginUpdates', () => {
 
     expect(screen.getByText(t('plugins.summary_current', { count: '2' }))).toBeTruthy();
     expect(screen.getByText(t('plugins.unknown'))).toBeTruthy();
-    expect(screen.getByText(t('plugins.stale'))).toBeTruthy();
+    expect(screen.getByText(t('plugins.stale', { marketplaces: 'm, n' }))).toBeTruthy();
     expect(screen.queryByText(t('plugins.update_hint'))).toBeNull();
   });
 
   it('names an update without a version', async () => {
     const t = await shown({
-      refreshed: true,
+      unreachable: [],
       plugins: [
         {
           id: 'c@m',

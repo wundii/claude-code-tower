@@ -178,7 +178,7 @@ available_unnamed = "Update available"
 unknown = "unknown"
 summary_current = "All {count} are up to date"
 summary_updates = "Updates available: {count}"
-stale = "The catalogs could not be refreshed. Compared with what was known before."
+stale = "Not reachable: {marketplaces}. Compared there with what was known before."
 update_hint = "Run the command in a terminal. The update applies to new sessions."
 
 [console.code]

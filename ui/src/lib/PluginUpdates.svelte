@@ -76,8 +76,10 @@
     {#if plugins.updates > 0}
       <p class="hint">{t('plugins.update_hint')}</p>
     {/if}
-    {#if !found.refreshed}
-      <p class="hint stale">{t('plugins.stale')}</p>
+    {#if found.unreachable.length > 0}
+      <p class="hint stale">
+        {t('plugins.stale', { marketplaces: found.unreachable.join(', ') })}
+      </p>
     {/if}
   </section>
 {/if}

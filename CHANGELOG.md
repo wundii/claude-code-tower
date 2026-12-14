@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- fix: Die Prüfung der Plugins bleibt nicht mehr hängen, wenn ein Marketplace nicht antwortet; er wird nach kurzer Zeit übersprungen und beim Ergebnis genannt
+
 ## [0.7.0] - 2026-12-12
 
 - feat: Eine neue Version von Tower steht als Marke in der Fußzeile statt als Meldung; ein Klick zeigt, was neu ist, den Befehl zur Installation zum Kopieren und einen Knopf, der das Paket lädt

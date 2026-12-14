@@ -179,7 +179,7 @@ available_unnamed = "Update verfügbar"
 unknown = "unbekannt"
 summary_current = "Alle {count} sind aktuell"
 summary_updates = "Updates verfügbar: {count}"
-stale = "Die Kataloge ließen sich nicht auffrischen. Verglichen ist mit dem zuletzt bekannten Stand."
+stale = "Nicht erreichbar: {marketplaces}. Dort ist mit dem zuletzt bekannten Stand verglichen."
 update_hint = "Befehl im Terminal ausführen. Das Update gilt für neue Sessions."
 
 [console.code]

@@ -533,6 +533,7 @@ pub enum TextKey {
     /// Takes `{count}`.
     #[serde(rename = "plugins.summary_updates")]
     PluginsSummaryUpdates,
+    /// Takes `{marketplaces}`.
     #[serde(rename = "plugins.stale")]
     PluginsStale,
     #[serde(rename = "plugins.update_hint")]

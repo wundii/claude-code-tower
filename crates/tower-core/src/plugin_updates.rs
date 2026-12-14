@@ -2,6 +2,8 @@
 //! refresh the catalogs of its marketplaces, then compares what is installed with what the
 //! catalogs offer. It installs and updates nothing itself.
 
+use std::cell::RefCell;
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::thread;
@@ -20,10 +22,10 @@ const MARKETPLACES_FILE: &str = "known_marketplaces.json";
 /// Where a marketplace tells its plugins, and a plugin its version.
 const CATALOG_FILE: &str = ".claude-plugin/marketplace.json";
 const PLUGIN_FILE: &str = ".claude-plugin/plugin.json";
-/// How long Claude Code may take to refresh all catalogs.
-const REFRESH_LIMIT: Duration = Duration::from_secs(90);
+/// How long Claude Code may take to refresh the catalog of one marketplace.
+const REFRESH_LIMIT: Duration = Duration::from_secs(30);
 /// How long one question to the repository of a plugin may take.
-const REMOTE_LIMIT: Duration = Duration::from_secs(15);
+const REMOTE_LIMIT: Duration = Duration::from_secs(10);
 
 /// What the check found about all installed plugins.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -31,9 +33,9 @@ const REMOTE_LIMIT: Duration = Duration::from_secs(15);
 pub struct PluginCheck {
     /// The installed plugins: those with an update first, then by name.
     pub plugins: Vec<PluginVersion>,
-    /// The catalogs were refreshed before the comparison. If not (offline, no `claude`),
-    /// the comparison only knows what Claude Code knew before.
-    pub refreshed: bool,
+    /// The marketplaces whose catalog could not be refreshed (offline, host not reachable,
+    /// no `claude`), by name. Their plugins are compared with what was known before.
+    pub unreachable: Vec<String>,
 }
 
 /// One installed plugin and how it stands.
@@ -72,11 +74,62 @@ pub enum PluginState {
 pub fn check(file_system: &dyn FileSystem, claude_folder: &Path) -> Option<PluginCheck> {
     let folder = claude_folder.join(PLUGINS_FOLDER);
     // Without installed plugins there is nothing to refresh the catalogs for.
-    installed(file_system, &folder)?;
-    let refreshed = refresh();
-    let plugins = versions(file_system, &folder, &remote_head)?;
+    let installed = installed(file_system, &folder)?;
+    let marketplaces = json(file_system, &folder.join(MARKETPLACES_FILE)).unwrap_or(Value::Null);
+    let unreachable = refresh(&used_marketplaces(&installed));
 
-    Some(PluginCheck { plugins, refreshed })
+    // A host that did not answer is not asked again: each question would wait in vain.
+    let silent: RefCell<Vec<String>> = RefCell::new(
+        unreachable
+            .iter()
+            .filter_map(|name| marketplaces[name]["source"]["url"].as_str())
+            .filter_map(host)
+            .map(str::to_string)
+            .collect(),
+    );
+    let remote = |address: &str, reference: Option<&str>| {
+        let host = host(address);
+        if host.is_some_and(|host| silent.borrow().iter().any(|silent| silent == host)) {
+            return None;
+        }
+        let head = remote_head(address, reference);
+        if let (None, Some(host)) = (&head, host) {
+            silent.borrow_mut().push(host.to_string());
+        }
+
+        head
+    };
+    let plugins = versions(file_system, &folder, &remote)?;
+
+    Some(PluginCheck {
+        plugins,
+        unreachable,
+    })
+}
+
+/// The marketplaces the installed plugins come from, each once, by name.
+fn used_marketplaces(installed: &serde_json::Map<String, Value>) -> Vec<String> {
+    let mut names: Vec<String> = installed
+        .keys()
+        .filter_map(|id| id.split_once('@'))
+        .map(|(_, marketplace)| marketplace.to_string())
+        .collect();
+    names.sort();
+    names.dedup();
+
+    names
+}
+
+/// The host of the address of a repository: `host` in `git@host:path` and in
+/// `https://host/path`.
+fn host(address: &str) -> Option<&str> {
+    let rest = match address.split_once("://") {
+        Some((_, rest)) => rest.split('/').next()?,
+        None => address.split(':').next()?,
+    };
+    let host = rest.rsplit('@').next()?;
+
+    (!host.is_empty()).then_some(host)
 }
 
 /// The installed plugins with their state, read below `folder` (the plugins folder of
@@ -227,12 +280,28 @@ fn numbers(version: &str) -> Option<(u32, u32, u32)> {
     parts.next().is_none().then_some(numbers)
 }
 
-/// Lets Claude Code refresh the catalogs of all marketplaces. Says whether that worked.
-fn refresh() -> bool {
-    let mut command = Command::new("claude");
-    command.args(["plugin", "marketplace", "update"]);
+/// Lets Claude Code refresh the catalog of each of the marketplaces, all at once: one that
+/// does not answer must not hold up the others. Tells which could not be refreshed.
+fn refresh(marketplaces: &[String]) -> Vec<String> {
+    thread::scope(|scope| {
+        let runs: Vec<_> = marketplaces
+            .iter()
+            .map(|name| {
+                scope.spawn(move || {
+                    let mut command = Command::new("claude");
+                    command.args(["plugin", "marketplace", "update", name]);
 
-    run(command, REFRESH_LIMIT).is_some()
+                    run(command, REFRESH_LIMIT).is_some()
+                })
+            })
+            .collect();
+
+        marketplaces
+            .iter()
+            .zip(runs)
+            .filter_map(|(name, run)| (!matches!(run.join(), Ok(true))).then(|| name.clone()))
+            .collect()
+    })
 }
 
 /// The newest commit of the repository at `address`, at `reference` or its default branch.
@@ -247,14 +316,19 @@ fn remote_head(address: &str, reference: Option<&str>) -> Option<String> {
 }
 
 /// Runs a command that must not ask the user anything, for at most `limit`. Its output if
-/// it ended well in time; a command that takes longer is stopped.
+/// it ended well in time. A command that takes longer is stopped together with everything
+/// it started (it runs in a process group of its own).
 fn run(mut command: Command, limit: Duration) -> Option<String> {
     let mut child = command
         .env("GIT_TERMINAL_PROMPT", "0")
-        .env("GIT_SSH_COMMAND", "ssh -o BatchMode=yes")
+        .env(
+            "GIT_SSH_COMMAND",
+            "ssh -o BatchMode=yes -o ConnectTimeout=8",
+        )
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
+        .process_group(0)
         .spawn()
         .ok()?;
     // Read beside the wait: a command that writes much must not stall on a full pipe.
@@ -267,25 +341,79 @@ fn run(mut command: Command, limit: Duration) -> Option<String> {
     });
     let deadline = Instant::now() + limit;
 
-    let status = loop {
+    loop {
         match child.try_wait() {
-            Ok(Some(status)) => break Some(status),
+            Ok(Some(status)) => {
+                return status.success().then(|| reader.join().ok()).flatten();
+            }
             Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(100)),
             _ => {
+                // The whole group: a program the command started (ssh) would otherwise live
+                // on. The reader is not waited for, in case something still holds the pipe.
+                Command::new("kill")
+                    .args(["-KILL", "--", &format!("-{}", child.id())])
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .status()
+                    .ok();
                 child.kill().ok();
                 child.wait().ok();
-                break None;
+
+                return None;
             }
         }
-    };
-    let output = reader.join().ok()?;
-
-    status?.success().then_some(output)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_command_that_takes_too_long_is_stopped_with_what_it_started() {
+        let mut command = Command::new("sh");
+        // The inner sleep keeps the pipe open; the run must not wait for it.
+        command.args(["-c", "sleep 30 & sleep 30"]);
+        let started = Instant::now();
+
+        assert_eq!(run(command, Duration::from_millis(300)), None);
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_command_that_ends_well_gives_its_output() {
+        let mut command = Command::new("sh");
+        command.args(["-c", "echo done"]);
+
+        assert_eq!(
+            run(command, Duration::from_secs(5)),
+            Some("done\n".to_string())
+        );
+    }
+
+    #[test]
+    fn the_host_of_a_repository_is_told_from_both_kinds_of_address() {
+        assert_eq!(
+            host("git@git.example.org:team/plugin.git"),
+            Some("git.example.org")
+        );
+        assert_eq!(host("https://github.com/me/plugin.git"), Some("github.com"));
+        assert_eq!(
+            host("ssh://git@git.example.org/team/plugin.git"),
+            Some("git.example.org")
+        );
+    }
+
+    #[test]
+    fn each_marketplace_of_the_installed_plugins_is_refreshed_once() {
+        let installed = serde_json::json!({"a@two": [], "b@one": [], "c@two": [], "odd": []});
+
+        assert_eq!(
+            used_marketplaces(installed.as_object().expect("an object")),
+            vec!["one".to_string(), "two".to_string()]
+        );
+    }
     use crate::file_system::MemoryFileSystem;
 
     const FOLDER: &str = "/home/me/.claude/plugins";

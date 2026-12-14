@@ -121,7 +121,7 @@ export const EXAMPLE_UPDATE: Extract<UpdateState, { kind: 'available' }> = {
 
 /** The plugins of Claude Code as the check finds them, for tests and screenshots. */
 export const EXAMPLE_PLUGINS: PluginCheck = {
-  refreshed: true,
+  unreachable: [],
   plugins: [
     {
       id: 'phoenix-framework@fastbill-internal',
