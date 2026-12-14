@@ -69,7 +69,7 @@
       {#if html !== null}
         <!-- The HTML comes from highlight(), which escapes everything but its own spans. -->
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        <pre><code>{@html html}</code></pre>
+        <pre><code class={language.toLowerCase()}>{@html html}</code></pre>
       {:else}
         <pre><code>{code}</code></pre>
       {/if}
@@ -78,7 +78,22 @@
 </div>
 
 <style>
+  /* Every code block has the editor's colours ("One Dark"), as code reads in an editor. */
   .block {
+    --color-syntax-keyword: var(--color-editor-keyword);
+    --color-syntax-string: var(--color-editor-string);
+    --color-syntax-number: var(--color-editor-number);
+    --color-syntax-comment: var(--color-editor-comment);
+    --color-syntax-function: var(--color-editor-function);
+    --color-syntax-type: var(--color-editor-type);
+    --color-syntax-variable: var(--color-editor-variable);
+    --color-text-normal: var(--color-editor-text);
+    --color-surface-panel: var(--color-editor-background);
+    --color-surface-line: var(--color-editor-line);
+    --color-surface-line-strong: var(--color-editor-line);
+    --code-line-number: var(--color-editor-line-number);
+    --code-gutter: var(--color-editor-background);
+
     max-width: 100%;
     overflow: hidden;
     background: var(--color-surface-panel);
@@ -95,8 +110,8 @@
     padding: 0 6px 0 14px;
     font-family: var(--font-code);
     font-size: 11px;
-    color: var(--color-text-muted);
-    background: color-mix(in srgb, var(--color-brand-secondary) 14%, transparent);
+    color: var(--color-editor-line-number);
+    background: var(--color-editor-gutter);
     border-bottom: 1px solid var(--color-surface-line);
     /* Marking the code does not take the head with it. */
     user-select: none;
@@ -175,7 +190,10 @@
   code :global(.hljs-keyword),
   code :global(.hljs-selector-tag),
   code :global(.hljs-meta),
-  code :global(.hljs-deletion) {
+  code :global(.hljs-doctag),
+  code :global(.hljs-deletion),
+  /* PHP's `static`, which highlight.js counts as built in, is a modifier there. */
+  code.php :global(.hljs-built_in) {
     color: var(--color-syntax-keyword);
   }
 
@@ -216,8 +234,12 @@
   code :global(.hljs-attr),
   code :global(.hljs-attribute),
   code :global(.hljs-property),
-  code :global(.hljs-params),
   code :global(.hljs-template-variable) {
     color: var(--color-syntax-variable);
+  }
+
+  /* highlight.js calls the return type of a function a title as well; it is a type. */
+  code :global(.hljs-function > .hljs-title ~ .hljs-title) {
+    color: var(--color-syntax-keyword);
   }
 </style>

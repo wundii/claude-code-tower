@@ -47,7 +47,7 @@ function = "#29d3ff"
 type = "#b89cff"
 variable = "#ffd75e"
 
-# The file view has the colours of "One Dark".
+# Code blocks and the file view have the colours of "One Dark".
 [colors.editor]
 background = "#282c34"
 gutter = "#21252b"
