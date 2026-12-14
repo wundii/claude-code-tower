@@ -632,6 +632,15 @@ export type NoteKind =
 export type Notice = 
 /**  Claude Code reported that the turn failed. */
 { kind: "turnFailed"; reason: string } | 
+/**
+ *  The turn failed because Claude Code is not logged in any more: the login ran out or
+ *  its token is not accepted.
+ */
+{ kind: "loginNeeded"; 
+/**  What Claude Code said. */
+reason: string; 
+/**  The command that logs in again, for the account the session runs on. */
+command: string } | 
 /**  The process of Claude Code ended although nobody closed the session. */
 { kind: "processEnded" } | 
 /**  The process of Claude Code could not be started. */
@@ -683,10 +692,10 @@ export type PluginCheck_Deserialize = {
 	/**  The installed plugins: those with an update first, then by name. */
 	plugins: PluginVersion_Deserialize[],
 	/**
-	 *  The catalogs were refreshed before the comparison. If not (offline, no `claude`),
-	 *  the comparison only knows what Claude Code knew before.
+	 *  The marketplaces whose catalog could not be refreshed (offline, host not reachable,
+	 *  no `claude`), by name. Their plugins are compared with what was known before.
 	 */
-	refreshed: boolean,
+	unreachable: string[],
 };
 
 /**  What the check found about all installed plugins. */
@@ -694,10 +703,10 @@ export type PluginCheck_Serialize = {
 	/**  The installed plugins: those with an update first, then by name. */
 	plugins: PluginVersion_Serialize[],
 	/**
-	 *  The catalogs were refreshed before the comparison. If not (offline, no `claude`),
-	 *  the comparison only knows what Claude Code knew before.
+	 *  The marketplaces whose catalog could not be refreshed (offline, host not reachable,
+	 *  no `claude`), by name. Their plugins are compared with what was known before.
 	 */
-	refreshed: boolean,
+	unreachable: string[],
 };
 
 /**  How an installed plugin stands against what its marketplace offers. */
@@ -1458,7 +1467,9 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.tool.running" | "console.tool.failed" | 
 /**  Takes `{reason}`. */
-"console.notice.turn_failed" | "console.notice.process_ended" | 
+"console.notice.turn_failed" | "console.notice.login_needed" | 
+/**  Takes `{reason}`. */
+"console.notice.login_reason" | "console.notice.process_ended" | 
 /**  Takes `{reason}`. */
 "console.notice.start_failed" | "sessions.state.needs_you" | 
 /**  Takes `{tool}`. */
@@ -1554,7 +1565,9 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "plugins.summary_current" | 
 /**  Takes `{count}`. */
-"plugins.summary_updates" | "plugins.stale" | "plugins.update_hint" | "accounts.manage" | "accounts.title" | "accounts.hint" | 
+"plugins.summary_updates" | 
+/**  Takes `{marketplaces}`. */
+"plugins.stale" | "plugins.update_hint" | "accounts.manage" | "accounts.title" | "accounts.hint" | 
 /**  Takes `{name}`. */
 "accounts.remove" | "accounts.name" | "accounts.add" | "accounts.pick" | "accounts.error.blank_name" | "accounts.error.name_taken" | 
 /**  Takes `{path}`. */

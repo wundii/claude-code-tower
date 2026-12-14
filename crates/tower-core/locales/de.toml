@@ -108,6 +108,8 @@ failed = "fehlgeschlagen"
 [console.notice]
 turn_stopped = "Du hast die Runde abgebrochen."
 turn_failed = "Claude Code meldet einen Fehler: {reason}"
+login_needed = "Claude Code ist nicht mehr angemeldet. Melde dich im Terminal neu an und sende die Nachricht dann noch einmal:"
+login_reason = "Claude Code meldet: {reason}"
 process_ended = "Der Prozess von Claude Code wurde beendet. Die nächste Nachricht startet ihn wieder."
 compacted = "Claude Code hat die Unterhaltung verdichtet. Der Kontext ist wieder frei."
 start_failed = "Claude Code ließ sich nicht starten: {reason}"

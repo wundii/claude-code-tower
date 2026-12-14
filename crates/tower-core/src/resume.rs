@@ -294,7 +294,7 @@ impl ResumableSessions {
             // it was, like while the session ran.
             if let Some(reason) = api_error_of_line(line) {
                 conversation.push(Entry::Notice {
-                    notice: Notice::TurnFailed { reason },
+                    notice: Notice::turn_failed(reason),
                 });
                 continue;
             }

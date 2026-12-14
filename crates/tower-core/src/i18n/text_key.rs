@@ -81,6 +81,11 @@ pub enum TextKey {
     /// Takes `{reason}`.
     #[serde(rename = "console.notice.turn_failed")]
     ConsoleNoticeTurnFailed,
+    #[serde(rename = "console.notice.login_needed")]
+    ConsoleNoticeLoginNeeded,
+    /// Takes `{reason}`.
+    #[serde(rename = "console.notice.login_reason")]
+    ConsoleNoticeLoginReason,
     #[serde(rename = "console.notice.process_ended")]
     ConsoleNoticeProcessEnded,
     /// Takes `{reason}`.
@@ -810,7 +815,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 355] = [
+    pub const ALL: [TextKey; 357] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -844,6 +849,8 @@ impl TextKey {
         TextKey::ConsoleToolRunning,
         TextKey::ConsoleToolFailed,
         TextKey::ConsoleNoticeTurnFailed,
+        TextKey::ConsoleNoticeLoginNeeded,
+        TextKey::ConsoleNoticeLoginReason,
         TextKey::ConsoleNoticeProcessEnded,
         TextKey::ConsoleNoticeStartFailed,
         TextKey::SessionsStateNeedsYou,
@@ -1207,6 +1214,8 @@ impl TextKey {
             TextKey::ConsoleToolRunning => "console.tool.running",
             TextKey::ConsoleToolFailed => "console.tool.failed",
             TextKey::ConsoleNoticeTurnFailed => "console.notice.turn_failed",
+            TextKey::ConsoleNoticeLoginNeeded => "console.notice.login_needed",
+            TextKey::ConsoleNoticeLoginReason => "console.notice.login_reason",
             TextKey::ConsoleNoticeProcessEnded => "console.notice.process_ended",
             TextKey::ConsoleNoticeStartFailed => "console.notice.start_failed",
             TextKey::SessionsStateNeedsYou => "sessions.state.needs_you",

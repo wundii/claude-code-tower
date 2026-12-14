@@ -489,7 +489,7 @@ impl Sessions {
         let live = find(&mut all, session_id)?;
         self.shared.read_history(live);
 
-        Some(live.conversation.entries().to_vec())
+        Some(self.shared.told(live, live.conversation.entries().to_vec()))
     }
 
     /// How much of each account's limits is used at the given time, as far as Claude Code
@@ -1611,8 +1611,17 @@ impl Shared {
         self.events.conversation_changed(&ConversationChange {
             session_id: live.session.id.clone(),
             from: u32::try_from(from).unwrap_or(u32::MAX),
-            entries: live.conversation.entries()[from..].to_vec(),
+            entries: self.told(live, live.conversation.entries()[from..].to_vec()),
         });
+    }
+
+    /// Entries of the session's conversation as they leave the core: what depends on the
+    /// account the session runs on is filled in.
+    fn told(&self, live: &Live, entries: Vec<Entry>) -> Vec<Entry> {
+        match self.config_folder(live) {
+            Some(folder) => crate::conversation::on_config_folder(entries, &folder),
+            None => entries,
+        }
     }
 }
 

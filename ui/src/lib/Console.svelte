@@ -1,6 +1,7 @@
 <script lang="ts">
   // The console of the selected session: its conversation and the field to write in
   // (spec 0001, K1 to K9).
+  import LoginNotice from './LoginNotice.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import AnswerText from './AnswerText.svelte';
   import type { Entry, Locale, Notice, PermissionMode, SlashCommand, Template } from './bridge';
@@ -398,6 +399,8 @@
     switch (notice.kind) {
       case 'turnFailed':
         return t('console.notice.turn_failed', { reason: notice.reason });
+      case 'loginNeeded':
+        return t('console.notice.login_needed');
       case 'compacted':
         return t('console.notice.compacted');
       case 'turnStopped':
@@ -468,6 +471,10 @@
                 {t}
                 onAnswer={(picked) => void sessions.answerQuestions(entry.requestId, picked)}
               />
+            {:else if entry.notice.kind === 'loginNeeded'}
+              <div class="entry">
+                <LoginNotice reason={entry.notice.reason} command={entry.notice.command} {t} />
+              </div>
             {:else}
               <div class="entry notice" role="status">{noticeText(entry.notice)}</div>
             {/if}

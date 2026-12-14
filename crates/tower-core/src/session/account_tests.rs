@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use super::testing::{FakeClaude, RecordedEvents};
 use super::{SessionStore, Sessions};
 use crate::accounts::Accounts;
+use crate::conversation::{Entry, Notice};
 use crate::file_system::MemoryFileSystem;
 use crate::resume::ResumableSessions;
 use crate::running_sessions::FixedRunningSessions;
@@ -172,6 +173,41 @@ fn an_earlier_session_is_read_from_the_folder_of_its_account() {
     let text = format!("{conversation:?}");
     assert!(text.contains("From work"), "{text}");
     assert!(!text.contains("From main"), "{text}");
+}
+
+#[test]
+fn a_session_that_is_logged_out_names_the_login_for_its_account() {
+    const LOGGED_OUT: &str = r#"{"type":"result","is_error":true,"result":"Failed to authenticate: this login reached its time limit"}"#;
+    let setup = setup();
+    let on_work = setup.sessions.start_fresh_on("work", Path::new(PROJECT));
+    setup.sessions.send(&on_work.id, "Hello").unwrap();
+    setup.claude.print(LOGGED_OUT);
+    let on_main = setup.sessions.start_fresh(Path::new(PROJECT));
+    setup.sessions.send(&on_main.id, "Hello").unwrap();
+    setup.claude.print(LOGGED_OUT);
+
+    let command_of = |id: &str| {
+        let conversation = setup.sessions.conversation(id).unwrap();
+        match conversation.last() {
+            Some(Entry::Notice {
+                notice: Notice::LoginNeeded { command, .. },
+            }) => command.clone(),
+            other => panic!("no notice about the login: {other:?}"),
+        }
+    };
+
+    assert_eq!(
+        command_of(&on_work.id),
+        format!("CLAUDE_CONFIG_DIR='{WORK_FOLDER}' claude auth login")
+    );
+    assert_eq!(command_of(&on_main.id), "claude auth login");
+    let told = setup.events.conversations.lock().unwrap();
+    assert!(told.iter().any(|change| change.session_id == on_work.id
+        && change.entries.iter().any(|entry| matches!(
+            entry,
+            Entry::Notice { notice: Notice::LoginNeeded { command, .. } }
+                if command.starts_with("CLAUDE_CONFIG_DIR=")
+        ))));
 }
 
 #[test]

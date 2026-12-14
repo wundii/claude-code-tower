@@ -107,6 +107,8 @@ failed = "failed"
 [console.notice]
 turn_stopped = "You stopped the turn."
 turn_failed = "Claude Code reports an error: {reason}"
+login_needed = "Claude Code is not logged in any more. Log in again in a terminal, then send the message once more:"
+login_reason = "Claude Code says: {reason}"
 process_ended = "The process of Claude Code has ended. The next message starts it again."
 compacted = "Claude Code compacted the conversation. The context is free again."
 start_failed = "Claude Code could not be started: {reason}"

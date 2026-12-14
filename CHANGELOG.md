@@ -7,6 +7,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - fix: Die Prüfung der Plugins bleibt nicht mehr hängen, wenn ein Marketplace nicht antwortet; er wird nach kurzer Zeit übersprungen und beim Ergebnis genannt
+- feat: Ist Claude Code nicht mehr angemeldet, sagt die Unterhaltung das auf Deutsch und nennt den Befehl zum Anmelden zum Kopieren
 
 ## [0.7.0] - 2026-12-12
 

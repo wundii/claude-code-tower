@@ -4,6 +4,7 @@
 use serde::Serialize;
 use serde_json::Value;
 use specta::Type;
+use std::path::Path;
 
 use crate::claude_stream::{BackgroundTask, StreamEvent};
 use crate::session_details::PermissionMode;
@@ -127,11 +128,69 @@ pub enum ToolOutcome {
     Failed,
 }
 
+/// The command that logs Claude Code in again, on its own config folder.
+pub const LOGIN_COMMAND: &str = "claude auth login";
+
+/// What Claude Code says, in whatever case, when a turn fails because the login is gone.
+const LOGIN_FAILURES: [&str; 7] = [
+    "failed to authenticate",
+    "authentication_error",
+    "claude auth login",
+    "run /login",
+    "oauth token has expired",
+    "invalid api key",
+    "not logged in",
+];
+
+impl Notice {
+    /// The notice for a turn Claude Code reported as failed with `reason`: that the user has
+    /// to log in again, if that is what the reason says.
+    pub fn turn_failed(reason: String) -> Notice {
+        let said = reason.to_lowercase();
+
+        if LOGIN_FAILURES.iter().any(|failure| said.contains(failure)) {
+            Notice::LoginNeeded {
+                reason,
+                command: LOGIN_COMMAND.to_string(),
+            }
+        } else {
+            Notice::TurnFailed { reason }
+        }
+    }
+}
+
+/// The entries as they are told for a session whose account has the config folder `folder`:
+/// the command that logs in again points Claude Code to that folder.
+pub fn on_config_folder(mut entries: Vec<Entry>, folder: &Path) -> Vec<Entry> {
+    for entry in &mut entries {
+        if let Entry::Notice {
+            notice: Notice::LoginNeeded { command, .. },
+        } = entry
+        {
+            *command = format!(
+                "{}='{}' {LOGIN_COMMAND}",
+                crate::claude_process::CONFIG_FOLDER_VARIABLE,
+                folder.display()
+            );
+        }
+    }
+
+    entries
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Notice {
     /// Claude Code reported that the turn failed.
     TurnFailed { reason: String },
+    /// The turn failed because Claude Code is not logged in any more: the login ran out or
+    /// its token is not accepted.
+    LoginNeeded {
+        /// What Claude Code said.
+        reason: String,
+        /// The command that logs in again, for the account the session runs on.
+        command: String,
+    },
     /// The process of Claude Code ended although nobody closed the session.
     ProcessEnded,
     /// The process of Claude Code could not be started.
@@ -290,9 +349,7 @@ impl Conversation {
         let changed = self.settle(ToolOutcome::Succeeded);
         let added = error.map(|reason| {
             self.push(Entry::Notice {
-                notice: Notice::TurnFailed {
-                    reason: reason.to_string(),
-                },
+                notice: Notice::turn_failed(reason.to_string()),
             })
         });
 
@@ -978,6 +1035,47 @@ mod tests {
     fn a_turn_that_fails_leaves_a_notice() {
         let mut conversation = Conversation::default();
         conversation.apply(&text("Trying."));
+
+        let expired = "Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again";
+        let mut logged_out = Conversation::default();
+        logged_out.apply(&StreamEvent::TurnEnded {
+            error: Some(expired.to_string()),
+        });
+        assert_eq!(
+            logged_out.entries()[0],
+            Entry::Notice {
+                notice: Notice::LoginNeeded {
+                    reason: expired.to_string(),
+                    command: "claude auth login".to_string(),
+                }
+            }
+        );
+        assert_eq!(
+            on_config_folder(
+                logged_out.entries().to_vec(),
+                Path::new("/home/me/.claude-work")
+            ),
+            vec![Entry::Notice {
+                notice: Notice::LoginNeeded {
+                    reason: expired.to_string(),
+                    command: "CLAUDE_CONFIG_DIR='/home/me/.claude-work' claude auth login"
+                        .to_string(),
+                }
+            }]
+        );
+        for reason in [
+            "API Error: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\"}}",
+            "Invalid API key · Please run /login",
+            "OAuth token has expired",
+        ] {
+            assert!(
+                matches!(
+                    Notice::turn_failed(reason.to_string()),
+                    Notice::LoginNeeded { .. }
+                ),
+                "{reason}"
+            );
+        }
 
         let changed = conversation.apply(&StreamEvent::TurnEnded {
             error: Some("Limit".to_string()),
