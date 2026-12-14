@@ -213,6 +213,24 @@
     viewIndex = index;
   });
 
+  // The name of the shown session can be typed anew in its place above the console, as in
+  // the side bar. Only for display: the core keeps the name.
+  let renamingId = $state<string | null>(null);
+  let newName = $state('');
+
+  function startRename(session: Session) {
+    renamingId = session.id;
+    newName = session.title ?? '';
+  }
+
+  function finishRename(keep: boolean) {
+    const id = renamingId;
+    if (id === null) return;
+
+    renamingId = null;
+    if (keep) void sessions.rename(id, newName);
+  }
+
   // A view reads what it shows when it comes up: the timeline anew each time, the files once
   // per session (they follow the session by themselves from then on).
   const shownId = $derived(sessions.selectedId);
@@ -397,9 +415,36 @@
         {@const session = sessions.selected}
         <div class="session">
           <div class="place">
-            <span class="where">
-              <strong>{session.title ?? t('sessions.untitled')}</strong>
-            </span>
+            {#if session.id === renamingId}
+              <form
+                class="where"
+                onsubmit={(event) => {
+                  event.preventDefault();
+                  finishRename(true);
+                }}
+              >
+                <!-- Leaving the field keeps what was typed, like pressing Enter. -->
+                <input
+                  class="new-name"
+                  aria-label={t('sessions.rename.field')}
+                  bind:value={newName}
+                  {@attach (field) => {
+                    field.focus();
+                    field.select();
+                  }}
+                  onblur={() => finishRename(true)}
+                  onkeydown={(event) => {
+                    if (event.key === 'Escape') finishRename(false);
+                  }}
+                />
+              </form>
+            {:else}
+              <span class="where">
+                <strong ondblclick={() => startRename(session)}>
+                  {session.title ?? t('sessions.untitled')}
+                </strong>
+              </span>
+            {/if}
             <div class="views" role="group" aria-label={t('views.label')}>
               {#each SESSION_VIEWS as view (view)}
                 <button
@@ -821,6 +866,20 @@
     font-weight: 600;
     color: var(--color-text-strong);
     text-overflow: ellipsis;
+  }
+
+  .new-name {
+    width: 260px;
+    min-width: 0;
+    height: 26px;
+    padding: 0 6px;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-text-strong);
+    background: var(--color-surface-ink);
+    border: 1px solid var(--color-brand-secondary);
+    border-radius: 5px;
+    outline: none;
   }
 
   .views {

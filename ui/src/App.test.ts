@@ -127,6 +127,22 @@ describe('App', () => {
     expect(titleBar.getByText('feature/usage')).toBeTruthy();
   });
 
+  it('lets the user type a new name for the shown session above the console', async () => {
+    const all = await props();
+    render(App, { props: all });
+    const t = createTranslate(all.shell.texts);
+    await fireEvent.click(screen.getByText('Räum die Abhängigkeiten auf'));
+    const place = within(document.querySelector('main .place') as HTMLElement);
+
+    await fireEvent.dblClick(await place.findByText('Räum die Abhängigkeiten auf'));
+    const field = place.getByLabelText(t('sessions.rename.field'));
+    await fireEvent.input(field, { target: { value: 'Abhängigkeiten' } });
+    await fireEvent.submit(field.closest('form')!);
+
+    expect(await place.findByText('Abhängigkeiten')).toBeTruthy();
+    expect(all.sessions.selected?.title).toBe('Abhängigkeiten');
+  });
+
   it('shows the overview of a project in the place of the console when its name is clicked', async () => {
     const all = await props();
     const t = createTranslate(all.shell.texts);
