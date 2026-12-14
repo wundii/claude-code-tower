@@ -219,6 +219,7 @@
     "views.conversation": "Unterhaltung",
     "views.commands": "Befehle",
     "views.commands_empty": "Diese Session hat noch keinen Befehl ausgeführt.",
+    "views.commands_loading": "Befehle laden …",
     "views.news": "Neues",
     "views.show_in_files": "In Dateien zeigen",
     "views.show_command": "Befehl zeigen",

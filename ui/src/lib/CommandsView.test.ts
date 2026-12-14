@@ -54,4 +54,14 @@ describe('CommandsView', () => {
 
     expect(await screen.findByText(t('views.commands_empty'))).toBeTruthy();
   });
+
+  it('stands in for the list while the conversation is on its way, instead of saying it is empty', async () => {
+    const { sessions, t } = await show();
+    sessions.conversation = [];
+    sessions.loadingConversation = true;
+
+    const waiting = await screen.findByRole('status', { name: t('views.commands_loading') });
+    expect(waiting.querySelectorAll('.view-row').length).toBeGreaterThan(0);
+    expect(screen.queryByText(t('views.commands_empty'))).toBeNull();
+  });
 });

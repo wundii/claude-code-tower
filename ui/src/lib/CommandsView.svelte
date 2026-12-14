@@ -33,6 +33,9 @@
 
   let list = $state<HTMLOListElement>();
 
+  /** How wide the summary of each placeholder row is, while the calls are on their way. */
+  const PLACEHOLDERS = [72, 54, 80, 46, 66, 58, 76, 40, 62, 70, 50, 68];
+
   // The picked call stays in sight, also when the user steps to it from the detail.
   $effect(() => {
     void sessions.toolCallId;
@@ -41,7 +44,20 @@
 </script>
 
 <section class="view" aria-label={t('views.commands')}>
-  {#if calls.length === 0}
+  {#if calls.length === 0 && sessions.loadingConversation}
+    <!-- The list it will be, with bars where the calls will stand (B6). -->
+    <div class="view-columns waiting" role="status" aria-label={t('views.commands_loading')}>
+      <ol class="view-list" style:width="{listWidth.width}px" aria-hidden="true">
+        {#each PLACEHOLDERS as width, index (index)}
+          <li class="view-row">
+            <span class="number"><i class="skeleton-bar" style:width="12px"></i></span>
+            <i class="skeleton-bar pill"></i>
+            <i class="skeleton-bar" style:width="{width}%"></i>
+          </li>
+        {/each}
+      </ol>
+    </div>
+  {:else if calls.length === 0}
     <p class="view-note">{t('views.commands_empty')}</p>
   {:else}
     <div class="view-columns" bind:this={columns}>
@@ -88,6 +104,38 @@
 </section>
 
 <style>
+  /* The placeholders are there at once and only fade in. */
+  .waiting {
+    opacity: 0;
+    animation: appear 150ms ease-out forwards;
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
+  }
+
+  .waiting .view-row {
+    cursor: default;
+  }
+
+  .waiting .skeleton-bar {
+    height: 9px;
+  }
+
+  .waiting .pill {
+    flex: none;
+    width: 44px;
+    height: 15px;
+    border-radius: 999px;
+  }
+
+  .waiting .number {
+    display: flex;
+    justify-content: flex-end;
+  }
+
   .number {
     flex: none;
     width: 22px;
