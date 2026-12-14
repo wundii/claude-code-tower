@@ -87,6 +87,11 @@ export const commands = {
 	 */
 	openLink: (address: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("open_link", { address }, options),
 	/**
+	 *  Opens a page a session wrote (an `.htm` or `.html` file) in the user's browser. Says
+	 *  whether that worked; any other file is not opened.
+	 */
+	openPage: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("open_page", { path }, options),
+	/**
 	 *  Whether there is a newer Tower than this one (spec 0002, U1). `None` if that cannot be
 	 *  found out. Runs beside the start; nothing waits for it.
 	 */
@@ -409,7 +414,12 @@ steps: Step_Deserialize[];
  *  The id of the subagent this call started, while that still runs. With it the
  *  user can stop the subagent alone.
  */
-task?: string | null } | 
+task?: string | null; 
+/**
+ *  The page this call wrote: the full path of the `.htm` or `.html` file that
+ *  `Write`, `Edit` or `MultiEdit` worked on. The user can open it in the browser.
+ */
+page?: string | null } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -436,7 +446,12 @@ steps: Step_Serialize[];
  *  The id of the subagent this call started, while that still runs. With it the
  *  user can stop the subagent alone.
  */
-task: string | null } | 
+task: string | null; 
+/**
+ *  The page this call wrote: the full path of the `.htm` or `.html` file that
+ *  `Write`, `Edit` or `MultiEdit` worked on. The user can open it in the browser.
+ */
+page?: string } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -1493,7 +1508,7 @@ export type TextKey = "app.name" |
 /**  Takes `{path}`. */
 "projects.error.not_a_folder" | "projects.error.storage" | "toast.dismiss" | "sessions.new.open" | 
 /**  Takes `{name}`. */
-"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.tool.running" | "console.tool.failed" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
+"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
 /**  Takes `{count}`. */
 "console.tool.output_lines" | 
 /**  Takes `{code}`. */

@@ -66,6 +66,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_file,
             load_file_image,
             open_link,
+            open_page,
             check_for_update,
             check_plugin_updates,
             open_in_editor,
@@ -403,6 +404,15 @@ pub fn check_plugin_updates(
 #[specta::specta]
 pub fn open_link(address: String) -> bool {
     tower_core::links::open(&address).is_ok()
+}
+
+/// Opens a page a session wrote (an `.htm` or `.html` file) in the user's browser. Says
+/// whether that worked; any other file is not opened.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn open_page(path: String) -> bool {
+    tower_core::links::open_page(&path).is_ok()
 }
 
 /// Opens the file in the user's editor, in the window of the project if one is given.

@@ -35,6 +35,7 @@
     "console.withdraw_queued": "Nicht mehr senden",
     "console.tool.running": "läuft",
     "console.tool.failed": "fehlgeschlagen",
+    "console.tool.browse": "Im Browser öffnen",
     "console.tool.called": "Aufgerufen",
     "console.tool.result": "Ergebnis",
     "console.tool.succeeded": "Erfolgreich",

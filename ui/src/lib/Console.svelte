@@ -463,6 +463,7 @@
                 summary={entry.summary}
                 outcome={entry.outcome}
                 steps={entry.steps}
+                page={entry.page}
                 {t}
                 onOpen={() => sessions.showToolCall(entry.id)}
               />

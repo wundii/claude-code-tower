@@ -78,6 +78,8 @@ pub enum TextKey {
     ConsoleToolRunning,
     #[serde(rename = "console.tool.failed")]
     ConsoleToolFailed,
+    #[serde(rename = "console.tool.browse")]
+    ConsoleToolBrowse,
     #[serde(rename = "console.tool.called")]
     ConsoleToolCalled,
     #[serde(rename = "console.tool.result")]
@@ -878,7 +880,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 384] = [
+    pub const ALL: [TextKey; 385] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -911,6 +913,7 @@ impl TextKey {
         TextKey::ConsoleWithdrawQueued,
         TextKey::ConsoleToolRunning,
         TextKey::ConsoleToolFailed,
+        TextKey::ConsoleToolBrowse,
         TextKey::ConsoleToolCalled,
         TextKey::ConsoleToolResult,
         TextKey::ConsoleToolSucceeded,
@@ -1303,6 +1306,7 @@ impl TextKey {
             TextKey::ConsoleWithdrawQueued => "console.withdraw_queued",
             TextKey::ConsoleToolRunning => "console.tool.running",
             TextKey::ConsoleToolFailed => "console.tool.failed",
+            TextKey::ConsoleToolBrowse => "console.tool.browse",
             TextKey::ConsoleToolCalled => "console.tool.called",
             TextKey::ConsoleToolResult => "console.tool.result",
             TextKey::ConsoleToolSucceeded => "console.tool.succeeded",

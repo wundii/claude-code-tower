@@ -742,6 +742,7 @@ mod tests {
                     outcome: ToolOutcome::Succeeded,
                     steps: Vec::new(),
                     task: None,
+                    page: None,
                 },
                 Entry::Assistant {
                     text: "It says x.".to_string(),
@@ -754,6 +755,7 @@ mod tests {
                     outcome: ToolOutcome::Failed,
                     steps: Vec::new(),
                     task: None,
+                    page: None,
                 },
             ]
         );

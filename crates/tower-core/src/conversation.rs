@@ -36,6 +36,10 @@ pub enum Entry {
         /// The id of the subagent this call started, while that still runs. With it the
         /// user can stop the subagent alone.
         task: Option<String>,
+        /// The page this call wrote: the full path of the `.htm` or `.html` file that
+        /// `Write`, `Edit` or `MultiEdit` worked on. The user can open it in the browser.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        page: Option<String>,
     },
     /// Claude Code asks whether it may use a tool (spec 0001, R1 to R3).
     Permission {
@@ -273,6 +277,7 @@ impl Conversation {
                     outcome: ToolOutcome::Running,
                     steps: Vec::new(),
                     task: None,
+                    page: crate::links::written_page(name, input),
                 });
 
                 Some(changed.unwrap_or(added))
@@ -726,6 +731,29 @@ mod tests {
             })
             .collect();
         assert_eq!(summaries, ["ls -la /tmp", "/a/b.rs", ""]);
+    }
+
+    #[test]
+    fn a_call_that_writes_a_page_names_it_in_full() {
+        let path = format!("/work/{}/index.html", "deep/".repeat(60));
+        let mut conversation = Conversation::default();
+
+        conversation.apply(&StreamEvent::ToolUse {
+            id: "t1".to_string(),
+            name: "Write".to_string(),
+            input: json!({ "file_path": path, "content": "<p>Hi</p>" }),
+        });
+        conversation.apply(&tool("t2", json!({ "command": "cat index.html" })));
+
+        let pages: Vec<_> = conversation
+            .entries()
+            .iter()
+            .map(|entry| match entry {
+                Entry::Tool { page, .. } => page.clone(),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(pages, [Some(path), None]);
     }
 
     #[test]

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import ToolLine from './ToolLine.svelte';
 import { createExampleBridge } from './bridge';
 import { createTranslate } from './i18n';
+import { setPageOpener } from './links';
 
 async function show(outcome: 'running' | 'succeeded' | 'failed') {
   const shell = await createExampleBridge().loadAppShell();
@@ -73,5 +74,44 @@ describe('ToolLine', () => {
     expect(screen.getByText(t('console.tool.step_count', { count: '2' }))).toBeTruthy();
     expect(screen.getByText('Read')).toBeTruthy();
     expect(screen.queryByText('Glob')).toBeNull();
+  });
+
+  it('opens the page a call wrote in the browser, beside the line', async () => {
+    const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
+    const opened = vi.fn();
+    const onOpen = vi.fn();
+    setPageOpener(opened);
+    render(ToolLine, {
+      props: {
+        name: 'Write',
+        summary: '/work/a.html',
+        outcome: 'succeeded',
+        page: '/work/a.html',
+        t,
+        onOpen,
+      },
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: t('console.tool.browse') }));
+
+    expect(opened).toHaveBeenCalledWith('/work/a.html');
+    expect(onOpen).not.toHaveBeenCalled();
+  });
+
+  it('offers no browser for a call without a page, or one that did not succeed', async () => {
+    const { t } = await show('succeeded');
+    expect(screen.queryByRole('button', { name: t('console.tool.browse') })).toBeNull();
+
+    render(ToolLine, {
+      props: {
+        name: 'Write',
+        summary: '/work/a.html',
+        outcome: 'failed',
+        page: '/work/a.html',
+        t,
+        onOpen: vi.fn(),
+      },
+    });
+    expect(screen.queryByRole('button', { name: t('console.tool.browse') })).toBeNull();
   });
 });

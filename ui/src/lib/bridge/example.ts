@@ -507,6 +507,7 @@ export function createExampleBridge(
 
     // The example opens no browser.
     openLink: async () => false,
+    openPage: async () => false,
 
     // The example asks nobody: the footer says nothing about a newer version.
     checkForUpdate: async () => (options.update ? EXAMPLE_UPDATE : null),

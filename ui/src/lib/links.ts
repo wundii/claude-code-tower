@@ -16,6 +16,21 @@ export function openLink(address: string): void {
   opener(address);
 }
 
+/** Opens a page a session wrote, by the path of its file. */
+export type OpenPage = (path: string) => void;
+
+let pageOpener: OpenPage = () => {};
+
+/** Sets how pages are opened from now on. */
+export function setPageOpener(open: OpenPage): void {
+  pageOpener = open;
+}
+
+/** Opens a page a session wrote in the user's browser. */
+export function openPage(path: string): void {
+  pageOpener(path);
+}
+
 /** Opens the link, if the click on it was meant to: with Ctrl held, as in editors and terminals. */
 export function openOnCtrlClick(event: MouseEvent, address: string): void {
   if (!event.ctrlKey || event.button !== 0) return;

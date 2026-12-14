@@ -211,6 +211,11 @@ export interface Bridge {
   loadFileImage(path: string, documentPath: string | null): Promise<string | null>;
   /** Opens an address on the web in the user's browser. `false` if that did not work. */
   openLink(address: string): Promise<boolean>;
+  /**
+   * Opens a page a session wrote (an `.htm` or `.html` file) in the user's browser. `false`
+   * if that did not work.
+   */
+  openPage(path: string): Promise<boolean>;
   /** Whether there is a newer Tower than this one. `null` if that cannot be found out. */
   checkForUpdate(): Promise<UpdateState | null>;
   /**
@@ -394,6 +399,7 @@ const tauriBridge: Bridge = {
   loadFile: (path, projectPath) => commands.loadFile(path, projectPath),
   loadFileImage: (path, documentPath) => commands.loadFileImage(path, documentPath),
   openLink: (address) => commands.openLink(address),
+  openPage: (path) => commands.openPage(path),
   checkForUpdate: () => commands.checkForUpdate(),
   checkPluginUpdates: () => commands.checkPluginUpdates(),
   openInEditor: async (path, projectPath) => {

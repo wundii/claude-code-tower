@@ -8,7 +8,7 @@ import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { keptIn } from './lib/kept';
-import { setLinkOpener, watchLinkKey } from './lib/links';
+import { setLinkOpener, setPageOpener, watchLinkKey } from './lib/links';
 import { MemoryState } from './lib/memory.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
 import { projectErrorText } from './lib/projectErrors';
@@ -88,6 +88,8 @@ const views = new SessionViewState(sessions);
 const viewListWidth = new ViewListWidthState(kept);
 // A link of a conversation opens in the user's browser.
 setLinkOpener((address) => void bridge.openLink(address));
+// So does a page a session wrote, when the user asks for it at its tool line.
+setPageOpener((path) => void bridge.openPage(path));
 watchLinkKey(window, document.documentElement);
 
 const file = new FileViewState(bridge, (reason) =>
