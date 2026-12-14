@@ -141,6 +141,27 @@ pub fn image(file_system: &dyn FileSystem, document: Option<&Path>, path: &str) 
     Some(format!("data:{media_type};base64,{}", base64(&bytes)))
 }
 
+/// The picture at the whole `path` as a `data:` URL, if it is one that is no text: Git can
+/// show a diff of an SVG, not of the others. `None` for any other file, and for a picture
+/// that is missing, too big or cannot be read.
+pub fn binary_image(file_system: &dyn FileSystem, path: &str) -> Option<String> {
+    let whole = Path::new(path);
+    if whole.is_relative() || image_type(whole)? == "image/svg+xml" {
+        return None;
+    }
+
+    image(file_system, None, path)
+}
+
+/// There is no file at the whole `path`. A file that is there but cannot be read is not
+/// missing.
+pub fn is_missing(file_system: &dyn FileSystem, path: &str) -> bool {
+    matches!(
+        file_system.read_start(Path::new(path), 0),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound
+    )
+}
+
 /// The kind of picture by the file's name, or `None` if it is none Tower shows.
 fn image_type(path: &Path) -> Option<&'static str> {
     let extension = path.extension()?.to_string_lossy().to_lowercase();
@@ -194,7 +215,7 @@ pub fn whole_path(base: Option<&Path>, path: &str) -> PathBuf {
 }
 
 /// The language by the file's name, in the names code blocks use. Empty if unknown.
-fn language(path: &Path) -> &'static str {
+pub(crate) fn language(path: &Path) -> &'static str {
     let name = path
         .file_name()
         .map_or_else(String::new, |name| name.to_string_lossy().to_lowercase());

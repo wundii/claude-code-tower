@@ -46,6 +46,15 @@ impl GitState {
 pub struct FileDiff {
     /// Empty if the file does not differ.
     pub diff: String,
+    /// The language of the file, in the names code blocks use, so its lines can be coloured.
+    /// Empty if it is not known.
+    pub language: String,
+    /// The file is a picture Git cannot show a diff of (not one written as text, like SVG):
+    /// the picture as it is now, as a `data:` URL the UI can draw. `None` for any other file
+    /// and for a picture that is gone.
+    pub image: Option<String>,
+    /// There is no such file (any more) where it was written.
+    pub missing: bool,
     /// The diff was longer than Tower shows; its end is missing.
     pub shortened: bool,
     /// Git could compare the file with the last commit. It cannot for a file outside the
@@ -194,6 +203,9 @@ pub fn diff(
 
     Some(FileDiff {
         diff: shown.diff,
+        language: String::new(),
+        image: None,
+        missing: false,
         shortened: shown.shortened,
         compared: true,
         edits: Vec::new(),
@@ -476,6 +488,9 @@ mod tests {
             diff,
             Some(FileDiff {
                 diff: "-old\n+new\n".to_string(),
+                language: String::new(),
+                image: None,
+                missing: false,
                 shortened: false,
                 compared: true,
                 edits: Vec::new(),

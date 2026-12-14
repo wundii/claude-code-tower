@@ -530,4 +530,11 @@
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line);
   }
+
+  /* The change below a notice or a hint keeps the same distance to it as the notice to the
+     bar above. */
+  .notice + .view-scroll,
+  .hint + .view-scroll {
+    margin-top: 10px;
+  }
 </style>

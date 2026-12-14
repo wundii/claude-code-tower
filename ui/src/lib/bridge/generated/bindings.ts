@@ -467,6 +467,19 @@ export type FileDiff = FileDiff_Serialize | FileDiff_Deserialize;
 export type FileDiff_Deserialize = {
 	/**  Empty if the file does not differ. */
 	diff: string,
+	/**
+	 *  The language of the file, in the names code blocks use, so its lines can be coloured.
+	 *  Empty if it is not known.
+	 */
+	language: string,
+	/**
+	 *  The file is a picture Git cannot show a diff of (not one written as text, like SVG):
+	 *  the picture as it is now, as a `data:` URL the UI can draw. `None` for any other file
+	 *  and for a picture that is gone.
+	 */
+	image?: string | null,
+	/**  There is no such file (any more) where it was written. */
+	missing: boolean,
 	/**  The diff was longer than Tower shows; its end is missing. */
 	shortened: boolean,
 	/**
@@ -485,6 +498,19 @@ export type FileDiff_Deserialize = {
 export type FileDiff_Serialize = {
 	/**  Empty if the file does not differ. */
 	diff: string,
+	/**
+	 *  The language of the file, in the names code blocks use, so its lines can be coloured.
+	 *  Empty if it is not known.
+	 */
+	language: string,
+	/**
+	 *  The file is a picture Git cannot show a diff of (not one written as text, like SVG):
+	 *  the picture as it is now, as a `data:` URL the UI can draw. `None` for any other file
+	 *  and for a picture that is gone.
+	 */
+	image: string | null,
+	/**  There is no such file (any more) where it was written. */
+	missing: boolean,
 	/**  The diff was longer than Tower shows; its end is missing. */
 	shortened: boolean,
 	/**
@@ -1545,9 +1571,15 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`, e.g. `2,3k`. */
 "console.activity.tokens" | "views.label" | "views.conversation" | "views.commands" | "views.commands_empty" | "views.news" | "views.show_in_files" | "views.show_command" | "views.resize" | 
 /**  Takes `{name}`. */
-"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.all" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | 
+"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.all" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | "files.picture" | 
 /**  Takes `{line}`. */
-"diff.line" | "app.menu" | "app.text_size.default" | "app.text_size.large" | "app.text_size.larger" | "sidebar.resize" | 
+"diff.line" | 
+/**  Takes `{from}` and `{to}`. */
+"diff.lines" | 
+/**  Takes `{count}`. */
+"diff.new_file" | 
+/**  Takes `{count}`. */
+"diff.gone_file" | "app.menu" | "app.text_size.default" | "app.text_size.large" | "app.text_size.larger" | "sidebar.resize" | 
 /**  Takes `{count}`. */
 "footer.needs_you" | 
 /**  Takes `{count}`. */

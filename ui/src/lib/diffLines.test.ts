@@ -19,7 +19,11 @@ describe('diffLines', () => {
     const lines = diffLines(CHANGED);
 
     expect(lines?.rows).toEqual([
-      { kind: 'section', line: 8, context: 'Tower behält deine Sessions im Blick.' },
+      {
+        kind: 'section',
+        place: { kind: 'lines', from: 8, to: 12 },
+        context: 'Tower behält deine Sessions im Blick.',
+      },
       { kind: 'same', oldLine: 8, newLine: 8, text: '## Entwicklung' },
       { kind: 'same', oldLine: 9, newLine: 9, text: '' },
       { kind: 'removed', oldLine: 10, text: 'Alle Befehle stehen im Makefile.' },
@@ -33,13 +37,21 @@ describe('diffLines', () => {
     expect(diffLines(CHANGED)).toMatchObject({ added: 2, removed: 1 });
   });
 
-  it('names the place of a new and of a removed file', () => {
+  it('names the whole of a new and of a removed file', () => {
     const made = diffLines('--- /dev/null\n+++ b/neu.md\n@@ -0,0 +1,2 @@\n+eins\n+zwei\n');
     const gone = diffLines('--- a/alt.md\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-eins\n-zwei\n');
 
-    expect(made?.rows[0]).toEqual({ kind: 'section', line: 1, context: '' });
+    expect(made?.rows[0]).toEqual({
+      kind: 'section',
+      place: { kind: 'new', count: 2 },
+      context: '',
+    });
     expect(made?.rows[2]).toEqual({ kind: 'added', newLine: 2, text: 'zwei' });
-    expect(gone?.rows[0]).toEqual({ kind: 'section', line: 1, context: '' });
+    expect(gone?.rows[0]).toEqual({
+      kind: 'section',
+      place: { kind: 'gone', count: 2 },
+      context: '',
+    });
     expect(gone?.rows[2]).toEqual({ kind: 'removed', oldLine: 2, text: 'zwei' });
   });
 
@@ -51,6 +63,14 @@ describe('diffLines', () => {
     expect(lines?.rows.at(-1)).toEqual({ kind: 'added', newLine: 41, text: 'd' });
     expect(lines?.rows.filter((row) => row.kind === 'section')).toHaveLength(2);
     expect(lines).toMatchObject({ added: 2, removed: 1 });
+  });
+
+  it('names the lines of a section, or the old ones if nothing of it is left', () => {
+    const one = diffLines('@@ -3 +3 @@\n-a\n+b\n');
+    const cut = diffLines('@@ -7,2 +6,0 @@\n-a\n-b\n');
+
+    expect(one?.rows[0]).toMatchObject({ place: { kind: 'lines', from: 3, to: 3 } });
+    expect(cut?.rows[0]).toMatchObject({ place: { kind: 'lines', from: 7, to: 8 } });
   });
 
   it('gives nothing for what has no section', () => {

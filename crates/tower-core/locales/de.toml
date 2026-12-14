@@ -386,6 +386,7 @@ tool = "Tool"
 title = "Titel"
 
 [files]
+picture = "Das Bild, wie es jetzt ist"
 menu = "Aktionen für {name}"
 copy_path = "Pfad kopieren"
 open = "Dateien"
@@ -504,3 +505,6 @@ ignored = "Ignorierte"
 
 [diff]
 line = "Zeile {line}"
+lines = "Zeilen {from}–{to}"
+new_file = "Neue Datei, Zeilen: {count}"
+gone_file = "Gelöschte Datei, Zeilen: {count}"

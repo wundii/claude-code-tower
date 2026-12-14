@@ -664,7 +664,15 @@ export function createExampleBridge(
         );
         sessionFiles.set(id, { ...other, files });
       }
-      fileDiffs.set(path, { diff: '', shortened: false, compared: true, edits: [] });
+      fileDiffs.set(path, {
+        diff: '',
+        language: fileDiffs.get(path)?.language ?? '',
+        image: null,
+        missing: false,
+        shortened: false,
+        compared: true,
+        edits: [],
+      });
     },
 
     loadFileConflicts: async () =>

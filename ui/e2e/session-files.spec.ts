@@ -12,6 +12,17 @@ test('the files of a session, with the diff of a changed one', async ({ page }) 
   await expect(page).toHaveScreenshot('session-files.png');
 });
 
+test('a file without a diff shows what the session wrote to it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
+  const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^docker-compose\.yml/ }).click();
+
+  await expect(files.getByText('Was die Session an der Datei geändert hat')).toBeVisible();
+  await expect(page).toHaveScreenshot('session-files-edits.png');
+});
+
 test('discarding a change asks first and names the file', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').click();

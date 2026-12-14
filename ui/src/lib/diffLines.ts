@@ -4,10 +4,20 @@
 
 /** One row of a drawn diff. */
 export type DiffRow =
-  | { kind: 'section'; line: number; context: string }
+  | { kind: 'section'; place: SectionPlace; context: string }
   | { kind: 'added'; newLine: number; text: string }
   | { kind: 'removed'; oldLine: number; text: string }
   | { kind: 'same'; oldLine: number; newLine: number; text: string };
+
+/**
+ * Where a section lies: the whole of a new or a removed file with its number of lines, or
+ * the lines from `from` to `to` (both counted) in the new state, or in the old one if
+ * nothing of the section is left.
+ */
+export type SectionPlace =
+  | { kind: 'new'; count: number }
+  | { kind: 'gone'; count: number }
+  | { kind: 'lines'; from: number; to: number };
 
 /** A diff in rows, with how many lines came and went. */
 export interface DiffLines {
@@ -16,7 +26,7 @@ export interface DiffLines {
   removed: number;
 }
 
-const SECTION = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@ ?(.*)$/;
+const SECTION = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@ ?(.*)$/;
 
 /**
  * Takes the diff apart. `null` if it has no section the rows could come from (a binary
@@ -34,10 +44,16 @@ export function diffLines(diff: string): DiffLines | null {
     const section = SECTION.exec(line);
     if (section) {
       oldLine = Number(section[1]);
-      newLine = Number(section[2]);
+      newLine = Number(section[3]);
+      // Git leaves out the number of lines when it is 1.
+      const oldCount = Number(section[2] ?? 1);
+      const newCount = Number(section[4] ?? 1);
       inSection = true;
-      // A new or a removed file starts at 0 on one side; the other side names the place.
-      rows.push({ kind: 'section', line: newLine || oldLine, context: section[3] ?? '' });
+      rows.push({
+        kind: 'section',
+        place: placeOf(oldLine, oldCount, newLine, newCount),
+        context: section[5] ?? '',
+      });
     } else if (!inSection || line.startsWith('\\')) {
       // Git's header, or its remark that a file does not end with a line break.
       continue;
@@ -56,4 +72,18 @@ export function diffLines(diff: string): DiffLines | null {
   }
 
   return rows.length > 0 ? { rows, added, removed } : null;
+}
+
+/** Where a section lies. A new or a removed file starts at 0 on the other side. */
+function placeOf(
+  oldStart: number,
+  oldCount: number,
+  newStart: number,
+  newCount: number,
+): SectionPlace {
+  if (oldStart === 0 && oldCount === 0) return { kind: 'new', count: newCount };
+  if (newStart === 0 && newCount === 0) return { kind: 'gone', count: oldCount };
+
+  const [from, count] = newCount > 0 ? [newStart, newCount] : [oldStart, oldCount];
+  return { kind: 'lines', from, to: from + Math.max(count, 1) - 1 };
 }

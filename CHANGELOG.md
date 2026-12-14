@@ -13,6 +13,10 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Der Dateien-Reiter einer Session hat den Filter „Nicht committet“: Er zeigt nur, was sich noch vom letzten Commit unterscheidet
 - fix: Eine Datei, die die Session gelöscht hat und die wieder da ist, steht unter „Dateien“ nicht mehr als gelöscht
 - feat: Code-Blöcke haben die Farben von „One Dark“ wie die Dateiansicht
+- feat: Ein Diff unter „Dateien“ und in der Timeline hat die Farben von „One Dark“, jede Zeile nach der Sprache der Datei eingefärbt
+- fix: Ein Diff nennt über jedem Abschnitt alle Zeilen, die er umfasst, und bei einer neuen Datei „Neue Datei“ mit der Zahl ihrer Zeilen statt „Zeile 1“
+- feat: Bei einem Bild zeigt die Vorschau unter „Dateien“ und in der Timeline das Bild selbst, statt „Binary files differ“ oder nur einen Hinweis, dass es keinen Diff gibt
+- fix: Ist eine Datei außerhalb des Projekts nicht mehr da, sagt die Vorschau das, statt dass es für sie keinen Diff gibt
 
 ## [0.7.1] - 2026-12-14
 

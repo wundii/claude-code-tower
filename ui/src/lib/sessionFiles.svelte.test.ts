@@ -37,7 +37,16 @@ describe('SessionFilesState', () => {
       'ui/src/lib/ProjectList.test.ts',
     ]);
     expect(files.selectedPath).toBe(MAKEFILE);
-    expect(files.diff).toEqual({ diff: '', shortened: false, compared: true, edits: [] });
+    expect(files.diff).toEqual({
+      diff: '',
+      language: 'makefile',
+      image: null,
+      // The example knows the file only from Git; with a diff from Git that does not matter.
+      missing: expect.any(Boolean),
+      shortened: false,
+      compared: true,
+      edits: [],
+    });
   });
 
   it('shows how another file differs when it is selected', async () => {
@@ -89,7 +98,15 @@ describe('SessionFilesState', () => {
     expect(files.selectedPath).toBe(README);
     expect(files.selected?.git).toBe('unchanged');
     expect(files.selected?.discardable).toBe(false);
-    expect(files.diff).toEqual({ diff: '', shortened: false, compared: true, edits: [] });
+    expect(files.diff).toEqual({
+      diff: '',
+      language: 'markdown',
+      image: null,
+      missing: expect.any(Boolean),
+      shortened: false,
+      compared: true,
+      edits: [],
+    });
   });
 
   it('reports when the change could not be discarded', async () => {

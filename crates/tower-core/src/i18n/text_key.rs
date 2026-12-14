@@ -469,9 +469,20 @@ pub enum TextKey {
     FilesFilterChanged,
     #[serde(rename = "files.filter.read")]
     FilesFilterRead,
+    #[serde(rename = "files.picture")]
+    FilesPicture,
     /// Takes `{line}`.
     #[serde(rename = "diff.line")]
     DiffLine,
+    /// Takes `{from}` and `{to}`.
+    #[serde(rename = "diff.lines")]
+    DiffLines,
+    /// Takes `{count}`.
+    #[serde(rename = "diff.new_file")]
+    DiffNewFile,
+    /// Takes `{count}`.
+    #[serde(rename = "diff.gone_file")]
+    DiffGoneFile,
     #[serde(rename = "app.menu")]
     AppMenu,
     #[serde(rename = "app.text_size.default")]
@@ -821,7 +832,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 360] = [
+    pub const ALL: [TextKey; 364] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1030,7 +1041,11 @@ impl TextKey {
         TextKey::FilesFilterUncommitted,
         TextKey::FilesFilterChanged,
         TextKey::FilesFilterRead,
+        TextKey::FilesPicture,
         TextKey::DiffLine,
+        TextKey::DiffLines,
+        TextKey::DiffNewFile,
+        TextKey::DiffGoneFile,
         TextKey::AppMenu,
         TextKey::AppTextSizeDefault,
         TextKey::AppTextSizeLarge,
@@ -1398,7 +1413,11 @@ impl TextKey {
             TextKey::FilesFilterUncommitted => "files.filter.uncommitted",
             TextKey::FilesFilterChanged => "files.filter.changed",
             TextKey::FilesFilterRead => "files.filter.read",
+            TextKey::FilesPicture => "files.picture",
             TextKey::DiffLine => "diff.line",
+            TextKey::DiffLines => "diff.lines",
+            TextKey::DiffNewFile => "diff.new_file",
+            TextKey::DiffGoneFile => "diff.gone_file",
             TextKey::AppMenu => "app.menu",
             TextKey::AppTextSizeDefault => "app.text_size.default",
             TextKey::AppTextSizeLarge => "app.text_size.large",

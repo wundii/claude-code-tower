@@ -69,7 +69,7 @@
       {#if html !== null}
         <!-- The HTML comes from highlight(), which escapes everything but its own spans. -->
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-        <pre><code class={language.toLowerCase()}>{@html html}</code></pre>
+        <pre><code class="syntax {language.toLowerCase()}">{@html html}</code></pre>
       {:else}
         <pre><code>{code}</code></pre>
       {/if}
@@ -78,15 +78,9 @@
 </div>
 
 <style>
-  /* Every code block has the editor's colours ("One Dark"), as code reads in an editor. */
+  /* Every code block has the editor's colours ("One Dark"), as code reads in an editor;
+     the parts of the code take theirs from the global styles (syntax.css). */
   .block {
-    --color-syntax-keyword: var(--color-editor-keyword);
-    --color-syntax-string: var(--color-editor-string);
-    --color-syntax-number: var(--color-editor-number);
-    --color-syntax-comment: var(--color-editor-comment);
-    --color-syntax-function: var(--color-editor-function);
-    --color-syntax-type: var(--color-editor-type);
-    --color-syntax-variable: var(--color-editor-variable);
     --color-text-normal: var(--color-editor-text);
     --color-surface-panel: var(--color-editor-background);
     --color-surface-line: var(--color-editor-line);
@@ -184,62 +178,5 @@
     line-height: 1.55;
     white-space: pre;
     color: var(--color-text-normal);
-  }
-
-  /* The classes highlight.js puts on the parts of the code. */
-  code :global(.hljs-keyword),
-  code :global(.hljs-selector-tag),
-  code :global(.hljs-meta),
-  code :global(.hljs-doctag),
-  code :global(.hljs-deletion),
-  /* PHP's `static`, which highlight.js counts as built in, is a modifier there. */
-  code.php :global(.hljs-built_in) {
-    color: var(--color-syntax-keyword);
-  }
-
-  code :global(.hljs-string),
-  code :global(.hljs-regexp),
-  code :global(.hljs-addition) {
-    color: var(--color-syntax-string);
-  }
-
-  code :global(.hljs-number),
-  code :global(.hljs-literal),
-  code :global(.hljs-symbol),
-  code :global(.hljs-bullet) {
-    color: var(--color-syntax-number);
-  }
-
-  code :global(.hljs-comment),
-  code :global(.hljs-quote) {
-    font-style: italic;
-    color: var(--color-syntax-comment);
-  }
-
-  code :global(.hljs-title),
-  code :global(.hljs-name),
-  code :global(.hljs-section),
-  code :global(.hljs-selector-id),
-  code :global(.hljs-selector-class) {
-    color: var(--color-syntax-function);
-  }
-
-  code :global(.hljs-type),
-  code :global(.hljs-built_in),
-  code :global(.hljs-title.class_) {
-    color: var(--color-syntax-type);
-  }
-
-  code :global(.hljs-variable),
-  code :global(.hljs-attr),
-  code :global(.hljs-attribute),
-  code :global(.hljs-property),
-  code :global(.hljs-template-variable) {
-    color: var(--color-syntax-variable);
-  }
-
-  /* highlight.js calls the return type of a function a title as well; it is a type. */
-  code :global(.hljs-function > .hljs-title ~ .hljs-title) {
-    color: var(--color-syntax-keyword);
   }
 </style>

@@ -14,7 +14,7 @@ describe('DiffView', () => {
 
     expect(container.textContent).not.toContain('--- a/x');
     expect(container.querySelector('.section')?.textContent).toContain(
-      t('diff.line', { line: '3' }),
+      t('diff.lines', { from: '3', to: '4' }),
     );
     expect(container.querySelector('.section')?.textContent).toContain('fn main()');
     const removed = container.querySelector('.line.removed');
@@ -22,6 +22,37 @@ describe('DiffView', () => {
     expect([...removed!.querySelectorAll('.number')].map((n) => n.textContent)).toEqual(['4', '']);
     const added = container.querySelector('.line.added');
     expect([...added!.querySelectorAll('.number')].map((n) => n.textContent)).toEqual(['', '4']);
+  });
+
+  it('names a new file with its number of lines instead of its first line', () => {
+    const { container } = render(DiffView, {
+      props: { diff: '--- /dev/null\n+++ b/neu.md\n@@ -0,0 +1,15 @@\n+eins\n', t },
+    });
+
+    expect(container.querySelector('.place')?.textContent).toBe(
+      t('diff.new_file', { count: '15' }),
+    );
+  });
+
+  it('colours each line by the language of the file', () => {
+    const { container } = render(DiffView, {
+      props: { diff: '@@ -1,1 +1,1 @@\n-let a = 1;\n+let b = 2;\n', language: 'rust', t },
+    });
+
+    const added = container.querySelector('.line.added .text');
+    expect(added?.textContent).toBe('let b = 2;');
+    expect(added?.querySelector('.hljs-keyword')?.textContent).toBe('let');
+    expect(container.querySelector('.diff')?.classList).toContain('rust');
+  });
+
+  it('leaves the lines plain for a language it does not know', () => {
+    const { container } = render(DiffView, {
+      props: { diff: '@@ -1,1 +1,1 @@\n-<b>alt</b>\n+neu\n', language: 'cobol', t },
+    });
+
+    expect(container.querySelector('.line.removed .text')?.innerHTML).toBe(
+      '&lt;b&gt;alt&lt;/b&gt;',
+    );
   });
 
   it('shows the text as it is when it cannot be taken apart', () => {

@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::Core;
+use crate::file_view;
 use crate::git_changes::{self, DiscardError, FileDiff, GitState, GitStatus};
 use crate::session::SessionPlace;
 use crate::session_files::{self, SessionActivity, SessionConflict, SessionFiles, SessionTouches};
@@ -53,10 +54,16 @@ impl Core {
         });
         let mut diff = compared.unwrap_or(FileDiff {
             diff: String::new(),
+            language: String::new(),
+            image: None,
+            missing: false,
             shortened: false,
             compared: false,
             edits: Vec::new(),
         });
+        diff.language = file_view::language(Path::new(path)).to_string();
+        diff.image = file_view::binary_image(self.file_system.as_ref(), path);
+        diff.missing = file_view::is_missing(self.file_system.as_ref(), path);
         if diff.diff.is_empty() {
             // Git has nothing to show, so the session's own edits say what it did.
             diff.edits = own
@@ -374,6 +381,66 @@ mod tests {
 
         assert_eq!(diff.diff, "-old\n+new\n");
         assert_eq!(diff.edits, Vec::new());
+    }
+
+    #[test]
+    fn gives_a_picture_as_it_is_now_instead_of_a_diff_git_cannot_show() {
+        let setup = setup(git_with_status(&["?? bild.png", "?? skizze.svg"]));
+        setup.files.add_file("/work/tower/bild.png", "Man");
+        setup.files.add_file("/work/tower/skizze.svg", "<svg/>");
+        let id = session_with(&setup, &[]);
+
+        let png = setup.core.session_file_diff(&id, "/work/tower/bild.png");
+        let svg = setup.core.session_file_diff(&id, "/work/tower/skizze.svg");
+        let gone = setup.core.session_file_diff(&id, "/work/tower/weg.png");
+
+        assert_eq!(
+            png.unwrap().image.as_deref(),
+            Some("data:image/png;base64,TWFu")
+        );
+        assert_eq!(svg.unwrap().image, None);
+        assert_eq!(gone.unwrap().image, None);
+    }
+
+    #[test]
+    fn gives_a_picture_that_does_not_differ_from_the_last_commit_as_well() {
+        let setup = setup(git_with_status(&[]));
+        setup.files.add_file("/work/tower/logo.png", "Man");
+        let id = session_with(&setup, &[]);
+
+        let diff = setup
+            .core
+            .session_file_diff(&id, "/work/tower/logo.png")
+            .unwrap();
+
+        assert_eq!(diff.diff, "");
+        assert_eq!(diff.image.as_deref(), Some("data:image/png;base64,TWFu"));
+    }
+
+    #[test]
+    fn says_whether_the_file_is_still_there() {
+        let setup = setup(git_with_status(&[]));
+        setup.files.add_file("/tmp/bild.png", "Man");
+        let id = session_with(&setup, &[]);
+
+        let there = setup.core.session_file_diff(&id, "/tmp/bild.png").unwrap();
+        let gone = setup.core.session_file_diff(&id, "/tmp/weg.png").unwrap();
+
+        assert!(!there.missing);
+        assert!(gone.missing);
+        assert!(!gone.compared);
+    }
+
+    #[test]
+    fn names_the_language_of_the_file_with_its_diff() {
+        let setup = setup(git_with_status(&[" M src/main.rs"]));
+        let id = session_with(&setup, &[]);
+
+        let rust = setup.core.session_file_diff(&id, "/work/tower/src/main.rs");
+        let unknown = setup.core.session_file_diff(&id, "/etc/hosts");
+
+        assert_eq!(rust.unwrap().language, "rust");
+        assert_eq!(unknown.unwrap().language, "");
     }
 
     #[test]

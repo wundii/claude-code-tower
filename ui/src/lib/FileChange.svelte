@@ -2,7 +2,7 @@
   // What happened to a file of a session (spec 0019, D7): how it differs from the last
   // commit, or, if nothing differs any more or Git cannot compare the file, what the session
   // itself wrote to it, edit by edit. The files view and the timeline both show it.
-  import type { FileDiff, Locale } from './bridge';
+  import type { FileDiff, Locale, TextKey } from './bridge';
   import DiffView from './DiffView.svelte';
   import type { Translate } from './i18n';
 
@@ -31,43 +31,72 @@
       minute: '2-digit',
     }),
   );
+
+  /**
+   * Why there is no diff to show: the file is gone, Git cannot compare it, or nothing
+   * differs.
+   */
+  function noDiffText(of: FileDiff): TextKey {
+    if (!of.compared) return of.missing ? 'file.missing' : 'files.diff.unknown';
+    return written ? 'files.diff.committed' : 'files.diff.none';
+  }
 </script>
 
-{#if diff === null}
-  <p class="view-note">{t('files.diff.unknown')}</p>
-{:else if diff !== undefined && diff.diff !== ''}
-  <DiffView diff={diff.diff} {t} />
-  {#if diff.shortened}
-    <p class="view-note">{t('files.diff.shortened')}</p>
-  {/if}
-{:else if diff !== undefined}
-  <p class="view-note">
-    {t(
-      !diff.compared ? 'files.diff.unknown' : written ? 'files.diff.committed' : 'files.diff.none',
-    )}
-  </p>
-  {#if diff.edits.length > 0}
-    <h3 class="title">{t('files.edits.title')}</h3>
-    {#each diff.edits as edit (edit.toolId)}
-      <div class="edit">
-        <div class="head">
-          {#if edit.atSeconds != null}
-            <span class="time">{timeFormat.format(edit.atSeconds * 1000)}</span>
+<div class="change">
+  {#if diff?.image != null}
+    <!-- A picture is shown as it is now; if there is no diff, the note why stands above. -->
+    {#if diff.diff === ''}
+      <p class="view-note">{t(noDiffText(diff))}</p>
+    {/if}
+    <div class="picture"><img src={diff.image} alt={t('files.picture')} /></div>
+  {:else if diff === null}
+    <p class="view-note">{t('files.diff.unknown')}</p>
+  {:else if diff !== undefined && diff.diff !== ''}
+    <DiffView diff={diff.diff} language={diff.language} {t} />
+    {#if diff.shortened}
+      <p class="view-note">{t('files.diff.shortened')}</p>
+    {/if}
+  {:else if diff !== undefined}
+    <p class="view-note">{t(noDiffText(diff))}</p>
+    {#if diff.edits.length > 0}
+      <h3 class="title">{t('files.edits.title')}</h3>
+      {#each diff.edits as edit (edit.toolId)}
+        <div class="edit">
+          <div class="head">
+            {#if edit.atSeconds != null}
+              <span class="time">{timeFormat.format(edit.atSeconds * 1000)}</span>
+            {/if}
+            <button
+              type="button"
+              class="view-button jump"
+              onclick={() => onShowCommand(edit.toolId)}
+            >
+              {t('views.show_command')}
+            </button>
+          </div>
+          <DiffView diff={edit.diff} language={diff.language} {t} />
+          {#if edit.shortened}
+            <p class="view-note">{t('files.diff.shortened')}</p>
           {/if}
-          <button type="button" class="view-button jump" onclick={() => onShowCommand(edit.toolId)}>
-            {t('views.show_command')}
-          </button>
         </div>
-        <DiffView diff={edit.diff} {t} />
-        {#if edit.shortened}
-          <p class="view-note">{t('files.diff.shortened')}</p>
-        {/if}
-      </div>
-    {/each}
+      {/each}
+    {/if}
   {/if}
-{/if}
+</div>
 
 <style>
+  .picture {
+    display: grid;
+    place-items: center;
+    padding: 20px;
+  }
+
+  img {
+    max-width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+  }
+
   .title {
     margin: 0;
     padding: 4px 14px 8px;

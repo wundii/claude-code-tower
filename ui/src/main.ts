@@ -39,6 +39,7 @@ import '@fontsource/fira-code/400.css';
 import '@fontsource/fira-code/500.css';
 import '@fontsource/fira-code/600.css';
 import './styles/global.css';
+import './styles/syntax.css';
 
 const target = document.getElementById('app');
 if (!target) throw new Error('#app is missing in index.html');

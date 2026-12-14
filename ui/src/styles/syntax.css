@@ -1,0 +1,59 @@
+/* The colours of source code, in the editor's colours of the theme ("One Dark"). An element
+   with the class `syntax` holds code coloured by highlight.js; a second class with the name
+   of the language allows a rule for one language. Code blocks and diffs both use it. */
+
+.syntax .hljs-keyword,
+.syntax .hljs-selector-tag,
+.syntax .hljs-meta,
+.syntax .hljs-doctag,
+.syntax .hljs-deletion,
+/* PHP's `static`, which highlight.js counts as built in, is a modifier there. */
+.syntax.php .hljs-built_in {
+  color: var(--color-editor-keyword);
+}
+
+.syntax .hljs-string,
+.syntax .hljs-regexp,
+.syntax .hljs-addition {
+  color: var(--color-editor-string);
+}
+
+.syntax .hljs-number,
+.syntax .hljs-literal,
+.syntax .hljs-symbol,
+.syntax .hljs-bullet {
+  color: var(--color-editor-number);
+}
+
+.syntax .hljs-comment,
+.syntax .hljs-quote {
+  font-style: italic;
+  color: var(--color-editor-comment);
+}
+
+.syntax .hljs-title,
+.syntax .hljs-name,
+.syntax .hljs-section,
+.syntax .hljs-selector-id,
+.syntax .hljs-selector-class {
+  color: var(--color-editor-function);
+}
+
+.syntax .hljs-type,
+.syntax .hljs-built_in,
+.syntax .hljs-title.class_ {
+  color: var(--color-editor-type);
+}
+
+.syntax .hljs-variable,
+.syntax .hljs-attr,
+.syntax .hljs-attribute,
+.syntax .hljs-property,
+.syntax .hljs-template-variable {
+  color: var(--color-editor-variable);
+}
+
+/* highlight.js calls the return type of a function a title as well; it is a type. */
+.syntax .hljs-function > .hljs-title ~ .hljs-title {
+  color: var(--color-editor-keyword);
+}
