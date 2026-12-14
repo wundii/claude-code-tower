@@ -6,6 +6,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::conversation::{Question, questions};
+use crate::timeline::time::millis_since_1970;
 use specta::Type;
 
 /// The most characters of an output that are shown. A build log can be many megabytes.
@@ -18,13 +19,25 @@ pub struct ToolCall {
     pub id: String,
     /// The tool's name, such as `Bash`.
     pub name: String,
-    /// What Claude handed to the tool, sorted by name.
+    /// What Claude said the call is for (its field `description`), if it said so.
+    pub description: Option<String>,
+    /// The field that says most about the call, such as the command of `Bash` or the file of
+    /// `Read`. `None` for a tool Tower knows no such field of.
+    pub main_field: Option<ToolField>,
+    /// The other fields Claude handed to the tool, sorted by name.
     pub fields: Vec<ToolField>,
     /// What the tool gave back. `None` while it runs, or if it was cut off.
     pub output: Option<String>,
     /// The output was longer than Tower shows; its end is missing.
     pub output_shortened: bool,
+    /// How many lines the shown output has.
+    pub output_lines: u32,
     pub failed: bool,
+    /// The exit code a failed command names in the last line of its output.
+    pub exit_code: Option<i32>,
+    /// How long the tool took, from the call to its result, in milliseconds. `None` if the
+    /// transcript does not give both times.
+    pub duration_millis: Option<u32>,
     /// The questions, if the call is Claude's tool for asking the user. The UI shows them as
     /// in the conversation instead of the fields.
     pub questions: Option<Vec<Question>>,
@@ -46,6 +59,7 @@ pub struct ToolField {
 /// Finds the tool call in the lines of a transcript.
 pub fn find(transcript: &str, tool_id: &str) -> Option<ToolCall> {
     let mut call: Option<ToolCall> = None;
+    let mut called_at: Option<u64> = None;
 
     // Only lines that name the tool call are worth reading as JSON.
     for line in transcript.lines().filter(|line| line.contains(tool_id)) {
@@ -56,14 +70,19 @@ pub fn find(transcript: &str, tool_id: &str) -> Option<ToolCall> {
             continue;
         };
 
+        let at = entry["timestamp"].as_str().and_then(millis_since_1970);
         for block in blocks {
             if block["type"] == "tool_use" && block["id"] == tool_id {
                 call = started(tool_id, block);
+                called_at = at;
             } else if block["type"] == "tool_result"
                 && block["tool_use_id"] == tool_id
                 && let Some(call) = &mut call
             {
                 finish(call, block, &entry["toolUseResult"]);
+                call.duration_millis = called_at.zip(at).map(|(called, answered)| {
+                    u32::try_from(answered.saturating_sub(called)).unwrap_or(u32::MAX)
+                });
             }
         }
     }
@@ -73,7 +92,7 @@ pub fn find(transcript: &str, tool_id: &str) -> Option<ToolCall> {
 
 fn started(tool_id: &str, block: &Value) -> Option<ToolCall> {
     let name = block["name"].as_str()?.to_string();
-    let fields = block["input"]
+    let mut fields: Vec<ToolField> = block["input"]
         .as_object()
         .into_iter()
         .flatten()
@@ -84,15 +103,22 @@ fn started(tool_id: &str, block: &Value) -> Option<ToolCall> {
         })
         .collect();
 
+    let description = take_field(&mut fields, "description").map(|field| field.value);
+    let main_field = main_field_of(&name).and_then(|main| take_field(&mut fields, main));
     let asked = questions(&name, &block["input"]);
 
     Some(ToolCall {
         id: tool_id.to_string(),
         name,
+        description,
+        main_field,
         fields,
         output: None,
         output_shortened: false,
+        output_lines: 0,
         failed: false,
+        exit_code: None,
+        duration_millis: None,
         questions: asked,
         answers: None,
     })
@@ -103,8 +129,10 @@ fn finish(call: &mut ToolCall, block: &Value, tool_use_result: &Value) {
     let shown: String = output.chars().take(OUTPUT_LIMIT).collect();
 
     call.output_shortened = shown.len() < output.len();
-    call.output = Some(shown);
+    call.output_lines = u32::try_from(shown.lines().count()).unwrap_or(u32::MAX);
     call.failed = block["is_error"] == true;
+    call.exit_code = if call.failed { exit_code(&shown) } else { None };
+    call.output = Some(shown);
     call.answers = answers(call.questions.as_deref(), &tool_use_result["answers"]);
 }
 
@@ -139,6 +167,40 @@ fn result_text(content: &Value) -> String {
             .join("\n"),
         _ => String::new(),
     }
+}
+
+/// Takes the field with this name out of the fields.
+fn take_field(fields: &mut Vec<ToolField>, name: &str) -> Option<ToolField> {
+    let index = fields.iter().position(|field| field.name == name)?;
+
+    Some(fields.remove(index))
+}
+
+/// The field that says most about a call of the tool.
+fn main_field_of(tool: &str) -> Option<&'static str> {
+    match tool {
+        "Bash" => Some("command"),
+        "Read" | "Write" | "Edit" | "MultiEdit" => Some("file_path"),
+        "NotebookEdit" | "NotebookRead" => Some("notebook_path"),
+        "Grep" | "Glob" => Some("pattern"),
+        "WebFetch" => Some("url"),
+        "WebSearch" => Some("query"),
+        "Task" | "Agent" => Some("prompt"),
+        _ => None,
+    }
+}
+
+/// The exit code Claude Code writes as the last line of a failed command's output, as
+/// `Exit code 127`.
+fn exit_code(output: &str) -> Option<i32> {
+    output
+        .lines()
+        .rev()
+        .find(|line| !line.trim().is_empty())?
+        .trim()
+        .strip_prefix("Exit code ")?
+        .parse()
+        .ok()
 }
 
 fn language(tool: &str, field: &str) -> &'static str {
@@ -181,13 +243,54 @@ mod tests {
         let call = find(USE, "t1").unwrap();
 
         assert_eq!(call.name, "Bash");
-        assert_eq!(call.fields.len(), 3);
-        assert_eq!(call.fields[0].name, "command");
-        assert_eq!(call.fields[0].value, "make test \\\n  && make check");
-        assert_eq!(call.fields[0].language, "bash");
-        assert_eq!(call.fields[1].value, "Runs the tests");
-        assert_eq!(call.fields[1].language, "");
-        assert_eq!(call.fields[2].value, "5000");
+        assert_eq!(call.description.as_deref(), Some("Runs the tests"));
+        let main = call.main_field.expect("the command");
+        assert_eq!(main.name, "command");
+        assert_eq!(main.value, "make test \\\n  && make check");
+        assert_eq!(main.language, "bash");
+        assert_eq!(call.fields.len(), 1);
+        assert_eq!(call.fields[0].name, "timeout");
+        assert_eq!(call.fields[0].value, "5000");
+        assert_eq!(call.fields[0].language, "");
+    }
+
+    #[test]
+    fn a_tool_without_a_main_field_keeps_all_its_fields() {
+        let used = r#"{"message":{"content":[{"type":"tool_use","id":"m1","name":"mcp__jira__search","input":{"query":"FBDEV","limit":5}}]}}"#;
+
+        let call = find(used, "m1").unwrap();
+
+        assert_eq!(call.main_field, None);
+        assert_eq!(call.description, None);
+        assert_eq!(call.fields.len(), 2);
+    }
+
+    #[test]
+    fn knows_the_exit_code_of_a_failed_command_and_how_long_it_took() {
+        let called = USE.replace(
+            r#"{"type":"assistant","#,
+            r#"{"type":"assistant","timestamp":"2026-12-06T12:30:52.100Z","#,
+        );
+        let answered = result(r#""make: Kommando nicht gefunden\n\nExit code 127""#, true).replace(
+            r#"{"type":"user","#,
+            r#"{"type":"user","timestamp":"2026-12-06T12:30:52.500Z","#,
+        );
+
+        let call = find(&format!("{called}\n{answered}"), "t1").unwrap();
+
+        assert_eq!(call.exit_code, Some(127));
+        assert_eq!(call.duration_millis, Some(400));
+        assert_eq!(call.output_lines, 3);
+    }
+
+    #[test]
+    fn a_command_that_did_not_fail_has_no_exit_code() {
+        let transcript = format!("{USE}\n{}", result(r#""Exit code 0""#, false));
+
+        let call = find(&transcript, "t1").unwrap();
+
+        assert_eq!(call.exit_code, None);
+        assert_eq!(call.duration_millis, None);
     }
 
     #[test]

@@ -10,6 +10,7 @@
     language,
     t,
     numbered = false,
+    foldAt,
     children,
   }: {
     code: string;
@@ -17,6 +18,11 @@
     t: Translate;
     /** Counts the lines in front of the code. */
     numbered?: boolean;
+    /**
+     * Shows only this many lines of longer code, with a button below for the others.
+     * Copying always takes all of it.
+     */
+    foldAt?: number;
     /** Drawn instead of the code, for a block whose code is a document. Copying takes the code. */
     children?: Snippet;
   } = $props();
@@ -24,11 +30,17 @@
   /** How long the button says that the code was copied. */
   const COPIED_MS = 1500;
 
-  const html = $derived(highlight(code, language));
+  let unfolded = $state(false);
+  // A line break at the very end starts no line of its own.
+  const allLines = $derived(code.replace(/\n$/, '').split('\n'));
+  const folded = $derived(foldAt !== undefined && allLines.length > foldAt && !unfolded);
+  const foldable = $derived(foldAt !== undefined && allLines.length > foldAt);
+  const shownCode = $derived(folded ? allLines.slice(0, foldAt).join('\n') : code);
+
+  const html = $derived(highlight(shownCode, language));
   let copied = $state(false);
 
-  // A line break at the very end starts no line of its own.
-  const lineCount = $derived(code.replace(/\n$/, '').split('\n').length);
+  const lineCount = $derived(shownCode.replace(/\n$/, '').split('\n').length);
   const numbers = $derived(Array.from({ length: lineCount }, (_, line) => line + 1).join('\n'));
 
   async function copy() {
@@ -71,9 +83,16 @@
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
         <pre><code class="syntax {language.toLowerCase()}">{@html html}</code></pre>
       {:else}
-        <pre><code>{code}</code></pre>
+        <pre><code>{shownCode}</code></pre>
       {/if}
     </div>
+    {#if foldable}
+      <button type="button" class="fold" onclick={() => (unfolded = !unfolded)}>
+        {folded
+          ? t('console.code.more_lines', { count: `${allLines.length - (foldAt ?? 0)}` })
+          : t('console.code.fewer_lines')}
+      </button>
+    {/if}
   {/if}
 </div>
 
@@ -178,5 +197,26 @@
     line-height: 1.55;
     white-space: pre;
     color: var(--color-text-normal);
+  }
+
+  /* The button that shows the other lines of a long block, across its whole width. */
+  .fold {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 6px 14px;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-editor-function);
+    text-align: left;
+    background: var(--color-editor-gutter);
+    border: none;
+    border-top: 1px solid var(--color-surface-line);
+    border-radius: 0;
+  }
+
+  .fold:hover {
+    color: var(--color-editor-text);
+    border-color: var(--color-surface-line);
   }
 </style>

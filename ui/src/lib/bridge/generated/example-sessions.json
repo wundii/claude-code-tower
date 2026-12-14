@@ -316,12 +316,13 @@
     "t1": {
       "id": "t1",
       "name": "Read",
+      "description": null,
+      "mainField": {
+        "name": "file_path",
+        "value": "/home/beispiel/Projekte/claude-code-tower/Makefile",
+        "language": ""
+      },
       "fields": [
-        {
-          "name": "file_path",
-          "value": "/home/beispiel/Projekte/claude-code-tower/Makefile",
-          "language": ""
-        },
         {
           "name": "limit",
           "value": "40",
@@ -330,24 +331,23 @@
       ],
       "output": "     1\tRUN := docker compose run --rm tools\n     2\t\n     3\tdev: ## App mit Hot-Reload starten\n     4\t\tdocker compose up dev\n     5\t\n     6\tcheck: ## Format, Lint, Typen\n     7\t\t$(RUN) \"cargo clippy && pnpm lint\"",
       "outputShortened": false,
+      "outputLines": 7,
       "failed": false,
+      "exitCode": null,
+      "durationMillis": null,
       "questions": null,
       "answers": null
     },
     "t2": {
       "id": "t2",
       "name": "Bash",
+      "description": "Listet die Befehle des Makefiles auf",
+      "mainField": {
+        "name": "command",
+        "value": "cd /home/beispiel/Projekte/claude-code-tower \\\n  && make help \\\n  | sort",
+        "language": "bash"
+      },
       "fields": [
-        {
-          "name": "command",
-          "value": "cd /home/beispiel/Projekte/claude-code-tower \\\n  && make help \\\n  | sort",
-          "language": "bash"
-        },
-        {
-          "name": "description",
-          "value": "Listet die Befehle des Makefiles auf",
-          "language": ""
-        },
         {
           "name": "timeout",
           "value": "10000",
@@ -356,7 +356,10 @@
       ],
       "output": "/bin/bash: Zeile 1: make: Kommando nicht gefunden.\n\nExit code 127",
       "outputShortened": false,
+      "outputLines": 3,
       "failed": true,
+      "exitCode": 127,
+      "durationMillis": null,
       "questions": null,
       "answers": null
     }

@@ -10,7 +10,7 @@
   import type { TimelineState } from './timeline.svelte';
   import { countsOf, fits, passes, TIMELINE_FILTERS, type TimelineFilter } from './timelineFilter';
   import { isFileChange, pathInProject, TIMELINE_KINDS } from './timelineKinds';
-  import ToolCallParts from './ToolCallParts.svelte';
+  import ToolCallFlow from './ToolCallFlow.svelte';
   import Splitter from './Splitter.svelte';
   import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
 
@@ -266,7 +266,16 @@
                 <FileChange diff={files.diff} written {locale} {t} {onShowCommand} />
               {/if}
             {:else if call}
-              <ToolCallParts {call} {t} />
+              {#key call.id}
+                <div class="flow">
+                  <ToolCallFlow
+                    {call}
+                    outcome={call.failed ? 'failed' : 'succeeded'}
+                    {locale}
+                    {t}
+                  />
+                </div>
+              {/key}
             {:else if callLoaded}
               <p class="view-note">{t('console.tool.unknown')}</p>
             {/if}
@@ -348,5 +357,9 @@
   .failed .subject {
     color: var(--color-text-muted);
     text-decoration: line-through;
+  }
+
+  .flow {
+    padding: 16px 18px 22px;
   }
 </style>

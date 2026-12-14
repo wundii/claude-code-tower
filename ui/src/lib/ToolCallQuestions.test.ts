@@ -2,15 +2,20 @@ import { render, screen } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { createExampleBridge, type ToolCall } from './bridge';
 import { createTranslate } from './i18n';
-import ToolCallParts from './ToolCallParts.svelte';
+import ToolCallFlow from './ToolCallFlow.svelte';
 
 const asked: ToolCall = {
   id: 'q1',
   name: 'AskUserQuestion',
+  description: null,
+  mainField: null,
   fields: [{ name: 'questions', value: '[{"question": "Welche Farbe?"}]', language: '' }],
   output: null,
   outputShortened: false,
+  outputLines: 0,
   failed: false,
+  exitCode: null,
+  durationMillis: null,
   questions: [
     {
       question: 'Welche Farbe?',
@@ -32,8 +37,13 @@ async function translate() {
 describe('the questions of a tool call', () => {
   it('show the answers given as in the conversation, not the fields as JSON', async () => {
     const t = await translate();
-    render(ToolCallParts, {
-      props: { call: { ...asked, output: 'answered', answers: ['Blau'] }, t },
+    render(ToolCallFlow, {
+      props: {
+        call: { ...asked, output: 'answered', outputLines: 1, answers: ['Blau'] },
+        outcome: 'succeeded',
+        locale: 'de',
+        t,
+      },
     });
 
     expect(screen.getByText('Welche Farbe?')).toBeTruthy();
@@ -44,7 +54,7 @@ describe('the questions of a tool call', () => {
 
   it('show the options without a way to answer while there is no answer', async () => {
     const t = await translate();
-    render(ToolCallParts, { props: { call: asked, t } });
+    render(ToolCallFlow, { props: { call: asked, outcome: 'running', locale: 'de', t } });
 
     expect(screen.getByRole('button', { name: /Rot/ }).closest('fieldset')?.disabled).toBe(true);
     expect(screen.queryByRole('button', { name: t('console.question.submit') })).toBeNull();
@@ -53,8 +63,13 @@ describe('the questions of a tool call', () => {
 
   it('say why there is no answer when the tool tells', async () => {
     const t = await translate();
-    render(ToolCallParts, {
-      props: { call: { ...asked, output: 'The user declined.', failed: true }, t },
+    render(ToolCallFlow, {
+      props: {
+        call: { ...asked, output: 'The user declined.', outputLines: 1, failed: true },
+        outcome: 'failed',
+        locale: 'de',
+        t,
+      },
     });
 
     expect(screen.getByText(t('console.tool.output'))).toBeTruthy();

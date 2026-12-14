@@ -1493,7 +1493,13 @@ export type TextKey = "app.name" |
 /**  Takes `{path}`. */
 "projects.error.not_a_folder" | "projects.error.storage" | "toast.dismiss" | "sessions.new.open" | 
 /**  Takes `{name}`. */
-"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.tool.running" | "console.tool.failed" | 
+"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.tool.running" | "console.tool.failed" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
+/**  Takes `{count}`. */
+"console.tool.output_lines" | 
+/**  Takes `{code}`. */
+"console.tool.exit_code" | 
+/**  Takes `{duration}`. */
+"console.tool.took" | 
 /**  Takes `{reason}`. */
 "console.notice.turn_failed" | "console.notice.login_needed" | 
 /**  Takes `{reason}`. */
@@ -1508,6 +1514,8 @@ export type TextKey = "app.name" |
 "app.quit.confirm" | "app.quit.yes" | "dialog.cancel" | "console.empty.title" | "console.empty.hint" | 
 /**  Takes `{name}`. */
 "projects.menu" | "console.code.copy" | "console.code.copied" | 
+/**  Takes `{count}`. */
+"console.code.more_lines" | "console.code.fewer_lines" | 
 /**  Takes `{name}`. */
 "console.tool.open" | "console.tool.back" | "console.tool.previous" | "console.tool.next" | 
 /**  Takes `{position}` and `{count}`. */
@@ -1776,13 +1784,29 @@ export type ToolCall_Deserialize = {
 	id: string,
 	/**  The tool's name, such as `Bash`. */
 	name: string,
-	/**  What Claude handed to the tool, sorted by name. */
+	/**  What Claude said the call is for (its field `description`), if it said so. */
+	description?: string | null,
+	/**
+	 *  The field that says most about the call, such as the command of `Bash` or the file of
+	 *  `Read`. `None` for a tool Tower knows no such field of.
+	 */
+	mainField?: ToolField | null,
+	/**  The other fields Claude handed to the tool, sorted by name. */
 	fields: ToolField[],
 	/**  What the tool gave back. `None` while it runs, or if it was cut off. */
 	output?: string | null,
 	/**  The output was longer than Tower shows; its end is missing. */
 	outputShortened: boolean,
+	/**  How many lines the shown output has. */
+	outputLines: number,
 	failed: boolean,
+	/**  The exit code a failed command names in the last line of its output. */
+	exitCode?: number | null,
+	/**
+	 *  How long the tool took, from the call to its result, in milliseconds. `None` if the
+	 *  transcript does not give both times.
+	 */
+	durationMillis?: number | null,
 	/**
 	 *  The questions, if the call is Claude's tool for asking the user. The UI shows them as
 	 *  in the conversation instead of the fields.
@@ -1797,13 +1821,29 @@ export type ToolCall_Serialize = {
 	id: string,
 	/**  The tool's name, such as `Bash`. */
 	name: string,
-	/**  What Claude handed to the tool, sorted by name. */
+	/**  What Claude said the call is for (its field `description`), if it said so. */
+	description: string | null,
+	/**
+	 *  The field that says most about the call, such as the command of `Bash` or the file of
+	 *  `Read`. `None` for a tool Tower knows no such field of.
+	 */
+	mainField: ToolField | null,
+	/**  The other fields Claude handed to the tool, sorted by name. */
 	fields: ToolField[],
 	/**  What the tool gave back. `None` while it runs, or if it was cut off. */
 	output: string | null,
 	/**  The output was longer than Tower shows; its end is missing. */
 	outputShortened: boolean,
+	/**  How many lines the shown output has. */
+	outputLines: number,
 	failed: boolean,
+	/**  The exit code a failed command names in the last line of its output. */
+	exitCode: number | null,
+	/**
+	 *  How long the tool took, from the call to its result, in milliseconds. `None` if the
+	 *  transcript does not give both times.
+	 */
+	durationMillis: number | null,
 	/**
 	 *  The questions, if the call is Claude's tool for asking the user. The UI shows them as
 	 *  in the conversation instead of the fields.

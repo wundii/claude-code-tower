@@ -211,8 +211,7 @@ describe('Console', () => {
 
     await fireEvent.click(screen.getAllByTitle(t('console.tool.open', { name: 'Bash' }))[0]!);
 
-    expect(await screen.findByText('description')).toBeTruthy();
-    expect(screen.getByText('Listet die Befehle des Makefiles auf')).toBeTruthy();
+    expect(await screen.findByText('Listet die Befehle des Makefiles auf')).toBeTruthy();
     expect(screen.getByText(/Kommando nicht gefunden/)).toBeTruthy();
     expect(
       screen.getByText(t('console.tool.position', { position: '2', count: '2' })),
@@ -225,7 +224,9 @@ describe('Console', () => {
 
     await fireEvent.click(screen.getByLabelText(t('console.tool.previous')));
 
-    expect(await screen.findByText('file_path')).toBeTruthy();
+    expect(
+      await screen.findByText(t('console.tool.position', { position: '1', count: '2' })),
+    ).toBeTruthy();
     expect((screen.getByLabelText(t('console.tool.previous')) as HTMLButtonElement).disabled).toBe(
       true,
     );
@@ -576,7 +577,7 @@ describe('Console, work beside the turn', () => {
 
     await fireEvent.click(screen.getAllByTitle(t('console.tool.open', { name: 'Bash' }))[0]!);
 
-    await screen.findByText('description');
+    await screen.findByText('Listet die Befehle des Makefiles auf');
     expect(screen.queryByText(t('console.tool.stop_task'))).toBeNull();
   });
 });

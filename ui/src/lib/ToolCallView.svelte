@@ -2,25 +2,24 @@
   // One tool call in full, as the detail of the commands of a session: everything Claude
   // handed to the tool and what came back. From here the user steps to the calls before and
   // after; Escape leads back to the conversation.
-  import CodeBlock from './CodeBlock.svelte';
-  import ToolCallQuestions from './ToolCallQuestions.svelte';
-  import type { ToolCall } from './bridge';
+  import ToolCallFlow from './ToolCallFlow.svelte';
+  import type { Locale, ToolCall } from './bridge';
   import type { Translate } from './i18n';
   import type { SessionsState } from './sessions.svelte';
 
   let {
     sessions,
+    locale = 'de',
     t,
     onOpenFile,
   }: {
     sessions: SessionsState;
+    /** For numbers and durations. */
+    locale?: Locale;
     t: Translate;
     /** Shows a file the call names. Without it the path is only text. */
     onOpenFile?: (path: string) => void;
   } = $props();
-
-  /** The fields of a tool's input that name one file. */
-  const FILE_FIELDS = ['file_path', 'notebook_path'];
 
   const ids = $derived(sessions.toolCallIds);
   const position = $derived(ids.indexOf(sessions.toolCallId ?? ''));
@@ -87,6 +86,24 @@
 
 <svelte:window onkeydown={onKeydown} />
 
+{#snippet stepList_()}
+  <ol class="steps" bind:this={stepList}>
+    {#each steps as step, index (index)}
+      <li class={step.outcome} class:text={!step.name}>
+        {#if step.name}
+          <span class="step-name">{step.name}</span>
+        {/if}
+        <span class="step-summary">{step.summary}</span>
+        {#if step.outcome === 'running'}
+          <span class="step-outcome">{t('console.tool.running')}</span>
+        {:else if step.outcome === 'failed'}
+          <span class="step-outcome">{t('console.tool.failed')}</span>
+        {/if}
+      </li>
+    {/each}
+  </ol>
+{/snippet}
+
 <section class="view" aria-label={entry?.kind === 'tool' ? entry.name : undefined}>
   <header>
     {#if entry?.kind === 'tool'}
@@ -136,80 +153,21 @@
   <!-- Another call gets a new element, so it fades in. -->
   {#key sessions.toolCallId}
     <div class="body" onscroll={() => (following = newestInSight())}>
-      {#if steps.length > 0}
+      {#if call}
+        <ToolCallFlow
+          {call}
+          {outcome}
+          {locale}
+          {t}
+          {onOpenFile}
+          steps={steps.length > 0 ? stepList_ : undefined}
+        />
+      {:else if steps.length > 0}
         <div class="part">
           <h3>{t('console.tool.steps')}</h3>
-          <ol class="steps" bind:this={stepList}>
-            {#each steps as step, index (index)}
-              <li class={step.outcome} class:text={!step.name}>
-                {#if step.name}
-                  <span class="step-name">{step.name}</span>
-                {/if}
-                <span class="step-summary">{step.summary}</span>
-                {#if step.outcome === 'running'}
-                  <span class="step-outcome">{t('console.tool.running')}</span>
-                {:else if step.outcome === 'failed'}
-                  <span class="step-outcome">{t('console.tool.failed')}</span>
-                {/if}
-              </li>
-            {/each}
-          </ol>
+          {@render stepList_()}
         </div>
-      {/if}
-
-      {#if call?.questions}
-        <div class="part">
-          <ToolCallQuestions questions={call.questions} answers={call.answers} {t} />
-        </div>
-        <!-- Without answers the output says why: declined, or failed. -->
-        {#if call.answers == null && call.output}
-          <div class="part">
-            <h3>{t('console.tool.output')}</h3>
-            <CodeBlock code={call.output} language="" {t} />
-          </div>
-        {/if}
-      {:else if call}
-        {#each call.fields as field (field.name)}
-          <div class="part">
-            <h3>
-              {field.name}
-              {#if onOpenFile && FILE_FIELDS.includes(field.name)}
-                <button
-                  type="button"
-                  class="open-file"
-                  aria-label={t('file.open', { path: field.value })}
-                  title={t('file.open', { path: field.value })}
-                  onclick={() => onOpenFile(field.value)}
-                >
-                  <svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12" fill="none">
-                    <path
-                      d="M1 6s2.6-4.5 7-4.5S15 6 15 6s-2.6 4.5-7 4.5S1 6 1 6z"
-                      stroke="currentColor"
-                      stroke-width="1.3"
-                    />
-                    <circle cx="8" cy="6" r="2" stroke="currentColor" stroke-width="1.3" />
-                  </svg>
-                </button>
-              {/if}
-            </h3>
-            <CodeBlock code={field.value} language={field.language} {t} />
-          </div>
-        {/each}
-
-        <div class="part">
-          <h3>{t('console.tool.output')}</h3>
-          {#if call.output === null || call.output === undefined}
-            <p>{outcome === 'running' ? t('console.tool.running') : t('console.tool.no_output')}</p>
-          {:else if call.output === ''}
-            <p>{t('console.tool.no_output')}</p>
-          {:else}
-            <CodeBlock code={call.output} language="" {t} />
-            {#if call.outputShortened}
-              <p>{t('console.tool.output_shortened')}</p>
-            {/if}
-          {/if}
-        </div>
-      {:else if loaded && steps.length === 0}
+      {:else if loaded}
         <p>{t('console.tool.unknown')}</p>
       {/if}
     </div>
@@ -217,26 +175,6 @@
 </section>
 
 <style>
-  .open-file {
-    display: inline-grid;
-    place-items: center;
-    width: 26px;
-    height: 20px;
-    margin-left: 6px;
-    padding: 0;
-    vertical-align: middle;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 5px;
-    cursor: pointer;
-  }
-
-  .open-file:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
   .steps {
     display: flex;
     flex-direction: column;

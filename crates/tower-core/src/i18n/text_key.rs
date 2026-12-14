@@ -78,6 +78,25 @@ pub enum TextKey {
     ConsoleToolRunning,
     #[serde(rename = "console.tool.failed")]
     ConsoleToolFailed,
+    #[serde(rename = "console.tool.called")]
+    ConsoleToolCalled,
+    #[serde(rename = "console.tool.result")]
+    ConsoleToolResult,
+    #[serde(rename = "console.tool.succeeded")]
+    ConsoleToolSucceeded,
+    #[serde(rename = "console.tool.outcome_failed")]
+    ConsoleToolOutcomeFailed,
+    #[serde(rename = "console.tool.outcome_running")]
+    ConsoleToolOutcomeRunning,
+    /// Takes `{count}`.
+    #[serde(rename = "console.tool.output_lines")]
+    ConsoleToolOutputLines,
+    /// Takes `{code}`.
+    #[serde(rename = "console.tool.exit_code")]
+    ConsoleToolExitCode,
+    /// Takes `{duration}`.
+    #[serde(rename = "console.tool.took")]
+    ConsoleToolTook,
     /// Takes `{reason}`.
     #[serde(rename = "console.notice.turn_failed")]
     ConsoleNoticeTurnFailed,
@@ -137,6 +156,11 @@ pub enum TextKey {
     ConsoleCodeCopy,
     #[serde(rename = "console.code.copied")]
     ConsoleCodeCopied,
+    /// Takes `{count}`.
+    #[serde(rename = "console.code.more_lines")]
+    ConsoleCodeMoreLines,
+    #[serde(rename = "console.code.fewer_lines")]
+    ConsoleCodeFewerLines,
     /// Takes `{name}`.
     #[serde(rename = "console.tool.open")]
     ConsoleToolOpen,
@@ -832,7 +856,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 364] = [
+    pub const ALL: [TextKey; 374] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -865,6 +889,14 @@ impl TextKey {
         TextKey::ConsoleWithdrawQueued,
         TextKey::ConsoleToolRunning,
         TextKey::ConsoleToolFailed,
+        TextKey::ConsoleToolCalled,
+        TextKey::ConsoleToolResult,
+        TextKey::ConsoleToolSucceeded,
+        TextKey::ConsoleToolOutcomeFailed,
+        TextKey::ConsoleToolOutcomeRunning,
+        TextKey::ConsoleToolOutputLines,
+        TextKey::ConsoleToolExitCode,
+        TextKey::ConsoleToolTook,
         TextKey::ConsoleNoticeTurnFailed,
         TextKey::ConsoleNoticeLoginNeeded,
         TextKey::ConsoleNoticeLoginReason,
@@ -891,6 +923,8 @@ impl TextKey {
         TextKey::ProjectsMenu,
         TextKey::ConsoleCodeCopy,
         TextKey::ConsoleCodeCopied,
+        TextKey::ConsoleCodeMoreLines,
+        TextKey::ConsoleCodeFewerLines,
         TextKey::ConsoleToolOpen,
         TextKey::ConsoleToolBack,
         TextKey::ConsoleToolPrevious,
@@ -1237,6 +1271,14 @@ impl TextKey {
             TextKey::ConsoleWithdrawQueued => "console.withdraw_queued",
             TextKey::ConsoleToolRunning => "console.tool.running",
             TextKey::ConsoleToolFailed => "console.tool.failed",
+            TextKey::ConsoleToolCalled => "console.tool.called",
+            TextKey::ConsoleToolResult => "console.tool.result",
+            TextKey::ConsoleToolSucceeded => "console.tool.succeeded",
+            TextKey::ConsoleToolOutcomeFailed => "console.tool.outcome_failed",
+            TextKey::ConsoleToolOutcomeRunning => "console.tool.outcome_running",
+            TextKey::ConsoleToolOutputLines => "console.tool.output_lines",
+            TextKey::ConsoleToolExitCode => "console.tool.exit_code",
+            TextKey::ConsoleToolTook => "console.tool.took",
             TextKey::ConsoleNoticeTurnFailed => "console.notice.turn_failed",
             TextKey::ConsoleNoticeLoginNeeded => "console.notice.login_needed",
             TextKey::ConsoleNoticeLoginReason => "console.notice.login_reason",
@@ -1263,6 +1305,8 @@ impl TextKey {
             TextKey::ProjectsMenu => "projects.menu",
             TextKey::ConsoleCodeCopy => "console.code.copy",
             TextKey::ConsoleCodeCopied => "console.code.copied",
+            TextKey::ConsoleCodeMoreLines => "console.code.more_lines",
+            TextKey::ConsoleCodeFewerLines => "console.code.fewer_lines",
             TextKey::ConsoleToolOpen => "console.tool.open",
             TextKey::ConsoleToolBack => "console.tool.back",
             TextKey::ConsoleToolPrevious => "console.tool.previous",

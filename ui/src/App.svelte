@@ -460,6 +460,7 @@
                   {:else}
                     <CommandsView
                       {sessions}
+                      locale={shell.locale}
                       {t}
                       listWidth={viewListWidth}
                       onOpenFile={(path) => void file.open(path, session.projectPath)}

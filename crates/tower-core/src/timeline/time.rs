@@ -30,6 +30,23 @@ pub(crate) fn seconds_since_1970(timestamp: &str) -> Option<u32> {
     u32::try_from(seconds).ok()
 }
 
+/// The milliseconds since 1970 of a time like `2026-12-06T12:30:52.123Z`, with the parts of
+/// a second it gives. `None` like [`seconds_since_1970`].
+pub(crate) fn millis_since_1970(timestamp: &str) -> Option<u64> {
+    let seconds = u64::from(seconds_since_1970(timestamp)?);
+    let fraction = timestamp
+        .strip_suffix('Z')?
+        .split_once('.')
+        .map_or("", |(_, fraction)| fraction);
+    if !fraction.chars().all(|digit| digit.is_ascii_digit()) {
+        return None;
+    }
+    // Only the first three digits are milliseconds; fewer are filled up with zeros.
+    let millis: String = fraction.chars().chain("000".chars()).take(3).collect();
+
+    Some(seconds * 1000 + millis.parse::<u64>().ok()?)
+}
+
 /// Exactly three whole numbers without sign, such as the parts of `12:30:52`.
 fn numbers(text: &str, separator: char) -> Option<[i64; 3]> {
     let mut parts = text.split(separator).map(|part| {
@@ -62,6 +79,25 @@ fn days_since_1970(year: i64, month: i64, day: i64) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_the_milliseconds_of_a_time() {
+        let whole = millis_since_1970("2026-12-06T12:30:52Z").unwrap();
+
+        assert_eq!(
+            millis_since_1970("2026-12-06T12:30:52.123Z"),
+            Some(whole + 123)
+        );
+        assert_eq!(
+            millis_since_1970("2026-12-06T12:30:52.5Z"),
+            Some(whole + 500)
+        );
+        assert_eq!(
+            millis_since_1970("2026-12-06T12:30:52.1234Z"),
+            Some(whole + 123)
+        );
+        assert_eq!(millis_since_1970("2026-12-06T12:30:52.x1Z"), None);
+    }
 
     #[test]
     fn reads_a_time_as_seconds_since_1970() {

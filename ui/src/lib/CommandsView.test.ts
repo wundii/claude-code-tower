@@ -45,7 +45,7 @@ describe('CommandsView', () => {
 
     expect(sessions.toolCallId).toBe(sessions.toolCallIds[1]);
     expect(rows[1]?.getAttribute('aria-current')).toBe('true');
-    expect(await screen.findByText('description')).toBeTruthy();
+    expect(await screen.findByText('Listet die Befehle des Makefiles auf')).toBeTruthy();
   });
 
   it('says that a session has run no command yet', async () => {

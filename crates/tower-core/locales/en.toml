@@ -103,6 +103,14 @@ unknown = "There are no details of this call any more."
 stop_task = "Stop subagent"
 running = "running"
 failed = "failed"
+called = "Called"
+result = "Result"
+succeeded = "Succeeded"
+outcome_failed = "Failed"
+outcome_running = "Running"
+output_lines = "Lines: {count}"
+exit_code = "Exit code {code}"
+took = "after {duration}"
 
 [console.notice]
 turn_stopped = "You stopped the turn."
@@ -186,6 +194,8 @@ update_hint = "Run the command in a terminal. The update applies to new sessions
 [console.code]
 copy = "Copy"
 copied = "Copied"
+more_lines = "Show more lines: {count}"
+fewer_lines = "Show fewer"
 
 [usage]
 ring = "{limit}: {percent} % used"

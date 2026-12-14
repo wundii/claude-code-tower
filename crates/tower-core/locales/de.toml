@@ -104,6 +104,14 @@ unknown = "Zu diesem Aufruf gibt es keine Einzelheiten mehr."
 stop_task = "Subagent stoppen"
 running = "läuft"
 failed = "fehlgeschlagen"
+called = "Aufgerufen"
+result = "Ergebnis"
+succeeded = "Erfolgreich"
+outcome_failed = "Fehlgeschlagen"
+outcome_running = "Läuft"
+output_lines = "Zeilen: {count}"
+exit_code = "Exit-Code {code}"
+took = "nach {duration}"
 
 [console.notice]
 turn_stopped = "Du hast die Runde abgebrochen."
@@ -187,6 +195,8 @@ update_hint = "Befehl im Terminal ausführen. Das Update gilt für neue Sessions
 [console.code]
 copy = "Kopieren"
 copied = "Kopiert"
+more_lines = "Weitere Zeilen zeigen: {count}"
+fewer_lines = "Weniger zeigen"
 
 [usage]
 ring = "{limit}: {percent} % verbraucht"

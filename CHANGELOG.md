@@ -19,6 +19,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Die Dateiansicht gleitet ruhig von rechts herein, mit ihrem Inhalt: Sie springt nicht mehr erst zu weit und kommt nicht mehr leer
 - fix: Ein eingepasstes Bild in der Dateiansicht liegt auf ganzen Bildschirmpixeln und wirkt dadurch schärfer
 - fix: Ist eine Datei außerhalb des Projekts nicht mehr da, sagt die Vorschau das, statt dass es für sie keinen Diff gibt
+- feat: Das Detail eines Befehls unter „Befehle“ und in der Timeline zeigt den Aufruf als Ablauf: Aufgerufen mit Beschreibung, Ausgabe mit Zeilenzahl, Ergebnis mit Exit-Code und Dauer; lange Blöcke zeigen 30 Zeilen und klappen den Rest auf
 
 ## [0.7.1] - 2026-12-14
 

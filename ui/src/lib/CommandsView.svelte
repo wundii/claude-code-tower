@@ -1,6 +1,7 @@
 <script lang="ts">
   // The commands of a session as one of its views (spec 0019, B1 to B4): on the left every
   // tool call in its order, on the right the picked one in full.
+  import type { Locale } from './bridge';
   import type { Translate } from './i18n';
   import type { SessionsState } from './sessions.svelte';
   import ToolCallView from './ToolCallView.svelte';
@@ -9,11 +10,14 @@
 
   let {
     sessions,
+    locale = 'de',
     t,
     onOpenFile,
     listWidth = new ViewListWidthState(),
   }: {
     sessions: SessionsState;
+    /** For numbers and durations. */
+    locale?: Locale;
     t: Translate;
     /** Shows a file a call names. */
     onOpenFile?: (path: string) => void;
@@ -76,7 +80,7 @@
 
       <div class="view-detail">
         {#if sessions.toolCallId !== null}
-          <ToolCallView {sessions} {t} {onOpenFile} />
+          <ToolCallView {sessions} {locale} {t} {onOpenFile} />
         {/if}
       </div>
     </div>
