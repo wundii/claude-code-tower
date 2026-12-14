@@ -43,6 +43,8 @@ export class SessionsState {
   selectedId = $state<string | null>(null);
   /** The conversation of the selected session. */
   conversation = $state<Entry[]>([]);
+  /** The conversation of the selected session is still on its way from the core. */
+  loadingConversation = $state(false);
   /** The id of the tool call that is shown in full instead of the conversation, or `null`. */
   toolCallId = $state<string | null>(null);
   /** The commands and skills the selected session takes after a slash. */
@@ -158,12 +160,18 @@ export class SessionsState {
   async select(id: string): Promise<void> {
     this.selectedId = id;
     this.conversation = [];
+    this.loadingConversation = true;
     this.toolCallId = null;
     this.commands = [];
 
-    const conversation = await this.#bridge.loadConversation(id);
+    let conversation: Entry[] | null;
+    try {
+      conversation = await this.#bridge.loadConversation(id);
+    } finally {
+      // The user may have picked another session in the meantime.
+      if (this.selectedId === id) this.loadingConversation = false;
+    }
 
-    // The user may have picked another session in the meantime.
     if (this.selectedId === id) {
       this.conversation = conversation ?? [];
     }
@@ -176,6 +184,7 @@ export class SessionsState {
   deselect(): void {
     this.selectedId = null;
     this.conversation = [];
+    this.loadingConversation = false;
     this.toolCallId = null;
     this.commands = [];
   }

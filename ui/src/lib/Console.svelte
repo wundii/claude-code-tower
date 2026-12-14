@@ -1,6 +1,7 @@
 <script lang="ts">
   // The console of the selected session: its conversation and the field to write in
   // (spec 0001, K1 to K9).
+  import ConversationSkeleton from './ConversationSkeleton.svelte';
   import LoginNotice from './LoginNotice.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import AnswerText from './AnswerText.svelte';
@@ -440,6 +441,9 @@
           bind:this={scroller}
           onscroll={onScroll}
         >
+          {#if sessions.loadingConversation && sessions.conversation.length === 0}
+            <ConversationSkeleton {t} />
+          {/if}
           {#each sessions.conversation as entry, index (key(entry, index))}
             {#if entry.kind === 'user'}
               <div class="entry user">{entry.text}</div>

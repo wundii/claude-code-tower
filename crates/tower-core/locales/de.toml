@@ -80,6 +80,7 @@ title = "Keine Session ausgewählt"
 hint = "Wähle links eine Session, um ihre Konsole zu sehen."
 
 [console]
+loading = "Unterhaltung lädt …"
 queued = "wartet, bis Claude fertig ist"
 withdraw_queued = "Nicht mehr senden"
 

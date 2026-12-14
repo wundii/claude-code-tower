@@ -79,6 +79,7 @@ title = "No session selected"
 hint = "Pick a session on the left to see its console."
 
 [console]
+loading = "Loading the conversation …"
 queued = "waits until Claude is done"
 withdraw_queued = "Don't send"
 

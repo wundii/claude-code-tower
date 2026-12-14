@@ -69,6 +69,7 @@
     "projects.menu": "Aktionen für {name}",
     "console.code.copy": "Kopieren",
     "console.code.copied": "Kopiert",
+    "console.loading": "Unterhaltung lädt …",
     "console.code.more_lines": "Weitere Zeilen zeigen: {count}",
     "console.code.fewer_lines": "Weniger zeigen",
     "console.tool.open": "{name} ansehen",

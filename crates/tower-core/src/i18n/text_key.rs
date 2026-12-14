@@ -156,6 +156,8 @@ pub enum TextKey {
     ConsoleCodeCopy,
     #[serde(rename = "console.code.copied")]
     ConsoleCodeCopied,
+    #[serde(rename = "console.loading")]
+    ConsoleLoading,
     /// Takes `{count}`.
     #[serde(rename = "console.code.more_lines")]
     ConsoleCodeMoreLines,
@@ -856,7 +858,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 374] = [
+    pub const ALL: [TextKey; 375] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -923,6 +925,7 @@ impl TextKey {
         TextKey::ProjectsMenu,
         TextKey::ConsoleCodeCopy,
         TextKey::ConsoleCodeCopied,
+        TextKey::ConsoleLoading,
         TextKey::ConsoleCodeMoreLines,
         TextKey::ConsoleCodeFewerLines,
         TextKey::ConsoleToolOpen,
@@ -1305,6 +1308,7 @@ impl TextKey {
             TextKey::ProjectsMenu => "projects.menu",
             TextKey::ConsoleCodeCopy => "console.code.copy",
             TextKey::ConsoleCodeCopied => "console.code.copied",
+            TextKey::ConsoleLoading => "console.loading",
             TextKey::ConsoleCodeMoreLines => "console.code.more_lines",
             TextKey::ConsoleCodeFewerLines => "console.code.fewer_lines",
             TextKey::ConsoleToolOpen => "console.tool.open",

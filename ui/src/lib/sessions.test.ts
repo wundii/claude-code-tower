@@ -40,6 +40,22 @@ describe('SessionsState', () => {
     });
   });
 
+  it('knows that the conversation of a picked session is still on its way', async () => {
+    let answer: (entries: null) => void = () => {};
+    const bridge: Bridge = {
+      ...createExampleBridge(),
+      loadConversation: () => new Promise((resolve) => (answer = resolve)),
+    };
+    const sessions = await loaded(bridge);
+
+    const picked = sessions.select('beispiel-1');
+    expect(sessions.loadingConversation).toBe(true);
+
+    answer(null);
+    await picked;
+    expect(sessions.loadingConversation).toBe(false);
+  });
+
   it('opens a fresh session, selects it and starts with an empty conversation', async () => {
     const sessions = await loaded();
     const before = sessions.list.length;
