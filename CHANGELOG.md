@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- fix: Der Knopf mit den drei Punkten einer Session bleibt beim Darüberfahren innerhalb ihres Rahmens
+
 ## [0.7.1] - 2026-12-14
 
 - fix: Die Prüfung der Plugins bleibt nicht mehr hängen, wenn ein Marketplace nicht antwortet; er wird nach kurzer Zeit übersprungen und beim Ergebnis genannt

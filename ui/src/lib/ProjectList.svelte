@@ -674,9 +674,9 @@
   /* The session's menu sits on the row's right edge; it is quiet until the row is pointed at. */
   .session-menu {
     position: absolute;
-    top: 3px;
-    /* In one line with the project's menu above. */
-    right: 0;
+    top: 5px;
+    /* In one line with the project's menu above: its dots stand 13px from the right edge. */
+    right: 3px;
     opacity: 0.45;
     transition: opacity 140ms ease;
   }
@@ -716,5 +716,12 @@
   .row :global(.more.open),
   li :global(.more.open) {
     opacity: 1;
+  }
+
+  /* The button of a session's menu stays inside the frame of the session it belongs to. */
+  .session-menu :global(.more) {
+    width: 20px;
+    height: 22px;
+    border-radius: 4px;
   }
 </style>
