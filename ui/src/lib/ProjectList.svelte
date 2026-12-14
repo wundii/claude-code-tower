@@ -678,8 +678,8 @@
     gap: 10px;
     width: 100%;
     height: 32px;
-    /* On the right the session's menu has its place. */
-    padding: 0 32px 0 22px;
+    /* The state stands at the right edge; the session's menu takes its place on hover. */
+    padding: 0 10px 0 22px;
     text-align: left;
     color: var(--color-text-normal);
     border-radius: 6px;
@@ -763,7 +763,16 @@
     font-family: var(--font-code);
     font-size: 11px;
     color: var(--state);
-    transition: color 500ms;
+    transition:
+      color 500ms,
+      opacity 140ms ease;
+  }
+
+  /* Pointer, focus or an open menu on the row: the three dots stand where the state was. */
+  li:hover .state,
+  li:has(.session-menu:focus-within) .state,
+  li:has(:global(.more.open)) .state {
+    opacity: 0;
   }
 
   /* A muted session does not ask for attention: no colour of its state, no glow, no light. */
@@ -789,13 +798,6 @@
     top: 5px;
     /* In one line with the project's menu above: its dots stand 13px from the right edge. */
     right: 3px;
-    opacity: 0.45;
-    transition: opacity 140ms ease;
-  }
-
-  li:hover .session-menu,
-  .session-menu:focus-within {
-    opacity: 1;
   }
 
   form.session {

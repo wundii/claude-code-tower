@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: Der Zustand einer Session steht in der Seitenleiste ganz rechts; beim Darüberfahren treten die drei Punkte an seine Stelle
+
 ## [0.8.0] - 2026-12-14
 
 - feat: Projekte lassen sich in der Seitenleiste an ihrem Namen an eine andere Stelle ziehen, mit der Tastatur über Alt und Pfeiltaste
