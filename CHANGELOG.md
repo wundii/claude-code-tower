@@ -24,6 +24,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Lädt die Unterhaltung einer gewählten Session, stehen Platzhalter in ihrer Form da, statt dass die Fläche leer bleibt
 - feat: Während die Plugins geprüft werden, steht auf der Startseite ihre Karte mit Platzhaltern statt nur einer Zeile Text
 - fix: Dialog für eine neue Session bleibt bei vielen früheren Sessions im Fenster, statt darunter zu verschwinden
+- feat: Hinter einer noch leeren Unterhaltung steht eine kleine Abflugtafel mit jedes Mal anderen lustigen Zielen und einer Zeile Wissenswertem; mit der ersten Nachricht hebt der Flug ab
 
 ## [0.7.1] - 2026-12-14
 

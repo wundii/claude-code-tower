@@ -2,6 +2,7 @@
   // The console of the selected session: its conversation and the field to write in
   // (spec 0001, K1 to K9).
   import ConversationSkeleton from './ConversationSkeleton.svelte';
+  import EmptyConversation from './EmptyConversation.svelte';
   import LoginNotice from './LoginNotice.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import AnswerText from './AnswerText.svelte';
@@ -441,8 +442,13 @@
           bind:this={scroller}
           onscroll={onScroll}
         >
-          {#if sessions.loadingConversation && sessions.conversation.length === 0}
+          {#if sessions.conversation.length === 0 && sessions.loadingConversation}
             <ConversationSkeleton {t} />
+          {/if}
+          <!-- A block of its own: the board leaves with a transition when the first message
+               comes, and that plays only if its own block goes. -->
+          {#if sessions.conversation.length === 0 && !sessions.loadingConversation}
+            <EmptyConversation {t} />
           {/if}
           {#each sessions.conversation as entry, index (key(entry, index))}
             {#if entry.kind === 'user'}
@@ -723,6 +729,8 @@
   }
 
   .conversation {
+    /* The board of an empty conversation lies behind it. */
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;

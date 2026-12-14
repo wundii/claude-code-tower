@@ -158,6 +158,26 @@ pub enum TextKey {
     ConsoleCodeCopied,
     #[serde(rename = "console.loading")]
     ConsoleLoading,
+    #[serde(rename = "console.fresh.title")]
+    ConsoleFreshTitle,
+    #[serde(rename = "console.fresh.flight")]
+    ConsoleFreshFlight,
+    #[serde(rename = "console.fresh.number")]
+    ConsoleFreshNumber,
+    #[serde(rename = "console.fresh.destination")]
+    ConsoleFreshDestination,
+    #[serde(rename = "console.fresh.status")]
+    ConsoleFreshStatus,
+    #[serde(rename = "console.fresh.boarding")]
+    ConsoleFreshBoarding,
+    #[serde(rename = "console.fresh.departed")]
+    ConsoleFreshDeparted,
+    /// Destinations for the board, at most ten letters each, divided by `|`.
+    #[serde(rename = "console.fresh.goals")]
+    ConsoleFreshGoals,
+    /// Things worth knowing, one of them under the board, divided by `|`.
+    #[serde(rename = "console.fresh.facts")]
+    ConsoleFreshFacts,
     /// Takes `{count}`.
     #[serde(rename = "console.code.more_lines")]
     ConsoleCodeMoreLines,
@@ -858,7 +878,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 375] = [
+    pub const ALL: [TextKey; 384] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -926,6 +946,15 @@ impl TextKey {
         TextKey::ConsoleCodeCopy,
         TextKey::ConsoleCodeCopied,
         TextKey::ConsoleLoading,
+        TextKey::ConsoleFreshTitle,
+        TextKey::ConsoleFreshFlight,
+        TextKey::ConsoleFreshNumber,
+        TextKey::ConsoleFreshDestination,
+        TextKey::ConsoleFreshStatus,
+        TextKey::ConsoleFreshBoarding,
+        TextKey::ConsoleFreshDeparted,
+        TextKey::ConsoleFreshGoals,
+        TextKey::ConsoleFreshFacts,
         TextKey::ConsoleCodeMoreLines,
         TextKey::ConsoleCodeFewerLines,
         TextKey::ConsoleToolOpen,
@@ -1309,6 +1338,15 @@ impl TextKey {
             TextKey::ConsoleCodeCopy => "console.code.copy",
             TextKey::ConsoleCodeCopied => "console.code.copied",
             TextKey::ConsoleLoading => "console.loading",
+            TextKey::ConsoleFreshTitle => "console.fresh.title",
+            TextKey::ConsoleFreshFlight => "console.fresh.flight",
+            TextKey::ConsoleFreshNumber => "console.fresh.number",
+            TextKey::ConsoleFreshDestination => "console.fresh.destination",
+            TextKey::ConsoleFreshStatus => "console.fresh.status",
+            TextKey::ConsoleFreshBoarding => "console.fresh.boarding",
+            TextKey::ConsoleFreshDeparted => "console.fresh.departed",
+            TextKey::ConsoleFreshGoals => "console.fresh.goals",
+            TextKey::ConsoleFreshFacts => "console.fresh.facts",
             TextKey::ConsoleCodeMoreLines => "console.code.more_lines",
             TextKey::ConsoleCodeFewerLines => "console.code.fewer_lines",
             TextKey::ConsoleToolOpen => "console.tool.open",

@@ -1513,7 +1513,11 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "app.quit.confirm" | "app.quit.yes" | "dialog.cancel" | "console.empty.title" | "console.empty.hint" | 
 /**  Takes `{name}`. */
-"projects.menu" | "console.code.copy" | "console.code.copied" | "console.loading" | 
+"projects.menu" | "console.code.copy" | "console.code.copied" | "console.loading" | "console.fresh.title" | "console.fresh.flight" | "console.fresh.number" | "console.fresh.destination" | "console.fresh.status" | "console.fresh.boarding" | "console.fresh.departed" | 
+/**  Destinations for the board, at most ten letters each, divided by `|`. */
+"console.fresh.goals" | 
+/**  Things worth knowing, one of them under the board, divided by `|`. */
+"console.fresh.facts" | 
 /**  Takes `{count}`. */
 "console.code.more_lines" | "console.code.fewer_lines" | 
 /**  Takes `{name}`. */

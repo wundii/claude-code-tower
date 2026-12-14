@@ -413,3 +413,18 @@ test('a project is dragged to another place in the side bar', async ({ page }) =
   await page.mouse.up();
   await expect(names).toHaveText(['fb-dashboard', 'claude-code-tower', 'altes-experiment']);
 });
+
+test('a conversation nobody has written in yet shows the departure board', async ({ page }) => {
+  // The board picks its destinations and its fact by luck: the same luck for every run.
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Aktionen für fb-dashboard' }).click();
+  await page.getByRole('menuitem', { name: 'Neue Session: fb-dashboard' }).click();
+  await page.getByRole('button', { name: /Frisch starten/ }).click();
+
+  await expect(page.getByText('Schon gewusst?')).toBeVisible();
+  await expect(page).toHaveScreenshot('conversation-empty.png');
+});

@@ -83,6 +83,17 @@ loading = "Loading the conversation …"
 queued = "waits until Claude is done"
 withdraw_queued = "Don't send"
 
+[console.fresh]
+title = "Did you know?"
+flight = "Flight"
+number = "TWR 001"
+destination = "To"
+status = "Status"
+boarding = "BOARDING"
+departed = "DEPARTED"
+goals = "BUGFIX|FEATURE|REFACTOR|YOUR IDEA|COFFEE|HOME TIME|LEGACY|PROD|STACKTRACE|HOTFIX|RABBITHOLE|TODO LIST|REGEX HELL|YAK SHAVE|CLOUD 9|MERGE|GREEN CI|ROLLBACK|TESTS PASS|TECH DEBT|TAB 42|DOCS|NULL|LOCALHOST|127.0.0.1|STAGING|HOLIDAY|FRIDAY"
+facts = "The first computer bug was a real moth: in 1947 it got stuck in a relay of the Harvard Mark II.|The world's first webcam watched a coffee pot in Cambridge, so nobody walked over for nothing.|Air traffic controllers say “niner” for nine, so nobody takes it for the German “nein”.|The source code of the Apollo 11 moon landing is on GitHub. Pull requests come too late.|In Dutch the @ is called “apenstaartje”, little monkey tail.|Ada Lovelace wrote the first program in 1843, for a machine that was never finished.|Linus Torvalds wrote the first version of Git in a few days in 2005.|The first control tower with radio stood in Cleveland in 1930.|A plane's black box is orange, so it can be found again.|JavaScript was made in ten days in 1995. Sometimes it shows.|Python is named after Monty Python, not the snake.|The first domain on the net was symbolics.com, registered in 1985.|The farthest paper plane flew more than 88 metres.|The first spam mail went to about 400 people on the ARPANET in 1978.|The first computer mouse was made of wood.|“Roger” on the radio stands for the R of “received”.|“Mayday” comes from the French “m’aider”: help me.|A runway's number is its compass heading divided by ten.|The airport of Sioux City has the code SUX and sells T-shirts with it.|The word “robot” comes from a Czech play of 1920.|The first hard disk of 1956 weighed about a ton and held about five megabytes.|Wi-Fi is not short for anything. It just sounded good.|A jumbo jet is made of about six million parts. Half of them are rivets.|“Hello, world” became famous in 1978 through the C book by Kernighan and Ritchie."
+
 [console.composer]
 stop = "Stop"
 stop_label = "Stop the turn, subagents included (Ctrl+X)"
