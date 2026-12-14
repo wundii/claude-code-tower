@@ -255,7 +255,7 @@
       <div
         class="marker"
         aria-hidden="true"
-        style:top="{marker.top}px"
+        style:transform="translateY({marker.top}px)"
         style:height="{marker.height}px"
       ></div>
     {/if}
@@ -481,11 +481,15 @@
     position: relative;
   }
 
-  /* The selection: one lit bar that glides from row to row. */
+  /* The selection: one lit bar that glides from row to row. It moves by `transform`, which
+     the compositor animates on its own: choosing a session renders its conversation at the
+     same time, and a move by `top` would wait for that and stutter. */
   .marker {
     position: absolute;
+    top: 0;
     right: 0;
     left: 0;
+    will-change: transform;
     border-radius: 6px;
     background: linear-gradient(
       90deg,
@@ -496,7 +500,7 @@
       inset 0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 85%, transparent),
       0 0 16px color-mix(in srgb, var(--color-brand-primary) 45%, transparent);
     transition:
-      top 300ms cubic-bezier(0.3, 0.9, 0.3, 1),
+      transform 300ms cubic-bezier(0.3, 0.9, 0.3, 1),
       height 300ms;
     pointer-events: none;
   }
