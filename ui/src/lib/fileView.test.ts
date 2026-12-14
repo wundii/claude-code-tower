@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createExampleBridge, type Bridge } from './bridge';
+import { createExampleBridge, type Bridge, type FileView } from './bridge';
 import { FileViewState } from './fileView.svelte';
 
 describe('FileViewState', () => {
@@ -9,6 +9,33 @@ describe('FileViewState', () => {
     await file.open('/work/src/usage.rs', null);
 
     expect(file.view).toMatchObject({ kind: 'text', path: '/work/src/usage.rs', language: 'rust' });
+  });
+
+  it('comes up only once the file is there, so it slides in with its content', async () => {
+    let answer: (view: FileView) => void = () => {};
+    const loadFile = vi.fn(() => new Promise<FileView>((resolve) => (answer = resolve)));
+    const file = new FileViewState({ ...createExampleBridge(), loadFile });
+
+    const opened = file.open('/work/src/usage.rs', null);
+    expect(file.path).toBeNull();
+
+    answer({ kind: 'missing' });
+    await opened;
+    expect(file.path).toBe('/work/src/usage.rs');
+    expect(file.view).toEqual({ kind: 'missing' });
+  });
+
+  it('stays closed if it is closed before the file is there', async () => {
+    let answer: (view: FileView) => void = () => {};
+    const loadFile = vi.fn(() => new Promise<FileView>((resolve) => (answer = resolve)));
+    const file = new FileViewState({ ...createExampleBridge(), loadFile });
+
+    const opened = file.open('/work/src/usage.rs', null);
+    file.close();
+    answer({ kind: 'missing' });
+    await opened;
+
+    expect(file.path).toBeNull();
   });
 
   it('says that a file is missing', async () => {

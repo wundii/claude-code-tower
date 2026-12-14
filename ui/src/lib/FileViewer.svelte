@@ -31,7 +31,10 @@
 
   let backButton = $state<HTMLButtonElement>();
 
-  $effect(() => backButton?.focus());
+  // Without `preventScroll` the browser would scroll the place the viewer slides into to
+  // bring the button into sight, while the viewer still lies beside it: the viewer would
+  // jump ahead and then slide on from there.
+  $effect(() => backButton?.focus({ preventScroll: true }));
 </script>
 
 <!-- In the capture phase, so that Escape closes only this view and not what lies under it. -->
@@ -113,16 +116,9 @@
 </section>
 
 <style>
-  /* The view has the editor's colours: everything inside it that asks for the app's code
-     colours gets these instead. */
+  /* The view has the editor's colours: everything inside it that asks for the app's colours
+     gets these instead. */
   .viewer {
-    --color-syntax-keyword: var(--color-editor-keyword);
-    --color-syntax-string: var(--color-editor-string);
-    --color-syntax-number: var(--color-editor-number);
-    --color-syntax-comment: var(--color-editor-comment);
-    --color-syntax-function: var(--color-editor-function);
-    --color-syntax-type: var(--color-editor-type);
-    --color-syntax-variable: var(--color-editor-variable);
     --color-text-normal: var(--color-editor-text);
     --color-surface-panel: var(--color-editor-background);
     --color-surface-line: var(--color-editor-line);

@@ -47,6 +47,15 @@ describe('FileViewer', () => {
     expect(screen.getByText(t('file.missing'))).toBeTruthy();
   });
 
+  it('puts the focus on its button without scrolling what it slides into', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    await show();
+
+    expect(document.activeElement?.textContent).toContain(t('console.tool.back'));
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    focus.mockRestore();
+  });
+
   it('closes with its button', async () => {
     const file = await show();
 
