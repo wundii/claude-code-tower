@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
-import type { Bridge, ConversationChange, Project, Session } from './bridge';
+import type { Bridge, ConversationChange, Entry, Project, Session } from './bridge';
 import { EXAMPLE_ANSWER, EXAMPLE_PROJECT_WITH_SESSIONS } from './bridge/example';
 import { keptIn } from './kept';
-import { SessionsState } from './sessions.svelte';
+import { LONG_CONVERSATION, SessionsState } from './sessions.svelte';
 
 const project: Project = {
   path: EXAMPLE_PROJECT_WITH_SESSIONS,
@@ -54,6 +54,38 @@ describe('SessionsState', () => {
     answer(null);
     await picked;
     expect(sessions.loadingConversation).toBe(false);
+  });
+
+  it('holds a long conversation back until its placeholders have been in sight', async () => {
+    const long: Entry[] = Array.from({ length: LONG_CONVERSATION + 1 }, (_, index) => ({
+      kind: 'user',
+      text: `Frage ${index}`,
+    }));
+    const bridge: Bridge = { ...createExampleBridge(), loadConversation: async () => long };
+    const sessions = await loaded(bridge);
+    const placeholders: { shown?: () => void } = {};
+    sessions.placeholdersShown = () => new Promise((resolve) => (placeholders.shown = resolve));
+
+    const picked = sessions.select('beispiel-1');
+    await vi.waitFor(() => expect(placeholders.shown).toBeDefined());
+    expect(sessions.loadingConversation).toBe(true);
+    expect(sessions.conversation).toEqual([]);
+
+    placeholders.shown?.();
+    await picked;
+    expect(sessions.loadingConversation).toBe(false);
+    expect(sessions.conversation).toHaveLength(LONG_CONVERSATION + 1);
+  });
+
+  it('shows a short conversation at once, without waiting for the placeholders', async () => {
+    const sessions = await loaded();
+    const waited = vi.fn(async () => {});
+    sessions.placeholdersShown = waited;
+
+    await sessions.select('beispiel-1');
+
+    expect(waited).not.toHaveBeenCalled();
+    expect(sessions.conversation.length).toBeGreaterThan(0);
   });
 
   it('opens a fresh session, selects it and starts with an empty conversation', async () => {

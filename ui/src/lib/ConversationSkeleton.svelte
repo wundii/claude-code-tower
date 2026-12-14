@@ -2,8 +2,8 @@
   // Stands in for a conversation while it is on its way (spec 0003, LD1): the shapes of what
   // a conversation is made of, in the places and sizes they have there. A message of the
   // user, an answer, the lines of tool calls, an answer with a block of code, and once more a
-  // message with its answer. A light runs over the bars. It shows only after a moment, so a
-  // conversation that comes at once never flickers.
+  // message with its answer. A light runs over the bars. It is there at once and only fades in:
+  // a long conversation waits until it has been in sight (spec 0003, LD1).
   import type { Translate } from './i18n';
 
   let { t }: { t: Translate } = $props();
@@ -74,7 +74,7 @@
     gap: 12px;
     overflow: hidden;
     opacity: 0;
-    animation: appear 200ms ease-out 180ms forwards;
+    animation: appear 150ms ease-out forwards;
   }
 
   .skeleton > * {

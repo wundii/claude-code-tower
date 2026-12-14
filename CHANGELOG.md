@@ -9,6 +9,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Der Zustand einer Session steht in der Seitenleiste ganz rechts; beim Darüberfahren treten die drei Punkte an seine Stelle
 - feat: Die drei Punkte eines Menüs zeigen beim Darüberfahren keinen Hinweis mehr
 - fix: Lädt die Unterhaltung einer Session, zeigt der Reiter „Befehle“ Platzhalter statt der Meldung, die Session habe noch keinen Befehl ausgeführt
+- fix: Beim Wechsel zu einer langen Unterhaltung stehen ihre Platzhalter da, statt dass die Fläche leer bleibt, bis sie gezeichnet ist
 
 ## [0.8.0] - 2026-12-14
 

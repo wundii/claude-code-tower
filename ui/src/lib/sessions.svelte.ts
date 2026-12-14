@@ -36,6 +36,11 @@ function draftsFrom(kept: string | null): Record<string, string> {
   }
 }
 
+/** From how many entries on a conversation is long: drawing it takes a noticeable moment. */
+export const LONG_CONVERSATION = 60;
+/** How long the placeholders of a long conversation are in sight at least, in milliseconds. */
+export const PLACEHOLDERS_SHOWN_MS = 300;
+
 export class SessionsState {
   /** All sessions, in the order the core lists them. */
   list = $state<Session[]>([]);
@@ -156,6 +161,16 @@ export class SessionsState {
     return this.list.filter((session) => session.projectPath === projectPath);
   }
 
+  /**
+   * Waits until the placeholders of a conversation have been in sight long enough and are
+   * drawn. `since` is when the session was picked. Tests put in one of their own.
+   */
+  placeholdersShown: (since: number) => Promise<void> = async (since) => {
+    const rest = PLACEHOLDERS_SHOWN_MS - (performance.now() - since);
+    if (rest > 0) await new Promise((done) => setTimeout(done, rest));
+    await new Promise((done) => requestAnimationFrame(() => done(undefined)));
+  };
+
   /** Shows the session in the console. */
   async select(id: string): Promise<void> {
     this.selectedId = id;
@@ -164,9 +179,15 @@ export class SessionsState {
     this.toolCallId = null;
     this.commands = [];
 
+    const since = performance.now();
     let conversation: Entry[] | null;
     try {
       conversation = await this.#bridge.loadConversation(id);
+      // Drawing a long conversation holds the window still for a moment. The placeholders are
+      // in sight first, so that moment does not show an empty conversation (spec 0003, LD1).
+      if (this.selectedId === id && (conversation?.length ?? 0) > LONG_CONVERSATION) {
+        await this.placeholdersShown(since);
+      }
     } finally {
       // The user may have picked another session in the meantime.
       if (this.selectedId === id) this.loadingConversation = false;
