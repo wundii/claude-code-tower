@@ -20,6 +20,8 @@ export const commands = {
 	addProject: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<Project_Serialize>("add_project", { path }, options),
 	/**  Takes the project out of Tower. The folder itself is not touched. */
 	removeProject: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_project", { path }, options),
+	/**  Puts the project at `position` in the list of projects, counted from 0. */
+	moveProject: (path: string, position: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("move_project", { path, position }, options),
 	/**  All accounts, `main` first. */
 	listAccounts: (options?: InvokeOptions) => __TAURI_INVOKE<Account[]>("list_accounts", undefined, options),
 	/**  Adds an account with this name for a config folder of Claude Code. */

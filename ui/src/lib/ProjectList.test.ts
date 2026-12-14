@@ -92,6 +92,56 @@ describe('ProjectList', () => {
     expect(name.closest('.row')?.hasAttribute('data-marked')).toBe(true);
   });
 
+  it('moves a project one place with Alt and an arrow key, and not past the ends', async () => {
+    const { projects } = await show(createExampleBridge());
+    const names = () => projects.list.map((project) => project.name);
+    const name = screen.getByText('fb-dashboard').closest('button') as HTMLButtonElement;
+
+    await fireEvent.keyDown(name, { key: 'ArrowUp', altKey: true });
+    await waitFor(() =>
+      expect(names()).toEqual(['fb-dashboard', 'claude-code-tower', 'altes-experiment']),
+    );
+    await fireEvent.keyDown(screen.getByText('fb-dashboard').closest('button')!, {
+      key: 'ArrowUp',
+      altKey: true,
+    });
+    await fireEvent.keyDown(screen.getByText('fb-dashboard').closest('button')!, {
+      key: 'ArrowUp',
+    });
+    expect(names()).toEqual(['fb-dashboard', 'claude-code-tower', 'altes-experiment']);
+  });
+
+  it('moves a project to where it is dragged, and a short press is still a click', async () => {
+    const { projects } = await show(createExampleBridge());
+    const names = () => projects.list.map((project) => project.name);
+    const sections = [...document.querySelectorAll('section')];
+    sections.forEach((section, index) => {
+      section.getBoundingClientRect = () =>
+        ({ top: index * 50, bottom: index * 50 + 40 }) as DOMRect;
+    });
+    const name = screen.getByText('claude-code-tower').closest('button') as HTMLButtonElement;
+    name.setPointerCapture = () => {};
+
+    await fireEvent.pointerDown(name, { button: 0, clientY: 10 });
+    await fireEvent.pointerMove(name, { clientY: 130 });
+    await fireEvent.pointerUp(name, { clientY: 130 });
+    await fireEvent.click(name);
+
+    await waitFor(() =>
+      expect(names()).toEqual(['fb-dashboard', 'altes-experiment', 'claude-code-tower']),
+    );
+    expect(projects.selectedPath).toBeNull();
+
+    const other = screen.getByText('fb-dashboard').closest('button') as HTMLButtonElement;
+    await fireEvent.pointerDown(other, { button: 0, clientY: 10 });
+    await fireEvent.pointerMove(other, { clientY: 12 });
+    await fireEvent.pointerUp(other, { clientY: 12 });
+    await fireEvent.click(other);
+
+    expect(names()).toEqual(['fb-dashboard', 'altes-experiment', 'claude-code-tower']);
+    expect(projects.selectedPath).toBe('/home/beispiel/Projekte/fb-dashboard');
+  });
+
   it('shows the branch of a project behind its name', async () => {
     await show(createExampleBridge());
 

@@ -7,7 +7,7 @@ function isProjectError(value: unknown): value is ProjectError {
 }
 
 export class ProjectsState {
-  /** All projects, in the order they were added. */
+  /** All projects, in the order the core keeps them. */
   list = $state<Project[]>([]);
   /** The path of the selected project, or `null` if none is selected. */
   selectedPath = $state<string | null>(null);
@@ -43,6 +43,11 @@ export class ProjectsState {
       const project = await this.#bridge.addProject(folder);
       this.selectedPath = project.path;
     });
+  }
+
+  /** Puts the project at `position` in the list, counted from 0 (spec 0017, Z4). */
+  async move(path: string, position: number): Promise<void> {
+    await this.#change(() => this.#bridge.moveProject(path, position));
   }
 
   async remove(path: string): Promise<void> {

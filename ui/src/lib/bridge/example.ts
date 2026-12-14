@@ -316,6 +316,15 @@ export function createExampleBridge(
       return project;
     },
 
+    moveProject: async (path, position) => {
+      const moved = projects.find((project) => project.path === path);
+      if (moved === undefined) return;
+
+      const others = projects.filter((project) => project !== moved);
+      others.splice(Math.min(position, others.length), 0, moved);
+      projects = others;
+    },
+
     removeProject: async (path) => {
       if (sessions.some((session) => session.projectPath === path)) {
         const error: ProjectError = { kind: 'hasSessions' };

@@ -372,3 +372,22 @@ test('a newer Tower: the mark in the footer opens what is new and how to install
   await expect(page.getByText('sudo apt install ./Tower_0.6.0_amd64.deb')).toBeVisible();
   await expect(page).toHaveScreenshot('update-notice.png');
 });
+
+test('a project is dragged to another place in the side bar', async ({ page }) => {
+  await page.goto('/');
+  const names = page.locator('.list > section .project .name');
+  await expect(names.first()).toHaveText('claude-code-tower');
+
+  const from = await page.getByText('fb-dashboard', { exact: true }).first().boundingBox();
+  const to = await page.getByText('claude-code-tower', { exact: true }).first().boundingBox();
+  if (from === null || to === null) throw new Error('the projects are not laid out');
+  await page.mouse.move(from.x + 10, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 10, to.y - 4, { steps: 8 });
+
+  await expect(page.locator('.drop-line')).toBeVisible();
+  await expect(page).toHaveScreenshot('project-drag.png');
+
+  await page.mouse.up();
+  await expect(names).toHaveText(['fb-dashboard', 'claude-code-tower', 'altes-experiment']);
+});

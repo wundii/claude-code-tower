@@ -54,7 +54,7 @@ impl fmt::Display for ProjectError {
 
 impl std::error::Error for ProjectError {}
 
-/// The user's projects, in the order they were added. Every change is written to Tower's
+/// The user's projects, in the order they were added or the user put them in. Every change is written to Tower's
 /// file at once, so the projects are still there after a restart.
 pub struct Projects {
     file_system: Arc<dyn FileSystem>,
@@ -134,6 +134,33 @@ impl Projects {
         let removed = self.folders.remove(position);
         if let Err(error) = self.save() {
             self.folders.insert(position, removed);
+            return Err(error);
+        }
+
+        Ok(())
+    }
+
+    /// Puts the project at `position` in the list (counted from 0, after it was taken out of
+    /// its old place). A position beyond the end puts it last. Moving a folder that is no
+    /// project changes nothing.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the projects cannot be stored; the order is then as before.
+    pub fn move_to(&mut self, folder: &Path, position: usize) -> Result<(), ProjectError> {
+        let Some(from) = self.folders.iter().position(|known| known == folder) else {
+            return Ok(());
+        };
+        let before = self.folders.clone();
+
+        let moved = self.folders.remove(from);
+        let position = position.min(self.folders.len());
+        self.folders.insert(position, moved);
+        if self.folders == before {
+            return Ok(());
+        }
+        if let Err(error) = self.save() {
+            self.folders = before;
             return Err(error);
         }
 
@@ -238,6 +265,34 @@ mod tests {
             .map(|project| project.name)
             .collect();
         assert_eq!(names, ["b", "a"]);
+    }
+
+    fn names(projects: &Projects) -> Vec<String> {
+        projects
+            .list()
+            .into_iter()
+            .map(|project| project.name)
+            .collect()
+    }
+
+    #[test]
+    fn a_project_moves_to_another_place_and_stays_there() {
+        let files = files_with_folders(&["/work/a", "/work/b", "/work/c"]);
+        let mut projects = load(&files);
+        for folder in ["/work/a", "/work/b", "/work/c"] {
+            projects.add(Path::new(folder)).unwrap();
+        }
+
+        projects.move_to(Path::new("/work/c"), 0).unwrap();
+        assert_eq!(names(&projects), ["c", "a", "b"]);
+        projects.move_to(Path::new("/work/c"), 9).unwrap();
+        assert_eq!(names(&projects), ["a", "b", "c"]);
+        projects.move_to(Path::new("/work/a"), 1).unwrap();
+        assert_eq!(names(&projects), ["b", "a", "c"]);
+        projects.move_to(Path::new("/work/gone"), 0).unwrap();
+        assert_eq!(names(&projects), ["b", "a", "c"]);
+
+        assert_eq!(names(&load(&files)), ["b", "a", "c"]);
     }
 
     #[test]

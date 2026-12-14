@@ -42,6 +42,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             choose_folder,
             add_project,
             remove_project,
+            move_project,
             list_accounts,
             add_account,
             remove_account,
@@ -139,6 +140,18 @@ pub fn choose_folder(app: AppHandle) -> Option<String> {
 #[specta::specta]
 pub fn add_project(core: State<'_, Core>, path: String) -> Result<Project, ProjectError> {
     core.add_project(Path::new(&path))
+}
+
+/// Puts the project at `position` in the list of projects, counted from 0.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn move_project(
+    core: State<'_, Core>,
+    path: String,
+    position: u32,
+) -> Result<(), ProjectError> {
+    core.move_project(Path::new(&path), position as usize)
 }
 
 /// Takes the project out of Tower. The folder itself is not touched.

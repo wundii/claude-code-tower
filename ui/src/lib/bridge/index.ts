@@ -127,6 +127,8 @@ export interface Bridge {
   addProject(path: string): Promise<Project>;
   /** Takes the project out of Tower. Rejects with a `ProjectError`. */
   removeProject(path: string): Promise<void>;
+  /** Puts the project at `position` in the list, counted from 0. Rejects with a `ProjectError`. */
+  moveProject(path: string, position: number): Promise<void>;
   /** All accounts, the one of Claude Code's own folder first. */
   listAccounts(): Promise<Account[]>;
   /**
@@ -348,6 +350,9 @@ const tauriBridge: Bridge = {
   listProjects: () => commands.listProjects(),
   chooseFolder: () => commands.chooseFolder(),
   addProject: (path) => commands.addProject(path),
+  moveProject: async (path, position) => {
+    await commands.moveProject(path, position);
+  },
   removeProject: async (path) => {
     await commands.removeProject(path);
   },

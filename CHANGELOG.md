@@ -6,6 +6,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: Projekte lassen sich in der Seitenleiste an ihrem Namen an eine andere Stelle ziehen, mit der Tastatur über Alt und Pfeiltaste
 - fix: Der Knopf mit den drei Punkten einer Session bleibt beim Darüberfahren innerhalb ihres Rahmens
 
 ## [0.7.1] - 2026-12-14

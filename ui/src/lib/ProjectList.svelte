@@ -11,6 +11,7 @@
   import type { SessionsState } from './sessions.svelte';
   import SessionMark from './SessionMark.svelte';
   import { conflictText, signalOf, signalText } from './sessionSignal';
+  import { DRAG_THRESHOLD, insertionIndex, positionAfterMove } from './projectDrag';
 
   let {
     projects,
@@ -37,6 +38,93 @@
     /** Which projects show their own row only. */
     collapsed?: CollapsedProjectsState;
   } = $props();
+
+  // A project that is being dragged to another place (spec 0017, Z4). Only for display: the
+  // new place goes to the core when the project is let go.
+  let drag = $state<{
+    path: string;
+    from: number;
+    startY: number;
+    /** The pointer has moved far enough for a drag, not a click. */
+    moving: boolean;
+    /** Before which project it would land; `projects.list.length` is after the last. */
+    before: number;
+  } | null>(null);
+  /** A drag just ended on the project's name: the click that follows is not meant. */
+  let dragJustEnded = false;
+
+  function sectionRows(): HTMLElement[] {
+    return [...(list?.querySelectorAll<HTMLElement>(':scope > section') ?? [])];
+  }
+
+  function startDrag(event: PointerEvent, project: Project, from: number) {
+    if (event.button !== 0) return;
+
+    drag = { path: project.path, from, startY: event.clientY, moving: false, before: from };
+  }
+
+  function followDrag(event: PointerEvent) {
+    if (drag === null) return;
+    if (!drag.moving) {
+      if (Math.abs(event.clientY - drag.startY) < DRAG_THRESHOLD) return;
+      drag.moving = true;
+      (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    }
+
+    const rows = sectionRows().map((row) => {
+      const box = row.getBoundingClientRect();
+      return { top: box.top, bottom: box.bottom };
+    });
+    drag.before = insertionIndex(event.clientY, rows);
+  }
+
+  function endDrag() {
+    if (drag === null) return;
+    const { path, from, moving, before } = drag;
+    drag = null;
+    if (!moving) return;
+
+    dragJustEnded = true;
+    const position = positionAfterMove(from, before);
+    if (position !== from) void projects.move(path, position);
+  }
+
+  function cancelDrag(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !drag?.moving) return;
+
+    event.stopPropagation();
+    drag = null;
+    dragJustEnded = true;
+  }
+
+  /** Alt with an arrow key moves the project one place up or down. */
+  function moveByKey(event: KeyboardEvent, project: Project, from: number) {
+    if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+
+    event.preventDefault();
+    const position = event.key === 'ArrowUp' ? from - 1 : from + 1;
+    if (position < 0 || position >= projects.list.length) return;
+
+    void projects.move(project.path, position);
+  }
+
+  /** Where the line stands that shows where a dragged project would land, within the list. */
+  const dropLine = $derived.by(() => {
+    if (drag === null || !drag.moving || list === undefined) return null;
+    const rows = sectionRows();
+    if (rows.length === 0) return null;
+
+    const top = list.getBoundingClientRect().top;
+    const row = rows[drag.before];
+    const last = rows[rows.length - 1];
+    // A section has space below it; the line stands in the middle of that gap.
+    const y =
+      row !== undefined
+        ? row.getBoundingClientRect().top - 7
+        : (last?.getBoundingClientRect().bottom ?? 0) + 2;
+
+    return y - top;
+  });
 
   /** Shows the overview of the project in the place of the console. */
   function showOverview(project: Project) {
@@ -172,10 +260,14 @@
       ></div>
     {/if}
 
-    {#each projects.list as project (project.path)}
+    {#if dropLine !== null}
+      <div class="drop-line" aria-hidden="true" style:top="{dropLine}px"></div>
+    {/if}
+
+    {#each projects.list as project, index (project.path)}
       {@const ofProject = sessions.ofProject(project.path)}
       {@const isCollapsed = ofProject.length > 0 && collapsed.has(project.path)}
-      <section>
+      <section class:dragged={drag?.moving && drag.path === project.path}>
         <div class="row" data-marked={isMarked(project) ? '' : undefined}>
           {#if ofProject.length > 0}
             {@const foldLabel = t(isCollapsed ? 'projects.expand' : 'projects.collapse', {
@@ -209,7 +301,23 @@
             type="button"
             title={project.path}
             aria-current={showsOverview(project)}
-            onclick={() => showOverview(project)}
+            aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+            class:moving={drag?.moving && drag.path === project.path}
+            onpointerdown={(event) => startDrag(event, project, index)}
+            onpointermove={followDrag}
+            onpointerup={endDrag}
+            onpointercancel={() => (drag = null)}
+            onkeydown={(event) => {
+              cancelDrag(event);
+              moveByKey(event, project, index);
+            }}
+            onclick={() => {
+              if (dragJustEnded) {
+                dragJustEnded = false;
+                return;
+              }
+              showOverview(project);
+            }}
           >
             <span class="name">{project.name}</span>
             {#if project.branch != null}
@@ -716,6 +824,27 @@
   .row :global(.more.open),
   li :global(.more.open) {
     opacity: 1;
+  }
+
+  /* A project that is dragged stays in its place, faded; a line shows where it would land. */
+  section.dragged {
+    opacity: 0.45;
+  }
+
+  .project.moving {
+    cursor: grabbing;
+  }
+
+  .drop-line {
+    position: absolute;
+    right: 4px;
+    left: 4px;
+    z-index: 2;
+    height: 2px;
+    pointer-events: none;
+    background: var(--color-brand-primary);
+    border-radius: 1px;
+    box-shadow: 0 0 6px var(--color-brand-primary);
   }
 
   /* The button of a session's menu stays inside the frame of the session it belongs to. */

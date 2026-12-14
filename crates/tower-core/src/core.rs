@@ -208,6 +208,15 @@ impl Core {
         self.lock_projects().add(folder)
     }
 
+    /// Puts the project at `position` in the list of projects (spec 0017, Z4).
+    ///
+    /// # Errors
+    ///
+    /// Fails if the projects cannot be stored.
+    pub fn move_project(&self, folder: &Path, position: usize) -> Result<(), ProjectError> {
+        self.lock_projects().move_to(folder, position)
+    }
+
     /// Takes the project out of Tower. The folder itself is not touched.
     ///
     /// # Errors
