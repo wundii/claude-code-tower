@@ -463,6 +463,8 @@ pub enum TextKey {
     FilesFilterLabel,
     #[serde(rename = "files.filter.all")]
     FilesFilterAll,
+    #[serde(rename = "files.filter.uncommitted")]
+    FilesFilterUncommitted,
     #[serde(rename = "files.filter.changed")]
     FilesFilterChanged,
     #[serde(rename = "files.filter.read")]
@@ -819,7 +821,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 359] = [
+    pub const ALL: [TextKey; 360] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1025,6 +1027,7 @@ impl TextKey {
         TextKey::FilesEditsTitle,
         TextKey::FilesFilterLabel,
         TextKey::FilesFilterAll,
+        TextKey::FilesFilterUncommitted,
         TextKey::FilesFilterChanged,
         TextKey::FilesFilterRead,
         TextKey::DiffLine,
@@ -1392,6 +1395,7 @@ impl TextKey {
             TextKey::FilesEditsTitle => "files.edits.title",
             TextKey::FilesFilterLabel => "files.filter.label",
             TextKey::FilesFilterAll => "files.filter.all",
+            TextKey::FilesFilterUncommitted => "files.filter.uncommitted",
             TextKey::FilesFilterChanged => "files.filter.changed",
             TextKey::FilesFilterRead => "files.filter.read",
             TextKey::DiffLine => "diff.line",

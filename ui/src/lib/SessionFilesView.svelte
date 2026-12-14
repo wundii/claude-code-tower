@@ -64,10 +64,11 @@
     noRepository: 'files.git.no_repository',
   };
 
-  type Filter = 'all' | 'changed' | 'read' | 'git';
+  type Filter = 'all' | 'uncommitted' | 'changed' | 'read' | 'git';
 
   const FILTERS: { filter: Filter; text: TextKey }[] = [
     { filter: 'all', text: 'files.filter.all' },
+    { filter: 'uncommitted', text: 'files.filter.uncommitted' },
     { filter: 'changed', text: 'files.filter.changed' },
     { filter: 'read', text: 'files.filter.read' },
     { filter: 'git', text: 'files.filter.git' },
@@ -94,9 +95,13 @@
     return !byGitOnly(file) && file.actions.every((action) => action === 'read');
   }
 
+  /** What Git says of a file that differs from the last commit and is not ignored. */
+  const UNCOMMITTED: GitState[] = ['modified', 'added', 'untracked', 'deleted'];
+
   function passes(file: SessionFile, which: Filter): boolean {
     if (which === 'all') return true;
     if (which === 'git') return byGitOnly(file);
+    if (which === 'uncommitted') return UNCOMMITTED.includes(file.git ?? 'unchanged');
 
     return !byGitOnly(file) && onlyRead(file) === (which === 'read');
   }

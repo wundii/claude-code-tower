@@ -1545,7 +1545,7 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`, e.g. `2,3k`. */
 "console.activity.tokens" | "views.label" | "views.conversation" | "views.commands" | "views.commands_empty" | "views.news" | "views.show_in_files" | "views.show_command" | "views.resize" | 
 /**  Takes `{name}`. */
-"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.all" | "files.filter.changed" | "files.filter.read" | 
+"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.all" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | 
 /**  Takes `{line}`. */
 "diff.line" | "app.menu" | "app.text_size.default" | "app.text_size.large" | "app.text_size.larger" | "sidebar.resize" | 
 /**  Takes `{count}`. */

@@ -208,6 +208,7 @@
     "files.edits.title": "Was die Session an der Datei geändert hat",
     "files.filter.label": "Dateien eingrenzen",
     "files.filter.all": "Alle",
+    "files.filter.uncommitted": "Nicht committet",
     "files.filter.changed": "Geändert",
     "files.filter.read": "Gelesen",
     "diff.line": "Zeile {line}",

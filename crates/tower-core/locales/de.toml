@@ -496,6 +496,7 @@ resize = "Breite der Liste ändern, mit den Pfeiltasten oder durch Ziehen"
 [files.filter]
 label = "Dateien eingrenzen"
 all = "Alle"
+uncommitted = "Nicht committet"
 changed = "Geändert"
 read = "Gelesen"
 git = "Nur laut Git"

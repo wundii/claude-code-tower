@@ -224,6 +224,24 @@ describe('SessionFilesView', () => {
     expect(row('README.md')).toBeTruthy();
   });
 
+  it('narrows the files to those that still differ from the last commit', async () => {
+    await show();
+    const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
+
+    await fireEvent.click(
+      filters.getByRole('button', {
+        name: new RegExp(`^${t('files.filter.uncommitted')}\\s*6$`),
+      }),
+    );
+
+    expect(row('README.md')).toBeTruthy();
+    expect(row('befehle.md')).toBeTruthy();
+    expect(row('notizen.txt')).toBeTruthy();
+    expect(row('CHANGELOG.md')).toBeTruthy();
+    expect(screen.queryByText('Makefile', { selector: '.name' })).toBeNull();
+    expect(screen.queryByText('docker-compose.yml', { selector: '.name' })).toBeNull();
+  });
+
   it('counts the lines that came and went above the diff', async () => {
     await show();
 
