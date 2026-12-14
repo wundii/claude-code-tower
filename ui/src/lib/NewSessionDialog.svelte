@@ -128,7 +128,9 @@
     flex-direction: column;
     gap: 12px;
     width: min(620px, 100%);
-    max-height: min(640px, 100%);
+    /* Against the window, not the backdrop: in its grid a percentage does not hold and the
+       dialog would grow with a long list of earlier sessions, out of sight below the window. */
+    max-height: min(640px, 100dvh - 48px);
     padding: 18px;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);

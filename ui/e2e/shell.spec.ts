@@ -75,6 +75,21 @@ test('the dialog for a new session with earlier sessions', async ({ page }) => {
   await expect(page).toHaveScreenshot('new-session.png');
 });
 
+test('the dialog for a new session stays inside a window too low for its list', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 320 });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Aktionen für claude-code-tower' }).click();
+  await page.getByRole('menuitem', { name: 'Neue Session: claude-code-tower' }).click();
+  await expect(page.getByText('läuft außerhalb')).toBeAttached();
+
+  const box = await page.getByRole('dialog').boundingBox();
+  expect(box?.y).toBeGreaterThanOrEqual(0);
+  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(320);
+});
+
 test('the dialog for a new session in a project without earlier sessions', async ({ page }) => {
   await page.goto('/');
 

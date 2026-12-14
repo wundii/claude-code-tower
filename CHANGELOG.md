@@ -23,6 +23,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Die Markierung der gewählten Session in der Seitenleiste gleitet ohne Stocken, auch während die Unterhaltung lädt
 - feat: Lädt die Unterhaltung einer gewählten Session, stehen Platzhalter in ihrer Form da, statt dass die Fläche leer bleibt
 - feat: Während die Plugins geprüft werden, steht auf der Startseite ihre Karte mit Platzhaltern statt nur einer Zeile Text
+- fix: Dialog für eine neue Session bleibt bei vielen früheren Sessions im Fenster, statt darunter zu verschwinden
 
 ## [0.7.1] - 2026-12-14
 
