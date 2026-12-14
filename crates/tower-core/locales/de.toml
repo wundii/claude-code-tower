@@ -243,6 +243,7 @@ push = "Push"
 stash_created = "Stash erstellt"
 stash_updated = "Stash angewendet"
 stash_deleted = "Stash gelöscht"
+question = "Rückfrage"
 
 [file]
 preview = "Vorschau"
@@ -349,6 +350,7 @@ files = "Dateien"
 branches = "Branches"
 commits = "Commits und Pushes"
 stashes = "Stashes"
+questions = "Rückfragen"
 failed = "Fehlgeschlagene"
 
 [search.session]

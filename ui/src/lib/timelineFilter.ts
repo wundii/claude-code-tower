@@ -3,7 +3,8 @@
 import type { TimelineEntry, TimelineKind } from './bridge';
 
 /** The kinds of changes the user can narrow the timeline to. */
-export type TimelineFilter = 'all' | 'files' | 'branches' | 'commits' | 'stashes' | 'failed';
+export type TimelineFilter =
+  'all' | 'files' | 'branches' | 'commits' | 'stashes' | 'questions' | 'failed';
 
 export const TIMELINE_FILTERS: TimelineFilter[] = [
   'all',
@@ -11,6 +12,7 @@ export const TIMELINE_FILTERS: TimelineFilter[] = [
   'branches',
   'commits',
   'stashes',
+  'questions',
   'failed',
 ];
 
@@ -26,6 +28,7 @@ const FILTER_OF: Record<TimelineKind, TimelineFilter> = {
   stashCreated: 'stashes',
   stashUpdated: 'stashes',
   stashDeleted: 'stashes',
+  question: 'questions',
 };
 
 /** Whether the change belongs to what the filter lets through. */
@@ -52,7 +55,7 @@ export function fits(entry: TimelineEntry, query: string, kindName: string): boo
 
 /** How many changes each filter lets through. */
 export function countsOf(entries: TimelineEntry[]): Record<TimelineFilter, number> {
-  const counts = { all: 0, files: 0, branches: 0, commits: 0, stashes: 0, failed: 0 };
+  const counts = { all: 0, files: 0, branches: 0, commits: 0, stashes: 0, questions: 0, failed: 0 };
   for (const entry of entries) {
     counts.all += 1;
     counts[FILTER_OF[entry.event.kind]] += 1;

@@ -21,6 +21,8 @@ describe('timeline filter', () => {
     expect(passes(change('commit', 'Fix'), 'files')).toBe(false);
     expect(passes(change('push', 'origin main'), 'commits')).toBe(true);
     expect(passes(change('stashDeleted', ''), 'stashes')).toBe(true);
+    expect(passes(change('question', ''), 'questions')).toBe(true);
+    expect(passes(change('question', ''), 'files')).toBe(false);
     expect(passes(change('branchCreated', 'fix'), 'branches')).toBe(true);
   });
 
@@ -54,6 +56,14 @@ describe('timeline filter', () => {
       change('push', 'origin', true),
     ]);
 
-    expect(counts).toEqual({ all: 3, files: 2, branches: 0, commits: 1, stashes: 0, failed: 1 });
+    expect(counts).toEqual({
+      all: 3,
+      files: 2,
+      branches: 0,
+      commits: 1,
+      stashes: 0,
+      questions: 0,
+      failed: 1,
+    });
   });
 });

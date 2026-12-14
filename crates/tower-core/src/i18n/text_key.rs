@@ -240,6 +240,8 @@ pub enum TextKey {
     TimelineKindStashUpdated,
     #[serde(rename = "timeline.kind.stash_deleted")]
     TimelineKindStashDeleted,
+    #[serde(rename = "timeline.kind.question")]
+    TimelineKindQuestion,
     /// Takes `{path}`.
     #[serde(rename = "file.open")]
     FileOpen,
@@ -409,6 +411,8 @@ pub enum TextKey {
     TimelineFilterCommits,
     #[serde(rename = "timeline.filter.stashes")]
     TimelineFilterStashes,
+    #[serde(rename = "timeline.filter.questions")]
+    TimelineFilterQuestions,
     #[serde(rename = "timeline.filter.failed")]
     TimelineFilterFailed,
     #[serde(rename = "file.preview")]
@@ -815,7 +819,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 357] = [
+    pub const ALL: [TextKey; 359] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -919,6 +923,7 @@ impl TextKey {
         TextKey::TimelineKindStashCreated,
         TextKey::TimelineKindStashUpdated,
         TextKey::TimelineKindStashDeleted,
+        TextKey::TimelineKindQuestion,
         TextKey::FileOpen,
         TextKey::FileMissing,
         TextKey::FileNotText,
@@ -996,6 +1001,7 @@ impl TextKey {
         TextKey::TimelineFilterBranches,
         TextKey::TimelineFilterCommits,
         TextKey::TimelineFilterStashes,
+        TextKey::TimelineFilterQuestions,
         TextKey::TimelineFilterFailed,
         TextKey::FilePreview,
         TextKey::FileSource,
@@ -1284,6 +1290,7 @@ impl TextKey {
             TextKey::TimelineKindStashCreated => "timeline.kind.stash_created",
             TextKey::TimelineKindStashUpdated => "timeline.kind.stash_updated",
             TextKey::TimelineKindStashDeleted => "timeline.kind.stash_deleted",
+            TextKey::TimelineKindQuestion => "timeline.kind.question",
             TextKey::FileOpen => "file.open",
             TextKey::FileMissing => "file.missing",
             TextKey::FileNotText => "file.not_text",
@@ -1361,6 +1368,7 @@ impl TextKey {
             TextKey::TimelineFilterBranches => "timeline.filter.branches",
             TextKey::TimelineFilterCommits => "timeline.filter.commits",
             TextKey::TimelineFilterStashes => "timeline.filter.stashes",
+            TextKey::TimelineFilterQuestions => "timeline.filter.questions",
             TextKey::TimelineFilterFailed => "timeline.filter.failed",
             TextKey::FilePreview => "file.preview",
             TextKey::FileSource => "file.source",

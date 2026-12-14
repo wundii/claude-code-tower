@@ -1507,7 +1507,7 @@ export type TextKey = "app.name" |
 /**  Takes `{title}`. */
 "timeline.title.session" | 
 /**  Takes `{name}`. */
-"timeline.title.project" | "timeline.empty" | "timeline.kind.file_created" | "timeline.kind.file_changed" | "timeline.kind.file_deleted" | "timeline.kind.branch_created" | "timeline.kind.branch_updated" | "timeline.kind.branch_deleted" | "timeline.kind.commit" | "timeline.kind.push" | "timeline.kind.stash_created" | "timeline.kind.stash_updated" | "timeline.kind.stash_deleted" | 
+"timeline.title.project" | "timeline.empty" | "timeline.kind.file_created" | "timeline.kind.file_changed" | "timeline.kind.file_deleted" | "timeline.kind.branch_created" | "timeline.kind.branch_updated" | "timeline.kind.branch_deleted" | "timeline.kind.commit" | "timeline.kind.push" | "timeline.kind.stash_created" | "timeline.kind.stash_updated" | "timeline.kind.stash_deleted" | "timeline.kind.question" | 
 /**  Takes `{path}`. */
 "file.open" | "file.missing" | "file.not_text" | 
 /**  Takes `{width}`, `{height}`, `{size}` and `{format}`. */
@@ -1537,7 +1537,7 @@ export type TextKey = "app.name" |
 /**  Takes `{title}`. */
 "stashes.origin" | "timeline.search" | "timeline.no_match" | 
 /**  Takes `{shown}` and `{total}`. */
-"timeline.count" | "timeline.filter_label" | "timeline.filter.all" | "timeline.filter.files" | "timeline.filter.branches" | "timeline.filter.commits" | "timeline.filter.stashes" | "timeline.filter.failed" | "file.preview" | "file.source" | "file.view_label" | "file.front_matter" | "console.activity.working" | 
+"timeline.count" | "timeline.filter_label" | "timeline.filter.all" | "timeline.filter.files" | "timeline.filter.branches" | "timeline.filter.commits" | "timeline.filter.stashes" | "timeline.filter.questions" | "timeline.filter.failed" | "file.preview" | "file.source" | "file.view_label" | "file.front_matter" | "console.activity.working" | 
 /**  Takes `{time}`, e.g. `1:05`. */
 "console.activity.elapsed" | 
 /**  Takes `{time}`. */
@@ -1732,7 +1732,9 @@ export type TimelineKind = "fileCreated" | "fileChanged" | "fileDeleted" | "bran
 /**  Switched to, renamed, reset, merged or rebased, or pulled into. */
 "branchUpdated" | "branchDeleted" | "commit" | "push" | "stashCreated" | 
 /**  Applied to the working tree. */
-"stashUpdated" | "stashDeleted";
+"stashUpdated" | "stashDeleted" | 
+/**  Claude asked the user something and waited for the answer. */
+"question";
 
 /**  A tool call with all of its input and its output. */
 export type ToolCall = ToolCall_Serialize | ToolCall_Deserialize;
@@ -1749,6 +1751,13 @@ export type ToolCall_Deserialize = {
 	/**  The output was longer than Tower shows; its end is missing. */
 	outputShortened: boolean,
 	failed: boolean,
+	/**
+	 *  The questions, if the call is Claude's tool for asking the user. The UI shows them as
+	 *  in the conversation instead of the fields.
+	 */
+	questions?: Question[] | null,
+	/**  The answers the user gave, one per question in their order, once they are known. */
+	answers?: string[] | null,
 };
 
 /**  A tool call with all of its input and its output. */
@@ -1763,6 +1772,13 @@ export type ToolCall_Serialize = {
 	/**  The output was longer than Tower shows; its end is missing. */
 	outputShortened: boolean,
 	failed: boolean,
+	/**
+	 *  The questions, if the call is Claude's tool for asking the user. The UI shows them as
+	 *  in the conversation instead of the fields.
+	 */
+	questions: Question[] | null,
+	/**  The answers the user gave, one per question in their order, once they are known. */
+	answers: string[] | null,
 };
 
 /**  One named value of a tool call's input. */

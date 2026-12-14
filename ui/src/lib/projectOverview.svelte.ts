@@ -48,8 +48,12 @@ export class ProjectOverviewState {
     // The user may have opened another overview in the meantime.
     if (this.#path !== path) return;
 
-    // The core orders the timeline by time, the oldest first: its end is the latest.
-    this.changes = timeline.slice(-SHOWN_CHANGES).reverse();
+    // The core orders the timeline by time, the oldest first: its end is the latest. A
+    // question changed nothing, so it is no recent change.
+    this.changes = timeline
+      .filter((entry) => entry.event.kind !== 'question')
+      .slice(-SHOWN_CHANGES)
+      .reverse();
     this.resumable = resumable.slice(0, SHOWN_RESUMABLE);
     this.activity = activity;
     this.loading = false;

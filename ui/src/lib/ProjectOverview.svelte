@@ -537,6 +537,10 @@
     --tone: var(--color-brand-highlight);
   }
 
+  .change.asked {
+    --tone: var(--color-brand-secondary);
+  }
+
   .what {
     display: flex;
     flex-wrap: wrap;

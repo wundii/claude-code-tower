@@ -1,4 +1,5 @@
-//! The timeline of what a session changed: files, Git branches, commits, pushes and stashes.
+//! The timeline of what a session changed: files, Git branches, commits, pushes and stashes,
+//! and the questions Claude asked the user on the way.
 //!
 //! It is read from the text of the session's transcript alone, from the tool calls Claude
 //! made. Nothing is run and no file is looked at, so the timeline says what the session
@@ -12,6 +13,8 @@
 //! - Moving a file (`mv`, `git mv`) deletes the source and creates the target.
 //! - `git stash pop` applies a stash and drops it, so it is an update and a deletion.
 //! - A branch deleted on the remote (`git push origin --delete x`) is named `origin/x`.
+//! - A question (`AskUserQuestion`) is one event with all its questions; once answered, each
+//!   question carries its answer.
 //!
 //! The transcript format is internal to Claude Code and changes. Whatever is not known is
 //! skipped; reading never fails.
@@ -86,6 +89,8 @@ pub enum TimelineKind {
     /// Applied to the working tree.
     StashUpdated,
     StashDeleted,
+    /// Claude asked the user something and waited for the answer.
+    Question,
 }
 
 /// A change as a tool call's input describes it, before it is known when it happened and
@@ -141,6 +146,8 @@ struct Reader {
     /// The files the session has read or written so far. Writing one of them changes it;
     /// writing any other file most likely creates it.
     known_files: HashSet<String>,
+    /// The questions of each question call, in their order, to put the answers to them.
+    questions_of_call: HashMap<String, Vec<String>>,
 }
 
 impl Reader {
@@ -153,7 +160,20 @@ impl Reader {
             return;
         }
 
-        let changes = self.changes(tool, &block["input"]);
+        let changes = if tool == "AskUserQuestion" {
+            let questions = questions_of(&block["input"]);
+            let asked = (!questions.is_empty()).then(|| {
+                vec![Change::new(
+                    TimelineKind::Question,
+                    &asked(&questions, &Value::Null),
+                )]
+            });
+            self.questions_of_call
+                .insert(tool_id.to_string(), questions);
+            asked.unwrap_or_default()
+        } else {
+            self.changes(tool, &block["input"])
+        };
         if changes.is_empty() {
             return;
         }
@@ -224,8 +244,16 @@ impl Reader {
 
         let failed = block["is_error"] == true;
         let written = written_file(&entry["toolUseResult"]);
+        let answers = &entry["toolUseResult"]["answers"];
+        let questions = self.questions_of_call.get(tool_id);
         for event in events {
             event.failed = failed;
+
+            if let (TimelineKind::Question, Some(questions)) = (event.kind, questions)
+                && answers.is_object()
+            {
+                event.subject = asked(questions, answers);
+            }
 
             // Claude Code knows whether the file was there; the guess made at the call is
             // only needed while the result is missing or says nothing.
@@ -258,6 +286,32 @@ fn written_file(tool_use_result: &Value) -> Option<(&str, TimelineKind)> {
     Some((path, kind))
 }
 
+/// The questions a question call asks, in their order.
+fn questions_of(input: &Value) -> Vec<String> {
+    input["questions"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|question| question["question"].as_str())
+        .map(str::trim)
+        .filter(|question| !question.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+/// What a question event says: each question, with its answer behind an arrow once there is
+/// one, separated by a dot.
+fn asked(questions: &[String], answers: &Value) -> String {
+    questions
+        .iter()
+        .map(|question| match answers[question.as_str()].as_str() {
+            Some(answer) if !answer.trim().is_empty() => format!("{question} → {}", answer.trim()),
+            _ => question.clone(),
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
 fn is_guess_of_a_write(kind: TimelineKind) -> bool {
     matches!(kind, TimelineKind::FileCreated | TimelineKind::FileChanged)
 }
@@ -267,6 +321,36 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn a_question_is_an_event_that_carries_its_answers_once_given() {
+        let call = json!({"timestamp": "2026-12-14T09:00:00.000Z", "message": {"content": [{"type": "tool_use", "id": "q1", "name": "AskUserQuestion", "input": {"questions": [
+            {"question": "Welche Farbe?", "options": []},
+            {"question": "Wie groß?", "options": []},
+        ]}}]}})
+        .to_string();
+        let answer = json!({"message": {"content": [{"type": "tool_result", "tool_use_id": "q1", "content": "answered", "is_error": false}]},
+            "toolUseResult": {"answers": {"Welche Farbe?": "Blau", "Wie groß?": " "}}})
+        .to_string();
+
+        let asked = timeline(&call);
+        let answered = timeline(&format!("{call}\n{answer}"));
+
+        assert_eq!(asked.len(), 1);
+        assert_eq!(asked[0].kind, TimelineKind::Question);
+        assert_eq!(asked[0].subject, "Welche Farbe? · Wie groß?");
+        assert_eq!(asked[0].tool_id, "q1");
+        assert_eq!(answered[0].subject, "Welche Farbe? → Blau · Wie groß?");
+        assert!(!answered[0].failed);
+    }
+
+    #[test]
+    fn a_question_without_questions_is_no_event() {
+        let call = json!({"message": {"content": [{"type": "tool_use", "id": "q1", "name": "AskUserQuestion", "input": {"questions": [{"question": " "}]}}]}})
+            .to_string();
+
+        assert_eq!(timeline(&call), Vec::new());
+    }
 
     const TIME: &str = "2026-12-06T12:30:52.123Z";
     const TIME_IN_SECONDS: u32 = 1_796_560_252;

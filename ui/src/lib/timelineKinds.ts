@@ -2,8 +2,11 @@
 // and the overview of a project draw from it.
 import type { TextKey, TimelineKind } from './bridge';
 
-/** What a change did, as a colour: something was made, changed, removed or sent off. */
-export type TimelineTone = 'made' | 'changed' | 'gone' | 'sent';
+/**
+ * What a change did, as a colour: something was made, changed, removed or sent off, or the
+ * user was asked.
+ */
+export type TimelineTone = 'made' | 'changed' | 'gone' | 'sent' | 'asked';
 
 export const TIMELINE_KINDS: Record<TimelineKind, { text: TextKey; tone: TimelineTone }> = {
   fileCreated: { text: 'timeline.kind.file_created', tone: 'made' },
@@ -17,6 +20,7 @@ export const TIMELINE_KINDS: Record<TimelineKind, { text: TextKey; tone: Timelin
   stashCreated: { text: 'timeline.kind.stash_created', tone: 'made' },
   stashUpdated: { text: 'timeline.kind.stash_updated', tone: 'changed' },
   stashDeleted: { text: 'timeline.kind.stash_deleted', tone: 'gone' },
+  question: { text: 'timeline.kind.question', tone: 'asked' },
 };
 
 export function isFileChange(kind: TimelineKind): boolean {

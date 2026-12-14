@@ -40,6 +40,7 @@
     branches: 'timeline.filter.branches',
     commits: 'timeline.filter.commits',
     stashes: 'timeline.filter.stashes',
+    questions: 'timeline.filter.questions',
     failed: 'timeline.filter.failed',
   };
 
@@ -380,6 +381,10 @@
 
   li.sent {
     --tone: var(--color-brand-highlight);
+  }
+
+  li.asked {
+    --tone: var(--color-brand-secondary);
   }
 
   /* The line the changes hang on: each row draws its piece, so it runs through the days. */

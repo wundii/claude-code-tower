@@ -47,6 +47,7 @@
     branches: 'timeline.filter.branches',
     commits: 'timeline.filter.commits',
     stashes: 'timeline.filter.stashes',
+    questions: 'timeline.filter.questions',
     failed: 'timeline.filter.failed',
   };
 
@@ -334,6 +335,10 @@
 
   .sent {
     --tone: var(--color-signal-your-turn);
+  }
+
+  .asked {
+    --tone: var(--color-brand-secondary);
   }
 
   .folder {
