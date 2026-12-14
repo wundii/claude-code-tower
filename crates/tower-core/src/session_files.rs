@@ -11,6 +11,9 @@
 //! - Only files in the session's folder have a state in Git.
 //! - Two sessions are in each other's way if both wrote to a file (created, changed or
 //!   deleted it). Reading a file another session changes is no conflict.
+//! - A file the session deleted is only listed as deleted while it is gone: if the session
+//!   wrote it again afterwards, or Git sees it again (new or changed), the deletion is left
+//!   out.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
@@ -126,8 +129,17 @@ pub fn files(
     others: &[SessionTouches],
 ) -> Vec<SessionFile> {
     let mut by_path: BTreeMap<String, SessionFile> = BTreeMap::new();
+    let mut last_writes: BTreeMap<String, (Option<u32>, FileAction)> = BTreeMap::new();
     for touch in &session.touches {
         let path = whole_path(&session.folder, &touch.path);
+        if touch.action.is_write() {
+            let last = last_writes
+                .entry(path.clone())
+                .or_insert((touch.at_seconds, touch.action));
+            if touch.at_seconds >= last.0 {
+                *last = (touch.at_seconds, touch.action);
+            }
+        }
         let file = by_path
             .entry(path.clone())
             .or_insert_with(|| untouched(&session.folder, path, status));
@@ -136,6 +148,14 @@ pub fn files(
             file.actions.push(touch.action);
         }
         file.touched_seconds = file.touched_seconds.max(touch.at_seconds);
+    }
+    for (path, file) in &mut by_path {
+        let deleted_last = last_writes
+            .get(path)
+            .is_some_and(|(_, action)| *action == FileAction::Deleted);
+        if !deleted_last || is_there(file.git) {
+            file.actions.retain(|action| *action != FileAction::Deleted);
+        }
     }
 
     let written_by_others: Vec<(OtherSession, BTreeSet<String>)> = others
@@ -237,6 +257,14 @@ pub fn path_in_folder(folder: &Path, path: &str) -> Option<String> {
 }
 
 /// A file before anything is known of what the session did to it.
+/// Git sees the file in the folder, so it is there, whatever the session did to it.
+fn is_there(git: Option<GitState>) -> bool {
+    matches!(
+        git,
+        Some(GitState::Modified | GitState::Added | GitState::Untracked)
+    )
+}
+
 fn untouched(folder: &Path, path: String, status: &GitStatus) -> SessionFile {
     let inside = path_in_folder(folder, &path);
     let git = inside.as_deref().map(|inside| status.state_of(inside));
@@ -371,6 +399,52 @@ mod tests {
         assert_eq!(files.len(), 1);
         assert_eq!(files[0].actions, [FileAction::Read, FileAction::Changed]);
         assert_eq!(files[0].touched_seconds, Some(30));
+    }
+
+    #[test]
+    fn a_file_the_session_deleted_is_listed_as_deleted_while_it_is_gone() {
+        let session = session(
+            "a",
+            vec![
+                touch("/work/tower/old.rs", FileAction::Read, 10),
+                touch("/work/tower/old.rs", FileAction::Deleted, 20),
+            ],
+        );
+
+        let files = files(&session, &status(&[" D old.rs"]), &[]);
+
+        assert_eq!(files[0].actions, [FileAction::Read, FileAction::Deleted]);
+    }
+
+    #[test]
+    fn a_file_the_session_deleted_and_git_sees_again_is_not_listed_as_deleted() {
+        let session = session(
+            "a",
+            vec![
+                touch("/work/tower/case.xml", FileAction::Created, 10),
+                touch("/work/tower/case.xml", FileAction::Deleted, 20),
+            ],
+        );
+
+        let files = files(&session, &status(&["?? case.xml"]), &[]);
+
+        assert_eq!(files[0].actions, [FileAction::Created]);
+        assert_eq!(files[0].git, Some(GitState::Untracked));
+    }
+
+    #[test]
+    fn a_file_the_session_deleted_and_wrote_again_is_not_listed_as_deleted() {
+        let session = session(
+            "a",
+            vec![
+                touch("/work/tower/main.rs", FileAction::Created, 30),
+                touch("/work/tower/main.rs", FileAction::Deleted, 20),
+            ],
+        );
+
+        let files = files(&session, &status(&[]), &[]);
+
+        assert_eq!(files[0].actions, [FileAction::Created]);
     }
 
     #[test]

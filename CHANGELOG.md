@@ -11,6 +11,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Timeline zeigt auch die Rückfragen von Claude mit den gegebenen Antworten, mit eigenem Filter
 - feat: Eine Rückfrage steht unter den Befehlen und in der Timeline so da wie in der Unterhaltung, mit den gegebenen Antworten statt als JSON
 - feat: Der Dateien-Reiter einer Session hat den Filter „Nicht committet“: Er zeigt nur, was sich noch vom letzten Commit unterscheidet
+- fix: Eine Datei, die die Session gelöscht hat und die wieder da ist, steht unter „Dateien“ nicht mehr als gelöscht
 
 ## [0.7.1] - 2026-12-14
 
