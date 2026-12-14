@@ -3,6 +3,7 @@
   // handed to the tool and what came back. From here the user steps to the calls before and
   // after; Escape leads back to the conversation.
   import CodeBlock from './CodeBlock.svelte';
+  import ToolCallQuestions from './ToolCallQuestions.svelte';
   import type { ToolCall } from './bridge';
   import type { Translate } from './i18n';
   import type { SessionsState } from './sessions.svelte';
@@ -156,7 +157,18 @@
         </div>
       {/if}
 
-      {#if call}
+      {#if call?.questions}
+        <div class="part">
+          <ToolCallQuestions questions={call.questions} answers={call.answers} {t} />
+        </div>
+        <!-- Without answers the output says why: declined, or failed. -->
+        {#if call.answers == null && call.output}
+          <div class="part">
+            <h3>{t('console.tool.output')}</h3>
+            <CodeBlock code={call.output} language="" {t} />
+          </div>
+        {/if}
+      {:else if call}
         {#each call.fields as field (field.name)}
           <div class="part">
             <h3>

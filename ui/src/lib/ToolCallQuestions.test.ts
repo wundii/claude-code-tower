@@ -1,0 +1,63 @@
+import { render, screen } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
+import { createExampleBridge, type ToolCall } from './bridge';
+import { createTranslate } from './i18n';
+import ToolCallParts from './ToolCallParts.svelte';
+
+const asked: ToolCall = {
+  id: 'q1',
+  name: 'AskUserQuestion',
+  fields: [{ name: 'questions', value: '[{"question": "Welche Farbe?"}]', language: '' }],
+  output: null,
+  outputShortened: false,
+  failed: false,
+  questions: [
+    {
+      question: 'Welche Farbe?',
+      header: 'Farbe',
+      multiSelect: false,
+      options: [
+        { label: 'Blau', description: 'kühl' },
+        { label: 'Rot', description: 'warm' },
+      ],
+    },
+  ],
+  answers: null,
+};
+
+async function translate() {
+  return createTranslate((await createExampleBridge().loadAppShell()).texts);
+}
+
+describe('the questions of a tool call', () => {
+  it('show the answers given as in the conversation, not the fields as JSON', async () => {
+    const t = await translate();
+    render(ToolCallParts, {
+      props: { call: { ...asked, output: 'answered', answers: ['Blau'] }, t },
+    });
+
+    expect(screen.getByText('Welche Farbe?')).toBeTruthy();
+    expect(screen.getByText('Blau').closest('.given')).toBeTruthy();
+    expect(screen.queryByText('questions')).toBeNull();
+    expect(screen.queryByText(t('console.tool.output'))).toBeNull();
+  });
+
+  it('show the options without a way to answer while there is no answer', async () => {
+    const t = await translate();
+    render(ToolCallParts, { props: { call: asked, t } });
+
+    expect(screen.getByRole('button', { name: /Rot/ }).closest('fieldset')?.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: t('console.question.submit') })).toBeNull();
+    expect(screen.queryByPlaceholderText(t('console.question.other'))).toBeNull();
+  });
+
+  it('say why there is no answer when the tool tells', async () => {
+    const t = await translate();
+    render(ToolCallParts, {
+      props: { call: { ...asked, output: 'The user declined.', failed: true }, t },
+    });
+
+    expect(screen.getByText(t('console.tool.output'))).toBeTruthy();
+    expect(screen.getByText('The user declined.')).toBeTruthy();
+  });
+});

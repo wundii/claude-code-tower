@@ -577,7 +577,7 @@ impl Conversation {
 
 /// The questions of a request, if it is Claude's tool for asking the user and its input has
 /// the expected shape. Otherwise the request is shown as a plain permission.
-fn questions(tool: &str, input: &Value) -> Option<Vec<Question>> {
+pub(crate) fn questions(tool: &str, input: &Value) -> Option<Vec<Question>> {
     if tool != "AskUserQuestion" {
         return None;
     }

@@ -4,6 +4,8 @@
 
 use serde::Serialize;
 use serde_json::Value;
+
+use crate::conversation::{Question, questions};
 use specta::Type;
 
 /// The most characters of an output that are shown. A build log can be many megabytes.
@@ -23,6 +25,11 @@ pub struct ToolCall {
     /// The output was longer than Tower shows; its end is missing.
     pub output_shortened: bool,
     pub failed: bool,
+    /// The questions, if the call is Claude's tool for asking the user. The UI shows them as
+    /// in the conversation instead of the fields.
+    pub questions: Option<Vec<Question>>,
+    /// The answers the user gave, one per question in their order, once they are known.
+    pub answers: Option<Vec<String>>,
 }
 
 /// One named value of a tool call's input.
@@ -56,7 +63,7 @@ pub fn find(transcript: &str, tool_id: &str) -> Option<ToolCall> {
                 && block["tool_use_id"] == tool_id
                 && let Some(call) = &mut call
             {
-                finish(call, block);
+                finish(call, block, &entry["toolUseResult"]);
             }
         }
     }
@@ -77,6 +84,8 @@ fn started(tool_id: &str, block: &Value) -> Option<ToolCall> {
         })
         .collect();
 
+    let asked = questions(&name, &block["input"]);
+
     Some(ToolCall {
         id: tool_id.to_string(),
         name,
@@ -84,16 +93,32 @@ fn started(tool_id: &str, block: &Value) -> Option<ToolCall> {
         output: None,
         output_shortened: false,
         failed: false,
+        questions: asked,
+        answers: None,
     })
 }
 
-fn finish(call: &mut ToolCall, block: &Value) {
+fn finish(call: &mut ToolCall, block: &Value, tool_use_result: &Value) {
     let output = result_text(&block["content"]);
     let shown: String = output.chars().take(OUTPUT_LIMIT).collect();
 
     call.output_shortened = shown.len() < output.len();
     call.output = Some(shown);
     call.failed = block["is_error"] == true;
+    call.answers = answers(call.questions.as_deref(), &tool_use_result["answers"]);
+}
+
+/// The answers to the questions, in their order, as Claude Code recorded them by question.
+/// `None` unless every question has one.
+fn answers(questions: Option<&[Question]>, recorded: &Value) -> Option<Vec<String>> {
+    questions?
+        .iter()
+        .map(|question| {
+            recorded[question.question.as_str()]
+                .as_str()
+                .map(str::to_string)
+        })
+        .collect()
 }
 
 fn field_text(value: &Value) -> String {
@@ -126,6 +151,22 @@ fn language(tool: &str, field: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_question_call_carries_its_questions_and_the_answers_given() {
+        let asked = r#"{"message":{"content":[{"type":"tool_use","id":"q1","name":"AskUserQuestion","input":{"questions":[{"question":"Welche Farbe?","header":"Farbe","multiSelect":false,"options":[{"label":"Blau","description":"kühl"},{"label":"Rot","description":""}]}]}}]}}"#;
+        let answered = r#"{"message":{"content":[{"type":"tool_result","tool_use_id":"q1","content":"answered","is_error":false}]},"toolUseResult":{"answers":{"Welche Farbe?":"Blau"}}}"#;
+
+        let open = find(asked, "q1").unwrap();
+        let done = find(&format!("{asked}\n{answered}"), "q1").unwrap();
+
+        let questions = open.questions.expect("the questions of the call");
+        assert_eq!(questions[0].question, "Welche Farbe?");
+        assert_eq!(questions[0].options[0].label, "Blau");
+        assert_eq!(open.answers, None);
+        assert_eq!(done.answers, Some(vec!["Blau".to_string()]));
+        assert_eq!(find(USE, "t1").unwrap().questions, None);
+    }
 
     const USE: &str = r#"{"type":"assistant","message":{"content":[{"type":"text","text":"ok"},{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"make test \\\n  && make check","description":"Runs the tests","timeout":5000}}]}}"#;
 

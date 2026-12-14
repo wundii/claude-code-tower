@@ -330,7 +330,9 @@
       ],
       "output": "     1\tRUN := docker compose run --rm tools\n     2\t\n     3\tdev: ## App mit Hot-Reload starten\n     4\t\tdocker compose up dev\n     5\t\n     6\tcheck: ## Format, Lint, Typen\n     7\t\t$(RUN) \"cargo clippy && pnpm lint\"",
       "outputShortened": false,
-      "failed": false
+      "failed": false,
+      "questions": null,
+      "answers": null
     },
     "t2": {
       "id": "t2",
@@ -354,7 +356,9 @@
       ],
       "output": "/bin/bash: Zeile 1: make: Kommando nicht gefunden.\n\nExit code 127",
       "outputShortened": false,
-      "failed": true
+      "failed": true,
+      "questions": null,
+      "answers": null
     }
   },
   "timeline": [

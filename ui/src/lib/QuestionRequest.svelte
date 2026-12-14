@@ -9,12 +9,15 @@
     questions,
     answer,
     t,
-    onAnswer,
+    onAnswer = () => {},
+    readonly = false,
   }: {
     questions: Question[];
     answer: Answer;
     t: Translate;
-    onAnswer: (picked: string[][]) => void;
+    onAnswer?: (picked: string[][]) => void;
+    /** Shown only, as in the commands of a session: nothing can be picked or sent. */
+    readonly?: boolean;
   } = $props();
 
   let picked = $state<string[][]>([]);
@@ -48,14 +51,14 @@
 </script>
 
 <form
-  class="questions {answer.kind}"
+  class="questions {readonly && answer.kind === 'open' ? 'shown' : answer.kind}"
   onsubmit={(event) => {
     event.preventDefault();
     if (complete) onAnswer(result);
   }}
 >
   {#each questions as question, index (index)}
-    <fieldset disabled={answer.kind !== 'open'}>
+    <fieldset disabled={readonly || answer.kind !== 'open'}>
       <legend>
         {#if question.header !== ''}<span class="header">{question.header}</span>{/if}
         <span class="text">{question.question}</span>
@@ -98,18 +101,20 @@
             {/if}
           {/each}
         </div>
-        <input
-          class="own"
-          type="text"
-          placeholder={t('console.question.other')}
-          aria-label={`${question.question} ${t('console.question.other')}`}
-          bind:value={own[index]}
-        />
+        {#if !readonly}
+          <input
+            class="own"
+            type="text"
+            placeholder={t('console.question.other')}
+            aria-label={`${question.question} ${t('console.question.other')}`}
+            bind:value={own[index]}
+          />
+        {/if}
       {/if}
     </fieldset>
   {/each}
 
-  {#if answer.kind === 'open'}
+  {#if answer.kind === 'open' && !readonly}
     <button class="submit" type="submit" disabled={!complete}>
       {t('console.question.submit')}
     </button>
