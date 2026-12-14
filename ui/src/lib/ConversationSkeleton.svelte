@@ -1,34 +1,85 @@
 <script lang="ts">
-  // Stands in for a conversation while it is on its way (spec 0003, LD1): the shapes of a
-  // message of the user and of two answers, with a light that runs over them. It shows only
-  // after a moment, so a conversation that comes at once never flickers.
+  // Stands in for a conversation while it is on its way (spec 0003, LD1): the shapes of what
+  // a conversation is made of, in the places and sizes they have there. A message of the
+  // user, an answer, the lines of tool calls, an answer with a block of code, and once more a
+  // message with its answer. A light runs over the bars. It shows only after a moment, so a
+  // conversation that comes at once never flickers.
   import type { Translate } from './i18n';
 
   let { t }: { t: Translate } = $props();
+
+  /** How wide the name and the argument of a tool line are, in pixels. */
+  const TOOLS = [
+    { name: 34, argument: 260 },
+    { name: 28, argument: 190 },
+    { name: 34, argument: 320 },
+  ];
+
+  /** The lines of the block of code: how far in they start and how wide they are. */
+  const CODE = [
+    { indent: 0, width: 210 },
+    { indent: 18, width: 300 },
+    { indent: 18, width: 170 },
+    { indent: 36, width: 240 },
+    { indent: 0, width: 60 },
+  ];
 </script>
 
+{#snippet text(widths: number[])}
+  <div class="answer">
+    {#each widths as width, index (index)}
+      <span class="skeleton-bar" style:width="{width}%"></span>
+    {/each}
+  </div>
+{/snippet}
+
 <div class="skeleton" role="status" aria-label={t('console.loading')}>
-  <div class="you skeleton-bar"></div>
-  <div class="answer">
-    <span class="skeleton-bar" style:width="92%"></span>
-    <span class="skeleton-bar" style:width="78%"></span>
-    <span class="skeleton-bar" style:width="85%"></span>
-    <span class="skeleton-bar" style:width="40%"></span>
+  <div class="you"><span class="skeleton-bar" style:width="280px"></span></div>
+
+  {@render text([94, 88, 52])}
+
+  {#each TOOLS as tool (tool.argument)}
+    <div class="tool">
+      <i></i>
+      <span class="skeleton-bar" style:width="{tool.name}px"></span>
+      <span class="skeleton-bar" style:width="{tool.argument}px"></span>
+    </div>
+  {/each}
+
+  {@render text([90, 64])}
+
+  <div class="code">
+    {#each CODE as line (line.width)}
+      <span class="skeleton-bar" style:width="{line.width}px" style:margin-left="{line.indent}px"
+      ></span>
+    {/each}
   </div>
-  <div class="you short skeleton-bar"></div>
-  <div class="answer">
-    <span class="skeleton-bar" style:width="88%"></span>
-    <span class="skeleton-bar" style:width="64%"></span>
-  </div>
+
+  {@render text([76])}
+
+  <div class="you"><span class="skeleton-bar" style:width="150px"></span></div>
+
+  {@render text([92, 84, 38])}
 </div>
 
 <style>
+  /* The same gap and the same width as the entries of a conversation. */
   .skeleton {
+    /* Over the conversation and cut at its edge: what does not fit a low window is left out,
+       instead of making the empty conversation scroll. */
+    position: absolute;
+    inset: 24px 28px 0;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 12px;
+    overflow: hidden;
     opacity: 0;
     animation: appear 200ms ease-out 180ms forwards;
+  }
+
+  .skeleton > * {
+    flex: none;
+    max-width: var(--conversation-width);
   }
 
   @keyframes appear {
@@ -37,25 +88,72 @@
     }
   }
 
+  .skeleton-bar {
+    max-width: 100%;
+    height: 11px;
+  }
+
+  /* A message of the user: its bubble at the right, pale, with a line of text in it. */
   .you {
     align-self: flex-end;
-    width: min(420px, 60%);
-    height: 38px;
+    padding: 14px;
+    background: color-mix(in srgb, var(--color-brand-secondary) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
     border-radius: 10px 10px 2px 10px;
   }
 
-  .you.short {
-    width: min(260px, 40%);
+  .you .skeleton-bar {
+    background: color-mix(in srgb, var(--color-brand-secondary) 24%, transparent);
   }
 
+  /* An answer: lines of text as high as a line of the conversation. */
   .answer {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    width: min(720px, 85%);
+    gap: 11px;
+    width: 100%;
+    padding: 5px 0;
   }
 
-  .answer span {
-    height: 14px;
+  /* A tool line: its frame, the dot of its state, its name and what it was called with. */
+  .tool {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    height: 30px;
+    padding: 0 12px;
+    background: var(--color-surface-panel);
+    border: 1px solid var(--color-surface-line);
+    border-radius: 6px;
+  }
+
+  .tool i {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    background: var(--color-surface-line-strong);
+    border-radius: 50%;
+  }
+
+  .tool .skeleton-bar {
+    flex: 0 1 auto;
+    height: 9px;
+  }
+
+  /* A block of code: its frame with lines that start at different depths. */
+  .code {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(560px, 100%);
+    padding: 14px 16px;
+    background: var(--color-surface-panel);
+    border: 1px solid var(--color-surface-line);
+    border-radius: 8px;
+  }
+
+  .code .skeleton-bar {
+    height: 9px;
   }
 </style>
