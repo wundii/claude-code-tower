@@ -9,6 +9,13 @@
   /** How long a button says that its command was copied. */
   const COPIED_MS = 1500;
 
+  /** The rows that stand in while the plugins are checked: how wide a name and a marketplace are. */
+  const PLACEHOLDERS = [
+    { name: 128, marketplace: 150 },
+    { name: 96, marketplace: 172 },
+    { name: 150, marketplace: 118 },
+  ];
+
   /** The id of the plugin whose command was just copied. */
   let copiedId = $state<string | null>(null);
 
@@ -32,12 +39,15 @@
       <span class="summary" role="status">{t('plugins.checking')}</span>
     </header>
     <ul aria-hidden="true">
-      {#each [62, 48, 70] as width (width)}
+      {#each PLACEHOLDERS as row (row.name)}
         <li>
           <div class="line">
-            <span class="skeleton-bar bar" style:width="{width}%"></span>
-            <span class="skeleton-bar bar small"></span>
-            <span class="skeleton-bar bar small"></span>
+            <span class="name"><i class="skeleton-bar" style:width="{row.name}px"></i></span>
+            <span class="marketplace">
+              <i class="skeleton-bar" style:width="{row.marketplace}px"></i>
+            </span>
+            <span class="version"><i class="skeleton-bar" style:width="38px"></i></span>
+            <span class="state skeleton-bar">&nbsp;</span>
           </div>
         </li>
       {/each}
@@ -102,12 +112,13 @@
 {/if}
 
 <style>
-  .bar {
-    height: 12px;
-  }
-
-  .bar.small {
-    width: 52px;
+  /* A row while it checks is laid out like a row with a plugin, so nothing moves when the
+     plugins come: the bars stand where the name, the marketplace and the version will be,
+     and the state is already its pill. */
+  .waiting i {
+    display: inline-block;
+    max-width: 100%;
+    height: 0.72em;
   }
 
   /* The card comes after a moment, so a check that ends at once does not flicker. */
