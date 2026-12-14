@@ -22,6 +22,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Das Detail eines Befehls unter „Befehle“ und in der Timeline zeigt den Aufruf als Ablauf: Aufgerufen mit Beschreibung, Ausgabe mit Zeilenzahl, Ergebnis mit Exit-Code und Dauer; lange Blöcke zeigen 30 Zeilen und klappen den Rest auf
 - fix: Die Markierung der gewählten Session in der Seitenleiste gleitet ohne Stocken, auch während die Unterhaltung lädt
 - feat: Lädt die Unterhaltung einer gewählten Session, stehen Platzhalter in ihrer Form da, statt dass die Fläche leer bleibt
+- feat: Während die Plugins geprüft werden, steht auf der Startseite ihre Karte mit Platzhaltern statt nur einer Zeile Text
 
 ## [0.7.1] - 2026-12-14
 

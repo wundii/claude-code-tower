@@ -90,10 +90,11 @@ describe('PluginUpdates', () => {
     expect(screen.getByText(t('plugins.available_unnamed'))).toBeTruthy();
   });
 
-  it('says that it checks, and shows nothing without plugins', async () => {
+  it('stands in for the plugins with placeholders while it checks', async () => {
     const t = await shown(null, true);
 
     expect(screen.getByRole('status').textContent).toBe(t('plugins.checking'));
+    expect(document.querySelectorAll('.skeleton-bar').length).toBeGreaterThan(0);
   });
 
   it('shows nothing if there are no plugins', async () => {

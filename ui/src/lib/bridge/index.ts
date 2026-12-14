@@ -497,11 +497,13 @@ export function createBridge(): Bridge {
   }
 
   // For screenshots: `?example=empty` starts without projects, `?folder=…` is what the folder
-  // dialog "picks", `?update=available` finds a newer Tower.
+  // dialog "picks", `?update=available` finds a newer Tower, `?plugins=checking` never ends the
+  // check of the plugins.
   const query = new URLSearchParams(window.location.search);
   return createExampleBridge({
     empty: query.get('example') === 'empty',
     folder: query.get('folder') ?? undefined,
     update: query.get('update') === 'available',
+    pluginsChecking: query.get('plugins') === 'checking',
   });
 }

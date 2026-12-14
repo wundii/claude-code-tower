@@ -373,6 +373,13 @@ test('a newer Tower: the mark in the footer opens what is new and how to install
   await expect(page).toHaveScreenshot('update-notice.png');
 });
 
+test('the start page stands in for the plugins while they are checked', async ({ page }) => {
+  await page.goto('/?plugins=checking');
+
+  await expect(page.getByRole('status')).toHaveText('Plugins werden geprüft …');
+  await expect(page).toHaveScreenshot('plugins-checking.png');
+});
+
 test('a project is dragged to another place in the side bar', async ({ page }) => {
   await page.goto('/');
   const names = page.locator('.list > section .project .name');

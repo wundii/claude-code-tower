@@ -25,7 +25,24 @@
 </script>
 
 {#if plugins.checking}
-  <p class="checking" role="status">{t('plugins.checking')}</p>
+  <!-- The card it will be, with bars where the plugins will stand. -->
+  <section class="waiting" aria-label={t('plugins.title')}>
+    <header>
+      <h2>{t('plugins.title')}</h2>
+      <span class="summary" role="status">{t('plugins.checking')}</span>
+    </header>
+    <ul aria-hidden="true">
+      {#each [62, 48, 70] as width (width)}
+        <li>
+          <div class="line">
+            <span class="skeleton-bar bar" style:width="{width}%"></span>
+            <span class="skeleton-bar bar small"></span>
+            <span class="skeleton-bar bar small"></span>
+          </div>
+        </li>
+      {/each}
+    </ul>
+  </section>
 {:else if found !== null}
   <section aria-label={t('plugins.title')}>
     <header>
@@ -85,11 +102,29 @@
 {/if}
 
 <style>
-  .checking {
-    margin: 0;
-    font-size: 12.5px;
+  .bar {
+    height: 12px;
+  }
+
+  .bar.small {
+    width: 52px;
+  }
+
+  /* The card comes after a moment, so a check that ends at once does not flicker. */
+  .waiting {
+    opacity: 0;
+    animation: appear 200ms ease-out 180ms forwards;
+  }
+
+  /* While it checks, nothing is known yet: no colour of a result. */
+  .waiting .summary {
     color: var(--color-text-faint);
-    text-align: center;
+  }
+
+  @keyframes appear {
+    to {
+      opacity: 1;
+    }
   }
 
   section {

@@ -152,7 +152,7 @@ export const EXAMPLE_PLUGINS: PluginCheck = {
 };
 
 export function createExampleBridge(
-  options: { empty?: boolean; folder?: string; update?: boolean } = {},
+  options: { empty?: boolean; folder?: string; update?: boolean; pluginsChecking?: boolean } = {},
 ): Bridge {
   let projects: Project[] = options.empty ? [] : (exampleProjects as Project[]);
 
@@ -510,7 +510,10 @@ export function createExampleBridge(
 
     // The example asks nobody: the footer says nothing about a newer version.
     checkForUpdate: async () => (options.update ? EXAMPLE_UPDATE : null),
-    checkPluginUpdates: async () => (options.empty ? null : EXAMPLE_PLUGINS),
+    checkPluginUpdates: () =>
+      options.pluginsChecking
+        ? new Promise<never>(() => {})
+        : Promise.resolve(options.empty ? null : EXAMPLE_PLUGINS),
 
     // The example has no editor to start.
     openInEditor: async () => {},
