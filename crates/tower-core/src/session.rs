@@ -908,6 +908,37 @@ impl Sessions {
         Ok(())
     }
 
+    /// Puts a message that waits for the end of the turn to another place in the line. The
+    /// `index`-th one goes there if it is still the one with the text `shown`; `to` counts in
+    /// the line without it. If the line moved on meanwhile, nothing changes.
+    ///
+    /// # Errors
+    ///
+    /// Fails if Tower has no such session.
+    pub fn move_queued(
+        &self,
+        session_id: &str,
+        index: usize,
+        shown: &str,
+        to: usize,
+    ) -> Result<(), SessionError> {
+        let mut all = self.shared.lock();
+        let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
+
+        if live
+            .queued
+            .get(index)
+            .is_some_and(|message| message.shown() == shown)
+            && let Some(message) = live.queued.remove(index)
+        {
+            let to = to.min(live.queued.len());
+            live.queued.insert(to, message);
+            self.shared.announce(live);
+        }
+
+        Ok(())
+    }
+
     /// Answers a request for a permission (spec 0001, R1 to R3).
     ///
     /// # Errors
@@ -2136,6 +2167,70 @@ mod tests {
             .unwrap();
 
         assert_eq!(setup.sessions.list()[0].queued, ["Three"]);
+    }
+
+    #[test]
+    fn a_waiting_message_that_is_moved_goes_out_in_its_new_turn() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        for text in ["One", "Two", "Three", "Four"] {
+            setup.sessions.send(&session.id, text).unwrap();
+        }
+
+        setup
+            .sessions
+            .move_queued(&session.id, 2, "Four", 0)
+            .unwrap();
+        assert_eq!(setup.sessions.list()[0].queued, ["Four", "Two", "Three"]);
+
+        setup.claude.print(DONE);
+
+        assert_eq!(setup.sessions.list()[0].queued, ["Two", "Three"]);
+        assert!(setup.claude.sent().last().unwrap().contains("Four"));
+    }
+
+    #[test]
+    fn a_message_moved_past_the_end_is_the_last_one() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        for text in ["One", "Two", "Three"] {
+            setup.sessions.send(&session.id, text).unwrap();
+        }
+
+        setup
+            .sessions
+            .move_queued(&session.id, 0, "Two", 9)
+            .unwrap();
+
+        assert_eq!(setup.sessions.list()[0].queued, ["Three", "Two"]);
+    }
+
+    #[test]
+    fn a_line_that_moved_on_meanwhile_keeps_its_order() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        for text in ["One", "Two", "Three", "Four"] {
+            setup.sessions.send(&session.id, text).unwrap();
+        }
+        setup.claude.print(DONE);
+
+        // The user still saw "Two" first in the line.
+        setup
+            .sessions
+            .move_queued(&session.id, 0, "Two", 2)
+            .unwrap();
+
+        assert_eq!(setup.sessions.list()[0].queued, ["Three", "Four"]);
+    }
+
+    #[test]
+    fn moving_a_message_needs_a_known_session() {
+        let setup = setup();
+
+        assert!(matches!(
+            setup.sessions.move_queued("nobody", 0, "Two", 1),
+            Err(SessionError::UnknownSession)
+        ));
     }
 
     #[test]

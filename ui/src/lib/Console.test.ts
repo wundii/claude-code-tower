@@ -88,6 +88,19 @@ describe('Console', () => {
     expect(screen.getByText(t('console.queued'))).toBeTruthy();
   });
 
+  it('shows messages that wait only with the conversation, not while it loads', async () => {
+    const { sessions, t } = await show('beispiel-2');
+    const { conversation } = sessions;
+
+    sessions.conversation = [];
+    sessions.loadingConversation = true;
+    await waitFor(() => expect(screen.queryByText(t('console.queued'))).toBeNull());
+
+    sessions.loadingConversation = false;
+    sessions.conversation = conversation;
+    expect(await screen.findByText(t('console.queued'))).toBeTruthy();
+  });
+
   it('takes back a message that waits for the end of the turn', async () => {
     const { t } = await show('beispiel-2');
 

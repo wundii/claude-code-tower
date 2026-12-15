@@ -370,6 +370,22 @@ impl Core {
         self.sessions.withdraw_queued(session_id, index, shown)
     }
 
+    /// Puts a message that waits for the end of the turn to another place in the line, if it
+    /// still waits. `to` counts in the line without it.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such session.
+    pub fn move_queued(
+        &self,
+        session_id: &str,
+        index: usize,
+        shown: &str,
+        to: usize,
+    ) -> Result<(), SessionError> {
+        self.sessions.move_queued(session_id, index, shown, to)
+    }
+
     /// Stops one subagent or shell that runs beside the turn of a session. The turn and
     /// all other work go on.
     ///

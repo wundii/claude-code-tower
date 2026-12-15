@@ -324,6 +324,20 @@ export class SessionsState {
     }
   }
 
+  /**
+   * Puts a message of the selected session that waits to the place `to`, counted in the line
+   * without it.
+   */
+  async moveQueued(index: number, shown: string, to: number): Promise<void> {
+    if (this.selectedId === null) return;
+
+    try {
+      await this.#bridge.moveQueued(this.selectedId, index, shown, to);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
   /** Stops one subagent or shell of the selected session. Its turn goes on. */
   async stopTask(taskId: string): Promise<void> {
     if (this.selectedId === null) return;

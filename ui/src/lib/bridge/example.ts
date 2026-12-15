@@ -308,6 +308,14 @@ export function createExampleBridge(
       return;
     }
 
+    // Like the core: while Claude works, a message waits.
+    if (session.state === 'working') {
+      const waiting: Session = { ...session, queued: [...session.queued, text] };
+      sessions = sessions.map((candidate) => (candidate.id === sessionId ? waiting : candidate));
+      sessionListeners.forEach((listener) => listener(waiting));
+      return;
+    }
+
     const added: Entry[] = [
       { kind: 'user', text, sentSeconds: Math.floor(Date.now() / 1000) },
       { kind: 'assistant', text: EXAMPLE_ANSWER, streaming: false },
@@ -579,6 +587,18 @@ export function createExampleBridge(
       if (session.queued[index] !== shown) return;
 
       const queued = session.queued.filter((_, position) => position !== index);
+      const changed: Session = { ...session, queued };
+      sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
+      sessionListeners.forEach((listener) => listener(changed));
+    },
+
+    moveQueued: async (sessionId, index, shown, to) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+      if (session.queued[index] !== shown) return;
+
+      const queued = session.queued.filter((_, position) => position !== index);
+      queued.splice(to, 0, shown);
       const changed: Session = { ...session, queued };
       sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
       sessionListeners.forEach((listener) => listener(changed));

@@ -27,6 +27,7 @@
   import { modeName } from './permissionMode';
   import PermissionRequest from './PermissionRequest.svelte';
   import QuestionRequest from './QuestionRequest.svelte';
+  import QueuedMessages from './QueuedMessages.svelte';
   import QuickAnswers from './QuickAnswers.svelte';
   import TurnActivity from './TurnActivity.svelte';
   import { clearMarks, firstMatchInView, markHits } from './searchMarks';
@@ -76,6 +77,9 @@
   let historySearch = $state<InputHistoryPopup>();
   // Where the arrow keys stand in the earlier inputs, or `null` while the user writes.
   let walk = $state<HistoryWalk | null>(null);
+
+  /** The conversation is on its way; a skeleton stands in for it. */
+  const awaited = $derived(sessions.conversation.length === 0 && sessions.loadingConversation);
 
   const history = $derived(historyOf(sessions.conversation, session?.queued));
 
@@ -471,7 +475,7 @@
           bind:this={scroller}
           onscroll={onScroll}
         >
-          {#if sessions.conversation.length === 0 && sessions.loadingConversation}
+          {#if awaited}
             <ConversationSkeleton {t} />
           {/if}
           <!-- A block of its own: the board leaves with a transition when the first message
@@ -520,21 +524,15 @@
             {/if}
           {/each}
 
-          {#each session?.queued ?? [] as text, index (index)}
-            <div class="entry user queued">
-              {text}
-              <span class="hint">
-                <span>{t('console.queued')}</span>
-                <button
-                  type="button"
-                  class="withdraw"
-                  onclick={() => void sessions.withdrawQueued(index, text)}
-                >
-                  {t('console.withdraw_queued')}
-                </button>
-              </span>
-            </div>
-          {/each}
+          <!-- They come with the conversation they belong to, not before it. -->
+          {#if session && session.queued.length > 0 && !awaited}
+            <QueuedMessages
+              messages={session.queued}
+              {t}
+              onWithdraw={(index, text) => void sessions.withdrawQueued(index, text)}
+              onMove={(index, text, to) => sessions.moveQueued(index, text, to)}
+            />
+          {/if}
         </div>
       {/key}
 
@@ -842,37 +840,6 @@
     );
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 60%, transparent);
     border-radius: 10px 10px 2px 10px;
-  }
-
-  .queued {
-    opacity: 0.6;
-    border-style: dashed;
-  }
-
-  .hint {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-    margin-top: 4px;
-    font-size: 11px;
-    color: var(--color-text-muted);
-  }
-
-  /* Takes back a message that waits: plain until it is pointed at. */
-  .withdraw {
-    padding: 0;
-    font: inherit;
-    color: var(--color-text-muted);
-    text-decoration: underline dotted;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .withdraw:hover,
-  .withdraw:focus-visible {
-    color: var(--color-text-strong);
-    text-decoration-style: solid;
   }
 
   /* An answer is as wide as its text, or as its widest table (up to 85 % of the

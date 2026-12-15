@@ -33,6 +33,7 @@
     "console.composer.send": "Senden",
     "console.queued": "wartet, bis Claude fertig ist",
     "console.withdraw_queued": "Nicht mehr senden",
+    "console.move_queued": "Verschieben (ziehen oder Pfeiltasten)",
     "console.tool.running": "läuft",
     "console.tool.failed": "fehlgeschlagen",
     "console.tool.browse": "Im Browser öffnen",

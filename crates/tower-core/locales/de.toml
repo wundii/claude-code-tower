@@ -83,6 +83,7 @@ hint = "Wähle links eine Session, um ihre Konsole zu sehen."
 loading = "Unterhaltung lädt …"
 queued = "wartet, bis Claude fertig ist"
 withdraw_queued = "Nicht mehr senden"
+move_queued = "Verschieben (ziehen oder Pfeiltasten)"
 
 [console.fresh]
 title = "Schon gewusst?"

@@ -118,6 +118,11 @@ export const commands = {
 	stopTurn: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("stop_turn", { sessionId }, options),
 	/**  Takes back a message that waits for the end of the turn, if it still waits. */
 	withdrawQueued: (sessionId: string, index: number, shown: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("withdraw_queued", { sessionId, index, shown }, options),
+	/**
+	 *  Puts a message that waits for the end of the turn to another place in the line, if it
+	 *  still waits. `to` counts in the line without it.
+	 */
+	moveQueued: (sessionId: string, index: number, shown: string, to: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("move_queued", { sessionId, index, shown, to }, options),
 	/**  Stops one subagent or shell that runs beside the turn of a session. */
 	stopTask: (sessionId: string, taskId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("stop_task", { sessionId, taskId }, options),
 	/**  Changes how much the session does without asking. */
@@ -1661,7 +1666,7 @@ export type TextKey = "app.name" |
 /**  Takes `{path}`. */
 "projects.error.not_a_folder" | "projects.error.storage" | "toast.dismiss" | "sessions.new.open" | 
 /**  Takes `{name}`. */
-"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
+"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
 /**  Takes `{count}`. */
 "console.tool.output_lines" | 
 /**  Takes `{code}`. */

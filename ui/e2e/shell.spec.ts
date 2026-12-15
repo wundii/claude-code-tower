@@ -429,6 +429,26 @@ test('a conversation nobody has written in yet shows the departure board', async
   await expect(page).toHaveScreenshot('conversation-empty.png');
 });
 
+test('messages that wait are put into another order', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Schreib Tests für die Projektliste').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Danach bitte die Docs.');
+  await field.press('Enter');
+  const handles = page.getByRole('button', { name: /^Verschieben/ });
+  await expect(handles).toHaveCount(2);
+
+  const first = (await handles.first().boundingBox())!;
+  await handles.last().hover();
+  await page.mouse.down();
+  await page.mouse.move(first.x, first.y - 30, { steps: 5 });
+  await expect(page).toHaveScreenshot('queued-dragging.png');
+  await page.mouse.up();
+
+  const waiting = page.getByText('wartet, bis Claude fertig ist').locator('../..');
+  await expect(waiting.first()).toContainText('Danach bitte die Docs.');
+});
+
 test('setting up dictation from the Tower menu', async ({ page }) => {
   await page.goto('/');
 

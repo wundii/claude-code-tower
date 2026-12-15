@@ -260,6 +260,11 @@ export interface Bridge {
    */
   withdrawQueued(sessionId: string, index: number, shown: string): Promise<void>;
   /**
+   * Puts the `index`-th message that waits to the place `to`, counted in the line without it,
+   * if it is still the one with the text `shown`. Rejects with a `SessionError`.
+   */
+  moveQueued(sessionId: string, index: number, shown: string, to: number): Promise<void>;
+  /**
    * Stops one subagent or shell that runs beside the turn of the session. The turn and all
    * other work go on. Rejects with a `SessionError`.
    */
@@ -462,6 +467,9 @@ const tauriBridge: Bridge = {
   },
   withdrawQueued: async (sessionId, index, shown) => {
     await commands.withdrawQueued(sessionId, index, shown);
+  },
+  moveQueued: async (sessionId, index, shown, to) => {
+    await commands.moveQueued(sessionId, index, shown, to);
   },
   setPermissionMode: (sessionId, mode) => commands.setPermissionMode(sessionId, mode),
   nextPermissionMode: (sessionId) => commands.nextPermissionMode(sessionId),
