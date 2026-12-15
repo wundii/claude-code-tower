@@ -23,7 +23,7 @@ Tower ersetzt Claude Code nicht. Es startet und steuert das Claude Code, das auf
 - **Verbrauch und Kontext.** 5-Stunden- und Wochenlimit des Accounts, dazu je Session Modell, Kontext-Füllstand und Kosten. Ab 80 % bietet Tower `/compact` an.
 - **Echtes Terminal bei Bedarf.** Jede Session lässt sich an ein Terminal übergeben, für alles, was die eigene Darstellung nicht abbildet.
 - **Suche** in einer Session (Strg+F) und über alle Sessions.
-- **Hinweise auf Updates.** Tower prüft beim Start, ob es eine neue Version von Tower oder neue Stände deiner Claude-Code-Plugins gibt.
+- **Hinweise auf Updates.** Tower prüft beim Start und bei einem Klick auf die Versionsnummer, ob es eine neue Version von Tower oder neue Stände deiner Claude-Code-Plugins gibt.
 
 ![Bilder in der Unterhaltung: zwei gelesene als Streifen, ein geändertes SVG vorher und nachher nebeneinander](assets/readme/pictures.png)
 

@@ -10,18 +10,20 @@
   let {
     found,
     own,
+    open = $bindable(false),
     t,
   }: {
     found: Extract<UpdateState, { kind: 'available' }>;
     /** The version of this Tower. */
     own: string;
+    /** The panel is shown. */
+    open?: boolean;
     t: Translate;
   } = $props();
 
   /** How long the button says that the command was copied. */
   const COPIED_MS = 1500;
 
-  let open = $state(false);
   let copied = $state(false);
   let button = $state<HTMLButtonElement>();
   let panel = $state<HTMLDivElement>();

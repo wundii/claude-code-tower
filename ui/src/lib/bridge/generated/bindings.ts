@@ -94,8 +94,8 @@ export const commands = {
 	 */
 	openPage: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("open_page", { path }, options),
 	/**
-	 *  Whether there is a newer Tower than this one (spec 0002, U1). `None` if that cannot be
-	 *  found out. Runs beside the start; nothing waits for it.
+	 *  Whether there is a newer Tower than this one (spec 0002, U1 and U7). `None` if that
+	 *  cannot be found out. Runs beside everything else; nothing waits for it.
 	 */
 	checkForUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<UpdateState_Serialize | null>("check_for_update", undefined, options),
 	/**
@@ -1892,7 +1892,7 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "footer.working" | 
 /**  Takes `{megabytes}`. */
-"footer.memory" | "footer.update_current" | 
+"footer.memory" | "footer.update_current" | "footer.update_ask" | "footer.update_checking" | "footer.update_unknown" | 
 /**  Takes `{version}`. */
 "footer.update_available" | 
 /**  Takes `{version}`. */

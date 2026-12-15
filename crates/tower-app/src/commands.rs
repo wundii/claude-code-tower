@@ -395,8 +395,8 @@ pub fn load_file_image(
     core.file_image(document_path.as_deref().map(Path::new), &path)
 }
 
-/// Whether there is a newer Tower than this one (spec 0002, U1). `None` if that cannot be
-/// found out. Runs beside the start; nothing waits for it.
+/// Whether there is a newer Tower than this one (spec 0002, U1 and U7). `None` if that
+/// cannot be found out. Runs beside everything else; nothing waits for it.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]

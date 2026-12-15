@@ -1,7 +1,6 @@
-//! Whether there is a newer Tower than this one (spec 0002, U1 to U6). Tower asks GitHub once
-//! for its newest release and compares the versions. It loads and installs nothing, and it
-//! sends nothing about the user. If the question cannot be asked or answered, nothing
-//! happens.
+//! Whether there is a newer Tower than this one (spec 0002, U1 to U7). Tower asks GitHub for
+//! its newest release, at the start and when the user wants to know, and compares the
+//! versions. It loads and installs nothing, and it sends nothing about the user.
 
 use std::process::{Command, Stdio};
 

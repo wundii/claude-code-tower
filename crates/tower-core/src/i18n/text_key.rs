@@ -734,6 +734,12 @@ pub enum TextKey {
     FooterMemory,
     #[serde(rename = "footer.update_current")]
     FooterUpdateCurrent,
+    #[serde(rename = "footer.update_ask")]
+    FooterUpdateAsk,
+    #[serde(rename = "footer.update_checking")]
+    FooterUpdateChecking,
+    #[serde(rename = "footer.update_unknown")]
+    FooterUpdateUnknown,
     /// Takes `{version}`.
     #[serde(rename = "footer.update_available")]
     FooterUpdateAvailable,
@@ -1059,7 +1065,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 467] = [
+    pub const ALL: [TextKey; 470] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1386,6 +1392,9 @@ impl TextKey {
         TextKey::FooterWorking,
         TextKey::FooterMemory,
         TextKey::FooterUpdateCurrent,
+        TextKey::FooterUpdateAsk,
+        TextKey::FooterUpdateChecking,
+        TextKey::FooterUpdateUnknown,
         TextKey::FooterUpdateAvailable,
         TextKey::FooterUpdateTitle,
         TextKey::FooterUpdateOwn,
@@ -1861,6 +1870,9 @@ impl TextKey {
             TextKey::FooterWorking => "footer.working",
             TextKey::FooterMemory => "footer.memory",
             TextKey::FooterUpdateCurrent => "footer.update_current",
+            TextKey::FooterUpdateAsk => "footer.update_ask",
+            TextKey::FooterUpdateChecking => "footer.update_checking",
+            TextKey::FooterUpdateUnknown => "footer.update_unknown",
             TextKey::FooterUpdateAvailable => "footer.update_available",
             TextKey::FooterUpdateTitle => "footer.update_title",
             TextKey::FooterUpdateOwn => "footer.update_own",

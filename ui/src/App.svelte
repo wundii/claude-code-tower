@@ -146,6 +146,18 @@
   $effect(() => memory.watch());
   // Once, at the start: is there a newer Tower?
   $effect(() => void update.check());
+
+  let updateShown = $state(false);
+
+  /** The user wants to know whether there is a newer Tower: what is new opens by itself. */
+  async function askForUpdate() {
+    if (update.asking) return;
+
+    const found = await update.ask();
+    if (found === null) toasts.show('error', t('footer.update_unknown'));
+    updateShown = found?.kind === 'available';
+  }
+
   $effect(() => void plugins.check());
 
   const t = $derived(createTranslate(shell.texts));
@@ -574,11 +586,22 @@
   </div>
 
   <footer>
-    <span>{t('app.version', { version: shell.version })}</span>
-    {#if update.found?.kind === 'current'}
-      <span class="update">{t('footer.update_current')}</span>
-    {:else if update.found?.kind === 'available'}
-      <UpdateNotice found={update.found} own={shell.version} {t} />
+    <button
+      class="version"
+      type="button"
+      title={t('footer.update_ask')}
+      aria-busy={update.asking}
+      onclick={() => void askForUpdate()}
+    >
+      <span>{t('app.version', { version: shell.version })}</span>
+      {#if update.asking}
+        <span>{t('footer.update_checking')}</span>
+      {:else if update.found?.kind === 'current'}
+        <span>{t('footer.update_current')}</span>
+      {/if}
+    </button>
+    {#if update.found?.kind === 'available'}
+      <UpdateNotice found={update.found} own={shell.version} bind:open={updateShown} {t} />
     {/if}
     {#if memory.megabytes !== null}
       <span class="memory">{t('footer.memory', { megabytes: `${memory.megabytes}` })}</span>
@@ -1026,6 +1049,21 @@
     color: var(--color-text-muted);
     background: var(--color-surface-chrome);
     border-top: 1px solid var(--color-surface-line);
+  }
+
+  .version {
+    display: flex;
+    gap: 18px;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .version:hover {
+    color: var(--color-text-strong);
   }
 
   .counts {

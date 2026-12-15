@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: Ein Klick auf die Versionsnummer oder „aktuell“ in der Fußzeile sucht nach einer neuen Version und zeigt gleich, was sie bringt
+
 ## [0.10.0] - 2026-12-15
 
 - feat: „Diktat sofort senden“ unter „Diktieren“ im Menü schickt die Nachricht nach dem Diktieren gleich ab; voreingestellt ist es aus

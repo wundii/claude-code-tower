@@ -398,6 +398,14 @@ test('a newer Tower: the mark in the footer opens what is new and how to install
   await expect(page).toHaveScreenshot('update-notice.png');
 });
 
+test('a click on the version looks for a newer Tower and opens what is new', async ({ page }) => {
+  await page.goto('/?update=available');
+
+  await page.getByTitle('Klicken, um nach einer neuen Version zu suchen').click();
+
+  await expect(page.getByRole('dialog', { name: 'Tower 0.6.0' })).toBeVisible();
+});
+
 test('the start page stands in for the plugins while they are checked', async ({ page }) => {
   await page.goto('/?plugins=checking');
 

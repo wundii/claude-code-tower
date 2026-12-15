@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App.svelte';
 import { AccountsState } from './lib/accounts.svelte';
-import { createExampleBridge } from './lib/bridge';
+import { createExampleBridge, EXAMPLE_UPDATE } from './lib/bridge';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
@@ -463,6 +464,47 @@ describe('App', () => {
 
     const t = createTranslate(all.shell.texts);
     expect(screen.getByText(t('footer.update_available', { version: '9.9.9' }))).toBeTruthy();
+  });
+
+  it('looks for a newer version on a click on its own and opens what is new', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    vi.spyOn(all.update, 'ask').mockImplementation(async () => (all.update.found = EXAMPLE_UPDATE));
+
+    await fireEvent.click(screen.getByTitle(t('footer.update_ask')));
+
+    expect(
+      await screen.findByRole('dialog', { name: t('footer.update_title', { version: '0.6.0' }) }),
+    ).toBeTruthy();
+  });
+
+  it('says next to the version that it is being checked and then that it is the newest', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    const version = screen.getByTitle(t('footer.update_ask'));
+
+    all.update.asking = true;
+    await tick();
+    const during = version.textContent;
+    all.update.asking = false;
+    all.update.found = { kind: 'current' };
+    await tick();
+
+    expect(during).toContain(t('footer.update_checking'));
+    expect(version.textContent).toContain(t('footer.update_current'));
+    expect(version.textContent).not.toContain(t('footer.update_checking'));
+  });
+
+  it('says it when the user asked for a newer version and nothing could be found out', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+
+    await fireEvent.click(screen.getByTitle(t('footer.update_ask')));
+
+    expect(await screen.findByText(t('footer.update_unknown'))).toBeTruthy();
   });
 
   it('shows in the footer how much memory Tower uses', async () => {
