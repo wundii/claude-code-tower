@@ -2,13 +2,16 @@
   // The window's frame: header, the side bar with the projects on the left, the console of
   // the selected session on the right, footer. The line between side bar and console can be
   // dragged.
-  import type { AppShell, Session, TextKey, WindowFrame } from './lib/bridge';
+  import type { AppShell, Project, Session, TextKey, WindowFrame } from './lib/bridge';
   import AccountsDialog from './lib/AccountsDialog.svelte';
   import type { AccountsState } from './lib/accounts.svelte';
   import Console from './lib/Console.svelte';
   import EmptyState from './lib/EmptyState.svelte';
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
   import FileViewer from './lib/FileViewer.svelte';
+  import GitLog from './lib/GitLog.svelte';
+  import type { GitLogState } from './lib/gitLog.svelte';
+  import type { GitLogWidths } from './lib/gitLogWidths.svelte';
   import FavoritesDialog from './lib/FavoritesDialog.svelte';
   import FavoritesList from './lib/FavoritesList.svelte';
   import type { FavoritesState } from './lib/favorites.svelte';
@@ -79,6 +82,9 @@
     sessionFiles,
     conflicts,
     file,
+    gitLog,
+    gitLogWidths,
+    gitLogSplit,
     memory,
     update,
     plugins,
@@ -115,6 +121,11 @@
     sessionFiles: SessionFilesState;
     conflicts: FileConflictsState;
     file: FileViewState;
+    /** The branches and the history of a project. */
+    gitLog: GitLogState;
+    gitLogWidths?: GitLogWidths;
+    /** Whether a diff of the log stands side by side. */
+    gitLogSplit?: KeptSwitch;
     memory: MemoryState;
     update: UpdateState;
     /** Whether the plugins of Claude Code are up to date, shown on the start page. */
@@ -308,6 +319,20 @@
     return !found.runningOutside || sessions.list.some((session) => session.id === found.sessionId);
   }
 
+  /** The log takes the place of a file that is shown. */
+  async function openGitLog({ path, name }: Project) {
+    await gitLog.show({ path, name });
+    file.close();
+  }
+
+  // The log belongs to its project: another one closes it (spec 0021, O4).
+  $effect(() => {
+    const path = selectedProject?.path;
+    untrack(() => {
+      if (gitLog.project !== null && gitLog.project.path !== path) gitLog.close();
+    });
+  });
+
   function count(state: SessionState): string {
     return `${sessions.asking(state)}`;
   }
@@ -319,6 +344,7 @@
     void projects.load();
     void usage.load();
     if (views.view === 'files') void sessionFiles.refresh();
+    void gitLog.refresh();
   }}
   onkeydown={onShortcut}
 />
@@ -379,7 +405,13 @@
     {#if selectedProject}
       <span class="project">{selectedProject.name}</span>
       {#if selectedProject.branch !== null}
-        <span class="branch">
+        <button
+          type="button"
+          class="branch"
+          title={t('git_log.open', { name: selectedProject.name })}
+          aria-label={t('git_log.open', { name: selectedProject.name })}
+          onclick={() => void openGitLog(selectedProject)}
+        >
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
             <circle cx="3" cy="2.5" r="1.5" stroke="currentColor" />
             <circle cx="3" cy="9.5" r="1.5" stroke="currentColor" />
@@ -387,7 +419,7 @@
             <path d="M3 4v4M9 5.5c0 2-3 1.5-6 2.5" stroke="currentColor" />
           </svg>
           {selectedProject.branch}
-        </span>
+        </button>
       {/if}
     {/if}
     <span class="spacer"></span>
@@ -592,6 +624,7 @@
             onNewSession={() => newSession.open(project)}
             onTimeline={() => void timeline.openProject(project)}
             onStashes={() => void stashes.open(project)}
+            onGitLog={() => void openGitLog(project)}
           />
         </div>
       {:else}
@@ -600,6 +633,18 @@
             <EmptyState title={t('console.empty.title')} hint={t('console.empty.hint')} />
           </div>
           <PluginUpdates {plugins} {t} />
+        </div>
+      {/if}
+      {#if gitLog.project !== null}
+        <div class="file" transition:slideFromRight={{ duration: 320 }}>
+          <GitLog
+            log={gitLog}
+            widths={gitLogWidths}
+            split={gitLogSplit}
+            locale={shell.locale}
+            {t}
+            onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
+          />
         </div>
       {/if}
       {#if file.path !== null}
@@ -809,19 +854,6 @@
     color: var(--color-text-muted);
   }
 
-  .branch {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: -4px;
-    padding: 2px 9px;
-    font-family: var(--font-code);
-    font-size: 12px;
-    color: var(--color-brand-secondary-end);
-    border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
-    border-radius: 999px;
-  }
-
   .spacer {
     flex: 1;
   }
@@ -846,6 +878,28 @@
   header button:hover:not(:disabled) {
     color: var(--color-text-strong);
     border-color: var(--color-brand-primary);
+  }
+
+  header .branch {
+    height: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: -4px;
+    padding: 2px 9px;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-brand-secondary-end);
+    background: none;
+    border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  header .branch:hover:not(:disabled) {
+    color: var(--color-brand-secondary-end);
+    border-color: var(--color-brand-secondary-end);
+    background: color-mix(in srgb, var(--color-brand-secondary-end) 15%, transparent);
   }
 
   header button:disabled {

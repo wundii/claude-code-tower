@@ -41,6 +41,7 @@ mod composer;
 mod dictation;
 mod favorites;
 mod files;
+mod git_log;
 mod links;
 mod search;
 mod usage;

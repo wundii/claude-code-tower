@@ -820,6 +820,14 @@ fn generated_example_file_is_up_to_date() {
 }
 
 #[test]
+fn generated_example_git_log_is_up_to_date() {
+    assert_up_to_date(
+        "example-git-log.json",
+        &pretty_json(&crate::example_git_log::example_git_log()),
+    );
+}
+
+#[test]
 fn generated_example_stashes_are_up_to_date() {
     assert_up_to_date("example-stashes.json", &example_stashes());
 }

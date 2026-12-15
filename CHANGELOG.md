@@ -9,7 +9,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Ein Klick auf die Versionsnummer oder „aktuell“ in der Fußzeile sucht nach einer neuen Version und zeigt gleich, was sie bringt
 - feat: Endet ein Diktat mit dem Wort „senden“, geht die Nachricht nach zwei Sekunden ohne dieses Wort ab, auch wenn „Diktat sofort senden“ aus ist; Esc oder Weitertippen stoppt sie
 - fix: Unter „Dateien“ steht bei „Geändert“ auch, was ein Bash-Befehl oder ein Skript geändert hat
-- feat: Ein Stern neben einer Antwort merkt sie als Favorit; wiederzufinden im Reiter „Favoriten“ der Session und für alle Sessions im Menü, auch wenn der Verlauf nicht mehr da ist
+- feat: Ein Stern neben einer Antwort merkt sie als Favorit; wiederzufinden im Reiter „Favoriten“ der Session und für alle Sessions im Menü, auch wenn der Verlauf nicht mehr da ist; angepinnte Favoriten stehen oben
 - fix: Von Hand verschobene oder gelöschte Dateien stehen unter „Dateien“ nicht mehr am alten Ort; die Liste liest sich neu, sobald Tower wieder im Vordergrund ist
 - feat: „Dateien“ zeigt mit „Branch ab …“ alles, was sich seit dem Abzweigen geändert hat; die Filter „Alle“ und „Nur laut Git“ entfallen
 - feat: Die Suche in der Unterhaltung findet auch Dateien und Zeilen, die ein Bash-Befehl geändert hat
@@ -17,6 +17,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Ein Klick auf eine Datei oder eine Zeilenangabe in den Dateiänderungen von Bash springt zu den geänderten Zeilen
 - feat!: „In PhpStorm öffnen“ entfällt überall
 - feat: Links öffnen in einem bestimmten Browser und Profil, für einzelne Domains in einem anderen Profil; einzustellen im Menü unter „Links öffnen“
+- feat: Ein Klick auf den Branch öffnet das Git-Log des Projekts: alle Branches und Tags, der Verlauf als Graph, jeder Commit mit seinen Dateien und Diffs (untereinander oder nebeneinander), dazu Suche und Filter nach Branch, Autor, Datum und Pfad
+- fix: „Dateiänderungen von Bash zeigen“ lässt beim Umschalten die Stelle in der Unterhaltung stehen, statt nach oben zu springen
 
 ## [0.10.0] - 2026-12-15
 

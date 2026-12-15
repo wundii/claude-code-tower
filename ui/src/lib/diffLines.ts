@@ -82,6 +82,48 @@ export function firstLines(rows: DiffRow[], most = Infinity): DiffRow[] {
   return end < 0 ? rows : rows.slice(0, end);
 }
 
+/** A row of a diff with the old state on the left and the new one on the right. */
+export type SplitRow =
+  (DiffRow & { kind: 'section' }) | { kind: 'pair'; left: DiffRow | null; right: DiffRow | null };
+
+/**
+ * The rows side by side: lines that went stand next to those that came in their place, and
+ * what is longer has nothing beside it. `index` is where a section stood in the rows.
+ */
+export function splitRows(rows: DiffRow[]): { row: SplitRow; index: number }[] {
+  const result: { row: SplitRow; index: number }[] = [];
+  let removed: DiffRow[] = [];
+  let added: DiffRow[] = [];
+
+  function pairUp(index: number) {
+    for (let at = 0; at < Math.max(removed.length, added.length); at += 1) {
+      const row: SplitRow = { kind: 'pair', left: removed[at] ?? null, right: added[at] ?? null };
+      result.push({ row, index });
+    }
+    removed = [];
+    added = [];
+  }
+
+  rows.forEach((row, index) => {
+    if (row.kind === 'removed') {
+      // Lines that went after others came begin a change of their own.
+      if (added.length > 0) pairUp(index);
+      removed.push(row);
+    } else if (row.kind === 'added') {
+      added.push(row);
+    } else {
+      pairUp(index);
+      result.push({
+        row: row.kind === 'section' ? row : { kind: 'pair', left: row, right: row },
+        index,
+      });
+    }
+  });
+  pairUp(rows.length);
+
+  return result;
+}
+
 const LINE_HEIGHT = 20;
 /** A section with the room around it; above the first one there is none. */
 const SECTION_HEIGHT = 40;

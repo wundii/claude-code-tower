@@ -1,0 +1,49 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const PROJECT = 'claude-code-tower';
+
+/** Opens the log of the first project from the branch in its overview. */
+async function openLog(page: Page) {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page
+    .getByRole('button', { name: `Git-Log von ${PROJECT} öffnen` })
+    .first()
+    .click();
+  await expect(page.getByRole('region', { name: 'Git-Log' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Projektübersicht zeigt/ })).toBeInViewport();
+}
+
+test('the Git log shows branches, the graph and the checked out commit', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openLog(page);
+
+  await expect(page).toHaveScreenshot('git-log.png');
+});
+
+test('the Git log narrows its history and shows the filters as chips', async ({ page }) => {
+  await openLog(page);
+
+  await page.getByRole('button', { name: 'Autor' }).click();
+  await page.getByLabel('Grace Muster').check();
+  await expect(page.getByRole('option')).toHaveCount(9);
+  await expect(page).toHaveScreenshot('git-log-filters.png');
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'Git-Log' })).toBeVisible();
+});
+
+test('the Git log shows how a file differs in a commit', async ({ page }) => {
+  await openLog(page);
+
+  await page.getByRole('button', { name: /project\.rs/ }).click();
+  await expect(page.getByText('changes.truncate(count);')).toBeVisible();
+  await expect(page).toHaveScreenshot('git-log-diff.png');
+
+  await page.getByRole('button', { name: 'Nebeneinander' }).click();
+  await expect(page).toHaveScreenshot('git-log-diff-split.png');
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'Git-Log' })).toBeHidden();
+});

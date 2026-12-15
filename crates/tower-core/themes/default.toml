@@ -61,3 +61,14 @@ comment = "#7f848e"
 function = "#61afef"
 type = "#e5c07b"
 variable = "#e06c75"
+
+# The lanes of the graph in the Git log.
+[colors.lanes]
+one = "#29d3ff"
+two = "#ff6fb1"
+three = "#ffd75e"
+four = "#5cf2c8"
+five = "#b89cff"
+six = "#ffb86b"
+seven = "#7aa2ff"
+eight = "#c3e88d"

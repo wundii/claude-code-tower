@@ -4,7 +4,7 @@
   // What cannot be taken apart into rows stands there as text. Like a code block it has the
   // editor's colours ("One Dark"), each line coloured by the language of the file.
   import CodeBlock from './CodeBlock.svelte';
-  import { diffLines, firstLines, type SectionPlace } from './diffLines';
+  import { diffLines, firstLines, splitRows, type DiffRow, type SectionPlace } from './diffLines';
   import { highlight } from './highlight';
   import type { Translate } from './i18n';
   import { placeOfSection, type LinePlace } from './linePlace';
@@ -14,6 +14,7 @@
     language = '',
     most,
     onPlace,
+    split = false,
     t,
   }: {
     diff: string;
@@ -23,6 +24,8 @@
     most?: number;
     /** Shows the file at the lines of a section. Without it a section only names them. */
     onPlace?: (place: LinePlace) => void;
+    /** The old state on the left and the new one on the right, instead of line below line. */
+    split?: boolean;
     t: Translate;
   } = $props();
 
@@ -43,36 +46,74 @@
   }
 </script>
 
+{#snippet section(row: DiffRow & { kind: 'section' }, index: number)}
+  {@const place = lines ? placeOfSection(lines.rows, index) : null}
+  <div class="section">
+    {#if onPlace && place}
+      <button type="button" class="place" onclick={() => onPlace(place)}>
+        {placeText(row.place)}
+      </button>
+    {:else}
+      <span class="place">{placeText(row.place)}</span>
+    {/if}
+    <span class="context">{row.context}</span>
+  </div>
+{/snippet}
+
+{#snippet content(kind: DiffRow['kind'], text: string)}
+  {@const html = highlight(text, language)}
+  <span class="sign">{kind === 'added' ? '+' : kind === 'removed' ? '−' : ''}</span>
+  {#if html !== null}
+    <!-- The HTML comes from highlight(), which escapes everything but its own spans. -->
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+    <span class="text">{@html html}</span>
+  {:else}
+    <span class="text">{text}</span>
+  {/if}
+{/snippet}
+
+{#snippet half(row: DiffRow | null, side: 'old' | 'new')}
+  {#if row === null || row.kind === 'section'}
+    <div class="line nothing"></div>
+  {:else}
+    <div class="line {row.kind}">
+      <span class="number">
+        {side === 'old' && row.kind !== 'added'
+          ? row.oldLine
+          : row.kind !== 'removed'
+            ? row.newLine
+            : ''}
+      </span>
+      {@render content(row.kind, row.text)}
+    </div>
+  {/if}
+{/snippet}
+
 {#if lines === null}
   <div class="raw"><CodeBlock code={diff} language="diff" {t} /></div>
+{:else if split}
+  <div class="diff split syntax {language.toLowerCase()}">
+    {#each splitRows(rows) as { row, index }, at (at)}
+      {#if row.kind === 'section'}
+        {@render section(row, index)}
+      {:else}
+        <div class="pair">
+          {@render half(row.left, 'old')}
+          {@render half(row.right, 'new')}
+        </div>
+      {/if}
+    {/each}
+  </div>
 {:else}
   <div class="diff syntax {language.toLowerCase()}">
     {#each rows as row, index (index)}
       {#if row.kind === 'section'}
-        {@const place = lines ? placeOfSection(lines.rows, index) : null}
-        <div class="section">
-          {#if onPlace && place}
-            <button type="button" class="place" onclick={() => onPlace(place)}>
-              {placeText(row.place)}
-            </button>
-          {:else}
-            <span class="place">{placeText(row.place)}</span>
-          {/if}
-          <span class="context">{row.context}</span>
-        </div>
+        {@render section(row, index)}
       {:else}
-        {@const html = highlight(row.text, language)}
         <div class="line {row.kind}">
           <span class="number">{row.kind === 'added' ? '' : row.oldLine}</span>
           <span class="number">{row.kind === 'removed' ? '' : row.newLine}</span>
-          <span class="sign">{row.kind === 'added' ? '+' : row.kind === 'removed' ? '−' : ''}</span>
-          {#if html !== null}
-            <!-- The HTML comes from highlight(), which escapes everything but its own spans. -->
-            <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-            <span class="text">{@html html}</span>
-          {:else}
-            <span class="text">{row.text}</span>
-          {/if}
+          {@render content(row.kind, row.text)}
         </div>
       {/if}
     {/each}
@@ -120,6 +161,35 @@
     padding-right: 24px;
     color: var(--color-editor-text);
     white-space: pre;
+  }
+
+  /* Side by side there is half the room, so long lines go on in the next one. */
+  .split {
+    width: auto;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pair .line {
+    min-width: 0;
+  }
+
+  .pair .line:last-child {
+    border-left: 1px solid var(--color-editor-line);
+  }
+
+  .pair .text {
+    min-width: 0;
+    padding-right: 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .nothing {
+    background: color-mix(in srgb, var(--color-editor-gutter) 70%, transparent);
   }
 
   /* As in an editor: the line is tinted, its code keeps the colours of its language. */

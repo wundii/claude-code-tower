@@ -602,6 +602,50 @@ test('the pictures Claude read and changed in the conversation', async ({ page }
   await expect(page.getByText('200 × 200 px')).toBeVisible();
 });
 
+test('switching the files of Bash commands keeps the place in the conversation', async ({
+  page,
+}) => {
+  await page.goto('/');
+  // Like the engine of the window, which does not hold the place by itself.
+  await page.addStyleTag({ content: '* { overflow-anchor: none !important }' });
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Räum die Skripte auf');
+  await field.press('Enter');
+  await expect(page.locator('.changes')).toHaveCount(1);
+  const view = page.locator('.conversation');
+  const belowView = () =>
+    view.evaluate((all) => Math.round(all.scrollHeight - all.scrollTop - all.clientHeight));
+  const toggle = async () => {
+    await page.getByRole('button', { name: 'Menü', exact: true }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'Dateiänderungen von Bash zeigen' }).click();
+  };
+  await expect.poll(belowView).toBeLessThan(2);
+
+  await toggle();
+  await expect(page.locator('.changes')).toHaveCount(0);
+  await expect.poll(belowView).toBeLessThan(2);
+
+  await toggle();
+  await expect(page.locator('.changes')).toHaveCount(1);
+  await expect.poll(belowView).toBeLessThan(2);
+
+  // Further down than the changes, the entry in sight stays where it is.
+  for (let more = 0; more < 8; more += 1) {
+    await field.fill(`Danke ${more}`);
+    await field.press('Enter');
+    await expect(page.locator('.entry.user', { hasText: `Danke ${more}` })).toBeVisible();
+  }
+  await expect(page.locator('.changes')).not.toBeInViewport();
+  await view.evaluate((all) => (all.scrollTop = all.scrollHeight - all.clientHeight - 60));
+  const last = page.locator('.entry.assistant').last();
+  const before = (await last.boundingBox())!.y;
+  await toggle();
+  await expect(page.locator('.changes')).toHaveCount(0);
+  const after = (await last.boundingBox())!.y;
+  expect(Math.abs(after - before)).toBeLessThan(2);
+});
+
 test('the files a Bash command changed, below its line and switched off', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
@@ -644,6 +688,8 @@ test('an answer is kept as a favorite and found again in the session and in the 
 
   await page.getByRole('button', { name: 'Favoriten', exact: true }).click();
   await expect(page.getByRole('button', { name: 'In der Unterhaltung zeigen' })).toBeVisible();
+  await page.getByRole('button', { name: 'Anpinnen', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Nicht mehr anpinnen' })).toBeVisible();
   await expect(page).toHaveScreenshot('favorites-session.png');
 
   await page.getByText('Räum die Abhängigkeiten auf').first().click();

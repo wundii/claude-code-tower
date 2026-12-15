@@ -25,6 +25,7 @@ async function show(name: string, bridge: Bridge = createExampleBridge()) {
     onNewSession: vi.fn(),
     onTimeline: vi.fn(),
     onStashes: vi.fn(),
+    onGitLog: vi.fn(),
   };
 
   render(ProjectOverview, {
@@ -234,6 +235,7 @@ describe('ProjectOverview', () => {
         onNewSession: vi.fn(),
         onTimeline: vi.fn(),
         onStashes: vi.fn(),
+        onGitLog: vi.fn(),
       },
     });
 

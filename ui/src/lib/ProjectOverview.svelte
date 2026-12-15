@@ -23,6 +23,7 @@
     onNewSession,
     onTimeline,
     onStashes,
+    onGitLog,
   }: {
     project: Project;
     /** The sessions of the project, in the order of the side bar. */
@@ -40,6 +41,8 @@
     onNewSession: () => void;
     onTimeline: () => void;
     onStashes: () => void;
+    /** Opens the branches and the history of the project. */
+    onGitLog: () => void;
   } = $props();
 
   const dateTime = $derived(
@@ -71,7 +74,13 @@
   <header>
     <h2>{project.name}</h2>
     {#if project.branch != null}
-      <span class="branch">
+      <button
+        type="button"
+        class="branch"
+        title={t('git_log.open', { name: project.name })}
+        aria-label={t('git_log.open', { name: project.name })}
+        onclick={onGitLog}
+      >
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
           <circle cx="3" cy="2.5" r="1.5" stroke="currentColor" />
           <circle cx="3" cy="9.5" r="1.5" stroke="currentColor" />
@@ -79,7 +88,7 @@
           <path d="M3 4v4M9 5.5c0 2-3 1.5-6 2.5" stroke="currentColor" />
         </svg>
         {project.branch}
-      </span>
+      </button>
     {/if}
     {#if project.folderMissing}
       <span class="badge">{t('projects.folder_missing')}</span>
@@ -268,8 +277,14 @@
     font-family: var(--font-code);
     font-size: 12px;
     color: var(--color-brand-secondary-end);
+    background: none;
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
     border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .branch:hover {
+    background: color-mix(in srgb, var(--color-brand-secondary-end) 15%, transparent);
   }
 
   .badge {

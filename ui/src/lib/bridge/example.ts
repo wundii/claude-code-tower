@@ -43,6 +43,7 @@ import exampleSessions from './generated/example-sessions.json';
 import exampleStashes from './generated/example-stashes.json';
 import exampleSearch from './generated/example-search.json';
 import exampleSessionFiles from './generated/example-session-files.json';
+import { exampleGitLog } from './exampleGitLog';
 import type { Bridge, FileDrag } from '.';
 
 /** The only example project that has earlier sessions. */
@@ -376,6 +377,14 @@ export function createExampleBridge(
   }
 
   let favorites: Favorite[] = [];
+
+  // Like the core: the pinned ones stand first.
+  function sortedFavorites(): Favorite[] {
+    return [
+      ...favorites.filter((favorite) => favorite.pinned),
+      ...favorites.filter((favorite) => !favorite.pinned),
+    ];
+  }
 
   let templates: Template[] = options.empty ? [] : [...EXAMPLE_TEMPLATES];
 
@@ -846,6 +855,8 @@ export function createExampleBridge(
     loadStash: async (_projectPath, index) =>
       (exampleStashes.contents as Record<string, StashContent>)[`${index}`] ?? null,
 
+    ...exampleGitLog(),
+
     // A session without example files has touched none.
     loadSessionFiles: async (sessionId) => {
       const session = sessions.find((candidate) => candidate.id === sessionId);
@@ -1003,7 +1014,7 @@ export function createExampleBridge(
       dictationSetup = { ...dictationSetup, release };
     },
 
-    listFavorites: async () => favorites,
+    listFavorites: async () => sortedFavorites(),
 
     addFavorite: async (sessionId, text) => {
       const session = sessions.find((candidate) => candidate.id === sessionId);
@@ -1016,14 +1027,22 @@ export function createExampleBridge(
         account: sessionAccounts.get(sessionId) ?? EXAMPLE_MAIN_ACCOUNT.name,
         text,
         keptSeconds: Math.floor(Date.now() / 1000),
+        pinned: false,
       };
       favorites = [favorite, ...favorites];
-      return favorites;
+      return sortedFavorites();
     },
 
     removeFavorite: async (sessionId, text) => {
       favorites = favorites.filter((one) => one.sessionId !== sessionId || one.text !== text);
-      return favorites;
+      return sortedFavorites();
+    },
+
+    pinFavorite: async (sessionId, text, pinned) => {
+      favorites = favorites.map((one) =>
+        one.sessionId === sessionId && one.text === text ? { ...one, pinned } : one,
+      );
+      return sortedFavorites();
     },
 
     checkFavorite: async () => {},

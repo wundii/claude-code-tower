@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde::Serialize;
@@ -40,6 +40,13 @@ pub trait GitRunner: Send + Sync {
     ///
     /// Fails if `git` cannot be started, for instance because it is not installed.
     fn run(&self, folder: &Path, arguments: &[&str]) -> io::Result<GitOutput>;
+
+    /// Like `run`, for what is no text: the bytes as Git gives them, or `None` if it failed.
+    ///
+    /// # Errors
+    ///
+    /// Fails if `git` cannot be started.
+    fn run_bytes(&self, folder: &Path, arguments: &[&str]) -> io::Result<Option<Vec<u8>>>;
 }
 
 /// What a run of `git` gave back.
@@ -55,11 +62,11 @@ pub struct GitOutput {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct LocalGit;
 
-impl GitRunner for LocalGit {
-    fn run(&self, folder: &Path, arguments: &[&str]) -> io::Result<GitOutput> {
+impl LocalGit {
+    fn start(folder: &Path, arguments: &[&str]) -> io::Result<Output> {
         // Nobody sits in front of this git: it must never wait for a pager, a password or
         // input, and it must not take locks that get in the way of the user's own git.
-        let output = Command::new("git")
+        Command::new("git")
             .arg("--no-pager")
             .args(arguments)
             .current_dir(folder)
@@ -67,12 +74,24 @@ impl GitRunner for LocalGit {
             .env("GIT_OPTIONAL_LOCKS", "0")
             .stdin(Stdio::null())
             .stderr(Stdio::null())
-            .output()?;
+            .output()
+    }
+}
+
+impl GitRunner for LocalGit {
+    fn run(&self, folder: &Path, arguments: &[&str]) -> io::Result<GitOutput> {
+        let output = Self::start(folder, arguments)?;
 
         Ok(GitOutput {
             succeeded: output.status.success(),
             stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
         })
+    }
+
+    fn run_bytes(&self, folder: &Path, arguments: &[&str]) -> io::Result<Option<Vec<u8>>> {
+        let output = Self::start(folder, arguments)?;
+
+        Ok(output.status.success().then_some(output.stdout))
     }
 }
 
@@ -129,6 +148,12 @@ impl GitRunner for FakeGit {
             succeeded: answer.is_some(),
             stdout: answer.cloned().unwrap_or_default(),
         })
+    }
+
+    fn run_bytes(&self, folder: &Path, arguments: &[&str]) -> io::Result<Option<Vec<u8>>> {
+        let output = self.run(folder, arguments)?;
+
+        Ok(output.succeeded.then(|| output.stdout.into_bytes()))
     }
 }
 

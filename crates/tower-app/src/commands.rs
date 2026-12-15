@@ -22,6 +22,10 @@ use tower_core::dictation::{
 use tower_core::favorites::{Favorite, FavoriteError};
 use tower_core::file_view::FileView;
 use tower_core::git_changes::{DiscardError, FileDiff};
+use tower_core::git_commit::{CommitDetail, CommitFile};
+use tower_core::git_graph::Lane;
+use tower_core::git_log::{GitAuthor, GitLogFilter, GitLogPage};
+use tower_core::git_refs::GitRefs;
 use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
 use tower_core::project::{Project, ProjectError};
@@ -93,6 +97,13 @@ pub fn bridge() -> Builder<tauri::Wry> {
             next_permission_mode,
             list_stashes,
             load_stash,
+            git_refs,
+            git_log_page,
+            git_authors,
+            git_paths,
+            git_commit,
+            git_range,
+            git_commit_diff,
             load_session_files,
             load_file_diff,
             load_session_activity,
@@ -115,6 +126,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             list_favorites,
             add_favorite,
             remove_favorite,
+            pin_favorite,
             check_favorite,
             list_templates,
             add_template,
@@ -504,6 +516,87 @@ pub fn list_stashes(core: State<'_, Core>, project_path: String) -> Vec<Stash> {
 #[specta::specta]
 pub fn load_stash(core: State<'_, Core>, project_path: String, index: u32) -> Option<StashContent> {
     core.stash_content(Path::new(&project_path), index)
+}
+
+/// The branches and tags of a project. `None` if it is in no repository or Git is missing.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_refs(core: State<'_, Core>, project_path: String) -> Option<GitRefs> {
+    core.git_refs(Path::new(&project_path))
+}
+
+/// The next commits of a project's history, narrowed by the filter.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_log_page(
+    core: State<'_, Core>,
+    project_path: String,
+    filter: GitLogFilter,
+    skip: u32,
+    count: u32,
+    open: Vec<Option<Lane>>,
+) -> Option<GitLogPage> {
+    core.git_log_page(Path::new(&project_path), &filter, skip, count, open)
+}
+
+/// Everyone who wrote commits in a project, led by the user.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_authors(core: State<'_, Core>, project_path: String) -> Vec<GitAuthor> {
+    core.git_authors(Path::new(&project_path))
+}
+
+/// Files and folders of a project whose path holds the text.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_paths(core: State<'_, Core>, project_path: String, text: String) -> Vec<String> {
+    core.git_paths(Path::new(&project_path), &text)
+}
+
+/// A commit with the files it changed.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_commit(core: State<'_, Core>, project_path: String, id: String) -> Option<CommitDetail> {
+    core.git_commit(Path::new(&project_path), &id)
+}
+
+/// The files that differ from before the oldest commit to the newest one.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_range(
+    core: State<'_, Core>,
+    project_path: String,
+    oldest: String,
+    newest: String,
+) -> Option<Vec<CommitFile>> {
+    core.git_range(Path::new(&project_path), &oldest, &newest)
+}
+
+/// How one of these files differs. `root` is the folder the repository starts at.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_commit_diff(
+    core: State<'_, Core>,
+    project_path: String,
+    root: String,
+    oldest: String,
+    newest: String,
+    path: String,
+    before: Option<String>,
+) -> Option<FileDiff> {
+    core.git_commit_diff(
+        Path::new(&project_path),
+        Path::new(&root),
+        (&oldest, &newest),
+        (&path, before.as_deref()),
+    )
 }
 
 /// The files a session read, created, changed or deleted, with what Git says about each.
@@ -980,6 +1073,19 @@ pub fn remove_favorite(
     text: String,
 ) -> Result<Vec<Favorite>, FavoriteError> {
     core.remove_favorite(&session_id, &text)
+}
+
+/// Pins a favorite, or no longer, and returns all favorites.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn pin_favorite(
+    core: State<'_, Core>,
+    session_id: String,
+    text: String,
+    pinned: bool,
+) -> Result<Vec<Favorite>, FavoriteError> {
+    core.pin_favorite(&session_id, &text, pinned)
 }
 
 /// Says whether the session of a favorite can be shown, or why not.

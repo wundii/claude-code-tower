@@ -7,7 +7,8 @@ use super::Core;
 use crate::favorites::{Favorite, FavoriteError};
 
 impl Core {
-    /// The answers the user kept, in all sessions, the one kept last first.
+    /// The answers the user kept, in all sessions: the pinned ones first, then the one
+    /// kept last.
     pub fn favorites(&self) -> Vec<Favorite> {
         self.favorites.list()
     }
@@ -35,6 +36,7 @@ impl Core {
             account: place.account.clone(),
             text: text.to_string(),
             kept_seconds: (self.now)(),
+            pinned: false,
         })
     }
 
@@ -50,6 +52,20 @@ impl Core {
         text: &str,
     ) -> Result<Vec<Favorite>, FavoriteError> {
         self.favorites.remove(session_id, text)
+    }
+
+    /// Pins a favorite, or no longer, and returns all favorites. The session need not be open.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the favorites cannot be written down.
+    pub fn pin_favorite(
+        &self,
+        session_id: &str,
+        text: &str,
+        pinned: bool,
+    ) -> Result<Vec<Favorite>, FavoriteError> {
+        self.favorites.pin(session_id, text, pinned)
     }
 
     /// Says whether the session of a favorite can be shown: it is open in Tower, or it can be
@@ -140,6 +156,7 @@ mod tests {
             account: "main".to_string(),
             text: "Use `make`.".to_string(),
             kept_seconds: 42,
+            pinned: false,
         }];
         assert_eq!(core.favorites(), expected);
         let again = start(&files);

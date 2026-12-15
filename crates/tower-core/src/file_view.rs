@@ -135,10 +135,17 @@ pub fn image(file_system: &dyn FileSystem, document: Option<&Path>, path: &str) 
     }
 
     let path = whole_path(document.and_then(Path::parent), path);
-    let media_type = image_type(&path)?;
+    image_type(&path)?;
     let bytes = file_system.read_bytes(&path, IMAGE_LIMIT).ok()??;
 
-    Some(format!("data:{media_type};base64,{}", base64(&bytes)))
+    picture_url(&path, &bytes)
+}
+
+/// A picture as a `data:` URL the UI can draw. `None` if the name of its file is none of one.
+pub(crate) fn picture_url(path: &Path, bytes: &[u8]) -> Option<String> {
+    let media_type = image_type(path)?;
+
+    Some(format!("data:{media_type};base64,{}", base64(bytes)))
 }
 
 /// The picture at the whole `path` as a `data:` URL, if it is one that is no text: Git can

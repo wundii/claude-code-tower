@@ -27,6 +27,9 @@ pub struct Favorite {
     pub text: String,
     /// When the user kept it, in seconds since 1970 (UTC).
     pub kept_seconds: u32,
+    /// Pinned favorites stand above the others. Older files do not say it.
+    #[serde(default)]
+    pub pinned: bool,
 }
 
 impl Favorite {
@@ -75,9 +78,9 @@ impl KeptFavorites {
         }
     }
 
-    /// All favorites, the one kept last first.
+    /// All favorites: the pinned ones first, and among each the one kept last first.
     pub fn list(&self) -> Vec<Favorite> {
-        self.lock().clone()
+        pinned_first(&self.lock())
     }
 
     /// Keeps the answer, unless it is kept already, and returns all favorites.
@@ -91,7 +94,7 @@ impl KeptFavorites {
             .iter()
             .any(|kept| kept.is(&favorite.session_id, &favorite.text))
         {
-            return Ok(list.clone());
+            return Ok(pinned_first(&list));
         }
 
         let mut changed = list.clone();
@@ -112,6 +115,28 @@ impl KeptFavorites {
         self.keep(&mut list, changed)
     }
 
+    /// Pins the answer, or no longer, and returns all favorites.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file cannot be written.
+    pub fn pin(
+        &self,
+        session_id: &str,
+        text: &str,
+        pinned: bool,
+    ) -> Result<Vec<Favorite>, FavoriteError> {
+        let mut list = self.lock();
+        let mut changed = list.clone();
+        for favorite in &mut changed {
+            if favorite.is(session_id, text) {
+                favorite.pinned = pinned;
+            }
+        }
+
+        self.keep(&mut list, changed)
+    }
+
     /// Writes the changed list to the file and only then takes it over, so the list never
     /// says something the file does not.
     fn keep(
@@ -124,13 +149,21 @@ impl KeptFavorites {
             .write_text(&self.file, &text)
             .map_err(|_| FavoriteError::Storage)?;
 
-        list.clone_from(&changed);
-        Ok(changed)
+        *list = changed;
+        Ok(pinned_first(list))
     }
 
     fn lock(&self) -> MutexGuard<'_, Vec<Favorite>> {
         self.list.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+/// The file keeps the order in which the answers were kept, so one that is no longer pinned
+/// goes back to its place.
+fn pinned_first(list: &[Favorite]) -> Vec<Favorite> {
+    let mut sorted = list.to_vec();
+    sorted.sort_by_key(|favorite| !favorite.pinned);
+    sorted
 }
 
 #[cfg(test)]
@@ -152,6 +185,7 @@ mod tests {
             account: "main".to_string(),
             text: text.to_string(),
             kept_seconds: 7,
+            pinned: false,
         }
     }
 
@@ -185,6 +219,34 @@ mod tests {
         let all = favorites.add(favorite("b", "Done.")).unwrap();
 
         assert_eq!(all, [favorite("b", "Done."), favorite("a", "Done.")]);
+    }
+
+    #[test]
+    fn a_pinned_favorite_stands_first_until_it_is_pinned_no_longer() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let favorites = kept(&files);
+        for text in ["One.", "Two.", "Three."] {
+            favorites.add(favorite("a", text)).unwrap();
+        }
+        let texts = |list: Vec<Favorite>| list.into_iter().map(|one| one.text).collect::<Vec<_>>();
+
+        let pinned = favorites.pin("a", "One.", true).unwrap();
+        assert_eq!(texts(pinned), ["One.", "Three.", "Two."]);
+        assert_eq!(texts(kept(&files).list()), ["One.", "Three.", "Two."]);
+
+        let loose = favorites.pin("a", "One.", false).unwrap();
+        assert_eq!(texts(loose), ["Three.", "Two.", "One."]);
+    }
+
+    #[test]
+    fn a_file_from_before_there_were_pins_is_read() {
+        let files = Arc::new(MemoryFileSystem::new());
+        files.add_file(
+            FILE,
+            r#"[{"sessionId":"a","projectPath":"/work/tower","title":null,"account":"main","text":"One.","keptSeconds":7}]"#,
+        );
+
+        assert_eq!(kept(&files).list(), [favorite("a", "One.")]);
     }
 
     #[test]

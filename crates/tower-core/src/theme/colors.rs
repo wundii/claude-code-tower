@@ -20,6 +20,7 @@ pub struct ThemeColors {
     pub brand: BrandColors,
     pub syntax: SyntaxColors,
     pub editor: EditorColors,
+    pub lanes: LaneColors,
 }
 
 /// Backgrounds and lines.
@@ -146,4 +147,18 @@ pub struct EditorColors {
     pub function: Color,
     pub r#type: Color,
     pub variable: Color,
+}
+
+/// The lanes of a Git history's graph, which take turns in these colours.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct LaneColors {
+    pub one: Color,
+    pub two: Color,
+    pub three: Color,
+    pub four: Color,
+    pub five: Color,
+    pub six: Color,
+    pub seven: Color,
+    pub eight: Color,
 }

@@ -7,9 +7,11 @@ import { DictationKeyState } from './lib/dictationKey.svelte';
 import { DictationSendingState } from './lib/dictationSending.svelte';
 import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svelte';
 import { favoriteErrorText, FavoritesState } from './lib/favorites.svelte';
-import { bashChangesSwitch } from './lib/keptSwitch.svelte';
+import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
+import { GitLogState } from './lib/gitLog.svelte';
+import { GitLogWidths } from './lib/gitLogWidths.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
@@ -124,6 +126,7 @@ setPageOpener((path) => void bridge.openPage(path));
 watchLinkKey(window, document.documentElement);
 
 const file = new FileViewState(bridge);
+const gitLog = new GitLogState(bridge);
 const memory = new MemoryState(bridge);
 const update = new UpdateState(bridge);
 const plugins = new PluginUpdatesState(bridge);
@@ -151,6 +154,7 @@ const collapsedProjects = new CollapsedProjectsState(kept);
 bridge.onSessionChanged((session) => {
   void sessionFiles.sessionChanged(session);
   void conflicts.sessionChanged(session);
+  void gitLog.sessionChanged(session);
 });
 bridge.onSessionClosed((sessionId) => void conflicts.sessionClosed(sessionId));
 await Promise.all([
@@ -186,6 +190,9 @@ export default mount(App, {
     sessionFiles,
     conflicts,
     file,
+    gitLog,
+    gitLogWidths: new GitLogWidths(kept),
+    gitLogSplit: new KeptSwitch('git-log-split', false, kept),
     memory,
     update,
     plugins,

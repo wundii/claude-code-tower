@@ -1140,11 +1140,137 @@ pub enum TextKey {
     /// Takes `{count}`.
     #[serde(rename = "projects.overview.changed_files")]
     ProjectsOverviewChangedFiles,
+    #[serde(rename = "git_log.title")]
+    GitLogTitle,
+    /// Takes `{name}`.
+    #[serde(rename = "git_log.open")]
+    GitLogOpen,
+    #[serde(rename = "git_log.failed")]
+    GitLogFailed,
+    #[serde(rename = "git_log.empty")]
+    GitLogEmpty,
+    #[serde(rename = "git_log.none")]
+    GitLogNone,
+    #[serde(rename = "git_log.history")]
+    GitLogHistory,
+    #[serde(rename = "git_log.not_pushed")]
+    GitLogNotPushed,
+    #[serde(rename = "git_log.resize_tree")]
+    GitLogResizeTree,
+    #[serde(rename = "git_log.resize_detail")]
+    GitLogResizeDetail,
+    #[serde(rename = "git_log.copy_id")]
+    GitLogCopyId,
+    #[serde(rename = "git_log.copy_name")]
+    GitLogCopyName,
+    #[serde(rename = "git_log.tree.label")]
+    GitLogTreeLabel,
+    #[serde(rename = "git_log.tree.search")]
+    GitLogTreeSearch,
+    #[serde(rename = "git_log.tree.local")]
+    GitLogTreeLocal,
+    #[serde(rename = "git_log.tree.remote")]
+    GitLogTreeRemote,
+    #[serde(rename = "git_log.tree.tags")]
+    GitLogTreeTags,
+    #[serde(rename = "git_log.tree.nothing")]
+    GitLogTreeNothing,
+    #[serde(rename = "git_log.tree.current")]
+    GitLogTreeCurrent,
+    #[serde(rename = "git_log.tree.no_upstream")]
+    GitLogTreeNoUpstream,
+    /// Takes `{count}`.
+    #[serde(rename = "git_log.tree.ahead")]
+    GitLogTreeAhead,
+    /// Takes `{count}`.
+    #[serde(rename = "git_log.tree.behind")]
+    GitLogTreeBehind,
+    /// Takes `{name}`.
+    #[serde(rename = "git_log.tree.menu")]
+    GitLogTreeMenu,
+    #[serde(rename = "git_log.filter.label")]
+    GitLogFilterLabel,
+    #[serde(rename = "git_log.filter.search")]
+    GitLogFilterSearch,
+    #[serde(rename = "git_log.filter.branch")]
+    GitLogFilterBranch,
+    #[serde(rename = "git_log.filter.author")]
+    GitLogFilterAuthor,
+    #[serde(rename = "git_log.filter.date")]
+    GitLogFilterDate,
+    #[serde(rename = "git_log.filter.path")]
+    GitLogFilterPath,
+    #[serde(rename = "git_log.filter.find")]
+    GitLogFilterFind,
+    #[serde(rename = "git_log.filter.me")]
+    GitLogFilterMe,
+    #[serde(rename = "git_log.filter.path_hint")]
+    GitLogFilterPathHint,
+    /// Takes `{name}`.
+    #[serde(rename = "git_log.filter.remove")]
+    GitLogFilterRemove,
+    #[serde(rename = "git_log.filter.reset")]
+    GitLogFilterReset,
+    #[serde(rename = "git_log.date.day")]
+    GitLogDateDay,
+    #[serde(rename = "git_log.date.week")]
+    GitLogDateWeek,
+    #[serde(rename = "git_log.date.month")]
+    GitLogDateMonth,
+    #[serde(rename = "git_log.date.from")]
+    GitLogDateFrom,
+    #[serde(rename = "git_log.date.to")]
+    GitLogDateTo,
+    /// Takes `{from}`.
+    #[serde(rename = "git_log.date.since")]
+    GitLogDateSince,
+    /// Takes `{to}`.
+    #[serde(rename = "git_log.date.until")]
+    GitLogDateUntil,
+    /// Takes `{from}` and `{to}`.
+    #[serde(rename = "git_log.date.range")]
+    GitLogDateRange,
+    #[serde(rename = "git_log.detail.label")]
+    GitLogDetailLabel,
+    #[serde(rename = "git_log.detail.nothing")]
+    GitLogDetailNothing,
+    #[serde(rename = "git_log.detail.gone")]
+    GitLogDetailGone,
+    /// Takes `{count}`.
+    #[serde(rename = "git_log.detail.several")]
+    GitLogDetailSeveral,
+    /// Takes `{name}` and `{when}`.
+    #[serde(rename = "git_log.detail.committer")]
+    GitLogDetailCommitter,
+    #[serde(rename = "git_log.detail.parents")]
+    GitLogDetailParents,
+    /// Takes `{names}`.
+    #[serde(rename = "git_log.detail.in")]
+    GitLogDetailIn,
+    /// Takes `{names}` and `{count}`.
+    #[serde(rename = "git_log.detail.in_more")]
+    GitLogDetailInMore,
+    /// Takes `{count}`.
+    #[serde(rename = "git_log.detail.files")]
+    GitLogDetailFiles,
+    #[serde(rename = "git_log.detail.no_files")]
+    GitLogDetailNoFiles,
+    /// Takes `{path}`.
+    #[serde(rename = "git_log.detail.renamed")]
+    GitLogDetailRenamed,
+    #[serde(rename = "git_log.resize_files")]
+    GitLogResizeFiles,
+    #[serde(rename = "git_log.diff.label")]
+    GitLogDiffLabel,
+    #[serde(rename = "git_log.diff.lines")]
+    GitLogDiffLines,
+    #[serde(rename = "git_log.diff.split")]
+    GitLogDiffSplit,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 507] = [
+    pub const ALL: [TextKey; 563] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1652,6 +1778,62 @@ impl TextKey {
         TextKey::ProjectsOverviewSuggestion,
         TextKey::ProjectsOverviewLastActive,
         TextKey::ProjectsOverviewChangedFiles,
+        TextKey::GitLogTitle,
+        TextKey::GitLogOpen,
+        TextKey::GitLogFailed,
+        TextKey::GitLogEmpty,
+        TextKey::GitLogNone,
+        TextKey::GitLogHistory,
+        TextKey::GitLogNotPushed,
+        TextKey::GitLogResizeTree,
+        TextKey::GitLogResizeDetail,
+        TextKey::GitLogCopyId,
+        TextKey::GitLogCopyName,
+        TextKey::GitLogTreeLabel,
+        TextKey::GitLogTreeSearch,
+        TextKey::GitLogTreeLocal,
+        TextKey::GitLogTreeRemote,
+        TextKey::GitLogTreeTags,
+        TextKey::GitLogTreeNothing,
+        TextKey::GitLogTreeCurrent,
+        TextKey::GitLogTreeNoUpstream,
+        TextKey::GitLogTreeAhead,
+        TextKey::GitLogTreeBehind,
+        TextKey::GitLogTreeMenu,
+        TextKey::GitLogFilterLabel,
+        TextKey::GitLogFilterSearch,
+        TextKey::GitLogFilterBranch,
+        TextKey::GitLogFilterAuthor,
+        TextKey::GitLogFilterDate,
+        TextKey::GitLogFilterPath,
+        TextKey::GitLogFilterFind,
+        TextKey::GitLogFilterMe,
+        TextKey::GitLogFilterPathHint,
+        TextKey::GitLogFilterRemove,
+        TextKey::GitLogFilterReset,
+        TextKey::GitLogDateDay,
+        TextKey::GitLogDateWeek,
+        TextKey::GitLogDateMonth,
+        TextKey::GitLogDateFrom,
+        TextKey::GitLogDateTo,
+        TextKey::GitLogDateSince,
+        TextKey::GitLogDateUntil,
+        TextKey::GitLogDateRange,
+        TextKey::GitLogDetailLabel,
+        TextKey::GitLogDetailNothing,
+        TextKey::GitLogDetailGone,
+        TextKey::GitLogDetailSeveral,
+        TextKey::GitLogDetailCommitter,
+        TextKey::GitLogDetailParents,
+        TextKey::GitLogDetailIn,
+        TextKey::GitLogDetailInMore,
+        TextKey::GitLogDetailFiles,
+        TextKey::GitLogDetailNoFiles,
+        TextKey::GitLogDetailRenamed,
+        TextKey::GitLogResizeFiles,
+        TextKey::GitLogDiffLabel,
+        TextKey::GitLogDiffLines,
+        TextKey::GitLogDiffSplit,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -2167,6 +2349,62 @@ impl TextKey {
             TextKey::ProjectsOverviewSuggestion => "projects.overview.suggestion",
             TextKey::ProjectsOverviewLastActive => "projects.overview.last_active",
             TextKey::ProjectsOverviewChangedFiles => "projects.overview.changed_files",
+            TextKey::GitLogTitle => "git_log.title",
+            TextKey::GitLogOpen => "git_log.open",
+            TextKey::GitLogFailed => "git_log.failed",
+            TextKey::GitLogEmpty => "git_log.empty",
+            TextKey::GitLogNone => "git_log.none",
+            TextKey::GitLogHistory => "git_log.history",
+            TextKey::GitLogNotPushed => "git_log.not_pushed",
+            TextKey::GitLogResizeTree => "git_log.resize_tree",
+            TextKey::GitLogResizeDetail => "git_log.resize_detail",
+            TextKey::GitLogCopyId => "git_log.copy_id",
+            TextKey::GitLogCopyName => "git_log.copy_name",
+            TextKey::GitLogTreeLabel => "git_log.tree.label",
+            TextKey::GitLogTreeSearch => "git_log.tree.search",
+            TextKey::GitLogTreeLocal => "git_log.tree.local",
+            TextKey::GitLogTreeRemote => "git_log.tree.remote",
+            TextKey::GitLogTreeTags => "git_log.tree.tags",
+            TextKey::GitLogTreeNothing => "git_log.tree.nothing",
+            TextKey::GitLogTreeCurrent => "git_log.tree.current",
+            TextKey::GitLogTreeNoUpstream => "git_log.tree.no_upstream",
+            TextKey::GitLogTreeAhead => "git_log.tree.ahead",
+            TextKey::GitLogTreeBehind => "git_log.tree.behind",
+            TextKey::GitLogTreeMenu => "git_log.tree.menu",
+            TextKey::GitLogFilterLabel => "git_log.filter.label",
+            TextKey::GitLogFilterSearch => "git_log.filter.search",
+            TextKey::GitLogFilterBranch => "git_log.filter.branch",
+            TextKey::GitLogFilterAuthor => "git_log.filter.author",
+            TextKey::GitLogFilterDate => "git_log.filter.date",
+            TextKey::GitLogFilterPath => "git_log.filter.path",
+            TextKey::GitLogFilterFind => "git_log.filter.find",
+            TextKey::GitLogFilterMe => "git_log.filter.me",
+            TextKey::GitLogFilterPathHint => "git_log.filter.path_hint",
+            TextKey::GitLogFilterRemove => "git_log.filter.remove",
+            TextKey::GitLogFilterReset => "git_log.filter.reset",
+            TextKey::GitLogDateDay => "git_log.date.day",
+            TextKey::GitLogDateWeek => "git_log.date.week",
+            TextKey::GitLogDateMonth => "git_log.date.month",
+            TextKey::GitLogDateFrom => "git_log.date.from",
+            TextKey::GitLogDateTo => "git_log.date.to",
+            TextKey::GitLogDateSince => "git_log.date.since",
+            TextKey::GitLogDateUntil => "git_log.date.until",
+            TextKey::GitLogDateRange => "git_log.date.range",
+            TextKey::GitLogDetailLabel => "git_log.detail.label",
+            TextKey::GitLogDetailNothing => "git_log.detail.nothing",
+            TextKey::GitLogDetailGone => "git_log.detail.gone",
+            TextKey::GitLogDetailSeveral => "git_log.detail.several",
+            TextKey::GitLogDetailCommitter => "git_log.detail.committer",
+            TextKey::GitLogDetailParents => "git_log.detail.parents",
+            TextKey::GitLogDetailIn => "git_log.detail.in",
+            TextKey::GitLogDetailInMore => "git_log.detail.in_more",
+            TextKey::GitLogDetailFiles => "git_log.detail.files",
+            TextKey::GitLogDetailNoFiles => "git_log.detail.no_files",
+            TextKey::GitLogDetailRenamed => "git_log.detail.renamed",
+            TextKey::GitLogResizeFiles => "git_log.resize_files",
+            TextKey::GitLogDiffLabel => "git_log.diff.label",
+            TextKey::GitLogDiffLines => "git_log.diff.lines",
+            TextKey::GitLogDiffSplit => "git_log.diff.split",
         }
     }
 }

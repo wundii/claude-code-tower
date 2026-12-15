@@ -1,0 +1,1773 @@
+{
+  "refs": {
+    "root": "/home/beispiel/Projekte/claude-code-tower",
+    "head": "c4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e",
+    "refs": [
+      {
+        "id": "refs/heads/feature/usage",
+        "kind": "local",
+        "name": "feature/usage",
+        "remote": null,
+        "commit": "3c8b9f03c8b9f03c8b9f03c8b9f03c8b9f03c8b9",
+        "current": false,
+        "upstream": "refs/remotes/origin/feature/usage",
+        "ahead": 0,
+        "behind": 0
+      },
+      {
+        "id": "refs/heads/fix/scroll",
+        "kind": "local",
+        "name": "fix/scroll",
+        "remote": null,
+        "commit": "e8f1b64e8f1b64e8f1b64e8f1b64e8f1b64e8f1b",
+        "current": false,
+        "upstream": "refs/remotes/origin/fix/scroll",
+        "ahead": 0,
+        "behind": 2
+      },
+      {
+        "id": "refs/heads/main",
+        "kind": "local",
+        "name": "main",
+        "remote": null,
+        "commit": "c4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e",
+        "current": true,
+        "upstream": "refs/remotes/origin/main",
+        "ahead": 4,
+        "behind": 0
+      },
+      {
+        "id": "refs/heads/settings/layout",
+        "kind": "local",
+        "name": "settings/layout",
+        "remote": null,
+        "commit": "6b9d0c36b9d0c36b9d0c36b9d0c36b9d0c36b9d0",
+        "current": false,
+        "upstream": null,
+        "ahead": 0,
+        "behind": 0
+      },
+      {
+        "id": "refs/remotes/origin/feature/usage",
+        "kind": "remote",
+        "name": "feature/usage",
+        "remote": "origin",
+        "commit": "3c8b9f03c8b9f03c8b9f03c8b9f03c8b9f03c8b9",
+        "current": false,
+        "upstream": null,
+        "ahead": 0,
+        "behind": 0
+      },
+      {
+        "id": "refs/remotes/origin/fix/search",
+        "kind": "remote",
+        "name": "fix/search",
+        "remote": "origin",
+        "commit": "5f0a6b25f0a6b25f0a6b25f0a6b25f0a6b25f0a6",
+        "current": false,
+        "upstream": null,
+        "ahead": 0,
+        "behind": 0
+      },
+      {
+        "id": "refs/remotes/origin/main",
+        "kind": "remote",
+        "name": "main",
+        "remote": "origin",
+        "commit": "7e5a1d47e5a1d47e5a1d47e5a1d47e5a1d47e5a1",
+        "current": false,
+        "upstream": null,
+        "ahead": 0,
+        "behind": 0
+      },
+      {
+        "id": "refs/tags/v0.4.0",
+        "kind": "tag",
+        "name": "v0.4.0",
+        "remote": null,
+        "commit": "f1b8c36f1b8c36f1b8c36f1b8c36f1b8c36f1b8c",
+        "current": false,
+        "upstream": null,
+        "ahead": 0,
+        "behind": 0
+      },
+      {
+        "id": "refs/tags/v0.5.0",
+        "kind": "tag",
+        "name": "v0.5.0",
+        "remote": null,
+        "commit": "4c1d7e34c1d7e34c1d7e34c1d7e34c1d7e34c1d7",
+        "current": false,
+        "upstream": null,
+        "ahead": 0,
+        "behind": 0
+      },
+      {
+        "id": "refs/tags/v0.6.0",
+        "kind": "tag",
+        "name": "v0.6.0",
+        "remote": null,
+        "commit": "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3",
+        "current": false,
+        "upstream": null,
+        "ahead": 0,
+        "behind": 0
+      }
+    ],
+    "unpushed": [
+      "c4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e",
+      "9b3f2c89b3f2c89b3f2c89b3f2c89b3f2c89b3f2"
+    ],
+    "remoteOnly": [
+      "5f0a6b25f0a6b25f0a6b25f0a6b25f0a6b25f0a6"
+    ]
+  },
+  "commits": [
+    {
+      "id": "c4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e",
+      "parents": [
+        "9b3f2c89b3f2c89b3f2c89b3f2c89b3f2c89b3f2"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796487600,
+      "subject": "Projektübersicht zeigt die letzten Änderungen",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "9b3f2c89b3f2c89b3f2c89b3f2c89b3f2c89b3f2",
+      "parents": [
+        "7e5a1d47e5a1d47e5a1d47e5a1d47e5a1d47e5a1",
+        "3c8b9f03c8b9f03c8b9f03c8b9f03c8b9f03c8b9"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796480400,
+      "subject": "Merge branch 'feature/usage'",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "colour": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "5f0a6b25f0a6b25f0a6b25f0a6b25f0a6b25f0a6",
+      "parents": [
+        "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3"
+      ],
+      "author": "Grace Muster",
+      "email": "grace@muster.org",
+      "atSeconds": 1796476800,
+      "subject": "Suche findet Wörter mit Umlauten",
+      "graph": {
+        "lane": 2,
+        "colour": 2,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "colour": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "3c8b9f03c8b9f03c8b9f03c8b9f03c8b9f03c8b9",
+      "parents": [
+        "8d2e4a68d2e4a68d2e4a68d2e4a68d2e4a68d2e4"
+      ],
+      "author": "Grace Muster",
+      "email": "grace@muster.org",
+      "atSeconds": 1796469600,
+      "subject": "Ab 80 Prozent färbt sich der Balken",
+      "graph": {
+        "lane": 1,
+        "colour": 1,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "colour": 2
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "colour": 2
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "8d2e4a68d2e4a68d2e4a68d2e4a68d2e4a68d2e4",
+      "parents": [
+        "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3"
+      ],
+      "author": "Grace Muster",
+      "email": "grace@muster.org",
+      "atSeconds": 1796462400,
+      "subject": "Limits stehen als Balken in der Seitenleiste",
+      "graph": {
+        "lane": 1,
+        "colour": 1,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "colour": 2
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "colour": 2
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "7e5a1d47e5a1d47e5a1d47e5a1d47e5a1d47e5a1",
+      "parents": [
+        "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796455200,
+      "subject": "Befehle des Makefiles beschrieben",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "colour": 2
+          }
+        ],
+        "below": [
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "colour": 2
+          },
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b9d0c36b9d0c36b9d0c36b9d0c36b9d0c36b9d0",
+      "parents": [
+        "2f4e8a12f4e8a12f4e8a12f4e8a12f4e8a12f4e8"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796394000,
+      "subject": "Entwurf: Einstellungen in zwei Spalten",
+      "graph": {
+        "lane": 3,
+        "colour": 3,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "colour": 2
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          },
+          {
+            "from": 2,
+            "to": 2,
+            "colour": 2
+          },
+          {
+            "from": 3,
+            "to": 3,
+            "colour": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3",
+      "parents": [
+        "2f4e8a12f4e8a12f4e8a12f4e8a12f4e8a12f4e8"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796386800,
+      "subject": "Release 0.6.0",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "colour": 1
+          },
+          {
+            "from": 2,
+            "to": 0,
+            "colour": 2
+          },
+          {
+            "from": 3,
+            "to": 3,
+            "colour": 3
+          }
+        ],
+        "below": [
+          {
+            "from": 3,
+            "to": 3,
+            "colour": 3
+          },
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "2f4e8a12f4e8a12f4e8a12f4e8a12f4e8a12f4e8",
+      "parents": [
+        "d3a9c57d3a9c57d3a9c57d3a9c57d3a9c57d3a9c",
+        "e8f1b64e8f1b64e8f1b64e8f1b64e8f1b64e8f1b"
+      ],
+      "author": "Grace Muster",
+      "email": "grace@muster.org",
+      "atSeconds": 1796379600,
+      "subject": "Merge branch 'fix/scroll'",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 3,
+            "to": 0,
+            "colour": 3
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 0,
+            "to": 1,
+            "colour": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "e8f1b64e8f1b64e8f1b64e8f1b64e8f1b64e8f1b",
+      "parents": [
+        "a0c7d25a0c7d25a0c7d25a0c7d25a0c7d25a0c7d"
+      ],
+      "author": "Grace Muster",
+      "email": "grace@muster.org",
+      "atSeconds": 1796368800,
+      "subject": "Konsole behält beim Wechsel ihre Stelle",
+      "graph": {
+        "lane": 1,
+        "colour": 1,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "d3a9c57d3a9c57d3a9c57d3a9c57d3a9c57d3a9c",
+      "parents": [
+        "a0c7d25a0c7d25a0c7d25a0c7d25a0c7d25a0c7d"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796307600,
+      "subject": "Projekte lassen sich umbenennen",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          }
+        ],
+        "below": [
+          {
+            "from": 1,
+            "to": 1,
+            "colour": 1
+          },
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "a0c7d25a0c7d25a0c7d25a0c7d25a0c7d25a0c7d",
+      "parents": [
+        "b6e2f98b6e2f98b6e2f98b6e2f98b6e2f98b6e2f"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796293200,
+      "subject": "Tastenkürzel für die Projekte 1 bis 9",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          },
+          {
+            "from": 1,
+            "to": 0,
+            "colour": 1
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "b6e2f98b6e2f98b6e2f98b6e2f98b6e2f98b6e2f",
+      "parents": [
+        "4c1d7e34c1d7e34c1d7e34c1d7e34c1d7e34c1d7"
+      ],
+      "author": "Grace Muster",
+      "email": "grace@muster.org",
+      "atSeconds": 1796217600,
+      "subject": "Schriftgröße der Konsole einstellbar",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "4c1d7e34c1d7e34c1d7e34c1d7e34c1d7e34c1d7",
+      "parents": [
+        "0f9a5b60f9a5b60f9a5b60f9a5b60f9a5b60f9a5"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796134800,
+      "subject": "Release 0.5.0",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "0f9a5b60f9a5b60f9a5b60f9a5b60f9a5b60f9a5",
+      "parents": [
+        "e2c8d41e2c8d41e2c8d41e2c8d41e2c8d41e2c8d"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796131200,
+      "subject": "Sessions früherer Tage lassen sich fortsetzen",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "e2c8d41e2c8d41e2c8d41e2c8d41e2c8d41e2c8d",
+      "parents": [
+        "7a3b6f57a3b6f57a3b6f57a3b6f57a3b6f57a3b6"
+      ],
+      "author": "Grace Muster",
+      "email": "grace@muster.org",
+      "atSeconds": 1796048400,
+      "subject": "Ton, wenn eine Session auf Antwort wartet",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "7a3b6f57a3b6f57a3b6f57a3b6f57a3b6f57a3b6",
+      "parents": [
+        "c9e0d18c9e0d18c9e0d18c9e0d18c9e0d18c9e0d"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1796037600,
+      "subject": "Kontingent in der Titelleiste",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "c9e0d18c9e0d18c9e0d18c9e0d18c9e0d18c9e0d",
+      "parents": [
+        "5d4f2a75d4f2a75d4f2a75d4f2a75d4f2a75d4f2"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1795954800,
+      "subject": "Seitenleiste lässt sich verbreitern",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "5d4f2a75d4f2a75d4f2a75d4f2a75d4f2a75d4f2",
+      "parents": [
+        "f1b8c36f1b8c36f1b8c36f1b8c36f1b8c36f1b8c"
+      ],
+      "author": "Grace Muster",
+      "email": "grace@muster.org",
+      "atSeconds": 1795872000,
+      "subject": "Mehrere Sessions je Projekt",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "f1b8c36f1b8c36f1b8c36f1b8c36f1b8c36f1b8c",
+      "parents": [
+        "83e6a9d83e6a9d83e6a9d83e6a9d83e6a9d83e6a"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1795782000,
+      "subject": "Release 0.4.0",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "83e6a9d83e6a9d83e6a9d83e6a9d83e6a9d83e6a",
+      "parents": [
+        "b2d7f04b2d7f04b2d7f04b2d7f04b2d7f04b2d7f"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1795771200,
+      "subject": "Dateien in das Eingabefeld ziehen",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2d7f04b2d7f04b2d7f04b2d7f04b2d7f04b2d7f",
+      "parents": [
+        "6a5c1e86a5c1e86a5c1e86a5c1e86a5c1e86a5c1"
+      ],
+      "author": "Grace Muster",
+      "email": "grace@muster.org",
+      "atSeconds": 1795695600,
+      "subject": "Deutsche und englische Texte",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "6a5c1e86a5c1e86a5c1e86a5c1e86a5c1e86a5c1",
+      "parents": [
+        "d90f3b7d90f3b7d90f3b7d90f3b7d90f3b7d90f3"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1795609200,
+      "subject": "Konsole mit Farben",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "d90f3b7d90f3b7d90f3b7d90f3b7d90f3b7d90f3",
+      "parents": [
+        "2e7a4c92e7a4c92e7a4c92e7a4c92e7a4c92e7a4"
+      ],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1795522800,
+      "subject": "Projekte hinzufügen und entfernen",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "2e7a4c92e7a4c92e7a4c92e7a4c92e7a4c92e7a4",
+      "parents": [],
+      "author": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "atSeconds": 1795436400,
+      "subject": "Anfang: ein Fenster und eine Session",
+      "graph": {
+        "lane": 0,
+        "colour": 0,
+        "above": [
+          {
+            "from": 0,
+            "to": 0,
+            "colour": 0
+          }
+        ],
+        "below": []
+      }
+    }
+  ],
+  "authors": [
+    {
+      "name": "Ada Beispiel",
+      "email": "ada@beispiel.org",
+      "me": true
+    },
+    {
+      "name": "Grace Muster",
+      "email": "grace@muster.org",
+      "me": false
+    }
+  ],
+  "details": {
+    "0f9a5b60f9a5b60f9a5b60f9a5b60f9a5b60f9a5": {
+      "id": "0f9a5b60f9a5b60f9a5b60f9a5b60f9a5b60f9a5",
+      "parents": [
+        "e2c8d41e2c8d41e2c8d41e2c8d41e2c8d41e2c8d"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796131200
+      },
+      "committer": null,
+      "message": "Sessions früherer Tage lassen sich fortsetzen",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3": {
+      "id": "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3",
+      "parents": [
+        "2f4e8a12f4e8a12f4e8a12f4e8a12f4e8a12f4e8"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796386800
+      },
+      "committer": null,
+      "message": "Release 0.6.0",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "2e7a4c92e7a4c92e7a4c92e7a4c92e7a4c92e7a4": {
+      "id": "2e7a4c92e7a4c92e7a4c92e7a4c92e7a4c92e7a4",
+      "parents": [],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1795436400
+      },
+      "committer": null,
+      "message": "Anfang: ein Fenster und eine Session",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "2f4e8a12f4e8a12f4e8a12f4e8a12f4e8a12f4e8": {
+      "id": "2f4e8a12f4e8a12f4e8a12f4e8a12f4e8a12f4e8",
+      "parents": [
+        "d3a9c57d3a9c57d3a9c57d3a9c57d3a9c57d3a9c",
+        "e8f1b64e8f1b64e8f1b64e8f1b64e8f1b64e8f1b"
+      ],
+      "author": {
+        "name": "Grace Muster",
+        "email": "grace@muster.org",
+        "atSeconds": 1796379600
+      },
+      "committer": null,
+      "message": "Merge branch 'fix/scroll'",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "3c8b9f03c8b9f03c8b9f03c8b9f03c8b9f03c8b9": {
+      "id": "3c8b9f03c8b9f03c8b9f03c8b9f03c8b9f03c8b9",
+      "parents": [
+        "8d2e4a68d2e4a68d2e4a68d2e4a68d2e4a68d2e4"
+      ],
+      "author": {
+        "name": "Grace Muster",
+        "email": "grace@muster.org",
+        "atSeconds": 1796469600
+      },
+      "committer": null,
+      "message": "Ab 80 Prozent färbt sich der Balken",
+      "branches": [
+        "feature/usage",
+        "main",
+        "origin/feature/usage"
+      ],
+      "files": [
+        {
+          "path": "src/usage.ts",
+          "before": null,
+          "state": "modified",
+          "added": 5,
+          "removed": 1
+        },
+        {
+          "path": "src/UsageBar.svelte",
+          "before": null,
+          "state": "added",
+          "added": 31,
+          "removed": 0
+        }
+      ]
+    },
+    "4c1d7e34c1d7e34c1d7e34c1d7e34c1d7e34c1d7": {
+      "id": "4c1d7e34c1d7e34c1d7e34c1d7e34c1d7e34c1d7",
+      "parents": [
+        "0f9a5b60f9a5b60f9a5b60f9a5b60f9a5b60f9a5"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796134800
+      },
+      "committer": null,
+      "message": "Release 0.5.0",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "5d4f2a75d4f2a75d4f2a75d4f2a75d4f2a75d4f2": {
+      "id": "5d4f2a75d4f2a75d4f2a75d4f2a75d4f2a75d4f2",
+      "parents": [
+        "f1b8c36f1b8c36f1b8c36f1b8c36f1b8c36f1b8c"
+      ],
+      "author": {
+        "name": "Grace Muster",
+        "email": "grace@muster.org",
+        "atSeconds": 1795872000
+      },
+      "committer": null,
+      "message": "Mehrere Sessions je Projekt",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "5f0a6b25f0a6b25f0a6b25f0a6b25f0a6b25f0a6": {
+      "id": "5f0a6b25f0a6b25f0a6b25f0a6b25f0a6b25f0a6",
+      "parents": [
+        "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3"
+      ],
+      "author": {
+        "name": "Grace Muster",
+        "email": "grace@muster.org",
+        "atSeconds": 1796476800
+      },
+      "committer": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796480400
+      },
+      "message": "Suche findet Wörter mit Umlauten",
+      "branches": [
+        "origin/fix/search"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "6a5c1e86a5c1e86a5c1e86a5c1e86a5c1e86a5c1": {
+      "id": "6a5c1e86a5c1e86a5c1e86a5c1e86a5c1e86a5c1",
+      "parents": [
+        "d90f3b7d90f3b7d90f3b7d90f3b7d90f3b7d90f3"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1795609200
+      },
+      "committer": null,
+      "message": "Konsole mit Farben",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "6b9d0c36b9d0c36b9d0c36b9d0c36b9d0c36b9d0": {
+      "id": "6b9d0c36b9d0c36b9d0c36b9d0c36b9d0c36b9d0",
+      "parents": [
+        "2f4e8a12f4e8a12f4e8a12f4e8a12f4e8a12f4e8"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796394000
+      },
+      "committer": null,
+      "message": "Entwurf: Einstellungen in zwei Spalten",
+      "branches": [
+        "settings/layout"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "7a3b6f57a3b6f57a3b6f57a3b6f57a3b6f57a3b6": {
+      "id": "7a3b6f57a3b6f57a3b6f57a3b6f57a3b6f57a3b6",
+      "parents": [
+        "c9e0d18c9e0d18c9e0d18c9e0d18c9e0d18c9e0d"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796037600
+      },
+      "committer": null,
+      "message": "Kontingent in der Titelleiste",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "7e5a1d47e5a1d47e5a1d47e5a1d47e5a1d47e5a1": {
+      "id": "7e5a1d47e5a1d47e5a1d47e5a1d47e5a1d47e5a1",
+      "parents": [
+        "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796455200
+      },
+      "committer": null,
+      "message": "Befehle des Makefiles beschrieben",
+      "branches": [
+        "main",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "83e6a9d83e6a9d83e6a9d83e6a9d83e6a9d83e6a": {
+      "id": "83e6a9d83e6a9d83e6a9d83e6a9d83e6a9d83e6a",
+      "parents": [
+        "b2d7f04b2d7f04b2d7f04b2d7f04b2d7f04b2d7f"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1795771200
+      },
+      "committer": null,
+      "message": "Dateien in das Eingabefeld ziehen",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "8d2e4a68d2e4a68d2e4a68d2e4a68d2e4a68d2e4": {
+      "id": "8d2e4a68d2e4a68d2e4a68d2e4a68d2e4a68d2e4",
+      "parents": [
+        "1a7c3e91a7c3e91a7c3e91a7c3e91a7c3e91a7c3"
+      ],
+      "author": {
+        "name": "Grace Muster",
+        "email": "grace@muster.org",
+        "atSeconds": 1796462400
+      },
+      "committer": null,
+      "message": "Limits stehen als Balken in der Seitenleiste",
+      "branches": [
+        "feature/usage",
+        "main",
+        "origin/feature/usage"
+      ],
+      "files": [
+        {
+          "path": "src/usage.ts",
+          "before": null,
+          "state": "modified",
+          "added": 5,
+          "removed": 1
+        },
+        {
+          "path": "src/UsageBar.svelte",
+          "before": null,
+          "state": "added",
+          "added": 31,
+          "removed": 0
+        }
+      ]
+    },
+    "9b3f2c89b3f2c89b3f2c89b3f2c89b3f2c89b3f2": {
+      "id": "9b3f2c89b3f2c89b3f2c89b3f2c89b3f2c89b3f2",
+      "parents": [
+        "7e5a1d47e5a1d47e5a1d47e5a1d47e5a1d47e5a1",
+        "3c8b9f03c8b9f03c8b9f03c8b9f03c8b9f03c8b9"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796480400
+      },
+      "committer": null,
+      "message": "Merge branch 'feature/usage'",
+      "branches": [
+        "main"
+      ],
+      "files": [
+        {
+          "path": "src/usage.ts",
+          "before": null,
+          "state": "modified",
+          "added": 5,
+          "removed": 1
+        },
+        {
+          "path": "src/UsageBar.svelte",
+          "before": null,
+          "state": "added",
+          "added": 31,
+          "removed": 0
+        }
+      ]
+    },
+    "a0c7d25a0c7d25a0c7d25a0c7d25a0c7d25a0c7d": {
+      "id": "a0c7d25a0c7d25a0c7d25a0c7d25a0c7d25a0c7d",
+      "parents": [
+        "b6e2f98b6e2f98b6e2f98b6e2f98b6e2f98b6e2f"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796293200
+      },
+      "committer": null,
+      "message": "Tastenkürzel für die Projekte 1 bis 9",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "b2d7f04b2d7f04b2d7f04b2d7f04b2d7f04b2d7f": {
+      "id": "b2d7f04b2d7f04b2d7f04b2d7f04b2d7f04b2d7f",
+      "parents": [
+        "6a5c1e86a5c1e86a5c1e86a5c1e86a5c1e86a5c1"
+      ],
+      "author": {
+        "name": "Grace Muster",
+        "email": "grace@muster.org",
+        "atSeconds": 1795695600
+      },
+      "committer": null,
+      "message": "Deutsche und englische Texte",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "b6e2f98b6e2f98b6e2f98b6e2f98b6e2f98b6e2f": {
+      "id": "b6e2f98b6e2f98b6e2f98b6e2f98b6e2f98b6e2f",
+      "parents": [
+        "4c1d7e34c1d7e34c1d7e34c1d7e34c1d7e34c1d7"
+      ],
+      "author": {
+        "name": "Grace Muster",
+        "email": "grace@muster.org",
+        "atSeconds": 1796217600
+      },
+      "committer": null,
+      "message": "Schriftgröße der Konsole einstellbar",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "c4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e": {
+      "id": "c4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e7ac4d1e",
+      "parents": [
+        "9b3f2c89b3f2c89b3f2c89b3f2c89b3f2c89b3f2"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796487600
+      },
+      "committer": null,
+      "message": "Projektübersicht zeigt die letzten Änderungen\n\nDie Übersicht nennt die zehn Dateien, die zuletzt geändert wurden, und wer es war.\nEin Klick öffnet die Datei im Betrachter.",
+      "branches": [
+        "main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        },
+        {
+          "path": "crates/tower-core/src/project.rs",
+          "before": null,
+          "state": "modified",
+          "added": 4,
+          "removed": 1
+        },
+        {
+          "path": "ui/src/lib/ProjectOverview.svelte",
+          "before": "ui/src/lib/ProjectPage.svelte",
+          "state": "modified",
+          "added": 12,
+          "removed": 3
+        },
+        {
+          "path": "ui/src/lib/RecentChanges.svelte",
+          "before": null,
+          "state": "added",
+          "added": 48,
+          "removed": 0
+        },
+        {
+          "path": "ui/src/lib/oldChanges.ts",
+          "before": null,
+          "state": "deleted",
+          "added": 0,
+          "removed": 22
+        }
+      ]
+    },
+    "c9e0d18c9e0d18c9e0d18c9e0d18c9e0d18c9e0d": {
+      "id": "c9e0d18c9e0d18c9e0d18c9e0d18c9e0d18c9e0d",
+      "parents": [
+        "5d4f2a75d4f2a75d4f2a75d4f2a75d4f2a75d4f2"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1795954800
+      },
+      "committer": null,
+      "message": "Seitenleiste lässt sich verbreitern",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "d3a9c57d3a9c57d3a9c57d3a9c57d3a9c57d3a9c": {
+      "id": "d3a9c57d3a9c57d3a9c57d3a9c57d3a9c57d3a9c",
+      "parents": [
+        "a0c7d25a0c7d25a0c7d25a0c7d25a0c7d25a0c7d"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1796307600
+      },
+      "committer": null,
+      "message": "Projekte lassen sich umbenennen",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "d90f3b7d90f3b7d90f3b7d90f3b7d90f3b7d90f3": {
+      "id": "d90f3b7d90f3b7d90f3b7d90f3b7d90f3b7d90f3",
+      "parents": [
+        "2e7a4c92e7a4c92e7a4c92e7a4c92e7a4c92e7a4"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1795522800
+      },
+      "committer": null,
+      "message": "Projekte hinzufügen und entfernen",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "e2c8d41e2c8d41e2c8d41e2c8d41e2c8d41e2c8d": {
+      "id": "e2c8d41e2c8d41e2c8d41e2c8d41e2c8d41e2c8d",
+      "parents": [
+        "7a3b6f57a3b6f57a3b6f57a3b6f57a3b6f57a3b6"
+      ],
+      "author": {
+        "name": "Grace Muster",
+        "email": "grace@muster.org",
+        "atSeconds": 1796048400
+      },
+      "committer": null,
+      "message": "Ton, wenn eine Session auf Antwort wartet",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "e8f1b64e8f1b64e8f1b64e8f1b64e8f1b64e8f1b": {
+      "id": "e8f1b64e8f1b64e8f1b64e8f1b64e8f1b64e8f1b",
+      "parents": [
+        "a0c7d25a0c7d25a0c7d25a0c7d25a0c7d25a0c7d"
+      ],
+      "author": {
+        "name": "Grace Muster",
+        "email": "grace@muster.org",
+        "atSeconds": 1796368800
+      },
+      "committer": null,
+      "message": "Konsole behält beim Wechsel ihre Stelle",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    },
+    "f1b8c36f1b8c36f1b8c36f1b8c36f1b8c36f1b8c": {
+      "id": "f1b8c36f1b8c36f1b8c36f1b8c36f1b8c36f1b8c",
+      "parents": [
+        "83e6a9d83e6a9d83e6a9d83e6a9d83e6a9d83e6a"
+      ],
+      "author": {
+        "name": "Ada Beispiel",
+        "email": "ada@beispiel.org",
+        "atSeconds": 1795782000
+      },
+      "committer": null,
+      "message": "Release 0.4.0",
+      "branches": [
+        "main",
+        "feature/usage",
+        "origin/feature/usage",
+        "origin/fix/search",
+        "origin/main"
+      ],
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "before": null,
+          "state": "modified",
+          "added": 1,
+          "removed": 0
+        }
+      ]
+    }
+  },
+  "diffs": {
+    "CHANGELOG.md": {
+      "diff": "diff --git a/CHANGELOG.md b/CHANGELOG.md\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -1,3 +1,4 @@\n ## [Unreleased]\n \n+- feat: Die Übersicht eines Projekts zeigt die letzten Änderungen\n - fix: Konsole behält beim Wechsel ihre Stelle\n",
+      "language": "markdown",
+      "image": null,
+      "missing": false,
+      "shortened": false,
+      "compared": true,
+      "edits": []
+    },
+    "crates/tower-core/src/project.rs": {
+      "diff": "diff --git a/crates/tower-core/src/project.rs b/crates/tower-core/src/project.rs\n--- a/crates/tower-core/src/project.rs\n+++ b/crates/tower-core/src/project.rs\n@@ -12,5 +12,8 @@ impl Project {\n     /// The files that changed last, the newest first.\n-    pub fn changes(&self) -> Vec<Change> {\n+    pub fn changes(&self, count: usize) -> Vec<Change> {\n+        let mut changes = self.changes.clone();\n+        changes.truncate(count);\n+        changes\n     }\n }\n",
+      "language": "rust",
+      "image": null,
+      "missing": false,
+      "shortened": false,
+      "compared": true,
+      "edits": []
+    },
+    "src/usage.ts": {
+      "diff": "diff --git a/src/usage.ts b/src/usage.ts\n--- a/src/usage.ts\n+++ b/src/usage.ts\n@@ -1,3 +1,7 @@\n export function percent(used: number): string {\n-  return used + '%';\n+  return `${Math.round(used)} %`;\n }\n+\n+export function isHigh(used: number): boolean {\n+  return used >= 80;\n+}\n",
+      "language": "typescript",
+      "image": null,
+      "missing": false,
+      "shortened": false,
+      "compared": true,
+      "edits": []
+    }
+  }
+}

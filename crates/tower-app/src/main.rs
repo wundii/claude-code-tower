@@ -10,6 +10,8 @@
 mod commands;
 mod events;
 #[cfg(test)]
+mod example_git_log;
+#[cfg(test)]
 mod generated;
 
 use std::process::ExitCode;

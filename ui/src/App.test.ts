@@ -27,6 +27,7 @@ import { TimelineState } from './lib/timeline.svelte';
 import { UsageState } from './lib/usage.svelte';
 import { ToastsState } from './lib/toasts.svelte';
 import { TerminalsState } from './lib/terminals.svelte';
+import { GitLogState } from './lib/gitLog.svelte';
 import { fakeScreens } from './lib/terminals.testing';
 
 async function props() {
@@ -76,6 +77,7 @@ async function props() {
     sessionFiles,
     conflicts,
     file,
+    gitLog: new GitLogState(bridge),
     memory,
     update,
     plugins,
@@ -118,6 +120,25 @@ describe('App', () => {
     await fireEvent.click(screen.getByText(t('projects.add')));
 
     expect(await screen.findAllByText('neues-projekt')).not.toHaveLength(0);
+  });
+
+  it('opens the Git log from the branch in the title bar until another project is shown', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(screen.getByText('Räum die Abhängigkeiten auf'));
+    const { path, name } = all.projects.list.find(
+      (project) => project.path === all.sessions.selected?.projectPath,
+    )!;
+
+    await fireEvent.click(await screen.findByRole('button', { name: t('git_log.open', { name }) }));
+
+    expect(await screen.findByRole('region', { name: t('git_log.title') })).toBeTruthy();
+    expect(all.gitLog.project).toEqual({ path, name });
+
+    const other = all.sessions.list.find((session) => session.projectPath !== path)!;
+    await all.sessions.select(other.id);
+    await waitFor(() => expect(all.gitLog.project).toBeNull());
   });
 
   it('names in the title bar the project the right side belongs to, with its branch', async () => {
@@ -636,6 +657,28 @@ describe('App', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(document.querySelector('.entry.assistant.arrived')).toBeTruthy());
     expect(all.favorites.wanted).toBeNull();
+  });
+
+  it('moves a pinned favorite to the top and keeps it in view', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await all.sessions.select('beispiel-2');
+    await all.favorites.toggle('beispiel-2', 'Älter');
+    await all.favorites.toggle('beispiel-2', 'Neuer');
+    await fireEvent.click(screen.getByRole('button', { name: t('favorites.title') }));
+    const view = within(await screen.findByRole('region', { name: t('favorites.title') }));
+    const rows = () => view.getAllByRole('listitem').map((row) => row.textContent);
+    expect(rows()[0]).toContain('Neuer');
+
+    await fireEvent.click(view.getByRole('button', { name: /Älter/ }));
+    await fireEvent.click(view.getByRole('button', { name: t('sessions.pin.on') }));
+
+    await waitFor(() => expect(rows()[0]).toContain('Älter'));
+    expect(view.getByRole('button', { name: /Älter/ }).getAttribute('aria-current')).toBe('true');
+
+    await fireEvent.click(view.getByRole('button', { name: t('sessions.pin.off') }));
+    await waitFor(() => expect(rows()[0]).toContain('Neuer'));
   });
 
   it('lists the favorites of the session in its view and asks before it removes one', async () => {

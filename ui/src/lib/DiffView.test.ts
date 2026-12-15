@@ -24,6 +24,21 @@ describe('DiffView', () => {
     expect([...added!.querySelectorAll('.number')].map((n) => n.textContent)).toEqual(['', '4']);
   });
 
+  it('puts the old and the new state side by side', () => {
+    const { container } = render(DiffView, {
+      props: { diff: '@@ -3,3 +3,2 @@\n same\n-old\n-more\n+new\n', split: true, t },
+    });
+
+    const pairs = [...container.querySelectorAll('.pair')].map((pair) =>
+      [...pair.querySelectorAll('.line')].map((line) => line.textContent?.replace(/\s+/g, '')),
+    );
+    expect(pairs).toEqual([
+      ['3same', '3same'],
+      ['4−old', '4+new'],
+      ['5−more', ''],
+    ]);
+  });
+
   it('names a new file with its number of lines instead of its first line', () => {
     const { container } = render(DiffView, {
       props: { diff: '--- /dev/null\n+++ b/neu.md\n@@ -0,0 +1,15 @@\n+eins\n', t },

@@ -8,6 +8,13 @@ import { createExampleBridge } from './example';
 import { commands } from './generated/bindings';
 import { listen, TauriEvent } from '@tauri-apps/api/event';
 import type {
+  CommitDetail,
+  CommitFile,
+  GitAuthor,
+  GitLogFilter,
+  GitLogPage,
+  GitRefs,
+  Lane,
   Dictated,
   DictationSetup,
   LinkSettings,
@@ -44,6 +51,17 @@ import type {
 } from './generated/bindings';
 
 export type {
+  CommitDetail,
+  CommitFile,
+  GitAuthor,
+  GitLogCommit,
+  GitLogFilter,
+  GitLogPage,
+  GitRef,
+  GitRefs,
+  GraphLine,
+  GraphRow,
+  Lane,
   BashChanges,
   ChangedFile,
   FileChange,
@@ -305,6 +323,39 @@ export interface Bridge {
   listStashes(projectPath: string): Promise<Stash[]>;
   /** What a stash of a project contains, or `null` if there is no such stash. */
   loadStash(projectPath: string, index: number): Promise<StashContent | null>;
+  /** The branches and tags of a project. `null` if it is in no repository or Git is missing. */
+  gitRefs(projectPath: string): Promise<GitRefs | null>;
+  /**
+   * The next commits of a project's history, narrowed by the filter. `open` is what the page
+   * before left open in the graph, empty for the first one.
+   */
+  gitLogPage(
+    projectPath: string,
+    filter: GitLogFilter,
+    skip: number,
+    count: number,
+    open: (Lane | null)[],
+  ): Promise<GitLogPage | null>;
+  /** Everyone who wrote commits in a project, led by the user. */
+  gitAuthors(projectPath: string): Promise<GitAuthor[]>;
+  /** Files and folders of a project whose path holds the text. A folder ends in `/`. */
+  gitPaths(projectPath: string, text: string): Promise<string[]>;
+  /** A commit with the files it changed. */
+  gitCommit(projectPath: string, id: string): Promise<CommitDetail | null>;
+  /** The files that differ from before the oldest commit to the newest one. */
+  gitRange(projectPath: string, oldest: string, newest: string): Promise<CommitFile[] | null>;
+  /**
+   * How one of these files differs. `root` is the folder the repository starts at, `before`
+   * the path the file had before. `missing` says it is not there any more today.
+   */
+  gitCommitDiff(
+    projectPath: string,
+    root: string,
+    oldest: string,
+    newest: string,
+    path: string,
+    before: string | null,
+  ): Promise<FileDiff | null>;
   /**
    * The files a session read, created, changed or deleted, the one touched last first, with
    * what Git says about each. `null` if Tower has no such session.
@@ -388,6 +439,8 @@ export interface Bridge {
   addFavorite(sessionId: string, text: string): Promise<Favorite[]>;
   /** Removes an answer. Answers those that are left; rejects with a `FavoriteError`. */
   removeFavorite(sessionId: string, text: string): Promise<Favorite[]>;
+  /** Pins a favorite, or no longer. Answers all; rejects with a `FavoriteError`. */
+  pinFavorite(sessionId: string, text: string, pinned: boolean): Promise<Favorite[]>;
   /** Rejects with a `FavoriteError` if the session of a favorite cannot be shown. */
   checkFavorite(projectPath: string, account: string, sessionId: string): Promise<void>;
   /** The user's templates for messages, in the order they were added. */
@@ -520,6 +573,15 @@ const tauriBridge: Bridge = {
   nextPermissionMode: (sessionId) => commands.nextPermissionMode(sessionId),
   listStashes: (projectPath) => commands.listStashes(projectPath),
   loadStash: (projectPath, index) => commands.loadStash(projectPath, index),
+  gitRefs: (projectPath) => commands.gitRefs(projectPath),
+  gitLogPage: (projectPath, filter, skip, count, open) =>
+    commands.gitLogPage(projectPath, filter, skip, count, open),
+  gitAuthors: (projectPath) => commands.gitAuthors(projectPath),
+  gitPaths: (projectPath, text) => commands.gitPaths(projectPath, text),
+  gitCommit: (projectPath, id) => commands.gitCommit(projectPath, id),
+  gitRange: (projectPath, oldest, newest) => commands.gitRange(projectPath, oldest, newest),
+  gitCommitDiff: (projectPath, root, oldest, newest, path, before) =>
+    commands.gitCommitDiff(projectPath, root, oldest, newest, path, before),
   loadSessionFiles: (sessionId) => commands.loadSessionFiles(sessionId),
   loadFileDiff: (sessionId, path, sinceBranch) =>
     commands.loadFileDiff(sessionId, path, sinceBranch),
@@ -575,6 +637,7 @@ const tauriBridge: Bridge = {
   listFavorites: () => commands.listFavorites(),
   addFavorite: (sessionId, text) => commands.addFavorite(sessionId, text),
   removeFavorite: (sessionId, text) => commands.removeFavorite(sessionId, text),
+  pinFavorite: (sessionId, text, pinned) => commands.pinFavorite(sessionId, text, pinned),
   checkFavorite: async (projectPath, account, sessionId) => {
     await commands.checkFavorite(projectPath, account, sessionId);
   },

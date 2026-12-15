@@ -126,6 +126,29 @@
     }
   });
 
+  // What Bash commands changed comes or goes all over the conversation at once. What was in
+  // sight stays there: the end, or the entry at the upper edge. The window's engine does not
+  // see to that itself.
+  let changesDrawn: boolean | null = null;
+  $effect.pre(() => {
+    const on = bashChanges;
+    untrack(() => {
+      const switched = changesDrawn !== null && changesDrawn !== on;
+      changesDrawn = on;
+      if (!switched || !scroller) return;
+
+      const view = scroller;
+      const toEnd = following;
+      const edge = view.getBoundingClientRect().top;
+      const entry = [...view.children].find((child) => child.getBoundingClientRect().bottom > edge);
+      const top = entry?.getBoundingClientRect().top ?? 0;
+      void tick().then(() => {
+        if (toEnd) view.scrollTop = view.scrollHeight;
+        else if (entry) view.scrollTop += entry.getBoundingClientRect().top - top;
+      });
+    });
+  });
+
   /** The favorite the view has just gone to, marked for a moment. */
   let arrived = $state<number | null>(null);
 

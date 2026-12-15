@@ -146,6 +146,20 @@ export const commands = {
 	listStashes: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<Stash_Serialize[]>("list_stashes", { projectPath }, options),
 	/**  What a stash of a project contains, or `None` if there is no such stash. */
 	loadStash: (projectPath: string, index: number, options?: InvokeOptions) => __TAURI_INVOKE<StashContent | null>("load_stash", { projectPath, index }, options),
+	/**  The branches and tags of a project. `None` if it is in no repository or Git is missing. */
+	gitRefs: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<GitRefs_Serialize | null>("git_refs", { projectPath }, options),
+	/**  The next commits of a project's history, narrowed by the filter. */
+	gitLogPage: (projectPath: string, filter: GitLogFilter_Deserialize, skip: number, count: number, open: (Lane | null)[], options?: InvokeOptions) => __TAURI_INVOKE<GitLogPage_Serialize | null>("git_log_page", { projectPath, filter, skip, count, open }, options),
+	/**  Everyone who wrote commits in a project, led by the user. */
+	gitAuthors: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<GitAuthor[]>("git_authors", { projectPath }, options),
+	/**  Files and folders of a project whose path holds the text. */
+	gitPaths: (projectPath: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("git_paths", { projectPath, text }, options),
+	/**  A commit with the files it changed. */
+	gitCommit: (projectPath: string, id: string, options?: InvokeOptions) => __TAURI_INVOKE<CommitDetail_Serialize | null>("git_commit", { projectPath, id }, options),
+	/**  The files that differ from before the oldest commit to the newest one. */
+	gitRange: (projectPath: string, oldest: string, newest: string, options?: InvokeOptions) => __TAURI_INVOKE<CommitFile_Serialize[] | null>("git_range", { projectPath, oldest, newest }, options),
+	/**  How one of these files differs. `root` is the folder the repository starts at. */
+	gitCommitDiff: (projectPath: string, root: string, oldest: string, newest: string, path: string, before: string | null, options?: InvokeOptions) => __TAURI_INVOKE<FileDiff_Serialize | null>("git_commit_diff", { projectPath, root, oldest, newest, path, before }, options),
 	/**
 	 *  The files a session read, created, changed or deleted, with what Git says about each.
 	 *  `None` if Tower has no such session.
@@ -205,6 +219,8 @@ export const commands = {
 	addFavorite: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("add_favorite", { sessionId, text }, options),
 	/**  Removes an answer from the favorites and returns those that are left. */
 	removeFavorite: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("remove_favorite", { sessionId, text }, options),
+	/**  Pins a favorite, or no longer, and returns all favorites. */
+	pinFavorite: (sessionId: string, text: string, pinned: boolean, options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("pin_favorite", { sessionId, text, pinned }, options),
 	/**  Says whether the session of a favorite can be shown, or why not. */
 	checkFavorite: (projectPath: string, account: string, sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("check_favorite", { projectPath, account, sessionId }, options),
 	/**  The user's templates, in the order they were added. */
@@ -438,6 +454,59 @@ export type ChangedFile_Serialize = {
 
 /**  An opaque colour, written `#rrggbb` in lower case. A value of this type is always valid. */
 export type Color = string;
+
+export type CommitDetail = CommitDetail_Serialize | CommitDetail_Deserialize;
+
+export type CommitDetail_Deserialize = {
+	id: string,
+	parents: string[],
+	author: Signature,
+	/**  Who made the commit, if that is someone else or was at another time. */
+	committer?: Signature | null,
+	message: string,
+	/**  The branches that hold it, as Git shortens their names. */
+	branches: string[],
+	files: CommitFile_Deserialize[],
+};
+
+export type CommitDetail_Serialize = {
+	id: string,
+	parents: string[],
+	author: Signature,
+	/**  Who made the commit, if that is someone else or was at another time. */
+	committer: Signature | null,
+	message: string,
+	/**  The branches that hold it, as Git shortens their names. */
+	branches: string[],
+	files: CommitFile_Serialize[],
+};
+
+/**  A file a commit changed. */
+export type CommitFile = CommitFile_Serialize | CommitFile_Deserialize;
+
+/**  A file a commit changed. */
+export type CommitFile_Deserialize = {
+	/**  From the top of the repository on. */
+	path: string,
+	/**  The path before, if the file was renamed. */
+	before?: string | null,
+	state: GitState,
+	/**  How many lines came and went; `None` if the file is no text. */
+	added?: number | null,
+	removed?: number | null,
+};
+
+/**  A file a commit changed. */
+export type CommitFile_Serialize = {
+	/**  From the top of the repository on. */
+	path: string,
+	/**  The path before, if the file was renamed. */
+	before: string | null,
+	state: GitState,
+	/**  How many lines came and went; `None` if the file is no text. */
+	added: number | null,
+	removed: number | null,
+};
 
 /**  A part of a conversation that changed: the entries from `from` on are now these. */
 export type ConversationChange = ConversationChange_Serialize | ConversationChange_Deserialize;
@@ -720,6 +789,8 @@ export type Favorite_Deserialize = {
 	text: string,
 	/**  When the user kept it, in seconds since 1970 (UTC). */
 	keptSeconds: number,
+	/**  Pinned favorites stand above the others. Older files do not say it. */
+	pinned?: boolean,
 };
 
 /**  An answer the user kept. */
@@ -735,6 +806,8 @@ export type Favorite_Serialize = {
 	text: string,
 	/**  When the user kept it, in seconds since 1970 (UTC). */
 	keptSeconds: number,
+	/**  Pinned favorites stand above the others. Older files do not say it. */
+	pinned: boolean,
 };
 
 /**
@@ -875,6 +948,174 @@ siblings: string[] } |
 /**  The file is no text, or it cannot be read. */
 { kind: "notText" };
 
+/**  Someone who wrote commits. */
+export type GitAuthor = {
+	name: string,
+	email: string,
+	/**  The one the repository is set up for. */
+	me: boolean,
+};
+
+/**  A commit in the history. */
+export type GitLogCommit = GitLogCommit_Serialize | GitLogCommit_Deserialize;
+
+/**  A commit in the history. */
+export type GitLogCommit_Deserialize = {
+	id: string,
+	parents: string[],
+	author: string,
+	email: string,
+	/**  When it was written, in seconds since 1970. */
+	atSeconds: number,
+	subject: string,
+	/**  `None` if a filter leaves out commits. */
+	graph?: GraphRow | null,
+};
+
+/**  A commit in the history. */
+export type GitLogCommit_Serialize = {
+	id: string,
+	parents: string[],
+	author: string,
+	email: string,
+	/**  When it was written, in seconds since 1970. */
+	atSeconds: number,
+	subject: string,
+	/**  `None` if a filter leaves out commits. */
+	graph: GraphRow | null,
+};
+
+/**  What the history is narrowed to. Empty lets everything through. */
+export type GitLogFilter = GitLogFilter_Serialize | GitLogFilter_Deserialize;
+
+/**  What the history is narrowed to. Empty lets everything through. */
+export type GitLogFilter_Deserialize = {
+	/**  Branches and tags by their ids; only what can be reached from them is shown. */
+	refs: string[],
+	/**  Text of the message, or the start of a commit's id. */
+	text: string,
+	/**  The e-mail addresses of authors. */
+	authors: string[],
+	/**  From and until when, in seconds since 1970. */
+	since?: number | null,
+	until?: number | null,
+	/**  Files and folders, from the top of the repository on. */
+	paths: string[],
+};
+
+/**  What the history is narrowed to. Empty lets everything through. */
+export type GitLogFilter_Serialize = {
+	/**  Branches and tags by their ids; only what can be reached from them is shown. */
+	refs: string[],
+	/**  Text of the message, or the start of a commit's id. */
+	text: string,
+	/**  The e-mail addresses of authors. */
+	authors: string[],
+	/**  From and until when, in seconds since 1970. */
+	since: number | null,
+	until: number | null,
+	/**  Files and folders, from the top of the repository on. */
+	paths: string[],
+};
+
+export type GitLogPage = GitLogPage_Serialize | GitLogPage_Deserialize;
+
+export type GitLogPage_Deserialize = {
+	commits: GitLogCommit_Deserialize[],
+	/**  The lanes of the graph the next page goes on with. */
+	open: (Lane | null)[],
+	/**  There are more commits after these. */
+	more: boolean,
+};
+
+export type GitLogPage_Serialize = {
+	commits: GitLogCommit_Serialize[],
+	/**  The lanes of the graph the next page goes on with. */
+	open: (Lane | null)[],
+	/**  There are more commits after these. */
+	more: boolean,
+};
+
+/**  A branch or a tag. */
+export type GitRef = GitRef_Serialize | GitRef_Deserialize;
+
+export type GitRefKind = "local" | "remote" | "tag";
+
+/**  A branch or a tag. */
+export type GitRef_Deserialize = {
+	/**  The name Git tells it apart by, such as `refs/heads/main`. */
+	id: string,
+	kind: GitRefKind,
+	/**  The name without its kind, and for a branch of a remote without that one. */
+	name: string,
+	/**  The remote of a remote branch, such as `origin`. */
+	remote?: string | null,
+	/**  The commit it points to, for a tag the one it marks. */
+	commit: string,
+	/**  The branch is checked out. */
+	current: boolean,
+	/**  The id of the branch this one follows. */
+	upstream?: string | null,
+	/**
+	 *  How many commits it has that the upstream lacks, and the other way round, as of the
+	 *  last fetch.
+	 */
+	ahead: number,
+	behind: number,
+};
+
+/**  A branch or a tag. */
+export type GitRef_Serialize = {
+	/**  The name Git tells it apart by, such as `refs/heads/main`. */
+	id: string,
+	kind: GitRefKind,
+	/**  The name without its kind, and for a branch of a remote without that one. */
+	name: string,
+	/**  The remote of a remote branch, such as `origin`. */
+	remote: string | null,
+	/**  The commit it points to, for a tag the one it marks. */
+	commit: string,
+	/**  The branch is checked out. */
+	current: boolean,
+	/**  The id of the branch this one follows. */
+	upstream: string | null,
+	/**
+	 *  How many commits it has that the upstream lacks, and the other way round, as of the
+	 *  last fetch.
+	 */
+	ahead: number,
+	behind: number,
+};
+
+/**  The branches and tags of a repository. */
+export type GitRefs = GitRefs_Serialize | GitRefs_Deserialize;
+
+/**  The branches and tags of a repository. */
+export type GitRefs_Deserialize = {
+	/**  The folder the repository starts at. The paths of its files are given from there on. */
+	root: string,
+	/**  The commit that is checked out. `None` before the first commit. */
+	head?: string | null,
+	refs: GitRef_Deserialize[],
+	/**  The commits of the checked out branch that are on no remote. Empty without remotes. */
+	unpushed: string[],
+	/**  The commits that are only on remote branches. */
+	remoteOnly: string[],
+};
+
+/**  The branches and tags of a repository. */
+export type GitRefs_Serialize = {
+	/**  The folder the repository starts at. The paths of its files are given from there on. */
+	root: string,
+	/**  The commit that is checked out. `None` before the first commit. */
+	head: string | null,
+	refs: GitRef_Serialize[],
+	/**  The commits of the checked out branch that are on no remote. Empty without remotes. */
+	unpushed: string[],
+	/**  The commits that are only on remote branches. */
+	remoteOnly: string[],
+};
+
 /**  How a file differs from the last commit. */
 export type GitState = 
 /**  As in the last commit. */
@@ -887,6 +1128,24 @@ export type GitState =
 "ignored" | 
 /**  The folder is in no repository, or `git` cannot be run. */
 "noRepository";
+
+/**  A line through one half of a row, from a lane at its upper to one at its lower edge. */
+export type GraphLine = {
+	from: number,
+	to: number,
+	colour: number,
+};
+
+/**  The part of the graph beside one commit. */
+export type GraphRow = {
+	/**  The lane of the commit's dot. */
+	lane: number,
+	colour: number,
+	/**  The lines from the row's upper edge to its middle. */
+	above: GraphLine[],
+	/**  The lines from its middle to its lower edge. */
+	below: GraphLine[],
+};
 
 /**  An image that goes along with a message. */
 export type ImageAttachment = {
@@ -929,6 +1188,25 @@ file: string;
 command: string; 
 /**  Where the package is loaded from, if the release names it. */
 download: string | null };
+
+/**  A lane that leads down to a commit that has not come yet. */
+export type Lane = {
+	/**  The id of the commit it leads to. */
+	commit: string,
+	colour: number,
+};
+
+/**  The lanes of a Git history's graph, which take turns in these colours. */
+export type LaneColors = {
+	one: Color,
+	two: Color,
+	three: Color,
+	four: Color,
+	five: Color,
+	six: Color,
+	seven: Color,
+	eight: Color,
+};
 
 /**  One limit of an account. */
 export type Limit = {
@@ -1663,6 +1941,14 @@ export type SignalColors = {
 	ended: Color,
 };
 
+/**  Who did something and when. */
+export type Signature = {
+	name: string,
+	email: string,
+	/**  In seconds since 1970. */
+	atSeconds: number,
+};
+
 /**  One command, as the UI offers it. */
 export type SlashCommand = SlashCommand_Serialize | SlashCommand_Deserialize;
 
@@ -2121,7 +2407,35 @@ export type TextKey = "app.name" |
 /**  Takes `{when}`. */
 "projects.overview.last_active" | 
 /**  Takes `{count}`. */
-"projects.overview.changed_files";
+"projects.overview.changed_files" | "git_log.title" | 
+/**  Takes `{name}`. */
+"git_log.open" | "git_log.failed" | "git_log.empty" | "git_log.none" | "git_log.history" | "git_log.not_pushed" | "git_log.resize_tree" | "git_log.resize_detail" | "git_log.copy_id" | "git_log.copy_name" | "git_log.tree.label" | "git_log.tree.search" | "git_log.tree.local" | "git_log.tree.remote" | "git_log.tree.tags" | "git_log.tree.nothing" | "git_log.tree.current" | "git_log.tree.no_upstream" | 
+/**  Takes `{count}`. */
+"git_log.tree.ahead" | 
+/**  Takes `{count}`. */
+"git_log.tree.behind" | 
+/**  Takes `{name}`. */
+"git_log.tree.menu" | "git_log.filter.label" | "git_log.filter.search" | "git_log.filter.branch" | "git_log.filter.author" | "git_log.filter.date" | "git_log.filter.path" | "git_log.filter.find" | "git_log.filter.me" | "git_log.filter.path_hint" | 
+/**  Takes `{name}`. */
+"git_log.filter.remove" | "git_log.filter.reset" | "git_log.date.day" | "git_log.date.week" | "git_log.date.month" | "git_log.date.from" | "git_log.date.to" | 
+/**  Takes `{from}`. */
+"git_log.date.since" | 
+/**  Takes `{to}`. */
+"git_log.date.until" | 
+/**  Takes `{from}` and `{to}`. */
+"git_log.date.range" | "git_log.detail.label" | "git_log.detail.nothing" | "git_log.detail.gone" | 
+/**  Takes `{count}`. */
+"git_log.detail.several" | 
+/**  Takes `{name}` and `{when}`. */
+"git_log.detail.committer" | "git_log.detail.parents" | 
+/**  Takes `{names}`. */
+"git_log.detail.in" | 
+/**  Takes `{names}` and `{count}`. */
+"git_log.detail.in_more" | 
+/**  Takes `{count}`. */
+"git_log.detail.files" | "git_log.detail.no_files" | 
+/**  Takes `{path}`. */
+"git_log.detail.renamed" | "git_log.resize_files" | "git_log.diff.label" | "git_log.diff.lines" | "git_log.diff.split";
 
 /**
  *  A wording for every [`TextKey`]. The core reads texts from it, and the UI receives it as a
@@ -2145,6 +2459,7 @@ export type ThemeColors = {
 	brand: BrandColors,
 	syntax: SyntaxColors,
 	editor: EditorColors,
+	lanes: LaneColors,
 };
 
 /**  One change in a timeline, with the session that made it. */

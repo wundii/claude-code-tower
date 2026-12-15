@@ -12,6 +12,7 @@
     locale,
     t,
     onShowCommand,
+    split = false,
   }: {
     /** `undefined` while on its way, `null` if the session is gone. */
     diff: FileDiff | null | undefined;
@@ -21,6 +22,8 @@
     t: Translate;
     /** Shows the tool call of an edit. */
     onShowCommand: (toolId: string) => void;
+    /** Shows the old and the new state side by side. */
+    split?: boolean;
   } = $props();
 
   const timeFormat = $derived(
@@ -52,7 +55,7 @@
   {:else if diff === null}
     <p class="view-note">{t('files.diff.unknown')}</p>
   {:else if diff !== undefined && diff.diff !== ''}
-    <DiffView diff={diff.diff} language={diff.language} {t} />
+    <DiffView diff={diff.diff} language={diff.language} {split} {t} />
     {#if diff.shortened}
       <p class="view-note">{t('files.diff.shortened')}</p>
     {/if}
@@ -74,7 +77,7 @@
               {t('views.show_command')}
             </button>
           </div>
-          <DiffView diff={edit.diff} language={diff.language} {t} />
+          <DiffView diff={edit.diff} language={diff.language} {split} {t} />
           {#if edit.shortened}
             <p class="view-note">{t('files.diff.shortened')}</p>
           {/if}
