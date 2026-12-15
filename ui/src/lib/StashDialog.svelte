@@ -3,6 +3,7 @@
   // right. Tower only shows them; it never changes a stash.
   import type { Locale } from './bridge';
   import CodeBlock from './CodeBlock.svelte';
+  import DiffBlock from './DiffBlock.svelte';
   import type { Translate } from './i18n';
   import type { StashesState } from './stashes.svelte';
 
@@ -96,7 +97,14 @@
           {#if stashes.content === null}
             <p class="note">{t('stashes.unknown')}</p>
           {:else if stashes.content !== undefined}
-            <CodeBlock code={stashes.content.diff} language="diff" {t} />
+            {#if stashes.content.diff !== ''}
+              <CodeBlock code={stashes.content.diff} language="diff" flush {t}>
+                <!-- Another stash starts anew, with none of its files seen yet. -->
+                {#key stashes.content}
+                  <DiffBlock diff={stashes.content.diff} lazy {t} />
+                {/key}
+              </CodeBlock>
+            {/if}
             {#if stashes.content.shortened}
               <p class="note">{t('stashes.shortened')}</p>
             {/if}

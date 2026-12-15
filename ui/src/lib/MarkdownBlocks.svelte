@@ -1,6 +1,7 @@
 <script lang="ts">
   // The blocks of an answer: paragraphs, headings, lists, quotes, tables and code.
   import CodeBlock from './CodeBlock.svelte';
+  import DiffBlock from './DiffBlock.svelte';
   import type { Translate } from './i18n';
   import MarkdownBlocks from './MarkdownBlocks.svelte';
   import MarkdownInline from './MarkdownInline.svelte';
@@ -35,6 +36,10 @@
     {#if block.document}
       <CodeBlock code={block.code} language={block.language} {t}>
         <MarkdownBlocks blocks={block.document} {t} streaming={writing} />
+      </CodeBlock>
+    {:else if ['diff', 'patch'].includes(block.language.toLowerCase()) && block.code !== ''}
+      <CodeBlock code={block.code} language={block.language} flush {t}>
+        <DiffBlock diff={block.code} {t} />
       </CodeBlock>
     {:else}
       <CodeBlock code={block.code} language={block.language} {t} />

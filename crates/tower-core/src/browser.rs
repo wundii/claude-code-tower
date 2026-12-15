@@ -218,6 +218,15 @@ impl LinkOpener {
         if self.open_as_set(target) {
             return Ok(());
         }
+        self.open_with_desktop(target)
+    }
+
+    /// Leaves it to the desktop what opens the target.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the desktop cannot be asked.
+    pub fn open_with_desktop(&self, target: &str) -> io::Result<()> {
         self.programs.start(DESKTOP, &[target.to_string()])
     }
 

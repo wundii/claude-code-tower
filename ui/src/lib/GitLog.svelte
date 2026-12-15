@@ -10,6 +10,7 @@
   import type { GitLogState } from './gitLog.svelte';
   import { DETAIL_MAX, DETAIL_MIN, GitLogWidths, TREE_MAX, TREE_MIN } from './gitLogWidths.svelte';
   import GitRemoteBar from './GitRemoteBar.svelte';
+  import type { BranchFavoritesState } from './branchFavorites.svelte';
   import type { GitRemoteState } from './gitRemote.svelte';
   import type { Translate } from './i18n';
   import { KeptSwitch } from './keptSwitch.svelte';
@@ -19,6 +20,7 @@
   let {
     log,
     remote,
+    favorites,
     widths = new GitLogWidths(),
     split = new KeptSwitch('git-log-split', false),
     locale,
@@ -28,6 +30,8 @@
     log: GitLogState;
     /** Fetches, pulls and pushes. */
     remote: GitRemoteState;
+    /** The branches the user marked. */
+    favorites?: BranchFavoritesState;
     widths?: GitLogWidths;
     /** On while a diff stands side by side. */
     split?: KeptSwitch;
@@ -102,7 +106,7 @@
     <div class="columns" inert={log.open !== null} bind:this={columns} bind:clientWidth={width}>
       {#if treeShown}
         <div class="tree" style:width="{widths.tree.width}px">
-          <GitBranchTree {log} {remote} {t} />
+          <GitBranchTree {log} {remote} {favorites} {t} />
         </div>
         <Splitter
           width={widths.tree.width}

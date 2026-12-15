@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
 import { createTranslate } from './i18n';
 import StashDialog from './StashDialog.svelte';
@@ -21,6 +21,9 @@ async function show(project = withStashes) {
 }
 
 describe('StashDialog', () => {
+  // Without it, what would come into sight is drawn at once.
+  beforeEach(() => vi.stubGlobal('IntersectionObserver', undefined));
+
   it('lists the stashes with their message and branch', async () => {
     await show();
 
@@ -31,7 +34,8 @@ describe('StashDialog', () => {
   it('shows what the newest stash contains', async () => {
     await show();
 
-    expect(document.querySelector('pre')?.textContent).toContain('isHigh');
+    expect(document.querySelector('.diff')?.textContent).toContain('isHigh');
+    expect(screen.getByText('src/usage.ts')).toBeTruthy();
   });
 
   it('shows another stash when it is picked', async () => {
@@ -39,7 +43,7 @@ describe('StashDialog', () => {
 
     await fireEvent.click(screen.getByText('4f9d2c8 Projektliste sortieren'));
 
-    await waitFor(() => expect(document.querySelector('pre')?.textContent).toContain('toSorted'));
+    await waitFor(() => expect(document.querySelector('.diff')?.textContent).toContain('toSorted'));
   });
 
   it('says that a project has no stashes', async () => {

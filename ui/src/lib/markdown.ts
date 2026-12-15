@@ -45,21 +45,40 @@ function text(value: string): Inline[] {
   return value === '' ? [] : [{ kind: 'text', text: value }];
 }
 
-function inlines(tokens: Token[] | undefined): Inline[] {
+/** An address of a file as it stands in a text. What ends a sentence is not part of it. */
+const FILE_ADDRESS = /file:\/\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]}*…]/g;
+
+/** A text with the addresses of files in it as links. Those on the web the library finds. */
+function withFileLinks(value: string): Inline[] {
+  const parts: Inline[] = [];
+  let at = 0;
+  for (const found of value.matchAll(FILE_ADDRESS)) {
+    const [href] = found;
+    parts.push(...text(value.slice(at, found.index)), { kind: 'link', href, inline: text(href) });
+    at = found.index + href.length;
+  }
+
+  return [...parts, ...text(value.slice(at))];
+}
+
+/** `inLink`: the parts stand in a link already, so nothing in them is another one. */
+function inlines(tokens: Token[] | undefined, inLink = false): Inline[] {
   return (tokens ?? []).flatMap((token): Inline[] => {
     switch (token.type) {
       case 'strong':
-        return [{ kind: 'strong', inline: inlines(token.tokens) }];
+        return [{ kind: 'strong', inline: inlines(token.tokens, inLink) }];
       case 'em':
-        return [{ kind: 'emphasis', inline: inlines(token.tokens) }];
+        return [{ kind: 'emphasis', inline: inlines(token.tokens, inLink) }];
       case 'del':
-        return [{ kind: 'strike', inline: inlines(token.tokens) }];
+        return [{ kind: 'strike', inline: inlines(token.tokens, inLink) }];
       case 'codespan':
-        return [{ kind: 'code', text: (token as Tokens.Codespan).text }];
+        return [codeOrLink((token as Tokens.Codespan).text, inLink)];
       case 'br':
         return [{ kind: 'break' }];
       case 'link':
-        return [{ kind: 'link', href: (token as Tokens.Link).href, inline: inlines(token.tokens) }];
+        return [
+          { kind: 'link', href: (token as Tokens.Link).href, inline: inlines(token.tokens, true) },
+        ];
       case 'image':
         // Whether the picture is shown, or its description stands for it, decides who draws.
         return [
@@ -70,12 +89,23 @@ function inlines(tokens: Token[] | undefined): Inline[] {
           },
         ];
       case 'text':
-        return token.tokens ? inlines(token.tokens) : text((token as Tokens.Text).text);
+        if (token.tokens) return inlines(token.tokens, inLink);
+        return inLink
+          ? text((token as Tokens.Text).text)
+          : withFileLinks((token as Tokens.Text).text);
       default:
         // Escaped characters and HTML: shown as the text they are.
         return text('text' in token ? (token.text as string) : token.raw);
     }
   });
+}
+
+/** Code that is nothing but the address of a file leads to it, too. */
+function codeOrLink(code: string, inLink: boolean): Inline {
+  const part: Inline = { kind: 'code', text: code };
+  const isFile = !inLink && /^file:\/\/\/\S+$/.test(code);
+
+  return isFile ? { kind: 'link', href: code, inline: [part] } : part;
 }
 
 function blocks(tokens: Token[]): Block[] {

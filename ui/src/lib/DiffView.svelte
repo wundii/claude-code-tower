@@ -4,21 +4,34 @@
   // What cannot be taken apart into rows stands there as text. Like a code block it has the
   // editor's colours ("One Dark"), each line coloured by the language of the file.
   import CodeBlock from './CodeBlock.svelte';
-  import { diffLines, firstLines, splitRows, type DiffRow, type SectionPlace } from './diffLines';
+  import {
+    diffLines,
+    firstLines,
+    splitRows,
+    type DiffLines,
+    type DiffRow,
+    type SectionPlace,
+  } from './diffLines';
   import { highlight } from './highlight';
   import type { Translate } from './i18n';
   import { changedParts, escapeHtml, markParts } from './lineChanges';
   import { placeOfSection, type LinePlace } from './linePlace';
 
   let {
-    diff,
+    diff = '',
+    lines: given,
+    numbered = true,
     language = '',
     most,
     onPlace,
     split = false,
     t,
   }: {
-    diff: string;
+    diff?: string;
+    /** The lines of the diff, if they are known already. They count instead of `diff`. */
+    lines?: DiffLines;
+    /** Off for a diff that does not say where its lines lie. */
+    numbered?: boolean;
     /** The language of the file, in the names code blocks use. Empty if not known. */
     language?: string;
     /** Only so many lines from the start are drawn. All if it is left out. */
@@ -30,7 +43,7 @@
     t: Translate;
   } = $props();
 
-  const lines = $derived(diffLines(diff));
+  const lines = $derived(given ?? diffLines(diff));
   const rows = $derived(lines === null ? [] : firstLines(lines.rows, most));
 
   /** What differs within the changed lines. */
@@ -123,8 +136,10 @@
         {@render section(row, index)}
       {:else}
         <div class="line {row.kind}">
-          <span class="number">{row.kind === 'added' ? '' : row.oldLine}</span>
-          <span class="number">{row.kind === 'removed' ? '' : row.newLine}</span>
+          {#if numbered}
+            <span class="number">{row.kind === 'added' ? '' : row.oldLine}</span>
+            <span class="number">{row.kind === 'removed' ? '' : row.newLine}</span>
+          {/if}
           {@render content(row)}
         </div>
       {/if}
@@ -206,7 +221,7 @@
 
   /* As in an editor: the line is tinted, its code keeps the colours of its language. */
   .added {
-    background: color-mix(in srgb, var(--color-editor-string) 14%, transparent);
+    background: var(--color-diff-added);
     box-shadow: inset 3px 0 var(--color-editor-string);
   }
 
@@ -216,7 +231,7 @@
   }
 
   .removed {
-    background: color-mix(in srgb, var(--color-editor-variable) 14%, transparent);
+    background: var(--color-diff-removed);
     box-shadow: inset 3px 0 var(--color-editor-variable);
   }
 
@@ -225,18 +240,23 @@
     color: var(--color-editor-variable);
   }
 
-  /* What changed within the line stands out from the rest of it. */
+  /* What changed within the line stands out from the rest of it. The colours of the language
+     would be lost on these backgrounds, red on red above all, so the text is white. */
+  .text :global(mark),
+  .text :global(mark *) {
+    color: var(--color-text-strong);
+  }
+
   .text :global(mark) {
-    color: inherit;
     border-radius: 3px;
   }
 
   .added .text :global(mark) {
-    background: color-mix(in srgb, var(--color-editor-string) 40%, transparent);
+    background: var(--color-diff-added-part);
   }
 
   .removed .text :global(mark) {
-    background: color-mix(in srgb, var(--color-editor-variable) 42%, transparent);
+    background: var(--color-diff-removed-part);
   }
 
   .section {

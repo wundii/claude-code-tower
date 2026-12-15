@@ -62,6 +62,13 @@ function = "#61afef"
 type = "#e5c07b"
 variable = "#e06c75"
 
+# The lines of a diff, behind code in the editor's colours.
+[colors.diff]
+added = "#1d3229"
+added_part = "#1f6a41"
+removed = "#37202a"
+removed_part = "#8c2a3e"
+
 # The lanes of the graph in the Git log.
 [colors.lanes]
 one = "#29d3ff"

@@ -22,12 +22,19 @@ impl Core {
         self.links.set(settings)
     }
 
-    /// Opens an address on the web in the user's browser.
+    /// Opens an address on the web in the user's browser, and a file a `file://` address
+    /// names in the program the desktop has for it.
     ///
     /// # Errors
     ///
-    /// Fails if the address is none on the web, or if the browser cannot be started.
+    /// Fails if the address is none of the two, if the file is not there or is a program, or
+    /// if the desktop cannot open it.
     pub fn open_link(&self, address: &str) -> io::Result<()> {
+        if let Some(file) = links::file_of(address) {
+            links::check_file(&file)?;
+            return self.links.open_with_desktop(&file.to_string_lossy());
+        }
+
         links::check_link(address)?;
         self.links.open(address)
     }

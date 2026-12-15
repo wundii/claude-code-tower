@@ -134,7 +134,6 @@ pub fn bridge() -> Builder<tauri::Wry> {
             list_favorites,
             add_favorite,
             remove_favorite,
-            pin_favorite,
             check_favorite,
             list_templates,
             add_template,
@@ -443,8 +442,9 @@ pub fn check_plugin_updates(
     core.plugin_updates()
 }
 
-/// Opens an address on the web in the user's browser. Says whether that worked; anything
-/// that is no such address is not opened.
+/// Opens an address on the web in the user's browser, and the file of a `file://` address in
+/// the program the desktop has for it. Says whether that worked; nothing else is opened, and
+/// no file that is a program.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
@@ -1136,19 +1136,6 @@ pub fn remove_favorite(
     text: String,
 ) -> Result<Vec<Favorite>, FavoriteError> {
     core.remove_favorite(&session_id, &text)
-}
-
-/// Pins a favorite, or no longer, and returns all favorites.
-#[allow(clippy::needless_pass_by_value)]
-#[tauri::command(async)]
-#[specta::specta]
-pub fn pin_favorite(
-    core: State<'_, Core>,
-    session_id: String,
-    text: String,
-    pinned: bool,
-) -> Result<Vec<Favorite>, FavoriteError> {
-    core.pin_favorite(&session_id, &text, pinned)
 }
 
 /// Says whether the session of a favorite can be shown, or why not.

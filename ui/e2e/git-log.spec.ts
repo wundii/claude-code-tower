@@ -57,6 +57,7 @@ test('the menu of a branch', async ({ page }) => {
   await expect(page.getByRole('menuitem')).toHaveText([
     'Pull',
     'Push',
+    'Als Favorit markieren',
     'Commit-ID kopieren',
     'Namen kopieren',
   ]);
@@ -78,4 +79,20 @@ test('a push shows first what goes out', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(page.getByRole('region', { name: 'Git-Log' })).toBeVisible();
+});
+
+test('favorite branches stand on top, also after a restart', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openLog(page);
+  const tree = page.getByRole('navigation', { name: 'Branches und Tags' });
+  for (const name of ['main', 'origin/fix/search']) {
+    const star = tree.getByRole('button', { name: `Als Favorit markieren: ${name}`, exact: true });
+    await star.hover();
+    await star.click();
+  }
+
+  await page.reload();
+  await openLog(page);
+  await expect(tree.getByText('Favoriten')).toBeVisible();
+  await expect(page).toHaveScreenshot('git-log-favorites.png');
 });

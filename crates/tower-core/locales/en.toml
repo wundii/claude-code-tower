@@ -433,6 +433,7 @@ add = "Add"
 remove = "Remove {domain}"
 
 [links.error]
+file = "{path} could not be opened. The file does not exist, or it is a program: Tower does not start programs."
 no_domain = "That is not a domain. Write it like github.com."
 not_stored = "The setting could not be saved."
 load = "The browsers could not be detected."
@@ -696,6 +697,8 @@ copy_id = "Copy commit ID"
 copy_name = "Copy name"
 
 [git_log.tree]
+favorite = "Mark as favorite"
+no_favorite = "No longer a favorite"
 label = "Branches and tags"
 search = "Search branches"
 local = "Local"

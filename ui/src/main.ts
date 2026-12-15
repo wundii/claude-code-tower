@@ -11,6 +11,7 @@ import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
 import { GitLogState } from './lib/gitLog.svelte';
+import { BranchFavoritesState } from './lib/branchFavorites.svelte';
 import { GitRemoteState } from './lib/gitRemote.svelte';
 import { GitLogWidths } from './lib/gitLogWidths.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
@@ -126,8 +127,14 @@ const timeline = new TimelineState(bridge);
 const sessionTimeline = new TimelineState(bridge);
 const views = new SessionViewState(sessions);
 const viewListWidth = new ViewListWidthState(kept);
-// A link of a conversation opens in the user's browser.
-setLinkOpener((address) => void bridge.openLink(address));
+// A link of a conversation opens in the user's browser, a file in the program the desktop has
+// for it. A file may be gone, and the user should know.
+setLinkOpener(async (address) => {
+  const opened = await bridge.openLink(address);
+  if (!opened && address.startsWith('file:')) {
+    toasts.show('error', t('links.error.file', { path: address }));
+  }
+});
 // So does a page a session wrote, when the user asks for it at its tool line.
 setPageOpener((path) => void bridge.openPage(path));
 watchLinkKey(window, document.documentElement);
@@ -212,6 +219,7 @@ export default mount(App, {
     file,
     gitLog,
     gitRemote,
+    branchFavorites: new BranchFavoritesState(kept),
     gitLogWidths: new GitLogWidths(kept),
     gitLogSplit: new KeptSwitch('git-log-split', false, kept),
     memory,

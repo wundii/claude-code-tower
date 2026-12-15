@@ -434,6 +434,7 @@ add = "Hinzufügen"
 remove = "{domain} entfernen"
 
 [links.error]
+file = "{path} ließ sich nicht öffnen. Die Datei gibt es nicht, oder sie ist ein Programm: Programme startet Tower nicht."
 no_domain = "Das ist keine Domain. Schreib sie wie github.com."
 not_stored = "Die Einstellung ließ sich nicht speichern."
 load = "Die Browser ließen sich nicht ermitteln."
@@ -697,6 +698,8 @@ copy_id = "Commit-ID kopieren"
 copy_name = "Namen kopieren"
 
 [git_log.tree]
+favorite = "Als Favorit markieren"
+no_favorite = "Nicht mehr als Favorit"
 label = "Branches und Tags"
 search = "Branches suchen"
 local = "Lokal"

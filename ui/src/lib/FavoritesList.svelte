@@ -7,7 +7,6 @@
   import type { Favorite, Locale } from './bridge';
   import { firstLine, holds, isSameFavorite, type FavoritesState } from './favorites.svelte';
   import type { Translate } from './i18n';
-  import SessionMark from './SessionMark.svelte';
   import Splitter from './Splitter.svelte';
   import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
 
@@ -22,7 +21,7 @@
     filters,
   }: {
     favorites: FavoritesState;
-    /** The favorites to show, in their order. */
+    /** The favorites to show, the one kept last first. */
     items: Favorite[];
     /** What is said when there are none. */
     empty: string;
@@ -54,12 +53,6 @@
   function placeOf(favorite: Favorite): string {
     const project = favorite.projectPath.split('/').filter(Boolean).pop() ?? favorite.projectPath;
     return `${project} · ${favorite.title ?? t('sessions.untitled')}`;
-  }
-
-  function pin(favorite: Favorite) {
-    // The answer stays in view while its row moves.
-    pickedByUser = favorite;
-    void favorites.pin(favorite, !favorite.pinned);
   }
 
   let copied = $state.raw<Favorite | null>(null);
@@ -106,9 +99,6 @@
                 <span class="place">{placeOf(favorite)}</span>
               {/if}
             </span>
-            {#if favorite.pinned}
-              <SessionMark kind="pinned" label={t('sessions.pin.mark')} />
-            {/if}
             <time>{dayFormat.format(favorite.keptSeconds * 1000)}</time>
           </button>
         </li>
@@ -137,9 +127,6 @@
             onclick={() => void favorites.show(picked)}
           >
             {t('favorites.show')}
-          </button>
-          <button type="button" class="view-button" onclick={() => pin(picked)}>
-            {picked.pinned ? t('sessions.pin.off') : t('sessions.pin.on')}
           </button>
           <button type="button" class="view-button" onclick={() => void copy(picked)}>
             {copied !== null && isSameFavorite(copied, picked)
@@ -180,11 +167,6 @@
   input:focus {
     border-color: var(--color-brand-secondary);
     outline: none;
-  }
-
-  /* With little room the buttons take a second line instead of running out of sight. */
-  .view-bar {
-    flex-wrap: wrap;
   }
 
   .view-row {

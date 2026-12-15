@@ -620,7 +620,10 @@
     "settings.git_diff_hint": "Wie die alte und die neue Fassung stehen.",
     "settings.links_need_browser": "Wähle einen Browser mit Profilen, dann lassen sich Profil und Domains festlegen.",
     "settings.rubric.display": "Anzeige",
-    "settings.rubric.links": "Links"
+    "settings.rubric.links": "Links",
+    "git_log.tree.favorite": "Als Favorit markieren",
+    "git_log.tree.no_favorite": "Nicht mehr als Favorit",
+    "links.error.file": "{path} ließ sich nicht öffnen. Die Datei gibt es nicht, oder sie ist ein Programm: Programme startet Tower nicht."
   },
   "theme": {
     "id": "default",
@@ -682,6 +685,12 @@
         "function": "#61afef",
         "type": "#e5c07b",
         "variable": "#e06c75"
+      },
+      "diff": {
+        "added": "#1d3229",
+        "added_part": "#1f6a41",
+        "removed": "#37202a",
+        "removed_part": "#8c2a3e"
       },
       "lanes": {
         "one": "#29d3ff",

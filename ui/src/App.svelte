@@ -10,6 +10,7 @@
   import GitLog from './lib/GitLog.svelte';
   import GitOutputDialog from './lib/GitOutputDialog.svelte';
   import GitPushDialog from './lib/GitPushDialog.svelte';
+  import type { BranchFavoritesState } from './lib/branchFavorites.svelte';
   import type { GitRemoteState } from './lib/gitRemote.svelte';
   import type { GitLogState } from './lib/gitLog.svelte';
   import type { GitLogWidths } from './lib/gitLogWidths.svelte';
@@ -84,6 +85,7 @@
     file,
     gitLog,
     gitRemote,
+    branchFavorites,
     gitLogWidths,
     gitLogSplit = new KeptSwitch('git-log-split', false),
     memory,
@@ -124,6 +126,8 @@
     gitLog: GitLogState;
     /** Fetches, pulls and pushes in the log. */
     gitRemote: GitRemoteState;
+    /** The branches marked as favorites. */
+    branchFavorites?: BranchFavoritesState;
     gitLogWidths?: GitLogWidths;
     /** Whether a diff of the log stands side by side. */
     gitLogSplit?: KeptSwitch;
@@ -695,6 +699,7 @@
           <GitLog
             log={gitLog}
             remote={gitRemote}
+            favorites={branchFavorites}
             widths={gitLogWidths}
             split={gitLogSplit}
             locale={shell.locale}

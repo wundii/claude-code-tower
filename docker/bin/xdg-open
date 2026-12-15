@@ -2,13 +2,15 @@
 # Stands in for xdg-open inside the dev container (`make dev`): the container has no browser,
 # so the real xdg-open finds nothing to open an address with. This asks the desktop portal of
 # the host, over the desktop session's D-Bus, to open the address in the user's browser.
-# Anything that is no address on the web goes to the real xdg-open.
+# A file opens on the host, too: the home lies at the same place there.
+# Anything else goes to the real xdg-open.
 #
 # The installed app (.deb) runs on the host and uses the host's xdg-open; it never sees this.
 set -eu
 
 case "${1:-}" in
   http://* | https://*) ;;
+  /*) exec "$(dirname "$0")/on-host" /usr/bin/xdg-open "$1" ;;
   *) exec /usr/bin/xdg-open "$@" ;;
 esac
 

@@ -685,28 +685,6 @@ describe('App', () => {
     expect(all.favorites.wanted).toBeNull();
   });
 
-  it('moves a pinned favorite to the top and keeps it in view', async () => {
-    const all = await props();
-    const t = createTranslate(all.shell.texts);
-    render(App, { props: all });
-    await all.sessions.select('beispiel-2');
-    await all.favorites.toggle('beispiel-2', 'Älter');
-    await all.favorites.toggle('beispiel-2', 'Neuer');
-    await fireEvent.click(screen.getByRole('button', { name: t('favorites.title') }));
-    const view = within(await screen.findByRole('region', { name: t('favorites.title') }));
-    const rows = () => view.getAllByRole('listitem').map((row) => row.textContent);
-    expect(rows()[0]).toContain('Neuer');
-
-    await fireEvent.click(view.getByRole('button', { name: /Älter/ }));
-    await fireEvent.click(view.getByRole('button', { name: t('sessions.pin.on') }));
-
-    await waitFor(() => expect(rows()[0]).toContain('Älter'));
-    expect(view.getByRole('button', { name: /Älter/ }).getAttribute('aria-current')).toBe('true');
-
-    await fireEvent.click(view.getByRole('button', { name: t('sessions.pin.off') }));
-    await waitFor(() => expect(rows()[0]).toContain('Neuer'));
-  });
-
   it('lists the favorites of the session in its view and asks before it removes one', async () => {
     const all = await props();
     const t = createTranslate(all.shell.texts);

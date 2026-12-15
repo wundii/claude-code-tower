@@ -30,7 +30,7 @@ export function isSameFavorite(one: Favorite, other: Favorite): boolean {
 }
 
 export class FavoritesState {
-  /** All favorites: the pinned ones first, then the one kept last. */
+  /** All favorites, the one kept last first. */
   list = $state.raw<Favorite[]>([]);
   /** The dialog with the favorites of all sessions is open. */
   shown = $state(false);
@@ -78,11 +78,6 @@ export class FavoritesState {
         ? this.#bridge.removeFavorite(sessionId, text)
         : this.#bridge.addFavorite(sessionId, text),
     );
-  }
-
-  /** Pins a favorite, so it stands above the others, or no longer. */
-  async pin(favorite: Favorite, pinned: boolean): Promise<void> {
-    await this.#change(this.#bridge.pinFavorite(favorite.sessionId, favorite.text, pinned));
   }
 
   /** In the list the copy may be all that is left of an answer, so the user is asked first. */

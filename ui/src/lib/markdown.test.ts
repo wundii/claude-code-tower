@@ -124,6 +124,35 @@ describe('parseMarkdown', () => {
     ]);
   });
 
+  it('makes a link of the address of a file, in the text and as code', () => {
+    const link = (href: string) => ({ kind: 'link', href, inline: [{ kind: 'text', text: href }] });
+    const inlineOf = (source: string) => {
+      const [block] = parseMarkdown(source);
+      return block?.kind === 'paragraph' ? block.inline : null;
+    };
+
+    expect(inlineOf('Liegt unter file:///home/me/mr-review/a_b.html.')).toEqual([
+      { kind: 'text', text: 'Liegt unter ' },
+      link('file:///home/me/mr-review/a_b.html'),
+      { kind: 'text', text: '.' },
+    ]);
+    expect(inlineOf('(file:///a/b.png), dann')).toEqual([
+      { kind: 'text', text: '(' },
+      link('file:///a/b.png'),
+      { kind: 'text', text: '), dann' },
+    ]);
+    expect(inlineOf('`file:///a/b.png`')).toEqual([
+      {
+        kind: 'link',
+        href: 'file:///a/b.png',
+        inline: [{ kind: 'code', text: 'file:///a/b.png' }],
+      },
+    ]);
+    // A link stays one link, whatever its text is.
+    expect(inlineOf('[file:///a/b.png](file:///a/b.png)')).toEqual([link('file:///a/b.png')]);
+    expect(inlineOf('<file:///a/b.png>')).toEqual([link('file:///a/b.png')]);
+  });
+
   it('reads a picture with where it lies and what it shows', () => {
     expect(parseMarkdown('![Das Fenster](assets/fenster.png)')).toEqual([
       {

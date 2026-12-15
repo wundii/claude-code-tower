@@ -264,7 +264,10 @@ export interface Bridge {
    * the document lies in. `null` if there is no such picture to show.
    */
   loadFileImage(path: string, documentPath: string | null): Promise<string | null>;
-  /** Opens an address on the web in the user's browser. `false` if that did not work. */
+  /**
+   * Opens an address on the web in the user's browser, and the file of a `file://` address in
+   * the program the desktop has for it. Says whether that worked; a program is not opened.
+   */
   openLink(address: string): Promise<boolean>;
   /**
    * Opens a page a session wrote (an `.htm` or `.html` file) in the user's browser. `false`
@@ -462,8 +465,6 @@ export interface Bridge {
   addFavorite(sessionId: string, text: string): Promise<Favorite[]>;
   /** Removes an answer. Answers those that are left; rejects with a `FavoriteError`. */
   removeFavorite(sessionId: string, text: string): Promise<Favorite[]>;
-  /** Pins a favorite, or no longer. Answers all; rejects with a `FavoriteError`. */
-  pinFavorite(sessionId: string, text: string, pinned: boolean): Promise<Favorite[]>;
   /** Rejects with a `FavoriteError` if the session of a favorite cannot be shown. */
   checkFavorite(projectPath: string, account: string, sessionId: string): Promise<void>;
   /** The user's templates for messages, in the order they were added. */
@@ -669,7 +670,6 @@ const tauriBridge: Bridge = {
   listFavorites: () => commands.listFavorites(),
   addFavorite: (sessionId, text) => commands.addFavorite(sessionId, text),
   removeFavorite: (sessionId, text) => commands.removeFavorite(sessionId, text),
-  pinFavorite: (sessionId, text, pinned) => commands.pinFavorite(sessionId, text, pinned),
   checkFavorite: async (projectPath, account, sessionId) => {
     await commands.checkFavorite(projectPath, account, sessionId);
   },

@@ -1,9 +1,12 @@
-//! What Tower hands to the user's browser: an address on the web from a conversation, and a
-//! page (an `.htm` or `.html` file) that a session wrote, when the user asks for it. Nothing
-//! else is opened this way, so a text Claude wrote cannot start a program or open another file.
+//! What Tower hands to the desktop when the user asks for it: an address on the web from a
+//! conversation and a page (an `.htm` or `.html` file) that a session wrote go to the browser,
+//! a file named by a `file://` address to the program the desktop has for it. A file that is
+//! a program itself is not opened, so a text Claude wrote cannot start one.
 
-use std::io;
-use std::path::Path;
+use std::io::{self, Read};
+use std::os::unix::ffi::OsStringExt;
+use std::os::unix::fs::PermissionsExt;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -34,6 +37,77 @@ pub(crate) fn check_link(address: &str) -> io::Result<()> {
         io::ErrorKind::InvalidInput,
         "not an address on the web",
     ))
+}
+
+/// The endings of files that start something when they are opened.
+const STARTERS: [&str; 5] = ["desktop", "appimage", "jar", "exe", "msi"];
+
+/// The file or folder a `file://` address names on this machine, e.g. `/home/me/a b.html` for
+/// `file:///home/me/a%20b.html`. `None` for any other address.
+pub fn file_of(address: &str) -> Option<PathBuf> {
+    let rest = address.strip_prefix("file://")?;
+    let path = rest.strip_prefix("localhost").unwrap_or(rest);
+    // Where to begin in a page is not part of the file's name; a `#` in a name is written `%23`.
+    let path = path.split(['#', '?']).next().unwrap_or_default();
+    if !path.starts_with('/') {
+        return None;
+    }
+
+    let decoded = decode(path);
+    let fits = !decoded.iter().any(u8::is_ascii_control);
+    fits.then(|| PathBuf::from(std::ffi::OsString::from_vec(decoded)))
+}
+
+/// Puts the bytes written as `%20` back in. A `%` that begins none stays as it is.
+fn decode(text: &str) -> Vec<u8> {
+    let bytes = text.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut at = 0;
+    while at < bytes.len() {
+        let written = text
+            .get(at + 1..at + 3)
+            .filter(|digits| bytes[at] == b'%' && digits.chars().all(|c| c.is_ascii_hexdigit()))
+            .and_then(|digits| u8::from_str_radix(digits, 16).ok());
+        decoded.push(written.unwrap_or(bytes[at]));
+        at += if written.is_some() { 3 } else { 1 };
+    }
+
+    decoded
+}
+
+/// Refuses what is not there and what would start a program.
+pub(crate) fn check_file(path: &Path) -> io::Result<()> {
+    // What a link points to counts, not the link.
+    let path = path.canonicalize()?;
+    if path.is_dir() {
+        return Ok(());
+    }
+    if !path.is_file() || is_program(&path)? {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "a program is not opened",
+        ));
+    }
+    Ok(())
+}
+
+/// Whether opening the file could start it: by its ending, or because it may be run and
+/// begins like a program or a script.
+fn is_program(path: &Path) -> io::Result<bool> {
+    let ending = path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .map(str::to_ascii_lowercase);
+    if ending.is_some_and(|ending| STARTERS.contains(&ending.as_str())) {
+        return Ok(true);
+    }
+    if path.metadata()?.permissions().mode() & 0o111 == 0 {
+        return Ok(false);
+    }
+
+    let mut start = Vec::new();
+    std::fs::File::open(path)?.take(4).read_to_end(&mut start)?;
+    Ok(start.starts_with(b"#!") || start.starts_with(b"\x7fELF"))
 }
 
 /// Whether the path is one of a page: written in full from the root, without control
@@ -91,6 +165,56 @@ mod tests {
         ] {
             assert!(!is_web_link(address), "{address}");
         }
+    }
+
+    #[test]
+    fn a_file_address_names_a_file_of_this_machine() {
+        let file = |address: &str| file_of(address).map(|path| path.display().to_string());
+
+        assert_eq!(file("file:///a/b.html").as_deref(), Some("/a/b.html"));
+        assert_eq!(
+            file("file://localhost/a/%C3%BCber%20uns%23.html#teil").as_deref(),
+            Some("/a/über uns#.html")
+        );
+        assert_eq!(file("file:///a/100%.txt").as_deref(), Some("/a/100%.txt"));
+        assert_eq!(file("file:///a/5%ü.txt").as_deref(), Some("/a/5%ü.txt"));
+        for address in [
+            "file://server/a",
+            "file:a",
+            "/a/b",
+            "file:///a%0Ab",
+            "https://x.org",
+        ] {
+            assert_eq!(file(address), None, "{address}");
+        }
+    }
+
+    #[test]
+    fn a_file_is_opened_if_it_is_there_and_no_program() {
+        let folder = std::env::temp_dir().join(format!("tower-links-{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let write = |name: &str, text: &str, mode: u32| {
+            let path = folder.join(name);
+            std::fs::write(&path, text).unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(mode)).unwrap();
+            path
+        };
+        let page = write("a.html", "<p>", 0o644);
+        // On some disks every file may be run.
+        let marked = write("b.png", "PNG", 0o755);
+        let script = write("c.sh", "#!/bin/sh\n", 0o755);
+        let source = write("d.sh", "#!/bin/sh\n", 0o644);
+        let starter = write("e.desktop", "[Desktop Entry]", 0o644);
+        let hidden = folder.join("f.html");
+        std::os::unix::fs::symlink(&script, &hidden).unwrap();
+
+        for path in [&page, &marked, &source, &folder] {
+            assert!(check_file(path).is_ok(), "{path:?}");
+        }
+        for path in [&script, &starter, &hidden, &folder.join("gone.html")] {
+            assert!(check_file(path).is_err(), "{path:?}");
+        }
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     #[test]

@@ -690,8 +690,6 @@ test('an answer is kept as a favorite and found again in the session and in the 
 
   await page.getByRole('button', { name: 'Favoriten', exact: true }).click();
   await expect(page.getByRole('button', { name: 'In der Unterhaltung zeigen' })).toBeVisible();
-  await page.getByRole('button', { name: 'Anpinnen', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Nicht mehr anpinnen' })).toBeVisible();
   await expect(page).toHaveScreenshot('favorites-session.png');
 
   await page.getByText('Räum die Abhängigkeiten auf').first().click();
@@ -780,4 +778,15 @@ test('the settings, at their first rubric and searched through', async ({ page }
 
   await page.getByRole('searchbox', { name: 'Einstellung suchen' }).fill('sprach');
   await expect(page).toHaveScreenshot('settings-search.png');
+});
+
+test('diffs in an answer are drawn like every other diff', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Zeig mir den Unterschied');
+  await field.press('Enter');
+
+  await expect(page.locator('.entry.assistant').last().locator('mark').first()).toBeVisible();
+  await expect(page).toHaveScreenshot('answer-diff.png');
 });

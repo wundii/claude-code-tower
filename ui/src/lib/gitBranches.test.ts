@@ -65,6 +65,22 @@ describe('branchRows', () => {
     ]);
   });
 
+  it('puts the favorites on top with their whole names, and leaves them in the tree', () => {
+    const favorites = [REFS[1]!.id, REFS[3]!.id, 'gone'];
+
+    expect(drawn(branchRows(REFS, new Set(['local', 'remote', 'tag']), '', favorites))).toEqual([
+      'favorite',
+      ' feature/usage',
+      ' origin/main',
+      'local',
+      'remote',
+      'tag',
+    ]);
+    const rows = branchRows(REFS, new Set(), '', favorites);
+    expect(new Set(rows.map((row) => row.key)).size).toBe(rows.length);
+    expect(rows.filter((row) => row.kind === 'ref' && row.ref === REFS[1])).toHaveLength(2);
+  });
+
   it('leaves out what lies in a closed folder', () => {
     const rows = branchRows(REFS.slice(0, 3), new Set(['local/feature/']));
 

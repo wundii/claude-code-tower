@@ -94,6 +94,27 @@ function examplePictureCalls(): Entry[] {
 /** A message after which Claude changes files with a Bash command in the example. */
 export const EXAMPLE_CHANGES_REQUEST = 'Räum die Skripte auf';
 
+/** A message Claude answers with diffs in the example, one with and one without its place. */
+export const EXAMPLE_DIFF_REQUEST = 'Zeig mir den Unterschied';
+const EXAMPLE_DIFF_ANSWER = [
+  'So sieht die Änderung aus:',
+  '```diff',
+  '--- a/src/Rechnung.php',
+  '+++ b/src/Rechnung.php',
+  '@@ -12,4 +12,4 @@ final class Rechnung',
+  '     {',
+  '-        $betrag = $this->netto($ubl, $satz);',
+  '+        $betrag = $this->brutto($ubl);',
+  '         return $betrag;',
+  '     }',
+  '```',
+  'Und in der Konfiguration:',
+  '```diff',
+  '-limit: 80',
+  '+limit: 95',
+  '```',
+].join('\n');
+
 /** A message that runs a skill, after which Claude uses another one in the example. */
 export const EXAMPLE_SKILL_REQUEST = '/release-notes 0.7.0';
 
@@ -394,14 +415,6 @@ export function createExampleBridge(
 
   let favorites: Favorite[] = [];
 
-  // Like the core: the pinned ones stand first.
-  function sortedFavorites(): Favorite[] {
-    return [
-      ...favorites.filter((favorite) => favorite.pinned),
-      ...favorites.filter((favorite) => !favorite.pinned),
-    ];
-  }
-
   let templates: Template[] = options.empty ? [] : [...EXAMPLE_TEMPLATES];
 
   // Like the core: a template needs a name nobody else has, whatever its case.
@@ -464,7 +477,11 @@ export function createExampleBridge(
       ...(text === EXAMPLE_CHANGES_REQUEST
         ? [exampleChangesCall(session.projectPath, `skripte-${conversation.length}`)]
         : []),
-      { kind: 'assistant', text: EXAMPLE_ANSWER, streaming: false },
+      {
+        kind: 'assistant',
+        text: text === EXAMPLE_DIFF_REQUEST ? EXAMPLE_DIFF_ANSWER : EXAMPLE_ANSWER,
+        streaming: false,
+      },
     ];
     const from = conversation.length;
     conversations.set(sessionId, [...conversation, ...added]);
@@ -1031,7 +1048,7 @@ export function createExampleBridge(
       dictationSetup = { ...dictationSetup, release };
     },
 
-    listFavorites: async () => sortedFavorites(),
+    listFavorites: async () => favorites,
 
     addFavorite: async (sessionId, text) => {
       const session = sessions.find((candidate) => candidate.id === sessionId);
@@ -1044,22 +1061,14 @@ export function createExampleBridge(
         account: sessionAccounts.get(sessionId) ?? EXAMPLE_MAIN_ACCOUNT.name,
         text,
         keptSeconds: Math.floor(Date.now() / 1000),
-        pinned: false,
       };
       favorites = [favorite, ...favorites];
-      return sortedFavorites();
+      return favorites;
     },
 
     removeFavorite: async (sessionId, text) => {
       favorites = favorites.filter((one) => one.sessionId !== sessionId || one.text !== text);
-      return sortedFavorites();
-    },
-
-    pinFavorite: async (sessionId, text, pinned) => {
-      favorites = favorites.map((one) =>
-        one.sessionId === sessionId && one.text === text ? { ...one, pinned } : one,
-      );
-      return sortedFavorites();
+      return favorites;
     },
 
     checkFavorite: async () => {},

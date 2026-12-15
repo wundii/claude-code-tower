@@ -20,6 +20,7 @@ pub struct ThemeColors {
     pub brand: BrandColors,
     pub syntax: SyntaxColors,
     pub editor: EditorColors,
+    pub diff: DiffColors,
     pub lanes: LaneColors,
 }
 
@@ -147,6 +148,21 @@ pub struct EditorColors {
     pub function: Color,
     pub r#type: Color,
     pub variable: Color,
+}
+
+/// The lines of a diff. They lie behind code in the editor's colours, so they are dark enough
+/// for all of those to be read on them.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(deny_unknown_fields)]
+pub struct DiffColors {
+    /// Behind a line that came.
+    pub added: Color,
+    /// Behind what is new within such a line. The text on it is white.
+    pub added_part: Color,
+    /// Behind a line that went.
+    pub removed: Color,
+    /// Behind what is gone within such a line. The text on it is white.
+    pub removed_part: Color,
 }
 
 /// The lanes of a Git history's graph, which take turns in these colours.

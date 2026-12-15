@@ -155,4 +155,18 @@ describe('AnswerText', () => {
 
     expect(screen.getByLabelText(t('console.code.copy'))).toBeTruthy();
   });
+
+  it('draws a diff like any other diff, with a button that copies it', () => {
+    const { container } = render(AnswerText, {
+      props: { text: '```diff\n-const a = 1;\n+const a = 2;\n```', t },
+    });
+
+    expect(container.querySelector('.line.removed .text')?.textContent).toBe('const a = 1;');
+    expect([...container.querySelectorAll('mark')].map((mark) => mark.textContent)).toEqual([
+      '1',
+      '2',
+    ]);
+    expect(container.querySelector('.number')).toBeNull();
+    expect(screen.getByRole('button', { name: t('console.code.copy') })).toBeTruthy();
+  });
 });

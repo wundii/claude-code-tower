@@ -1,11 +1,12 @@
-// The branches and tags of a project as the rows of a tree (spec 0021, B1 and B2): local
-// branches, those of each remote and tags, with a slash in a name as a folder.
+// The branches and tags of a project as the rows of a tree (spec 0021, B1, B2 and B9): the
+// favorites, local branches, those of each remote and tags, with a slash in a name as a folder.
 
 import type { GitRef } from './bridge';
 import { fileTree, type TreeRow } from './fileTree';
+import { refName } from './gitMarks';
 
 export type BranchRow =
-  | { kind: 'group'; key: string; group: 'local' | 'remote' | 'tag'; depth: number }
+  | { kind: 'group'; key: string; group: 'favorite' | 'local' | 'remote' | 'tag'; depth: number }
   | { kind: 'folder'; key: string; name: string; depth: number }
   | { kind: 'ref'; key: string; ref: GitRef; name: string; depth: number };
 
@@ -33,9 +34,15 @@ export const CLOSED_AT_FIRST = ['tag'];
 
 /**
  * The rows that are to be seen. `closed` are the keys of closed groups and folders. A search
- * shows all it finds, in closed ones, too.
+ * shows all it finds, in closed ones, too. The favorites, given by their ids, stand on top
+ * with their whole names, and in their place in the tree as well.
  */
-export function branchRows(refs: GitRef[], closed: ReadonlySet<string>, search = ''): BranchRow[] {
+export function branchRows(
+  refs: GitRef[],
+  closed: ReadonlySet<string>,
+  search = '',
+  favorites: string[] = [],
+): BranchRow[] {
   const wanted = search.trim().toLowerCase();
   const isClosed = (key: string) => wanted === '' && closed.has(key);
   const found = refs.filter((ref) =>
@@ -58,6 +65,16 @@ export function branchRows(refs: GitRef[], closed: ReadonlySet<string>, search =
       const key = `${prefix}/${row.path}`;
       rows.push({ kind: 'folder', key, name: row.name, depth: depth + row.depth });
       if (isClosed(key)) hiddenBelow = row.depth;
+    }
+  }
+
+  const marked = found.filter((ref) => favorites.includes(ref.id));
+  if (marked.length > 0) {
+    rows.push({ kind: 'group', key: 'favorite', group: 'favorite', depth: 0 });
+    if (!isClosed('favorite')) {
+      for (const ref of marked) {
+        rows.push({ kind: 'ref', key: `favorite/${ref.id}`, ref, name: refName(ref), depth: 1 });
+      }
     }
   }
 

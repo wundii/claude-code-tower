@@ -10,7 +10,6 @@ const FAVORITE: Favorite = {
   account: 'main',
   text: 'Fertig.',
   keptSeconds: 0,
-  pinned: false,
 };
 
 function setUp() {

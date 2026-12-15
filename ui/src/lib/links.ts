@@ -1,8 +1,8 @@
 // Opens the links of a conversation. Who starts the app says how (the bridge); until then,
 // and in tests, a link opens nothing.
 
-/** Opens an address in the user's browser. */
-export type OpenLink = (address: string) => void;
+/** Opens an address in the user's browser, or a file in the program for it. */
+export type OpenLink = (address: string) => unknown;
 
 let opener: OpenLink = () => {};
 

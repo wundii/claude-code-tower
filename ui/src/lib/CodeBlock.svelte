@@ -14,6 +14,7 @@
     marked = null,
     foldAt,
     wrapped = false,
+    flush = false,
     children,
   }: {
     code: string;
@@ -30,6 +31,8 @@
     foldAt?: number;
     /** Breaks long lines and marks where they go on, instead of scrolling sideways. */
     wrapped?: boolean;
+    /** The children reach to the edges of the block. */
+    flush?: boolean;
     /** Drawn instead of the code, for a block whose code is a document. Copying takes the code. */
     children?: Snippet;
   } = $props();
@@ -88,7 +91,7 @@
     </button>
   </div>
   {#if children}
-    <div class="document">{@render children()}</div>
+    <div class="document" class:flush>{@render children()}</div>
   {:else}
     <div class="code">
       {#if numbered}
@@ -197,6 +200,11 @@
     flex-direction: column;
     gap: 12px;
     padding: 14px;
+  }
+
+  .document.flush {
+    display: block;
+    padding: 0;
   }
 
   .code {

@@ -130,6 +130,25 @@ describe('GitLog', () => {
     expect(document.querySelector('.pair')).toBeNull();
   });
 
+  it('marks a branch as a favorite, at its row and in its menu', async () => {
+    const { tree, t } = await show();
+    const rows = () => tree.getAllByRole('button', { name: /^origin\/fix\/search/ });
+    const label = `${t('git_log.tree.favorite')}: origin/fix/search`;
+    expect(tree.queryByText(t('favorites.title'))).toBeNull();
+
+    await fireEvent.click(tree.getByRole('button', { name: label }));
+
+    expect(tree.getByText(t('favorites.title'))).toBeTruthy();
+    expect(rows()).toHaveLength(2);
+    expect(rows()[0]!.textContent).toContain('origin/fix/search');
+
+    const menu = t('git_log.tree.menu', { name: 'origin/fix/search' });
+    await fireEvent.click(tree.getAllByRole('button', { name: menu })[0]!);
+    await fireEvent.click(tree.getByRole('menuitem', { name: t('git_log.tree.no_favorite') }));
+    expect(tree.queryByText(t('favorites.title'))).toBeNull();
+    expect(rows()).toHaveLength(1);
+  });
+
   it('pulls a branch from its row and shows that it is level then', async () => {
     const { tree, toast, t } = await show();
     const pull = (branch: string) =>

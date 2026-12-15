@@ -84,8 +84,9 @@ export const commands = {
 	 */
 	loadFileImage: (path: string, documentPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("load_file_image", { path, documentPath }, options),
 	/**
-	 *  Opens an address on the web in the user's browser. Says whether that worked; anything
-	 *  that is no such address is not opened.
+	 *  Opens an address on the web in the user's browser, and the file of a `file://` address in
+	 *  the program the desktop has for it. Says whether that worked; nothing else is opened, and
+	 *  no file that is a program.
 	 */
 	openLink: (address: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("open_link", { address }, options),
 	/**
@@ -229,8 +230,6 @@ export const commands = {
 	addFavorite: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("add_favorite", { sessionId, text }, options),
 	/**  Removes an answer from the favorites and returns those that are left. */
 	removeFavorite: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("remove_favorite", { sessionId, text }, options),
-	/**  Pins a favorite, or no longer, and returns all favorites. */
-	pinFavorite: (sessionId: string, text: string, pinned: boolean, options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("pin_favorite", { sessionId, text, pinned }, options),
 	/**  Says whether the session of a favorite can be shown, or why not. */
 	checkFavorite: (projectPath: string, account: string, sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("check_favorite", { projectPath, account, sessionId }, options),
 	/**  The user's templates, in the order they were added. */
@@ -620,6 +619,21 @@ export type DictationSetup_Serialize = {
 	sendWord: string,
 };
 
+/**
+ *  The lines of a diff. They lie behind code in the editor's colours, so they are dark enough
+ *  for all of those to be read on them.
+ */
+export type DiffColors = {
+	/**  Behind a line that came. */
+	added: Color,
+	/**  Behind what is new within such a line. The text on it is white. */
+	added_part: Color,
+	/**  Behind a line that went. */
+	removed: Color,
+	/**  Behind what is gone within such a line. The text on it is white. */
+	removed_part: Color,
+};
+
 /**  Why a file could not be put back. */
 export type DiscardError = 
 /**  Tower has no session with this id. */
@@ -799,8 +813,6 @@ export type Favorite_Deserialize = {
 	text: string,
 	/**  When the user kept it, in seconds since 1970 (UTC). */
 	keptSeconds: number,
-	/**  Pinned favorites stand above the others. Older files do not say it. */
-	pinned?: boolean,
 };
 
 /**  An answer the user kept. */
@@ -816,8 +828,6 @@ export type Favorite_Serialize = {
 	text: string,
 	/**  When the user kept it, in seconds since 1970 (UTC). */
 	keptSeconds: number,
-	/**  Pinned favorites stand above the others. Older files do not say it. */
-	pinned: boolean,
 };
 
 /**
@@ -2588,7 +2598,9 @@ export type TextKey = "app.name" |
 /**  Takes `{target}`. */
 "git_log.problem.behind" | 
 /**  Takes `{branch}`. */
-"git_log.problem.refused" | "git_log.problem.authentication" | "git_log.problem.unreachable" | "git_log.problem.timed_out" | "git_log.problem.cancelled" | "git_log.remote.pull" | "git_log.remote.push" | "git_log.reading" | "sidebar.filter.label" | "sidebar.filter.clear" | "sidebar.filter.none" | "settings.title" | "settings.search" | "settings.none" | "settings.rubrics" | "settings.text_size" | "settings.text_size_hint" | "settings.bash_changes_hint" | "settings.git_diff" | "settings.git_diff_hint" | "settings.links_need_browser" | "settings.rubric.display" | "settings.rubric.links";
+"git_log.problem.refused" | "git_log.problem.authentication" | "git_log.problem.unreachable" | "git_log.problem.timed_out" | "git_log.problem.cancelled" | "git_log.remote.pull" | "git_log.remote.push" | "git_log.reading" | "sidebar.filter.label" | "sidebar.filter.clear" | "sidebar.filter.none" | "settings.title" | "settings.search" | "settings.none" | "settings.rubrics" | "settings.text_size" | "settings.text_size_hint" | "settings.bash_changes_hint" | "settings.git_diff" | "settings.git_diff_hint" | "settings.links_need_browser" | "settings.rubric.display" | "settings.rubric.links" | "git_log.tree.favorite" | "git_log.tree.no_favorite" | 
+/**  Takes `{path}`. */
+"links.error.file";
 
 /**
  *  A wording for every [`TextKey`]. The core reads texts from it, and the UI receives it as a
@@ -2612,6 +2624,7 @@ export type ThemeColors = {
 	brand: BrandColors,
 	syntax: SyntaxColors,
 	editor: EditorColors,
+	diff: DiffColors,
 	lanes: LaneColors,
 };
 

@@ -1,7 +1,8 @@
 <script lang="ts">
-  // The branches and tags of a project as a tree (spec 0021, B1 to B8). A click narrows the
+  // The branches and tags of a project as a tree (spec 0021, B1 to B9). A click narrows the
   // history to one, a double click goes to its commit.
   import { SvelteSet } from 'svelte/reactivity';
+  import { BranchFavoritesState } from './branchFavorites.svelte';
   import type { GitRef } from './bridge';
   import { branchRows, CLOSED_AT_FIRST } from './gitBranches';
   import { type GitLogState } from './gitLog.svelte';
@@ -10,9 +11,20 @@
   import type { Translate } from './i18n';
   import PopupMenu, { type MenuItem } from './PopupMenu.svelte';
 
-  let { log, remote, t }: { log: GitLogState; remote: GitRemoteState; t: Translate } = $props();
+  let {
+    log,
+    remote,
+    favorites = new BranchFavoritesState(),
+    t,
+  }: {
+    log: GitLogState;
+    remote: GitRemoteState;
+    favorites?: BranchFavoritesState;
+    t: Translate;
+  } = $props();
 
   const GROUPS = {
+    favorite: 'favorites.title',
     local: 'git_log.tree.local',
     remote: 'git_log.tree.remote',
     tag: 'git_log.tree.tags',
@@ -20,6 +32,7 @@
 
   /** The signs in the menu of a branch. */
   const ICONS = {
+    favorite: 'M7 1.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.2 3.6 12l.7-3.8L1.5 5.5 5.3 5Z',
     pull: 'M7 1.5v7.5M3.8 6 7 9.2 10.2 6M2 12.5h10',
     push: 'M7 9.2V1.7M3.8 4.7 7 1.5l3.2 3.2M2 12.5h10',
     commit: 'M1 7h3.4M9.6 7H13M4.4 7a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0',
@@ -29,8 +42,9 @@
   let search = $state('');
   const closed = new SvelteSet(CLOSED_AT_FIRST);
 
+  const path = $derived(log.project?.path ?? '');
   const refs = $derived(log.refs?.refs ?? []);
-  const rows = $derived(branchRows(refs, closed, search));
+  const rows = $derived(branchRows(refs, closed, search, favorites.of(path)));
   const current = $derived(refs.find((ref) => ref.current) ?? null);
   const head = $derived(log.refs?.head ?? null);
 
@@ -52,7 +66,6 @@
     return parts.join(' – ');
   }
 
-  const path = $derived(log.project?.path ?? '');
   const busy = $derived(remote.running[path] !== undefined);
   /** The branch that is pulled or pushed right now. */
   const atWork = $derived.by(() => {
@@ -81,6 +94,11 @@
     void remote.preparePush(path, ref.name);
   }
 
+  /** What a click on the star does. */
+  function favoriteText(ref: GitRef): string {
+    return t(favorites.has(path, ref.id) ? 'git_log.tree.no_favorite' : 'git_log.tree.favorite');
+  }
+
   function entriesOf(ref: GitRef): MenuItem[] {
     const branch = ref.name;
     const changes: MenuItem[] =
@@ -105,6 +123,11 @@
 
     return [
       ...changes,
+      {
+        label: favoriteText(ref),
+        icon: ICONS.favorite,
+        run: () => favorites.toggle(path, ref.id),
+      },
       { label: t('git_log.copy_id'), icon: ICONS.commit, run: () => copy(ref.commit) },
       { label: t('git_log.copy_name'), icon: ICONS.copy, run: () => copy(refName(ref)) },
     ];
@@ -115,6 +138,18 @@
     if (event.detail <= 1) void log.toggleRef(ref.id);
   }
 </script>
+
+{#snippet star(filled: boolean)}
+  <svg class="star" aria-hidden="true" width="12" height="12" viewBox="0 0 14 14">
+    <path
+      d={ICONS.favorite}
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      stroke-width="1.2"
+      stroke-linejoin="round"
+    />
+  </svg>
+{/snippet}
 
 {#snippet line(ref: GitRef, name: string, depth: number)}
   <li class="entry" style:--depth={depth}>
@@ -134,11 +169,21 @@
         <span class="sign" aria-hidden="true">{ref.current ? '●' : ''}</span>
       {/if}
       <span class="grow">{name}</span>
+      {#if favorites.has(path, ref.id)}{@render star(true)}{/if}
       {#if ref.ahead > 0}<span class="distance">↑{ref.ahead}</span>{/if}
       {#if ref.behind > 0}<span class="distance">↓{ref.behind}</span>{/if}
     </button>
-    {#if ref.kind === 'local'}
-      <span class="quick">
+    <span class="quick">
+      <button
+        type="button"
+        class:marked={favorites.has(path, ref.id)}
+        title={favoriteText(ref)}
+        aria-label="{favoriteText(ref)}: {refName(ref)}"
+        onclick={() => favorites.toggle(path, ref.id)}
+      >
+        {@render star(favorites.has(path, ref.id))}
+      </button>
+      {#if ref.kind === 'local'}
         <button
           type="button"
           title={t('git_log.remote.pull_branch', { branch: ref.name })}
@@ -157,8 +202,8 @@
         >
           ↑
         </button>
-      </span>
-    {/if}
+      {/if}
+    </span>
     <span class="more">
       <PopupMenu label={t('git_log.tree.menu', { name: refName(ref) })} items={entriesOf(ref)} />
     </span>
@@ -270,6 +315,17 @@
     border: 0;
     border-radius: 5px;
     cursor: pointer;
+  }
+
+  .quick button:has(.star) {
+    display: grid;
+    place-items: center;
+  }
+
+  .ref .star,
+  .quick .marked {
+    flex: none;
+    color: var(--color-brand-highlight);
   }
 
   .quick button:hover:not(:disabled) {

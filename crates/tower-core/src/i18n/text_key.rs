@@ -1398,11 +1398,18 @@ pub enum TextKey {
     SettingsRubricDisplay,
     #[serde(rename = "settings.rubric.links")]
     SettingsRubricLinks,
+    #[serde(rename = "git_log.tree.favorite")]
+    GitLogTreeFavorite,
+    #[serde(rename = "git_log.tree.no_favorite")]
+    GitLogTreeNoFavorite,
+    /// Takes `{path}`.
+    #[serde(rename = "links.error.file")]
+    LinksErrorFile,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 618] = [
+    pub const ALL: [TextKey; 621] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2021,6 +2028,9 @@ impl TextKey {
         TextKey::SettingsLinksNeedBrowser,
         TextKey::SettingsRubricDisplay,
         TextKey::SettingsRubricLinks,
+        TextKey::GitLogTreeFavorite,
+        TextKey::GitLogTreeNoFavorite,
+        TextKey::LinksErrorFile,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -2647,6 +2657,9 @@ impl TextKey {
             TextKey::SettingsLinksNeedBrowser => "settings.links_need_browser",
             TextKey::SettingsRubricDisplay => "settings.rubric.display",
             TextKey::SettingsRubricLinks => "settings.rubric.links",
+            TextKey::GitLogTreeFavorite => "git_log.tree.favorite",
+            TextKey::GitLogTreeNoFavorite => "git_log.tree.no_favorite",
+            TextKey::LinksErrorFile => "links.error.file",
         }
     }
 }
