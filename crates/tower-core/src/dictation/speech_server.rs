@@ -12,8 +12,9 @@ use std::time::{Duration, Instant};
 
 use super::engine::{Device, EngineError, EngineKind, LoadedModel, SpeechEngine};
 use super::model::SpeechModel;
-use super::system::{has_npu, has_program};
+use super::system::has_npu;
 use crate::i18n::Locale;
+use crate::programs::has_program;
 
 /// The model on the NPU, as `FastFlowLM` names it.
 const NPU_MODEL: &str = "whisper-v3:turbo";

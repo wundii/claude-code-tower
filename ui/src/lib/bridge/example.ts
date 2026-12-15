@@ -3,6 +3,7 @@
 
 import type {
   DictationSetup,
+  LinkSetup,
   DiscardError,
   FileDiff,
   SessionActivity,
@@ -288,6 +289,20 @@ export function createExampleBridge(
     release: 'never',
     language: 'de',
     sendWord: 'senden',
+  };
+  let linkSetup: LinkSetup = {
+    browsers: [
+      {
+        id: 'chrome',
+        name: 'Google Chrome',
+        profiles: [
+          { id: 'Default', name: 'Arbeit' },
+          { id: 'Profile 1', name: 'Privat' },
+        ],
+      },
+      { id: 'firefox', name: 'Firefox', profiles: [{ id: 'default', name: 'default' }] },
+    ],
+    settings: { browser: null, profile: null, domains: [] },
   };
   const dictationListeners: (() => void)[] = [];
   const levelListeners: ((level: number) => void)[] = [];
@@ -683,8 +698,11 @@ export function createExampleBridge(
         ? new Promise<never>(() => {})
         : Promise.resolve(options.empty ? null : EXAMPLE_PLUGINS),
 
-    // The example has no editor to start.
-    openInEditor: async () => {},
+    loadLinkSetup: async () => linkSetup,
+    setLinks: async (settings) => {
+      if (settings.domains.some(({ domain }) => /\s/.test(domain))) throw { kind: 'noDomain' };
+      linkSetup = { ...linkSetup, settings };
+    },
 
     // Only the first example session has changed something.
     loadSessionTimeline: async (sessionId) =>

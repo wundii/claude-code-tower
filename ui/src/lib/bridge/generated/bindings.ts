@@ -103,8 +103,10 @@ export const commands = {
 	 *  installed. Runs beside the start; nothing waits for it.
 	 */
 	checkPluginUpdates: (options?: InvokeOptions) => __TAURI_INVOKE<PluginCheck_Serialize | null>("check_plugin_updates", undefined, options),
-	/**  Opens the file in the user's editor, in the window of the project if one is given. */
-	openInEditor: (path: string, projectPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_in_editor", { path, projectPath }, options),
+	/**  The browsers and profiles a link can open in, and what is set. */
+	linkSetup: (options?: InvokeOptions) => __TAURI_INVOKE<LinkSetup_Serialize>("link_setup", undefined, options),
+	/**  Sets the browser and the profiles links open in. */
+	setLinks: (settings: LinkSettings_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_links", { settings }, options),
 	/**  What a session changed, oldest first. */
 	loadSessionTimeline: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<TimelineEntry_Serialize[]>("load_session_timeline", { sessionId }, options),
 	/**  What all sessions of a project changed, oldest first. */
@@ -387,6 +389,21 @@ export type BrandColors = {
 	secondary_end: Color,
 };
 
+/**  A browser on this machine. */
+export type Browser = {
+	id: string,
+	name: string,
+	profiles: BrowserProfile[],
+};
+
+/**  A profile of a browser. */
+export type BrowserProfile = {
+	/**  What the browser is started with: a folder for Chrome and its kin, a name for Firefox. */
+	id: string,
+	/**  What the user calls it. */
+	name: string,
+};
+
 export type ChangedFile = ChangedFile_Serialize | ChangedFile_Deserialize;
 
 export type ChangedFile_Deserialize = {
@@ -537,6 +554,12 @@ export type DiscardError =
 /**  Git did not put the file back. */
 { kind: "gitFailed" };
 
+/**  A domain whose links open in a profile of their own. It stands for its subdomains, too. */
+export type DomainProfile = {
+	domain: string,
+	profile: string,
+};
+
 /**  The waiting message the user is writing anew. */
 export type EditedMessage = {
 	/**  Its place in the line. */
@@ -568,11 +591,6 @@ export type EditorColors = {
 	type: Color,
 	variable: Color,
 };
-
-/**  Why a file could not be opened in the editor. */
-export type EditorError = 
-/**  The editor could not be started; `reason` is what the system said. */
-{ kind: "notStarted"; reason: string };
 
 /**  Why a way to recognize speech is not usable. */
 export type EngineError = 
@@ -918,6 +936,49 @@ export type Limit = {
 	usedPercent: number,
 	/**  When the limit starts anew, in seconds since 1970 (UTC). */
 	resetsAtSeconds: number,
+};
+
+/**  What the user set for links, as it lies in its file. */
+export type LinkSettings = LinkSettings_Serialize | LinkSettings_Deserialize;
+
+/**  Why the settings were not taken. Nothing has changed. */
+export type LinkSettingsError = 
+/**  What was given as a domain is none. */
+{ kind: "noDomain" } | 
+/**  The settings could not be written down. */
+{ kind: "notStored" };
+
+/**  What the user set for links, as it lies in its file. */
+export type LinkSettings_Deserialize = {
+	/**  `None` leaves every link to the desktop. */
+	browser?: string | null,
+	/**  `None` leaves the profile to the browser, which takes the one used last. */
+	profile?: string | null,
+	domains: DomainProfile[],
+};
+
+/**  What the user set for links, as it lies in its file. */
+export type LinkSettings_Serialize = {
+	/**  `None` leaves every link to the desktop. */
+	browser: string | null,
+	/**  `None` leaves the profile to the browser, which takes the one used last. */
+	profile: string | null,
+	domains: DomainProfile[],
+};
+
+/**  What there is to choose from and what is chosen. */
+export type LinkSetup = LinkSetup_Serialize | LinkSetup_Deserialize;
+
+/**  What there is to choose from and what is chosen. */
+export type LinkSetup_Deserialize = {
+	browsers: Browser[],
+	settings: LinkSettings_Deserialize,
+};
+
+/**  What there is to choose from and what is chosen. */
+export type LinkSetup_Serialize = {
+	browsers: Browser[],
+	settings: LinkSettings_Serialize,
 };
 
 /**  A language Tower has a catalog for. For the UI it is the two-letter language code. */
@@ -1902,9 +1963,11 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "file.image.show" | "file.shortened" | "window.minimize" | "window.maximize" | "window.close" | 
 /**  Takes `{title}`. */
-"sessions.rename.label" | "sessions.rename.field" | "editor.open" | 
-/**  Takes `{reason}`. */
-"editor.error" | 
+"sessions.rename.label" | "sessions.rename.field" | "links.title" | "links.intro" | "links.browser" | "links.system" | "links.profile" | "links.last_profile" | "links.profile_gone" | "links.domains" | "links.domains_hint" | "links.domain" | 
+/**  Takes `{domain}`. */
+"links.domain_profile" | "links.new_profile" | "links.add" | 
+/**  Takes `{domain}`. */
+"links.remove" | "links.error.no_domain" | "links.error.not_stored" | "links.error.load" | 
 /**  Takes `{title}`. */
 "sessions.menu" | "sessions.rename.open" | "sessions.pin.on" | "sessions.pin.off" | "sessions.pin.mark" | "sessions.mute.on" | "sessions.mute.off" | "sessions.mute.mark" | "console.details.label" | 
 /**  Takes `{percent}`. */

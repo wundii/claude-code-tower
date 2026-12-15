@@ -367,11 +367,42 @@ pub enum TextKey {
     SessionsRenameLabel,
     #[serde(rename = "sessions.rename.field")]
     SessionsRenameField,
-    #[serde(rename = "editor.open")]
-    EditorOpen,
-    /// Takes `{reason}`.
-    #[serde(rename = "editor.error")]
-    EditorError,
+    #[serde(rename = "links.title")]
+    LinksTitle,
+    #[serde(rename = "links.intro")]
+    LinksIntro,
+    #[serde(rename = "links.browser")]
+    LinksBrowser,
+    #[serde(rename = "links.system")]
+    LinksSystem,
+    #[serde(rename = "links.profile")]
+    LinksProfile,
+    #[serde(rename = "links.last_profile")]
+    LinksLastProfile,
+    #[serde(rename = "links.profile_gone")]
+    LinksProfileGone,
+    #[serde(rename = "links.domains")]
+    LinksDomains,
+    #[serde(rename = "links.domains_hint")]
+    LinksDomainsHint,
+    #[serde(rename = "links.domain")]
+    LinksDomain,
+    /// Takes `{domain}`.
+    #[serde(rename = "links.domain_profile")]
+    LinksDomainProfile,
+    #[serde(rename = "links.new_profile")]
+    LinksNewProfile,
+    #[serde(rename = "links.add")]
+    LinksAdd,
+    /// Takes `{domain}`.
+    #[serde(rename = "links.remove")]
+    LinksRemove,
+    #[serde(rename = "links.error.no_domain")]
+    LinksErrorNoDomain,
+    #[serde(rename = "links.error.not_stored")]
+    LinksErrorNotStored,
+    #[serde(rename = "links.error.load")]
+    LinksErrorLoad,
     /// Takes `{title}`.
     #[serde(rename = "sessions.menu")]
     SessionsMenu,
@@ -1113,7 +1144,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 492] = [
+    pub const ALL: [TextKey; 507] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1274,8 +1305,23 @@ impl TextKey {
         TextKey::WindowClose,
         TextKey::SessionsRenameLabel,
         TextKey::SessionsRenameField,
-        TextKey::EditorOpen,
-        TextKey::EditorError,
+        TextKey::LinksTitle,
+        TextKey::LinksIntro,
+        TextKey::LinksBrowser,
+        TextKey::LinksSystem,
+        TextKey::LinksProfile,
+        TextKey::LinksLastProfile,
+        TextKey::LinksProfileGone,
+        TextKey::LinksDomains,
+        TextKey::LinksDomainsHint,
+        TextKey::LinksDomain,
+        TextKey::LinksDomainProfile,
+        TextKey::LinksNewProfile,
+        TextKey::LinksAdd,
+        TextKey::LinksRemove,
+        TextKey::LinksErrorNoDomain,
+        TextKey::LinksErrorNotStored,
+        TextKey::LinksErrorLoad,
         TextKey::SessionsMenu,
         TextKey::SessionsRenameOpen,
         TextKey::SessionsPinOn,
@@ -1774,8 +1820,23 @@ impl TextKey {
             TextKey::WindowClose => "window.close",
             TextKey::SessionsRenameLabel => "sessions.rename.label",
             TextKey::SessionsRenameField => "sessions.rename.field",
-            TextKey::EditorOpen => "editor.open",
-            TextKey::EditorError => "editor.error",
+            TextKey::LinksTitle => "links.title",
+            TextKey::LinksIntro => "links.intro",
+            TextKey::LinksBrowser => "links.browser",
+            TextKey::LinksSystem => "links.system",
+            TextKey::LinksProfile => "links.profile",
+            TextKey::LinksLastProfile => "links.last_profile",
+            TextKey::LinksProfileGone => "links.profile_gone",
+            TextKey::LinksDomains => "links.domains",
+            TextKey::LinksDomainsHint => "links.domains_hint",
+            TextKey::LinksDomain => "links.domain",
+            TextKey::LinksDomainProfile => "links.domain_profile",
+            TextKey::LinksNewProfile => "links.new_profile",
+            TextKey::LinksAdd => "links.add",
+            TextKey::LinksRemove => "links.remove",
+            TextKey::LinksErrorNoDomain => "links.error.no_domain",
+            TextKey::LinksErrorNotStored => "links.error.not_stored",
+            TextKey::LinksErrorLoad => "links.error.load",
             TextKey::SessionsMenu => "sessions.menu",
             TextKey::SessionsRenameOpen => "sessions.rename.open",
             TextKey::SessionsPinOn => "sessions.pin.on",

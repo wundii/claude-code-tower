@@ -1,7 +1,7 @@
 <script lang="ts">
   // A file to look at, in place of the console: its text with line numbers, coloured like in
-  // an editor, or the picture it is. A Markdown file is shown as the document it describes; its source is one
-  // click away. Tower only shows files; it never changes them.
+  // an editor, or the picture it is. A Markdown file is shown as the document it describes; its
+  // source is one click away. Tower only shows files; it never changes them.
   import AnswerText from './AnswerText.svelte';
   import type { Locale } from './bridge';
   import CodeBlock from './CodeBlock.svelte';
@@ -9,6 +9,7 @@
   import { splitFrontMatter } from './frontMatter';
   import type { Translate } from './i18n';
   import ImageView from './ImageView.svelte';
+  import { findPlace } from './linePlace';
   import { provideImages } from './markdownImages';
 
   let { file, locale, t }: { file: FileViewState; locale: Locale; t: Translate } = $props();
@@ -28,6 +29,29 @@
   /** A Markdown file opens as a document. */
   let asSource = $state(false);
   const document = $derived(view?.kind === 'text' ? splitFrontMatter(view.text) : null);
+
+  /** The lines to begin at, where they are in the file now. */
+  const marked = $derived(
+    view?.kind === 'text' && file.place !== null ? findPlace(view.text, file.place) : null,
+  );
+  let body = $state<HTMLDivElement>();
+
+  // Only the source has lines.
+  $effect(() => {
+    if (file.place !== null) asSource = true;
+  });
+
+  // Brings the lines into view, with some of what stands before them. Not with
+  // `scrollIntoView`: it would scroll the place the viewer slides into, too.
+  $effect(() => {
+    if (marked === null || !body || (isMarkdown && !asSource)) return;
+
+    const lines = body.querySelector('.marked');
+    if (!lines) return;
+
+    const above = lines.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    body.scrollTop += above - body.clientHeight / 4;
+  });
 
   let backButton = $state<HTMLButtonElement>();
 
@@ -67,21 +91,14 @@
         </button>
       </div>
     {/if}
-    <button
-      type="button"
-      class="editor"
-      title={t('editor.open')}
-      aria-label={t('editor.open')}
-      onclick={() => void file.openInEditor(path, file.projectPath)}
-    >
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
-        <path d="M8 2.5h3.5V6M11.5 2.5L6.5 7.5" stroke="currentColor" stroke-width="1.3" />
-        <path d="M5.5 3.5h-3v8h8v-3" stroke="currentColor" stroke-width="1.3" />
-      </svg>
-    </button>
   </header>
 
-  <div class="body" class:source={!isMarkdown || asSource} class:still={view?.kind === 'image'}>
+  <div
+    bind:this={body}
+    class="body"
+    class:source={!isMarkdown || asSource}
+    class:still={view?.kind === 'image'}
+  >
     {#if view?.kind === 'image'}
       <ImageView
         picture={view}
@@ -103,7 +120,7 @@
         <p>{t('file.shortened')}</p>
       {/if}
     {:else if view?.kind === 'text'}
-      <CodeBlock code={view.text} language={view.language} numbered {t} />
+      <CodeBlock code={view.text} language={view.language} numbered {marked} {t} />
       {#if view.shortened}
         <p>{t('file.shortened')}</p>
       {/if}
@@ -187,10 +204,6 @@
     background: color-mix(in srgb, var(--color-brand-secondary) 26%, transparent);
   }
 
-  .views + .editor {
-    margin-left: 8px;
-  }
-
   .document {
     max-width: 820px;
     padding: 22px 28px 40px;
@@ -198,26 +211,6 @@
 
   .front-matter {
     margin-bottom: 18px;
-  }
-
-  .editor {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 28px;
-    margin-left: auto;
-    padding: 0;
-    color: var(--color-editor-text);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-
-  .editor:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-editor-function);
   }
 
   h2 {

@@ -10,6 +10,11 @@ target/
 tmp/
 *.log
 
+# Stellvertreter für die Browser des Hosts (scripts/host-browsers.sh)
+docker/bin/*
+!docker/bin/on-host
+!docker/bin/xdg-open
+
 # CI-Caches (Cargo-Registry, ci.yml)
 .ci/
 

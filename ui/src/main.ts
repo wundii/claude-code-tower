@@ -14,6 +14,7 @@ import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { keptIn } from './lib/kept';
+import { LinkSetupState } from './lib/linkSetup.svelte';
 import { setLinkOpener, setPageOpener, watchLinkKey } from './lib/links';
 import { MemoryState } from './lib/memory.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
@@ -122,9 +123,7 @@ setLinkOpener((address) => void bridge.openLink(address));
 setPageOpener((path) => void bridge.openPage(path));
 watchLinkKey(window, document.documentElement);
 
-const file = new FileViewState(bridge, (reason) =>
-  toasts.show('error', t('editor.error', { reason })),
-);
+const file = new FileViewState(bridge);
 const memory = new MemoryState(bridge);
 const update = new UpdateState(bridge);
 const plugins = new PluginUpdatesState(bridge);
@@ -199,6 +198,7 @@ export default mount(App, {
     windowFrame: bridge,
     dictation,
     dictationSetup,
+    linkSetup: new LinkSetupState(bridge),
     bashChanges: bashChangesSwitch(kept),
     kept,
   },

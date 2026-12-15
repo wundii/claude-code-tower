@@ -7,11 +7,13 @@
   import { diffLines, firstLines, type SectionPlace } from './diffLines';
   import { highlight } from './highlight';
   import type { Translate } from './i18n';
+  import { placeOfSection, type LinePlace } from './linePlace';
 
   let {
     diff,
     language = '',
     most,
+    onPlace,
     t,
   }: {
     diff: string;
@@ -19,6 +21,8 @@
     language?: string;
     /** Only so many lines from the start are drawn. All if it is left out. */
     most?: number;
+    /** Shows the file at the lines of a section. Without it a section only names them. */
+    onPlace?: (place: LinePlace) => void;
     t: Translate;
   } = $props();
 
@@ -45,8 +49,15 @@
   <div class="diff syntax {language.toLowerCase()}">
     {#each rows as row, index (index)}
       {#if row.kind === 'section'}
+        {@const place = lines ? placeOfSection(lines.rows, index) : null}
         <div class="section">
-          <span class="place">{placeText(row.place)}</span>
+          {#if onPlace && place}
+            <button type="button" class="place" onclick={() => onPlace(place)}>
+              {placeText(row.place)}
+            </button>
+          {:else}
+            <span class="place">{placeText(row.place)}</span>
+          {/if}
           <span class="context">{row.context}</span>
         </div>
       {:else}
@@ -155,5 +166,17 @@
 
   .context {
     white-space: pre;
+  }
+
+  button.place {
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+
+  button.place:hover {
+    text-decoration: underline;
   }
 </style>

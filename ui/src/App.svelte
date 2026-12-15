@@ -30,6 +30,8 @@
   import ProjectList from './lib/ProjectList.svelte';
   import type { SessionsState } from './lib/sessions.svelte';
   import type { DictationState } from './lib/dictation.svelte';
+  import LinksDialog from './lib/LinksDialog.svelte';
+  import type { LinkSetupState } from './lib/linkSetup.svelte';
   import DictationSetupDialog from './lib/DictationSetupDialog.svelte';
   import type { DictationSetupState } from './lib/dictationSetup.svelte';
   import type { TerminalsState } from './lib/terminals.svelte';
@@ -89,6 +91,7 @@
     windowFrame,
     dictation,
     dictationSetup,
+    linkSetup,
     bashChanges = bashChangesSwitch(),
     kept = KEEPS_NOTHING,
   }: {
@@ -131,6 +134,7 @@
     dictation?: DictationState;
     /** What dictation needs, in its dialog. Without it the menu does not offer it. */
     dictationSetup?: DictationSetupState;
+    linkSetup?: LinkSetupState;
     /** Whether the files a Bash command changed stand below its line. */
     bashChanges?: KeptSwitch;
     /** Where the UI keeps things of the display across restarts. */
@@ -336,6 +340,7 @@
         ...(dictationSetup
           ? [{ label: t('dictation.setup.menu'), run: () => void dictationSetup.show() }]
           : []),
+        ...(linkSetup ? [{ label: t('links.title'), run: () => void linkSetup.show() }] : []),
         {
           label: collapsed ? t('sidebar.expand') : t('sidebar.collapse'),
           run: () => collapse(!collapsed),
@@ -515,7 +520,7 @@
               aside={views.view !== 'conversation'}
               {dictation}
               bashChanges={bashChanges.on}
-              onOpenFile={(path) => void file.open(path, session.projectPath)}
+              onOpenFile={(path, place) => void file.open(path, session.projectPath, place)}
             />
             {#if views.view !== 'conversation'}
               {#key views.view}
@@ -546,8 +551,6 @@
                       listWidth={viewListWidth}
                       onShowCommand={(toolId) => sessions.showToolCall(toolId)}
                       onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
-                      onOpenInEditor={(path, projectPath) =>
-                        void file.openInEditor(path, projectPath)}
                     />
                   {:else if views.view === 'favorites'}
                     <section class="view" aria-label={t('favorites.title')}>
@@ -651,7 +654,6 @@
       timeline.close();
       void file.open(path, projectPath);
     }}
-    onOpenInEditor={(path, projectPath) => void file.openInEditor(path, projectPath)}
   />
 {/if}
 
@@ -680,6 +682,9 @@
 {/if}
 {#if dictationSetup?.shown}
   <DictationSetupDialog state={dictationSetup} {t} />
+{/if}
+{#if linkSetup?.shown}
+  <LinksDialog links={linkSetup} {t} />
 {/if}
 {#if sessions.closingId !== null}
   <ConfirmDialog

@@ -23,12 +23,11 @@ const project = projects.find((candidate) => candidate.path === EXAMPLE_PROJECT_
 function show(timeline: TimelineState) {
   const onShowToolCall = vi.fn();
   const onOpenFile = vi.fn();
-  const onOpenInEditor = vi.fn();
   render(TimelineDialog, {
-    props: { timeline, locale: shell.locale, t, onShowToolCall, onOpenFile, onOpenInEditor },
+    props: { timeline, locale: shell.locale, t, onShowToolCall, onOpenFile },
   });
 
-  return { onShowToolCall, onOpenFile, onOpenInEditor };
+  return { onShowToolCall, onOpenFile };
 }
 
 async function ofSession(position = 0) {
@@ -109,15 +108,6 @@ describe('TimelineDialog', () => {
     await ofSession();
 
     expect(screen.queryByLabelText(t('file.open', { path: 'notizen.txt' }))).toBeNull();
-  });
-
-  it('asks to open the file of a change in the editor', async () => {
-    const { onOpenInEditor } = await ofSession();
-    const path = '/home/beispiel/Projekte/claude-code-tower/README.md';
-
-    await fireEvent.click(screen.getByLabelText(`${t('editor.open')}: ${path}`));
-
-    expect(onOpenInEditor).toHaveBeenCalledWith(path, EXAMPLE_PROJECT_WITH_SESSIONS);
   });
 
   it('shows the changes of all projects with the project of each', async () => {

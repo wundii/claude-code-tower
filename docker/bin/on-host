@@ -1,0 +1,28 @@
+#!/bin/sh
+# Starts a program of the host from inside the dev container (`make dev`), which cannot start
+# it itself: `on-host /usr/bin/firefox …`. It asks the host's systemd, over the desktop
+# session's D-Bus. Paths in the home are the same on both sides.
+#
+# The installed app (.deb) runs on the host and starts programs directly; it never sees this.
+set -eu
+
+# One GVariant string: backslashes and single quotes are escaped.
+quote() {
+  printf "'%s'" "$(printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e "s/'/\\\\'/g")"
+}
+
+program="$1"
+arguments=""
+for argument in "$@"; do
+  # systemd would put variables of its own in place of `$…` in an argument.
+  argument="$(printf '%s' "$argument" | sed -e 's/\$/$$/g')"
+  arguments="$arguments${arguments:+, }$(quote "$argument")"
+done
+
+exec gdbus call --session \
+  --dest org.freedesktop.systemd1 \
+  --object-path /org/freedesktop/systemd1 \
+  --method org.freedesktop.systemd1.Manager.StartTransientUnit \
+  "tower-dev-$(basename "$program")-$$-$(date +%s).service" fail \
+  "[('ExecStart', <[($(quote "$program"), [$arguments], false)]>)]" \
+  "[]" >/dev/null

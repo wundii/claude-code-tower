@@ -2,8 +2,8 @@
   // The files of a session as one of its views (spec 0019, D1 to D5): on the left a tree from
   // the project folder on, with what the session did to each file, on the right how the
   // picked file differs from the last commit or from where the branch began (D12), or what the
-  // session wrote to it (D7). From here a file can be looked at, opened in the editor, or put
-  // back to the last commit.
+  // session wrote to it (D7). From here a file can be looked at or put back to the last
+  // commit.
   import type { FileAction, GitState, Locale, SessionFile, TextKey } from './bridge';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
@@ -27,7 +27,6 @@
     t,
     onShowCommand,
     onOpenFile,
-    onOpenInEditor,
     listWidth = new ViewListWidthState(),
   }: {
     files: SessionFilesState;
@@ -37,8 +36,6 @@
     onShowCommand: (toolId: string) => void;
     /** Shows the file in Tower. `projectPath` is where relative paths start. */
     onOpenFile: (path: string, projectPath: string | null) => void;
-    /** Opens the file in the user's editor. */
-    onOpenInEditor: (path: string, projectPath: string | null) => void;
     /** How wide the list is; shared by the views of a session. */
     listWidth?: ViewListWidthState;
   } = $props();
@@ -313,13 +310,6 @@
               onclick={() => onOpenFile(selected.path, files.projectPath)}
             >
               {t('files.view')}
-            </button>
-            <button
-              type="button"
-              class="view-button"
-              onclick={() => onOpenInEditor(selected.path, files.projectPath)}
-            >
-              {t('editor.open')}
             </button>
             {#if selected.discardable && !files.sinceBranch}
               <button

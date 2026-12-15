@@ -664,3 +664,36 @@ test('an answer is kept as a favorite and found again in the session and in the 
   await expect(answer).toBeInViewport();
   await expect(star).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('links open in a browser profile, some domains in another one', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Links öffnen' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Links öffnen' });
+
+  await dialog.getByRole('button', { name: 'Browser: Standard des Systems' }).click();
+  await page.getByRole('option', { name: 'Google Chrome' }).click();
+  await dialog.getByRole('button', { name: 'Profil: Zuletzt benutztes' }).click();
+  await page.getByRole('option', { name: 'Arbeit' }).click();
+  await dialog.getByRole('textbox', { name: 'Domain' }).fill('github.com');
+  await dialog.getByRole('button', { name: 'Profil für die neue Domain: Arbeit' }).click();
+  await expect(page).toHaveScreenshot('links-choice.png');
+  await page.getByRole('option', { name: 'Privat' }).click();
+  await dialog.getByRole('button', { name: 'Hinzufügen' }).click();
+
+  await expect(dialog.getByText('github.com', { exact: true })).toBeVisible();
+  await expect(page).toHaveScreenshot('links.png');
+});
+
+test('a file opens at the lines a Bash command changed', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: /^Nachricht/ });
+  await field.fill('Räum die Skripte auf');
+  await field.press('Enter');
+
+  await page.getByRole('button', { name: 'compose.yaml', exact: true }).click();
+
+  await expect(page.locator('.viewer .marked')).toBeInViewport();
+  await expect(page).toHaveScreenshot('file-at-lines.png');
+});

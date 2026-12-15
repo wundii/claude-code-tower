@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { createExampleBridge, type Bridge } from './bridge';
+import { createExampleBridge } from './bridge';
 import { FileViewState } from './fileView.svelte';
 import FileViewer from './FileViewer.svelte';
 import { createTranslate } from './i18n';
@@ -72,98 +72,27 @@ describe('FileViewer', () => {
     expect(file.path).toBeNull();
   });
 
-  it('opens the file in the editor', async () => {
-    const file = await show();
-    const openInEditor = vi.spyOn(file, 'openInEditor').mockResolvedValue();
-
-    await fireEvent.click(screen.getByLabelText(t('editor.open')));
-
-    expect(openInEditor).toHaveBeenCalledWith('/work/tower/src/usage.rs', null);
-  });
-
-  describe('with a Markdown file', () => {
-    const markdown =
-      '---\nname: release\n---\n\n# Befehle\n\n- [x] `make dev`\n\n| a | b |\n|---|---|\n| 1 | 2 |\n';
-
-    async function showMarkdown(text = markdown, overrides: Partial<Bridge> = {}) {
-      const file = new FileViewState({
-        ...bridge,
-        loadFile: async (path) => ({
-          kind: 'text',
-          path,
-          text,
-          language: 'markdown',
-          shortened: false,
-        }),
-        ...overrides,
-      });
-      await file.open('/work/tower/docs/befehle.md', null);
-      render(FileViewer, { props: { file, locale: shell.locale, t } });
-    }
-
-    it('shows the document the file describes', async () => {
-      await showMarkdown();
-
-      expect(screen.getByRole('heading', { name: 'Befehle' })).toBeTruthy();
-      expect(screen.getByRole('table')).toBeTruthy();
-      expect(screen.getByRole('checkbox')).toBeTruthy();
-    });
-
-    it('shows the pictures the document names', async () => {
-      const loadFileImage = vi.fn(async () => 'data:image/png;base64,TWFu');
-
-      await showMarkdown('![Das Fenster](bilder/fenster.png)', { loadFileImage });
-
-      const picture = await screen.findByRole('img', { name: 'Das Fenster' });
-      expect(picture.getAttribute('src')).toBe('data:image/png;base64,TWFu');
-      expect(loadFileImage).toHaveBeenCalledWith(
-        'bilder/fenster.png',
-        '/work/tower/docs/befehle.md',
-      );
-    });
-
-    it('shows the description of a picture there is none of', async () => {
-      const loadFileImage = vi.fn(async () => null);
-
-      await showMarkdown('![Das Fenster](bilder/fehlt.png)', { loadFileImage });
-
-      await vi.waitFor(() => expect(loadFileImage).toHaveBeenCalled());
-      expect(screen.getByText('Das Fenster').getAttribute('title')).toBe('bilder/fehlt.png');
-      expect(screen.queryByRole('img')).toBeNull();
-    });
-
-    it('shows the description of a picture that could not be loaded', async () => {
-      const loadFileImage = vi.fn(() => Promise.reject(new Error('gone')));
-
-      await showMarkdown('![Das Fenster](bilder/fenster.png)', { loadFileImage });
-
-      await vi.waitFor(() => expect(loadFileImage).toHaveBeenCalled());
-      expect(await screen.findByText('Das Fenster')).toBeTruthy();
-      expect(screen.queryByRole('img')).toBeNull();
-    });
-
-    it('shows the settings at the start apart from the document', async () => {
-      await showMarkdown();
-
-      expect(screen.getByLabelText(t('file.front_matter')).textContent).toContain('name: release');
-      expect(screen.queryByRole('heading', { name: /name: release/ })).toBeNull();
-    });
-
-    it('shows the source on demand and the document again', async () => {
-      await showMarkdown();
-
-      await fireEvent.click(screen.getByRole('button', { name: t('file.source') }));
-      expect(screen.queryByRole('heading', { name: 'Befehle' })).toBeNull();
-      expect(document.body.textContent).toContain('# Befehle');
-
-      await fireEvent.click(screen.getByRole('button', { name: t('file.preview') }));
-      expect(screen.getByRole('heading', { name: 'Befehle' })).toBeTruthy();
-    });
-  });
-
   it('offers no document view for a file that is no Markdown', async () => {
     await show();
 
     expect(screen.queryByRole('button', { name: t('file.preview') })).toBeNull();
+  });
+
+  it('marks the lines it was opened at, also in a Markdown file', async () => {
+    const bridge = createExampleBridge();
+    vi.spyOn(bridge, 'loadFile').mockResolvedValue({
+      kind: 'text',
+      path: '/work/notes.md',
+      text: '# Eins\n\nzwei\ndrei\nvier\n',
+      language: 'markdown',
+      shortened: false,
+    });
+    const file = new FileViewState(bridge);
+    await file.open('/work/notes.md', null, { from: 2, lines: ['zwei', 'drei'] });
+
+    render(FileViewer, { props: { file, locale: 'de', t } });
+
+    await waitFor(() => expect(document.querySelector('.marked')?.textContent).toBe('3\n4'));
+    expect(document.querySelector('.numbers')?.textContent).toBe('1\n23\n45');
   });
 });

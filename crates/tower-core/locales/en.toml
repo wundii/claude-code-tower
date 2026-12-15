@@ -418,9 +418,26 @@ open = "Rename"
 label = "Rename {title}"
 field = "Name of the session"
 
-[editor]
-open = "Open in PhpStorm"
-error = "PhpStorm could not be started: {reason}"
+[links]
+title = "Open links"
+intro = "Choose where Tower opens links and pages from a conversation."
+browser = "Browser"
+system = "System default"
+profile = "Profile"
+last_profile = "Last used"
+profile_gone = "Profile missing"
+domains = "Another profile for certain domains"
+domains_hint = "Includes subdomains: github.com covers gist.github.com."
+domain = "Domain"
+domain_profile = "Profile for {domain}"
+new_profile = "Profile for the new domain"
+add = "Add"
+remove = "Remove {domain}"
+
+[links.error]
+no_domain = "That is not a domain. Write it like github.com."
+not_stored = "The setting could not be saved."
+load = "The browsers could not be detected."
 
 [console.details]
 model_unknown = "Model"

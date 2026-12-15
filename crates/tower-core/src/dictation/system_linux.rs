@@ -16,12 +16,6 @@ pub fn has_npu() -> bool {
     Path::new(NPU_DEVICE).exists()
 }
 
-/// Whether the system finds a program of this name.
-pub fn has_program(name: &str) -> bool {
-    std::env::var_os("PATH")
-        .is_some_and(|path| std::env::split_paths(&path).any(|folder| folder.join(name).is_file()))
-}
-
 /// What the system can install.
 pub trait Packages: Send + Sync {
     /// Whether there is a package of this name.
@@ -96,12 +90,6 @@ pub fn install_help(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn finds_only_programs_that_are_there() {
-        assert!(has_program("sh"));
-        assert!(!has_program("tower-test-no-such-program"));
-    }
 
     /// A system that offers these packages.
     struct Offers(&'static [&'static str]);

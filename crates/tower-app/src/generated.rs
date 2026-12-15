@@ -13,11 +13,11 @@ use std::time::{Duration, SystemTime};
 use serde_json::json;
 use specta_typescript::Typescript;
 use tower_core::conversation::Entry;
-use tower_core::editor::RecordingEditor;
 use tower_core::environment::Environment;
 use tower_core::file_system::MemoryFileSystem;
 use tower_core::git_changes::FileDiff;
 use tower_core::git_stash::{FakeGit, Stash, StashContent};
+use tower_core::programs::RecordingPrograms;
 use tower_core::resume::search::SearchResult;
 use tower_core::resume::{TimelineEntry, ToolCall};
 use tower_core::running_sessions::FixedRunningSessions;
@@ -98,7 +98,7 @@ fn example_core() -> Core {
         running_sessions: Arc::new(FixedRunningSessions::of(&[EXAMPLE_RUNNING_SESSION])),
         claude: claude.clone(),
         git: Arc::new(example_git()),
-        editor: Arc::new(RecordingEditor::default()),
+        programs: Arc::new(RecordingPrograms::default()),
         terminals: Arc::new(tower_core::terminal::NoTerminals),
         session_events: Arc::new(RecordedEvents::default()),
         new_session_id: Arc::new(move || {

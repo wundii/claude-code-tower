@@ -4,15 +4,11 @@
 
 use std::io;
 use std::path::Path;
-use std::process::{Command, Stdio};
 
 use serde_json::Value;
 
 /// The tools that write a file, whose page the user can open.
 const WRITING_TOOLS: [&str; 3] = ["Write", "Edit", "MultiEdit"];
-
-/// The program of the desktop that opens an address with the user's browser.
-const PROGRAM: &str = "xdg-open";
 
 /// Whether the address is one on the web, written in full: `http://` or `https://`, without
 /// blanks or control characters.
@@ -29,20 +25,15 @@ pub fn is_web_link(address: &str) -> bool {
     })
 }
 
-/// Opens the address in the user's browser.
-///
-/// # Errors
-///
-/// Fails if the address is none on the web, or if the browser cannot be started.
-pub fn open(address: &str) -> io::Result<()> {
-    if !is_web_link(address) {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "not an address on the web",
-        ));
+/// Refuses what is no address on the web.
+pub(crate) fn check_link(address: &str) -> io::Result<()> {
+    if is_web_link(address) {
+        return Ok(());
     }
-
-    hand_over(address)
+    Err(io::Error::new(
+        io::ErrorKind::InvalidInput,
+        "not an address on the web",
+    ))
 }
 
 /// Whether the path is one of a page: written in full from the root, without control
@@ -65,33 +56,15 @@ pub(crate) fn written_page(tool: &str, input: &Value) -> Option<String> {
     (WRITING_TOOLS.contains(&tool) && is_page(path)).then(|| path.to_string())
 }
 
-/// Opens the page in the user's browser.
-///
-/// # Errors
-///
-/// Fails if the path is none of a page, if there is no such file, or if the browser cannot
-/// be started.
-pub fn open_page(path: &str) -> io::Result<()> {
+/// Refuses what is no page or is not there.
+pub(crate) fn check_page(path: &str) -> io::Result<()> {
     if !is_page(path) {
         return Err(io::Error::new(io::ErrorKind::InvalidInput, "not a page"));
     }
     if !Path::new(path).is_file() {
         return Err(io::Error::new(io::ErrorKind::NotFound, "no such page"));
     }
-
-    hand_over(path)
-}
-
-/// Starts the desktop's program with one address or path that was checked before.
-fn hand_over(target: &str) -> io::Result<()> {
-    // The browser lives on after Tower; nothing of it is read or waited for.
-    Command::new(PROGRAM)
-        .arg(target)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .map(|_| ())
+    Ok(())
 }
 
 #[cfg(test)]
@@ -160,16 +133,16 @@ mod tests {
 
     #[test]
     fn what_is_no_page_or_is_not_there_is_not_opened() {
-        let error = open_page("/etc/passwd").unwrap_err();
+        let error = check_page("/etc/passwd").unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
 
-        let error = open_page("/there/is/no/such/page.html").unwrap_err();
+        let error = check_page("/there/is/no/such/page.html").unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::NotFound);
     }
 
     #[test]
     fn what_is_no_web_link_is_not_opened() {
-        let error = open("file:///etc/passwd").unwrap_err();
+        let error = check_link("file:///etc/passwd").unwrap_err();
 
         assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
     }

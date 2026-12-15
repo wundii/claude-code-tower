@@ -2,6 +2,7 @@
 // files.
 
 import type { Bridge, FileView } from './bridge';
+import type { LinePlace } from './linePlace';
 
 export class FileViewState {
   /** The path that was asked for, or `null` if no file is shown. */
@@ -10,14 +11,13 @@ export class FileViewState {
   projectPath = $state<string | null>(null);
   /** What there is to see: `undefined` while it is on its way. */
   view = $state<FileView | undefined>(undefined);
+  /** The lines to show first, or `null` to begin at the start. */
+  place = $state<LinePlace | null>(null);
 
   readonly #bridge: Bridge;
-  readonly #reportError: (reason: string) => void;
 
-  /** `reportError` is told why the editor could not be started. */
-  constructor(bridge: Bridge, reportError: (reason: string) => void = () => {}) {
+  constructor(bridge: Bridge) {
     this.#bridge = bridge;
-    this.#reportError = reportError;
   }
 
   /** The file last asked for, so an answer that comes too late is dropped. */
@@ -26,8 +26,13 @@ export class FileViewState {
   /**
    * Shows the file. A relative path is taken from the project folder. While no file is
    * shown, the view only comes up once the file is there, so it slides in with what it shows.
+   * With a place it begins at these lines.
    */
-  async open(path: string, projectPath: string | null): Promise<void> {
+  async open(
+    path: string,
+    projectPath: string | null,
+    place: LinePlace | null = null,
+  ): Promise<void> {
     const opening = this.path === null;
     // Leafing through the pictures of a folder keeps the shown one until the next is there.
     const leafing = this.view?.kind === 'image' && this.view.siblings.includes(path);
@@ -35,6 +40,7 @@ export class FileViewState {
     if (!opening) {
       this.path = path;
       this.projectPath = projectPath;
+      this.place = null;
       if (!leafing) this.view = undefined;
     }
 
@@ -44,6 +50,7 @@ export class FileViewState {
 
     this.path = path;
     this.projectPath = projectPath;
+    this.place = place;
     this.view = view;
   }
 
@@ -60,16 +67,6 @@ export class FileViewState {
   /** A picture by its whole path, as a URL the UI can draw. `null` if it cannot be shown. */
   async loadPicture(path: string): Promise<string | null> {
     return this.#bridge.loadFileImage(path, null);
-  }
-
-  /** Opens a file in the user's editor. If that fails, the reason is reported. */
-  async openInEditor(path: string, projectPath: string | null): Promise<void> {
-    try {
-      await this.#bridge.openInEditor(path, projectPath);
-    } catch (error) {
-      const reason = (error as { reason?: string }).reason ?? '';
-      this.#reportError(reason);
-    }
   }
 
   close(): void {

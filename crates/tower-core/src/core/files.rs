@@ -264,7 +264,7 @@ mod tests {
             running_sessions: Arc::new(FixedRunningSessions::default()),
             claude: Arc::new(FakeClaude::new()),
             git: Arc::new(git.clone()),
-            editor: Arc::new(crate::editor::RecordingEditor::default()),
+            programs: Arc::new(crate::programs::RecordingPrograms::default()),
             terminals: Arc::new(crate::terminal::NoTerminals),
             session_events: Arc::new(RecordedEvents::default()),
             new_session_id: Arc::new(move || {

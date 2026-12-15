@@ -18,13 +18,12 @@ async function show(sessionId = 'beispiel-1') {
   const files = new SessionFilesState(bridge);
   await files.open(session, 'Makefile');
   const onOpenFile = vi.fn();
-  const onOpenInEditor = vi.fn();
   const onShowCommand = vi.fn();
   render(SessionFilesView, {
-    props: { files, locale: 'de', t, onShowCommand, onOpenFile, onOpenInEditor },
+    props: { files, locale: 'de', t, onShowCommand, onOpenFile },
   });
 
-  return { bridge, files, onOpenFile, onOpenInEditor, onShowCommand };
+  return { bridge, files, onOpenFile, onShowCommand };
 }
 
 /** Narrows the list with the button of this text and count. */
@@ -131,15 +130,13 @@ describe('SessionFilesView', () => {
     expect(ignored.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('shows the picked file in Tower and opens it in the editor', async () => {
-    const { onOpenFile, onOpenInEditor } = await show();
+  it('shows the picked file in Tower', async () => {
+    const { onOpenFile } = await show();
     await fireEvent.click(row('README.md'));
 
     await fireEvent.click(screen.getByRole('button', { name: t('files.view') }));
-    await fireEvent.click(screen.getByRole('button', { name: t('editor.open') }));
 
     expect(onOpenFile).toHaveBeenCalledWith(README, PROJECT);
-    expect(onOpenInEditor).toHaveBeenCalledWith(README, PROJECT);
   });
 
   it('asks before it discards a change and names the file', async () => {

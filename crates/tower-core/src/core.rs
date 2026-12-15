@@ -6,10 +6,10 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::accounts::Accounts;
 use crate::api::AppShell;
+use crate::browser::LinkOpener;
 use crate::claude_process::ClaudeLauncher;
 use crate::conversation::Entry;
 use crate::dictation::Dictation;
-use crate::editor::{Editor, EditorError};
 use crate::environment::Environment;
 use crate::favorites::KeptFavorites;
 use crate::file_system::FileSystem;
@@ -17,6 +17,7 @@ use crate::file_view::{self, FileView};
 use crate::git_stash::{self, GitRunner, Stash, StashContent};
 use crate::i18n::{CatalogError, Locale, Texts, locale_from_environment};
 use crate::memory;
+use crate::programs::Programs;
 use crate::project::{Project, ProjectError, Projects};
 use crate::resume::{ResumableSession, ResumableSessions, TimelineEntry, ToolCall, claude_folder};
 use crate::running_sessions::RunningSessions;
@@ -40,6 +41,7 @@ mod composer;
 mod dictation;
 mod favorites;
 mod files;
+mod links;
 mod search;
 mod usage;
 
@@ -60,7 +62,7 @@ pub struct Core {
     resumable: Arc<ResumableSessions>,
     sessions: Sessions,
     git: Arc<dyn GitRunner>,
-    editor: Arc<dyn Editor>,
+    links: LinkOpener,
     file_system: Arc<dyn FileSystem>,
     /// The config folder of Claude Code's main account.
     claude_folder: PathBuf,
@@ -79,7 +81,8 @@ pub struct Outside {
     pub running_sessions: Arc<dyn RunningSessions>,
     pub claude: Arc<dyn ClaudeLauncher>,
     pub git: Arc<dyn GitRunner>,
-    pub editor: Arc<dyn Editor>,
+    /// The programs of the desktop, like the browser.
+    pub programs: Arc<dyn Programs>,
     pub terminals: Arc<dyn TerminalLauncher>,
     /// Is told what changes while sessions run.
     pub session_events: Arc<dyn SessionEvents>,
@@ -110,7 +113,7 @@ impl Core {
             running_sessions,
             claude,
             git,
-            editor,
+            programs,
             terminals,
             session_events,
             new_session_id,
@@ -148,6 +151,12 @@ impl Core {
 
         let window_size = KeptWindowSize::load(file_system.as_ref(), &folder.join(WINDOW_FILE));
         let templates = KeptTemplates::load(file_system.clone(), &folder.join(TEMPLATES_FILE));
+        let links = LinkOpener::load(
+            file_system.clone(),
+            programs,
+            environment.variable("HOME").map(PathBuf::from),
+            folder.join(LINKS_FILE),
+        );
         let favorites = KeptFavorites::load(file_system.clone(), &folder.join(FAVORITES_FILE));
 
         Ok(Core {
@@ -168,7 +177,7 @@ impl Core {
             resumable,
             sessions,
             git,
-            editor,
+            links,
             file_system,
             claude_folder,
             dictation: None,
@@ -474,22 +483,6 @@ impl Core {
         file_view::image(self.file_system.as_ref(), document, path)
     }
 
-    /// Opens the file in the user's editor, in the window of the project if one is given.
-    /// A relative path is taken from the project folder.
-    ///
-    /// # Errors
-    ///
-    /// Fails if the editor cannot be started.
-    pub fn open_in_editor(&self, project: Option<&Path>, path: &str) -> Result<(), EditorError> {
-        let file = file_view::whole_path(project, path);
-
-        self.editor
-            .open(project, &file)
-            .map_err(|error| EditorError::NotStarted {
-                reason: error.to_string(),
-            })
-    }
-
     /// The Git stashes of a project folder, the newest first. Empty if it has none or is no
     /// repository.
     pub fn stashes(&self, project: &Path) -> Vec<Stash> {
@@ -641,6 +634,7 @@ const ACCOUNTS_FILE: &str = "accounts.json";
 const WINDOW_FILE: &str = "window.json";
 const TEMPLATES_FILE: &str = "templates.json";
 const FAVORITES_FILE: &str = "favorites.json";
+const LINKS_FILE: &str = "links.json";
 const SLASH_COMMANDS_FILE: &str = "slash-commands.json";
 const SESSION_NAMES_FILE: &str = "session-names.json";
 
@@ -686,48 +680,12 @@ mod tests {
             running_sessions: Arc::new(FixedRunningSessions::default()),
             claude: Arc::new(FakeClaude::new()),
             git: Arc::new(crate::git_stash::FakeGit::new()),
-            editor: Arc::new(crate::editor::RecordingEditor::default()),
+            programs: Arc::new(crate::programs::RecordingPrograms::default()),
             terminals: Arc::new(crate::terminal::NoTerminals),
             session_events: Arc::new(RecordedEvents::default()),
             new_session_id: Arc::new(|| "new-id".to_string()),
             now: Arc::new(|| 0),
         }
-    }
-
-    #[test]
-    fn opens_a_file_in_the_editor_with_its_project() {
-        let files = Arc::new(MemoryFileSystem::new());
-        let editor = Arc::new(crate::editor::RecordingEditor::default());
-        let outside = Outside {
-            editor: editor.clone(),
-            ..outside(&files)
-        };
-        let core = Core::start(&Language("de_DE.UTF-8"), outside, "1.0.0").unwrap();
-
-        let opened = core.open_in_editor(Some(Path::new("/work/tower")), "src/main.rs");
-
-        assert_eq!(opened, Ok(()));
-        assert_eq!(
-            editor.opened(),
-            [(
-                Some("/work/tower".to_string()),
-                "/work/tower/src/main.rs".to_string()
-            )]
-        );
-    }
-
-    #[test]
-    fn says_why_the_editor_could_not_be_started() {
-        let files = Arc::new(MemoryFileSystem::new());
-        let outside = Outside {
-            editor: Arc::new(crate::editor::RecordingEditor::missing()),
-            ..outside(&files)
-        };
-        let core = Core::start(&Language("de_DE.UTF-8"), outside, "1.0.0").unwrap();
-
-        let opened = core.open_in_editor(None, "/work/tower/src/main.rs");
-
-        assert!(matches!(opened, Err(EditorError::NotStarted { .. })));
     }
 
     /// An environment with a language and a home folder.

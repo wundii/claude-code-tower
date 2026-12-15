@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createExampleBridge, type Bridge, type FileView } from './bridge';
+import { createExampleBridge, type FileView } from './bridge';
 import { FileViewState } from './fileView.svelte';
 
 describe('FileViewState', () => {
@@ -64,26 +64,14 @@ describe('FileViewState', () => {
     expect(loadFileImage).toHaveBeenCalledWith('assets/fenster.png', '/work/README.md');
   });
 
-  it('opens a file in the editor with the project it belongs to', async () => {
-    const openInEditor = vi.fn(async () => {});
-    const bridge: Bridge = { ...createExampleBridge(), openInEditor };
-    const file = new FileViewState(bridge);
+  it('keeps the lines a file is opened at, until it is opened without', async () => {
+    const file = new FileViewState(createExampleBridge());
+    const place = { from: 3, lines: ['a'] };
 
-    await file.openInEditor('src/usage.rs', '/work');
+    await file.open('src/usage.rs', '/work', place);
+    expect(file.place).toEqual(place);
+    await file.open('src/usage.rs', '/work');
 
-    expect(openInEditor).toHaveBeenCalledWith('src/usage.rs', '/work');
-  });
-
-  it('reports why the editor could not be started', async () => {
-    const bridge: Bridge = {
-      ...createExampleBridge(),
-      openInEditor: () => Promise.reject({ kind: 'notStarted', reason: 'no such program' }),
-    };
-    const reportError = vi.fn();
-    const file = new FileViewState(bridge, reportError);
-
-    await file.openInEditor('src/usage.rs', '/work');
-
-    expect(reportError).toHaveBeenCalledWith('no such program');
+    expect(file.place).toBeNull();
   });
 });

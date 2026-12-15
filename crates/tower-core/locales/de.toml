@@ -419,9 +419,26 @@ open = "Umbenennen"
 label = "{title} umbenennen"
 field = "Name der Session"
 
-[editor]
-open = "In PhpStorm öffnen"
-error = "PhpStorm ließ sich nicht starten: {reason}"
+[links]
+title = "Links öffnen"
+intro = "Hier legst du fest, wo Tower Links und Seiten aus einer Unterhaltung öffnet."
+browser = "Browser"
+system = "Standard des Systems"
+profile = "Profil"
+last_profile = "Zuletzt benutztes"
+profile_gone = "Profil fehlt"
+domains = "Anderes Profil für bestimmte Domains"
+domains_hint = "Gilt auch für Subdomains: github.com schließt gist.github.com ein."
+domain = "Domain"
+domain_profile = "Profil für {domain}"
+new_profile = "Profil für die neue Domain"
+add = "Hinzufügen"
+remove = "{domain} entfernen"
+
+[links.error]
+no_domain = "Das ist keine Domain. Schreib sie wie github.com."
+not_stored = "Die Einstellung ließ sich nicht speichern."
+load = "Die Browser ließen sich nicht ermitteln."
 
 [console.details]
 model_unknown = "Modell"

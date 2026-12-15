@@ -53,7 +53,7 @@ describe('BashChanges', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: 'src/a.ts' }));
 
-    expect(onOpenFile).toHaveBeenCalledExactlyOnceWith('/work/src/a.ts');
+    expect(onOpenFile).toHaveBeenCalledExactlyOnceWith('/work/src/a.ts', null);
   });
 
   it('draws the start of a long diff and all of it on request', async () => {
@@ -120,5 +120,18 @@ describe('BashChanges', () => {
 
     expect(screen.getByRole('button', { name: '7' })).toBeTruthy();
     expect(screen.getByText(t('console.changes.not_named', { count: '7' }))).toBeTruthy();
+  });
+
+  it('opens a file at the lines that changed, and at those of a section', async () => {
+    const diff = '@@ -3,2 +3,2 @@\n-alt\n+neu\n ende\n@@ -20,1 +20,2 @@\n da\n+dazu\n';
+    const { onOpenFile } = show([file('/work/a.txt', 1, { diff })]);
+
+    await fireEvent.click(screen.getByRole('button', { name: 'a.txt' }));
+    expect(onOpenFile).toHaveBeenLastCalledWith('/work/a.txt', { from: 3, lines: ['neu', 'ende'] });
+
+    await fireEvent.click(
+      await screen.findByRole('button', { name: t('diff.lines', { from: '20', to: '21' }) }),
+    );
+    expect(onOpenFile).toHaveBeenLastCalledWith('/work/a.txt', { from: 20, lines: ['da', 'dazu'] });
   });
 });

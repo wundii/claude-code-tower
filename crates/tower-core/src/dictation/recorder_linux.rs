@@ -5,8 +5,8 @@ use std::io::{self, Read};
 use std::process::{Child, Command, Stdio};
 use std::thread::JoinHandle;
 
-use super::super::system::has_program;
 use super::{OnSamples, Recorder, Recording};
+use crate::programs::has_program;
 
 const PROGRAMS: [(&str, &[&str]); 2] = [
     (

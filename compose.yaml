@@ -44,7 +44,7 @@ services:
       # Container das Home. Die Werkzeuge des Images bleiben unter /home/dev.
       HOME: ${HOME}
       # docker/bin: Stellvertreter für Programme des Hosts, die der Container nicht selbst
-      # starten kann (PhpStorm)
+      # starten kann, z. B. die Browser (scripts/host-browsers.sh)
       PATH: /workspace/docker/bin:${HOME}/.local/bin:/home/dev/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       CARGO_HOME: /home/dev/.cargo
       RUSTUP_HOME: /home/dev/.rustup

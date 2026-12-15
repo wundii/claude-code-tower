@@ -43,6 +43,7 @@
   import type { TerminalsState } from './terminals.svelte';
   import TerminalView from './TerminalView.svelte';
   import BashChanges from './BashChanges.svelte';
+  import type { LinePlace } from './linePlace';
   import ToolLine from './ToolLine.svelte';
   import ToolPictures from './ToolPictures.svelte';
   import { picturesBelow } from './picturesBelow';
@@ -80,7 +81,7 @@
     /** What a Bash command changed stands below its line. */
     bashChanges?: boolean;
     /** Shows a file of the session in the viewer. */
-    onOpenFile?: (path: string) => void;
+    onOpenFile?: (path: string, place?: LinePlace | null) => void;
   } = $props();
 
   let scroller = $state<HTMLDivElement>();
@@ -671,7 +672,7 @@
                   onOpen={() => sessions.showToolCall(entry.id)}
                 />
                 {#if shown}
-                  <ToolPictures calls={shown} {pictures} {t} onOpen={onOpenFile} />
+                  <ToolPictures calls={shown} {pictures} {t} onOpen={(path) => onOpenFile(path)} />
                 {/if}
                 {#if bashChanges && entry.changes}
                   <BashChanges

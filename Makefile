@@ -24,6 +24,7 @@ install: ## Node-Abhängigkeiten installieren (aktualisiert pnpm-lock.yaml)
 	$(RUN) "pnpm install"
 
 dev: ## App mit Hot-Reload starten (Fenster auf dem Desktop)
+	@scripts/host-browsers.sh
 	docker compose up dev
 
 ui: ## Nur die Oberfläche auf http://localhost:5173 (Beispieldaten, ohne Kern)

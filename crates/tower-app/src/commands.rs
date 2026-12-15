@@ -13,12 +13,12 @@ use tauri_specta::{Builder, collect_commands};
 use tower_core::Core;
 use tower_core::accounts::{Account, AccountError};
 use tower_core::api::AppShell;
+use tower_core::browser::{LinkSettings, LinkSettingsError, LinkSetup};
 use tower_core::composer::{AttachmentError, ImageAttachment, SendError};
 use tower_core::conversation::Entry;
 use tower_core::dictation::{
     Dictated, DictationError, DictationSetup, ModelError, NotStored, Release, SpeechModel,
 };
-use tower_core::editor::EditorError;
 use tower_core::favorites::{Favorite, FavoriteError};
 use tower_core::file_view::FileView;
 use tower_core::git_changes::{DiscardError, FileDiff};
@@ -76,7 +76,8 @@ pub fn bridge() -> Builder<tauri::Wry> {
             open_page,
             check_for_update,
             check_plugin_updates,
-            open_in_editor,
+            link_setup,
+            set_links,
             load_session_timeline,
             load_project_timeline,
             load_global_timeline,
@@ -427,8 +428,8 @@ pub fn check_plugin_updates(
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
-pub fn open_link(address: String) -> bool {
-    tower_core::links::open(&address).is_ok()
+pub fn open_link(core: State<'_, Core>, address: String) -> bool {
+    core.open_link(&address).is_ok()
 }
 
 /// Opens a page a session wrote (an `.htm` or `.html` file) in the user's browser. Says
@@ -436,20 +437,24 @@ pub fn open_link(address: String) -> bool {
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
-pub fn open_page(path: String) -> bool {
-    tower_core::links::open_page(&path).is_ok()
+pub fn open_page(core: State<'_, Core>, path: String) -> bool {
+    core.open_page(&path).is_ok()
 }
 
-/// Opens the file in the user's editor, in the window of the project if one is given.
+/// The browsers and profiles a link can open in, and what is set.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
-pub fn open_in_editor(
-    core: State<'_, Core>,
-    path: String,
-    project_path: Option<String>,
-) -> Result<(), EditorError> {
-    core.open_in_editor(project_path.as_deref().map(Path::new), &path)
+pub fn link_setup(core: State<'_, Core>) -> LinkSetup {
+    core.link_setup()
+}
+
+/// Sets the browser and the profiles links open in.
+#[tauri::command(async)]
+#[specta::specta]
+#[allow(clippy::needless_pass_by_value)]
+pub fn set_links(core: State<'_, Core>, settings: LinkSettings) -> Result<(), LinkSettingsError> {
+    core.set_links(settings)
 }
 
 /// What a session changed, oldest first.

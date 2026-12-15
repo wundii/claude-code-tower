@@ -10,6 +10,8 @@ import { listen, TauriEvent } from '@tauri-apps/api/event';
 import type {
   Dictated,
   DictationSetup,
+  LinkSettings,
+  LinkSetup,
   Locale,
   Release,
   SpeechModel,
@@ -77,7 +79,9 @@ export type {
   SlashCommand,
   SessionDetails,
   PermissionMode,
-  EditorError,
+  LinkSettings,
+  LinkSettingsError,
+  LinkSetup,
   BackgroundTask,
   FileView,
   UpdateState,
@@ -246,11 +250,10 @@ export interface Bridge {
    * a while: Claude Code refreshes its catalogs first.
    */
   checkPluginUpdates(): Promise<PluginCheck | null>;
-  /**
-   * Opens the file in the user's editor, in the window of the project if one is given.
-   * Rejects with an `EditorError`.
-   */
-  openInEditor(path: string, projectPath: string | null): Promise<void>;
+  /** The browsers and profiles a link can open in, and what is set. */
+  loadLinkSetup(): Promise<LinkSetup>;
+  /** Sets how links open. Rejects with a `LinkSettingsError`. */
+  setLinks(settings: LinkSettings): Promise<void>;
   /** What a session changed (files, branches, commits, pushes, stashes), oldest first. */
   loadSessionTimeline(sessionId: string): Promise<TimelineEntry[]>;
   /** What all sessions of a project changed, oldest first. */
@@ -484,8 +487,9 @@ const tauriBridge: Bridge = {
   openPage: (path) => commands.openPage(path),
   checkForUpdate: () => commands.checkForUpdate(),
   checkPluginUpdates: () => commands.checkPluginUpdates(),
-  openInEditor: async (path, projectPath) => {
-    await commands.openInEditor(path, projectPath);
+  loadLinkSetup: () => commands.linkSetup(),
+  setLinks: async (settings) => {
+    await commands.setLinks(settings);
   },
   loadSessionTimeline: (sessionId) => commands.loadSessionTimeline(sessionId),
   loadProjectTimeline: (projectPath) => commands.loadProjectTimeline(projectPath),

@@ -7,6 +7,7 @@
   import { diffLines, firstLines, heightOf } from './diffLines';
   import type { Translate } from './i18n';
   import { whenInSight } from './inSight';
+  import { placeOfSection, type LinePlace } from './linePlace';
   import { changedLines } from './sessionSearch';
   import { pathInProject } from './timelineKinds';
 
@@ -22,8 +23,8 @@
     /** The text the search stands at here. What holds it is opened and stays so. */
     query?: string;
     t: Translate;
-    /** Shows the file in the viewer. */
-    onOpenFile: (path: string) => void;
+    /** Shows the file in the viewer, at these lines if given. */
+    onOpenFile: (path: string, place?: LinePlace | null) => void;
   } = $props();
 
   /** How many files are drawn at first. */
@@ -90,7 +91,7 @@
             class="path"
             type="button"
             title={t('file.open', { path: file.path })}
-            onclick={() => onOpenFile(file.path)}
+            onclick={() => onOpenFile(file.path, placeOfSection(file.rows))}
           >
             {file.shownPath}
           </button>
@@ -113,7 +114,15 @@
           use:whenInSight={() => (seen[file.path] = true)}
         >
           {#if seen[file.path]}
-            <DiffView diff={file.diff} language={file.language} {most} {t} />
+            <DiffView
+              diff={file.diff}
+              language={file.language}
+              {most}
+              onPlace={file.change === 'deleted'
+                ? undefined
+                : (place) => onOpenFile(file.path, place)}
+              {t}
+            />
           {/if}
         </div>
       {/if}

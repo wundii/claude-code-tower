@@ -11,6 +11,7 @@
     language,
     t,
     numbered = false,
+    marked = null,
     foldAt,
     wrapped = false,
     children,
@@ -20,6 +21,8 @@
     t: Translate;
     /** Counts the lines in front of the code. */
     numbered?: boolean;
+    /** The numbered lines to mark, the first and the last one. */
+    marked?: { from: number; to: number } | null;
     /**
      * Shows only this many lines of longer code, with a button below for the others.
      * Copying always takes all of it.
@@ -48,7 +51,13 @@
   let copied = $state(false);
 
   const lineCount = $derived(shownCode.replace(/\n$/, '').split('\n').length);
-  const numbers = $derived(Array.from({ length: lineCount }, (_, line) => line + 1).join('\n'));
+  const first = $derived(marked?.from ?? lineCount + 1);
+  const last = $derived(marked?.to ?? lineCount);
+
+  /** The numbers from one line to another, each on its own line. */
+  function numbers(from: number, to: number): string {
+    return Array.from({ length: Math.max(0, to - from + 1) }, (_, line) => from + line).join('\n');
+  }
 
   async function copy() {
     await navigator.clipboard.writeText(code);
@@ -83,7 +92,14 @@
   {:else}
     <div class="code">
       {#if numbered}
-        <pre class="numbers" aria-hidden="true">{numbers}</pre>
+        <!-- Without a break between the elements: in a <pre> it would be seen. -->
+        <pre class="numbers" class:marking={marked !== null} aria-hidden="true">{numbers(
+            1,
+            first - 1,
+          )}{#if marked}<span class="marked">{numbers(first, last)}</span>{numbers(
+              last + 1,
+              lineCount,
+            )}{/if}</pre>
       {/if}
       {#if wrapped}
         <!-- Without a break between the elements: in a <pre> it would be seen. -->
@@ -209,6 +225,28 @@
     background: var(--code-gutter, transparent);
     border-right: 1px solid var(--color-surface-line);
     user-select: none;
+  }
+
+  /* A band over the marked lines that reaches from their numbers over the code. */
+  pre.marking {
+    overflow: visible;
+  }
+
+  .marked {
+    position: relative;
+    display: block;
+    color: var(--color-editor-text);
+  }
+
+  .marked::after {
+    position: absolute;
+    inset: 0 auto 0 -12px;
+    z-index: 1;
+    width: 200vw;
+    pointer-events: none;
+    content: '';
+    background: color-mix(in srgb, var(--color-editor-function) 12%, transparent);
+    box-shadow: inset 3px 0 var(--color-editor-function);
   }
 
   code {

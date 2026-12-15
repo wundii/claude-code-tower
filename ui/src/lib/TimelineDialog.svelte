@@ -13,7 +13,6 @@
     t,
     onShowToolCall,
     onOpenFile,
-    onOpenInEditor,
   }: {
     timeline: TimelineState;
     locale: Locale;
@@ -22,8 +21,6 @@
     onShowToolCall: (toolId: string) => void;
     /** Shows a file that was made or changed. `projectPath` is where relative paths start. */
     onOpenFile: (path: string, projectPath: string) => void;
-    /** Opens such a file in the user's editor. */
-    onOpenInEditor: (path: string, projectPath: string) => void;
   } = $props();
 
   const scope = $derived(timeline.scope);
@@ -233,28 +230,6 @@
                             stroke="currentColor"
                           />
                           <circle cx="7" cy="7" r="1.6" stroke="currentColor" />
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        class="open"
-                        title={t('editor.open')}
-                        aria-label="{t('editor.open')}: {event.subject}"
-                        onclick={() => onOpenInEditor(event.subject, entry.projectPath)}
-                      >
-                        <svg
-                          aria-hidden="true"
-                          width="14"
-                          height="14"
-                          viewBox="0 0 14 14"
-                          fill="none"
-                        >
-                          <path
-                            d="M8 2.5h3.5V6M11.5 2.5L6.5 7.5"
-                            stroke="currentColor"
-                            stroke-width="1.3"
-                          />
-                          <path d="M5.5 3.5h-3v8h8v-3" stroke="currentColor" stroke-width="1.3" />
                         </svg>
                       </button>
                     </span>
