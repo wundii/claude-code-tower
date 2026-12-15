@@ -114,6 +114,10 @@
   }
 </script>
 
+<!-- Git answers mostly at once; only what takes longer is worth a word. -->
+{#if log.loading || log.loadingMore}
+  <div class="view-progress late"></div>
+{/if}
 <div
   class="history"
   class:loading={log.loading}

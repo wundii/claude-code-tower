@@ -1,10 +1,27 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { createExampleBridge } from './bridge';
+import { createExampleBridge, type Bridge } from './bridge';
 import GitLog from './GitLog.svelte';
 import { GitLogState } from './gitLog.svelte';
 import { commitTime } from './gitTime';
-import { createTranslate } from './i18n';
+import { GitRemoteState } from './gitRemote.svelte';
+import { createTranslate, type Translate } from './i18n';
+import type { ToastKind } from './toasts.svelte';
+
+function remoteOf(
+  bridge: Bridge,
+  log: GitLogState,
+  toast: (kind: ToastKind, text: string) => void,
+  t: Translate,
+) {
+  return new GitRemoteState(bridge, {
+    t,
+    toast,
+    isAtWork: () => false,
+    onChanged: () => void log.refresh(),
+    openLink: () => {},
+  });
+}
 
 async function show() {
   const bridge = createExampleBridge();
@@ -13,12 +30,16 @@ async function show() {
   const log = new GitLogState(bridge);
   await log.show({ path: '/home/beispiel/Projekte/claude-code-tower', name: 'claude-code-tower' });
   const onOpenFile = vi.fn();
-  render(GitLog, { props: { log, locale: 'de', t, onOpenFile } });
+  const toast = vi.fn();
+  const remote = remoteOf(bridge, log, toast, t);
+  render(GitLog, { props: { log, remote, locale: 'de', t, onOpenFile } });
 
   return {
     bridge,
     log,
     t,
+    toast,
+    remote,
     onOpenFile,
     history: screen.getByRole('listbox', { name: t('git_log.history') }),
     tree: within(screen.getByRole('navigation', { name: t('git_log.tree.label') })),
@@ -109,6 +130,71 @@ describe('GitLog', () => {
     expect(document.querySelector('.pair')).toBeNull();
   });
 
+  it('pulls a branch from its row and shows that it is level then', async () => {
+    const { tree, toast, t } = await show();
+    const pull = (branch: string) =>
+      tree.getByRole<HTMLButtonElement>('button', {
+        name: t('git_log.remote.pull_branch', { branch }),
+      });
+    expect(pull('settings/layout').disabled).toBe(true);
+    expect(tree.getByText('↓2')).toBeTruthy();
+
+    await fireEvent.click(pull('fix/scroll'));
+
+    await waitFor(() => expect(tree.queryByText('↓2')).toBeNull());
+    expect(toast).toHaveBeenCalledWith('success', 'fix/scroll: neue Commits gepullt: 2');
+  });
+
+  it('shows at its row that a branch is being pulled', async () => {
+    const { bridge, tree, t } = await show();
+    let done = () => {};
+    bridge.gitPull = () => new Promise((resolve) => (done = () => resolve({ commits: 2 })));
+    const branch = 'fix/scroll';
+
+    await fireEvent.click(
+      tree.getByRole('button', { name: t('git_log.remote.pull_branch', { branch }) }),
+    );
+    const row = tree.getByRole('button', { name: /^fix\/scroll – 2 zurück/ });
+    expect(row.querySelector('.turning')).not.toBeNull();
+    expect(document.querySelectorAll('nav .turning')).toHaveLength(1);
+
+    done();
+    await waitFor(() => expect(document.querySelector('nav .turning')).toBeNull());
+  });
+
+  it('says that it reads while Git takes its time', async () => {
+    const bridge = { ...createExampleBridge(), gitRefs: () => new Promise<null>(() => {}) };
+    const t = createTranslate((await bridge.loadAppShell()).texts);
+    const log = new GitLogState(bridge);
+    void log.show({ path: '/p', name: 'p' });
+    await waitFor(() => expect(log.opening).toBe(true));
+    const remote = remoteOf(bridge, log, vi.fn(), t);
+    render(GitLog, { props: { log, remote, locale: 'de', t, onOpenFile: vi.fn() } });
+
+    expect(screen.getByText(t('git_log.reading'))).toBeTruthy();
+    expect(screen.queryByText(t('git_log.failed'))).toBeNull();
+  });
+
+  it('fetches from the header, and what runs there can be stopped', async () => {
+    const { bridge, toast, t } = await show();
+    let refuse = (_: unknown) => {};
+    bridge.gitFetch = () => new Promise((_, reject) => (refuse = reject));
+    bridge.gitCancel = vi.fn(async () =>
+      refuse({ problem: { kind: 'cancelled' }, output: 'killed' }),
+    );
+    const button = screen.getByRole<HTMLButtonElement>('button', {
+      name: t('git_log.remote.fetch'),
+    });
+
+    await fireEvent.click(button);
+    expect(button.disabled).toBe(true);
+    expect(screen.getByText(t('git_log.remote.fetching'))).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: t('dialog.cancel') }));
+
+    await waitFor(() => expect(button.disabled).toBe(false));
+    expect(toast).toHaveBeenCalledWith('info', t('git_log.problem.cancelled'), undefined);
+  });
+
   it('filters by a branch with a click and goes to its commit with a double click', async () => {
     const { tree, log, history } = await show();
     const branch = tree.getByRole('button', { name: /^origin\/fix\/search/ });
@@ -171,7 +257,8 @@ describe('GitLog', () => {
     const t = createTranslate((await bridge.loadAppShell()).texts);
     const log = new GitLogState(bridge);
     await log.show({ path: '/p', name: 'p' });
-    render(GitLog, { props: { log, locale: 'de', t, onOpenFile: vi.fn() } });
+    const remote = remoteOf(bridge, log, vi.fn(), t);
+    render(GitLog, { props: { log, remote, locale: 'de', t, onOpenFile: vi.fn() } });
 
     expect(screen.getByText(t('git_log.failed'))).toBeTruthy();
     expect(screen.queryByRole('listbox')).toBeNull();

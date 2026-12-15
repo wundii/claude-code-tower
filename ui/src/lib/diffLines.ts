@@ -2,6 +2,8 @@
 // line, each line with its number in the old and in the new state (spec 0019, G3). Git's
 // header lines are left out. This is drawing only: what differs is Git's to say.
 
+import { pairLines } from './lineChanges';
+
 /** One row of a drawn diff. */
 export type DiffRow =
   | { kind: 'section'; place: SectionPlace; context: string }
@@ -87,8 +89,8 @@ export type SplitRow =
   (DiffRow & { kind: 'section' }) | { kind: 'pair'; left: DiffRow | null; right: DiffRow | null };
 
 /**
- * The rows side by side: lines that went stand next to those that came in their place, and
- * what is longer has nothing beside it. `index` is where a section stood in the rows.
+ * The rows side by side: a line that went stands next to the one that came in its place, and
+ * what has no counterpart has nothing beside it. `index` is where a section stood in the rows.
  */
 export function splitRows(rows: DiffRow[]): { row: SplitRow; index: number }[] {
   const result: { row: SplitRow; index: number }[] = [];
@@ -96,10 +98,27 @@ export function splitRows(rows: DiffRow[]): { row: SplitRow; index: number }[] {
   let added: DiffRow[] = [];
 
   function pairUp(index: number) {
-    for (let at = 0; at < Math.max(removed.length, added.length); at += 1) {
-      const row: SplitRow = { kind: 'pair', left: removed[at] ?? null, right: added[at] ?? null };
-      result.push({ row, index });
+    const texts = (lines: DiffRow[]) =>
+      lines.map((line) => (line.kind === 'section' ? '' : line.text));
+    // Lines that belong together stand side by side; what lies between them fills up.
+    const pairs =
+      removed.length > 0 && added.length > 0 ? pairLines(texts(removed), texts(added)) : [];
+    let [left, right] = [0, 0];
+    const fillUp = (toLeft: number, toRight: number) => {
+      while (left < toLeft || right < toRight) {
+        const row: SplitRow = {
+          kind: 'pair',
+          left: left < toLeft ? removed[left++]! : null,
+          right: right < toRight ? added[right++]! : null,
+        };
+        result.push({ row, index });
+      }
+    };
+    for (const pair of pairs) {
+      fillUp(pair.removed, pair.added);
+      fillUp(pair.removed + 1, pair.added + 1);
     }
+    fillUp(removed.length, added.length);
     removed = [];
     added = [];
   }

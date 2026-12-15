@@ -3708,6 +3708,7 @@ dependencies = [
 name = "tower-app"
 version = "0.10.0"
 dependencies = [
+ "glib",
  "serde",
  "serde_json",
  "specta",

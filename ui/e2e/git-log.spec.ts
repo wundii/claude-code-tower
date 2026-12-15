@@ -47,3 +47,35 @@ test('the Git log shows how a file differs in a commit', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.getByRole('region', { name: 'Git-Log' })).toBeHidden();
 });
+
+test('the menu of a branch', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openLog(page);
+
+  await page.getByRole('button', { name: /^main – ausgecheckt/ }).hover();
+  await page.getByRole('button', { name: 'Menü von main', exact: true }).click();
+  await expect(page.getByRole('menuitem')).toHaveText([
+    'Pull',
+    'Push',
+    'Commit-ID kopieren',
+    'Namen kopieren',
+  ]);
+  await expect(page).toHaveScreenshot('git-log-branch-menu.png');
+});
+
+test('a push shows first what goes out', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openLog(page);
+
+  await page.getByRole('button', { name: /^main – ausgecheckt/ }).hover();
+  await page.getByRole('button', { name: 'main pushen' }).click();
+  const dialog = page.getByRole('dialog', { name: 'main pushen' });
+  await dialog.getByRole('button', { name: /^Projektübersicht zeigt/ }).click();
+  await expect(dialog.getByText('ui/src/lib/RecentChanges.svelte')).toBeVisible();
+  await expect(page).toHaveScreenshot('git-log-push.png');
+
+  // Escape closes the dialog and leaves the log open.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('region', { name: 'Git-Log' })).toBeVisible();
+});

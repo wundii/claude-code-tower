@@ -2,6 +2,8 @@
   /** One entry of a menu. */
   export interface MenuItem {
     label: string;
+    /** A sign before the label: the lines of an SVG of 14 by 14. */
+    icon?: string;
     /** What a screen reader says instead of the label, if the label alone is unclear. */
     ariaLabel?: string;
     /** The entry removes something. */
@@ -143,7 +145,21 @@
           disabled={item.disabled}
           onclick={() => choose(item)}
         >
-          {item.label}
+          <span class="label">
+            {#if item.icon}
+              <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+                <path
+                  d={item.icon}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            {/if}
+            {item.label}
+          </span>
           {#if item.checked}
             <svg class="check" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
               <path
@@ -239,6 +255,21 @@
 
   .menu button:hover:not(:disabled) {
     background: var(--color-surface-hover);
+  }
+
+  .label {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .icon {
+    flex: none;
+    color: var(--color-text-muted);
+  }
+
+  .menu button:hover:not(:disabled) .icon {
+    color: var(--color-brand-secondary-end);
   }
 
   .check {

@@ -1,19 +1,104 @@
-//! What the core does for the Git log of a project (spec 0021). It only looks at Git.
+//! What the core does for the Git log of a project (spec 0021). Fetch, pull and push
+//! follow ADR 0016.
 
 use std::path::Path;
+use std::time::UNIX_EPOCH;
 
 use super::Core;
 use crate::file_view;
-use crate::git_changes::FileDiff;
+use crate::git_changes::{self, FileDiff};
 use crate::git_commit::{self, CommitDetail, CommitFile};
 use crate::git_graph::Lane;
 use crate::git_log::{self, GitAuthor, GitLogFilter, GitLogPage};
 use crate::git_refs::{self, GitRefs};
+use crate::git_remote::{self, Fetched, Pulled, PushPreview, Pushed, RemoteError};
 
 impl Core {
     /// The branches and tags of a project. `None` if it is in no repository or Git is missing.
     pub fn git_refs(&self, project: &Path) -> Option<GitRefs> {
-        git_refs::refs(self.git.as_ref(), project)
+        let mut refs = git_refs::refs(self.git.as_ref(), project)?;
+        refs.fetched_seconds = self.fetched_seconds(project);
+
+        Some(refs)
+    }
+
+    /// When something was fetched last, in Tower or elsewhere: Git writes a file then.
+    fn fetched_seconds(&self, project: &Path) -> Option<u32> {
+        let arguments = ["rev-parse", "--git-path", "FETCH_HEAD"];
+        let path = git_changes::run(self.git.as_ref(), project, &arguments)?;
+        let path = project.join(path.trim_end_matches('\n'));
+        let files = self.file_system.list_files(path.parent()?).ok()?;
+        let modified = files
+            .iter()
+            .find(|file| path.ends_with(&file.name))?
+            .modified;
+
+        u32::try_from(modified.duration_since(UNIX_EPOCH).ok()?.as_secs()).ok()
+    }
+
+    /// Fetches all remotes of a project.
+    ///
+    /// # Errors
+    ///
+    /// Fails if one of them could not be fetched.
+    pub fn git_fetch(&self, project: &Path) -> Result<Fetched, RemoteError> {
+        let running = self.git_changes.begin(self.git.as_ref(), project)?;
+
+        git_remote::fetch(self.git.as_ref(), project, running.stop())
+    }
+
+    /// Moves a local branch forward to what it follows on its remote.
+    ///
+    /// # Errors
+    ///
+    /// Fails without having changed the branch.
+    pub fn git_pull(&self, project: &Path, branch: &str) -> Result<Pulled, RemoteError> {
+        let running = self.git_changes.begin(self.git.as_ref(), project)?;
+
+        git_remote::pull(self.git.as_ref(), project, branch, running.stop())
+    }
+
+    /// What a push of the branch would do.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such branch or no remote.
+    pub fn git_push_preview(
+        &self,
+        project: &Path,
+        branch: &str,
+        remote: Option<&str>,
+    ) -> Result<PushPreview, RemoteError> {
+        git_remote::push_preview(self.git.as_ref(), project, branch, remote)
+    }
+
+    /// Pushes a branch that still stands at this commit.
+    ///
+    /// # Errors
+    ///
+    /// Fails without having changed the remote.
+    pub fn git_push(
+        &self,
+        project: &Path,
+        branch: &str,
+        remote: &str,
+        commit: &str,
+    ) -> Result<Pushed, RemoteError> {
+        let running = self.git_changes.begin(self.git.as_ref(), project)?;
+
+        git_remote::push(
+            self.git.as_ref(),
+            project,
+            branch,
+            remote,
+            commit,
+            running.stop(),
+        )
+    }
+
+    /// Stops the fetch, pull or push under way in the repository of a project.
+    pub fn git_cancel(&self, project: &Path) {
+        self.git_changes.stop(self.git.as_ref(), project);
     }
 
     /// `count` commits of a project after the first `skip`, the newest first. `open` are the
@@ -178,6 +263,8 @@ mod tests {
         assert_eq!(merge.files[0].state, GitState::Added);
         assert_eq!(merge.files[0].added, Some(1));
         assert_eq!(merge.branches, ["main"]);
+        let first = git_commit::detail(&LocalGit, &repository.0, &page.commits[3].id).unwrap();
+        assert_eq!(first.branches, ["feature/b", "main", "v1"]);
 
         let (first, last) = (&page.commits[3].id, &page.commits[0].id);
         let all = git_commit::files(&LocalGit, &repository.0, first, last).unwrap();

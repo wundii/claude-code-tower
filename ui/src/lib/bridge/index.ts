@@ -8,6 +8,10 @@ import { createExampleBridge } from './example';
 import { commands } from './generated/bindings';
 import { listen, TauriEvent } from '@tauri-apps/api/event';
 import type {
+  Fetched,
+  Pulled,
+  Pushed,
+  PushPreview,
   CommitDetail,
   CommitFile,
   GitAuthor,
@@ -51,6 +55,12 @@ import type {
 } from './generated/bindings';
 
 export type {
+  Fetched,
+  Pulled,
+  Pushed,
+  PushPreview,
+  RemoteError,
+  RemoteProblem,
   CommitDetail,
   CommitFile,
   GitAuthor,
@@ -325,6 +335,19 @@ export interface Bridge {
   loadStash(projectPath: string, index: number): Promise<StashContent | null>;
   /** The branches and tags of a project. `null` if it is in no repository or Git is missing. */
   gitRefs(projectPath: string): Promise<GitRefs | null>;
+  /** Fetches all remotes. Rejects with a `RemoteError`. */
+  gitFetch(projectPath: string): Promise<Fetched>;
+  /** Moves a local branch forward to its upstream. Rejects with a `RemoteError`. */
+  gitPull(projectPath: string, branch: string): Promise<Pulled>;
+  /**
+   * What a push of the branch would do. `remote` is the choice for a branch that is new
+   * there. Rejects with a `RemoteError`.
+   */
+  gitPushPreview(projectPath: string, branch: string, remote: string | null): Promise<PushPreview>;
+  /** Pushes a branch that still stands at this commit. Rejects with a `RemoteError`. */
+  gitPush(projectPath: string, branch: string, remote: string, commit: string): Promise<Pushed>;
+  /** Stops the fetch, pull or push under way in a project. */
+  gitCancel(projectPath: string): Promise<void>;
   /**
    * The next commits of a project's history, narrowed by the filter. `open` is what the page
    * before left open in the graph, empty for the first one.
@@ -574,6 +597,15 @@ const tauriBridge: Bridge = {
   listStashes: (projectPath) => commands.listStashes(projectPath),
   loadStash: (projectPath, index) => commands.loadStash(projectPath, index),
   gitRefs: (projectPath) => commands.gitRefs(projectPath),
+  gitFetch: (projectPath) => commands.gitFetch(projectPath),
+  gitPull: (projectPath, branch) => commands.gitPull(projectPath, branch),
+  gitPushPreview: (projectPath, branch, remote) =>
+    commands.gitPushPreview(projectPath, branch, remote),
+  gitPush: (projectPath, branch, remote, commit) =>
+    commands.gitPush(projectPath, branch, remote, commit),
+  gitCancel: async (projectPath) => {
+    await commands.gitCancel(projectPath);
+  },
   gitLogPage: (projectPath, filter, skip, count, open) =>
     commands.gitLogPage(projectPath, filter, skip, count, open),
   gitAuthors: (projectPath) => commands.gitAuthors(projectPath),

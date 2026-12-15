@@ -28,6 +28,7 @@ import { UsageState } from './lib/usage.svelte';
 import { ToastsState } from './lib/toasts.svelte';
 import { TerminalsState } from './lib/terminals.svelte';
 import { GitLogState } from './lib/gitLog.svelte';
+import { GitRemoteState } from './lib/gitRemote.svelte';
 import { fakeScreens } from './lib/terminals.testing';
 
 async function props() {
@@ -78,6 +79,13 @@ async function props() {
     conflicts,
     file,
     gitLog: new GitLogState(bridge),
+    gitRemote: new GitRemoteState(bridge, {
+      t: createTranslate(shell.texts),
+      toast: (kind, text, action) => toasts.show(kind, text, action),
+      isAtWork: () => false,
+      onChanged: () => {},
+      openLink: () => {},
+    }),
     memory,
     update,
     plugins,

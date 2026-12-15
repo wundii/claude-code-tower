@@ -191,6 +191,22 @@ fn revisions(git: &dyn GitRunner, folder: &Path, filter: &GitLogFilter) -> Vec<S
     all
 }
 
+/// At most `count` commits that can be reached from these revisions, without a graph.
+pub(crate) fn of(
+    git: &dyn GitRunner,
+    folder: &Path,
+    count: &str,
+    revisions: &[&str],
+) -> Option<Vec<GitLogCommit>> {
+    let mut arguments = range(0, 0);
+    arguments.pop();
+    arguments.push(count.to_string());
+    arguments.extend(revisions.iter().map(ToString::to_string));
+    arguments.push("--".to_string());
+
+    read(git, folder, &arguments)
+}
+
 /// The commit whose id starts with the text, if it looks like one.
 fn commit_named(git: &dyn GitRunner, folder: &Path, text: &str) -> Option<GitLogCommit> {
     let text = text.trim();

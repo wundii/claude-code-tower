@@ -7,6 +7,7 @@ use serde::Serialize;
 use specta::Type;
 
 use crate::git_changes::run;
+use crate::git_remote;
 use crate::git_stash::GitRunner;
 
 /// Separates the fields Git prints; no name or message holds it.
@@ -63,6 +64,9 @@ pub struct GitRefs {
     pub unpushed: Vec<String>,
     /// The commits that are only on remote branches.
     pub remote_only: Vec<String>,
+    pub remotes: Vec<String>,
+    /// When something was fetched last, in seconds since 1970. `None` if nothing was yet.
+    pub fetched_seconds: Option<u32>,
 }
 
 /// Reads the branches and tags. `None` if the folder is in no repository or Git fails.
@@ -94,6 +98,8 @@ pub fn refs(git: &dyn GitRunner, folder: &Path) -> Option<GitRefs> {
         remote_only: commits(&["--remotes", "--not", "--branches"]),
         head,
         refs,
+        remotes: git_remote::remotes(git, folder),
+        fetched_seconds: None,
     })
 }
 

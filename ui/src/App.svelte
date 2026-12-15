@@ -10,6 +10,9 @@
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
   import FileViewer from './lib/FileViewer.svelte';
   import GitLog from './lib/GitLog.svelte';
+  import GitOutputDialog from './lib/GitOutputDialog.svelte';
+  import GitPushDialog from './lib/GitPushDialog.svelte';
+  import type { GitRemoteState } from './lib/gitRemote.svelte';
   import type { GitLogState } from './lib/gitLog.svelte';
   import type { GitLogWidths } from './lib/gitLogWidths.svelte';
   import FavoritesDialog from './lib/FavoritesDialog.svelte';
@@ -83,6 +86,7 @@
     conflicts,
     file,
     gitLog,
+    gitRemote,
     gitLogWidths,
     gitLogSplit,
     memory,
@@ -123,6 +127,8 @@
     file: FileViewState;
     /** The branches and the history of a project. */
     gitLog: GitLogState;
+    /** Fetches, pulls and pushes in the log. */
+    gitRemote: GitRemoteState;
     gitLogWidths?: GitLogWidths;
     /** Whether a diff of the log stands side by side. */
     gitLogSplit?: KeptSwitch;
@@ -322,8 +328,11 @@
   /** The log takes the place of a file that is shown. */
   async function openGitLog({ path, name }: Project) {
     await gitLog.show({ path, name });
-    file.close();
   }
+
+  $effect(() => {
+    if (gitLog.project !== null) untrack(() => file.close());
+  });
 
   // The log belongs to its project: another one closes it (spec 0021, O4).
   $effect(() => {
@@ -639,6 +648,7 @@
         <div class="file" transition:slideFromRight={{ duration: 320 }}>
           <GitLog
             log={gitLog}
+            remote={gitRemote}
             widths={gitLogWidths}
             split={gitLogSplit}
             locale={shell.locale}
@@ -749,6 +759,33 @@
     onCancel={() => sessions.cancelQuit()}
   />
 {/if}
+{#if gitRemote.asking !== null}
+  <ConfirmDialog
+    text={t('git_log.remote.pull_at_work')}
+    confirmLabel={t('git_log.remote.pull_yes')}
+    cancelLabel={t('dialog.cancel')}
+    onConfirm={() => void gitRemote.confirmPull()}
+    onCancel={() => gitRemote.cancelPull()}
+  />
+{/if}
+
+{#if gitRemote.push !== null}
+  {@const { projectPath, preview } = gitRemote.push}
+  <GitPushDialog
+    {preview}
+    loadCommit={(id) => gitRemote.loadCommit(projectPath, id)}
+    locale={shell.locale}
+    {t}
+    onRemote={(remote) => void gitRemote.preparePush(projectPath, preview.branch, remote)}
+    onPush={() => void gitRemote.confirmPush()}
+    onClose={() => gitRemote.closePush()}
+  />
+{/if}
+
+{#if gitRemote.output !== null}
+  <GitOutputDialog output={gitRemote.output} {t} onClose={() => gitRemote.closeOutput()} />
+{/if}
+
 <ToastStack {toasts} {t} />
 
 <style>

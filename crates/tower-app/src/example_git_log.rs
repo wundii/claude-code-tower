@@ -274,6 +274,8 @@ fn refs() -> GitRefs {
         ],
         unpushed: ["c4d1e7a", "9b3f2c8"].map(id).to_vec(),
         remote_only: vec![id("5f0a6b2")],
+        remotes: vec!["origin".to_string()],
+        fetched_seconds: Some(NEWEST + HOUR),
     }
 }
 

@@ -148,6 +148,16 @@ export const commands = {
 	loadStash: (projectPath: string, index: number, options?: InvokeOptions) => __TAURI_INVOKE<StashContent | null>("load_stash", { projectPath, index }, options),
 	/**  The branches and tags of a project. `None` if it is in no repository or Git is missing. */
 	gitRefs: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<GitRefs_Serialize | null>("git_refs", { projectPath }, options),
+	/**  Fetches all remotes of a project. Takes as long as the net does. */
+	gitFetch: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<Fetched>("git_fetch", { projectPath }, options),
+	/**  Moves a local branch forward to what it follows on its remote, or changes nothing. */
+	gitPull: (projectPath: string, branch: string, options?: InvokeOptions) => __TAURI_INVOKE<Pulled>("git_pull", { projectPath, branch }, options),
+	/**  What a push of the branch would do. `remote` is the user's choice for a new branch. */
+	gitPushPreview: (projectPath: string, branch: string, remote: string | null, options?: InvokeOptions) => __TAURI_INVOKE<PushPreview_Serialize>("git_push_preview", { projectPath, branch, remote }, options),
+	/**  Pushes a branch, if it still stands at the commit the user was shown. */
+	gitPush: (projectPath: string, branch: string, remote: string, commit: string, options?: InvokeOptions) => __TAURI_INVOKE<Pushed_Serialize>("git_push", { projectPath, branch, remote, commit }, options),
+	/**  Stops the fetch, pull or push under way in a project. */
+	gitCancel: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("git_cancel", { projectPath }, options),
 	/**  The next commits of a project's history, narrowed by the filter. */
 	gitLogPage: (projectPath: string, filter: GitLogFilter_Deserialize, skip: number, count: number, open: (Lane | null)[], options?: InvokeOptions) => __TAURI_INVOKE<GitLogPage_Serialize | null>("git_log_page", { projectPath, filter, skip, count, open }, options),
 	/**  Everyone who wrote commits in a project, led by the user. */
@@ -464,7 +474,7 @@ export type CommitDetail_Deserialize = {
 	/**  Who made the commit, if that is someone else or was at another time. */
 	committer?: Signature | null,
 	message: string,
-	/**  The branches that hold it, as Git shortens their names. */
+	/**  The branches and tags that hold it, as Git shortens their names. */
 	branches: string[],
 	files: CommitFile_Deserialize[],
 };
@@ -476,7 +486,7 @@ export type CommitDetail_Serialize = {
 	/**  Who made the commit, if that is someone else or was at another time. */
 	committer: Signature | null,
 	message: string,
-	/**  The branches that hold it, as Git shortens their names. */
+	/**  The branches and tags that hold it, as Git shortens their names. */
 	branches: string[],
 	files: CommitFile_Serialize[],
 };
@@ -823,6 +833,13 @@ export type FeedbackColors = {
 	error: Color,
 };
 
+export type Fetched = {
+	/**  How many commits are new here. */
+	commits: number,
+	/**  The remotes they came from. */
+	remotes: string[],
+};
+
 /**  What a session did to a file. The order is the one the UI shows them in. */
 export type FileAction = "read" | "created" | "changed" | "deleted";
 
@@ -1101,6 +1118,9 @@ export type GitRefs_Deserialize = {
 	unpushed: string[],
 	/**  The commits that are only on remote branches. */
 	remoteOnly: string[],
+	remotes: string[],
+	/**  When something was fetched last, in seconds since 1970. `None` if nothing was yet. */
+	fetchedSeconds?: number | null,
 };
 
 /**  The branches and tags of a repository. */
@@ -1114,6 +1134,9 @@ export type GitRefs_Serialize = {
 	unpushed: string[],
 	/**  The commits that are only on remote branches. */
 	remoteOnly: string[],
+	remotes: string[],
+	/**  When something was fetched last, in seconds since 1970. `None` if nothing was yet. */
+	fetchedSeconds: number | null,
 };
 
 /**  How a file differs from the last commit. */
@@ -1482,6 +1505,62 @@ export type Project_Serialize = {
 	stashes: number,
 };
 
+export type Pulled = {
+	/**  How many commits the branch went forward. 0 if there was nothing new. */
+	commits: number,
+};
+
+/**  What a push would do. */
+export type PushPreview = PushPreview_Serialize | PushPreview_Deserialize;
+
+/**  What a push would do. */
+export type PushPreview_Deserialize = {
+	branch: string,
+	/**  The commit the branch is at. Only this one is pushed. */
+	commit: string,
+	remote: string,
+	/**  The remotes to choose from. Only one if the branch has its place already. */
+	remotes: string[],
+	/**  The branch is new on the remote, or is followed from now on. */
+	setsUpstream: boolean,
+	/**  The remote branch has commits that are missing here: the push would be refused. */
+	behind: boolean,
+	/**  What goes out, the newest first. */
+	commits: GitLogCommit_Deserialize[],
+	/**  How many that are, also those that are not named. */
+	count: number,
+};
+
+/**  What a push would do. */
+export type PushPreview_Serialize = {
+	branch: string,
+	/**  The commit the branch is at. Only this one is pushed. */
+	commit: string,
+	remote: string,
+	/**  The remotes to choose from. Only one if the branch has its place already. */
+	remotes: string[],
+	/**  The branch is new on the remote, or is followed from now on. */
+	setsUpstream: boolean,
+	/**  The remote branch has commits that are missing here: the push would be refused. */
+	behind: boolean,
+	/**  What goes out, the newest first. */
+	commits: GitLogCommit_Serialize[],
+	/**  How many that are, also those that are not named. */
+	count: number,
+};
+
+export type Pushed = Pushed_Serialize | Pushed_Deserialize;
+
+export type Pushed_Deserialize = {
+	/**  An address the remote named, for a merge request for instance. */
+	link?: string | null,
+};
+
+export type Pushed_Serialize = {
+	/**  An address the remote named, for a merge request for instance. */
+	link: string | null,
+};
+
 /**  One question with its options. */
 export type Question = {
 	question: string,
@@ -1508,6 +1587,36 @@ export type ReleaseNote = {
 	/**  What changes, without the kind in front. */
 	text: string,
 };
+
+/**  A problem with what Git said about it. */
+export type RemoteError = {
+	problem: RemoteProblem,
+	/**  What Git printed. Empty if it was not asked at all. */
+	output: string,
+};
+
+/**  Why a fetch, a pull or a push changed nothing. */
+export type RemoteProblem = 
+/**  Something else changes the repository right now, Tower itself or another git. */
+{ kind: "busy" } | 
+/**  There is no such branch any more. */
+{ kind: "branchGone" } | 
+/**  The branch follows none. */
+{ kind: "noUpstream" } | 
+/**  Both have commits the other lacks. */
+{ kind: "diverged"; upstream: string } | 
+/**  These files have changes the pull would overwrite. */
+{ kind: "inTheWay"; files: string[] } | 
+/**  The branch is checked out in another folder. */
+{ kind: "otherWorktree"; path: string } | 
+/**  The branch is no longer what the user was shown. */
+{ kind: "changed" } | 
+/**  The remote branch has commits that are missing here. */
+{ kind: "behind"; target: string } | 
+/**  The remote does not take it: a protected branch, a hook, missing rights. */
+{ kind: "refused" } | 
+/**  The remote wants to know who is there and Tower cannot answer. */
+{ kind: "authentication" } | { kind: "unreachable" } | { kind: "timedOut" } | { kind: "cancelled" } | { kind: "failed" };
 
 export type ResumableSession = ResumableSession_Serialize | ResumableSession_Deserialize;
 
@@ -2435,7 +2544,51 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "git_log.detail.files" | "git_log.detail.no_files" | 
 /**  Takes `{path}`. */
-"git_log.detail.renamed" | "git_log.resize_files" | "git_log.diff.label" | "git_log.diff.lines" | "git_log.diff.split";
+"git_log.detail.renamed" | "git_log.resize_files" | "git_log.diff.label" | "git_log.diff.lines" | "git_log.diff.split" | "git_log.remote.fetch" | "git_log.remote.fetching" | 
+/**  Takes `{branch}`. */
+"git_log.remote.pulling" | 
+/**  Takes `{branch}`. */
+"git_log.remote.pushing" | 
+/**  Takes `{when}`. */
+"git_log.remote.fetched_at" | 
+/**  Takes `{remotes}` and `{count}`. */
+"git_log.remote.fetched" | "git_log.remote.up_to_date" | 
+/**  Takes `{branch}`. */
+"git_log.remote.pull_branch" | 
+/**  Takes `{branch}`. */
+"git_log.remote.push_branch" | 
+/**  Takes `{branch}` and `{count}`. */
+"git_log.remote.pulled" | 
+/**  Takes `{branch}`. */
+"git_log.remote.pull_current" | "git_log.remote.pull_at_work" | "git_log.remote.pull_yes" | "git_log.remote.push_yes" | "git_log.remote.push_to" | 
+/**  Takes `{branch}` and `{target}`. */
+"git_log.remote.push_follows" | 
+/**  Takes `{count}`. */
+"git_log.remote.push_commits" | "git_log.remote.push_none" | 
+/**  Takes `{count}`. */
+"git_log.remote.push_more" | 
+/**  Takes `{target}` and `{count}`. */
+"git_log.remote.pushed" | "git_log.remote.open_link" | "git_log.remote.details" | "git_log.remote.output" | "git_log.problem.fetch" | 
+/**  Takes `{branch}`. */
+"git_log.problem.pull" | 
+/**  Takes `{branch}`. */
+"git_log.problem.push" | "git_log.problem.busy" | 
+/**  Takes `{branch}`. */
+"git_log.problem.branch_gone" | 
+/**  Takes `{branch}`. */
+"git_log.problem.no_upstream" | "git_log.problem.no_remote" | 
+/**  Takes `{branch}` and `{upstream}`. */
+"git_log.problem.diverged" | 
+/**  Takes `{files}`. */
+"git_log.problem.in_the_way" | 
+/**  Takes `{branch}` and `{path}`. */
+"git_log.problem.other_worktree" | 
+/**  Takes `{branch}`. */
+"git_log.problem.changed" | 
+/**  Takes `{target}`. */
+"git_log.problem.behind" | 
+/**  Takes `{branch}`. */
+"git_log.problem.refused" | "git_log.problem.authentication" | "git_log.problem.unreachable" | "git_log.problem.timed_out" | "git_log.problem.cancelled" | "git_log.remote.pull" | "git_log.remote.push" | "git_log.reading";
 
 /**
  *  A wording for every [`TextKey`]. The core reads texts from it, and the UI receives it as a

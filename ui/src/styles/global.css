@@ -329,3 +329,45 @@ pre {
     animation: none;
   }
 }
+
+/* Something is being read: a light that runs along the upper edge of what it belongs to. It
+   takes no room, so nothing moves when it comes and goes. */
+.view-progress {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  height: 2px;
+  margin-bottom: -2px;
+  overflow: hidden;
+}
+
+.view-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--color-brand-primary), transparent);
+  animation: view-progress 1.2s ease-in-out infinite;
+}
+
+.view-progress.late::after {
+  opacity: 0;
+  animation:
+    view-progress 1.2s ease-in-out infinite,
+    view-progress-late 0s 400ms forwards;
+}
+
+@keyframes view-progress {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes view-progress-late {
+  to {
+    opacity: 1;
+  }
+}

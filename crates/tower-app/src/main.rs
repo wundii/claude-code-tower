@@ -79,7 +79,23 @@ fn dictation(app: &AppHandle) -> DictationOutside {
     }
 }
 
+/// What the window calls itself on the desktop. Wayland knows no icon of a window: the
+/// desktop takes it from the starter entry of exactly this name, `Tower.desktop` of the
+/// package or `tower-dev.desktop` of `make desktop-entry`. GTK would take the name of the
+/// program, which fits neither.
+const fn desktop_name() -> &'static str {
+    if cfg!(debug_assertions) {
+        "tower-dev"
+    } else {
+        "Tower"
+    }
+}
+
 fn main() -> ExitCode {
+    // Before anything of GTK starts: it reads the name once.
+    #[cfg(target_os = "linux")]
+    glib::set_prgname(Some(desktop_name()));
+
     let bridge = commands::bridge();
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -150,6 +166,26 @@ fn main() -> ExitCode {
         Err(error) => {
             eprintln!("tower: {error}");
             ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The bundler names the starter entry after the product, the Makefile after its own file.
+    #[test]
+    fn the_window_is_called_like_its_starter_entry() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let name = desktop_name();
+
+        if cfg!(debug_assertions) {
+            let makefile = include_str!("../../../Makefile");
+            assert!(makefile.contains(&format!("applications/{name}.desktop")));
+        } else {
+            assert_eq!(config["productName"], name);
         }
     }
 }

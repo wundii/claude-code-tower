@@ -19,7 +19,16 @@ function commit(index: number): GitLogCommit {
 }
 
 function refs(changes: Partial<GitRefs> = {}): GitRefs {
-  return { root: '/p', head: 'c0', refs: [], unpushed: [], remoteOnly: [], ...changes };
+  return {
+    root: '/p',
+    head: 'c0',
+    refs: [],
+    unpushed: [],
+    remoteOnly: [],
+    remotes: [],
+    fetchedSeconds: null,
+    ...changes,
+  };
 }
 
 /** A bridge whose history has so many commits. */
@@ -79,6 +88,42 @@ describe('GitLogState', () => {
     expect(log.project).toEqual(PROJECT);
     expect(log.refs).toBeNull();
     expect(log.commits).toEqual([]);
+  });
+
+  it('goes to the checked out commit, also if it lies far down', async () => {
+    const bridge = bridgeWith(1200);
+    vi.mocked(bridge.gitRefs).mockResolvedValue(refs({ head: 'c1100' }));
+    const log = new GitLogState(bridge);
+
+    await log.show(PROJECT);
+
+    expect(log.selected).toEqual(['c1100']);
+    await vi.waitFor(() => expect(log.commits).toHaveLength(1200));
+    expect(log.wanted).toEqual({ id: 'c1100' });
+    expect(log.loadingMore).toBe(false);
+  });
+
+  it('opens before its content if Git takes long', async () => {
+    vi.useFakeTimers();
+    const bridge = bridgeWith(3);
+    let answer = () => {};
+    vi.mocked(bridge.gitRefs).mockReturnValue(
+      new Promise((resolve) => (answer = () => resolve(refs()))),
+    );
+    const log = new GitLogState(bridge);
+
+    const opening = log.show(PROJECT);
+    await vi.advanceTimersByTimeAsync(299);
+    expect(log.project).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(log.project).toEqual(PROJECT);
+    expect(log.opening).toBe(true);
+
+    answer();
+    await opening;
+    vi.useRealTimers();
+    expect(log.opening).toBe(false);
+    expect(log.selected).toEqual(['c0']);
   });
 
   it('stays closed if it is closed while it opens', async () => {

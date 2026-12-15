@@ -20,6 +20,8 @@ export const PAGE = 500;
 const JUMP_PAGES = 20;
 /** How long after the last key the search starts. */
 const SEARCH_DELAY_MS = 300;
+/** How long the log waits for its content before it opens without it. */
+const OPEN_DELAY_MS = 300;
 const DAY = 24 * 60 * 60;
 
 /** The last days, or from one day to another, both as `2026-12-31` and both included. */
@@ -90,6 +92,10 @@ export class GitLogState {
   commits = $state.raw<GitLogCommit[]>([]);
   /** There are more commits than the loaded ones. */
   more = $state(false);
+  /** The log is open, but Git has not answered yet. */
+  opening = $state(false);
+  /** More commits are on their way. */
+  loadingMore = $state(false);
   /** The history is being read anew, e.g. for another filter. */
   loading = $state(false);
   filters = $state.raw<LogFilters>(NO_FILTERS);
@@ -129,17 +135,29 @@ export class GitLogState {
     this.#bridge = bridge;
   }
 
-  /** Shows the log of a project, once its content is there. */
+  /**
+   * Shows the log of a project, once its content is there. In a huge repository that takes
+   * Git seconds; then it opens first and says that it reads.
+   */
   async show(project: LogProject): Promise<void> {
     if (this.project?.path === project.path) return;
 
     const opened = ++this.#opened;
     const filters = this.#kept[project.path] ?? NO_FILTERS;
     const query = toCoreFilter(filters, Date.now() / 1000);
+    const slow = setTimeout(() => {
+      if (opened !== this.#opened) return;
+
+      this.opening = true;
+      this.#clear();
+      this.filters = filters;
+      this.project = project;
+    }, OPEN_DELAY_MS);
     const [refs, page] = await Promise.all([
       this.#bridge.gitRefs(project.path),
       this.#bridge.gitLogPage(project.path, query, 0, PAGE, []),
     ]).catch(() => [null, null] as const);
+    clearTimeout(slow);
     if (opened !== this.#opened) return;
 
     this.#listed += 1;
@@ -151,13 +169,43 @@ export class GitLogState {
     this.more = page?.more ?? false;
     this.#lanes = page?.open ?? [];
     this.loading = false;
+    this.loadingMore = false;
     this.authors = [];
     this.project = project;
+    this.opening = false;
 
     const head = refs?.head ?? null;
-    const first = this.commits.some(({ id }) => id === head) ? head : this.commits[0]?.id;
+    const isLoaded = this.commits.some(({ id }) => id === head);
+    // Branches with newer commits can push what is checked out far down.
+    const isBelow = head !== null && !isLoaded && this.more && !isFiltered(filters);
+    const first = isLoaded || isBelow ? head : this.commits[0]?.id;
     this.#choose(first == null ? [] : [first], first ?? null);
     if (first != null) this.wanted = { id: first };
+    if (isBelow) void this.#seek(head);
+  }
+
+  /** Loads on until the commit is there, and shows it if it is still the picked one. */
+  async #seek(id: string): Promise<void> {
+    const listed = this.#listed;
+    const isThere = () => this.commits.some((commit) => commit.id === id);
+    for (let pages = 0; !isThere() && this.more && pages < JUMP_PAGES; pages += 1) {
+      await this.loadMore();
+      if (listed !== this.#listed) return;
+    }
+    if (isThere() && this.selected.length === 1 && this.selected[0] === id) this.wanted = { id };
+  }
+
+  /** Nothing of the project before is left to be seen. */
+  #clear(): void {
+    this.#listed += 1;
+    this.#nextPage = null;
+    this.refs = null;
+    this.commits = [];
+    this.more = false;
+    this.loading = false;
+    this.loadingMore = false;
+    this.authors = [];
+    this.#choose([], null);
   }
 
   close(): void {
@@ -165,6 +213,7 @@ export class GitLogState {
     this.#listed += 1;
     clearTimeout(this.#searchTimer);
     this.project = null;
+    this.opening = false;
   }
 
   /** The next commits, as the end of the loaded ones comes into sight. */
@@ -181,10 +230,12 @@ export class GitLogState {
       if (listed !== this.#listed) return;
 
       this.#nextPage = null;
+      this.loadingMore = false;
       this.commits = [...this.commits, ...(page?.commits ?? [])];
       this.more = page?.more ?? false;
       this.#lanes = page?.open ?? [];
     };
+    this.loadingMore = true;
     this.#nextPage = load();
 
     return this.#nextPage;
@@ -232,6 +283,7 @@ export class GitLogState {
 
     const listed = ++this.#listed;
     this.#nextPage = null;
+    this.loadingMore = false;
     this.loading = true;
     const query = toCoreFilter(this.filters, Date.now() / 1000);
     let commits: GitLogCommit[] = [];
@@ -264,14 +316,17 @@ export class GitLogState {
   /** Reads branches and history anew if a branch, a tag or HEAD moved (N1). */
   async refresh(): Promise<void> {
     const project = this.project;
-    if (project === null) return;
+    if (project === null || this.opening) return;
 
     const opened = this.#opened;
     const refs = await this.#bridge.gitRefs(project.path).catch(() => null);
     if (opened !== this.#opened || refs === null) return;
-    if (JSON.stringify(refs) === JSON.stringify(this.refs)) return;
-
+    const before = this.refs;
     this.refs = refs;
+    // That something was fetched does not mean that anything came.
+    const moved = (of: GitRefs | null) => JSON.stringify({ ...of, fetchedSeconds: null });
+    if (moved(refs) === moved(before)) return;
+
     // A filter by a branch that is gone would find nothing.
     const known = this.filters.refs.filter((id) => refs.refs.some((ref) => ref.id === id));
     if (known.length < this.filters.refs.length) {

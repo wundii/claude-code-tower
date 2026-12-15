@@ -54,7 +54,7 @@ pub struct CommitDetail {
     /// Who made the commit, if that is someone else or was at another time.
     pub committer: Option<Signature>,
     pub message: String,
-    /// The branches that hold it, as Git shortens their names.
+    /// The branches and tags that hold it, as Git shortens their names.
     pub branches: Vec<String>,
     pub files: Vec<CommitFile>,
 }
@@ -107,6 +107,7 @@ fn branches_with(git: &dyn GitRunner, folder: &Path, id: &str) -> Vec<String> {
             &contains,
             "refs/heads/",
             "refs/remotes/",
+            "refs/tags/",
         ],
     )
     .unwrap_or_default()

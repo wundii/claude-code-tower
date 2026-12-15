@@ -26,6 +26,7 @@ use tower_core::git_commit::{CommitDetail, CommitFile};
 use tower_core::git_graph::Lane;
 use tower_core::git_log::{GitAuthor, GitLogFilter, GitLogPage};
 use tower_core::git_refs::GitRefs;
+use tower_core::git_remote::{Fetched, Pulled, PushPreview, Pushed, RemoteError};
 use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
 use tower_core::project::{Project, ProjectError};
@@ -41,6 +42,8 @@ use tower_core::tool_picture::ToolPicture;
 use tower_core::usage::{AccountUsage, UsageError};
 
 /// All commands of the bridge. The UI's TypeScript bindings are generated from this list.
+// A list, and long only because Tower can do much.
+#[allow(clippy::too_many_lines)]
 pub fn bridge() -> Builder<tauri::Wry> {
     // The payload of the `conversation-changed` event is used by no command, so it is named
     // here to get its TypeScript type generated.
@@ -98,6 +101,11 @@ pub fn bridge() -> Builder<tauri::Wry> {
             list_stashes,
             load_stash,
             git_refs,
+            git_fetch,
+            git_pull,
+            git_push_preview,
+            git_push,
+            git_cancel,
             git_log_page,
             git_authors,
             git_paths,
@@ -524,6 +532,61 @@ pub fn load_stash(core: State<'_, Core>, project_path: String, index: u32) -> Op
 #[specta::specta]
 pub fn git_refs(core: State<'_, Core>, project_path: String) -> Option<GitRefs> {
     core.git_refs(Path::new(&project_path))
+}
+
+/// Fetches all remotes of a project. Takes as long as the net does.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_fetch(core: State<'_, Core>, project_path: String) -> Result<Fetched, RemoteError> {
+    core.git_fetch(Path::new(&project_path))
+}
+
+/// Moves a local branch forward to what it follows on its remote, or changes nothing.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_pull(
+    core: State<'_, Core>,
+    project_path: String,
+    branch: String,
+) -> Result<Pulled, RemoteError> {
+    core.git_pull(Path::new(&project_path), &branch)
+}
+
+/// What a push of the branch would do. `remote` is the user's choice for a new branch.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_push_preview(
+    core: State<'_, Core>,
+    project_path: String,
+    branch: String,
+    remote: Option<String>,
+) -> Result<PushPreview, RemoteError> {
+    core.git_push_preview(Path::new(&project_path), &branch, remote.as_deref())
+}
+
+/// Pushes a branch, if it still stands at the commit the user was shown.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_push(
+    core: State<'_, Core>,
+    project_path: String,
+    branch: String,
+    remote: String,
+    commit: String,
+) -> Result<Pushed, RemoteError> {
+    core.git_push(Path::new(&project_path), &branch, &remote, &commit)
+}
+
+/// Stops the fetch, pull or push under way in a project.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_cancel(core: State<'_, Core>, project_path: String) {
+    core.git_cancel(Path::new(&project_path));
 }
 
 /// The next commits of a project's history, narrowed by the filter.

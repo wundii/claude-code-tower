@@ -7,6 +7,7 @@
   import { diffLines, firstLines, splitRows, type DiffRow, type SectionPlace } from './diffLines';
   import { highlight } from './highlight';
   import type { Translate } from './i18n';
+  import { changedParts, escapeHtml, markParts } from './lineChanges';
   import { placeOfSection, type LinePlace } from './linePlace';
 
   let {
@@ -31,6 +32,17 @@
 
   const lines = $derived(diffLines(diff));
   const rows = $derived(lines === null ? [] : firstLines(lines.rows, most));
+
+  /** What differs within the changed lines. */
+  const parts = $derived(changedParts(lines?.rows ?? []));
+
+  /** The line as HTML, coloured and with its changed parts marked; `null` for plain text. */
+  function drawn(row: Exclude<DiffRow, { kind: 'section' }>): string | null {
+    const html = highlight(row.text, language);
+    const changed = parts.get(row) ?? [];
+
+    return changed.length === 0 ? html : markParts(html ?? escapeHtml(row.text), changed);
+  }
 
   function placeText(place: SectionPlace): string {
     switch (place.kind) {
@@ -60,15 +72,15 @@
   </div>
 {/snippet}
 
-{#snippet content(kind: DiffRow['kind'], text: string)}
-  {@const html = highlight(text, language)}
-  <span class="sign">{kind === 'added' ? '+' : kind === 'removed' ? '−' : ''}</span>
+{#snippet content(row: Exclude<DiffRow, { kind: 'section' }>)}
+  {@const html = drawn(row)}
+  <span class="sign">{row.kind === 'added' ? '+' : row.kind === 'removed' ? '−' : ''}</span>
   {#if html !== null}
-    <!-- The HTML comes from highlight(), which escapes everything but its own spans. -->
+    <!-- The HTML comes from highlight() or escapeHtml(), which escape the whole line. -->
     <!-- eslint-disable-next-line svelte/no-at-html-tags -->
     <span class="text">{@html html}</span>
   {:else}
-    <span class="text">{text}</span>
+    <span class="text">{row.text}</span>
   {/if}
 {/snippet}
 
@@ -84,7 +96,7 @@
             ? row.newLine
             : ''}
       </span>
-      {@render content(row.kind, row.text)}
+      {@render content(row)}
     </div>
   {/if}
 {/snippet}
@@ -113,7 +125,7 @@
         <div class="line {row.kind}">
           <span class="number">{row.kind === 'added' ? '' : row.oldLine}</span>
           <span class="number">{row.kind === 'removed' ? '' : row.newLine}</span>
-          {@render content(row.kind, row.text)}
+          {@render content(row)}
         </div>
       {/if}
     {/each}
@@ -211,6 +223,20 @@
   .removed .sign,
   .removed .number {
     color: var(--color-editor-variable);
+  }
+
+  /* What changed within the line stands out from the rest of it. */
+  .text :global(mark) {
+    color: inherit;
+    border-radius: 3px;
+  }
+
+  .added .text :global(mark) {
+    background: color-mix(in srgb, var(--color-editor-string) 40%, transparent);
+  }
+
+  .removed .text :global(mark) {
+    background: color-mix(in srgb, var(--color-editor-variable) 42%, transparent);
   }
 
   .section {

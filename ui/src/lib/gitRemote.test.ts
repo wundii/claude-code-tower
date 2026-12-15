@@ -1,0 +1,179 @@
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
+import { createExampleBridge, type Fetched, type PushPreview, type RemoteProblem } from './bridge';
+import GitPushDialog from './GitPushDialog.svelte';
+import { GitRemoteState, problemText } from './gitRemote.svelte';
+import { createTranslate } from './i18n';
+
+const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
+
+function setUp(atWork = false) {
+  const bridge = createExampleBridge();
+  const around = {
+    t,
+    toast: vi.fn(),
+    isAtWork: () => atWork,
+    onChanged: vi.fn(),
+    openLink: vi.fn(),
+  };
+
+  return { bridge, around, remote: new GitRemoteState(bridge, around) };
+}
+
+describe('GitRemoteState', () => {
+  it('says what came from where', async () => {
+    const { bridge, around, remote } = setUp();
+
+    await remote.fetch('/p');
+    expect(around.toast).toHaveBeenLastCalledWith('success', 'Alles aktuell');
+
+    bridge.gitFetch = async () => ({ commits: 3, remotes: ['origin', 'fork'] });
+    await remote.fetch('/p');
+    expect(around.toast).toHaveBeenLastCalledWith('success', 'Neue Commits von origin, fork: 3');
+    expect(around.onChanged).toHaveBeenCalledWith('/p');
+  });
+
+  it('does one thing at a time per project', async () => {
+    const { bridge, remote } = setUp();
+    let done = () => {};
+    bridge.gitFetch = vi.fn(
+      () => new Promise<Fetched>((resolve) => (done = () => resolve({ commits: 0, remotes: [] }))),
+    );
+
+    const first = remote.fetch('/p');
+    await remote.fetch('/p');
+    await remote.pull('/p', 'main', true);
+    expect(remote.running['/p']).toEqual({ kind: 'fetch' });
+    expect(bridge.gitFetch).toHaveBeenCalledTimes(1);
+
+    done();
+    await first;
+    expect(remote.running['/p']).toBeUndefined();
+  });
+
+  it('asks before it pulls files Claude works with, but not for another branch', async () => {
+    const { bridge, remote } = setUp(true);
+    bridge.gitPull = vi.fn(async () => ({ commits: 1 }));
+
+    await remote.pull('/p', 'side', false);
+    expect(bridge.gitPull).toHaveBeenCalledTimes(1);
+
+    await remote.pull('/p', 'main', true);
+    expect(remote.asking).toEqual({ projectPath: '/p', branch: 'main' });
+    expect(bridge.gitPull).toHaveBeenCalledTimes(1);
+    remote.cancelPull();
+
+    await remote.pull('/p', 'main', true);
+    await remote.confirmPull();
+    expect(bridge.gitPull).toHaveBeenLastCalledWith('/p', 'main');
+  });
+
+  it('pushes only what was shown, and only once the user says so', async () => {
+    const { bridge, around, remote } = setUp();
+    bridge.gitPush = vi.fn(async () => ({ link: 'https://x.org/new' }));
+
+    await remote.preparePush('/p', 'main');
+    expect(remote.push?.preview.count).toBe(4);
+    expect(bridge.gitPush).not.toHaveBeenCalled();
+    const { commit } = remote.push!.preview;
+
+    await remote.confirmPush();
+    expect(bridge.gitPush).toHaveBeenCalledWith('/p', 'main', 'origin', commit);
+    expect(remote.push).toBeNull();
+    const [kind, , action] = around.toast.mock.lastCall!;
+    expect(kind).toBe('success');
+    action.run();
+    expect(around.openLink).toHaveBeenCalledWith('https://x.org/new');
+  });
+
+  it('keeps what Git said for the details', async () => {
+    const { bridge, around, remote } = setUp();
+    bridge.gitPull = () => Promise.reject({ problem: { kind: 'failed' }, output: 'fatal: no' });
+
+    await remote.pull('/p', 'main', true);
+
+    const [kind, text, action] = around.toast.mock.lastCall!;
+    expect([kind, text]).toEqual(['error', 'main ließ sich nicht pullen.']);
+    action.run();
+    expect(remote.output).toBe('fatal: no');
+    expect(around.onChanged).toHaveBeenCalled();
+  });
+});
+
+describe('problemText', () => {
+  it('names what stands against it', () => {
+    const text = (problem: RemoteProblem) =>
+      problemText(t, { kind: 'pull', branch: 'main' }, { problem, output: '' });
+
+    expect(text({ kind: 'diverged', upstream: 'origin/main' })).toContain(
+      'main und origin/main sind auseinandergelaufen',
+    );
+    expect(text({ kind: 'inTheWay', files: ['a.txt', 'b.txt'] })).toContain('a.txt, b.txt');
+    expect(text({ kind: 'otherWorktree', path: '/q' })).toContain('/q');
+  });
+});
+
+describe('GitPushDialog', () => {
+  const PREVIEW: PushPreview = {
+    branch: 'neu',
+    commit: 'a',
+    remote: 'origin',
+    remotes: ['origin', 'fork'],
+    setsUpstream: true,
+    behind: false,
+    commits: [
+      {
+        id: 'a',
+        parents: [],
+        author: 'Ada',
+        email: 'ada@x.org',
+        atSeconds: 1,
+        subject: 'Etwas Neues',
+        graph: null,
+      },
+    ],
+    count: 3,
+  };
+
+  function show(changes: Partial<PushPreview> = {}) {
+    const on = { onRemote: vi.fn(), onPush: vi.fn(), onClose: vi.fn() };
+    const loadCommit = vi.fn(async () => ({
+      id: 'a',
+      parents: [],
+      author: { name: 'Ada', email: 'ada@x.org', atSeconds: 1 },
+      committer: null,
+      message: 'Etwas Neues',
+      branches: [],
+      files: [{ path: 'src/neu.ts', before: null, state: 'added' as const, added: 2, removed: 0 }],
+    }));
+    render(GitPushDialog, {
+      props: { preview: { ...PREVIEW, ...changes }, loadCommit, locale: 'de', t, ...on },
+    });
+
+    return on;
+  }
+
+  it('shows where to, what goes out and the files of a commit', async () => {
+    const on = show();
+
+    expect(screen.getByText('origin/neu')).toBeTruthy();
+    expect(screen.getByText('neu folgt danach origin/neu.')).toBeTruthy();
+    expect(screen.getByText('Weitere Commits: 2')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: /Etwas Neues/ }));
+    expect(await screen.findByText('src/neu.ts')).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Remote: origin' }));
+    await fireEvent.click(screen.getByRole('option', { name: 'fork' }));
+    expect(on.onRemote).toHaveBeenCalledWith('fork');
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Pushen' }));
+    expect(on.onPush).toHaveBeenCalledOnce();
+  });
+
+  it('does not push what the remote would refuse', () => {
+    show({ behind: true });
+
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Pushen' }).disabled).toBe(true);
+    expect(screen.getByText(/Erst pullen, dann pushen/)).toBeTruthy();
+  });
+});

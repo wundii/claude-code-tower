@@ -120,7 +120,11 @@
     ],
     "remoteOnly": [
       "5f0a6b25f0a6b25f0a6b25f0a6b25f0a6b25f0a6"
-    ]
+    ],
+    "remotes": [
+      "origin"
+    ],
+    "fetchedSeconds": 1796491200
   },
   "commits": [
     {

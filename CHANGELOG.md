@@ -19,6 +19,9 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Links öffnen in einem bestimmten Browser und Profil, für einzelne Domains in einem anderen Profil; einzustellen im Menü unter „Links öffnen“
 - feat: Ein Klick auf den Branch öffnet das Git-Log des Projekts: alle Branches und Tags, der Verlauf als Graph, jeder Commit mit seinen Dateien und Diffs (untereinander oder nebeneinander), dazu Suche und Filter nach Branch, Autor, Datum und Pfad
 - fix: „Dateiänderungen von Bash zeigen“ lässt beim Umschalten die Stelle in der Unterhaltung stehen, statt nach oben zu springen
+- feat: Im Git-Log lassen sich alle Remotes holen und Branches pullen und pushen; Tower pullt nur ohne Merge, überschreibt nie eigene Änderungen und zeigt vor jedem Push, welche Commits hinausgehen
+- fix: Beim Wechseln der Fenster mit Alt+Tab steht unter Wayland das Icon von Tower statt des Wayland-Zeichens
+- feat: In jedem Diff sind innerhalb einer geänderten Zeile die Stellen hervorgehoben, die sich unterscheiden
 
 ## [0.10.0] - 2026-12-15
 

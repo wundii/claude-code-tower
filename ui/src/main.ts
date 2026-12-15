@@ -11,6 +11,7 @@ import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
 import { GitLogState } from './lib/gitLog.svelte';
+import { GitRemoteState } from './lib/gitRemote.svelte';
 import { GitLogWidths } from './lib/gitLogWidths.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
@@ -150,6 +151,20 @@ const conflicts = new FileConflictsState(bridge);
 const overview = new ProjectOverviewState(bridge);
 // Which projects of the side bar are collapsed is the UI's own to keep.
 const collapsedProjects = new CollapsedProjectsState(kept);
+// After a fetch, pull or push the log, the branch in the title bar and what differs in the
+// files of a session are read anew.
+const gitRemote = new GitRemoteState(bridge, {
+  t,
+  toast: (kind, text, action) => toasts.show(kind, text, action),
+  isAtWork: (path) =>
+    sessions.list.some((session) => session.projectPath === path && session.state === 'working'),
+  onChanged: (path) => {
+    void projects.load();
+    if (gitLog.project?.path === path) void gitLog.refresh();
+    if (sessions.selected?.projectPath === path) void sessionFiles.refresh();
+  },
+  openLink: (address) => void bridge.openLink(address),
+});
 // What a session does to files shows when it stops working; then both ask the core again.
 bridge.onSessionChanged((session) => {
   void sessionFiles.sessionChanged(session);
@@ -191,6 +206,7 @@ export default mount(App, {
     conflicts,
     file,
     gitLog,
+    gitRemote,
     gitLogWidths: new GitLogWidths(kept),
     gitLogSplit: new KeptSwitch('git-log-split', false, kept),
     memory,

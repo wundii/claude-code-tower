@@ -4,15 +4,22 @@
 //! file or two. Tower starts `git` for them, behind a trait so that tests need neither a
 //! repository nor the program. Only `git stash list` and `git stash show` are ever run: Tower
 //! looks at stashes and never changes them.
+//!
+//! The trait itself serves all of Tower. What changes a repository goes through
+//! [`GitRunner::change`] (ADR 0016).
 
 use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
 
 use serde::Serialize;
 use specta::Type;
+
+use crate::git_process::{self, GitChange, GitEnding};
 
 /// The most characters of a stash's diff that are shown. A stash can hold whole generated
 /// files.
@@ -47,6 +54,20 @@ pub trait GitRunner: Send + Sync {
     ///
     /// Fails if `git` cannot be started.
     fn run_bytes(&self, folder: &Path, arguments: &[&str]) -> io::Result<Option<Vec<u8>>>;
+
+    /// Runs a `git` that changes the repository or talks to a remote, for at most `limit` and
+    /// until `stop` is set.
+    ///
+    /// # Errors
+    ///
+    /// Fails if `git` cannot be started.
+    fn change(
+        &self,
+        folder: &Path,
+        arguments: &[&str],
+        limit: Duration,
+        stop: &AtomicBool,
+    ) -> io::Result<GitChange>;
 }
 
 /// What a run of `git` gave back.
@@ -92,6 +113,28 @@ impl GitRunner for LocalGit {
         let output = Self::start(folder, arguments)?;
 
         Ok(output.status.success().then_some(output.stdout))
+    }
+
+    fn change(
+        &self,
+        folder: &Path,
+        arguments: &[&str],
+        limit: Duration,
+        stop: &AtomicBool,
+    ) -> io::Result<GitChange> {
+        // The user's own way to ssh, with their key or jump host, stays in use.
+        let ssh = std::env::var("GIT_SSH_COMMAND")
+            .ok()
+            .or_else(|| {
+                let set = self
+                    .run(folder, &["config", "--get", "core.sshCommand"])
+                    .ok()?;
+                set.succeeded.then(|| set.stdout.trim_end().to_string())
+            })
+            .filter(|command| !command.is_empty())
+            .unwrap_or_else(|| "ssh".to_string());
+
+        git_process::run(folder, arguments, &ssh, limit, stop)
     }
 }
 
@@ -154,6 +197,26 @@ impl GitRunner for FakeGit {
         let output = self.run(folder, arguments)?;
 
         Ok(output.succeeded.then(|| output.stdout.into_bytes()))
+    }
+
+    fn change(
+        &self,
+        folder: &Path,
+        arguments: &[&str],
+        _limit: Duration,
+        _stop: &AtomicBool,
+    ) -> io::Result<GitChange> {
+        let output = self.run(folder, arguments)?;
+
+        Ok(GitChange {
+            ending: if output.succeeded {
+                GitEnding::Succeeded
+            } else {
+                GitEnding::Failed
+            },
+            stdout: output.stdout,
+            stderr: String::new(),
+        })
     }
 }
 

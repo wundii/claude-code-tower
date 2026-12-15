@@ -1,7 +1,15 @@
 // The Git log of the example bridge (spec 0021): one history for every project, narrowed
 // here in a simple way. The real filters are Git's.
 
-import type { CommitDetail, CommitFile, FileDiff, GitAuthor, GitLogCommit, GitRefs } from '.';
+import type {
+  RemoteError,
+  CommitDetail,
+  CommitFile,
+  FileDiff,
+  GitAuthor,
+  GitLogCommit,
+  GitRefs,
+} from '.';
 import type { Bridge } from '.';
 import example from './generated/example-git-log.json';
 
@@ -29,10 +37,80 @@ function changes(id: string, paths: string[]): boolean {
 
 export function exampleGitLog(): Pick<
   Bridge,
-  'gitRefs' | 'gitLogPage' | 'gitAuthors' | 'gitPaths' | 'gitCommit' | 'gitRange' | 'gitCommitDiff'
+  | 'gitRefs'
+  | 'gitFetch'
+  | 'gitPull'
+  | 'gitPushPreview'
+  | 'gitPush'
+  | 'gitCancel'
+  | 'gitLogPage'
+  | 'gitAuthors'
+  | 'gitPaths'
+  | 'gitCommit'
+  | 'gitRange'
+  | 'gitCommitDiff'
 > {
+  let refs = example.refs as GitRefs;
+
+  function branchNamed(name: string) {
+    const found = refs.refs.find((ref) => ref.kind === 'local' && ref.name === name);
+    if (!found) throw { problem: { kind: 'branchGone' }, output: '' } satisfies RemoteError;
+    return found;
+  }
+
+  /** The branch is level with its upstream from now on. */
+  function settle(name: string) {
+    refs = {
+      ...refs,
+      unpushed: name === 'main' ? [] : refs.unpushed,
+      refs: refs.refs.map((ref) =>
+        ref.kind === 'local' && ref.name === name
+          ? { ...ref, upstream: `refs/remotes/origin/${name}`, ahead: 0, behind: 0 }
+          : ref,
+      ),
+    };
+  }
+
   return {
-    gitRefs: async () => example.refs as GitRefs,
+    gitRefs: async () => refs,
+
+    gitFetch: async () => ({ commits: 0, remotes: [] }),
+
+    gitPull: async (_projectPath, branch) => {
+      const { behind } = branchNamed(branch);
+      settle(branch);
+      return { commits: behind };
+    },
+
+    gitPushPreview: async (_projectPath, branch, remote) => {
+      const { commit, upstream } = branchNamed(branch);
+      const there = refs.refs
+        .filter((ref) => ref.kind === 'remote' && (upstream == null || ref.id === upstream))
+        .map((ref) => ref.commit);
+      const known = reachable(there);
+      const out = reachable([commit]);
+      const missing = commits
+        .filter(({ id }) => out.has(id) && !known.has(id))
+        .map((found) => ({ ...found, graph: null }));
+
+      return {
+        branch,
+        commit,
+        remote: remote ?? 'origin',
+        remotes: ['origin'],
+        setsUpstream: upstream == null,
+        behind: false,
+        commits: missing,
+        count: missing.length,
+      };
+    },
+
+    gitPush: async (_projectPath, branch) => {
+      settle(branch);
+      return { link: null };
+    },
+
+    gitCancel: async () => {},
 
     gitLogPage: async (_projectPath, filter, skip, count) => {
       const text = filter.text.toLowerCase();

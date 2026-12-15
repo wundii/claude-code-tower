@@ -39,6 +39,33 @@ describe('DiffView', () => {
     ]);
   });
 
+  it('lets what changed within a line stand out, below each other and side by side', () => {
+    const diff = '@@ -1,1 +1,2 @@\n-let a = 1;\n+// neu\n+let a = 2;\n';
+    for (const split of [false, true]) {
+      const { container, unmount } = render(DiffView, {
+        props: { diff, language: 'rust', split, t },
+      });
+
+      const marks = [...container.querySelectorAll('mark')].map((mark) => mark.textContent);
+      expect(marks).toEqual(['1', '2']);
+      unmount();
+    }
+  });
+
+  it('puts a line beside the one it became, also behind new lines', () => {
+    const { container } = render(DiffView, {
+      props: { diff: '@@ -1,1 +1,2 @@\n-let a = 1;\n+// neu\n+let a = 2;\n', split: true, t },
+    });
+
+    const pairs = [...container.querySelectorAll('.pair')].map((pair) =>
+      [...pair.querySelectorAll('.line')].map((line) => line.querySelector('.text')?.textContent),
+    );
+    expect(pairs).toEqual([
+      [undefined, '// neu'],
+      ['let a = 1;', 'let a = 2;'],
+    ]);
+  });
+
   it('names a new file with its number of lines instead of its first line', () => {
     const { container } = render(DiffView, {
       props: { diff: '--- /dev/null\n+++ b/neu.md\n@@ -0,0 +1,15 @@\n+eins\n', t },

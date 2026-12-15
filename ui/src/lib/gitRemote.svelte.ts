@@ -1,0 +1,201 @@
+// Fetch, pull and push of the Git log (spec 0021, H1 to R4): what is under way in which
+// project, what the user is asked before, and how it ended. What may be done is the core's
+// to say (ADR 0016).
+
+import type { Bridge, CommitDetail, PushPreview, RemoteError } from './bridge';
+import type { Translate } from './i18n';
+import type { ToastAction, ToastKind } from './toasts.svelte';
+
+export type RemoteAction = { kind: 'fetch' } | { kind: 'pull' | 'push'; branch: string };
+
+/** What it needs of the rest of the UI. */
+export interface RemoteSurroundings {
+  t: Translate;
+  toast: (kind: ToastKind, text: string, action?: ToastAction) => void;
+  /** Claude works in a session of this project right now. */
+  isAtWork: (projectPath: string) => boolean;
+  /** Branches or files of the project may have changed. */
+  onChanged: (projectPath: string) => void;
+  openLink: (address: string) => void;
+}
+
+export class GitRemoteState {
+  /** What is under way, by the path of the project. */
+  running = $state.raw<Record<string, RemoteAction | undefined>>({});
+  /** The pull the user is asked about, because Claude is at work. */
+  asking = $state.raw<{ projectPath: string; branch: string } | null>(null);
+  /** The push the user looks at before it goes out. */
+  push = $state.raw<{ projectPath: string; preview: PushPreview } | null>(null);
+  /** What Git said about a failure, while the user looks at it. */
+  output = $state<string | null>(null);
+
+  readonly #bridge: Bridge;
+  readonly #around: RemoteSurroundings;
+  /** Counts the previews, so a late one does not replace a newer one. */
+  #previewed = 0;
+
+  constructor(bridge: Bridge, around: RemoteSurroundings) {
+    this.#bridge = bridge;
+    this.#around = around;
+  }
+
+  /** Gets the new commits of all remotes. */
+  async fetch(projectPath: string): Promise<void> {
+    const { t, toast } = this.#around;
+
+    await this.#run(projectPath, { kind: 'fetch' }, async () => {
+      const { commits, remotes } = await this.#bridge.gitFetch(projectPath);
+      if (commits === 0) toast('success', t('git_log.remote.up_to_date'));
+      else {
+        const values = { remotes: remotes.join(', '), count: `${commits}` };
+        toast('success', t('git_log.remote.fetched', values));
+      }
+    });
+  }
+
+  /** Pulls a branch. Files of the checked out one may be in use by Claude: then it asks. */
+  async pull(projectPath: string, branch: string, current: boolean): Promise<void> {
+    if (current && this.#around.isAtWork(projectPath)) {
+      this.asking = { projectPath, branch };
+      return;
+    }
+    await this.#pull(projectPath, branch);
+  }
+
+  async confirmPull(): Promise<void> {
+    const asked = this.asking;
+    this.asking = null;
+    if (asked !== null) await this.#pull(asked.projectPath, asked.branch);
+  }
+
+  cancelPull(): void {
+    this.asking = null;
+  }
+
+  async #pull(projectPath: string, branch: string): Promise<void> {
+    const { t, toast } = this.#around;
+
+    await this.#run(projectPath, { kind: 'pull', branch }, async () => {
+      const { commits } = await this.#bridge.gitPull(projectPath, branch);
+      if (commits === 0) toast('success', t('git_log.remote.pull_current', { branch }));
+      else toast('success', t('git_log.remote.pulled', { branch, count: `${commits}` }));
+    });
+  }
+
+  /** Shows what a push of the branch would send, to this remote if it is new there. */
+  async preparePush(projectPath: string, branch: string, remote?: string): Promise<void> {
+    const previewed = ++this.#previewed;
+    try {
+      const preview = await this.#bridge.gitPushPreview(projectPath, branch, remote ?? null);
+      if (previewed === this.#previewed) this.push = { projectPath, preview };
+    } catch (error) {
+      this.#fail({ kind: 'push', branch }, error);
+    }
+  }
+
+  /** A commit of the push, with its files. */
+  loadCommit(projectPath: string, id: string): Promise<CommitDetail | null> {
+    return this.#bridge.gitCommit(projectPath, id);
+  }
+
+  async confirmPush(): Promise<void> {
+    const push = this.push;
+    this.closePush();
+    if (push === null) return;
+
+    const { t, toast, openLink } = this.#around;
+    const { projectPath, preview } = push;
+    const { branch, remote, commit, count } = preview;
+    await this.#run(projectPath, { kind: 'push', branch }, async () => {
+      const { link } = await this.#bridge.gitPush(projectPath, branch, remote, commit);
+      const text = t('git_log.remote.pushed', { target: `${remote}/${branch}`, count: `${count}` });
+      const action =
+        link == null
+          ? undefined
+          : { label: t('git_log.remote.open_link'), run: () => openLink(link) };
+      toast('success', text, action);
+    });
+  }
+
+  closePush(): void {
+    this.#previewed += 1;
+    this.push = null;
+  }
+
+  /** Stops what is under way. What has come in until then stays. */
+  async cancel(projectPath: string): Promise<void> {
+    await this.#bridge.gitCancel(projectPath);
+  }
+
+  closeOutput(): void {
+    this.output = null;
+  }
+
+  async #run(projectPath: string, action: RemoteAction, work: () => Promise<void>): Promise<void> {
+    if (this.running[projectPath]) return;
+
+    this.running = { ...this.running, [projectPath]: action };
+    try {
+      await work();
+    } catch (error) {
+      this.#fail(action, error);
+    } finally {
+      this.running = { ...this.running, [projectPath]: undefined };
+      // Also after a failure: one of several remotes may have been fetched.
+      this.#around.onChanged(projectPath);
+    }
+  }
+
+  #fail(action: RemoteAction, error: unknown): void {
+    const { t, toast } = this.#around;
+    const output = (error as Partial<RemoteError> | null)?.output ?? '';
+    const cancelled = (error as Partial<RemoteError> | null)?.problem?.kind === 'cancelled';
+    const details =
+      output === '' || cancelled
+        ? undefined
+        : { label: t('git_log.remote.details'), run: () => (this.output = output) };
+
+    toast(cancelled ? 'info' : 'error', problemText(t, action, error), details);
+  }
+}
+
+/** What went wrong, in a sentence (P2 to P5, U4, R1 to R4). */
+export function problemText(t: Translate, action: RemoteAction, error: unknown): string {
+  const problem = (error as Partial<RemoteError> | null)?.problem;
+  const branch = action.kind === 'fetch' ? '' : action.branch;
+
+  switch (problem?.kind) {
+    case 'busy':
+      return t('git_log.problem.busy');
+    case 'branchGone':
+      return t('git_log.problem.branch_gone', { branch });
+    case 'noUpstream':
+      return action.kind === 'push'
+        ? t('git_log.problem.no_remote')
+        : t('git_log.problem.no_upstream', { branch });
+    case 'diverged':
+      return t('git_log.problem.diverged', { branch, upstream: problem.upstream });
+    case 'inTheWay':
+      return t('git_log.problem.in_the_way', { files: problem.files.join(', ') });
+    case 'otherWorktree':
+      return t('git_log.problem.other_worktree', { branch, path: problem.path });
+    case 'changed':
+      return t('git_log.problem.changed', { branch });
+    case 'behind':
+      return t('git_log.problem.behind', { target: problem.target });
+    case 'refused':
+      return t('git_log.problem.refused', { branch });
+    case 'authentication':
+      return t('git_log.problem.authentication');
+    case 'unreachable':
+      return t('git_log.problem.unreachable');
+    case 'timedOut':
+      return t('git_log.problem.timed_out');
+    case 'cancelled':
+      return t('git_log.problem.cancelled');
+    default:
+      return action.kind === 'fetch'
+        ? t('git_log.problem.fetch')
+        : t(`git_log.problem.${action.kind}`, { branch });
+  }
+}

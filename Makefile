@@ -67,8 +67,8 @@ icons: ## App-Icons aus assets/icons/tower.svg erzeugen
 	$(RUN) "rsvg-convert -w 1024 -h 1024 assets/icons/tower.svg -o assets/icons/source.png && pnpm tauri icon assets/icons/source.png -o assets/icons && cd assets/icons && rm -rf android ios Square*.png StoreLogo.png icon.ico icon.icns"
 
 # Eintrag „Tower (dev)“ im Startmenü, der `make dev` startet. Läuft auf dem Host, nicht im
-# Container. Das Fenster-Icon kommt unter Wayland aus dem Starter-Eintrag, der zur App-ID des
-# Fensters ("tower") passt: Den bringt das installierte .deb mit.
+# Container. Das Fenster-Icon kommt unter Wayland aus dem Starter-Eintrag, der genauso heißt wie
+# die App-ID des Fensters: `tower-dev` für die Dev-App, `Tower` für das installierte .deb.
 # Eigener Dateiname: `tower.desktop` würde den Eintrag des installierten Pakets überdecken,
 # und „Tower“ im Startmenü würde die Dev-App starten.
 DESKTOP_ENTRY := $(HOME)/.local/share/applications/tower-dev.desktop

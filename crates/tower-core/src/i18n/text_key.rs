@@ -1266,11 +1266,119 @@ pub enum TextKey {
     GitLogDiffLines,
     #[serde(rename = "git_log.diff.split")]
     GitLogDiffSplit,
+    #[serde(rename = "git_log.remote.fetch")]
+    GitLogRemoteFetch,
+    #[serde(rename = "git_log.remote.fetching")]
+    GitLogRemoteFetching,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.remote.pulling")]
+    GitLogRemotePulling,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.remote.pushing")]
+    GitLogRemotePushing,
+    /// Takes `{when}`.
+    #[serde(rename = "git_log.remote.fetched_at")]
+    GitLogRemoteFetchedAt,
+    /// Takes `{remotes}` and `{count}`.
+    #[serde(rename = "git_log.remote.fetched")]
+    GitLogRemoteFetched,
+    #[serde(rename = "git_log.remote.up_to_date")]
+    GitLogRemoteUpToDate,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.remote.pull_branch")]
+    GitLogRemotePullBranch,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.remote.push_branch")]
+    GitLogRemotePushBranch,
+    /// Takes `{branch}` and `{count}`.
+    #[serde(rename = "git_log.remote.pulled")]
+    GitLogRemotePulled,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.remote.pull_current")]
+    GitLogRemotePullCurrent,
+    #[serde(rename = "git_log.remote.pull_at_work")]
+    GitLogRemotePullAtWork,
+    #[serde(rename = "git_log.remote.pull_yes")]
+    GitLogRemotePullYes,
+    #[serde(rename = "git_log.remote.push_yes")]
+    GitLogRemotePushYes,
+    #[serde(rename = "git_log.remote.push_to")]
+    GitLogRemotePushTo,
+    /// Takes `{branch}` and `{target}`.
+    #[serde(rename = "git_log.remote.push_follows")]
+    GitLogRemotePushFollows,
+    /// Takes `{count}`.
+    #[serde(rename = "git_log.remote.push_commits")]
+    GitLogRemotePushCommits,
+    #[serde(rename = "git_log.remote.push_none")]
+    GitLogRemotePushNone,
+    /// Takes `{count}`.
+    #[serde(rename = "git_log.remote.push_more")]
+    GitLogRemotePushMore,
+    /// Takes `{target}` and `{count}`.
+    #[serde(rename = "git_log.remote.pushed")]
+    GitLogRemotePushed,
+    #[serde(rename = "git_log.remote.open_link")]
+    GitLogRemoteOpenLink,
+    #[serde(rename = "git_log.remote.details")]
+    GitLogRemoteDetails,
+    #[serde(rename = "git_log.remote.output")]
+    GitLogRemoteOutput,
+    #[serde(rename = "git_log.problem.fetch")]
+    GitLogProblemFetch,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.problem.pull")]
+    GitLogProblemPull,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.problem.push")]
+    GitLogProblemPush,
+    #[serde(rename = "git_log.problem.busy")]
+    GitLogProblemBusy,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.problem.branch_gone")]
+    GitLogProblemBranchGone,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.problem.no_upstream")]
+    GitLogProblemNoUpstream,
+    #[serde(rename = "git_log.problem.no_remote")]
+    GitLogProblemNoRemote,
+    /// Takes `{branch}` and `{upstream}`.
+    #[serde(rename = "git_log.problem.diverged")]
+    GitLogProblemDiverged,
+    /// Takes `{files}`.
+    #[serde(rename = "git_log.problem.in_the_way")]
+    GitLogProblemInTheWay,
+    /// Takes `{branch}` and `{path}`.
+    #[serde(rename = "git_log.problem.other_worktree")]
+    GitLogProblemOtherWorktree,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.problem.changed")]
+    GitLogProblemChanged,
+    /// Takes `{target}`.
+    #[serde(rename = "git_log.problem.behind")]
+    GitLogProblemBehind,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.problem.refused")]
+    GitLogProblemRefused,
+    #[serde(rename = "git_log.problem.authentication")]
+    GitLogProblemAuthentication,
+    #[serde(rename = "git_log.problem.unreachable")]
+    GitLogProblemUnreachable,
+    #[serde(rename = "git_log.problem.timed_out")]
+    GitLogProblemTimedOut,
+    #[serde(rename = "git_log.problem.cancelled")]
+    GitLogProblemCancelled,
+    #[serde(rename = "git_log.remote.pull")]
+    GitLogRemotePull,
+    #[serde(rename = "git_log.remote.push")]
+    GitLogRemotePush,
+    #[serde(rename = "git_log.reading")]
+    GitLogReading,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 563] = [
+    pub const ALL: [TextKey; 606] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1834,6 +1942,49 @@ impl TextKey {
         TextKey::GitLogDiffLabel,
         TextKey::GitLogDiffLines,
         TextKey::GitLogDiffSplit,
+        TextKey::GitLogRemoteFetch,
+        TextKey::GitLogRemoteFetching,
+        TextKey::GitLogRemotePulling,
+        TextKey::GitLogRemotePushing,
+        TextKey::GitLogRemoteFetchedAt,
+        TextKey::GitLogRemoteFetched,
+        TextKey::GitLogRemoteUpToDate,
+        TextKey::GitLogRemotePullBranch,
+        TextKey::GitLogRemotePushBranch,
+        TextKey::GitLogRemotePulled,
+        TextKey::GitLogRemotePullCurrent,
+        TextKey::GitLogRemotePullAtWork,
+        TextKey::GitLogRemotePullYes,
+        TextKey::GitLogRemotePushYes,
+        TextKey::GitLogRemotePushTo,
+        TextKey::GitLogRemotePushFollows,
+        TextKey::GitLogRemotePushCommits,
+        TextKey::GitLogRemotePushNone,
+        TextKey::GitLogRemotePushMore,
+        TextKey::GitLogRemotePushed,
+        TextKey::GitLogRemoteOpenLink,
+        TextKey::GitLogRemoteDetails,
+        TextKey::GitLogRemoteOutput,
+        TextKey::GitLogProblemFetch,
+        TextKey::GitLogProblemPull,
+        TextKey::GitLogProblemPush,
+        TextKey::GitLogProblemBusy,
+        TextKey::GitLogProblemBranchGone,
+        TextKey::GitLogProblemNoUpstream,
+        TextKey::GitLogProblemNoRemote,
+        TextKey::GitLogProblemDiverged,
+        TextKey::GitLogProblemInTheWay,
+        TextKey::GitLogProblemOtherWorktree,
+        TextKey::GitLogProblemChanged,
+        TextKey::GitLogProblemBehind,
+        TextKey::GitLogProblemRefused,
+        TextKey::GitLogProblemAuthentication,
+        TextKey::GitLogProblemUnreachable,
+        TextKey::GitLogProblemTimedOut,
+        TextKey::GitLogProblemCancelled,
+        TextKey::GitLogRemotePull,
+        TextKey::GitLogRemotePush,
+        TextKey::GitLogReading,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -2405,6 +2556,49 @@ impl TextKey {
             TextKey::GitLogDiffLabel => "git_log.diff.label",
             TextKey::GitLogDiffLines => "git_log.diff.lines",
             TextKey::GitLogDiffSplit => "git_log.diff.split",
+            TextKey::GitLogRemoteFetch => "git_log.remote.fetch",
+            TextKey::GitLogRemoteFetching => "git_log.remote.fetching",
+            TextKey::GitLogRemotePulling => "git_log.remote.pulling",
+            TextKey::GitLogRemotePushing => "git_log.remote.pushing",
+            TextKey::GitLogRemoteFetchedAt => "git_log.remote.fetched_at",
+            TextKey::GitLogRemoteFetched => "git_log.remote.fetched",
+            TextKey::GitLogRemoteUpToDate => "git_log.remote.up_to_date",
+            TextKey::GitLogRemotePullBranch => "git_log.remote.pull_branch",
+            TextKey::GitLogRemotePushBranch => "git_log.remote.push_branch",
+            TextKey::GitLogRemotePulled => "git_log.remote.pulled",
+            TextKey::GitLogRemotePullCurrent => "git_log.remote.pull_current",
+            TextKey::GitLogRemotePullAtWork => "git_log.remote.pull_at_work",
+            TextKey::GitLogRemotePullYes => "git_log.remote.pull_yes",
+            TextKey::GitLogRemotePushYes => "git_log.remote.push_yes",
+            TextKey::GitLogRemotePushTo => "git_log.remote.push_to",
+            TextKey::GitLogRemotePushFollows => "git_log.remote.push_follows",
+            TextKey::GitLogRemotePushCommits => "git_log.remote.push_commits",
+            TextKey::GitLogRemotePushNone => "git_log.remote.push_none",
+            TextKey::GitLogRemotePushMore => "git_log.remote.push_more",
+            TextKey::GitLogRemotePushed => "git_log.remote.pushed",
+            TextKey::GitLogRemoteOpenLink => "git_log.remote.open_link",
+            TextKey::GitLogRemoteDetails => "git_log.remote.details",
+            TextKey::GitLogRemoteOutput => "git_log.remote.output",
+            TextKey::GitLogProblemFetch => "git_log.problem.fetch",
+            TextKey::GitLogProblemPull => "git_log.problem.pull",
+            TextKey::GitLogProblemPush => "git_log.problem.push",
+            TextKey::GitLogProblemBusy => "git_log.problem.busy",
+            TextKey::GitLogProblemBranchGone => "git_log.problem.branch_gone",
+            TextKey::GitLogProblemNoUpstream => "git_log.problem.no_upstream",
+            TextKey::GitLogProblemNoRemote => "git_log.problem.no_remote",
+            TextKey::GitLogProblemDiverged => "git_log.problem.diverged",
+            TextKey::GitLogProblemInTheWay => "git_log.problem.in_the_way",
+            TextKey::GitLogProblemOtherWorktree => "git_log.problem.other_worktree",
+            TextKey::GitLogProblemChanged => "git_log.problem.changed",
+            TextKey::GitLogProblemBehind => "git_log.problem.behind",
+            TextKey::GitLogProblemRefused => "git_log.problem.refused",
+            TextKey::GitLogProblemAuthentication => "git_log.problem.authentication",
+            TextKey::GitLogProblemUnreachable => "git_log.problem.unreachable",
+            TextKey::GitLogProblemTimedOut => "git_log.problem.timed_out",
+            TextKey::GitLogProblemCancelled => "git_log.problem.cancelled",
+            TextKey::GitLogRemotePull => "git_log.remote.pull",
+            TextKey::GitLogRemotePush => "git_log.remote.push",
+            TextKey::GitLogReading => "git_log.reading",
         }
     }
 }

@@ -14,6 +14,7 @@ use crate::environment::Environment;
 use crate::favorites::KeptFavorites;
 use crate::file_system::FileSystem;
 use crate::file_view::{self, FileView};
+use crate::git_remote::RunningChanges;
 use crate::git_stash::{self, GitRunner, Stash, StashContent};
 use crate::i18n::{CatalogError, Locale, Texts, locale_from_environment};
 use crate::memory;
@@ -63,6 +64,8 @@ pub struct Core {
     resumable: Arc<ResumableSessions>,
     sessions: Sessions,
     git: Arc<dyn GitRunner>,
+    /// What fetches, pulls or pushes right now.
+    git_changes: RunningChanges,
     links: LinkOpener,
     file_system: Arc<dyn FileSystem>,
     /// The config folder of Claude Code's main account.
@@ -178,6 +181,7 @@ impl Core {
             resumable,
             sessions,
             git,
+            git_changes: RunningChanges::default(),
             links,
             file_system,
             claude_folder,

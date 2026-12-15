@@ -1,6 +1,6 @@
 <script lang="ts">
   // The Git log of a project, in place of the console (spec 0021): its branches on the left,
-  // the history in the middle, what is picked in it on the right. It only reads.
+  // the history in the middle, what is picked in it on the right.
   import type { Locale } from './bridge';
   import GitBranchTree from './GitBranchTree.svelte';
   import GitCommitDetail from './GitCommitDetail.svelte';
@@ -9,6 +9,8 @@
   import GitHistory from './GitHistory.svelte';
   import type { GitLogState } from './gitLog.svelte';
   import { DETAIL_MAX, DETAIL_MIN, GitLogWidths, TREE_MAX, TREE_MIN } from './gitLogWidths.svelte';
+  import GitRemoteBar from './GitRemoteBar.svelte';
+  import type { GitRemoteState } from './gitRemote.svelte';
   import type { Translate } from './i18n';
   import { KeptSwitch } from './keptSwitch.svelte';
   import { slideFromRight } from './motion';
@@ -16,6 +18,7 @@
 
   let {
     log,
+    remote,
     widths = new GitLogWidths(),
     split = new KeptSwitch('git-log-split', false),
     locale,
@@ -23,6 +26,8 @@
     onOpenFile,
   }: {
     log: GitLogState;
+    /** Fetches, pulls and pushes. */
+    remote: GitRemoteState;
     widths?: GitLogWidths;
     /** On while a diff stands side by side. */
     split?: KeptSwitch;
@@ -85,15 +90,19 @@
         {t('git_log.tree.label')}
       </button>
     {/if}
+    {#if log.refs !== null}<GitRemoteBar {log} {remote} {locale} {t} />{/if}
   </header>
 
-  {#if log.refs === null}
+  {#if log.opening}
+    <div class="view-progress"></div>
+    <p class="view-note" role="status">{t('git_log.reading')}</p>
+  {:else if log.refs === null}
     <p class="view-note">{t('git_log.failed')}</p>
   {:else}
     <div class="columns" inert={log.open !== null} bind:this={columns} bind:clientWidth={width}>
       {#if treeShown}
         <div class="tree" style:width="{widths.tree.width}px">
-          <GitBranchTree {log} {t} />
+          <GitBranchTree {log} {remote} {t} />
         </div>
         <Splitter
           width={widths.tree.width}
