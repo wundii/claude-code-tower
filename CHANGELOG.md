@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-15
+
 - feat: „Diktat sofort senden“ unter „Diktieren“ im Menü schickt die Nachricht nach dem Diktieren gleich ab; voreingestellt ist es aus
 - feat: Eine Nachricht, die wartet, bis Claude fertig ist, lässt sich bearbeiten; solange du sie änderst, geht sie nicht hinaus
 - feat: Dateien, die ein Bash-Befehl anlegt, ändert oder löscht, stehen mit ihrem Diff direkt unter seiner Zeile in der Unterhaltung; abschalten lässt es sich im Menü mit „Dateiänderungen von Bash zeigen“
