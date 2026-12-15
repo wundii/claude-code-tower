@@ -124,6 +124,45 @@ describe('Console', () => {
     expect(screen.queryByText(t('console.queued'))).toBeNull();
   });
 
+  it('gives a message that waits another text', async () => {
+    const { sessions, t } = await show('beispiel-2');
+    await fireEvent.click(screen.getByRole('button', { name: t('console.edit_queued') }));
+    const field = await screen.findByRole('textbox', { name: t('console.edit_queued_field') });
+    expect((field as HTMLTextAreaElement).value).toBe('und für den Dialog bitte auch');
+
+    await fireEvent.input(field, { target: { value: 'und für das Menü' } });
+    await fireEvent.keyDown(field, { key: 'Enter' });
+
+    expect(await screen.findByText(/und für das Menü/)).toBeTruthy();
+    expect(sessions.list.find(({ id }) => id === 'beispiel-2')?.queued).toEqual([
+      'und für das Menü',
+    ]);
+  });
+
+  it('keeps what was written into a waiting message while another session is shown', async () => {
+    const { sessions, t } = await show('beispiel-2');
+    await fireEvent.click(screen.getByRole('button', { name: t('console.edit_queued') }));
+    const field = await screen.findByRole('textbox', { name: t('console.edit_queued_field') });
+    await fireEvent.input(field, { target: { value: 'halb geschrieben' } });
+
+    await sessions.select('beispiel-1');
+    await sessions.select('beispiel-2');
+
+    const again = await screen.findByRole('textbox', { name: t('console.edit_queued_field') });
+    expect((again as HTMLTextAreaElement).value).toBe('halb geschrieben');
+  });
+
+  it('leaves a waiting message as it was when editing is given up', async () => {
+    const { t } = await show('beispiel-2');
+    await fireEvent.click(screen.getByRole('button', { name: t('console.edit_queued') }));
+    const field = await screen.findByRole('textbox', { name: t('console.edit_queued_field') });
+    await fireEvent.input(field, { target: { value: 'etwas anderes' } });
+
+    await fireEvent.keyDown(field, { key: 'Escape' });
+
+    expect(await screen.findByText(/und für den Dialog bitte auch/)).toBeTruthy();
+  });
+
   it('says so if the process of Claude Code ended', async () => {
     const { t } = await show('beispiel-3');
 

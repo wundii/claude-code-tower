@@ -561,6 +561,17 @@
               {t}
               onWithdraw={(index, text) => void sessions.withdrawQueued(index, text)}
               onMove={(index, text, to) => sessions.moveQueued(index, text, to)}
+              edited={session.edited?.index ?? null}
+              bind:editedText={sessions.editedText}
+              onEdit={(index, text) => void sessions.editQueued(index, text)}
+              onSave={() => {
+                field?.focus();
+                void sessions.saveQueued();
+              }}
+              onLeave={() => {
+                field?.focus();
+                void sessions.leaveQueued();
+              }}
             />
           {/if}
         </div>

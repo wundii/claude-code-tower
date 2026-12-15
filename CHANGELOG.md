@@ -7,6 +7,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - feat: „Diktat sofort senden“ unter „Diktieren“ im Menü schickt die Nachricht nach dem Diktieren gleich ab; voreingestellt ist es aus
+- feat: Eine Nachricht, die wartet, bis Claude fertig ist, lässt sich bearbeiten; solange du sie änderst, geht sie nicht hinaus
 
 ## [0.9.0] - 2026-12-15
 

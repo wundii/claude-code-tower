@@ -125,6 +125,15 @@ export const commands = {
 	 *  still waits. `to` counts in the line without it.
 	 */
 	moveQueued: (sessionId: string, index: number, shown: string, to: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("move_queued", { sessionId, index, shown, to }, options),
+	/**
+	 *  The user edits a message that waits for the end of the turn, if it still waits. It is not
+	 *  sent meanwhile, nor are those behind it.
+	 */
+	editQueued: (sessionId: string, index: number, shown: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("edit_queued", { sessionId, index, shown }, options),
+	/**  Gives the message that is being edited its new text. */
+	saveQueued: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_queued", { sessionId, text }, options),
+	/**  Gives up editing a message that waits: it stays as it was. */
+	leaveQueued: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("leave_queued", { sessionId }, options),
 	/**  Stops one subagent or shell that runs beside the turn of a session. */
 	stopTask: (sessionId: string, taskId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("stop_task", { sessionId, taskId }, options),
 	/**  Changes how much the session does without asking. */
@@ -458,6 +467,14 @@ export type DiscardError =
 { kind: "nothingToDiscard" } | 
 /**  Git did not put the file back. */
 { kind: "gitFailed" };
+
+/**  The waiting message the user is writing anew. */
+export type EditedMessage = {
+	/**  Its place in the line. */
+	index: number,
+	/**  Its whole text, also where the conversation shows a placeholder for a pasted one. */
+	text: string,
+};
 
 /**
  *  The view that shows a file, with its own colours for the parts of source code, so a file
@@ -1371,6 +1388,8 @@ export type Session_Deserialize = {
 	 *  the turn before it is over.
 	 */
 	queued: string[],
+	/**  The one of them the user is editing. It is not sent meanwhile, nor are those behind it. */
+	edited?: EditedMessage | null,
 	/**  Its model, how full its context is and what it has cost, as far as that is known. */
 	details: SessionDetails_Deserialize,
 	/**
@@ -1407,6 +1426,8 @@ export type Session_Serialize = {
 	 *  the turn before it is over.
 	 */
 	queued: string[],
+	/**  The one of them the user is editing. It is not sent meanwhile, nor are those behind it. */
+	edited: EditedMessage | null,
 	/**  Its model, how full its context is and what it has cost, as far as that is known. */
 	details: SessionDetails_Serialize,
 	/**
@@ -1680,7 +1701,7 @@ export type TextKey = "app.name" |
 /**  Takes `{path}`. */
 "projects.error.not_a_folder" | "projects.error.storage" | "toast.dismiss" | "sessions.new.open" | 
 /**  Takes `{name}`. */
-"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.picture.open" | "console.picture.before" | "console.picture.after" | "console.picture.missing" | "console.picture.not_shown" | "console.picture.info" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
+"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.edit_queued" | "console.edit_queued_field" | "console.edit_queued_hint" | "console.save_queued" | "console.picture.open" | "console.picture.before" | "console.picture.after" | "console.picture.missing" | "console.picture.not_shown" | "console.picture.info" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
 /**  Takes `{count}`. */
 "console.tool.output_lines" | 
 /**  Takes `{code}`. */

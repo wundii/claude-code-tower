@@ -459,6 +459,23 @@ test('messages that wait are put into another order', async ({ page }) => {
   await expect(waiting.first()).toContainText('Danach bitte die Docs.');
 });
 
+test('a message that waits is edited', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Schreib Tests für die Projektliste').first().click();
+  await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click();
+  const field = page.getByRole('textbox', { name: 'Wartende Nachricht bearbeiten' });
+  await expect(field).toBeFocused();
+
+  await page.keyboard.type(' Tests schreiben,');
+  await page.keyboard.press('Shift+Enter');
+  await page.keyboard.type('aber erst nach der Projektliste.');
+  await expect(page).toHaveScreenshot('queued-editing.png');
+  await page.keyboard.press('Enter');
+
+  await expect(field).toHaveCount(0);
+  await expect(page.getByText('aber erst nach der Projektliste.')).toBeVisible();
+});
+
 test('setting up dictation from the Tower menu', async ({ page }) => {
   await page.goto('/');
 

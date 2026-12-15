@@ -58,6 +58,8 @@ export class SessionsState {
   commands = $state.raw<SlashCommand[]>([]);
   /** What the user wrote to each session and has not sent yet, by session id. */
   #drafts = $state<Record<string, string>>({});
+  /** The changed text of the waiting message that is being edited, by session id. */
+  #edits = $state<Record<string, string>>({});
   #kept: Kept;
   /** The id of the session the user wants to close although Claude is working in it. */
   closingId = $state<string | null>(null);
@@ -346,6 +348,57 @@ export class SessionsState {
     }
   }
 
+  /** The text of the waiting message of the selected session that is being edited. */
+  get editedText(): string {
+    const id = this.selectedId;
+    if (id === null) return '';
+
+    return this.#edits[id] ?? this.list.find((session) => session.id === id)?.edited?.text ?? '';
+  }
+
+  set editedText(text: string) {
+    if (this.selectedId !== null) this.#edits[this.selectedId] = text;
+  }
+
+  /** Holds back a waiting message of the selected session so the user can edit it. */
+  async editQueued(index: number, shown: string): Promise<void> {
+    const id = this.selectedId;
+    if (id === null) return;
+
+    delete this.#edits[id];
+    try {
+      await this.#bridge.editQueued(id, index, shown);
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** The message that is being edited waits on with its new text. */
+  async saveQueued(): Promise<void> {
+    const id = this.selectedId;
+    if (id === null) return;
+
+    try {
+      await this.#bridge.saveQueued(id, this.editedText);
+      delete this.#edits[id];
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
+  /** The message that is being edited waits on as it was. */
+  async leaveQueued(): Promise<void> {
+    const id = this.selectedId;
+    if (id === null) return;
+
+    try {
+      await this.#bridge.leaveQueued(id);
+      delete this.#edits[id];
+    } catch (error) {
+      this.#reportError(error);
+    }
+  }
+
   /** Stops one subagent or shell of the selected session. Its turn goes on. */
   async stopTask(taskId: string): Promise<void> {
     if (this.selectedId === null) return;
@@ -480,6 +533,7 @@ export class SessionsState {
   #forget(id: string): void {
     this.list = this.list.filter((session) => session.id !== id);
     delete this.#drafts[id];
+    delete this.#edits[id];
     this.#keepDrafts();
 
     if (this.selectedId === id) {
@@ -495,6 +549,9 @@ export class SessionsState {
     const draft = this.#drafts[formerId];
     delete this.#drafts[formerId];
     if (draft !== undefined) this.#drafts[session.id] = draft;
+    const edit = this.#edits[formerId];
+    delete this.#edits[formerId];
+    if (edit !== undefined) this.#edits[session.id] = edit;
     this.#keepDrafts();
 
     if (this.selectedId === formerId) {

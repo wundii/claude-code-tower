@@ -84,6 +84,10 @@ loading = "Unterhaltung lädt …"
 queued = "wartet, bis Claude fertig ist"
 withdraw_queued = "Nicht mehr senden"
 move_queued = "Verschieben (ziehen oder Pfeiltasten)"
+edit_queued = "Bearbeiten"
+edit_queued_field = "Wartende Nachricht bearbeiten"
+edit_queued_hint = "geht nicht hinaus, solange du sie bearbeitest"
+save_queued = "Übernehmen"
 
 [console.fresh]
 title = "Schon gewusst?"

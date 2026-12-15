@@ -1,7 +1,7 @@
 <script lang="ts">
   // The messages that wait until Claude is done, at the end of the conversation (spec 0003,
-  // W1 to W7). Each can be taken back; more than one can be put into another order, by
-  // dragging the handle or with the arrow keys on it.
+  // W1 to W11). Each can be edited and taken back; more than one can be put into another
+  // order, by dragging the handle or with the arrow keys on it.
   import { tick } from 'svelte';
   import type { Translate } from './i18n';
   import { insertionIndex, positionAfterMove } from './projectDrag';
@@ -11,12 +11,24 @@
     t,
     onWithdraw,
     onMove,
+    edited,
+    editedText = $bindable(),
+    onEdit,
+    onSave,
+    onLeave,
   }: {
     messages: string[];
     t: Translate;
     onWithdraw: (index: number, text: string) => void;
     /** `to` is the place in the line without the message. */
     onMove: (index: number, text: string, to: number) => Promise<void>;
+    /** The place of the message that is being edited, or `null`. */
+    edited: number | null;
+    /** What the user made of it so far. */
+    editedText: string;
+    onEdit: (index: number, text: string) => void;
+    onSave: () => void;
+    onLeave: () => void;
   } = $props();
 
   let list = $state<HTMLDivElement>();
@@ -80,21 +92,56 @@
     rows()[to]?.querySelector<HTMLElement>('.handle')?.focus();
   }
 
+  const blank = $derived(editedText.trim() === '');
+
+  // As in the field to write in: Enter is done, Shift+Enter makes a new line.
+  function onEditKeydown(event: KeyboardEvent) {
+    if (event.isComposing) return;
+
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      onLeave();
+    }
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      if (!blank) onSave();
+    }
+  }
+
+  function startWriting(field: HTMLTextAreaElement) {
+    field.focus();
+    field.setSelectionRange(field.value.length, field.value.length);
+  }
+
   /** Whether the dragged message would land somewhere else than where it stands. */
   const moves = $derived(drag !== null && positionAfterMove(drag.from, drag.before) !== drag.from);
 </script>
 
 <div class="queue" bind:this={list}>
-  {#each messages as text, index (index)}
+  <!-- The edited one keeps its field, and the caret in it, when one before it leaves. -->
+  {#each messages as text, index (index === edited ? 'edited' : index)}
     <div
       class="message"
+      class:edited={index === edited}
       class:dragged={drag?.from === index}
       class:before={moves && drag?.before === index}
       class:after={moves && drag?.before === messages.length && index === messages.length - 1}
     >
-      {text}
+      {#if index === edited}
+        <!-- The text behind the field makes it as large as what is written in it. -->
+        <div class="writing" data-text={editedText}>
+          <textarea
+            rows="1"
+            aria-label={t('console.edit_queued_field')}
+            bind:value={editedText}
+            onkeydown={onEditKeydown}
+            {@attach startWriting}></textarea>
+        </div>
+      {:else}
+        {text}
+      {/if}
       <span class="hint">
-        {#if messages.length > 1}
+        {#if messages.length > 1 && index !== edited}
           <button
             type="button"
             class="handle"
@@ -113,10 +160,23 @@
             </svg>
           </button>
         {/if}
-        <span>{t('console.queued')}</span>
-        <button type="button" class="withdraw" onclick={() => onWithdraw(index, text)}>
-          {t('console.withdraw_queued')}
-        </button>
+        {#if index === edited}
+          <span>{t('console.edit_queued_hint')}</span>
+          <button type="button" class="action" disabled={blank} onclick={onSave}>
+            {t('console.save_queued')}
+          </button>
+          <button type="button" class="action" onclick={onLeave}>{t('dialog.cancel')}</button>
+        {:else}
+          <span>{t('console.queued')}</span>
+          {#if edited === null}
+            <button type="button" class="action" onclick={() => onEdit(index, text)}>
+              {t('console.edit_queued')}
+            </button>
+          {/if}
+          <button type="button" class="action" onclick={() => onWithdraw(index, text)}>
+            {t('console.withdraw_queued')}
+          </button>
+        {/if}
       </span>
     </div>
   {/each}
@@ -145,6 +205,46 @@
     border: 1px dashed color-mix(in srgb, var(--color-brand-secondary) 60%, transparent);
     border-radius: 10px 10px 2px 10px;
     opacity: 0.6;
+  }
+
+  .message.edited {
+    min-width: min(420px, 100%);
+    white-space: normal;
+    border-style: solid;
+    opacity: 1;
+  }
+
+  .writing {
+    display: grid;
+  }
+
+  .writing::after {
+    visibility: hidden;
+    content: attr(data-text) ' ';
+  }
+
+  .writing::after,
+  textarea {
+    grid-area: 1 / 1;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  textarea {
+    overflow: hidden;
+    color: inherit;
+    resize: none;
+    background: none;
+    border: 0;
+    outline: none;
+  }
+
+  button:disabled {
+    cursor: default;
+    opacity: 0.4;
   }
 
   .message.dragged {
@@ -211,13 +311,13 @@
     cursor: grabbing;
   }
 
-  /* Takes back a message that waits: plain until it is pointed at. */
-  .withdraw {
+  /* What can be done with a message that waits: plain until it is pointed at. */
+  .action {
     text-decoration: underline dotted;
   }
 
-  .withdraw:hover,
-  .withdraw:focus-visible {
+  .action:hover,
+  .action:focus-visible {
     text-decoration-style: solid;
   }
 </style>

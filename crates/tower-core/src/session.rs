@@ -4,7 +4,7 @@
 //! the first message, not before, because every process costs several hundred megabytes
 //! (ADR 0004).
 
-use std::collections::{HashMap, HashSet, VecDeque};
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
@@ -31,8 +31,14 @@ use crate::usage::{AccountUsage, MAIN_ACCOUNT, UsageBook, UsageReport};
 #[cfg(test)]
 mod account_tests;
 #[cfg(test)]
+mod edit_tests;
+#[cfg(test)]
 mod image_tests;
 mod session_file;
+mod waiting;
+
+pub use waiting::EditedMessage;
+use waiting::Waiting;
 
 /// The id of Tower's request to stop a turn. Claude Code only repeats it in its answer.
 const STOP_REQUEST: &str = "tower-stop";
@@ -54,6 +60,8 @@ pub struct Session {
     /// Messages the user wrote while Claude was working. They are sent one by one, each when
     /// the turn before it is over.
     pub queued: Vec<String>,
+    /// The one of them the user is editing. It is not sent meanwhile, nor are those behind it.
+    pub edited: Option<EditedMessage>,
     /// Its model, how full its context is and what it has cost, as far as that is known.
     pub details: SessionDetails,
     /// The work that runs in the background of the session: subagents and shells the turn
@@ -215,7 +223,7 @@ struct Live {
     /// The name of the account the session runs on.
     account: String,
     conversation: Conversation,
-    queued: VecDeque<Outgoing>,
+    waiting: Waiting,
     /// The input of each request that waits for the user. The answer hands it back.
     requests: HashMap<String, Value>,
     process: Option<Box<dyn ClaudeProcess>>,
@@ -449,6 +457,7 @@ impl Sessions {
             title,
             state: SessionState::Resting,
             queued: Vec::new(),
+            edited: None,
             details,
             background: Vec::new(),
             turn_tokens: 0,
@@ -463,7 +472,7 @@ impl Sessions {
             folder: project.to_path_buf(),
             account: account.to_string(),
             conversation,
-            queued: VecDeque::new(),
+            waiting: Waiting::default(),
             requests: HashMap::new(),
             process: None,
             terminal: None,
@@ -892,7 +901,7 @@ impl Sessions {
             live.session.state,
             SessionState::Working | SessionState::NeedsYou
         ) {
-            live.queued.push_back(message);
+            live.waiting.push(message);
             self.shared.announce(live);
         } else {
             self.shared.deliver(live, &message);
@@ -918,13 +927,9 @@ impl Sessions {
         let mut all = self.shared.lock();
         let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
 
-        if live
-            .queued
-            .get(index)
-            .is_some_and(|message| message.shown() == shown)
-        {
-            live.queued.remove(index);
-            self.shared.announce(live);
+        if live.waiting.withdraw(index, shown).is_some() {
+            self.shared.go_on(live);
+            self.shared.persist(&all);
         }
 
         Ok(())
@@ -947,16 +952,70 @@ impl Sessions {
         let mut all = self.shared.lock();
         let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
 
-        if live
-            .queued
-            .get(index)
-            .is_some_and(|message| message.shown() == shown)
-            && let Some(message) = live.queued.remove(index)
-        {
-            let to = to.min(live.queued.len());
-            live.queued.insert(to, message);
+        if live.waiting.move_to(index, shown, to) {
+            self.shared.go_on(live);
+            self.shared.persist(&all);
+        }
+
+        Ok(())
+    }
+
+    /// The user edits a message that waits for the end of the turn: the `index`-th one in the
+    /// line, if it is still the one with the text `shown`. Until [`Sessions::save_queued`] or
+    /// [`Sessions::leave_queued`] it stays in the line, and so do those behind it.
+    ///
+    /// # Errors
+    ///
+    /// Fails if Tower has no such session.
+    pub fn edit_queued(
+        &self,
+        session_id: &str,
+        index: usize,
+        shown: &str,
+    ) -> Result<(), SessionError> {
+        let mut all = self.shared.lock();
+        let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
+
+        if live.waiting.edit(index, shown) {
             self.shared.announce(live);
         }
+
+        Ok(())
+    }
+
+    /// Gives the message that is being edited its new text. If its turn came meanwhile,
+    /// it goes to Claude at once.
+    ///
+    /// # Errors
+    ///
+    /// Fails if Tower has no such session, or if the message would be blank.
+    pub fn save_queued(&self, session_id: &str, text: &str) -> Result<(), SessionError> {
+        let mut all = self.shared.lock();
+        let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
+        if live.waiting.blank_with(text) {
+            return Err(SessionError::EmptyMessage);
+        }
+
+        live.waiting.save(text);
+        self.shared.go_on(live);
+        self.shared.persist(&all);
+
+        Ok(())
+    }
+
+    /// Gives up editing: the message stays as it was. If its turn came meanwhile, it goes to
+    /// Claude at once.
+    ///
+    /// # Errors
+    ///
+    /// Fails if Tower has no such session.
+    pub fn leave_queued(&self, session_id: &str) -> Result<(), SessionError> {
+        let mut all = self.shared.lock();
+        let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
+
+        live.waiting.leave();
+        self.shared.go_on(live);
+        self.shared.persist(&all);
 
         Ok(())
     }
@@ -1558,10 +1617,21 @@ impl Shared {
                 live.session.title = Some(shorten(&title, TITLE_LENGTH));
             }
 
-            match live.queued.pop_front() {
-                Some(next) => self.deliver(live, &next),
-                None => self.announce(live),
-            }
+            self.go_on(live);
+        }
+    }
+
+    /// Hands Claude the next message that waits, if it is free for one. Tells in any case how
+    /// the session is now.
+    fn go_on(self: &Arc<Self>, live: &mut Live) {
+        let next = match live.session.state {
+            SessionState::YourTurn => live.waiting.next(),
+            _ => None,
+        };
+
+        match next {
+            Some(next) => self.deliver(live, &next),
+            None => self.announce(live),
         }
     }
 
@@ -1606,7 +1676,7 @@ impl Shared {
         live.session.details.cost_milli_usd = None;
         live.session.details.context_tokens = None;
 
-        live.session.queued = live.queued.iter().map(Outgoing::shown).collect();
+        live.show_waiting();
         self.events.session_renewed(&former_id, &live.session);
         self.announce_from(live, 0);
     }
@@ -1656,7 +1726,7 @@ impl Shared {
     }
 
     fn announce(&self, live: &mut Live) {
-        live.session.queued = live.queued.iter().map(Outgoing::shown).collect();
+        live.show_waiting();
         self.events.session_changed(&live.session);
     }
 
@@ -1688,6 +1758,7 @@ impl Live {
                 title: stored.title,
                 state: SessionState::Resting,
                 queued: Vec::new(),
+                edited: None,
                 details: SessionDetails::default(),
                 background: Vec::new(),
                 turn_tokens: 0,
@@ -1698,7 +1769,7 @@ impl Live {
             folder: stored.project,
             account: stored.account,
             conversation: Conversation::default(),
-            queued: VecDeque::new(),
+            waiting: Waiting::default(),
             requests: HashMap::new(),
             process: None,
             terminal: None,
@@ -1712,6 +1783,12 @@ impl Live {
             tasks: Vec::new(),
             refused_modes: Vec::new(),
         }
+    }
+
+    /// The session shows its waiting messages as they are now.
+    fn show_waiting(&mut self) {
+        self.session.queued = self.waiting.shown();
+        self.session.edited = self.waiting.edited();
     }
 
     fn to_stored(&self) -> StoredSession {

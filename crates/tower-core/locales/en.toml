@@ -83,6 +83,10 @@ loading = "Loading the conversation …"
 queued = "waits until Claude is done"
 withdraw_queued = "Don't send"
 move_queued = "Move (drag or arrow keys)"
+edit_queued = "Edit"
+edit_queued_field = "Edit the waiting message"
+edit_queued_hint = "is not sent while you edit it"
+save_queued = "Apply"
 
 [console.fresh]
 title = "Did you know?"

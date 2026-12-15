@@ -327,6 +327,11 @@ export function createExampleBridge(
     );
   }
 
+  function change(changed: Session): void {
+    sessions = sessions.map((candidate) => (candidate.id === changed.id ? changed : candidate));
+    sessionListeners.forEach((listener) => listener(changed));
+  }
+
   function answer(sessionId: string, text: string): void {
     const session = sessions.find((candidate) => candidate.id === sessionId);
     const conversation = conversations.get(sessionId);
@@ -455,6 +460,7 @@ export function createExampleBridge(
           title: null,
           state: 'resting',
           queued: [],
+          edited: null,
           details: NO_DETAILS,
           background: [],
           turnTokens: 0,
@@ -474,6 +480,7 @@ export function createExampleBridge(
           title,
           state: 'resting',
           queued: [],
+          edited: null,
           details: NO_DETAILS,
           background: [],
           turnTokens: 0,
@@ -652,6 +659,31 @@ export function createExampleBridge(
       const changed: Session = { ...session, queued };
       sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
       sessionListeners.forEach((listener) => listener(changed));
+    },
+
+    editQueued: async (sessionId, index, shown) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+      if (session.queued[index] !== shown) return;
+
+      change({ ...session, edited: { index, text: shown } });
+    },
+
+    saveQueued: async (sessionId, text) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+      const { edited } = session;
+      if (!edited) return;
+
+      const queued = session.queued.map((shown, index) => (index === edited.index ? text : shown));
+      change({ ...session, queued, edited: null });
+    },
+
+    leaveQueued: async (sessionId) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+
+      change({ ...session, edited: null });
     },
 
     // The example's turn ends at once when it is stopped.

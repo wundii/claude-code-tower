@@ -76,6 +76,14 @@ pub enum TextKey {
     ConsoleWithdrawQueued,
     #[serde(rename = "console.move_queued")]
     ConsoleMoveQueued,
+    #[serde(rename = "console.edit_queued")]
+    ConsoleEditQueued,
+    #[serde(rename = "console.edit_queued_field")]
+    ConsoleEditQueuedField,
+    #[serde(rename = "console.edit_queued_hint")]
+    ConsoleEditQueuedHint,
+    #[serde(rename = "console.save_queued")]
+    ConsoleSaveQueued,
     #[serde(rename = "console.picture.open")]
     ConsolePictureOpen,
     #[serde(rename = "console.picture.before")]
@@ -1030,7 +1038,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 454] = [
+    pub const ALL: [TextKey; 458] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1062,6 +1070,10 @@ impl TextKey {
         TextKey::ConsoleQueued,
         TextKey::ConsoleWithdrawQueued,
         TextKey::ConsoleMoveQueued,
+        TextKey::ConsoleEditQueued,
+        TextKey::ConsoleEditQueuedField,
+        TextKey::ConsoleEditQueuedHint,
+        TextKey::ConsoleSaveQueued,
         TextKey::ConsolePictureOpen,
         TextKey::ConsolePictureBefore,
         TextKey::ConsolePictureAfter,
@@ -1524,6 +1536,10 @@ impl TextKey {
             TextKey::ConsoleQueued => "console.queued",
             TextKey::ConsoleWithdrawQueued => "console.withdraw_queued",
             TextKey::ConsoleMoveQueued => "console.move_queued",
+            TextKey::ConsoleEditQueued => "console.edit_queued",
+            TextKey::ConsoleEditQueuedField => "console.edit_queued_field",
+            TextKey::ConsoleEditQueuedHint => "console.edit_queued_hint",
+            TextKey::ConsoleSaveQueued => "console.save_queued",
             TextKey::ConsolePictureOpen => "console.picture.open",
             TextKey::ConsolePictureBefore => "console.picture.before",
             TextKey::ConsolePictureAfter => "console.picture.after",

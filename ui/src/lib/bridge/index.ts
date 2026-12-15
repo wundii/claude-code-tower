@@ -269,6 +269,16 @@ export interface Bridge {
    */
   moveQueued(sessionId: string, index: number, shown: string, to: number): Promise<void>;
   /**
+   * The user edits the `index`-th message that waits, if it is still the one with the text
+   * `shown`. The session names it as `edited` then, and it is not sent meanwhile, nor are
+   * those behind it. Rejects with a `SessionError`.
+   */
+  editQueued(sessionId: string, index: number, shown: string): Promise<void>;
+  /** Gives the message that is being edited its new text. Rejects with a `SessionError`. */
+  saveQueued(sessionId: string, text: string): Promise<void>;
+  /** Gives up editing: the message stays as it was. Rejects with a `SessionError`. */
+  leaveQueued(sessionId: string): Promise<void>;
+  /**
    * Stops one subagent or shell that runs beside the turn of the session. The turn and all
    * other work go on. Rejects with a `SessionError`.
    */
@@ -475,6 +485,15 @@ const tauriBridge: Bridge = {
   },
   moveQueued: async (sessionId, index, shown, to) => {
     await commands.moveQueued(sessionId, index, shown, to);
+  },
+  editQueued: async (sessionId, index, shown) => {
+    await commands.editQueued(sessionId, index, shown);
+  },
+  saveQueued: async (sessionId, text) => {
+    await commands.saveQueued(sessionId, text);
+  },
+  leaveQueued: async (sessionId) => {
+    await commands.leaveQueued(sessionId);
   },
   setPermissionMode: (sessionId, mode) => commands.setPermissionMode(sessionId, mode),
   nextPermissionMode: (sessionId) => commands.nextPermissionMode(sessionId),

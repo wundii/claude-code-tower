@@ -6,11 +6,23 @@ import QueuedMessages from './QueuedMessages.svelte';
 
 const ROW = 40;
 
-async function show(messages: string[]) {
+async function show(messages: string[], edited: number | null = null) {
   const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
   const onMove = vi.fn(async () => {});
+  const onSave = vi.fn();
+  const onLeave = vi.fn();
   const { rerender } = render(QueuedMessages, {
-    props: { messages, t, onWithdraw: () => {}, onMove },
+    props: {
+      messages,
+      t,
+      onWithdraw: () => {},
+      onMove,
+      edited,
+      editedText: edited === null ? '' : (messages[edited] ?? ''),
+      onEdit: () => {},
+      onSave,
+      onLeave,
+    },
   });
   // Each message is as high as the others, one below the other.
   document.querySelectorAll<HTMLElement>('.message').forEach((row, index) => {
@@ -18,7 +30,7 @@ async function show(messages: string[]) {
   });
   const handles = screen.queryAllByRole('button', { name: t('console.move_queued') });
 
-  return { handles, onMove, rerender };
+  return { handles, onLeave, onMove, onSave, rerender, t };
 }
 
 describe('the messages that wait', () => {
@@ -98,5 +110,53 @@ describe('the messages that wait', () => {
     await fireEvent.keyDown(handles[1]!, { key: 'ArrowDown' });
 
     expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('take what was written with Enter, but not with Shift+Enter', async () => {
+    const { onSave } = await show(['Eins'], 0);
+    const field = screen.getByRole('textbox');
+
+    await fireEvent.keyDown(field, { key: 'Enter', shiftKey: true });
+    expect(onSave).not.toHaveBeenCalled();
+    await fireEvent.keyDown(field, { key: 'Enter' });
+
+    expect(onSave).toHaveBeenCalledOnce();
+  });
+
+  it('take no blank text', async () => {
+    const { onSave, t } = await show(['Eins'], 0);
+    const field = screen.getByRole('textbox');
+
+    await fireEvent.input(field, { target: { value: '  ' } });
+    await fireEvent.keyDown(field, { key: 'Enter' });
+
+    expect(onSave).not.toHaveBeenCalled();
+    const save = screen.getByRole('button', { name: t('console.save_queued') });
+    expect((save as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('give up editing with Escape', async () => {
+    const { onLeave } = await show(['Eins'], 0);
+
+    await fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' });
+
+    expect(onLeave).toHaveBeenCalledOnce();
+  });
+
+  it('keep the field and the keyboard when Claude gets one before the edited one', async () => {
+    const { rerender } = await show(['Eins', 'Zwei'], 1);
+    const field = screen.getByRole('textbox');
+    expect(document.activeElement).toBe(field);
+
+    await rerender({ messages: ['Zwei'], edited: 0 });
+
+    expect(screen.getByRole('textbox')).toBe(field);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('are edited one at a time', async () => {
+    const { t } = await show(['Eins', 'Zwei'], 0);
+
+    expect(screen.queryByRole('button', { name: t('console.edit_queued') })).toBeNull();
   });
 });

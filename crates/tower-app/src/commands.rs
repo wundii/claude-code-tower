@@ -82,6 +82,9 @@ pub fn bridge() -> Builder<tauri::Wry> {
             stop_turn,
             withdraw_queued,
             move_queued,
+            edit_queued,
+            save_queued,
+            leave_queued,
             stop_task,
             set_permission_mode,
             next_permission_mode,
@@ -657,6 +660,40 @@ pub fn move_queued(
     to: u32,
 ) -> Result<(), SessionError> {
     core.move_queued(&session_id, index as usize, &shown, to as usize)
+}
+
+/// The user edits a message that waits for the end of the turn, if it still waits. It is not
+/// sent meanwhile, nor are those behind it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn edit_queued(
+    core: State<'_, Core>,
+    session_id: String,
+    index: u32,
+    shown: String,
+) -> Result<(), SessionError> {
+    core.edit_queued(&session_id, index as usize, &shown)
+}
+
+/// Gives the message that is being edited its new text.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn save_queued(
+    core: State<'_, Core>,
+    session_id: String,
+    text: String,
+) -> Result<(), SessionError> {
+    core.save_queued(&session_id, &text)
+}
+
+/// Gives up editing a message that waits: it stays as it was.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn leave_queued(core: State<'_, Core>, session_id: String) -> Result<(), SessionError> {
+    core.leave_queued(&session_id)
 }
 
 /// Stops one subagent or shell that runs beside the turn of a session.
