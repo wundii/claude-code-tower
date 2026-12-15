@@ -75,3 +75,34 @@ test('the timeline of all projects', async ({ page }) => {
 
   await take(page, 'timeline');
 });
+
+test('the pictures Claude read and changed', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Zeig mir die Bilder');
+  await field.press('Enter');
+  await expect(page.getByText('Das Bild gibt es nicht mehr.')).toBeVisible();
+
+  // From the message on: the pictures that were read, and the one that was changed.
+  await page
+    .locator('.entry.user')
+    .last()
+    .evaluate((message) => message.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('.call img')).toHaveCount(4);
+
+  await take(page, 'pictures');
+});
+
+test('dictating a message', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  await page.getByRole('textbox', { name: 'Nachricht an Claude …' }).focus();
+  await page.clock.install();
+  await page.keyboard.down('Control');
+  await page.keyboard.down('Space');
+  await expect(page.getByText('Ich höre zu')).toBeVisible();
+  await page.clock.runFor(4000);
+
+  await take(page, 'dictation');
+});

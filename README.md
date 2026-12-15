@@ -10,14 +10,24 @@ Tower ersetzt Claude Code nicht. Es startet und steuert das Claude Code, das auf
 
 - **Projekte und Sessions in einer Seitenleiste.** Ein Projekt ist ein Ordner, darunter stehen seine Sessions mit ihrem Zustand: arbeitet, du bist dran, braucht dich, ruht. Sessions lassen sich umbenennen, anpinnen und stummschalten.
 - **Neue Session oder eine frühere fortsetzen.** Der Dialog zeigt die fortsetzbaren Sessions des Ordners mit Titel, letzter Aktivität und letzter Nachricht.
-- **Die Unterhaltung, sauber gezeichnet.** Antworten laufen sichtbar ein, Markdown und Code stehen als Blöcke mit Kopier-Knopf, Werkzeugaufrufe als eine Zeile, die sich aufklappen lässt.
+- **Übersicht je Projekt.** Ein Klick auf den Namen eines Projekts zeigt seine Sessions als Karten, dazu Branch, Stashes, letzte Änderungen und fortsetzbare Sessions.
+- **Die Unterhaltung, sauber gezeichnet.** Antworten laufen sichtbar ein, Markdown und Code stehen als Blöcke mit Kopier-Knopf, Werkzeugaufrufe als eine Zeile, deren Einzelheiten ein Klick zeigt.
+- **Bilder direkt in der Unterhaltung.** Liest, schreibt oder ändert Claude ein Bild, steht es unter der Zeile des Aufrufs, ein geändertes SVG vorher und nachher nebeneinander. Ein Klick öffnet es im Betrachter.
+- **Was Bash geändert hat.** Legt ein Befehl Dateien an, ändert oder löscht er welche, hängt ihr Diff direkt unter seiner Zeile. Im Menü lässt sich das abschalten.
 - **Rückfragen zum Anklicken.** Berechtigungen erlaubst oder lehnst du mit einem Klick ab, Fragen mit Optionen beantwortest du über Knöpfe und Checkboxen.
-- **Ein Eingabefeld, das mitdenkt.** Was Claude Code als nächste Nachricht vorschlägt, steht grau im leeren Feld (Tab übernimmt). Dazu Schnellantworten auf Alt+1 bis Alt+3, frühere Eingaben mit den Pfeiltasten, eigene Vorlagen, Bilder aus der Zwischenablage und Dateien per Drag-and-drop.
+- **Ein Eingabefeld, das mitdenkt.** Was Claude Code als nächste Nachricht vorschlägt, steht grau im leeren Feld (Tab übernimmt). Dazu Schnellantworten auf Alt+1 bis Alt+3, frühere Eingaben mit den Pfeiltasten, eigene Vorlagen, Bilder aus der Zwischenablage und Dateien per Drag-and-drop. Was du schreibst, während Claude arbeitet, wartet; die wartenden Nachrichten lassen sich bearbeiten und umstellen.
+- **Diktieren.** Strg+Leertaste halten und sprechen, der Text steht im Eingabefeld oder geht auf Wunsch gleich an Claude. Erkannt wird auf deinem Rechner, Aufnahmen verlassen ihn nicht.
 - **Dateien einer Session.** Was sie gelesen, angelegt, bearbeitet oder gelöscht hat, als Baum, mit Diff zum letzten Commit und „Änderung verwerfen“.
+- **Datei-Betrachter.** Zeigt Code in Farbe, Markdown mit seinen Bildern und Bilder groß mit Zoom. HTML-Dateien, die Claude geschrieben hat, öffnet ein Knopf im Browser.
 - **Timeline.** Dateien, Branches, Commits, Pushes und Stashes in der Reihenfolge, in der sie passiert sind: für eine Session, ein Projekt oder alle Projekte.
 - **Verbrauch und Kontext.** 5-Stunden- und Wochenlimit des Accounts, dazu je Session Modell, Kontext-Füllstand und Kosten. Ab 80 % bietet Tower `/compact` an.
 - **Echtes Terminal bei Bedarf.** Jede Session lässt sich an ein Terminal übergeben, für alles, was die eigene Darstellung nicht abbildet.
 - **Suche** in einer Session (Strg+F) und über alle Sessions.
+- **Hinweise auf Updates.** Tower prüft beim Start, ob es eine neue Version von Tower oder neue Stände deiner Claude-Code-Plugins gibt.
+
+![Bilder in der Unterhaltung: zwei gelesene als Streifen, ein geändertes SVG vorher und nachher nebeneinander](assets/readme/pictures.png)
+
+![Diktieren: Das Eingabefeld ist hervorgehoben, darüber stehen Pegel und Dauer der Aufnahme](assets/readme/dictation.png)
 
 ![Eine Frage von Claude mit Optionen: eine Auswahl mit Knöpfen, eine mit Checkboxen](assets/readme/question.png)
 
@@ -29,6 +39,7 @@ Tower ersetzt Claude Code nicht. Es startet und steuert das Claude Code, das auf
 
 - Linux mit KDE oder GNOME, gebaut und getestet auf Ubuntu 26.04 (`amd64`). macOS und Windows werden nicht unterstützt.
 - Claude Code, installiert und angemeldet. `claude` muss im `PATH` liegen.
+- Nur zum Diktieren: whisper.cpp und `pw-record` aus den Paketen `whisper.cpp` und `pipewire-bin`, dazu ein Sprachmodell (574 oder 874 MB). `apt` installiert die Pakete normalerweise mit Tower zusammen, das Modell lädst du in Tower unter „Diktieren“ im Menü. Eine Grafikeinheit macht die Erkennung deutlich schneller.
 
 ## Installation
 

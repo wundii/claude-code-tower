@@ -61,6 +61,14 @@ function pictureAt(path: string): FileView | undefined {
   return (examplePictures as Record<string, FileView>)[path];
 }
 
+/** The drawing as it was before Claude gave it its colours. */
+function withoutColours(data: string): string {
+  const [kind = '', drawing = ''] = data.split(',');
+  const grey = atob(drawing).replace('#fb923c', '#8f7fae').replace('#f472b6', '#b9a8d6');
+
+  return `${kind},${btoa(grey)}`;
+}
+
 /** Two pictures that are read in a row, one that is changed and one that is gone. */
 function examplePictureCalls(): Entry[] {
   return [
@@ -616,10 +624,9 @@ export function createExampleBridge(
         return { kind: 'image', data: picture.data, format: picture.format };
       }
 
-      const before = pictureAt(`${EXAMPLE_PICTURE_FOLDER}/skizze.svg`);
       return {
         kind: 'changed',
-        before: before?.kind === 'image' ? before.data : picture.data,
+        before: withoutColours(picture.data),
         after: picture.data,
         format: picture.format,
       };
