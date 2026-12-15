@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-16
+
 - feat: Ein Klick auf die Versionsnummer oder „aktuell“ in der Fußzeile sucht nach einer neuen Version und zeigt gleich, was sie bringt
 - feat: Endet ein Diktat mit dem Wort „senden“, geht die Nachricht nach zwei Sekunden ohne dieses Wort ab, auch wenn „Diktat sofort senden“ aus ist; Esc oder Weitertippen stoppt sie
 - fix: Unter „Dateien“ steht bei „Geändert“ auch, was ein Bash-Befehl oder ein Skript geändert hat
