@@ -24,7 +24,11 @@
   const name = $derived(t('dictation.start', { key: shortcutText(t, dictation.key.shortcut) }));
 
   // Without the control nobody hears the key being let go: the microphone must not stay open.
-  onDestroy(() => void dictation.release());
+  onDestroy(() => {
+    void dictation.release();
+    // Nor does anybody hear the Escape that stops a message.
+    dictation.holdBack();
+  });
 
   const status = $derived.by(() => {
     switch (dictation.phase) {
@@ -35,6 +39,7 @@
       case 'recognizing':
         return t('dictation.recognizing');
       case 'ready':
+        if (dictation.soon) return t('dictation.sending');
         return dictation.hint === null ? '' : t(dictation.hint);
     }
   });
@@ -52,10 +57,11 @@
   }
 
   function onKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && dictation.phase !== 'ready') {
+    if (event.key === 'Escape' && (dictation.phase !== 'ready' || dictation.soon)) {
       // Nothing else closes with the Escape that gives up the dictation.
       event.preventDefault();
       event.stopPropagation();
+      dictation.holdBack();
       void dictation.cancel();
       return;
     }
@@ -110,7 +116,11 @@
 
 <div class="dictation" bind:this={root}>
   <!-- Above the toolbar, so nothing in it moves when a recording begins. -->
-  <div class="sign" class:shown={status !== ''} class:quiet={dictation.phase === 'ready'}>
+  <div
+    class="sign"
+    class:shown={status !== ''}
+    class:quiet={dictation.phase === 'ready' && !dictation.soon}
+  >
     {#if dictation.recording}
       <span class="meter" aria-hidden="true" style:--level={dictation.level}>
         <i></i><i></i><i></i><i></i><i></i>

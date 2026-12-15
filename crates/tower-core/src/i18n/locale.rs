@@ -1,10 +1,10 @@
 //! The languages Tower speaks.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 
 /// A language Tower has a catalog for. For the UI it is the two-letter language code.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
 pub enum Locale {
     #[serde(rename = "de")]
     German,

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use super::Core;
 use crate::file_view;
+use crate::git_base;
 use crate::git_changes::{self, DiscardError, FileDiff, GitState, GitStatus};
 use crate::session::SessionPlace;
 use crate::session_files::{self, SessionActivity, SessionConflict, SessionFiles, SessionTouches};
@@ -31,18 +32,41 @@ impl Core {
         let touched = session_files::files(&touches_of(own), &status, &others);
         let changed = git_changes::changed_files(self.git.as_ref(), &own.folder);
 
+        let there = session_files::without_gone(touched, |path| {
+            file_view::is_missing(self.file_system.as_ref(), path)
+        });
+        let mut files = session_files::with_changed(there, &own.folder, &changed);
+
+        let start = git_base::branch_start(self.git.as_ref(), &own.folder);
+        if let Some(start) = &start {
+            let since = git_changes::files_since(self.git.as_ref(), &own.folder, &start.commit);
+            files = session_files::with_branch(files, &own.folder, &status, &since);
+        }
+
         Some(SessionFiles {
             at_work: own.at_work,
-            files: session_files::with_changed(touched, &own.folder, &changed),
+            branch_start: start.map(|start| start.name),
+            files,
         })
     }
 
-    /// How a file differs from the last commit, seen from the folder of the session. If
+    /// How a file differs from the last commit, or with `since_branch` from where the branch
+    /// began, seen from the folder of the session. If
     /// there is no diff, because nothing differs or because Git cannot compare the file, the
     /// edits the session made to it are given along. `None` if there is no such session.
-    pub fn session_file_diff(&self, session_id: &str, path: &str) -> Option<FileDiff> {
+    pub fn session_file_diff(
+        &self,
+        session_id: &str,
+        path: &str,
+        since_branch: bool,
+    ) -> Option<FileDiff> {
         let places = self.sessions.places();
         let own = places.iter().find(|place| place.session_id == session_id)?;
+
+        let start = since_branch
+            .then(|| git_base::branch_start(self.git.as_ref(), &own.folder))
+            .flatten();
+        let commit = start.map_or_else(|| "HEAD".to_string(), |start| start.commit);
 
         let compared = session_files::path_in_folder(&own.folder, path).and_then(|inside| {
             git_changes::diff(
@@ -50,6 +74,7 @@ impl Core {
                 self.file_system.as_ref(),
                 &own.folder,
                 &inside,
+                &commit,
             )
         });
         let mut diff = compared.unwrap_or(FileDiff {
@@ -94,10 +119,8 @@ impl Core {
 
         let inside =
             session_files::path_in_folder(&own.folder, path).ok_or(DiscardError::NotOfSession)?;
-        let touched = touches_of(own).touches.iter().any(|touch| {
-            session_files::path_in_folder(&own.folder, &touch.path).as_deref() == Some(&inside)
-        });
-        if !touched {
+        let whole = session_files::whole_path(&own.folder, path);
+        if !touches_of(own).touched_itself(&whole) {
             return Err(DiscardError::NotOfSession);
         }
 
@@ -299,6 +322,8 @@ mod tests {
     #[test]
     fn lists_the_files_of_a_session_with_their_state_in_git() {
         let setup = setup(git_with_status(&[" M src/main.rs"]));
+        setup.files.add_file("/work/tower/Makefile", "");
+        setup.files.add_file("/work/tower/src/main.rs", "");
         let id = session_with(
             &setup,
             &[
@@ -333,6 +358,85 @@ mod tests {
     }
 
     #[test]
+    fn a_file_moved_away_by_hand_is_not_listed_where_it_was() {
+        let setup = setup(git_with_status(&[" D src/tracked.rs", "!! markdown/"]));
+        let id = session_with(
+            &setup,
+            &[
+                ("Write", "/work/tower/plan.md"),
+                ("Write", "/work/tower/kept.md"),
+                ("Edit", "/work/tower/src/tracked.rs"),
+            ],
+        );
+        setup
+            .files
+            .add_file("/work/tower/markdown/plan.md", "moved");
+        setup.files.add_file("/work/tower/kept.md", "there");
+
+        let listed = setup.core.session_files(&id).unwrap();
+
+        // Git misses the tracked one, so its absence is a change of its own.
+        assert_eq!(shown_paths(&listed), ["kept.md", "src/tracked.rs"]);
+    }
+
+    #[test]
+    fn tells_what_changed_since_the_branch_began() {
+        let mut git = git_with_status(&[" M src/main.rs"]);
+        let commit = "abc";
+        git.answer(&["symbolic-ref", "--short", "-q", "HEAD"], "feature\n");
+        git.answer(&["merge-base", "HEAD", "refs/heads/main"], commit);
+        git.answer(
+            &["diff", "--name-status", "--no-renames", "-z", commit],
+            "M\0src/main.rs\0A\0docs/new.md\0D\0old.rs\0",
+        );
+        git.answer(
+            &[
+                "--literal-pathspecs",
+                "diff",
+                "--no-color",
+                "--no-ext-diff",
+                commit,
+                "--",
+                "docs/new.md",
+            ],
+            "+since the branch began",
+        );
+        let setup = setup(git);
+        let id = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
+        setup.files.add_file("/work/tower/src/main.rs", "");
+
+        let listed = setup.core.session_files(&id).unwrap();
+        let diff = setup
+            .core
+            .session_file_diff(&id, "/work/tower/docs/new.md", true)
+            .unwrap();
+
+        assert_eq!(listed.branch_start.as_deref(), Some("main"));
+        let seen: Vec<(&str, Option<GitState>)> = listed
+            .files
+            .iter()
+            .map(|file| (file.shown_path.as_str(), file.branch))
+            .collect();
+        assert_eq!(
+            seen,
+            [
+                ("src/main.rs", Some(GitState::Modified)),
+                ("docs/new.md", Some(GitState::Added)),
+                ("old.rs", Some(GitState::Deleted)),
+            ]
+        );
+        assert_eq!(diff.diff, "+since the branch began");
+    }
+
+    fn shown_paths(listed: &SessionFiles) -> Vec<&str> {
+        listed
+            .files
+            .iter()
+            .map(|file| file.shown_path.as_str())
+            .collect()
+    }
+
+    #[test]
     fn a_session_tower_does_not_have_has_no_files() {
         let setup = setup(FakeGit::new());
 
@@ -353,6 +457,7 @@ mod tests {
     #[test]
     fn a_file_names_the_other_session_in_the_folder_that_changed_it_too() {
         let setup = setup(git_with_status(&[" M src/main.rs"]));
+        setup.files.add_file("/work/tower/src/main.rs", "");
         let first = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
         let second = session_with(&setup, &[("Edit", "/work/tower/src/main.rs")]);
 
@@ -376,7 +481,7 @@ mod tests {
 
         let diff = setup
             .core
-            .session_file_diff(&id, "/work/tower/src/main.rs")
+            .session_file_diff(&id, "/work/tower/src/main.rs", false)
             .unwrap();
 
         assert_eq!(diff.diff, "-old\n+new\n");
@@ -390,9 +495,15 @@ mod tests {
         setup.files.add_file("/work/tower/skizze.svg", "<svg/>");
         let id = session_with(&setup, &[]);
 
-        let png = setup.core.session_file_diff(&id, "/work/tower/bild.png");
-        let svg = setup.core.session_file_diff(&id, "/work/tower/skizze.svg");
-        let gone = setup.core.session_file_diff(&id, "/work/tower/weg.png");
+        let png = setup
+            .core
+            .session_file_diff(&id, "/work/tower/bild.png", false);
+        let svg = setup
+            .core
+            .session_file_diff(&id, "/work/tower/skizze.svg", false);
+        let gone = setup
+            .core
+            .session_file_diff(&id, "/work/tower/weg.png", false);
 
         assert_eq!(
             png.unwrap().image.as_deref(),
@@ -410,7 +521,7 @@ mod tests {
 
         let diff = setup
             .core
-            .session_file_diff(&id, "/work/tower/logo.png")
+            .session_file_diff(&id, "/work/tower/logo.png", false)
             .unwrap();
 
         assert_eq!(diff.diff, "");
@@ -423,8 +534,14 @@ mod tests {
         setup.files.add_file("/tmp/bild.png", "Man");
         let id = session_with(&setup, &[]);
 
-        let there = setup.core.session_file_diff(&id, "/tmp/bild.png").unwrap();
-        let gone = setup.core.session_file_diff(&id, "/tmp/weg.png").unwrap();
+        let there = setup
+            .core
+            .session_file_diff(&id, "/tmp/bild.png", false)
+            .unwrap();
+        let gone = setup
+            .core
+            .session_file_diff(&id, "/tmp/weg.png", false)
+            .unwrap();
 
         assert!(!there.missing);
         assert!(gone.missing);
@@ -436,8 +553,10 @@ mod tests {
         let setup = setup(git_with_status(&[" M src/main.rs"]));
         let id = session_with(&setup, &[]);
 
-        let rust = setup.core.session_file_diff(&id, "/work/tower/src/main.rs");
-        let unknown = setup.core.session_file_diff(&id, "/etc/hosts");
+        let rust = setup
+            .core
+            .session_file_diff(&id, "/work/tower/src/main.rs", false);
+        let unknown = setup.core.session_file_diff(&id, "/etc/hosts", false);
 
         assert_eq!(rust.unwrap().language, "rust");
         assert_eq!(unknown.unwrap().language, "");
@@ -488,7 +607,7 @@ mod tests {
 
         let diff = setup
             .core
-            .session_file_diff(&id, "/work/tower/src/main.rs")
+            .session_file_diff(&id, "/work/tower/src/main.rs", false)
             .unwrap();
 
         assert_eq!(diff.diff, "");
@@ -506,7 +625,10 @@ mod tests {
         let setup = setup(git_with_status(&[]));
         let id = session_with(&setup, &[]);
 
-        let diff = setup.core.session_file_diff(&id, "/etc/hosts").unwrap();
+        let diff = setup
+            .core
+            .session_file_diff(&id, "/etc/hosts", false)
+            .unwrap();
 
         assert!(!diff.compared);
         assert_eq!(diff.diff, "");

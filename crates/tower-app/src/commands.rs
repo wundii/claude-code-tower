@@ -19,9 +19,11 @@ use tower_core::dictation::{
     Dictated, DictationError, DictationSetup, ModelError, NotStored, Release, SpeechModel,
 };
 use tower_core::editor::EditorError;
+use tower_core::favorites::{Favorite, FavoriteError};
 use tower_core::file_view::FileView;
 use tower_core::git_changes::{DiscardError, FileDiff};
 use tower_core::git_stash::{Stash, StashContent};
+use tower_core::i18n::Locale;
 use tower_core::project::{Project, ProjectError};
 use tower_core::resume::search::SearchResult;
 use tower_core::resume::{ResumableSession, TimelineEntry, ToolCall};
@@ -108,6 +110,11 @@ pub fn bridge() -> Builder<tauri::Wry> {
             choose_speech_model,
             remove_speech_model,
             set_dictation_release,
+            set_dictation_language,
+            list_favorites,
+            add_favorite,
+            remove_favorite,
+            check_favorite,
             list_templates,
             add_template,
             rename_template,
@@ -516,8 +523,13 @@ pub fn load_session_activity(core: State<'_, Core>, project_path: String) -> Vec
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
-pub fn load_file_diff(core: State<'_, Core>, session_id: String, path: String) -> Option<FileDiff> {
-    core.session_file_diff(&session_id, &path)
+pub fn load_file_diff(
+    core: State<'_, Core>,
+    session_id: String,
+    path: String,
+    since_branch: bool,
+) -> Option<FileDiff> {
+    core.session_file_diff(&session_id, &path, since_branch)
 }
 
 /// Puts a file of a session back to the state of the last commit.
@@ -923,6 +935,59 @@ pub fn remove_speech_model(core: State<'_, Core>, model: SpeechModel) -> Result<
 #[specta::specta]
 pub fn set_dictation_release(core: State<'_, Core>, release: Release) -> Result<(), NotStored> {
     core.set_dictation_release(release)
+}
+
+/// Sets the language the user speaks when dictating.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn set_dictation_language(core: State<'_, Core>, language: Locale) -> Result<(), NotStored> {
+    core.set_dictation_language(language)
+}
+
+/// The answers the user kept, the one kept last first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command]
+#[specta::specta]
+pub fn list_favorites(core: State<'_, Core>) -> Vec<Favorite> {
+    core.favorites()
+}
+
+/// Keeps an answer of a session and returns all favorites.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn add_favorite(
+    core: State<'_, Core>,
+    session_id: String,
+    text: String,
+) -> Result<Vec<Favorite>, FavoriteError> {
+    core.add_favorite(&session_id, &text)
+}
+
+/// Removes an answer from the favorites and returns those that are left.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn remove_favorite(
+    core: State<'_, Core>,
+    session_id: String,
+    text: String,
+) -> Result<Vec<Favorite>, FavoriteError> {
+    core.remove_favorite(&session_id, &text)
+}
+
+/// Says whether the session of a favorite can be shown, or why not.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn check_favorite(
+    core: State<'_, Core>,
+    project_path: String,
+    account: String,
+    session_id: String,
+) -> Result<(), FavoriteError> {
+    core.check_favorite(Path::new(&project_path), &account, &session_id)
 }
 
 /// The user's templates, in the order they were added.

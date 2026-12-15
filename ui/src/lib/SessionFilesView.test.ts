@@ -27,6 +27,22 @@ async function show(sessionId = 'beispiel-1') {
   return { bridge, files, onOpenFile, onOpenInEditor, onShowCommand };
 }
 
+/** Narrows the list with the button of this text and count. */
+async function filterBy(text: string, count: number) {
+  const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
+  await fireEvent.click(filters.getByRole('button', { name: new RegExp(`^${text}\\s*${count}$`) }));
+}
+
+const BRANCH = t('files.filter.branch', { name: 'main' });
+
+function listed(): (string | null)[] {
+  return [...document.querySelectorAll('.file .name')].map((name) => name.textContent);
+}
+
+function letter(name: string): string | null | undefined {
+  return row(name).querySelector('.letter')?.textContent;
+}
+
 function row(name: string): HTMLElement {
   return screen.getByText(name, { selector: '.name' }).closest('button')!;
 }
@@ -40,6 +56,8 @@ describe('SessionFilesView', () => {
     expect(row('befehle.md').textContent).toContain(t('files.action.created'));
     expect(row('befehle.md').textContent).toContain(t('files.git.untracked'));
     expect(row('notizen.txt').textContent).toContain(t('files.action.deleted'));
+    expect(screen.queryByText('Makefile', { selector: '.name' })).toBeNull();
+    await filterBy(t('files.filter.read'), 1);
     expect(row('Makefile').textContent).toContain(t('files.action.read'));
   });
 
@@ -49,7 +67,7 @@ describe('SessionFilesView', () => {
     expect(row('README.md').textContent).toContain(
       t('files.conflict', { sessions: 'Schreib Tests für die Projektliste' }),
     );
-    expect(row('Makefile').textContent).not.toContain('Schreib Tests');
+    expect(row('docker-compose.yml').textContent).not.toContain('Schreib Tests');
   });
 
   it('shows the diff of the file that is picked', async () => {
@@ -64,8 +82,9 @@ describe('SessionFilesView', () => {
 
   it('says that a file does not differ from the last commit', async () => {
     await show();
+    await filterBy(t('files.filter.read'), 1);
 
-    expect(screen.getByText(t('files.diff.none'))).toBeTruthy();
+    await waitFor(() => expect(screen.getByText(t('files.diff.none'))).toBeTruthy());
   });
 
   it('shows what the session wrote to a file whose change is committed already', async () => {
@@ -82,29 +101,23 @@ describe('SessionFilesView', () => {
     expect(onShowCommand).toHaveBeenCalledWith('t5b');
   });
 
-  it('lists the files only Git names as changed, apart and with a note', async () => {
+  it('lists the files only Git names as changed with a note', async () => {
     await show();
+    expect(screen.queryByText('CHANGELOG.md', { selector: '.name' })).toBeNull();
 
-    expect(row('CHANGELOG.md').querySelector('.letter')?.textContent).toBe('?');
-
+    await filterBy(t('files.filter.uncommitted'), 6);
     await fireEvent.click(row('CHANGELOG.md'));
 
     await waitFor(() =>
       expect(document.querySelector('.diff')?.textContent).toContain('Befehle des Makefiles'),
     );
+    expect(letter('CHANGELOG.md')).toBe('M');
     expect(screen.getByText(t('files.other_hint'))).toBeTruthy();
-
-    const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
-    await fireEvent.click(
-      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.git')}\\s*3$`) }),
-    );
-
-    expect(screen.queryByText('README.md', { selector: '.name' })).toBeNull();
-    expect(row('CHANGELOG.md')).toBeTruthy();
   });
 
   it('hides the files Git ignores until the user asks for them', async () => {
     await show();
+    await filterBy(t('files.filter.read'), 1);
     const ignored = screen.getByRole('button', {
       name: new RegExp(`^${t('files.filter.ignored')}\\s*1$`),
     });
@@ -195,51 +208,61 @@ describe('SessionFilesView', () => {
   it('marks each file with a letter for what the session did to it', async () => {
     await show();
 
-    const letter = (name: string) => row(name).querySelector('.letter')?.textContent;
     expect(letter('README.md')).toBe('M');
     expect(letter('befehle.md')).toBe('N');
     expect(letter('notizen.txt')).toBe('D');
+    await filterBy(t('files.filter.read'), 1);
     expect(letter('Makefile')).toBe('·');
   });
 
-  it('narrows the files to the changed and to the read ones', async () => {
-    await show();
-    const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
-    expect(
-      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.all')}\\s*8$`) }),
-    ).toBeTruthy();
+  it('begins with what the session changed and narrows to what it read', async () => {
+    const { files } = await show();
 
-    await fireEvent.click(
-      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.read')}\\s*1$`) }),
-    );
+    expect(listed()).toEqual(['befehle.md', 'docker-compose.yml', 'notizen.txt', 'README.md']);
+    expect(files.selected?.shownPath).toBe('README.md');
 
-    expect(screen.queryByText('README.md', { selector: '.name' })).toBeNull();
-    expect(row('Makefile')).toBeTruthy();
+    await filterBy(t('files.filter.read'), 1);
 
-    await fireEvent.click(
-      filters.getByRole('button', { name: new RegExp(`^${t('files.filter.changed')}\\s*4$`) }),
-    );
-
-    expect(screen.queryByText('Makefile', { selector: '.name' })).toBeNull();
-    expect(row('README.md')).toBeTruthy();
+    expect(listed()).toEqual(['Makefile']);
+    expect(files.selected?.shownPath).toBe('Makefile');
   });
 
   it('narrows the files to those that still differ from the last commit', async () => {
     await show();
-    const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
 
-    await fireEvent.click(
-      filters.getByRole('button', {
-        name: new RegExp(`^${t('files.filter.uncommitted')}\\s*6$`),
-      }),
+    await filterBy(t('files.filter.uncommitted'), 6);
+
+    expect(listed()).toEqual([
+      'skizze.svg',
+      'befehle.md',
+      'ProjectList.test.ts',
+      'CHANGELOG.md',
+      'notizen.txt',
+      'README.md',
+    ]);
+  });
+
+  it('shows everything the branch changed, also what is committed', async () => {
+    await show();
+
+    await filterBy(BRANCH, 7);
+    await fireEvent.click(row('Makefile'));
+
+    await waitFor(() =>
+      expect(document.querySelector('.diff')?.textContent).toContain('Zeigt alle Befehle'),
     );
-
-    expect(row('README.md')).toBeTruthy();
-    expect(row('befehle.md')).toBeTruthy();
-    expect(row('notizen.txt')).toBeTruthy();
-    expect(row('CHANGELOG.md')).toBeTruthy();
-    expect(screen.queryByText('Makefile', { selector: '.name' })).toBeNull();
+    expect(letter('Makefile')).toBe('M');
     expect(screen.queryByText('docker-compose.yml', { selector: '.name' })).toBeNull();
+  });
+
+  it('offers no discard next to the comparison with the branch', async () => {
+    await show();
+    const discard = () => screen.queryByRole('button', { name: t('files.discard.open') });
+    expect(discard()).toBeTruthy();
+
+    await filterBy(BRANCH, 7);
+
+    expect(discard()).toBeNull();
   });
 
   it('counts the lines that came and went above the diff', async () => {

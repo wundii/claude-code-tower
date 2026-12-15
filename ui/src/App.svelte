@@ -9,6 +9,9 @@
   import EmptyState from './lib/EmptyState.svelte';
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
   import FileViewer from './lib/FileViewer.svelte';
+  import FavoritesDialog from './lib/FavoritesDialog.svelte';
+  import FavoritesList from './lib/FavoritesList.svelte';
+  import type { FavoritesState } from './lib/favorites.svelte';
   import GlobalSearchDialog from './lib/GlobalSearchDialog.svelte';
   import type { GlobalSearchState } from './lib/globalSearch.svelte';
   import type { SessionSearchState } from './lib/sessionSearch.svelte';
@@ -79,6 +82,7 @@
     plugins,
     search,
     globalSearch,
+    favorites,
     overview,
     collapsedProjects,
     textSize,
@@ -116,6 +120,8 @@
     search: SessionSearchState;
     /** The search over all sessions. */
     globalSearch: GlobalSearchState;
+    /** The answers the user kept. */
+    favorites: FavoritesState;
     /** What the overview of a project shows besides its sessions. */
     overview: ProjectOverviewState;
     /** Which projects of the side bar are collapsed. */
@@ -219,6 +225,7 @@
     timeline: 'timeline.open',
     files: 'files.open',
     commands: 'views.commands',
+    favorites: 'favorites.title',
   };
 
   /** How long one view of a session takes to slide to the next. */
@@ -255,8 +262,8 @@
     if (keep) void sessions.rename(id, newName);
   }
 
-  // A view reads what it shows when it comes up: the timeline anew each time, the files once
-  // per session (they follow the session by themselves from then on).
+  // A view reads what it shows when it comes up: both anew each time, since
+  // files change without the session, too.
   const shownId = $derived(sessions.selectedId);
   const shownView = $derived(views.view);
 
@@ -270,9 +277,10 @@
 
       const title = session.title ?? t('sessions.untitled');
       if (view === 'timeline') void sessionTimeline.openSession(session, title);
-      if ((view === 'timeline' || view === 'files') && sessionFiles.sessionId !== session.id) {
-        void sessionFiles.open(session, title);
-      }
+      if (view !== 'timeline' && view !== 'files') return;
+
+      if (sessionFiles.sessionId !== session.id) void sessionFiles.open(session, title);
+      else if (view === 'files') void sessionFiles.refresh();
     });
   });
 
@@ -301,11 +309,12 @@
   }
 </script>
 
-<!-- A branch may have changed while the user was in another window. -->
+<!-- A branch or files may have changed while the user was in another window. -->
 <svelte:window
   onfocus={() => {
     void projects.load();
     void usage.load();
+    if (views.view === 'files') void sessionFiles.refresh();
   }}
   onkeydown={onShortcut}
 />
@@ -322,6 +331,7 @@
         { label: t('projects.add'), run: () => void projects.addFromDialog() },
         { label: t('timeline.title.all'), run: () => void timeline.openAll() },
         { label: t('search.all.title'), run: () => globalSearch.open() },
+        { label: t('favorites.title'), run: () => favorites.open() },
         { label: t('accounts.manage'), run: () => void accounts.show() },
         ...(dictationSetup
           ? [{ label: t('dictation.setup.menu'), run: () => void dictationSetup.show() }]
@@ -500,6 +510,7 @@
               locale={shell.locale}
               modes={shell.permissionModes}
               {search}
+              {favorites}
               {t}
               aside={views.view !== 'conversation'}
               {dictation}
@@ -524,7 +535,7 @@
                       onShowCommand={(toolId) => sessions.showToolCall(toolId)}
                       onShowFile={(path) => {
                         views.show('files');
-                        void sessionFiles.select(path);
+                        void sessionFiles.reveal(path);
                       }}
                     />
                   {:else if views.view === 'files'}
@@ -538,6 +549,17 @@
                       onOpenInEditor={(path, projectPath) =>
                         void file.openInEditor(path, projectPath)}
                     />
+                  {:else if views.view === 'favorites'}
+                    <section class="view" aria-label={t('favorites.title')}>
+                      <FavoritesList
+                        {favorites}
+                        items={favorites.ofSession(session.id)}
+                        empty={t('favorites.empty_session')}
+                        locale={shell.locale}
+                        {t}
+                        listWidth={viewListWidth}
+                      />
+                    </section>
                   {:else}
                     <CommandsView
                       {sessions}
@@ -635,6 +657,19 @@
 
 {#if globalSearch.shown}
   <GlobalSearchDialog search={globalSearch} locale={shell.locale} {t} canOpen={canOpenFound} />
+{/if}
+
+{#if favorites.shown}
+  <FavoritesDialog {favorites} sessionId={sessions.selectedId} locale={shell.locale} {t} />
+{/if}
+{#if favorites.asking !== null}
+  <ConfirmDialog
+    text={t('favorites.confirm')}
+    confirmLabel={t('favorites.remove')}
+    cancelLabel={t('dialog.cancel')}
+    onConfirm={() => void favorites.confirmRemove()}
+    onCancel={() => favorites.cancelRemove()}
+  />
 {/if}
 
 {#if stashes.project !== null}

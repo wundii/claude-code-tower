@@ -11,6 +11,7 @@ use crate::conversation::Entry;
 use crate::dictation::Dictation;
 use crate::editor::{Editor, EditorError};
 use crate::environment::Environment;
+use crate::favorites::KeptFavorites;
 use crate::file_system::FileSystem;
 use crate::file_view::{self, FileView};
 use crate::git_stash::{self, GitRunner, Stash, StashContent};
@@ -37,6 +38,7 @@ use crate::window_size::{KeptWindowSize, WindowSize};
 mod accounts;
 mod composer;
 mod dictation;
+mod favorites;
 mod files;
 mod search;
 mod usage;
@@ -64,6 +66,8 @@ pub struct Core {
     claude_folder: PathBuf,
     window_size: KeptWindowSize,
     templates: KeptTemplates,
+    favorites: KeptFavorites,
+    now: Now,
     /// Not there where nothing can be recorded, e.g. in tests.
     dictation: Option<Dictation>,
 }
@@ -137,13 +141,14 @@ impl Core {
             session_events,
             resumable.clone(),
             new_session_id,
-            now,
+            now.clone(),
             store,
         )
         .with_terminals(terminals);
 
         let window_size = KeptWindowSize::load(file_system.as_ref(), &folder.join(WINDOW_FILE));
         let templates = KeptTemplates::load(file_system.clone(), &folder.join(TEMPLATES_FILE));
+        let favorites = KeptFavorites::load(file_system.clone(), &folder.join(FAVORITES_FILE));
 
         Ok(Core {
             claude,
@@ -151,6 +156,8 @@ impl Core {
             wall_clock: Arc::new(NoWallClock),
             window_size,
             templates,
+            favorites,
+            now,
             version: version.to_string(),
             development: false,
             locale,
@@ -633,6 +640,7 @@ const USAGE_FILE: &str = "usage.json";
 const ACCOUNTS_FILE: &str = "accounts.json";
 const WINDOW_FILE: &str = "window.json";
 const TEMPLATES_FILE: &str = "templates.json";
+const FAVORITES_FILE: &str = "favorites.json";
 const SLASH_COMMANDS_FILE: &str = "slash-commands.json";
 const SESSION_NAMES_FILE: &str = "session-names.json";
 

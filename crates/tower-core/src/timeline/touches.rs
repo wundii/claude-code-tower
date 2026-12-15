@@ -5,12 +5,18 @@
 //! touched nothing: a `Read` of a file that is not there and an `Edit` that did not apply
 //! leave no trace here. For a command line with several commands that means its deletions
 //! are left out as soon as any of its commands failed.
+//!
+//! What changed while a Bash command ran is told by Claude Code with the result of the
+//! command ([`crate::bash_changes`]). That counts even if the command failed, and it may be
+//! the work of somebody else who wrote to the file in the same moment.
 
 use std::collections::HashMap;
 
 use serde::Serialize;
 use serde_json::Value;
 use specta::Type;
+
+use crate::bash_changes::{self, FileChange};
 
 use super::{TimelineEvent, TimelineKind, time, timeline};
 
@@ -39,13 +45,16 @@ pub struct FileTouch {
     pub action: FileAction,
     /// When, in seconds since 1970 (UTC). `None` if the transcript line has no time.
     pub at_seconds: Option<u32>,
+    /// Only known from the files that changed while a Bash command ran.
+    pub during_command: bool,
 }
 
-/// All touches of files in a transcript: first the reads, then the writes, each oldest
-/// first.
+/// All touches of files in a transcript: first the reads, then the writes, then what changed
+/// during Bash commands, each oldest first.
 pub fn file_touches(transcript: &str) -> Vec<FileTouch> {
     let mut touches = reads(transcript);
     touches.extend(timeline(transcript).iter().filter_map(write));
+    touches.extend(during_commands(transcript));
 
     touches
 }
@@ -66,7 +75,38 @@ fn write(event: &TimelineEvent) -> Option<FileTouch> {
         path: event.subject.clone(),
         action,
         at_seconds: event.at_seconds,
+        during_command: false,
     })
+}
+
+/// The files that changed while a Bash command ran, at the time of its result.
+fn during_commands(transcript: &str) -> Vec<FileTouch> {
+    let mut touches = Vec::new();
+    for line in transcript
+        .lines()
+        .filter(|line| line.contains("bashEditDiff"))
+    {
+        let Ok(entry) = serde_json::from_str::<Value>(line) else {
+            continue;
+        };
+        let at_seconds = entry["timestamp"]
+            .as_str()
+            .and_then(time::seconds_since_1970);
+
+        let changed = bash_changes::every_file(&entry["toolUseResult"]);
+        touches.extend(changed.into_iter().map(|(path, change)| FileTouch {
+            path: path.to_string(),
+            action: match change {
+                FileChange::Created => FileAction::Created,
+                FileChange::Edited => FileAction::Changed,
+                FileChange::Deleted => FileAction::Deleted,
+            },
+            at_seconds,
+            during_command: true,
+        }));
+    }
+
+    touches
 }
 
 /// The files the `Read` tool was called for and did not fail on, oldest first.
@@ -122,6 +162,7 @@ fn read_call<'block>(entry: &Value, block: &'block Value) -> Option<(&'block str
         at_seconds: entry["timestamp"]
             .as_str()
             .and_then(time::seconds_since_1970),
+        during_command: false,
     };
 
     Some((tool_id, touch))
@@ -162,7 +203,49 @@ mod tests {
             path: path.to_string(),
             action,
             at_seconds: Some(TIME_IN_SECONDS),
+            during_command: false,
         }
+    }
+
+    #[test]
+    fn what_changed_while_a_command_ran_is_touched_even_if_the_command_failed() {
+        let many: Vec<String> = (0..30).map(|number| format!("/work/{number}.rs")).collect();
+        let mut named = vec!["/work/CHANGELOG.md", "/work/new.png", "/work/old.png"];
+        named.extend(many.iter().map(String::as_str));
+        let transcript = [
+            call("t1", "Bash", &json!({"command": "python3 edit.py"})),
+            json!({
+                "type": "user",
+                "timestamp": TIME,
+                "message": {"content": [
+                    {"type": "tool_result", "tool_use_id": "t1", "content": "x", "is_error": true},
+                ]},
+                "toolUseResult": {"bashEditDiff": {
+                    "files": [{"filePath": "/work/CHANGELOG.md", "hunks": []}],
+                    "changedFiles": named,
+                    "createdFiles": ["/work/new.png"],
+                    "deletedFiles": ["/work/old.png"],
+                }},
+            })
+            .to_string(),
+        ]
+        .join("\n");
+
+        let touches = file_touches(&transcript);
+
+        let during = |path, action| FileTouch {
+            during_command: true,
+            ..touch(path, action)
+        };
+        assert_eq!(touches.len(), 33);
+        assert_eq!(
+            touches[..3],
+            [
+                during("/work/CHANGELOG.md", FileAction::Changed),
+                during("/work/new.png", FileAction::Created),
+                during("/work/old.png", FileAction::Deleted),
+            ]
+        );
     }
 
     #[test]

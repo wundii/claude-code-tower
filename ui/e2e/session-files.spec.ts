@@ -12,6 +12,19 @@ test('the files of a session, with the diff of a changed one', async ({ page }) 
   await expect(page).toHaveScreenshot('session-files.png');
 });
 
+test('everything the branch changed, also what is committed', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
+  const files = page.getByRole('region', { name: 'Dateien' });
+
+  await files.getByRole('button', { name: /^Branch ab main/ }).click();
+  await files.getByRole('button', { name: /^Makefile/ }).click();
+
+  await expect(files.getByText('# Zeigt alle Befehle.')).toBeVisible();
+  await expect(page).toHaveScreenshot('session-files-branch.png');
+});
+
 test('a file without a diff shows what the session wrote to it', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').click();

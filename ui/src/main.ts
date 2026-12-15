@@ -6,6 +6,7 @@ import { DictationState, dictationErrorText } from './lib/dictation.svelte';
 import { DictationKeyState } from './lib/dictationKey.svelte';
 import { DictationSendingState } from './lib/dictationSending.svelte';
 import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svelte';
+import { favoriteErrorText, FavoritesState } from './lib/favorites.svelte';
 import { bashChangesSwitch } from './lib/keptSwitch.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
@@ -135,6 +136,11 @@ const globalSearch = new GlobalSearchState(bridge, (picked) => {
     toasts.show('error', t('search.all.error')),
   );
 });
+const favorites = new FavoritesState(
+  bridge,
+  { projects, sessions, views, untitled: t('sessions.untitled') },
+  (error) => toasts.show('error', favoriteErrorText(t, error)),
+);
 const sessionFiles = new SessionFilesState(bridge, () =>
   toasts.show('error', t('files.discard.error')),
 );
@@ -148,7 +154,13 @@ bridge.onSessionChanged((session) => {
   void conflicts.sessionChanged(session);
 });
 bridge.onSessionClosed((sessionId) => void conflicts.sessionClosed(sessionId));
-await Promise.all([projects.load(), sessions.load(), usage.load(), conflicts.load()]);
+await Promise.all([
+  projects.load(),
+  sessions.load(),
+  usage.load(),
+  conflicts.load(),
+  favorites.load(),
+]);
 conflicts.remember(sessions.list);
 
 const newSession = new NewSessionState(bridge, (choice) => {
@@ -180,6 +192,7 @@ export default mount(App, {
     plugins,
     search,
     globalSearch,
+    favorites,
     overview,
     collapsedProjects,
     textSize,

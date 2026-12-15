@@ -7,16 +7,20 @@
   import { diffLines, firstLines, heightOf } from './diffLines';
   import type { Translate } from './i18n';
   import { whenInSight } from './inSight';
+  import { changedLines } from './sessionSearch';
   import { pathInProject } from './timelineKinds';
 
   let {
     changes,
     projectPath,
+    query = '',
     t,
     onOpenFile,
   }: {
     changes: BashChanges;
     projectPath: string;
+    /** The text the search stands at here. What holds it is opened and stays so. */
+    query?: string;
     t: Translate;
     /** Shows the file in the viewer. */
     onOpenFile: (path: string) => void;
@@ -56,6 +60,21 @@
     }),
   );
   const hidden = $derived(changes.files.length - files.length);
+
+  $effect(() => {
+    const wanted = query.toLowerCase();
+    if (wanted.trim() === '') return;
+
+    changes.files.forEach((file, index) => {
+      const hits = changedLines(file).map((line) => line.toLowerCase().includes(wanted));
+      const drawn = file.change === 'deleted' ? 0 : FIRST_LINES;
+      const inPath = pathInProject(file.path, projectPath).toLowerCase().includes(wanted);
+
+      if (index >= FIRST_FILES && (inPath || hits.includes(true))) allFiles = true;
+      if (hits.includes(true)) seen[file.path] = true;
+      if (hits.includes(true, drawn)) opened[file.path] = true;
+    });
+  });
 </script>
 
 <ul class="changes">

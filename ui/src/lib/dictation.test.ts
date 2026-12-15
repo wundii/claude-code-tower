@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createExampleBridge, type Dictated } from './bridge';
-import { DictationState, dictationErrorText, HINT_MS, spaced } from './dictation.svelte';
+import {
+  DictationState,
+  dictationErrorText,
+  HINT_MS,
+  SEND_DELAY_MS,
+  spaced,
+  withoutSendWord,
+} from './dictation.svelte';
 import { createTranslate } from './i18n';
 
 const SESSION = 'beispiel-1';
@@ -49,7 +56,7 @@ describe('dictation', () => {
   it('hands over what was understood, with the session the user spoke for', async () => {
     const { dictation, bridge, take } = setUp();
     const stopped = vi.spyOn(bridge, 'stopDictation');
-    stopped.mockResolvedValue({ kind: 'text', text: 'Ja.' });
+    stopped.mockResolvedValue({ kind: 'text', text: 'Ja.', sendWord: 'senden' });
 
     dictation.press(SESSION);
     vi.advanceTimersByTime(2000);
@@ -57,7 +64,7 @@ describe('dictation', () => {
     await dictation.release();
 
     expect(stopped).toHaveBeenCalledWith(2000);
-    expect(take).toHaveBeenCalledWith('Ja.', SESSION, false);
+    expect(take).toHaveBeenCalledWith('Ja.', SESSION, false, null);
     expect(dictation.phase).toBe('ready');
   });
 
@@ -68,7 +75,7 @@ describe('dictation', () => {
     dictation.press(SESSION);
     await dictation.release();
 
-    expect(unseen).toHaveBeenCalledWith(expect.any(String), SESSION, false);
+    expect(unseen).toHaveBeenCalledWith(expect.any(String), SESSION, false, null);
   });
 
   it.each([
@@ -112,7 +119,7 @@ describe('dictation', () => {
     dictation.press(SESSION);
     const released = dictation.release();
     await dictation.cancel();
-    answer.resolve({ kind: 'text', text: 'zu spät' });
+    answer.resolve({ kind: 'text', text: 'zu spät', sendWord: 'senden' });
     await released;
 
     expect(cancelled).toHaveBeenCalled();
@@ -186,7 +193,7 @@ describe('sending at once', () => {
     dictation.press(SESSION);
     await dictation.release(true);
 
-    expect(take).toHaveBeenCalledWith(expect.any(String), SESSION, true);
+    expect(take).toHaveBeenCalledWith(expect.any(String), SESSION, true, null);
   });
 
   it('does not send what the user did not end', async () => {
@@ -195,7 +202,7 @@ describe('sending at once', () => {
     dictation.press(SESSION);
     await dictation.release();
 
-    expect(take).toHaveBeenCalledWith(expect.any(String), SESSION, false);
+    expect(take).toHaveBeenCalledWith(expect.any(String), SESSION, false, null);
   });
 
   it('does not send a message the user wrote on meanwhile', async () => {
@@ -206,10 +213,10 @@ describe('sending at once', () => {
     dictation.press(SESSION);
     const released = dictation.release(true);
     dictation.messageChanged();
-    answer.resolve({ kind: 'text', text: 'Ja.' });
+    answer.resolve({ kind: 'text', text: 'Ja.', sendWord: 'senden' });
     await released;
 
-    expect(take).toHaveBeenCalledWith('Ja.', SESSION, false);
+    expect(take).toHaveBeenCalledWith('Ja.', SESSION, false, null);
   });
 
   it('sends a message that was changed before the key was let go', async () => {
@@ -219,7 +226,105 @@ describe('sending at once', () => {
     dictation.messageChanged();
     await dictation.release(true);
 
-    expect(take).toHaveBeenCalledWith(expect.any(String), SESSION, true);
+    expect(take).toHaveBeenCalledWith(expect.any(String), SESSION, true, null);
+  });
+});
+
+describe('the word that sends', () => {
+  function setUpSaying(text: string) {
+    const shown = setUp();
+    vi.spyOn(shown.bridge, 'stopDictation').mockResolvedValue({
+      kind: 'text',
+      text,
+      sendWord: 'senden',
+    });
+
+    return shown;
+  }
+
+  it.each([
+    ['Mach einen Commit. Senden.', 'Mach einen Commit.'],
+    ['Mach einen Commit, senden!', 'Mach einen Commit'],
+    ['Geht das? Senden?', 'Geht das?'],
+    ['Ja senden', 'Ja'],
+    ['Senden.', ''],
+    ['Bitte absenden.', null],
+    ['Senden ist kaputt.', null],
+    ['Ja.', null],
+  ])('in %j leaves %j', (text, expected) => {
+    expect(withoutSendWord(text, 'senden')).toBe(expected);
+  });
+
+  it('hands over the text with and without the word', async () => {
+    const { dictation, take } = setUpSaying('Ja, senden.');
+
+    dictation.press(SESSION);
+    await dictation.release(true);
+
+    expect(take).toHaveBeenCalledWith('Ja, senden.', SESSION, false, 'Ja');
+  });
+
+  it('does not count when the user did not end the recording', async () => {
+    const { dictation, take } = setUpSaying('Ja, senden.');
+
+    dictation.press(SESSION);
+    await dictation.release();
+
+    expect(take).toHaveBeenCalledWith('Ja, senden.', SESSION, false, null);
+  });
+
+  it('does not send a message the user wrote on meanwhile', async () => {
+    const { dictation, take } = setUpSaying('Ja, senden.');
+
+    dictation.press(SESSION);
+    const released = dictation.release(true);
+    dictation.messageChanged();
+    await released;
+
+    expect(take).toHaveBeenCalledWith('Ja, senden.', SESSION, false, null);
+  });
+
+  it('is part of the text when every dictation is sent', async () => {
+    const { dictation, take } = setUpSaying('Der Knopf heißt Senden.');
+    dictation.sending.toggle();
+
+    dictation.press(SESSION);
+    await dictation.release(true);
+
+    expect(take).toHaveBeenCalledWith('Der Knopf heißt Senden.', SESSION, true, null);
+  });
+});
+
+describe('a message that goes out in a moment', () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
+  it('is sent once the time to stop it is over', () => {
+    const { dictation } = setUp();
+    const send = vi.fn();
+
+    dictation.sendSoon(send);
+    vi.advanceTimersByTime(SEND_DELAY_MS - 1);
+    expect(dictation.soon).toBe(true);
+    expect(send).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(dictation.soon).toBe(false);
+  });
+
+  it('stays when it is held back or the user speaks on', () => {
+    const { dictation } = setUp();
+    const send = vi.fn();
+
+    dictation.sendSoon(send);
+    dictation.holdBack();
+    dictation.sendSoon(send);
+    dictation.press(SESSION);
+    vi.advanceTimersByTime(SEND_DELAY_MS);
+
+    expect(send).not.toHaveBeenCalled();
+    expect(dictation.soon).toBe(false);
   });
 });
 

@@ -43,6 +43,36 @@ describe('findMatches', () => {
     expect(findMatches(ENTRIES, 'linting', 'all')).toEqual([0, 1]);
   });
 
+  it('finds the files a Bash command changed and what changed in them', () => {
+    const entry: Entry = {
+      ...(ENTRIES.find((candidate) => candidate.kind === 'tool') as Extract<
+        Entry,
+        { kind: 'tool' }
+      >),
+      changes: {
+        files: [
+          {
+            path: '/work/src/regeln.ts',
+            change: 'edited',
+            language: 'typescript',
+            diff: '@@ -1,1 +1,1 @@\n-const streng = false;\n+const streng = true;\n',
+            added: 1,
+            removed: 1,
+          },
+        ],
+        more: 0,
+      },
+    };
+
+    expect(findMatches([entry], 'src/regeln', 'all', '/work')).toEqual([0]);
+    expect(findMatches([entry], 'streng = true', 'all', '/work')).toEqual([0]);
+    // Neither the signs of the diff nor the folder of the project are shown.
+    expect(findMatches([entry], '+const', 'all', '/work')).toEqual([]);
+    expect(findMatches([entry], '/work/', 'all', '/work')).toEqual([]);
+    expect(findMatches([entry], 'streng', 'prompts', '/work')).toEqual([]);
+    expect(findMatches([entry], 'streng', 'all')).toEqual([]);
+  });
+
   it('finds the text in the name and the summary of a tool call and of a permission', () => {
     expect(findMatches(ENTRIES, 'bash pnpm', 'all')).toEqual([2]);
     expect(findMatches(ENTRIES, 'eslintrc', 'all')).toEqual([3]);

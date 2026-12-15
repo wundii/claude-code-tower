@@ -14,6 +14,8 @@
 //! - A file the session deleted is only listed as deleted while it is gone: if the session
 //!   wrote it again afterwards, or Git sees it again (new or changed), the deletion is left
 //!   out.
+//! - A file only known from what changed while a Bash command ran counts as written by the
+//!   session, but its change cannot be discarded: somebody else may have made it meanwhile.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,6 +33,9 @@ use crate::timeline::{FileAction, FileTouch};
 pub struct SessionFiles {
     /// Claude is working in the session, so no change can be discarded right now.
     pub at_work: bool,
+    /// The branch the one that is checked out was made from. `None` on the main branch and
+    /// where that is not known.
+    pub branch_start: Option<String>,
     pub files: Vec<SessionFile>,
 }
 
@@ -49,6 +54,8 @@ pub struct SessionFile {
     pub touched_seconds: Option<u32>,
     /// How it differs from the last commit. `None` for a file outside the session's folder.
     pub git: Option<GitState>,
+    /// How it differs from where the branch began, committed or not. `None` if it does not.
+    pub branch: Option<GitState>,
     /// Its change can be discarded: Git can bring back what the last commit holds.
     pub discardable: bool,
     /// The other sessions in the same folder that wrote to it, if this session wrote to it
@@ -108,6 +115,14 @@ impl SessionTouches {
             .collect()
     }
 
+    /// Whether a tool call names the file (its whole path), so that it is not only known from
+    /// what changed while a Bash command ran.
+    pub fn touched_itself(&self, path: &str) -> bool {
+        self.touches
+            .iter()
+            .any(|touch| !touch.during_command && whole_path(&self.folder, &touch.path) == path)
+    }
+
     /// How many files the session wrote to, each counted once.
     pub fn changed_files(&self) -> u32 {
         u32::try_from(self.written().len()).unwrap_or(u32::MAX)
@@ -156,6 +171,7 @@ pub fn files(
         if !deleted_last || is_there(file.git) {
             file.actions.retain(|action| *action != FileAction::Deleted);
         }
+        file.discardable = file.discardable && session.touched_itself(path);
     }
 
     let written_by_others: Vec<(OtherSession, BTreeSet<String>)> = others
@@ -181,8 +197,7 @@ pub fn files(
 }
 
 /// Adds the files of the folder that differ from the last commit though the session is not
-/// known to have touched them: its transcript only tells of what the file tools did, not of
-/// what a script wrote. They have no action, stand after the session's files, and may as
+/// known to have touched them, e.g. because a command in the background wrote them. They have no action, stand after the session's files, and may as
 /// well be the work of somebody else. `changed` names them from the folder on.
 pub fn with_changed(
     mut files: Vec<SessionFile>,
@@ -202,6 +217,7 @@ pub fn with_changed(
             actions: Vec::new(),
             touched_seconds: None,
             git: Some(*state),
+            branch: None,
             // Only what the session wrote can be discarded from its view.
             discardable: false,
             also_changed_by: Vec::new(),
@@ -209,6 +225,50 @@ pub fn with_changed(
     }
 
     files
+}
+
+/// Says of each file how it differs from where the branch began, and adds those the list does
+/// not have yet. `since` names them from the folder on.
+pub fn with_branch(
+    mut files: Vec<SessionFile>,
+    folder: &Path,
+    status: &GitStatus,
+    since: &[(String, GitState)],
+) -> Vec<SessionFile> {
+    let positions: BTreeMap<String, usize> = files
+        .iter()
+        .enumerate()
+        .map(|(position, file)| (file.path.clone(), position))
+        .collect();
+
+    for (inside, state) in since {
+        let path = whole_path(folder, inside);
+        if let Some(position) = positions.get(&path) {
+            files[*position].branch = Some(*state);
+            continue;
+        }
+        files.push(SessionFile {
+            branch: Some(*state),
+            // Only what the session wrote can be discarded from its view.
+            discardable: false,
+            ..untouched(folder, path, status)
+        });
+    }
+
+    files
+}
+
+/// Leaves out the files that are no longer where the session touched them, e.g. because the
+/// user moved them. One that Git misses or that the session deleted itself stays.
+pub fn without_gone(files: Vec<SessionFile>, is_gone: impl Fn(&str) -> bool) -> Vec<SessionFile> {
+    files
+        .into_iter()
+        .filter(|file| {
+            file.git == Some(GitState::Deleted)
+                || file.actions.contains(&FileAction::Deleted)
+                || !is_gone(&file.path)
+        })
+        .collect()
 }
 
 /// The sessions that wrote to files another session in the same folder wrote to as well.
@@ -275,6 +335,7 @@ fn untouched(folder: &Path, path: String, status: &GitStatus) -> SessionFile {
         actions: Vec::new(),
         touched_seconds: None,
         git,
+        branch: None,
         discardable: git.is_some_and(GitState::can_be_discarded),
         also_changed_by: Vec::new(),
     }
@@ -310,7 +371,45 @@ mod tests {
             path: path.to_string(),
             action,
             at_seconds: Some(at_seconds),
+            during_command: false,
         }
+    }
+
+    #[test]
+    fn a_file_changed_during_a_command_is_changed_but_not_to_be_discarded() {
+        let during = |path, at_seconds| FileTouch {
+            during_command: true,
+            ..touch(path, FileAction::Changed, at_seconds)
+        };
+        let session = session(
+            "one",
+            vec![
+                touch("/work/tower/edited.rs", FileAction::Changed, 1),
+                during("/work/tower/edited.rs", 2),
+                during("/work/tower/CHANGELOG.md", 3),
+            ],
+        );
+
+        let files = files(&session, &status(&[" M CHANGELOG.md", " M edited.rs"]), &[]);
+
+        let seen: Vec<(&str, &[FileAction], bool)> = files
+            .iter()
+            .map(|file| {
+                (
+                    file.shown_path.as_str(),
+                    file.actions.as_slice(),
+                    file.discardable,
+                )
+            })
+            .collect();
+        assert_eq!(
+            seen,
+            [
+                ("CHANGELOG.md", &[FileAction::Changed][..], false),
+                ("edited.rs", &[FileAction::Changed][..], true),
+            ]
+        );
+        assert_eq!(session.changed_files(), 2);
     }
 
     fn session(session_id: &str, touches: Vec<FileTouch>) -> SessionTouches {

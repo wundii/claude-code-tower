@@ -29,6 +29,7 @@ import type {
   Session,
   SlashCommand,
   SearchResult,
+  Favorite,
   Template,
   TemplateError,
 } from './generated/bindings';
@@ -285,6 +286,8 @@ export function createExampleBridge(
     device: null,
     npuUnused: false,
     release: 'never',
+    language: 'de',
+    sendWord: 'senden',
   };
   const dictationListeners: (() => void)[] = [];
   const levelListeners: ((level: number) => void)[] = [];
@@ -356,6 +359,8 @@ export function createExampleBridge(
     sessionListeners.forEach((listener) => listener(changed));
     return changed;
   }
+
+  let favorites: Favorite[] = [];
 
   let templates: Template[] = options.empty ? [] : [...EXAMPLE_TEMPLATES];
 
@@ -830,11 +835,16 @@ export function createExampleBridge(
 
       return {
         files: sessionFiles.get(sessionId)?.files ?? [],
+        branchStart: sessionFiles.get(sessionId)?.branchStart ?? null,
         atWork: session.state === 'working' || session.state === 'needsYou',
       };
     },
 
-    loadFileDiff: async (_sessionId, path) => fileDiffs.get(path) ?? null,
+    loadFileDiff: async (_sessionId, path, sinceBranch) => {
+      const diffs = exampleSessionFiles.branchDiffs as Record<string, FileDiff>;
+
+      return (sinceBranch ? diffs[path] : fileDiffs.get(path)) ?? null;
+    },
 
     loadSessionActivity: async (projectPath) => {
       const ofProject = new Set(
@@ -917,7 +927,11 @@ export function createExampleBridge(
       levelListeners.forEach((listener) => listener(EXAMPLE_LEVEL));
     },
 
-    stopDictation: async () => ({ kind: 'text', text: EXAMPLE_DICTATED }),
+    stopDictation: async () => ({
+      kind: 'text',
+      text: EXAMPLE_DICTATED,
+      sendWord: dictationSetup.sendWord,
+    }),
 
     cancelDictation: async () => {},
 
@@ -962,9 +976,39 @@ export function createExampleBridge(
 
     onSpeechModelProgress: () => {},
 
+    setDictationLanguage: async (language) => {
+      const sendWord = language === 'de' ? 'senden' : 'send';
+      dictationSetup = { ...dictationSetup, language, sendWord };
+    },
+
     setDictationRelease: async (release) => {
       dictationSetup = { ...dictationSetup, release };
     },
+
+    listFavorites: async () => favorites,
+
+    addFavorite: async (sessionId, text) => {
+      const session = sessions.find((candidate) => candidate.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' };
+
+      const favorite: Favorite = {
+        sessionId,
+        projectPath: session.projectPath,
+        title: session.title,
+        account: sessionAccounts.get(sessionId) ?? EXAMPLE_MAIN_ACCOUNT.name,
+        text,
+        keptSeconds: Math.floor(Date.now() / 1000),
+      };
+      favorites = [favorite, ...favorites];
+      return favorites;
+    },
+
+    removeFavorite: async (sessionId, text) => {
+      favorites = favorites.filter((one) => one.sessionId !== sessionId || one.text !== text);
+      return favorites;
+    },
+
+    checkFavorite: async () => {},
 
     listTemplates: async () => [...templates],
 

@@ -125,6 +125,8 @@ pub struct SessionPlace {
     pub folder: PathBuf,
     /// Claude is working in it, or waits for the user in the middle of a turn.
     pub at_work: bool,
+    /// The name of the account the session runs on.
+    pub account: String,
     /// The transcripts of the account the session runs on.
     pub transcripts: ResumableSessions,
 }
@@ -620,6 +622,7 @@ impl Sessions {
                 title: live.session.title.clone(),
                 folder: live.folder.clone(),
                 at_work: live.at_work(),
+                account: live.account.clone(),
                 transcripts: self.shared.transcripts_of(live),
             })
             .collect()

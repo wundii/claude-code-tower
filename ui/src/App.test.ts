@@ -7,6 +7,7 @@ import { createExampleBridge, EXAMPLE_UPDATE } from './lib/bridge';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
+import { FavoritesState } from './lib/favorites.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { MemoryState } from './lib/memory.svelte';
@@ -58,6 +59,8 @@ async function props() {
     0,
   );
   const terminals = new TerminalsState(bridge, fakeScreens().create);
+  const views = new SessionViewState(sessions);
+  const favorites = new FavoritesState(bridge, { projects, sessions, views, untitled: 'Neu' });
 
   return {
     shell,
@@ -81,7 +84,8 @@ async function props() {
     overview: new ProjectOverviewState(bridge),
     collapsedProjects: new CollapsedProjectsState(),
     sessionTimeline: new TimelineState(bridge),
-    views: new SessionViewState(sessions),
+    views,
+    favorites,
     viewListWidth: new ViewListWidthState(),
     textSize: new TextSizeState(() => {}),
     windowFrame: bridge,
@@ -569,7 +573,7 @@ describe('App', () => {
     await fireEvent.click(await files.findByRole('button', { name: t('files.view') }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(await screen.findByRole('heading', { name: 'Makefile' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'README.md' })).toBeTruthy();
   });
 
   it('opens the search over all sessions from the menu and with Ctrl+Shift+F', async () => {
@@ -605,5 +609,54 @@ describe('App', () => {
     expect(all.projects.selectedPath).toBe('/home/beispiel/Projekte/fb-dashboard');
     const field = (await screen.findByLabelText(t('search.session.field'))) as HTMLInputElement;
     expect(field.value).toBe('limit');
+  });
+
+  it('keeps an answer, finds it in the dialog and leads back to it', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await all.sessions.select('beispiel-1');
+    const star = (await screen.findAllByRole('button', { name: t('favorites.keep') })).at(-1)!;
+    const answer = star.parentElement!.textContent;
+
+    await fireEvent.click(star);
+    await waitFor(() => expect(star.getAttribute('aria-pressed')).toBe('true'));
+    await all.sessions.select('beispiel-2');
+
+    await fireEvent.click(screen.getByLabelText(t('app.menu')));
+    await fireEvent.click(screen.getByRole('menuitem', { name: t('favorites.title') }));
+    const dialog = await screen.findByRole('dialog', { name: t('favorites.title') });
+    expect(answer).toContain(
+      within(dialog).getAllByRole('listitem')[0]!.querySelector('.line')!.textContent,
+    );
+
+    await fireEvent.click(within(dialog).getByText(t('favorites.show')));
+
+    await waitFor(() => expect(all.sessions.selectedId).toBe('beispiel-1'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(document.querySelector('.entry.assistant.arrived')).toBeTruthy());
+    expect(all.favorites.wanted).toBeNull();
+  });
+
+  it('lists the favorites of the session in its view and asks before it removes one', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await all.sessions.select('beispiel-2');
+    await all.favorites.toggle('beispiel-1', 'Aus einer anderen Session');
+    await all.favorites.toggle('beispiel-2', '## Merken\n\nDas **hier**.');
+
+    await fireEvent.click(screen.getByRole('button', { name: t('favorites.title') }));
+    const view = within(await screen.findByRole('region', { name: t('favorites.title') }));
+    expect(view.getAllByRole('listitem')).toHaveLength(1);
+    expect(view.getByRole('heading', { name: 'Merken' })).toBeTruthy();
+
+    await fireEvent.click(view.getByRole('button', { name: t('favorites.remove') }));
+    const question = within(await screen.findByRole('alertdialog'));
+    expect(all.favorites.list).toHaveLength(2);
+    await fireEvent.click(question.getByRole('button', { name: t('favorites.remove') }));
+
+    expect(await view.findByText(t('favorites.empty_session'))).toBeTruthy();
+    expect(all.favorites.list).toHaveLength(1);
   });
 });

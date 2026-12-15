@@ -113,6 +113,8 @@ listening = "Ich höre zu"
 recognizing = "Wird erkannt …"
 hold = "Zum Diktieren gedrückt halten"
 nothing = "Nichts verstanden"
+send_word = "senden"
+sending = "Wird gesendet … Esc stoppt"
 
 [dictation.error]
 no_recorder = "Zum Aufnehmen fehlt ein Programm. Installiere das Paket pipewire-bin."
@@ -145,7 +147,7 @@ model_checking = "Wird geprüft …"
 model_remove = "Löschen"
 model_ready = "Das Sprachmodell ist geladen, du kannst diktieren."
 send_title = "Diktat sofort senden"
-send_hint = "Beim Loslassen geht die Nachricht gleich an Claude."
+send_hint = "Beim Loslassen geht die Nachricht gleich an Claude. Ist es aus, genügt „{word}“ als letztes Wort."
 key_title = "Taste"
 key_hint = "Klick auf die Taste, um eine andere zu wählen."
 key_waiting = "Kommt nichts an, benutzt das System die Taste selbst. Escape bricht ab."
@@ -156,6 +158,8 @@ device_title = "Läuft auf"
 npu_unused = "Dieser Rechner hat eine NPU, sie ist aber nicht eingerichtet. Dafür fehlt FastFlowLM oder sein Modell whisper-v3:turbo. Nötig ist das nicht, Tower nähme sie nur als Ersatz."
 release_title = "Arbeitsspeicher freigeben"
 release_hint = "Solange das Modell geladen bleibt, beginnt die Erkennung sofort."
+language_title = "Sprache"
+language_hint = "In dieser Sprache erkennt Tower, was du sagst."
 
 [dictation.setup.key_refused]
 plain = "Diese Taste schreibt Text. Nimm sie mit Strg, Alt oder Super oder nimm eine F-Taste."
@@ -176,6 +180,10 @@ never = "Nie"
 one_minute = "Nach 1 Minute"
 ten_minutes = "Nach 10 Minuten"
 one_hour = "Nach 1 Stunde"
+
+[dictation.setup.language]
+de = "Deutsch"
+en = "Englisch"
 
 [dictation.setup.error]
 no_loader = "Zum Laden fehlt ein Programm. Installiere das Paket curl."
@@ -626,11 +634,11 @@ resize = "Breite der Liste ändern, mit den Pfeiltasten oder durch Ziehen"
 
 [files.filter]
 label = "Dateien eingrenzen"
-all = "Alle"
+branch = "Branch ab {name}"
 uncommitted = "Nicht committet"
 changed = "Geändert"
 read = "Gelesen"
-git = "Nur laut Git"
+none = "Keine Datei."
 ignored = "Ignorierte"
 
 [diff]
@@ -638,3 +646,23 @@ line = "Zeile {line}"
 lines = "Zeilen {from}–{to}"
 new_file = "Neue Datei, Zeilen: {count}"
 gone_file = "Gelöschte Datei, Zeilen: {count}"
+
+[favorites]
+title = "Favoriten"
+keep = "Als Favorit merken"
+kept = "Nicht mehr merken"
+search = "Favoriten durchsuchen"
+count = "{shown} von {total}"
+this_session = "Nur diese Session"
+empty = "Noch keine Favoriten. Der Stern links neben einer Antwort von Claude merkt sie sich."
+empty_session = "In dieser Session ist noch keine Antwort gemerkt. Der Stern links neben einer Antwort von Claude merkt sie sich."
+no_match = "Nichts gefunden."
+show = "In der Unterhaltung zeigen"
+remove = "Entfernen"
+confirm = "Favorit entfernen? Damit geht auch die Kopie der Antwort verloren, die Tower aufbewahrt."
+
+[favorites.error]
+storage = "Die Favoriten ließen sich nicht speichern."
+project_gone = "Das Projekt dieser Antwort ist nicht mehr in Tower. Füge es wieder hinzu, um die Unterhaltung zu sehen."
+conversation_gone = "Die Unterhaltung zu dieser Antwort gibt es nicht mehr. Die Antwort selbst bleibt hier erhalten."
+running_outside = "Diese Session läuft gerade außerhalb von Tower."

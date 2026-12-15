@@ -122,7 +122,8 @@
 
   // The diff of the picked file is the one the view of the files shows, too.
   $effect(() => {
-    if (pickedFilePath !== null && files.selectedPath !== pickedFilePath) {
+    // A comparison with the start of the branch is left over from the view of the files.
+    if (pickedFilePath !== null && (files.selectedPath !== pickedFilePath || files.sinceBranch)) {
       void files.select(pickedFilePath);
     }
   });

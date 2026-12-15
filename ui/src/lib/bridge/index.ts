@@ -10,9 +10,11 @@ import { listen, TauriEvent } from '@tauri-apps/api/event';
 import type {
   Dictated,
   DictationSetup,
+  Locale,
   Release,
   SpeechModel,
   ImageAttachment,
+  Favorite,
   Template,
   SlashCommand,
   Account,
@@ -54,6 +56,8 @@ export type {
   AttachmentError,
   ImageAttachment,
   SendError,
+  Favorite,
+  FavoriteError,
   Template,
   TemplateError,
   SearchHit,
@@ -309,7 +313,7 @@ export interface Bridge {
    */
   loadSessionActivity(projectPath: string): Promise<SessionActivity[]>;
   /** How a file of a session differs from the last commit, or `null` if Git cannot say. */
-  loadFileDiff(sessionId: string, path: string): Promise<FileDiff | null>;
+  loadFileDiff(sessionId: string, path: string, sinceBranch: boolean): Promise<FileDiff | null>;
   /**
    * Puts a file of a session back to the state of the last commit. What the file held is
    * lost. Rejects with a `DiscardError`, e.g. while Claude is working in the session.
@@ -373,6 +377,16 @@ export interface Bridge {
   /** Sets how long after the last dictation the model leaves the memory. Rejects if it cannot
    * be stored. */
   setDictationRelease(release: Release): Promise<void>;
+  /** Sets the language the user speaks when dictating. Rejects if it could not be stored. */
+  setDictationLanguage(language: Locale): Promise<void>;
+  /** The answers the user kept, the one kept last first. */
+  listFavorites(): Promise<Favorite[]>;
+  /** Keeps an answer of a session. Answers all favorites; rejects with a `FavoriteError`. */
+  addFavorite(sessionId: string, text: string): Promise<Favorite[]>;
+  /** Removes an answer. Answers those that are left; rejects with a `FavoriteError`. */
+  removeFavorite(sessionId: string, text: string): Promise<Favorite[]>;
+  /** Rejects with a `FavoriteError` if the session of a favorite cannot be shown. */
+  checkFavorite(projectPath: string, account: string, sessionId: string): Promise<void>;
   /** The user's templates for messages, in the order they were added. */
   listTemplates(): Promise<Template[]>;
   /** Keeps the text under the name. Answers all templates; rejects with a `TemplateError`. */
@@ -503,7 +517,8 @@ const tauriBridge: Bridge = {
   listStashes: (projectPath) => commands.listStashes(projectPath),
   loadStash: (projectPath, index) => commands.loadStash(projectPath, index),
   loadSessionFiles: (sessionId) => commands.loadSessionFiles(sessionId),
-  loadFileDiff: (sessionId, path) => commands.loadFileDiff(sessionId, path),
+  loadFileDiff: (sessionId, path, sinceBranch) =>
+    commands.loadFileDiff(sessionId, path, sinceBranch),
   loadSessionActivity: (projectPath) => commands.loadSessionActivity(projectPath),
   discardFileChange: async (sessionId, path) => {
     await commands.discardFileChange(sessionId, path);
@@ -547,8 +562,17 @@ const tauriBridge: Bridge = {
   onSpeechModelProgress: (listener) => {
     void listen<number>('dictation-model-progress', (event) => listener(event.payload));
   },
+  setDictationLanguage: async (language) => {
+    await commands.setDictationLanguage(language);
+  },
   setDictationRelease: async (release) => {
     await commands.setDictationRelease(release);
+  },
+  listFavorites: () => commands.listFavorites(),
+  addFavorite: (sessionId, text) => commands.addFavorite(sessionId, text),
+  removeFavorite: (sessionId, text) => commands.removeFavorite(sessionId, text),
+  checkFavorite: async (projectPath, account, sessionId) => {
+    await commands.checkFavorite(projectPath, account, sessionId);
   },
   listTemplates: () => commands.listTemplates(),
   addTemplate: (name, text) => commands.addTemplate(name, text),

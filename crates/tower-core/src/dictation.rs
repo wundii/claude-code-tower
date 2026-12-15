@@ -20,7 +20,7 @@ use specta::Type;
 
 use crate::environment::Environment;
 use crate::file_system::FileSystem;
-use crate::i18n::Locale;
+use crate::i18n::{Locale, TextKey, Texts};
 use crate::storage_location::data_folder;
 
 pub use engine::{Device, EngineError, EngineKind, LoadedModel, SpeechEngine};
@@ -48,8 +48,11 @@ pub fn speech_folder(environment: &dyn Environment) -> Option<PathBuf> {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Dictated {
+    #[serde(rename_all = "camelCase")]
     Text {
         text: String,
+        /// Said last, it sends the message. It is in the language that was recognized.
+        send_word: String,
     },
     /// Nobody spoke, or nothing was understood.
     Nothing,
@@ -142,6 +145,10 @@ pub struct DictationSetup {
     /// The computer has an NPU that Tower cannot use yet (W3).
     pub npu_unused: bool,
     pub release: Release,
+    /// The language the user speaks.
+    pub language: Locale,
+    /// The word that sends the message when said last, in that language.
+    pub send_word: String,
 }
 
 /// What the user set for dictation, as it lies in its file.
@@ -150,6 +157,8 @@ pub struct DictationSetup {
 struct Settings {
     model: SpeechModel,
     release: Release,
+    /// The language the user speaks. `None` for the one of Tower.
+    language: Option<Locale>,
 }
 
 /// The settings could not be written. Nothing has changed.
@@ -217,6 +226,7 @@ pub struct Dictation {
     file_system: Arc<dyn FileSystem>,
     settings_file: PathBuf,
     settings: Mutex<Settings>,
+    /// The language of Tower.
     language: Locale,
     phase: Mutex<Phase>,
     speech: Arc<Speech>,
@@ -396,6 +406,8 @@ impl Dictation {
             device: *lock(&self.speech.device),
             npu_unused,
             release: self.release(),
+            language: self.language(),
+            send_word: self.send_word(),
         }
     }
 
@@ -479,6 +491,26 @@ impl Dictation {
         Ok(())
     }
 
+    /// The language the user speaks: the one set, else the one of Tower.
+    pub fn language(&self) -> Locale {
+        lock(&self.settings).language.unwrap_or(self.language)
+    }
+
+    /// Sets the language the user speaks, from the next recognition on.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the setting cannot be written down.
+    pub fn set_language(&self, language: Locale) -> Result<(), NotStored> {
+        self.store(|settings| settings.language = Some(language))
+    }
+
+    /// The word that sends the message. The texts of Tower may be in another language.
+    fn send_word(&self) -> String {
+        Texts::embedded(self.language())
+            .map_or_default(|texts| texts.text(TextKey::DictationSendWord).to_string())
+    }
+
     /// Changes the settings, in their file first.
     fn store(&self, change: impl FnOnce(&mut Settings)) -> Result<(), NotStored> {
         let mut settings = lock(&self.settings);
@@ -513,12 +545,15 @@ impl Dictation {
 
         let text = self
             .speech
-            .recognize(&sound::wav(samples), self.language)
+            .recognize(&sound::wav(samples), self.language())
             .map_err(|problems| DictationError::NotRecognized { problems })?;
         if text.is_empty() {
             return Ok(Dictated::Nothing);
         }
-        Ok(Dictated::Text { text })
+        Ok(Dictated::Text {
+            text,
+            send_word: self.send_word(),
+        })
     }
 
     /// Starts the time after which the model is freed anew, if the user wants it freed.

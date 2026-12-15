@@ -7,6 +7,7 @@ use crate::dictation::{
     Dictated, Dictation, DictationError, DictationOutside, DictationSetup, ModelError, NotStored,
     Release, SpeechModel,
 };
+use crate::i18n::Locale;
 
 /// What the user set for dictation.
 const DICTATION_FILE: &str = "dictation.json";
@@ -108,6 +109,18 @@ impl Core {
     pub fn set_dictation_release(&self, release: Release) -> Result<(), NotStored> {
         match &self.dictation {
             Some(dictation) => dictation.set_release(release),
+            None => Err(NotStored),
+        }
+    }
+
+    /// Sets the language the user speaks.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the setting cannot be written down.
+    pub fn set_dictation_language(&self, language: Locale) -> Result<(), NotStored> {
+        match &self.dictation {
+            Some(dictation) => dictation.set_language(language),
             None => Err(NotStored),
         }
     }

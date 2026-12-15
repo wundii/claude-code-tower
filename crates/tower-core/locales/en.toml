@@ -112,6 +112,8 @@ listening = "Listening"
 recognizing = "Recognizing …"
 hold = "Hold to dictate"
 nothing = "Nothing understood"
+send_word = "send"
+sending = "Sending … Esc stops it"
 
 [dictation.error]
 no_recorder = "There is no program to record with. Install the package pipewire-bin."
@@ -144,7 +146,7 @@ model_checking = "Checking …"
 model_remove = "Delete"
 model_ready = "The speech model is loaded, you can dictate."
 send_title = "Send dictation at once"
-send_hint = "When you let go, the message goes to Claude right away."
+send_hint = "When you let go, the message goes to Claude right away. If this is off, end with the word “{word}”."
 key_title = "Key"
 key_hint = "Click the key to choose another."
 key_waiting = "If nothing arrives, the system uses the key itself. Escape cancels."
@@ -155,6 +157,8 @@ device_title = "Runs on"
 npu_unused = "This computer has an NPU, but it is not set up: FastFlowLM or its model whisper-v3:turbo is missing. It is not required, Tower would only use it as a fallback."
 release_title = "Free the memory"
 release_hint = "While the model stays loaded, recognition starts at once."
+language_title = "Language"
+language_hint = "Tower recognizes what you say in this language."
 
 [dictation.setup.key_refused]
 plain = "This key writes text. Use it with Ctrl, Alt or Super, or use a function key."
@@ -175,6 +179,10 @@ never = "Never"
 one_minute = "After 1 minute"
 ten_minutes = "After 10 minutes"
 one_hour = "After 1 hour"
+
+[dictation.setup.language]
+de = "German"
+en = "English"
 
 [dictation.setup.error]
 no_loader = "There is no program to load it with. Install the package curl."
@@ -625,11 +633,11 @@ resize = "Change the width of the list, with the arrow keys or by dragging"
 
 [files.filter]
 label = "Narrow the files"
-all = "All"
+branch = "Branch from {name}"
 uncommitted = "Not committed"
 changed = "Changed"
 read = "Read"
-git = "By Git only"
+none = "No files."
 ignored = "Ignored"
 
 [diff]
@@ -637,3 +645,23 @@ line = "Line {line}"
 lines = "Lines {from}–{to}"
 new_file = "New file, lines: {count}"
 gone_file = "Deleted file, lines: {count}"
+
+[favorites]
+title = "Favorites"
+keep = "Keep as a favorite"
+kept = "No longer keep"
+search = "Search the favorites"
+count = "{shown} of {total}"
+this_session = "This session only"
+empty = "No favorites yet. The star to the left of an answer of Claude keeps it."
+empty_session = "No answer of this session is kept yet. The star to the left of an answer of Claude keeps it."
+no_match = "Nothing found."
+show = "Show in the conversation"
+remove = "Remove"
+confirm = "Remove the favorite? The copy of the answer that Tower keeps is lost with it."
+
+[favorites.error]
+storage = "The favorites could not be saved."
+project_gone = "The project of this answer is no longer in Tower. Add it again to see the conversation."
+conversation_gone = "The conversation of this answer is gone. The answer itself stays here."
+running_outside = "This session is running outside Tower right now."

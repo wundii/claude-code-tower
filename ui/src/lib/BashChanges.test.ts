@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import BashChanges from './BashChanges.svelte';
 import { createExampleBridge, type ChangedFile } from './bridge';
@@ -20,16 +20,29 @@ function file(path: string, lines = 1, more: Partial<ChangedFile> = {}): Changed
   };
 }
 
-function show(files: ChangedFile[], more = 0) {
+function show(files: ChangedFile[], more = 0, query = '') {
   const onOpenFile = vi.fn();
-  const { container } = render(BashChanges, {
-    props: { changes: { files, more }, projectPath: '/work', t, onOpenFile },
+  const { container, rerender } = render(BashChanges, {
+    props: { changes: { files, more }, projectPath: '/work', query, t, onOpenFile },
   });
 
-  return { lines: () => container.querySelectorAll('.line').length, onOpenFile };
+  return { lines: () => container.querySelectorAll('.line').length, onOpenFile, rerender };
 }
 
 describe('BashChanges', () => {
+  it('opens what holds the searched text and leaves it open after the search', async () => {
+    const files = [1, 2, 3, 4, 5, 6].map((number) => file(`/work/${number}.txt`));
+    files[5] = file('/work/lang.txt', 40);
+    const { lines, rerender } = show(files, 0, 'zeile 33');
+
+    await waitFor(() => expect(lines()).toBeGreaterThanOrEqual(40));
+    expect(screen.getByRole('button', { name: 'lang.txt' })).toBeTruthy();
+
+    await rerender({ query: '' });
+
+    expect(lines()).toBeGreaterThanOrEqual(40);
+  });
+
   // Without an observer everything counts as in sight.
   beforeEach(() => vi.stubGlobal('IntersectionObserver', undefined));
   afterEach(() => vi.unstubAllGlobals());

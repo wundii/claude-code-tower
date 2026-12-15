@@ -11,11 +11,21 @@ export type DictationPhase = 'ready' | 'opening' | 'listening' | 'recognizing';
 /** How long a short hint stays, e.g. that nothing was understood. */
 export const HINT_MS = 2500;
 
+/** How long the user can stop a message that the spoken word sends. */
+export const SEND_DELAY_MS = 2000;
+
 /**
  * Puts the dictated text into the message of the session the user spoke for. With `send` the
- * message goes out right after, if that session is still the one shown.
+ * message goes out right after, if that session is still the one shown. `told` is the text
+ * without the word that sends, if the user ended with it: the message then goes out without
+ * the word, after a moment to stop it.
  */
-export type TakeText = (text: string, sessionId: string, send: boolean) => void;
+export type TakeText = (
+  text: string,
+  sessionId: string,
+  send: boolean,
+  told: string | null,
+) => void;
 
 interface Run {
   sessionId: string;
@@ -34,6 +44,8 @@ export class DictationState {
   seconds = $state(0);
   /** Something to tell at the button for a moment. */
   hint = $state<TextKey | null>(null);
+  /** The message goes out in a moment, unless the user stops it. */
+  soon = $state(false);
   /** Where the text goes while a console is shown. */
   take: TakeText | null = null;
   /** What the user holds while speaking. */
@@ -47,6 +59,7 @@ export class DictationState {
   #run: Run | null = null;
   #clock: ReturnType<typeof setInterval> | undefined;
   #hinting: ReturnType<typeof setTimeout> | undefined;
+  #sendingSoon: ReturnType<typeof setTimeout> | undefined;
 
   /** `takeUnseen` gets a text while no console is there to take it. */
   constructor(
@@ -79,6 +92,7 @@ export class DictationState {
   press(sessionId: string): void {
     if (this.phase !== 'ready') return;
 
+    this.holdBack();
     this.#showHint(null);
     this.phase = 'opening';
     this.level = 0;
@@ -94,6 +108,23 @@ export class DictationState {
       },
     );
     this.#run = { sessionId, pressedAt: performance.now(), opened, written: false };
+  }
+
+  /** Sends in a moment, unless `holdBack` comes first. */
+  sendSoon(send: () => void): void {
+    this.holdBack();
+    this.#showHint(null);
+    this.soon = true;
+    this.#sendingSoon = setTimeout(() => {
+      send();
+      this.holdBack();
+    }, SEND_DELAY_MS);
+  }
+
+  /** The message that was about to go out stays. */
+  holdBack(): void {
+    clearTimeout(this.#sendingSoon);
+    this.soon = false;
   }
 
   /** The message was changed. While speech is recognized, it is then not sent at once. */
@@ -122,8 +153,11 @@ export class DictationState {
 
       this.#end();
       if (dictated.kind === 'text') {
-        const send = this.sending.atOnce && letGo && !run.written;
-        (this.take ?? this.#takeUnseen)(dictated.text, run.sessionId, send);
+        // Whoever sends every dictation needs no word for it: there it is part of the text.
+        const maySend = letGo && !run.written;
+        const send = maySend && this.sending.atOnce;
+        const told = maySend && !send ? withoutSendWord(dictated.text, dictated.sendWord) : null;
+        (this.take ?? this.#takeUnseen)(dictated.text, run.sessionId, send, told);
       }
       if (dictated.kind === 'nothing') this.#showHint('dictation.nothing');
       if (dictated.kind === 'tooShort') this.#showHint('dictation.hold');
@@ -159,6 +193,20 @@ export class DictationState {
     this.hint = hint;
     if (hint !== null) this.#hinting = setTimeout(() => (this.hint = null), HINT_MS);
   }
+}
+
+/**
+ * What was said before the word that sends the message, or `null` if the text does not end
+ * with it. The recognition likes to put a punctuation mark behind it and a comma before it.
+ */
+export function withoutSendWord(text: string, word: string): string | null {
+  const said = text.replace(/[\s.,;:!?…]+$/, '');
+  const before = said.slice(0, -word.length);
+  if (said.slice(before.length).toLowerCase() !== word.toLowerCase()) return null;
+  // Only a word of its own counts, not the end of another one like “absenden”.
+  if (/[\p{L}\p{N}_-]$/u.test(before)) return null;
+
+  return before.replace(/[\s,;:]+$/, '');
 }
 
 /**

@@ -21,7 +21,7 @@ async function opened(bridge: Bridge, id = 'beispiel-1', reportError = () => {})
 }
 
 describe('SessionFilesState', () => {
-  it('shows the files of the session with the first one selected', async () => {
+  it('shows the files of the session with the first one it changed selected', async () => {
     const files = await opened(createExampleBridge());
 
     expect(files.loaded).toBe(true);
@@ -36,7 +36,8 @@ describe('SessionFilesState', () => {
       'assets/skizze.svg',
       'ui/src/lib/ProjectList.test.ts',
     ]);
-    expect(files.selectedPath).toBe(MAKEFILE);
+    expect(files.selectedPath).toBe(README);
+    await files.select(MAKEFILE);
     expect(files.diff).toEqual({
       diff: '',
       language: 'makefile',
@@ -143,6 +144,68 @@ describe('SessionFilesState', () => {
     expect(load).not.toHaveBeenCalled();
   });
 
+  it('drops a file that is gone when it reads the files again', async () => {
+    const bridge = createExampleBridge();
+    const files = await opened(bridge);
+    const before = await bridge.loadSessionFiles('beispiel-1');
+    vi.spyOn(bridge, 'loadSessionFiles').mockResolvedValue({
+      ...before!,
+      files: before!.files.filter((file) => file.path !== README),
+    });
+
+    await files.refresh();
+
+    expect(files.listed.map((file) => file.path)).not.toContain(README);
+    expect(files.selected?.shownPath).toBe('docker-compose.yml');
+  });
+
+  it('keeps the selected file and its diff while it reads the files again', async () => {
+    const files = await opened(createExampleBridge());
+    await files.pick(README);
+    const diff = files.diff;
+
+    const reading = files.refresh();
+    expect(files.diff).toBe(diff);
+    await reading;
+
+    expect(files.selectedPath).toBe(README);
+    expect(files.diff?.diff).toBe(diff?.diff);
+  });
+
+  it('compares with the start of the branch only under its filter', async () => {
+    const bridge = createExampleBridge();
+    const load = vi.spyOn(bridge, 'loadFileDiff');
+    const files = await opened(bridge);
+
+    await files.choose('branch');
+    expect(load).toHaveBeenLastCalledWith('beispiel-1', README, true);
+    await files.choose('uncommitted');
+
+    expect(load).toHaveBeenLastCalledWith('beispiel-1', README, false);
+  });
+
+  it('lists a file that is shown from elsewhere', async () => {
+    const files = await opened(createExampleBridge());
+
+    await files.reveal(MAKEFILE);
+
+    expect(files.filter).toBe('read');
+    expect(files.selectedPath).toBe(MAKEFILE);
+  });
+
+  it('has no filter for a branch without a start', async () => {
+    const bridge = createExampleBridge();
+    const files = await opened(bridge);
+    await files.choose('branch');
+    const before = await bridge.loadSessionFiles('beispiel-1');
+    vi.spyOn(bridge, 'loadSessionFiles').mockResolvedValue({ ...before!, branchStart: null });
+
+    await files.refresh();
+
+    expect(files.filter).toBe('changed');
+    expect(files.sinceBranch).toBe(false);
+  });
+
   it('forgets the session when it is closed', async () => {
     const files = await opened(createExampleBridge());
 
@@ -154,7 +217,7 @@ describe('SessionFilesState', () => {
   it('drops a diff that arrives after the dialog was closed', async () => {
     const files = await opened(createExampleBridge());
 
-    const selecting = files.select(README);
+    const selecting = files.select(MAKEFILE);
     files.close();
     await selecting;
 

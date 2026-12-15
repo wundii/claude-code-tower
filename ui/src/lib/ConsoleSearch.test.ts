@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import Console from './Console.svelte';
 import { createExampleBridge } from './bridge';
+import { EXAMPLE_CHANGES_REQUEST } from './bridge/example';
 import { createTranslate } from './i18n';
 import { HIT_ATTRIBUTE } from './searchMarks';
 import { SessionSearchState } from './sessionSearch.svelte';
@@ -242,5 +243,17 @@ describe('Console, search in the conversation', () => {
         sessions.conversation.length,
       );
     }
+  });
+
+  it('finds what a Bash command changed in a file', async () => {
+    const { t, sessions } = await show('beispiel-1');
+    await sessions.send(EXAMPLE_CHANGES_REQUEST);
+    await screen.findByRole('button', { name: 'compose.yaml' });
+
+    await openSearch(t);
+    await type(t, 'image: tower:1.4');
+
+    await waitFor(() => expect(currentHit()).toContain('compose.yaml'));
+    expect(document.querySelector(`[${HIT_ATTRIBUTE}] .changes`)).toBeTruthy();
   });
 });

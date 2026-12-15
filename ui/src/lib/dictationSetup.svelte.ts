@@ -1,6 +1,14 @@
 // What dictation needs and has (spec 0022, E1 to E4), for its dialog. The core checks, loads
 // and stores; loading the speech model goes on while the dialog is closed.
-import type { Bridge, DictationSetup, ModelError, Release, SpeechModel, TextKey } from './bridge';
+import type {
+  Bridge,
+  DictationSetup,
+  Locale,
+  ModelError,
+  Release,
+  SpeechModel,
+  TextKey,
+} from './bridge';
 import { DictationKeyState } from './dictationKey.svelte';
 import { DictationSendingState } from './dictationSending.svelte';
 import type { Translate } from './i18n';
@@ -96,6 +104,10 @@ export class DictationSetupState {
     await this.#set(() => this.#bridge.setDictationRelease(release));
   }
 
+  async setLanguage(language: Locale): Promise<void> {
+    await this.#set(() => this.#bridge.setDictationLanguage(language));
+  }
+
   async #set(store: () => Promise<void>): Promise<void> {
     try {
       await store();
@@ -141,6 +153,12 @@ export const MODEL_HINTS: Record<SpeechModel, TextKey> = {
   turboQ5: 'dictation.setup.model_hint.turbo_q5',
   turboQ8: 'dictation.setup.model_hint.turbo_q8',
 };
+
+/** The languages the user can speak, in the order of the choice. */
+export const LANGUAGES: { language: Locale; label: TextKey }[] = [
+  { language: 'de', label: 'dictation.setup.language.de' },
+  { language: 'en', label: 'dictation.setup.language.en' },
+];
 
 /** How long after the last dictation the model leaves the memory, in the order of the choice. */
 export const RELEASES: { release: Release; label: TextKey }[] = [

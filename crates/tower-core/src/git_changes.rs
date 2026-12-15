@@ -27,7 +27,7 @@ pub enum GitState {
     /// New and not known to Git.
     Untracked,
     Deleted,
-    /// Not known to Git and named in a `.gitignore`: built or fetched, not written.
+    /// Not known to Git and named in a `.gitignore` or in `.git/info/exclude`: built or fetched, not written.
     Ignored,
     /// The folder is in no repository, or `git` cannot be run.
     NoRepository,
@@ -162,6 +162,39 @@ pub fn changed_files(git: &dyn GitRunner, folder: &Path) -> Vec<(String, GitStat
         .collect()
 }
 
+/// Every file of the folder that differs from an earlier commit, whether the change is
+/// committed or not, with its path from the folder on. Files Git does not know are new.
+pub fn files_since(git: &dyn GitRunner, folder: &Path, commit: &str) -> Vec<(String, GitState)> {
+    let Some(prefix) = run(git, folder, &PREFIX) else {
+        return Vec::new();
+    };
+    // A state and a path in turn, each ended by a NUL, paths from the top of the repository.
+    let arguments = ["diff", "--name-status", "--no-renames", "-z", commit];
+    let Some(entries) = run(git, folder, &arguments) else {
+        return Vec::new();
+    };
+
+    let mut fields = entries.split('\0');
+    let mut files = Vec::new();
+    while let (Some(letter), Some(path)) = (fields.next(), fields.next()) {
+        if let Some(path) = path.strip_prefix(prefix.trim_end_matches('\n')) {
+            let state = match letter {
+                "A" => GitState::Added,
+                "D" => GitState::Deleted,
+                _ => GitState::Modified,
+            };
+            files.push((path.to_string(), state));
+        }
+    }
+    files.extend(
+        changed_files(git, folder)
+            .into_iter()
+            .filter(|(_, state)| *state == GitState::Untracked),
+    );
+
+    files
+}
+
 /// Asks Git which files of the folder differ from the last commit.
 pub fn status(git: &dyn GitRunner, folder: &Path) -> GitStatus {
     let changed = run(git, folder, &PREFIX).and_then(|prefix| {
@@ -173,7 +206,7 @@ pub fn status(git: &dyn GitRunner, folder: &Path) -> GitStatus {
     GitStatus { changed }
 }
 
-/// How the file differs from the last commit. `path` is given from the folder on. `None` if
+/// How the file differs from a commit, e.g. `HEAD`. `path` is given from the folder on. `None` if
 /// Git cannot say, for instance because the folder is in no repository or the file is no
 /// text.
 pub fn diff(
@@ -181,6 +214,7 @@ pub fn diff(
     file_system: &dyn FileSystem,
     folder: &Path,
     path: &str,
+    commit: &str,
 ) -> Option<FileDiff> {
     let state = status(git, folder).state_of(path);
     let diff = if matches!(state, GitState::Untracked | GitState::Ignored) {
@@ -193,7 +227,7 @@ pub fn diff(
             "diff",
             "--no-color",
             "--no-ext-diff",
-            "HEAD",
+            commit,
             "--",
             path,
         ];
@@ -232,7 +266,7 @@ pub fn discard(git: &dyn GitRunner, folder: &Path, path: &str) -> Result<(), Dis
 }
 
 /// What git printed, or `None` if it failed or could not be started.
-fn run(git: &dyn GitRunner, folder: &Path, arguments: &[&str]) -> Option<String> {
+pub(crate) fn run(git: &dyn GitRunner, folder: &Path, arguments: &[&str]) -> Option<String> {
     let output = git.run(folder, arguments).ok()?;
 
     output.succeeded.then_some(output.stdout)
@@ -482,7 +516,13 @@ mod tests {
         let mut git = git_with_status("", &[" M src/main.rs"]);
         git.answer(&DIFF_OF_MAIN, "-old\n+new\n");
 
-        let diff = diff(&git, &MemoryFileSystem::new(), folder(), "src/main.rs");
+        let diff = diff(
+            &git,
+            &MemoryFileSystem::new(),
+            folder(),
+            "src/main.rs",
+            "HEAD",
+        );
 
         assert_eq!(
             diff,
@@ -504,7 +544,7 @@ mod tests {
         let files = MemoryFileSystem::new();
         files.add_file("/work/tower/notes.md", "# Notes\n\nfirst\n");
 
-        let diff = diff(&git, &files, folder(), "notes.md").unwrap();
+        let diff = diff(&git, &files, folder(), "notes.md", "HEAD").unwrap();
 
         assert_eq!(
             diff.diff,
@@ -517,7 +557,7 @@ mod tests {
     fn an_untracked_file_that_cannot_be_read_has_no_diff() {
         let git = git_with_status("", &["?? notes.md"]);
 
-        let diff = diff(&git, &MemoryFileSystem::new(), folder(), "notes.md");
+        let diff = diff(&git, &MemoryFileSystem::new(), folder(), "notes.md", "HEAD");
 
         assert_eq!(diff, None);
     }
@@ -526,7 +566,13 @@ mod tests {
     fn there_is_no_diff_where_git_gives_none() {
         let git = git_with_status("", &[" M src/main.rs"]);
 
-        let diff = diff(&git, &MemoryFileSystem::new(), folder(), "src/main.rs");
+        let diff = diff(
+            &git,
+            &MemoryFileSystem::new(),
+            folder(),
+            "src/main.rs",
+            "HEAD",
+        );
 
         assert_eq!(diff, None);
     }
@@ -536,7 +582,14 @@ mod tests {
         let mut git = git_with_status("", &[" M src/main.rs"]);
         git.answer(&DIFF_OF_MAIN, &"+".repeat(200_001));
 
-        let diff = diff(&git, &MemoryFileSystem::new(), folder(), "src/main.rs").unwrap();
+        let diff = diff(
+            &git,
+            &MemoryFileSystem::new(),
+            folder(),
+            "src/main.rs",
+            "HEAD",
+        )
+        .unwrap();
 
         assert!(diff.shortened);
         assert_eq!(diff.diff.len(), 200_000);

@@ -1,8 +1,9 @@
 <script lang="ts">
   // The files of a session as one of its views (spec 0019, D1 to D5): on the left a tree from
   // the project folder on, with what the session did to each file, on the right how the
-  // picked file differs from the last commit, or what the session wrote to it (D7). From here a file can be looked at, opened in
-  // the editor, or put back to the last commit.
+  // picked file differs from the last commit or from where the branch began (D12), or what the
+  // session wrote to it (D7). From here a file can be looked at, opened in the editor, or put
+  // back to the last commit.
   import type { FileAction, GitState, Locale, SessionFile, TextKey } from './bridge';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
@@ -11,7 +12,12 @@
   import { fileTree, type TreeRow } from './fileTree';
   import type { Translate } from './i18n';
   import PopupMenu from './PopupMenu.svelte';
-  import type { SessionFilesState } from './sessionFiles.svelte';
+  import {
+    byGitOnly,
+    onlyRead,
+    type FileFilter,
+    type SessionFilesState,
+  } from './sessionFiles.svelte';
   import Splitter from './Splitter.svelte';
   import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
 
@@ -39,17 +45,16 @@
 
   let columns = $state<HTMLDivElement>();
 
-  type Tone = 'seen' | 'made' | 'changed' | 'gone' | 'other';
+  type Tone = 'seen' | 'made' | 'changed' | 'gone';
 
-  const ACTIONS: Record<FileAction, { text: TextKey; tone: Tone; letter: string }> = {
-    read: { text: 'files.action.read', tone: 'seen', letter: '·' },
-    created: { text: 'files.action.created', tone: 'made', letter: 'N' },
-    changed: { text: 'files.action.changed', tone: 'changed', letter: 'M' },
-    deleted: { text: 'files.action.deleted', tone: 'gone', letter: 'D' },
+  const ACTIONS: Record<FileAction, { text: TextKey; tone: Tone }> = {
+    read: { text: 'files.action.read', tone: 'seen' },
+    created: { text: 'files.action.created', tone: 'made' },
+    changed: { text: 'files.action.changed', tone: 'changed' },
+    deleted: { text: 'files.action.deleted', tone: 'gone' },
   };
 
-  /** A file Git names as changed without the session being known to have touched it (D9). */
-  const OTHER = { text: 'files.action.other', tone: 'other', letter: '?' } as const;
+  const LETTERS: Record<Tone, string> = { seen: '·', made: 'N', changed: 'M', gone: 'D' };
 
   /** The action that says most about a file comes first: gone, made, changed, only read. */
   const WEIGHT: FileAction[] = ['deleted', 'created', 'changed', 'read'];
@@ -64,60 +69,46 @@
     noRepository: 'files.git.no_repository',
   };
 
-  type Filter = 'all' | 'uncommitted' | 'changed' | 'read' | 'git';
+  const GIT_TONES: Partial<Record<GitState, Tone>> = {
+    modified: 'changed',
+    added: 'made',
+    untracked: 'made',
+    deleted: 'gone',
+  };
 
-  const FILTERS: { filter: Filter; text: TextKey }[] = [
-    { filter: 'all', text: 'files.filter.all' },
+  const FILTERS: { filter: FileFilter; text: TextKey }[] = [
+    { filter: 'branch', text: 'files.filter.branch' },
     { filter: 'uncommitted', text: 'files.filter.uncommitted' },
     { filter: 'changed', text: 'files.filter.changed' },
     { filter: 'read', text: 'files.filter.read' },
-    { filter: 'git', text: 'files.filter.git' },
   ];
 
-  let filter = $state<Filter>('all');
+  const filters = $derived(
+    FILTERS.filter(({ filter }) => filter !== 'branch' || files.branchStart !== null),
+  );
 
   const selected = $derived(files.selected);
 
-  /** What the session did to the file that says most about it. */
-  function mainAction(file: SessionFile): { text: TextKey; tone: Tone; letter: string } {
-    if (byGitOnly(file)) return OTHER;
+  /** What happened to the file in the sense of the filter: what Git says, or what the session
+   *  did that says most about it. */
+  function toneOf(file: SessionFile): Tone {
+    if (files.filter === 'branch') return GIT_TONES[file.branch ?? 'unchanged'] ?? 'seen';
+    if (files.filter === 'uncommitted') return GIT_TONES[file.git ?? 'unchanged'] ?? 'seen';
 
-    return ACTIONS[WEIGHT.find((action) => file.actions.includes(action)) ?? 'read'];
+    return ACTIONS[WEIGHT.find((action) => file.actions.includes(action)) ?? 'read'].tone;
   }
 
-  /** The session is not known to have touched the file; only Git names it. */
-  function byGitOnly(file: SessionFile): boolean {
-    return file.actions.length === 0;
-  }
-
-  /** The session only read the file. */
-  function onlyRead(file: SessionFile): boolean {
-    return !byGitOnly(file) && file.actions.every((action) => action === 'read');
-  }
-
-  /** What Git says of a file that differs from the last commit and is not ignored. */
-  const UNCOMMITTED: GitState[] = ['modified', 'added', 'untracked', 'deleted'];
-
-  function passes(file: SessionFile, which: Filter): boolean {
-    if (which === 'all') return true;
-    if (which === 'git') return byGitOnly(file);
-    if (which === 'uncommitted') return UNCOMMITTED.includes(file.git ?? 'unchanged');
-
-    return !byGitOnly(file) && onlyRead(file) === (which === 'read');
-  }
-
-  function countOf(which: Filter): number {
-    return files.shown.filter((file) => passes(file, which)).length;
-  }
-
-  /** What Git says about the file; a file outside the project has no state. */
+  /** What Git says about the file, since the start of the branch if that is what is listed. A
+   *  file outside the project has no state. */
   function gitText(file: SessionFile): string {
-    return file.git ? t(GIT_TEXTS[file.git]) : t('files.git.outside');
+    const state = files.filter === 'branch' ? file.branch : file.git;
+
+    return state ? t(GIT_TEXTS[state]) : t('files.git.outside');
   }
 
   /** What the session did to the file, in words. */
   function actionsText(file: SessionFile): string {
-    if (byGitOnly(file)) return t(OTHER.text);
+    if (byGitOnly(file)) return t('files.action.other');
 
     return file.actions.map((action) => t(ACTIONS[action].text)).join(', ');
   }
@@ -146,12 +137,7 @@
   }
 
   /** The files the filter lets through, as a tree from the project folder on. */
-  const tree = $derived(
-    fileTree(
-      files.shown.filter((file) => passes(file, filter)),
-      (file) => file.shownPath,
-    ),
-  );
+  const tree = $derived(fileTree(files.listed, (file) => file.shownPath));
 
   /** The shown path in two parts: its folders and the name of the file. */
   const shownParts = $derived.by(() => {
@@ -194,14 +180,16 @@
     <p class="view-note">{t('files.empty')}</p>
   {:else}
     <div class="view-tools" role="group" aria-label={t('files.filter.label')}>
-      {#each FILTERS as choice (choice.filter)}
+      {#each filters as choice (choice.filter)}
         <button
           type="button"
           class="view-chip"
-          aria-pressed={filter === choice.filter}
-          onclick={() => (filter = choice.filter)}
+          aria-pressed={files.filter === choice.filter}
+          onclick={() => void files.choose(choice.filter)}
         >
-          {t(choice.text)}<span class="count">{countOf(choice.filter)}</span>
+          {t(choice.text, { name: files.branchStart ?? '' })}<span class="count">
+            {files.countOf(choice.filter)}
+          </span>
         </button>
       {/each}
       {#if files.ignoredCount > 0}
@@ -250,16 +238,16 @@
               </li>
             {:else}
               {@const file = row.file}
-              {@const action = mainAction(file)}
+              {@const tone = toneOf(file)}
               <li class="entry" style:--depth={row.depth + 1}>
                 <button
                   type="button"
-                  class="view-row file {action.tone}"
+                  class="view-row file {tone}"
                   title="{file.path} – {actionsText(file)} – {gitText(file)}"
                   aria-current={file.path === files.selectedPath}
-                  onclick={() => void files.select(file.path)}
+                  onclick={() => void files.pick(file.path)}
                 >
-                  <span class="letter" aria-hidden="true">{action.letter}</span>
+                  <span class="letter" aria-hidden="true">{LETTERS[tone]}</span>
                   <span class="name grow">{row.name}</span>
                   <span class="view-spoken">{actionsText(file)}, {gitText(file)}</span>
                   {#if file.alsoChangedBy.length > 0}
@@ -286,6 +274,9 @@
             {/if}
           {/if}
         {/each}
+        {#if files.loaded && files.listed.length === 0}
+          <li class="view-note">{t('files.filter.none')}</li>
+        {/if}
       </ul>
 
       <Splitter
@@ -299,7 +290,6 @@
 
       <div class="view-detail">
         {#if selected}
-          {@const action = mainAction(selected)}
           <div class="view-bar">
             <span class="what" title={selected.path}>
               {shownParts.folder}<strong>{shownParts.name}</strong>
@@ -308,9 +298,9 @@
               <span class="view-pill {ACTIONS[done].tone}">{t(ACTIONS[done].text)}</span>
             {/each}
             {#if byGitOnly(selected)}
-              <span class="view-pill other">{t(OTHER.text)}</span>
+              <span class="view-pill other">{t('files.action.other')}</span>
             {/if}
-            {#if lines && action.tone !== 'seen'}
+            {#if lines && toneOf(selected) !== 'seen'}
               <span class="lines">
                 {#if lines.added > 0}<span class="plus">+{lines.added}</span>{/if}
                 {#if lines.removed > 0}<span class="minus">−{lines.removed}</span>{/if}
@@ -331,7 +321,7 @@
             >
               {t('editor.open')}
             </button>
-            {#if selected.discardable}
+            {#if selected.discardable && !files.sinceBranch}
               <button
                 type="button"
                 class="view-button danger"
@@ -348,7 +338,9 @@
               {t('files.conflict', { sessions: others(selected) })}
             </p>
           {/if}
-          {#if byGitOnly(selected)}
+          {#if files.sinceBranch}
+            <!-- What to know about discarding and about the last commit does not matter here. -->
+          {:else if byGitOnly(selected)}
             <p class="hint">{t('files.other_hint')}</p>
           {:else if selected.discardable && files.atWork}
             <p class="hint">{t('files.discard.at_work')}</p>

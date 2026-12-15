@@ -260,7 +260,7 @@ export function withTemplate(draft: string, template: Template): string {
 export function insertedAt(text: string, start: number, end: number, added: string): string {
   const before = text.slice(0, start);
   // A mention must not stick to the word before it.
-  const gap = before === '' || /\s$/.test(before) ? '' : ' ';
+  const gap = before === '' || /\s$/.test(before) || /^\s/.test(added) ? '' : ' ';
 
   return before + gap + added + text.slice(end);
 }

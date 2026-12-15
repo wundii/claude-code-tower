@@ -252,6 +252,7 @@ test('a picture to look at, with the pictures of its folder below', async ({ pag
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^Nicht committet/ }).click();
   await files.getByRole('button', { name: /^skizze\.svg/ }).click();
 
   await files.getByRole('button', { name: 'Ansehen' }).click();
@@ -627,4 +628,39 @@ test('the files a Bash command changed, below its line and switched off', async 
   await page.getByRole('menuitemcheckbox', { name: 'Dateiänderungen von Bash zeigen' }).click();
 
   await expect(changed).toHaveCount(0);
+});
+
+test('an answer is kept as a favorite and found again in the session and in the dialog', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-12-15T12:00:00'));
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const answer = page.locator('.entry.assistant').last();
+  await answer.hover();
+  const star = answer.getByRole('button', { name: 'Als Favorit merken' });
+  await star.click();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Favoriten', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'In der Unterhaltung zeigen' })).toBeVisible();
+  await expect(page).toHaveScreenshot('favorites-session.png');
+
+  await page.getByText('Räum die Abhängigkeiten auf').first().click();
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Favoriten' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Favoriten' });
+  await expect(dialog.getByRole('listitem').first()).toBeVisible();
+  await expect(page).toHaveScreenshot('favorites-all.png');
+
+  // Escape answers only the question that lies above the dialog.
+  await dialog.getByRole('button', { name: 'Entfernen' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'In der Unterhaltung zeigen' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(answer).toBeInViewport();
+  await expect(star).toHaveAttribute('aria-pressed', 'true');
 });

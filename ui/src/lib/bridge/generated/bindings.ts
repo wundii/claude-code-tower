@@ -150,7 +150,7 @@ export const commands = {
 	 */
 	loadSessionFiles: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionFiles_Serialize | null>("load_session_files", { sessionId }, options),
 	/**  How a file of a session differs from the last commit, or `None` if Git cannot say. */
-	loadFileDiff: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<FileDiff_Serialize | null>("load_file_diff", { sessionId, path }, options),
+	loadFileDiff: (sessionId: string, path: string, sinceBranch: boolean, options?: InvokeOptions) => __TAURI_INVOKE<FileDiff_Serialize | null>("load_file_diff", { sessionId, path, sinceBranch }, options),
 	/**
 	 *  What each open session of a project folder has been doing: when it was last active and
 	 *  how many files it changed.
@@ -195,6 +195,16 @@ export const commands = {
 	removeSpeechModel: (model: SpeechModel, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_speech_model", { model }, options),
 	/**  Sets how long after the last dictation the speech model leaves the memory. */
 	setDictationRelease: (release: Release, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_dictation_release", { release }, options),
+	/**  Sets the language the user speaks when dictating. */
+	setDictationLanguage: (language: Locale, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_dictation_language", { language }, options),
+	/**  The answers the user kept, the one kept last first. */
+	listFavorites: (options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("list_favorites", undefined, options),
+	/**  Keeps an answer of a session and returns all favorites. */
+	addFavorite: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("add_favorite", { sessionId, text }, options),
+	/**  Removes an answer from the favorites and returns those that are left. */
+	removeFavorite: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("remove_favorite", { sessionId, text }, options),
+	/**  Says whether the session of a favorite can be shown, or why not. */
+	checkFavorite: (projectPath: string, account: string, sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("check_favorite", { projectPath, account, sessionId }, options),
 	/**  The user's templates, in the order they were added. */
 	listTemplates: (options?: InvokeOptions) => __TAURI_INVOKE<Template[]>("list_templates", undefined, options),
 	/**  Keeps the text as a template under the name and returns all templates. */
@@ -440,7 +450,9 @@ export type Decision =
 export type Device = "npu" | "graphics" | "cpu";
 
 /**  What became of a recording. */
-export type Dictated = { kind: "text"; text: string } | 
+export type Dictated = { kind: "text"; text: string; 
+/**  Said last, it sends the message. It is in the language that was recognized. */
+sendWord: string } | 
 /**  Nobody spoke, or nothing was understood. */
 { kind: "nothing" } | 
 /**  The key was not held, only pressed. */
@@ -484,6 +496,10 @@ export type DictationSetup_Deserialize = {
 	/**  The computer has an NPU that Tower cannot use yet (W3). */
 	npuUnused: boolean,
 	release: Release,
+	/**  The language the user speaks. */
+	language: Locale,
+	/**  The word that sends the message when said last, in that language. */
+	sendWord: string,
 };
 
 /**  What dictation has and what it lacks, for the dialog that sets it up. */
@@ -502,6 +518,10 @@ export type DictationSetup_Serialize = {
 	/**  The computer has an NPU that Tower cannot use yet (W3). */
 	npuUnused: boolean,
 	release: Release,
+	/**  The language the user speaks. */
+	language: Locale,
+	/**  The word that sends the message when said last, in that language. */
+	sendWord: string,
 };
 
 /**  Why a file could not be put back. */
@@ -653,6 +673,52 @@ changes?: BashChanges_Serialize } |
 /**  Something Tower has to say about the session itself. */
 { kind: "notice"; notice: Notice };
 
+/**  An answer the user kept. */
+export type Favorite = Favorite_Serialize | Favorite_Deserialize;
+
+/**  Why a favorite could not be kept, removed or shown in its conversation. */
+export type FavoriteError = 
+/**  Tower has no such session. */
+{ kind: "unknownSession" } | 
+/**  The file of the favorites could not be written. Nothing has changed. */
+{ kind: "storage" } | 
+/**  The project of the session is no longer in Tower. */
+{ kind: "projectGone" } | 
+/**  Claude Code has no transcript of the session any more. */
+{ kind: "conversationGone" } | 
+/**  The session runs outside Tower right now. */
+{ kind: "runningOutside" };
+
+/**  An answer the user kept. */
+export type Favorite_Deserialize = {
+	sessionId: string,
+	/**  The folder of the project the session belongs to. */
+	projectPath: string,
+	/**  What the session was called when the answer was kept. `None` if it had no name yet. */
+	title?: string | null,
+	/**  The account the session runs on. */
+	account: string,
+	/**  The whole answer, as Claude wrote it. */
+	text: string,
+	/**  When the user kept it, in seconds since 1970 (UTC). */
+	keptSeconds: number,
+};
+
+/**  An answer the user kept. */
+export type Favorite_Serialize = {
+	sessionId: string,
+	/**  The folder of the project the session belongs to. */
+	projectPath: string,
+	/**  What the session was called when the answer was kept. `None` if it had no name yet. */
+	title: string | null,
+	/**  The account the session runs on. */
+	account: string,
+	/**  The whole answer, as Claude wrote it. */
+	text: string,
+	/**  When the user kept it, in seconds since 1970 (UTC). */
+	keptSeconds: number,
+};
+
 /**
  *  What a message to the user is about (toasts). Kept apart from the signals, which stand for
  *  the states of sessions only.
@@ -799,7 +865,7 @@ export type GitState =
 "added" | 
 /**  New and not known to Git. */
 "untracked" | "deleted" | 
-/**  Not known to Git and named in a `.gitignore`: built or fetched, not written. */
+/**  Not known to Git and named in a `.gitignore` or in `.git/info/exclude`: built or fetched, not written. */
 "ignored" | 
 /**  The folder is in no repository, or `git` cannot be run. */
 "noRepository";
@@ -1329,6 +1395,8 @@ export type SessionFile_Deserialize = {
 	touchedSeconds?: number | null,
 	/**  How it differs from the last commit. `None` for a file outside the session's folder. */
 	git?: GitState | null,
+	/**  How it differs from where the branch began, committed or not. `None` if it does not. */
+	branch?: GitState | null,
 	/**  Its change can be discarded: Git can bring back what the last commit holds. */
 	discardable: boolean,
 	/**
@@ -1353,6 +1421,8 @@ export type SessionFile_Serialize = {
 	touchedSeconds: number | null,
 	/**  How it differs from the last commit. `None` for a file outside the session's folder. */
 	git: GitState | null,
+	/**  How it differs from where the branch began, committed or not. `None` if it does not. */
+	branch: GitState | null,
 	/**  Its change can be discarded: Git can bring back what the last commit holds. */
 	discardable: boolean,
 	/**
@@ -1369,6 +1439,11 @@ export type SessionFiles = SessionFiles_Serialize | SessionFiles_Deserialize;
 export type SessionFiles_Deserialize = {
 	/**  Claude is working in the session, so no change can be discarded right now. */
 	atWork: boolean,
+	/**
+	 *  The branch the one that is checked out was made from. `None` on the main branch and
+	 *  where that is not known.
+	 */
+	branchStart?: string | null,
 	files: SessionFile_Deserialize[],
 };
 
@@ -1376,6 +1451,11 @@ export type SessionFiles_Deserialize = {
 export type SessionFiles_Serialize = {
 	/**  Claude is working in the session, so no change can be discarded right now. */
 	atWork: boolean,
+	/**
+	 *  The branch the one that is checked out was made from. `None` on the main branch and
+	 *  where that is not known.
+	 */
+	branchStart: string | null,
 	files: SessionFile_Serialize[],
 };
 
@@ -1853,6 +1933,10 @@ export type TextKey = "app.name" |
 "dictation.hold" | 
 /**  Nobody spoke. */
 "dictation.nothing" | 
+/**  Said as the last word, it sends the message. */
+"dictation.setup.language_title" | "dictation.setup.language_hint" | "dictation.setup.language.de" | "dictation.setup.language.en" | "dictation.send_word" | 
+/**  The message goes out in a moment, unless the user stops it. */
+"dictation.sending" | 
 /**  No program to record with. */
 "dictation.error.no_recorder" | 
 /**  The recorder did not start. */
@@ -1864,7 +1948,11 @@ export type TextKey = "app.name" |
 /**  The engine has no model. */
 "dictation.error.model_missing" | 
 /**  The engine did not start or answer. */
-"dictation.error.failed" | "dictation.key.control" | "dictation.key.alt" | "dictation.key.shift" | "dictation.key.meta" | "dictation.key.space" | "dictation.setup.send_title" | "dictation.setup.send_hint" | "dictation.setup.key_title" | "dictation.setup.key_hint" | "dictation.setup.key_waiting" | "dictation.setup.key_press" | "dictation.setup.key_change" | "dictation.setup.key_reset" | "dictation.setup.key_refused.plain" | "dictation.setup.key_refused.taken" | "dictation.setup.menu" | "dictation.setup.title" | "dictation.setup.intro" | "dictation.setup.install" | "dictation.setup.not_offered" | "dictation.setup.model" | "dictation.setup.model_load_label" | "dictation.setup.model_hint.turbo_q5" | "dictation.setup.model_hint.turbo_q8" | "dictation.setup.model_installed" | "dictation.setup.model_remove_label" | "dictation.setup.model_load" | "dictation.setup.model_loading" | "dictation.setup.model_checking" | "dictation.setup.model_remove" | "dictation.setup.model_ready" | "dictation.setup.device_title" | "dictation.setup.device.npu" | "dictation.setup.device.graphics" | "dictation.setup.device.cpu" | "dictation.setup.device.unknown" | "dictation.setup.npu_unused" | "dictation.setup.release_title" | "dictation.setup.release_hint" | "dictation.setup.release.never" | "dictation.setup.release.one_minute" | "dictation.setup.release.ten_minutes" | "dictation.setup.release.one_hour" | "dictation.setup.error.no_loader" | "dictation.setup.error.damaged" | "dictation.setup.error.model" | "dictation.setup.error.release" | "dictation.setup.error.setup" | "console.composer.stop" | "console.composer.stop_label" | "console.background.title" | "console.background.stop" | "console.tool.stop_task" | "timeline.title.all" | 
+"dictation.error.failed" | "dictation.key.control" | "dictation.key.alt" | "dictation.key.shift" | "dictation.key.meta" | "dictation.key.space" | "favorites.title" | 
+/**  Keeps an answer. */
+"favorites.keep" | 
+/**  Lets go of an answer that is kept. */
+"favorites.kept" | "favorites.search" | "favorites.count" | "favorites.this_session" | "favorites.empty" | "favorites.empty_session" | "favorites.no_match" | "favorites.show" | "favorites.remove" | "favorites.confirm" | "favorites.error.storage" | "favorites.error.project_gone" | "favorites.error.conversation_gone" | "favorites.error.running_outside" | "dictation.setup.send_title" | "dictation.setup.send_hint" | "dictation.setup.key_title" | "dictation.setup.key_hint" | "dictation.setup.key_waiting" | "dictation.setup.key_press" | "dictation.setup.key_change" | "dictation.setup.key_reset" | "dictation.setup.key_refused.plain" | "dictation.setup.key_refused.taken" | "dictation.setup.menu" | "dictation.setup.title" | "dictation.setup.intro" | "dictation.setup.install" | "dictation.setup.not_offered" | "dictation.setup.model" | "dictation.setup.model_load_label" | "dictation.setup.model_hint.turbo_q5" | "dictation.setup.model_hint.turbo_q8" | "dictation.setup.model_installed" | "dictation.setup.model_remove_label" | "dictation.setup.model_load" | "dictation.setup.model_loading" | "dictation.setup.model_checking" | "dictation.setup.model_remove" | "dictation.setup.model_ready" | "dictation.setup.device_title" | "dictation.setup.device.npu" | "dictation.setup.device.graphics" | "dictation.setup.device.cpu" | "dictation.setup.device.unknown" | "dictation.setup.npu_unused" | "dictation.setup.release_title" | "dictation.setup.release_hint" | "dictation.setup.release.never" | "dictation.setup.release.one_minute" | "dictation.setup.release.ten_minutes" | "dictation.setup.release.one_hour" | "dictation.setup.error.no_loader" | "dictation.setup.error.damaged" | "dictation.setup.error.model" | "dictation.setup.error.release" | "dictation.setup.error.setup" | "console.composer.stop" | "console.composer.stop_label" | "console.background.title" | "console.background.stop" | "console.tool.stop_task" | "timeline.title.all" | 
 /**  Takes `{title}`. */
 "stashes.origin" | "timeline.search" | "timeline.no_match" | 
 /**  Takes `{shown}` and `{total}`. */
@@ -1876,7 +1964,7 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`, e.g. `2,3k`. */
 "console.activity.tokens" | "views.label" | "views.conversation" | "views.commands" | "views.commands_empty" | "views.commands_loading" | "views.news" | "views.show_in_files" | "views.show_command" | "views.resize" | 
 /**  Takes `{name}`. */
-"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.all" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | "files.picture" | 
+"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.branch" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | "files.picture" | 
 /**  Takes `{line}`. */
 "diff.line" | 
 /**  Takes `{from}` and `{to}`. */
@@ -1922,7 +2010,7 @@ export type TextKey = "app.name" |
 /**  Takes `{title}`. */
 "files.title" | "files.empty" | 
 /**  Takes `{sessions}`. */
-"files.conflict" | "files.view" | "files.action.read" | "files.action.created" | "files.action.changed" | "files.action.deleted" | "files.action.other" | "files.other_hint" | "files.filter.git" | "files.git.unchanged" | "files.git.modified" | "files.git.added" | "files.git.untracked" | "files.git.deleted" | "files.git.ignored" | "files.filter.ignored" | "files.git.no_repository" | "files.git.outside" | "files.discard.open" | 
+"files.conflict" | "files.view" | "files.action.read" | "files.action.created" | "files.action.changed" | "files.action.deleted" | "files.action.other" | "files.other_hint" | "files.filter.none" | "files.git.unchanged" | "files.git.modified" | "files.git.added" | "files.git.untracked" | "files.git.deleted" | "files.git.ignored" | "files.filter.ignored" | "files.git.no_repository" | "files.git.outside" | "files.discard.open" | 
 /**  Takes `{path}`. */
 "files.discard.confirm" | "files.discard.yes" | "files.discard.at_work" | "files.discard.new_file" | "files.discard.error" | "files.diff.none" | "files.diff.unknown" | "files.diff.shortened" | 
 /**  Takes `{sessions}`. */

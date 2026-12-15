@@ -541,6 +541,8 @@ fn example_resumable_sessions() -> String {
 /// What Git says about the files the example sessions touched: one changed, one deleted, one
 /// it does not know.
 fn example_git_changes(git: &mut FakeGit) {
+    example_branch(git);
+
     let diff_of = |path: &'static str| {
         [
             "--literal-pathspecs",
@@ -562,20 +564,45 @@ fn example_git_changes(git: &mut FakeGit) {
         &["status", "--porcelain=v1", "-z", "--untracked-files=all"],
         " M README.md\0 M CHANGELOG.md\0 D notizen.txt\0?? assets/skizze.svg\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0",
     );
-    git.answer(
-        &diff_of("CHANGELOG.md"),
-        "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 1a2b3c4..5d6e7f8 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -1,3 +1,4 @@\n ## [Unreleased]\n \n+- chore: Befehle des Makefiles sind beschrieben\n \n",
-    );
-    git.answer(
-        &diff_of("README.md"),
-        "diff --git a/README.md b/README.md\nindex 7c1d2e3..a4b5c6d 100644\n--- a/README.md\n+++ b/README.md\n@@ -8,6 +8,9 @@ Tower behält deine Claude-Code-Sessions im Blick.\n ## Entwicklung\n \n-Alle Befehle stehen im Makefile.\n+Alle Befehle laufen im Container und stehen im Makefile.\n+Eine Übersicht mit Beispielen gibt es in [docs/befehle.md](docs/befehle.md).\n+\n+Auf dem Host ist nur Docker nötig.\n \n ## Lizenz\n",
-    );
-    git.answer(
-        &diff_of("notizen.txt"),
-        "diff --git a/notizen.txt b/notizen.txt\ndeleted file mode 100644\nindex 2f3a4b5..0000000\n--- a/notizen.txt\n+++ /dev/null\n@@ -1,3 +0,0 @@\n-make help ausprobieren\n-Befehle beschreiben\n-README verlinken\n",
-    );
+    git.answer(&diff_of("CHANGELOG.md"), CHANGELOG_DIFF);
+    git.answer(&diff_of("README.md"), README_DIFF);
+    git.answer(&diff_of("notizen.txt"), NOTES_DIFF);
     git.answer(&diff_of("Makefile"), "");
     git.answer(&diff_of("docker-compose.yml"), "");
+}
+
+const CHANGELOG_DIFF: &str = "diff --git a/CHANGELOG.md b/CHANGELOG.md\nindex 1a2b3c4..5d6e7f8 100644\n--- a/CHANGELOG.md\n+++ b/CHANGELOG.md\n@@ -1,3 +1,4 @@\n ## [Unreleased]\n \n+- chore: Befehle des Makefiles sind beschrieben\n \n";
+
+const README_DIFF: &str = "diff --git a/README.md b/README.md\nindex 7c1d2e3..a4b5c6d 100644\n--- a/README.md\n+++ b/README.md\n@@ -8,6 +8,9 @@ Tower behält deine Claude-Code-Sessions im Blick.\n ## Entwicklung\n \n-Alle Befehle stehen im Makefile.\n+Alle Befehle laufen im Container und stehen im Makefile.\n+Eine Übersicht mit Beispielen gibt es in [docs/befehle.md](docs/befehle.md).\n+\n+Auf dem Host ist nur Docker nötig.\n \n ## Lizenz\n";
+
+const NOTES_DIFF: &str = "diff --git a/notizen.txt b/notizen.txt\ndeleted file mode 100644\nindex 2f3a4b5..0000000\n--- a/notizen.txt\n+++ /dev/null\n@@ -1,3 +0,0 @@\n-make help ausprobieren\n-Befehle beschreiben\n-README verlinken\n";
+
+/// The branch the first example session made. It has one commit: the Makefile.
+fn example_branch(git: &mut FakeGit) {
+    const START: &str = "4f5e6d7";
+    const MAKEFILE: &str = "diff --git a/Makefile b/Makefile\nindex 8a9b0c1..2d3e4f5 100644\n--- a/Makefile\n+++ b/Makefile\n@@ -1,3 +1,4 @@\n .PHONY: help dev check test\n \n+# Zeigt alle Befehle.\n help:\n";
+
+    git.answer(&["symbolic-ref", "--short", "-q", "HEAD"], "docs/befehle\n");
+    git.answer(&["merge-base", "HEAD", "refs/heads/main"], START);
+    git.answer(
+        &["diff", "--name-status", "--no-renames", "-z", START],
+        "M\0CHANGELOG.md\0M\0Makefile\0M\0README.md\0D\0notizen.txt\0",
+    );
+    let since = |path: &'static str| {
+        [
+            "--literal-pathspecs",
+            "diff",
+            "--no-color",
+            "--no-ext-diff",
+            START,
+            "--",
+            path,
+        ]
+    };
+    git.answer(&since("Makefile"), MAKEFILE);
+    git.answer(&since("CHANGELOG.md"), CHANGELOG_DIFF);
+    git.answer(&since("README.md"), README_DIFF);
+    git.answer(&since("notizen.txt"), NOTES_DIFF);
 }
 
 /// A new file of the first example session, and the transcript of the second one, which
@@ -585,6 +612,16 @@ fn example_files_of_sessions(files: &MemoryFileSystem) {
         format!("{EXAMPLE_WORK}/claude-code-tower/target/build.log"),
         "Compiling tower v0.1.0\nFinished dev profile\n",
     );
+    for path in [
+        "CHANGELOG.md",
+        "Makefile",
+        "README.md",
+        "docker-compose.yml",
+        "ui/src/lib/ProjectList.svelte",
+        "ui/src/lib/ProjectList.test.ts",
+    ] {
+        files.add_file(format!("{EXAMPLE_WORK}/claude-code-tower/{path}"), "");
+    }
     files.add_file(
         format!("{EXAMPLE_WORK}/claude-code-tower/docs/befehle.md"),
         "# Befehle\n\nAlle Befehle laufen im Container.\n\n- `make dev` startet die App mit Hot-Reload\n- `make check` prüft Format, Lint und Typen\n- `make test` lässt alle Tests laufen\n",
@@ -659,6 +696,9 @@ struct ExampleSessionFiles {
     files: BTreeMap<String, SessionFiles>,
     /// By the file's whole path.
     diffs: BTreeMap<String, FileDiff>,
+    /// The same since the start of the branch, for the files it changed.
+    #[serde(rename = "branchDiffs")]
+    branch_diffs: BTreeMap<String, FileDiff>,
     conflicts: Vec<SessionConflict>,
     /// What the sessions of the first example project have been doing.
     activity: Vec<SessionActivity>,
@@ -675,7 +715,18 @@ fn example_session_files() -> String {
         .into_iter()
         .flat_map(|listed| &listed.files)
         .filter_map(|file| {
-            let diff = core.session_file_diff("beispiel-1", &file.path)?;
+            let diff = core.session_file_diff("beispiel-1", &file.path, false)?;
+            Some((file.path.clone(), diff))
+        })
+        .collect();
+
+    let branch_diffs = files
+        .get("beispiel-1")
+        .into_iter()
+        .flat_map(|listed| &listed.files)
+        .filter(|file| file.branch.is_some())
+        .filter_map(|file| {
+            let diff = core.session_file_diff("beispiel-1", &file.path, true)?;
             Some((file.path.clone(), diff))
         })
         .collect();
@@ -683,6 +734,7 @@ fn example_session_files() -> String {
     pretty_json(&ExampleSessionFiles {
         files,
         diffs,
+        branch_diffs,
         conflicts: core.file_conflicts(),
         activity: core.session_activity(&Path::new(EXAMPLE_WORK).join("claude-code-tower")),
     })

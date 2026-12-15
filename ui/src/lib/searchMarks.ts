@@ -32,13 +32,44 @@ function entryElement(conversation: Element, index: number): Element | null {
   return conversation.children[index] ?? null;
 }
 
+/**
+ * The texts of the element that are searched as one: usually each on its own, but a line of a
+ * diff is cut into pieces by its colours.
+ */
+function textRuns(element: Element): Text[][] {
+  const runs: Text[][] = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  let line: Element | null = null;
+
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const inLine = node.parentElement?.closest('.diff .text') ?? null;
+    if (inLine !== null && inLine === line) runs.at(-1)?.push(node as Text);
+    else runs.push([node as Text]);
+    line = inLine;
+  }
+
+  return runs;
+}
+
+/** Where a place in the joined texts lies. At an edge, `end` prefers the text before it. */
+function placeIn(run: Text[], at: number, end: boolean): [Text, number] {
+  let before = 0;
+  for (const node of run) {
+    const inside = at - before;
+    if (inside < node.length || (end && inside === node.length)) return [node, inside];
+    before += node.length;
+  }
+
+  const last = run[run.length - 1]!;
+  return [last, last.length];
+}
+
 /** Every place the text stands in the texts of the element. Case does not matter. */
 function rangesOf(element: Element, wanted: string): Range[] {
   const ranges: Range[] = [];
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
 
-  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-    const text = node.textContent ?? '';
+  for (const run of textRuns(element)) {
+    const text = run.map((node) => node.data).join('');
     const lower = text.toLowerCase();
     // A few letters change their length in lower case; then the places would not fit.
     if (lower.length !== text.length) continue;
@@ -49,13 +80,18 @@ function rangesOf(element: Element, wanted: string): Range[] {
       at = lower.indexOf(wanted, at + wanted.length)
     ) {
       const range = document.createRange();
-      range.setStart(node, at);
-      range.setEnd(node, at + wanted.length);
+      range.setStart(...placeIn(run, at, false));
+      range.setEnd(...placeIn(run, at + wanted.length, true));
       ranges.push(range);
     }
   }
 
   return ranges;
+}
+
+/** The element in which the text stands first. `null` if it stands nowhere. */
+export function firstPlace(element: Element, query: string): Element | null {
+  return rangesOf(element, query.toLowerCase())[0]?.startContainer.parentElement ?? null;
 }
 
 /** Takes all marks away again. */

@@ -67,6 +67,8 @@ struct FakeEngine {
     ended: AtomicBool,
     /// The model it was asked for last
     loaded: Mutex<Option<SpeechModel>>,
+    /// The languages it recognized, in their order
+    languages: Arc<Mutex<Vec<Locale>>>,
     /// Runs while a recognition is under way
     meanwhile: Meanwhile,
 }
@@ -88,6 +90,7 @@ impl FakeEngine {
             in_memory: Arc::default(),
             ended: AtomicBool::new(false),
             loaded: Mutex::default(),
+            languages: Arc::default(),
             meanwhile: Arc::default(),
         })
     }
@@ -130,6 +133,7 @@ impl SpeechEngine for FakeEngine {
         Ok(Box::new(FakeModel {
             answers: self.answers.clone(),
             in_memory: self.in_memory.clone(),
+            languages: self.languages.clone(),
             meanwhile: self.meanwhile.clone(),
         }))
     }
@@ -142,6 +146,7 @@ impl SpeechEngine for FakeEngine {
 struct FakeModel {
     answers: Arc<Mutex<VecDeque<Result<String, EngineError>>>>,
     in_memory: Arc<AtomicBool>,
+    languages: Arc<Mutex<Vec<Locale>>>,
     meanwhile: Meanwhile,
 }
 
@@ -150,8 +155,9 @@ impl LoadedModel for FakeModel {
         Device::Graphics
     }
 
-    fn recognize(&mut self, wav: &[u8], _language: Locale) -> Result<String, EngineError> {
+    fn recognize(&mut self, wav: &[u8], language: Locale) -> Result<String, EngineError> {
         assert_eq!(&wav[..4], b"RIFF");
+        lock(&self.languages).push(language);
 
         if let Some(meanwhile) = lock(&self.meanwhile).take() {
             meanwhile();
@@ -314,6 +320,7 @@ impl Started {
 fn text(text: &str) -> Dictated {
     Dictated::Text {
         text: text.to_string(),
+        send_word: "senden".to_string(),
     }
 }
 
@@ -758,4 +765,35 @@ fn the_speech_models_lie_in_the_folder_for_large_files() {
         speech_folder(&Home),
         Some(PathBuf::from("/home/me/.local/share/tower/speech"))
     );
+}
+
+#[test]
+fn the_language_is_the_one_of_tower_until_another_is_set() {
+    let npu = FakeEngine::new(EngineKind::Npu, &[Ok("Ja."), Ok("Yes, send.")]);
+    let started = start_with(&[&npu]);
+
+    started.dictate(&speech()).unwrap();
+    started.dictation.set_language(Locale::English).unwrap();
+    let dictated = started.dictate(&speech());
+
+    assert_eq!(*lock(&npu.languages), [Locale::German, Locale::English]);
+    assert_eq!(
+        dictated,
+        Ok(Dictated::Text {
+            text: "Yes, send.".to_string(),
+            send_word: "send".to_string(),
+        })
+    );
+}
+
+#[test]
+fn the_language_is_kept_for_the_next_start() {
+    let npu = FakeEngine::new(EngineKind::Npu, &[]);
+    let started = start_with(&[&npu]);
+    started.dictation.set_language(Locale::English).unwrap();
+
+    let setup = start_in(started.files.clone(), &[&npu]).dictation.setup();
+
+    assert_eq!(setup.language, Locale::English);
+    assert_eq!(setup.send_word, "send");
 }

@@ -116,6 +116,18 @@ describe('DictationSetupDialog', () => {
     expect(screen.queryByRole('button', { name: t('console.code.copy') })).toBeNull();
   });
 
+  it('keeps the language the user speaks and names its word that sends', async () => {
+    const { state, t } = await show();
+    const label = t('dictation.setup.language_title');
+    const german = t('dictation.setup.language.de');
+
+    await fireEvent.click(screen.getByRole('button', { name: `${label}: ${german}` }));
+    await fireEvent.click(screen.getByRole('option', { name: t('dictation.setup.language.en') }));
+
+    await waitFor(() => expect(state.setup?.language).toBe('en'));
+    expect(screen.getByText(t('dictation.setup.send_hint', { word: 'send' }))).toBeTruthy();
+  });
+
   it('keeps when the model leaves the memory', async () => {
     const { state, t } = await show();
     const label = t('dictation.setup.release_title');

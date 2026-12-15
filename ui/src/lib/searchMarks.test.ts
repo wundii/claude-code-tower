@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearMarks, firstMatchInView, HIT_ATTRIBUTE, markHits } from './searchMarks';
+import { clearMarks, firstMatchInView, firstPlace, HIT_ATTRIBUTE, markHits } from './searchMarks';
 
 /** A conversation as the console draws it: one element per entry. */
 function conversation(...entries: string[]): HTMLElement {
@@ -38,6 +38,20 @@ afterEach(() => {
 });
 
 describe('markHits', () => {
+  it('marks a text in a line of a diff whose colours cut it into pieces', () => {
+    const line = '<span class="text"><i>const</i> rules = <b>true</b>;</span>';
+    const drawn = conversation(`<div class="diff"><div>${line}</div><div>${line}</div></div>`);
+    const painted = fakeHighlights();
+
+    markHits(drawn, [0], 0, 'const rules = true');
+
+    expect(texts(painted, 'tower-search-current')).toEqual([
+      'const rules = true',
+      'const rules = true',
+    ]);
+    expect(firstPlace(drawn.children[0]!, 'rules')?.className).toBe('text');
+  });
+
   it('marks the entry of the current hit and gives its element', () => {
     const drawn = conversation('make dev', 'nothing', 'make test');
 

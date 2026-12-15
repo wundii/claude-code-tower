@@ -2,7 +2,9 @@
 // the user typed. It only narrows what the console already shows; the search over all
 // sessions is done by the core.
 
-import type { Entry } from './bridge';
+import type { BashChanges, ChangedFile, Entry } from './bridge';
+import { diffLines } from './diffLines';
+import { pathInProject } from './timelineKinds';
 
 /**
  * What of the conversation is searched: all of it, only what the user wrote, or only
@@ -24,8 +26,41 @@ function questionText(entry: Extract<Entry, { kind: 'question' }>): string {
   return [...questions, ...answers].join('\n');
 }
 
-/** The text of an entry the lens looks at, or `null` if the lens leaves the entry out. */
-export function searchedText(entry: Entry, lens: SearchLens): string | null {
+/** The lines of a changed file as they are drawn, without the signs of the diff. */
+export function changedLines(file: ChangedFile): string[] {
+  if (!file.diff) return [];
+
+  const rows = diffLines(file.diff)?.rows;
+  if (rows === undefined) return file.diff.split('\n');
+
+  return rows.flatMap((row) => (row.kind === 'section' ? [] : [row.text]));
+}
+
+/** Taking diffs apart for each typed letter would be slow in a long conversation. */
+const changesTexts = new WeakMap<BashChanges, string>();
+
+/** The text of the files that changed while a Bash command ran. */
+function changesText(changes: BashChanges, projectPath: string): string {
+  let text = changesTexts.get(changes);
+  if (text === undefined) {
+    text = changes.files
+      .flatMap((file) => [pathInProject(file.path, projectPath), ...changedLines(file)])
+      .join('\n');
+    changesTexts.set(changes, text);
+  }
+
+  return text;
+}
+
+/**
+ * The text of an entry the lens looks at, or `null` if the lens leaves the entry out. With the
+ * path of the project this includes the files that Bash commands changed.
+ */
+export function searchedText(
+  entry: Entry,
+  lens: SearchLens,
+  changesIn: string | null = null,
+): string | null {
   if (entry.kind === 'question') return lens === 'prompts' ? null : questionText(entry);
   if (entry.kind === 'user') return lens === 'questions' ? null : entry.text;
   if (lens !== 'all') return null;
@@ -34,7 +69,9 @@ export function searchedText(entry: Entry, lens: SearchLens): string | null {
     case 'assistant':
       return entry.text;
     case 'tool':
-      return `${entry.name} ${entry.summary}`;
+      return changesIn !== null && entry.changes
+        ? `${entry.name} ${entry.summary}\n${changesText(entry.changes, changesIn)}`
+        : `${entry.name} ${entry.summary}`;
     case 'permission':
       return `${entry.tool} ${entry.summary}`;
     default:
@@ -44,14 +81,20 @@ export function searchedText(entry: Entry, lens: SearchLens): string | null {
 
 /**
  * The places in the conversation of the entries that hold the text, from the first to the
- * last. Case does not matter. An empty text finds nothing.
+ * last. Case does not matter. An empty text finds nothing. `changesIn` is the path of the
+ * project if the files that Bash commands changed are shown.
  */
-export function findMatches(entries: Entry[], query: string, lens: SearchLens): number[] {
+export function findMatches(
+  entries: Entry[],
+  query: string,
+  lens: SearchLens,
+  changesIn: string | null = null,
+): number[] {
   const wanted = query.toLowerCase();
   if (wanted.trim() === '') return [];
 
   return entries.flatMap((entry, index) => {
-    const text = searchedText(entry, lens);
+    const text = searchedText(entry, lens, changesIn);
 
     return text !== null && text.toLowerCase().includes(wanted) ? [index] : [];
   });

@@ -488,6 +488,20 @@ pub enum TextKey {
     /// Nobody spoke.
     #[serde(rename = "dictation.nothing")]
     DictationNothing,
+    /// Said as the last word, it sends the message.
+    #[serde(rename = "dictation.setup.language_title")]
+    DictationSetupLanguageTitle,
+    #[serde(rename = "dictation.setup.language_hint")]
+    DictationSetupLanguageHint,
+    #[serde(rename = "dictation.setup.language.de")]
+    DictationSetupLanguageDe,
+    #[serde(rename = "dictation.setup.language.en")]
+    DictationSetupLanguageEn,
+    #[serde(rename = "dictation.send_word")]
+    DictationSendWord,
+    /// The message goes out in a moment, unless the user stops it.
+    #[serde(rename = "dictation.sending")]
+    DictationSending,
     /// No program to record with.
     #[serde(rename = "dictation.error.no_recorder")]
     DictationErrorNoRecorder,
@@ -516,6 +530,40 @@ pub enum TextKey {
     DictationKeyMeta,
     #[serde(rename = "dictation.key.space")]
     DictationKeySpace,
+    #[serde(rename = "favorites.title")]
+    FavoritesTitle,
+    /// Keeps an answer.
+    #[serde(rename = "favorites.keep")]
+    FavoritesKeep,
+    /// Lets go of an answer that is kept.
+    #[serde(rename = "favorites.kept")]
+    FavoritesKept,
+    #[serde(rename = "favorites.search")]
+    FavoritesSearch,
+    #[serde(rename = "favorites.count")]
+    FavoritesCount,
+    #[serde(rename = "favorites.this_session")]
+    FavoritesThisSession,
+    #[serde(rename = "favorites.empty")]
+    FavoritesEmpty,
+    #[serde(rename = "favorites.empty_session")]
+    FavoritesEmptySession,
+    #[serde(rename = "favorites.no_match")]
+    FavoritesNoMatch,
+    #[serde(rename = "favorites.show")]
+    FavoritesShow,
+    #[serde(rename = "favorites.remove")]
+    FavoritesRemove,
+    #[serde(rename = "favorites.confirm")]
+    FavoritesConfirm,
+    #[serde(rename = "favorites.error.storage")]
+    FavoritesErrorStorage,
+    #[serde(rename = "favorites.error.project_gone")]
+    FavoritesErrorProjectGone,
+    #[serde(rename = "favorites.error.conversation_gone")]
+    FavoritesErrorConversationGone,
+    #[serde(rename = "favorites.error.running_outside")]
+    FavoritesErrorRunningOutside,
     #[serde(rename = "dictation.setup.send_title")]
     DictationSetupSendTitle,
     #[serde(rename = "dictation.setup.send_hint")]
@@ -688,8 +736,8 @@ pub enum TextKey {
     FilesEditsTitle,
     #[serde(rename = "files.filter.label")]
     FilesFilterLabel,
-    #[serde(rename = "files.filter.all")]
-    FilesFilterAll,
+    #[serde(rename = "files.filter.branch")]
+    FilesFilterBranch,
     #[serde(rename = "files.filter.uncommitted")]
     FilesFilterUncommitted,
     #[serde(rename = "files.filter.changed")]
@@ -897,8 +945,8 @@ pub enum TextKey {
     FilesActionOther,
     #[serde(rename = "files.other_hint")]
     FilesOtherHint,
-    #[serde(rename = "files.filter.git")]
-    FilesFilterGit,
+    #[serde(rename = "files.filter.none")]
+    FilesFilterNone,
     #[serde(rename = "files.git.unchanged")]
     FilesGitUnchanged,
     #[serde(rename = "files.git.modified")]
@@ -1065,7 +1113,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 470] = [
+    pub const ALL: [TextKey; 492] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1279,6 +1327,12 @@ impl TextKey {
         TextKey::DictationRecognizing,
         TextKey::DictationHold,
         TextKey::DictationNothing,
+        TextKey::DictationSetupLanguageTitle,
+        TextKey::DictationSetupLanguageHint,
+        TextKey::DictationSetupLanguageDe,
+        TextKey::DictationSetupLanguageEn,
+        TextKey::DictationSendWord,
+        TextKey::DictationSending,
         TextKey::DictationErrorNoRecorder,
         TextKey::DictationErrorRecorder,
         TextKey::DictationErrorNoSignal,
@@ -1290,6 +1344,22 @@ impl TextKey {
         TextKey::DictationKeyShift,
         TextKey::DictationKeyMeta,
         TextKey::DictationKeySpace,
+        TextKey::FavoritesTitle,
+        TextKey::FavoritesKeep,
+        TextKey::FavoritesKept,
+        TextKey::FavoritesSearch,
+        TextKey::FavoritesCount,
+        TextKey::FavoritesThisSession,
+        TextKey::FavoritesEmpty,
+        TextKey::FavoritesEmptySession,
+        TextKey::FavoritesNoMatch,
+        TextKey::FavoritesShow,
+        TextKey::FavoritesRemove,
+        TextKey::FavoritesConfirm,
+        TextKey::FavoritesErrorStorage,
+        TextKey::FavoritesErrorProjectGone,
+        TextKey::FavoritesErrorConversationGone,
+        TextKey::FavoritesErrorRunningOutside,
         TextKey::DictationSetupSendTitle,
         TextKey::DictationSetupSendHint,
         TextKey::DictationSetupKeyTitle,
@@ -1373,7 +1443,7 @@ impl TextKey {
         TextKey::FilesDiffCommitted,
         TextKey::FilesEditsTitle,
         TextKey::FilesFilterLabel,
-        TextKey::FilesFilterAll,
+        TextKey::FilesFilterBranch,
         TextKey::FilesFilterUncommitted,
         TextKey::FilesFilterChanged,
         TextKey::FilesFilterRead,
@@ -1466,7 +1536,7 @@ impl TextKey {
         TextKey::FilesActionDeleted,
         TextKey::FilesActionOther,
         TextKey::FilesOtherHint,
-        TextKey::FilesFilterGit,
+        TextKey::FilesFilterNone,
         TextKey::FilesGitUnchanged,
         TextKey::FilesGitModified,
         TextKey::FilesGitAdded,
@@ -1757,6 +1827,12 @@ impl TextKey {
             TextKey::DictationRecognizing => "dictation.recognizing",
             TextKey::DictationHold => "dictation.hold",
             TextKey::DictationNothing => "dictation.nothing",
+            TextKey::DictationSetupLanguageTitle => "dictation.setup.language_title",
+            TextKey::DictationSetupLanguageHint => "dictation.setup.language_hint",
+            TextKey::DictationSetupLanguageDe => "dictation.setup.language.de",
+            TextKey::DictationSetupLanguageEn => "dictation.setup.language.en",
+            TextKey::DictationSendWord => "dictation.send_word",
+            TextKey::DictationSending => "dictation.sending",
             TextKey::DictationErrorNoRecorder => "dictation.error.no_recorder",
             TextKey::DictationErrorRecorder => "dictation.error.recorder",
             TextKey::DictationErrorNoSignal => "dictation.error.no_signal",
@@ -1768,6 +1844,22 @@ impl TextKey {
             TextKey::DictationKeyShift => "dictation.key.shift",
             TextKey::DictationKeyMeta => "dictation.key.meta",
             TextKey::DictationKeySpace => "dictation.key.space",
+            TextKey::FavoritesTitle => "favorites.title",
+            TextKey::FavoritesKeep => "favorites.keep",
+            TextKey::FavoritesKept => "favorites.kept",
+            TextKey::FavoritesSearch => "favorites.search",
+            TextKey::FavoritesCount => "favorites.count",
+            TextKey::FavoritesThisSession => "favorites.this_session",
+            TextKey::FavoritesEmpty => "favorites.empty",
+            TextKey::FavoritesEmptySession => "favorites.empty_session",
+            TextKey::FavoritesNoMatch => "favorites.no_match",
+            TextKey::FavoritesShow => "favorites.show",
+            TextKey::FavoritesRemove => "favorites.remove",
+            TextKey::FavoritesConfirm => "favorites.confirm",
+            TextKey::FavoritesErrorStorage => "favorites.error.storage",
+            TextKey::FavoritesErrorProjectGone => "favorites.error.project_gone",
+            TextKey::FavoritesErrorConversationGone => "favorites.error.conversation_gone",
+            TextKey::FavoritesErrorRunningOutside => "favorites.error.running_outside",
             TextKey::DictationSetupSendTitle => "dictation.setup.send_title",
             TextKey::DictationSetupSendHint => "dictation.setup.send_hint",
             TextKey::DictationSetupKeyTitle => "dictation.setup.key_title",
@@ -1851,7 +1943,7 @@ impl TextKey {
             TextKey::FilesDiffCommitted => "files.diff.committed",
             TextKey::FilesEditsTitle => "files.edits.title",
             TextKey::FilesFilterLabel => "files.filter.label",
-            TextKey::FilesFilterAll => "files.filter.all",
+            TextKey::FilesFilterBranch => "files.filter.branch",
             TextKey::FilesFilterUncommitted => "files.filter.uncommitted",
             TextKey::FilesFilterChanged => "files.filter.changed",
             TextKey::FilesFilterRead => "files.filter.read",
@@ -1944,7 +2036,7 @@ impl TextKey {
             TextKey::FilesActionDeleted => "files.action.deleted",
             TextKey::FilesActionOther => "files.action.other",
             TextKey::FilesOtherHint => "files.other_hint",
-            TextKey::FilesFilterGit => "files.filter.git",
+            TextKey::FilesFilterNone => "files.filter.none",
             TextKey::FilesGitUnchanged => "files.git.unchanged",
             TextKey::FilesGitModified => "files.git.modified",
             TextKey::FilesGitAdded => "files.git.added",

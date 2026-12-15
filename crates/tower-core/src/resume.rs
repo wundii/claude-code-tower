@@ -449,6 +449,11 @@ impl ResumableSessions {
         timeline::file_touches(&text)
     }
 
+    /// Whether the session is running right now, wherever it was started.
+    pub fn is_running(&self, session_id: &str) -> bool {
+        self.running.session_ids().contains(session_id)
+    }
+
     /// When the transcript of a session was last written, in seconds since 1970 (UTC).
     /// `None` if it has none yet.
     pub fn last_active(&self, project: &Path, session_id: &str) -> Option<u32> {

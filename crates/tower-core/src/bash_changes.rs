@@ -73,13 +73,7 @@ pub fn of_result(tool_use_result: &Value) -> Option<BashChanges> {
             .filter(|path| known.insert((*path).to_string()))
             .map(|path| ChangedFile {
                 path: path.to_string(),
-                change: if created.contains(path) {
-                    FileChange::Created
-                } else if deleted.contains(path) {
-                    FileChange::Deleted
-                } else {
-                    FileChange::Edited
-                },
+                change: change(created.contains(path), deleted.contains(path)),
                 language: String::new(),
                 diff: None,
                 added: 0,
@@ -104,6 +98,42 @@ pub fn of_result(tool_use_result: &Value) -> Option<BashChanges> {
     })
 }
 
+/// Every file the command changed, each once and however many there are, with what happened
+/// to it.
+pub fn every_file(tool_use_result: &Value) -> Vec<(&str, FileChange)> {
+    let said = &tool_use_result["bashEditDiff"];
+    let created = paths(&said["createdFiles"]);
+    let deleted = paths(&said["deletedFiles"]);
+
+    let with_diff = said["files"].as_array().into_iter().flatten();
+    let with_diff =
+        with_diff.filter_map(|file| Some((file["filePath"].as_str()?, change_of(file))));
+    let named = said["changedFiles"].as_array().into_iter().flatten();
+    let named = named
+        .filter_map(Value::as_str)
+        .map(|path| (path, change(created.contains(path), deleted.contains(path))));
+
+    let mut known = HashSet::new();
+    with_diff
+        .chain(named)
+        .filter(|(path, _)| known.insert(*path))
+        .collect()
+}
+
+fn change_of(file: &Value) -> FileChange {
+    change(file["created"] == true, file["deleted"] == true)
+}
+
+fn change(created: bool, deleted: bool) -> FileChange {
+    if created {
+        FileChange::Created
+    } else if deleted {
+        FileChange::Deleted
+    } else {
+        FileChange::Edited
+    }
+}
+
 fn paths(named: &Value) -> HashSet<&str> {
     named
         .as_array()
@@ -116,13 +146,7 @@ fn paths(named: &Value) -> HashSet<&str> {
 /// A file with its sections, written the way Git writes a diff.
 fn with_diff(file: &Value) -> Option<ChangedFile> {
     let path = file["filePath"].as_str()?.to_string();
-    let change = if file["created"] == true {
-        FileChange::Created
-    } else if file["deleted"] == true {
-        FileChange::Deleted
-    } else {
-        FileChange::Edited
-    };
+    let change = change_of(file);
 
     let mut diff = String::new();
     let (mut added, mut removed) = (0, 0);

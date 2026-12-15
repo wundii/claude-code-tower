@@ -1,9 +1,10 @@
 <script lang="ts">
   // The dialog that sets up dictation (spec 0022, E1 to E4): what has to be installed, the
   // speech model, what the recognition runs on, and when the model leaves the memory.
-  import type { Release, TextKey } from './bridge';
+  import type { Locale, Release, TextKey } from './bridge';
   import {
     MODEL_HINTS,
+    LANGUAGES,
     RELEASES,
     setupProblemText,
     type DictationSetupState,
@@ -222,10 +223,26 @@
         </div>
       </section>
 
+      <section class="row">
+        <div class="what">
+          <h3>{t('dictation.setup.language_title')}</h3>
+          <p>{t('dictation.setup.language_hint')}</p>
+        </div>
+        <SelectMenu
+          label={t('dictation.setup.language_title')}
+          options={LANGUAGES.map(({ language, label }) => ({ value: language, label: t(label) }))}
+          value={setup.language}
+          onPick={(language) => void dictation.setLanguage(language as Locale)}
+          opens="up"
+        />
+      </section>
+
       <label class="row switch">
         <span class="what">
           <span class="title">{t('dictation.setup.send_title')}</span>
-          <span class="about" id="dictation-send-hint">{t('dictation.setup.send_hint')}</span>
+          <span class="about" id="dictation-send-hint">
+            {t('dictation.setup.send_hint', { word: setup.sendWord })}
+          </span>
         </span>
         <input
           type="checkbox"

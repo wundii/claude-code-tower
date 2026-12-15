@@ -7,6 +7,13 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - feat: Ein Klick auf die Versionsnummer oder „aktuell“ in der Fußzeile sucht nach einer neuen Version und zeigt gleich, was sie bringt
+- feat: Endet ein Diktat mit dem Wort „senden“, geht die Nachricht nach zwei Sekunden ohne dieses Wort ab, auch wenn „Diktat sofort senden“ aus ist; Esc oder Weitertippen stoppt sie
+- fix: Unter „Dateien“ steht bei „Geändert“ auch, was ein Bash-Befehl oder ein Skript geändert hat
+- feat: Ein Stern neben einer Antwort merkt sie als Favorit; wiederzufinden im Reiter „Favoriten“ der Session und für alle Sessions im Menü, auch wenn der Verlauf nicht mehr da ist
+- fix: Von Hand verschobene oder gelöschte Dateien stehen unter „Dateien“ nicht mehr am alten Ort; die Liste liest sich neu, sobald Tower wieder im Vordergrund ist
+- feat: „Dateien“ zeigt mit „Branch ab …“ alles, was sich seit dem Abzweigen geändert hat; die Filter „Alle“ und „Nur laut Git“ entfallen
+- feat: Die Suche in der Unterhaltung findet auch Dateien und Zeilen, die ein Bash-Befehl geändert hat
+- feat: Für das Diktieren lässt sich Deutsch oder Englisch wählen, unabhängig von der Sprache von Tower
 
 ## [0.10.0] - 2026-12-15
 

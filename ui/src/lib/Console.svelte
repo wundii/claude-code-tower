@@ -10,6 +10,8 @@
   import { insertedAt, pasteLabel, withTemplate } from './composer.svelte';
   import ComposerAttachments from './ComposerAttachments.svelte';
   import ComposerDropTarget from './ComposerDropTarget.svelte';
+  import FavoriteStar from './FavoriteStar.svelte';
+  import type { FavoritesState } from './favorites.svelte';
   import { spaced, type DictationState } from './dictation.svelte';
   import DictationControl from './DictationControl.svelte';
   import type { Translate } from './i18n';
@@ -30,7 +32,7 @@
   import QueuedMessages from './QueuedMessages.svelte';
   import QuickAnswers from './QuickAnswers.svelte';
   import TurnActivity from './TurnActivity.svelte';
-  import { clearMarks, firstMatchInView, markHits } from './searchMarks';
+  import { clearMarks, firstMatchInView, firstPlace, markHits } from './searchMarks';
   import SessionDetailsBar from './SessionDetailsBar.svelte';
   import { findMatches, matchWithExcerpt } from './sessionSearch';
   import { SessionSearchState } from './sessionSearch.svelte';
@@ -57,6 +59,7 @@
     search = new SessionSearchState(),
     aside = false,
     dictation,
+    favorites,
     bashChanges = true,
     onOpenFile = () => {},
   }: {
@@ -70,6 +73,8 @@
     search?: SessionSearchState;
     /** Another view of the session is shown in place of the conversation (spec 0019). */
     aside?: boolean;
+    /** The answers the user kept. Without it no answer has a star. */
+    favorites?: FavoritesState;
     /** The dictation into the message. Without it there is no microphone. */
     dictation?: DictationState;
     /** What a Bash command changed stands below its line. */
@@ -113,14 +118,38 @@
     void session?.queued;
 
     if (following) {
-      void tick().then(() => scroller?.scrollTo({ top: scroller.scrollHeight }));
+      void tick().then(() => {
+        // Meanwhile the view may have gone to a favorite.
+        if (arrived === null) scroller?.scrollTo({ top: scroller.scrollHeight });
+      });
     }
   });
+
+  /** The favorite the view has just gone to, marked for a moment. */
+  let arrived = $state<number | null>(null);
 
   // Another session starts at its end.
   $effect(() => {
     void sessions.selectedId;
     following = true;
+    arrived = null;
+  });
+
+  // The user wants to see a favorite where it was given.
+  $effect(() => {
+    const wanted = favorites?.wanted;
+    const conversation = sessions.conversation;
+    if (!favorites || !wanted || aside || !scroller) return;
+    // The conversation is still on its way.
+    if (wanted.sessionId !== sessions.selectedId || awaited) return;
+
+    const place = favorites.placeIn(conversation);
+    untrack(() => (favorites.wanted = null));
+    if (place === -1) return;
+
+    following = false;
+    arrived = place;
+    scroller.querySelectorAll(':scope > *')[place]?.scrollIntoView({ block: 'center' });
   });
 
   // Another session has its own earlier inputs.
@@ -134,7 +163,14 @@
   const searchable = $derived(session != null && session.state !== 'inTerminal' && !aside);
   /** The places of the entries that hold the text, while the search is open. */
   const matches = $derived(
-    search.shown && searchable ? findMatches(sessions.conversation, search.query, search.lens) : [],
+    search.shown && searchable
+      ? findMatches(
+          sessions.conversation,
+          search.query,
+          search.lens,
+          bashChanges ? (session?.projectPath ?? '') : null,
+        )
+      : [],
   );
   // The search the current hit was chosen for. Not shown, so no state.
   let chosenFor = '';
@@ -172,7 +208,9 @@
     const found = matches;
     const position = search.position;
     // An answer that is still being written is drawn anew: its marks have to follow.
-    void sessions.conversation;
+    const conversation = sessions.conversation;
+    const query = search.query;
+    const hit = `${sessions.selectedId}\n${search.lens}\n${query}\n${found[position]}`;
     if (!scroller) return;
     if (!search.shown) {
       clearMarks(scroller);
@@ -180,12 +218,28 @@
       return;
     }
 
-    const current = markHits(scroller, found, position, search.query);
-    const hit = `${sessions.selectedId}\n${search.lens}\n${search.query}\n${found[position]}`;
-    if (current && hit !== movedTo) {
+    const drawn = scroller;
+    const mark = () => {
+      const current = markHits(drawn, found, position, query);
+      if (!current || hit === movedTo) return;
+
       movedTo = hit;
-      current.scrollIntoView({ block: 'center' });
+      // In an entry higher than the view the text itself has to come into view.
+      const place = current.clientHeight > drawn.clientHeight ? firstPlace(current, query) : null;
+      (place ?? current).scrollIntoView({ block: 'center' });
+    };
+
+    const entry = found[position] === undefined ? undefined : conversation[found[position]];
+    if (entry?.kind !== 'tool' || !entry.changes) {
+      mark();
+      return;
     }
+    // The files that changed open for the search first.
+    let outdated = false;
+    void tick().then(() => {
+      if (!outdated) mark();
+    });
+    return () => (outdated = true);
   });
 
   onDestroy(() => clearMarks(scroller));
@@ -206,6 +260,11 @@
   }
 
   async function send() {
+    if (dictation?.soon && spoken !== null) {
+      sessions.draft = spoken.message;
+      dictation.holdBack();
+    }
+
     // The text with its images and with the large texts that were pasted into it.
     const composed = sessions.composer.compose(sessions.selectedId, sessions.draft);
     if (composed.text.trim() === '' && composed.images.length === 0) return;
@@ -285,22 +344,38 @@
   }
 
   /**
+   * A message that the spoken word sends in a moment: what stands in the field until then,
+   * with the word, and what goes out. If the user stops it, the sentence is still whole.
+   */
+  let spoken: { sessionId: string; draft: string; message: string } | null = null;
+
+  /**
    * Puts what was dictated where the caret stands, in the session it was spoken for, and
    * sends the message if that is wanted.
    */
-  function insertDictated(text: string, sessionId: string, sendNow: boolean) {
+  function insertDictated(text: string, sessionId: string, sendNow: boolean, told: string | null) {
     if (!field || sessionId !== sessions.selectedId) {
       sessions.addToDraft(sessionId, text);
       return;
     }
 
     const { value, selectionStart, selectionEnd } = field;
-    const added = spaced(text, value.slice(0, selectionStart), value.slice(selectionEnd));
-    field.focus();
-    // As if it was typed, so the caret ends up behind it.
-    const typed = document.execCommand?.('insertText', false, added) ?? false;
-    if (!typed) insertIntoDraft(added);
+    const before = value.slice(0, selectionStart);
+    const after = value.slice(selectionEnd);
+    // Nothing but the word that sends was said: the message goes out as it is.
+    if (told !== '') {
+      const added = spaced(text, before, after);
+      field.focus();
+      // As if it was typed, so the caret ends up behind it.
+      const typed = document.execCommand?.('insertText', false, added) ?? false;
+      if (!typed) insertIntoDraft(added);
+    }
     if (sendNow) void send();
+    if (told === null) return;
+
+    const message = told === '' ? value : before + spaced(told, before, after) + after;
+    spoken = { sessionId, draft: sessions.draft, message };
+    dictation?.sendSoon(() => void send());
   }
 
   $effect(() => {
@@ -311,11 +386,12 @@
     return () => (listening.take = null);
   });
 
-  // What the user writes while speech is recognized keeps the message from being sent.
+  // What the user writes while speech is recognized, or before the message has gone out, keeps
+  // it from being sent.
   $effect(() => {
-    void sessions.draft;
-    void sessions.selectedId;
+    const { draft, selectedId } = sessions;
     dictation?.messageChanged();
+    if (draft !== spoken?.draft || selectedId !== spoken.sessionId) dictation?.holdBack();
   });
 
   /** An image from the clipboard goes along with the message; a large text becomes a placeholder. */
@@ -565,7 +641,21 @@
             {#if entry.kind === 'user'}
               <div class="entry user">{entry.text}</div>
             {:else if entry.kind === 'assistant'}
-              <div class="entry assistant" class:streaming={entry.streaming}>
+              <div
+                class="entry assistant"
+                class:streaming={entry.streaming}
+                class:arrived={index === arrived}
+                onanimationend={(event) => {
+                  if (event.target === event.currentTarget) arrived = null;
+                }}
+              >
+                {#if favorites && session && !entry.streaming}
+                  <FavoriteStar
+                    kept={favorites.has(session.id, entry.text)}
+                    {t}
+                    onToggle={() => void favorites.toggle(session.id, entry.text)}
+                  />
+                {/if}
                 <AnswerText text={entry.text} streaming={entry.streaming} {t} />
               </div>
             {:else if entry.kind === 'tool'}
@@ -587,6 +677,7 @@
                   <BashChanges
                     changes={entry.changes}
                     projectPath={session?.projectPath ?? ''}
+                    query={matches[search.position] === index ? search.query : ''}
                     {t}
                     {onOpenFile}
                   />
@@ -936,6 +1027,26 @@
     max-width: var(--conversation-width);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+
+  /* Its star stands in the margin. A blank between the two must not become a line. */
+  .entry.assistant {
+    position: relative;
+    white-space: normal;
+  }
+
+  .entry.arrived {
+    border-radius: 6px;
+    outline: 2px solid transparent;
+    outline-offset: 4px;
+    animation: arrived 2.4s ease-out;
+  }
+
+  @keyframes arrived {
+    0%,
+    60% {
+      outline-color: var(--color-brand-highlight);
+    }
   }
 
   /* The line of a tool call and the pictures or changed files below it. */
