@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-15
+
 - feat: Nachrichten lassen sich diktieren: Strg+Leertaste (einstellbar) oder den Mikrofon-Knopf halten und sprechen, der Text steht an der Schreibmarke; erkannt wird auf dem Rechner, Aufnahmen verlassen ihn nicht; unter „Diktieren …“ im Menü stehen zwei Sprachmodelle zur Auswahl, die Tower einmal herunterlädt
 - fix: Die Auswahl des Accounts im Dialog „Neue Session“ hat die Farben von Tower und bleibt lesbar
 - feat: Warten mehrere Nachrichten, bis Claude fertig ist, lässt sich ihre Reihenfolge durch Ziehen oder mit den Pfeiltasten ändern
