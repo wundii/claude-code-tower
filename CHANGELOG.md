@@ -16,12 +16,17 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Für das Diktieren lässt sich Deutsch oder Englisch wählen, unabhängig von der Sprache von Tower
 - feat: Ein Klick auf eine Datei oder eine Zeilenangabe in den Dateiänderungen von Bash springt zu den geänderten Zeilen
 - feat!: „In PhpStorm öffnen“ entfällt überall
-- feat: Links öffnen in einem bestimmten Browser und Profil, für einzelne Domains in einem anderen Profil; einzustellen im Menü unter „Links öffnen“
+- feat: Links öffnen in einem bestimmten Browser und Profil, für einzelne Domains in einem anderen Profil; einzustellen in den Einstellungen unter „Links“
 - feat: Ein Klick auf den Branch öffnet das Git-Log des Projekts: alle Branches und Tags, der Verlauf als Graph, jeder Commit mit seinen Dateien und Diffs (untereinander oder nebeneinander), dazu Suche und Filter nach Branch, Autor, Datum und Pfad
 - fix: „Dateiänderungen von Bash zeigen“ lässt beim Umschalten die Stelle in der Unterhaltung stehen, statt nach oben zu springen
 - feat: Im Git-Log lassen sich alle Remotes holen und Branches pullen und pushen; Tower pullt nur ohne Merge, überschreibt nie eigene Änderungen und zeigt vor jedem Push, welche Commits hinausgehen
 - fix: Beim Wechseln der Fenster mit Alt+Tab steht unter Wayland das Icon von Tower statt des Wayland-Zeichens
 - feat: In jedem Diff sind innerhalb einer geänderten Zeile die Stellen hervorgehoben, die sich unterscheiden
+- feat: Unten in der Seitenleiste filtert ein Suchfeld nach Projekten und Sessions, auch in eingeklappten Projekten und in der schmalen Leiste
+- feat: Ruft Claude einen Skill auf, steht sein Name hervorgehoben in der Zeile; auch in eigenen Nachrichten sticht der Befehl heraus
+- fix: Eigene Aufrufe von Skills fehlen nach dem Fortsetzen einer Session nicht mehr in der Unterhaltung
+- feat: Alle Einstellungen stehen in einem Dialog mit Rubriken und Suche: Zahnrad in der Titelleiste, Menü oder Strg+Komma; Schriftgröße, Bash-Änderungen, Diktieren, Links und Accounts stehen dafür nicht mehr einzeln im Menü
+- feat: Das Menü von Tower ist in Gruppen geordnet und hat Icons; „Neue Session“ steht nicht mehr in der Titelleiste, sondern am Projekt und in seiner Übersicht
 
 ## [0.10.0] - 2026-12-15
 

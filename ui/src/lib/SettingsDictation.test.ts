@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge, type DictationSetup } from './bridge';
-import DictationSetupDialog from './DictationSetupDialog.svelte';
+import SettingsDictation from './SettingsDictation.svelte';
 import { DictationSetupState } from './dictationSetup.svelte';
 import { createTranslate } from './i18n';
 
@@ -15,7 +15,7 @@ async function show(found: Partial<DictationSetup> = {}) {
   const state = new DictationSetupState(bridge);
   await state.show();
 
-  render(DictationSetupDialog, { props: { state, t } });
+  render(SettingsDictation, { props: { state, t } });
 
   return { bridge, state, t, progress: (percent: number) => progress(percent) };
 }
@@ -23,7 +23,7 @@ async function show(found: Partial<DictationSetup> = {}) {
 const Q5 = 'Whisper large-v3-turbo (q5_0)';
 const Q8 = 'Whisper large-v3-turbo (q8_0)';
 
-describe('DictationSetupDialog', () => {
+describe('SettingsDictation', () => {
   it('loads the model on request and then offers to delete it', async () => {
     const { t } = await show();
 
@@ -118,11 +118,13 @@ describe('DictationSetupDialog', () => {
 
   it('keeps the language the user speaks and names its word that sends', async () => {
     const { state, t } = await show();
-    const label = t('dictation.setup.language_title');
-    const german = t('dictation.setup.language.de');
+    expect(
+      screen
+        .getByRole('radio', { name: t('dictation.setup.language.de') })
+        .getAttribute('aria-checked'),
+    ).toBe('true');
 
-    await fireEvent.click(screen.getByRole('button', { name: `${label}: ${german}` }));
-    await fireEvent.click(screen.getByRole('option', { name: t('dictation.setup.language.en') }));
+    await fireEvent.click(screen.getByRole('radio', { name: t('dictation.setup.language.en') }));
 
     await waitFor(() => expect(state.setup?.language).toBe('en'));
     expect(screen.getByText(t('dictation.setup.send_hint', { word: 'send' }))).toBeTruthy();
@@ -193,28 +195,23 @@ describe('DictationSetupDialog', () => {
     expect(button.textContent?.trim()).toBe(t('dictation.setup.key_press'));
   });
 
-  it('keeps the key with Escape, and the dialog open', async () => {
-    const { state, t } = await show();
+  it('keeps the key with Escape, which goes no further', async () => {
+    const { t } = await show();
     const name = t('dictation.setup.key_change', { key: 'Strg+Leertaste' });
     const button = screen.getByRole('button', { name });
 
     await fireEvent.click(button);
+    const beyond = vi.fn();
+    window.addEventListener('keydown', beyond);
     await fireEvent.keyDown(button, { key: 'Escape', code: 'Escape' });
+    window.removeEventListener('keydown', beyond);
 
     expect(button.textContent?.trim()).toBe('Strg+Leertaste');
-    expect(state.shown).toBe(true);
-  });
-
-  it('closes with Escape', async () => {
-    const { state } = await show();
-
-    await fireEvent.keyDown(window, { key: 'Escape' });
-
-    expect(state.shown).toBe(false);
+    expect(beyond).not.toHaveBeenCalled();
   });
 });
 
-describe('loading the model while the dialog is closed', () => {
+describe('loading the model while nobody looks', () => {
   it('tells how it ended', async () => {
     const bridge = createExampleBridge();
     const told = vi.fn();

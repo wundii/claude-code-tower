@@ -378,12 +378,12 @@ test('a click on the model offers the models and sends the choice', async ({ pag
   await expect(page.getByText('/model opus')).toBeVisible();
 });
 
-test('the menu of Tower with the text sizes', async ({ page }) => {
+test('the menu of Tower', async ({ page }) => {
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Menü', exact: true }).click();
 
-  await expect(page.getByRole('menuitemradio', { name: 'Schriftgröße: Standard' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Einstellungen' })).toBeVisible();
   await expect(page).toHaveScreenshot('tower-menu.png');
 });
 
@@ -485,13 +485,13 @@ test('a message that waits is edited', async ({ page }) => {
   await expect(page.getByText('aber erst nach der Projektliste.')).toBeVisible();
 });
 
-test('setting up dictation from the Tower menu', async ({ page }) => {
+test('setting up dictation in the settings', async ({ page }) => {
   await page.goto('/');
 
-  await page.getByRole('button', { name: 'Menü', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Diktieren' }).click();
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('button', { name: 'Diktieren', exact: true }).click();
 
-  const dialog = page.getByRole('dialog', { name: 'Diktieren' });
+  const dialog = page.getByRole('dialog', { name: 'Einstellungen' });
   const load = dialog.getByRole('button', { name: /q5_0.* laden/ });
   await expect(load).toBeVisible();
   await expect(page).toHaveScreenshot('dictation-setup.png');
@@ -516,13 +516,13 @@ test('dictation that is sent at once, switched on where dictation is set up', as
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
   const atOnce = page.getByRole('switch', { name: 'Diktat sofort senden' });
-  await page.getByRole('button', { name: 'Menü', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Diktieren' }).click();
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('button', { name: 'Diktieren', exact: true }).click();
   await atOnce.click();
   await page.reload();
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
-  await page.getByRole('button', { name: 'Menü', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Diktieren' }).click();
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('button', { name: 'Diktieren', exact: true }).click();
   await expect(atOnce).toBeChecked();
   await page.keyboard.press('Escape');
 
@@ -617,8 +617,9 @@ test('switching the files of Bash commands keeps the place in the conversation',
   const belowView = () =>
     view.evaluate((all) => Math.round(all.scrollHeight - all.scrollTop - all.clientHeight));
   const toggle = async () => {
-    await page.getByRole('button', { name: 'Menü', exact: true }).click();
-    await page.getByRole('menuitemcheckbox', { name: 'Dateiänderungen von Bash zeigen' }).click();
+    await page.getByRole('button', { name: 'Einstellungen' }).click();
+    await page.getByRole('switch', { name: 'Dateiänderungen von Bash zeigen' }).click();
+    await page.keyboard.press('Escape');
   };
   await expect.poll(belowView).toBeLessThan(2);
 
@@ -668,8 +669,9 @@ test('the files a Bash command changed, below its line and switched off', async 
   expect(heights.length).toBeGreaterThan(0);
   for (const [kept, drawn] of heights) expect(kept).toBe(drawn);
 
-  await page.getByRole('button', { name: 'Menü', exact: true }).click();
-  await page.getByRole('menuitemcheckbox', { name: 'Dateiänderungen von Bash zeigen' }).click();
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('switch', { name: 'Dateiänderungen von Bash zeigen' }).click();
+  await page.keyboard.press('Escape');
 
   await expect(changed).toHaveCount(0);
 });
@@ -713,9 +715,9 @@ test('an answer is kept as a favorite and found again in the session and in the 
 
 test('links open in a browser profile, some domains in another one', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Menü', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Links öffnen' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Links öffnen' });
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Einstellungen' });
+  await dialog.getByRole('button', { name: 'Links', exact: true }).click();
 
   await dialog.getByRole('button', { name: 'Browser: Standard des Systems' }).click();
   await page.getByRole('option', { name: 'Google Chrome' }).click();
@@ -742,4 +744,40 @@ test('a file opens at the lines a Bash command changed', async ({ page }) => {
 
   await expect(page.locator('.viewer .marked')).toBeInViewport();
   await expect(page).toHaveScreenshot('file-at-lines.png');
+});
+
+test('the side bar filtered by a text, wide and narrow', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('searchbox', { name: 'Projekte und Sessions filtern' }).fill('die');
+  await expect(page.getByText('Richte das Linting ein')).toBeHidden();
+  await expect(page).toHaveScreenshot('sidebar-filter.png');
+
+  // The text stays when the side bar gets narrow.
+  await page.getByRole('button', { name: 'Seitenleiste einklappen' }).click();
+  await page.getByRole('button', { name: 'Projekte und Sessions filtern' }).click();
+  await expect(page.getByRole('dialog').getByRole('searchbox')).toHaveValue('die');
+  await expect(page).toHaveScreenshot('sidebar-rail-filter.png');
+});
+
+test('skills in the conversation, run by the user and by Claude', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('/release-notes 0.7.0');
+  await page.keyboard.press('Escape');
+  await field.press('Enter');
+
+  await expect(page.locator('.entry.user').last()).toHaveText('/release-notes 0.7.0');
+  await expect(page.locator('.tool .skill')).toHaveText('esdb:ping');
+  await expect(page).toHaveScreenshot('skills.png');
+});
+
+test('the settings, at their first rubric and searched through', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Control+,');
+  await expect(page.getByRole('radio', { name: 'Standard' })).toBeVisible();
+  await expect(page).toHaveScreenshot('settings.png');
+
+  await page.getByRole('searchbox', { name: 'Einstellung suchen' }).fill('sprach');
+  await expect(page).toHaveScreenshot('settings-search.png');
 });

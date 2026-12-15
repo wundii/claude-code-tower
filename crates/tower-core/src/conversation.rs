@@ -650,7 +650,8 @@ pub(crate) fn questions(tool: &str, input: &Value) -> Option<Vec<Question>> {
     (!questions.is_empty()).then_some(questions)
 }
 
-/// The main thing of a tool's input, as one line: the command, the file, the pattern.
+/// The main thing of a tool's input, as one line: the command, the file, the pattern. For a
+/// skill its name and what it was given.
 pub(crate) fn tool_summary(input: &Value) -> String {
     const MAIN_FIELDS: [&str; 8] = [
         "command",
@@ -663,10 +664,15 @@ pub(crate) fn tool_summary(input: &Value) -> String {
         "prompt",
     ];
 
-    let text = MAIN_FIELDS
-        .iter()
-        .find_map(|field| input[*field].as_str())
-        .unwrap_or_default();
+    let skill = input["skill"]
+        .as_str()
+        .map(|name| format!("{name} {}", input["args"].as_str().unwrap_or_default()));
+    let text = skill.as_deref().unwrap_or_else(|| {
+        MAIN_FIELDS
+            .iter()
+            .find_map(|field| input[*field].as_str())
+            .unwrap_or_default()
+    });
     let one_line = text.split_whitespace().collect::<Vec<_>>().join(" ");
 
     if one_line.chars().count() <= TOOL_SUMMARY_LENGTH {
@@ -712,6 +718,15 @@ mod tests {
             Entry::Tool { outcome, .. } => *outcome,
             other => panic!("not a tool: {other:?}"),
         }
+    }
+
+    #[test]
+    fn a_skill_is_named_with_what_it_was_given() {
+        assert_eq!(
+            tool_summary(&json!({"skill": "esdb:ping", "args": "http://localhost:3000\nbitte"})),
+            "esdb:ping http://localhost:3000 bitte"
+        );
+        assert_eq!(tool_summary(&json!({"skill": "release"})), "release");
     }
 
     #[test]

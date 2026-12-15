@@ -8,9 +8,9 @@ version = "Version {version}"
 menu = "Menü"
 
 [app.text_size]
-default = "Schriftgröße: Standard"
-large = "Schriftgröße: Groß"
-larger = "Schriftgröße: Sehr groß"
+default = "Standard"
+large = "Groß"
+larger = "Sehr groß"
 
 [projects]
 title = "Projekte"
@@ -132,7 +132,6 @@ meta = "Super"
 space = "Leertaste"
 
 [dictation.setup]
-menu = "Diktieren"
 title = "Diktieren"
 intro = "Halte {key} und sprich. Erkannt wird auf diesem Rechner, Aufnahmen verlassen ihn nicht."
 install = "Es fehlt noch ein Programm. Führe diesen Befehl in einem Terminal aus:"
@@ -420,7 +419,6 @@ label = "{title} umbenennen"
 field = "Name der Session"
 
 [links]
-title = "Links öffnen"
 intro = "Hier legst du fest, wo Tower Links und Seiten aus einer Unterhaltung öffnet."
 browser = "Browser"
 system = "Standard des Systems"
@@ -482,7 +480,6 @@ title = "Im Hintergrund"
 stop = "„{description}“ stoppen"
 
 [accounts]
-manage = "Accounts verwalten"
 title = "Accounts"
 hint = "Ein Account ist ein Konfigurationsordner von Claude Code mit eigener Anmeldung. Jede Session läuft auf einem Account und zählt auf dessen Limits."
 remove = "{name} entfernen"
@@ -798,3 +795,24 @@ authentication = "Das Remote verlangt eine Anmeldung, die Tower nicht eingeben k
 unreachable = "Das Remote ist nicht zu erreichen."
 timed_out = "Git hat zu lange gebraucht und wurde abgebrochen."
 cancelled = "Abgebrochen."
+
+[sidebar.filter]
+label = "Projekte und Sessions filtern"
+clear = "Filter leeren"
+none = "Kein Projekt und keine Session passt dazu."
+
+[settings]
+title = "Einstellungen"
+search = "Einstellung suchen"
+none = "Keine Einstellung passt dazu."
+rubrics = "Rubriken"
+text_size = "Schriftgröße"
+text_size_hint = "Gilt für das ganze Fenster."
+bash_changes_hint = "Was ein Befehl an Dateien ändert, steht direkt unter seiner Zeile."
+git_diff = "Diffs im Git-Log"
+git_diff_hint = "Wie die alte und die neue Fassung stehen."
+links_need_browser = "Wähle einen Browser mit Profilen, dann lassen sich Profil und Domains festlegen."
+
+[settings.rubric]
+display = "Anzeige"
+links = "Links"

@@ -4,6 +4,8 @@
     label: string;
     /** A sign before the label: the lines of an SVG of 14 by 14. */
     icon?: string;
+    /** A new group begins here: a line parts it from what stands above. */
+    separated?: boolean;
     /** What a screen reader says instead of the label, if the label alone is unclear. */
     ariaLabel?: string;
     /** The entry removes something. */
@@ -136,6 +138,7 @@
       transition:pop={{ duration: 240 }}
     >
       {#each items as item (item.label)}
+        {#if item.separated}<div class="line" role="separator"></div>{/if}
         <button
           class:danger={item.danger}
           type="button"
@@ -255,6 +258,12 @@
 
   .menu button:hover:not(:disabled) {
     background: var(--color-surface-hover);
+  }
+
+  .line {
+    height: 1px;
+    margin: 5px 4px;
+    background: var(--color-surface-line-strong);
   }
 
   .label {

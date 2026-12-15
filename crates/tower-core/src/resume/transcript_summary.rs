@@ -96,7 +96,28 @@ fn own_text(entry: &Value, with_images: bool) -> Option<String> {
 
     // Claude Code wraps what it inserts in tags, e.g. `<command-name>`.
     let text = text.trim();
+    if let Some(typed) = skill_message(text) {
+        return Some(typed);
+    }
     (!text.is_empty() && !text.starts_with('<')).then(|| text.to_string())
+}
+
+/// What the user typed to run a skill, `/release 0.8.0`. Claude Code writes it down in tags,
+/// the message first. Its own commands like `/clear` start with the name instead; they are
+/// no part of the conversation.
+fn skill_message(text: &str) -> Option<String> {
+    if !text.starts_with("<command-message>") {
+        return None;
+    }
+    let inside = |tag: &str| {
+        let (_, after) = text.split_once(&format!("<{tag}>"))?;
+        let (inside, _) = after.rsplit_once(&format!("</{tag}>"))?;
+        Some(inside.trim())
+    };
+    let name = inside("command-name")?;
+    let given = inside("command-args").unwrap_or_default();
+
+    Some(format!("{name} {given}").trim_end().to_string())
 }
 
 #[cfg(test)]
@@ -157,6 +178,31 @@ mod tests {
         );
 
         assert_eq!(read.first_prompt.as_deref(), Some("my question"));
+    }
+
+    #[test]
+    fn a_skill_the_user_ran_is_shown_as_it_was_typed() {
+        let said = |text: &str| {
+            let line = serde_json::json!({"type": "user", "message": {"content": text}});
+            own_message_of_line(&line.to_string())
+        };
+
+        assert_eq!(
+            said(
+                "<command-message>release</command-message>\n<command-name>/release</command-name>"
+            )
+            .as_deref(),
+            Some("/release")
+        );
+        assert_eq!(
+            said("<command-message>p:plan</command-message>\n<command-name>/p:plan</command-name>\n<command-args>eins\nzwei <b></command-args>\n")
+                .as_deref(),
+            Some("/p:plan eins\nzwei <b>")
+        );
+        assert_eq!(
+            said("<command-name>/model</command-name>\n<command-message>model</command-message>"),
+            None
+        );
     }
 
     #[test]

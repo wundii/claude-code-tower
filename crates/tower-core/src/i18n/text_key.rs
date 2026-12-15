@@ -367,8 +367,6 @@ pub enum TextKey {
     SessionsRenameLabel,
     #[serde(rename = "sessions.rename.field")]
     SessionsRenameField,
-    #[serde(rename = "links.title")]
-    LinksTitle,
     #[serde(rename = "links.intro")]
     LinksIntro,
     #[serde(rename = "links.browser")]
@@ -615,8 +613,6 @@ pub enum TextKey {
     DictationSetupKeyRefusedPlain,
     #[serde(rename = "dictation.setup.key_refused.taken")]
     DictationSetupKeyRefusedTaken,
-    #[serde(rename = "dictation.setup.menu")]
-    DictationSetupMenu,
     #[serde(rename = "dictation.setup.title")]
     DictationSetupTitle,
     #[serde(rename = "dictation.setup.intro")]
@@ -872,8 +868,6 @@ pub enum TextKey {
     PluginsStale,
     #[serde(rename = "plugins.update_hint")]
     PluginsUpdateHint,
-    #[serde(rename = "accounts.manage")]
-    AccountsManage,
     #[serde(rename = "accounts.title")]
     AccountsTitle,
     #[serde(rename = "accounts.hint")]
@@ -1374,11 +1368,41 @@ pub enum TextKey {
     GitLogRemotePush,
     #[serde(rename = "git_log.reading")]
     GitLogReading,
+    #[serde(rename = "sidebar.filter.label")]
+    SidebarFilterLabel,
+    #[serde(rename = "sidebar.filter.clear")]
+    SidebarFilterClear,
+    #[serde(rename = "sidebar.filter.none")]
+    SidebarFilterNone,
+    #[serde(rename = "settings.title")]
+    SettingsTitle,
+    #[serde(rename = "settings.search")]
+    SettingsSearch,
+    #[serde(rename = "settings.none")]
+    SettingsNone,
+    #[serde(rename = "settings.rubrics")]
+    SettingsRubrics,
+    #[serde(rename = "settings.text_size")]
+    SettingsTextSize,
+    #[serde(rename = "settings.text_size_hint")]
+    SettingsTextSizeHint,
+    #[serde(rename = "settings.bash_changes_hint")]
+    SettingsBashChangesHint,
+    #[serde(rename = "settings.git_diff")]
+    SettingsGitDiff,
+    #[serde(rename = "settings.git_diff_hint")]
+    SettingsGitDiffHint,
+    #[serde(rename = "settings.links_need_browser")]
+    SettingsLinksNeedBrowser,
+    #[serde(rename = "settings.rubric.display")]
+    SettingsRubricDisplay,
+    #[serde(rename = "settings.rubric.links")]
+    SettingsRubricLinks,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 606] = [
+    pub const ALL: [TextKey; 618] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1539,7 +1563,6 @@ impl TextKey {
         TextKey::WindowClose,
         TextKey::SessionsRenameLabel,
         TextKey::SessionsRenameField,
-        TextKey::LinksTitle,
         TextKey::LinksIntro,
         TextKey::LinksBrowser,
         TextKey::LinksSystem,
@@ -1650,7 +1673,6 @@ impl TextKey {
         TextKey::DictationSetupKeyReset,
         TextKey::DictationSetupKeyRefusedPlain,
         TextKey::DictationSetupKeyRefusedTaken,
-        TextKey::DictationSetupMenu,
         TextKey::DictationSetupTitle,
         TextKey::DictationSetupIntro,
         TextKey::DictationSetupInstall,
@@ -1768,7 +1790,6 @@ impl TextKey {
         TextKey::PluginsSummaryUpdates,
         TextKey::PluginsStale,
         TextKey::PluginsUpdateHint,
-        TextKey::AccountsManage,
         TextKey::AccountsTitle,
         TextKey::AccountsHint,
         TextKey::AccountsRemove,
@@ -1985,6 +2006,21 @@ impl TextKey {
         TextKey::GitLogRemotePull,
         TextKey::GitLogRemotePush,
         TextKey::GitLogReading,
+        TextKey::SidebarFilterLabel,
+        TextKey::SidebarFilterClear,
+        TextKey::SidebarFilterNone,
+        TextKey::SettingsTitle,
+        TextKey::SettingsSearch,
+        TextKey::SettingsNone,
+        TextKey::SettingsRubrics,
+        TextKey::SettingsTextSize,
+        TextKey::SettingsTextSizeHint,
+        TextKey::SettingsBashChangesHint,
+        TextKey::SettingsGitDiff,
+        TextKey::SettingsGitDiffHint,
+        TextKey::SettingsLinksNeedBrowser,
+        TextKey::SettingsRubricDisplay,
+        TextKey::SettingsRubricLinks,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -2153,7 +2189,6 @@ impl TextKey {
             TextKey::WindowClose => "window.close",
             TextKey::SessionsRenameLabel => "sessions.rename.label",
             TextKey::SessionsRenameField => "sessions.rename.field",
-            TextKey::LinksTitle => "links.title",
             TextKey::LinksIntro => "links.intro",
             TextKey::LinksBrowser => "links.browser",
             TextKey::LinksSystem => "links.system",
@@ -2264,7 +2299,6 @@ impl TextKey {
             TextKey::DictationSetupKeyReset => "dictation.setup.key_reset",
             TextKey::DictationSetupKeyRefusedPlain => "dictation.setup.key_refused.plain",
             TextKey::DictationSetupKeyRefusedTaken => "dictation.setup.key_refused.taken",
-            TextKey::DictationSetupMenu => "dictation.setup.menu",
             TextKey::DictationSetupTitle => "dictation.setup.title",
             TextKey::DictationSetupIntro => "dictation.setup.intro",
             TextKey::DictationSetupInstall => "dictation.setup.install",
@@ -2382,7 +2416,6 @@ impl TextKey {
             TextKey::PluginsSummaryUpdates => "plugins.summary_updates",
             TextKey::PluginsStale => "plugins.stale",
             TextKey::PluginsUpdateHint => "plugins.update_hint",
-            TextKey::AccountsManage => "accounts.manage",
             TextKey::AccountsTitle => "accounts.title",
             TextKey::AccountsHint => "accounts.hint",
             TextKey::AccountsRemove => "accounts.remove",
@@ -2599,6 +2632,21 @@ impl TextKey {
             TextKey::GitLogRemotePull => "git_log.remote.pull",
             TextKey::GitLogRemotePush => "git_log.remote.push",
             TextKey::GitLogReading => "git_log.reading",
+            TextKey::SidebarFilterLabel => "sidebar.filter.label",
+            TextKey::SidebarFilterClear => "sidebar.filter.clear",
+            TextKey::SidebarFilterNone => "sidebar.filter.none",
+            TextKey::SettingsTitle => "settings.title",
+            TextKey::SettingsSearch => "settings.search",
+            TextKey::SettingsNone => "settings.none",
+            TextKey::SettingsRubrics => "settings.rubrics",
+            TextKey::SettingsTextSize => "settings.text_size",
+            TextKey::SettingsTextSizeHint => "settings.text_size_hint",
+            TextKey::SettingsBashChangesHint => "settings.bash_changes_hint",
+            TextKey::SettingsGitDiff => "settings.git_diff",
+            TextKey::SettingsGitDiffHint => "settings.git_diff_hint",
+            TextKey::SettingsLinksNeedBrowser => "settings.links_need_browser",
+            TextKey::SettingsRubricDisplay => "settings.rubric.display",
+            TextKey::SettingsRubricLinks => "settings.rubric.links",
         }
     }
 }

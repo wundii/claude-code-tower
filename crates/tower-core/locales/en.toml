@@ -7,9 +7,9 @@ version = "Version {version}"
 menu = "Menu"
 
 [app.text_size]
-default = "Text size: Default"
-large = "Text size: Large"
-larger = "Text size: Larger"
+default = "Default"
+large = "Large"
+larger = "Very large"
 
 [projects]
 title = "Projects"
@@ -131,7 +131,6 @@ meta = "Super"
 space = "Space"
 
 [dictation.setup]
-menu = "Dictation"
 title = "Dictation"
 intro = "Hold {key} and speak. Recognition runs on this computer, recordings never leave it."
 install = "A program is still missing. Run this command in a terminal:"
@@ -419,7 +418,6 @@ label = "Rename {title}"
 field = "Name of the session"
 
 [links]
-title = "Open links"
 intro = "Choose where Tower opens links and pages from a conversation."
 browser = "Browser"
 system = "System default"
@@ -481,7 +479,6 @@ title = "In the background"
 stop = "Stop “{description}”"
 
 [accounts]
-manage = "Manage accounts"
 title = "Accounts"
 hint = "An account is a config folder of Claude Code with a login of its own. Every session runs on one account and counts towards its limits."
 remove = "Remove {name}"
@@ -797,3 +794,24 @@ authentication = "The remote asks for a login that Tower cannot enter. Set up an
 unreachable = "The remote cannot be reached."
 timed_out = "Git took too long and was stopped."
 cancelled = "Cancelled."
+
+[sidebar.filter]
+label = "Filter projects and sessions"
+clear = "Clear filter"
+none = "No project and no session matches."
+
+[settings]
+title = "Settings"
+search = "Search settings"
+none = "No setting matches."
+rubrics = "Sections"
+text_size = "Text size"
+text_size_hint = "Applies to the whole window."
+bash_changes_hint = "What a command changes in files stands right below its line."
+git_diff = "Diffs in the Git log"
+git_diff_hint = "How the old and the new version are placed."
+links_need_browser = "Choose a browser with profiles to set a profile and domains."
+
+[settings.rubric]
+display = "Display"
+links = "Links"

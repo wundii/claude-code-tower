@@ -1,4 +1,4 @@
-// The accounts as the UI shows them, and the dialog to add and remove them. The core decides
+// The accounts as the UI shows them, and how they are added and removed. The core decides
 // everything; after each change the list is read from it again.
 
 import type { Account, AccountError, Bridge } from './bridge';
@@ -10,8 +10,6 @@ function isAccountError(value: unknown): value is AccountError {
 export class AccountsState {
   /** All accounts, the one of Claude Code's own folder first. */
   list = $state<Account[]>([]);
-  /** The dialog with the accounts is open. */
-  shown = $state(false);
   /** Why the last change failed, or `null` if it did not. */
   error = $state<AccountError | null>(null);
 
@@ -29,16 +27,10 @@ export class AccountsState {
     this.list = await this.#bridge.listAccounts();
   }
 
-  /** Opens the dialog with the accounts as they are now. */
+  /** The settings show the accounts: as they are now, without an old failure. */
   async show(): Promise<void> {
     this.error = null;
-    this.shown = true;
     await this.load();
-  }
-
-  close(): void {
-    this.shown = false;
-    this.error = null;
   }
 
   /**

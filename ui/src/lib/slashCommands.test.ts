@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { SlashCommand } from './bridge';
-import { commandOf, matching, needsTerminal, typedCommand, withCommand } from './slashCommands';
+import {
+  commandOf,
+  matching,
+  needsTerminal,
+  typedCommand,
+  withCommand,
+  splitCommand,
+} from './slashCommands';
 
 function command(name: string, description: string | null = null): SlashCommand {
   return { name, description, skill: description !== null, terminal: false, arguments: [] };
@@ -95,5 +102,18 @@ describe('needsTerminal', () => {
 describe('withCommand', () => {
   it('writes the name, ready for arguments', () => {
     expect(withCommand(command('esdb:ping'))).toBe('/esdb:ping ');
+  });
+});
+
+describe('splitCommand', () => {
+  it('parts the name from what follows and leaves the text whole', () => {
+    expect(splitCommand('/release')).toEqual({ name: 'release', rest: '' });
+    expect(splitCommand('/p:plan eins\nzwei')).toEqual({ name: 'p:plan', rest: ' eins\nzwei' });
+  });
+
+  it('takes no path and no plain text for a command', () => {
+    expect(splitCommand('/home/me/datei.txt ansehen')).toBeNull();
+    expect(splitCommand('Ruf /release auf')).toBeNull();
+    expect(splitCommand('/ allein')).toBeNull();
   });
 });

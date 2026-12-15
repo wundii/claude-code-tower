@@ -1,5 +1,5 @@
-// What dictation needs and has (spec 0022, E1 to E4), for its dialog. The core checks, loads
-// and stores; loading the speech model goes on while the dialog is closed.
+// What dictation needs and has (spec 0022, E1 to E4), for the settings. The core checks,
+// loads and stores; loading the speech model goes on while they are closed.
 import type {
   Bridge,
   DictationSetup,
@@ -13,14 +13,14 @@ import { DictationKeyState } from './dictationKey.svelte';
 import { DictationSendingState } from './dictationSending.svelte';
 import type { Translate } from './i18n';
 
-/** Something that went wrong in the dialog. */
+/** Something that went wrong while setting up. */
 export type SetupProblem = ModelError | { kind: 'notStored' } | { kind: 'setup' };
 
-/** How loading the speech model ended while the dialog was closed. */
+/** How loading the speech model ended while the settings did not show it. */
 export type OnLoadedUnseen = (problem: SetupProblem | null) => void;
 
 export class DictationSetupState {
-  /** The dialog is open. */
+  /** The settings show dictation. */
   shown = $state(false);
   /** What the core found, or `null` until it answered. */
   setup = $state<DictationSetup | null>(null);
@@ -51,7 +51,7 @@ export class DictationSetupState {
     bridge.onSpeechModelProgress((percent) => (this.percent = percent));
   }
 
-  /** Opens the dialog with what is there now. */
+  /** The settings show dictation: what is there now, without an old failure. */
   async show(): Promise<void> {
     this.problem = null;
     this.shown = true;

@@ -7,6 +7,7 @@
   import { openPage } from './links';
   import type { Step, ToolOutcome } from './bridge';
   import type { Translate } from './i18n';
+  import SkillName from './SkillName.svelte';
 
   let {
     name,
@@ -32,6 +33,14 @@
   const drawnWhileRunning = untrack(() => outcome === 'running');
   const justEnded = $derived(drawnWhileRunning && outcome !== 'running');
 
+  /** A call of a skill: which one, and what it was given. */
+  const skill = $derived.by(() => {
+    if (name !== 'Skill' || summary === '') return null;
+
+    const [called = '', ...given] = summary.split(' ');
+    return { called, given: given.join(' ') };
+  });
+
   /** What the subagent is doing right now, or did last. */
   const lastStep = $derived(steps.at(-1));
 </script>
@@ -45,7 +54,12 @@
     onclick={onOpen}
   >
     <span class="name">{name}</span>
-    <span class="summary">{summary}</span>
+    {#if skill}
+      <SkillName name={skill.called} />
+      <span class="summary">{skill.given}</span>
+    {:else}
+      <span class="summary">{summary}</span>
+    {/if}
     {#if lastStep}
       <!-- A subagent: how much it has done and what it is at. -->
       <span class="steps">

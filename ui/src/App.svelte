@@ -3,8 +3,6 @@
   // the selected session on the right, footer. The line between side bar and console can be
   // dragged.
   import type { AppShell, Project, Session, TextKey, WindowFrame } from './lib/bridge';
-  import AccountsDialog from './lib/AccountsDialog.svelte';
-  import type { AccountsState } from './lib/accounts.svelte';
   import Console from './lib/Console.svelte';
   import EmptyState from './lib/EmptyState.svelte';
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
@@ -36,18 +34,18 @@
   import ProjectList from './lib/ProjectList.svelte';
   import type { SessionsState } from './lib/sessions.svelte';
   import type { DictationState } from './lib/dictation.svelte';
-  import LinksDialog from './lib/LinksDialog.svelte';
-  import type { LinkSetupState } from './lib/linkSetup.svelte';
-  import DictationSetupDialog from './lib/DictationSetupDialog.svelte';
-  import type { DictationSetupState } from './lib/dictationSetup.svelte';
   import type { TerminalsState } from './lib/terminals.svelte';
   import type { SessionFilesState } from './lib/sessionFiles.svelte';
+  import { filterProjects, isFiltering } from './lib/projectFilter';
+  import SidebarFilterField from './lib/SidebarFilterField.svelte';
   import SidebarRail from './lib/SidebarRail.svelte';
   import { KEEPS_NOTHING, type Kept } from './lib/kept';
-  import { bashChangesSwitch, type KeptSwitch } from './lib/keptSwitch.svelte';
+  import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
   import { untrack } from 'svelte';
   import type { SessionState } from './lib/bridge';
   import Splitter from './lib/Splitter.svelte';
+  import type { SettingsState } from './lib/settings.svelte';
+  import SettingsDialog from './lib/SettingsDialog.svelte';
   import StashDialog from './lib/StashDialog.svelte';
   import type { StashesState } from './lib/stashes.svelte';
   import UsagePanel from './lib/UsagePanel.svelte';
@@ -55,7 +53,7 @@
   import type { UsageState } from './lib/usage.svelte';
   import type { ProjectsState } from './lib/projects.svelte';
   import type { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
-  import { TEXT_SIZES, type TextSizeState } from './lib/textSize.svelte';
+  import type { TextSizeState } from './lib/textSize.svelte';
   import ProjectOverview from './lib/ProjectOverview.svelte';
   import type { ProjectOverviewState } from './lib/projectOverview.svelte';
   import TimelineDialog from './lib/TimelineDialog.svelte';
@@ -76,7 +74,6 @@
     toasts,
     newSession,
     usage,
-    accounts,
     stashes,
     timeline,
     sessionTimeline,
@@ -88,7 +85,7 @@
     gitLog,
     gitRemote,
     gitLogWidths,
-    gitLogSplit,
+    gitLogSplit = new KeptSwitch('git-log-split', false),
     memory,
     update,
     plugins,
@@ -100,8 +97,7 @@
     textSize,
     windowFrame,
     dictation,
-    dictationSetup,
-    linkSetup,
+    settings,
     bashChanges = bashChangesSwitch(),
     kept = KEEPS_NOTHING,
   }: {
@@ -112,7 +108,6 @@
     toasts: ToastsState;
     newSession: NewSessionState;
     usage: UsageState;
-    accounts: AccountsState;
     stashes: StashesState;
     /** The timeline of a project or of all projects, in its dialog. */
     timeline: TimelineState;
@@ -149,9 +144,8 @@
     textSize: TextSizeState;
     windowFrame: WindowFrame;
     dictation?: DictationState;
-    /** What dictation needs, in its dialog. Without it the menu does not offer it. */
-    dictationSetup?: DictationSetupState;
-    linkSetup?: LinkSetupState;
+    /** Everything that can be set, in its dialog. */
+    settings: SettingsState;
     /** Whether the files a Bash command changed stand below its line. */
     bashChanges?: KeptSwitch;
     /** Where the UI keeps things of the display across restarts. */
@@ -205,6 +199,23 @@
   const SIDEBAR_COLLAPSED = 'sidebar-collapsed';
   let collapsed = $state(untrack(() => kept.read(SIDEBAR_COLLAPSED) === 'yes'));
 
+  /** What the side bar is narrowed to, wide or narrow. It is gone with the window. */
+  let sidebarQuery = $state('');
+
+  /** Enter in the filter opens the first session it leaves, or the project without one. */
+  function openFirstHit() {
+    if (!isFiltering(sidebarQuery)) return;
+
+    const untitled = t('sessions.untitled');
+    const sessionsOf = (path: string) => sessions.ofProject(path);
+    const first = filterProjects(projects.list, sessionsOf, sidebarQuery, untitled)[0];
+    if (!first) return;
+
+    projects.select(first.project.path);
+    if (first.sessions[0]) void sessions.select(first.sessions[0].id);
+    else sessions.deselect();
+  }
+
   function collapse(now: boolean) {
     collapsed = now;
     kept.write(SIDEBAR_COLLAPSED, now ? 'yes' : 'no');
@@ -247,6 +258,16 @@
     files: 'files.open',
     commands: 'views.commands',
     favorites: 'favorites.title',
+  };
+
+  /** The signs in the menu of Tower. */
+  const MENU_ICONS = {
+    add: 'M12.5 6.5V5a1 1 0 0 0-1-1H6.7L5.3 2.5H2.5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4M10.5 8.5v4M8.5 10.5h4',
+    search: 'M6 1.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4ZM9.2 9.2l3.3 3.3',
+    timeline: 'M7 1.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM7 4v3l2 1.5',
+    favorites: 'M7 1.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.2 3.6 12l.7-3.8L1.5 5.5 5.3 5Z',
+    settings:
+      'M7 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM7 5.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8ZM7 1.2V3M7 11v1.8M1.2 7H3M11 7h1.8M4.2 4.2 2.9 2.9M9.8 9.8l1.3 1.3M9.8 4.2l1.3-1.3M4.2 9.8l-1.3 1.3',
   };
 
   /** How long one view of a session takes to slide to the next. */
@@ -311,8 +332,15 @@
     views.show(view);
   }
 
-  /** Ctrl+Shift+F opens the search over all sessions. */
+  /** Ctrl+Shift+F opens the search over all sessions, Ctrl+comma the settings. */
   function onShortcut(event: KeyboardEvent) {
+    const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
+    if (onlyControl && event.key === ',') {
+      event.preventDefault();
+      settings.open();
+      return;
+    }
+
     const controlAndShift = event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey;
     if (!controlAndShift || event.key.toLowerCase() !== 'f') return;
 
@@ -367,35 +395,34 @@
       icon="bars"
       side="left"
       items={[
-        { label: t('projects.add'), run: () => void projects.addFromDialog() },
-        { label: t('timeline.title.all'), run: () => void timeline.openAll() },
-        { label: t('search.all.title'), run: () => globalSearch.open() },
-        { label: t('favorites.title'), run: () => favorites.open() },
-        { label: t('accounts.manage'), run: () => void accounts.show() },
-        ...(dictationSetup
-          ? [{ label: t('dictation.setup.menu'), run: () => void dictationSetup.show() }]
-          : []),
-        ...(linkSetup ? [{ label: t('links.title'), run: () => void linkSetup.show() }] : []),
         {
-          label: collapsed ? t('sidebar.expand') : t('sidebar.collapse'),
-          run: () => collapse(!collapsed),
+          label: t('projects.add'),
+          icon: MENU_ICONS.add,
+          run: () => void projects.addFromDialog(),
         },
         {
-          label: t('console.changes.show'),
-          checked: bashChanges.on,
-          toggle: true,
-          run: () => bashChanges.toggle(),
+          label: t('search.all.title'),
+          icon: MENU_ICONS.search,
+          separated: true,
+          run: () => globalSearch.open(),
         },
-        ...TEXT_SIZES.map((size) => ({
-          label: t(`app.text_size.${size}`),
-          checked: textSize.size === size,
-          run: () => textSize.choose(size),
-        })),
+        {
+          label: t('timeline.title.all'),
+          icon: MENU_ICONS.timeline,
+          run: () => void timeline.openAll(),
+        },
+        { label: t('favorites.title'), icon: MENU_ICONS.favorites, run: () => favorites.open() },
+        {
+          label: t('settings.title'),
+          icon: MENU_ICONS.settings,
+          separated: true,
+          run: () => settings.open(),
+        },
       ]}
     />
     <button
       type="button"
-      class="sidebar-toggle"
+      class="icon-button"
       aria-label={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
       title={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
       aria-pressed={collapsed}
@@ -434,12 +461,24 @@
     <span class="spacer"></span>
     <button
       type="button"
-      disabled={!selectedProject || selectedProject.folderMissing}
-      onclick={() => {
-        if (selectedProject) newSession.open(selectedProject);
-      }}
+      class="icon-button"
+      aria-label={t('settings.title')}
+      title={t('settings.title')}
+      onclick={() => settings.open()}
     >
-      {t('sessions.new.open')}
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <!-- The teeth are a broken ring around the wheel. -->
+        <circle
+          cx="8"
+          cy="8"
+          r="6.2"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-dasharray="2.6 2.27"
+        />
+        <circle cx="8" cy="8" r="4.6" stroke="currentColor" stroke-width="1.4" />
+        <circle cx="8" cy="8" r="1.5" stroke="currentColor" stroke-width="1.3" />
+      </svg>
     </button>
     <WindowControls
       {t}
@@ -456,6 +495,7 @@
         <SidebarRail
           {projects}
           {sessions}
+          bind:query={sidebarQuery}
           accounts={usage.accounts}
           locale={shell.locale}
           refreshing={usage.refreshing}
@@ -478,8 +518,14 @@
             onSessionFiles={(session) => void showSessionView(session, 'files')}
             {conflicts}
             collapsed={collapsedProjects}
+            query={sidebarQuery}
           />
         </div>
+        {#if projects.list.length > 0}
+          <div class="sidebar-filter">
+            <SidebarFilterField bind:query={sidebarQuery} {t} onEnter={openFirstHit} />
+          </div>
+        {/if}
         <UsagePanel
           accounts={usage.accounts}
           refreshing={usage.refreshing}
@@ -732,14 +778,8 @@
 {#if stashes.project !== null}
   <StashDialog {stashes} locale={shell.locale} {t} />
 {/if}
-{#if accounts.shown}
-  <AccountsDialog {accounts} {t} />
-{/if}
-{#if dictationSetup?.shown}
-  <DictationSetupDialog state={dictationSetup} {t} />
-{/if}
-{#if linkSetup?.shown}
-  <LinksDialog links={linkSetup} {t} />
+{#if settings.shown}
+  <SettingsDialog {settings} {textSize} {bashChanges} {gitLogSplit} {t} />
 {/if}
 {#if sessions.closingId !== null}
   <ConfirmDialog
@@ -905,7 +945,7 @@
     cursor: pointer;
   }
 
-  header .sidebar-toggle {
+  header .icon-button {
     display: grid;
     place-items: center;
     width: 30px;
@@ -998,6 +1038,11 @@
     min-height: 0;
     padding: 12px 8px;
     overflow-y: auto;
+  }
+
+  .sidebar-filter {
+    flex: none;
+    padding: 8px 10px;
   }
 
   main {

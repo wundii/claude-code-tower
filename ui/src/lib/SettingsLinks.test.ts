@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { createExampleBridge } from './bridge';
 import { createTranslate } from './i18n';
-import LinksDialog from './LinksDialog.svelte';
+import SettingsLinks from './SettingsLinks.svelte';
 import { LinkSetupState } from './linkSetup.svelte';
 
 const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
@@ -10,7 +10,7 @@ const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
 async function show() {
   const links = new LinkSetupState(createExampleBridge());
   await links.show();
-  render(LinksDialog, { props: { links, t } });
+  render(SettingsLinks, { props: { links, t } });
 
   return links;
 }
@@ -32,7 +32,7 @@ async function addDomain(domain: string) {
   await fireEvent.click(screen.getByRole('button', { name: t('links.add') }));
 }
 
-describe('LinksDialog', () => {
+describe('SettingsLinks', () => {
   it('offers profiles once a browser is chosen', async () => {
     const links = await show();
     expect(screen.queryByText(t('links.profile'))).toBeNull();
@@ -73,13 +73,5 @@ describe('LinksDialog', () => {
 
     expect((await screen.findByRole('alert')).textContent).toBe(t('links.error.no_domain'));
     expect((screen.getByLabelText(t('links.domain')) as HTMLInputElement).value).toBe('git hub');
-  });
-
-  it('closes with Escape', async () => {
-    const links = await show();
-
-    await fireEvent.keyDown(window, { key: 'Escape' });
-
-    expect(links.shown).toBe(false);
   });
 });

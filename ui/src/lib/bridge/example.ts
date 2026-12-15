@@ -94,6 +94,22 @@ function examplePictureCalls(): Entry[] {
 /** A message after which Claude changes files with a Bash command in the example. */
 export const EXAMPLE_CHANGES_REQUEST = 'Räum die Skripte auf';
 
+/** A message that runs a skill, after which Claude uses another one in the example. */
+export const EXAMPLE_SKILL_REQUEST = '/release-notes 0.7.0';
+
+/** A call of a skill that came with a plugin. */
+function exampleSkillCall(id: string): Entry {
+  return {
+    kind: 'tool',
+    id,
+    name: 'Skill',
+    summary: 'esdb:ping http://localhost:3000',
+    outcome: 'succeeded',
+    steps: [],
+    task: null,
+  };
+}
+
 /** A Bash call that edited one file, wrote a long one, deleted one and changed a picture. */
 function exampleChangesCall(projectPath: string, id: string): Entry {
   const written = Array.from({ length: 24 }, (_, index) => `+echo "Schritt ${index + 1}"`);
@@ -444,6 +460,7 @@ export function createExampleBridge(
     const added: Entry[] = [
       { kind: 'user', text, sentSeconds: Math.floor(Date.now() / 1000) },
       ...(text === EXAMPLE_PICTURE_REQUEST ? examplePictureCalls() : []),
+      ...(text === EXAMPLE_SKILL_REQUEST ? [exampleSkillCall(`skill-${conversation.length}`)] : []),
       ...(text === EXAMPLE_CHANGES_REQUEST
         ? [exampleChangesCall(session.projectPath, `skripte-${conversation.length}`)]
         : []),

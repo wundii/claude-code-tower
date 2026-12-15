@@ -38,6 +38,16 @@ export function matching(commands: SlashCommand[], typed: string): SlashCommand[
   return groups.flat().slice(0, MOST_OFFERED);
 }
 
+/**
+ * A message that runs a command, in two parts: the name without its slash, and all that
+ * follows it, blanks included. `null` for any other message, also one that starts with a path.
+ */
+export function splitCommand(text: string): { name: string; rest: string } | null {
+  const found = /^\/([\p{L}\d][\p{L}\d:._-]*)(?=\s|$)([^]*)$/u.exec(text);
+
+  return found ? { name: found[1]!, rest: found[2]! } : null;
+}
+
 /** The command a message runs: the one whose name follows the slash at its start. */
 export function commandOf(text: string, commands: SlashCommand[]): SlashCommand | null {
   const name = /^\/(\S+)/.exec(text.trim())?.[1];

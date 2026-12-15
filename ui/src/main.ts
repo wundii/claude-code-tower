@@ -18,6 +18,7 @@ import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { keptIn } from './lib/kept';
 import { LinkSetupState } from './lib/linkSetup.svelte';
+import { SettingsState } from './lib/settings.svelte';
 import { setLinkOpener, setPageOpener, watchLinkKey } from './lib/links';
 import { MemoryState } from './lib/memory.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
@@ -100,8 +101,8 @@ const dictationSetup = new DictationSetupState(
 const dictation = new DictationState(
   bridge,
   (error) => {
-    // Something is missing: the dialog says what and helps (spec 0022, E1).
-    if ((error as DictationError).kind === 'notSetUp') void dictationSetup.show();
+    // Something is missing: the settings say what and help (spec 0022, E1).
+    if ((error as DictationError).kind === 'notSetUp') settings.open('dictation');
     const text = dictationErrorText(t, error);
     if (text !== null) toasts.show('error', text);
   },
@@ -114,6 +115,11 @@ const usage = new UsageState(bridge, (account, error) =>
 );
 // What is known about the limits of a removed account goes with it.
 const accounts = new AccountsState(bridge, () => void usage.load());
+const settings = new SettingsState({
+  accounts,
+  dictation: dictationSetup,
+  links: new LinkSetupState(bridge),
+});
 const stashes = new StashesState(bridge);
 const timeline = new TimelineState(bridge);
 // The views of the shown session (spec 0019); its timeline is read apart from the dialog's.
@@ -196,7 +202,6 @@ export default mount(App, {
     toasts,
     newSession,
     usage,
-    accounts,
     stashes,
     timeline,
     sessionTimeline,
@@ -220,8 +225,7 @@ export default mount(App, {
     textSize,
     windowFrame: bridge,
     dictation,
-    dictationSetup,
-    linkSetup: new LinkSetupState(bridge),
+    settings,
     bashChanges: bashChangesSwitch(kept),
     kept,
   },

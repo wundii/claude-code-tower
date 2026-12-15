@@ -5,6 +5,8 @@
   // Claude Code for its values as they are now.
   import type { AccountUsage, Limit, Locale, Session } from './bridge';
   import type { Translate } from './i18n';
+  import { filterProjects } from './projectFilter';
+  import RailFilter from './RailFilter.svelte';
   import type { ProjectsState } from './projects.svelte';
   import type { SessionsState } from './sessions.svelte';
   import { signalOf } from './sessionSignal';
@@ -18,6 +20,7 @@
     t,
     refreshing = [],
     onRefresh = () => {},
+    query = $bindable(''),
   }: {
     projects: ProjectsState;
     sessions: SessionsState;
@@ -28,7 +31,18 @@
     refreshing?: string[];
     /** The user wants the values of this account as they are now. */
     onRefresh?: (account: string) => void;
+    /** Only what fits this text is shown. */
+    query?: string;
   } = $props();
+
+  const listed = $derived(
+    filterProjects(
+      projects.list,
+      (path) => sessions.ofProject(path),
+      query,
+      t('sessions.untitled'),
+    ),
+  );
 
   /** From here on a ring warns that the limit is close. */
   const HIGH_PERCENT = 80;
@@ -71,7 +85,7 @@
 
 <div class="rail">
   <div class="projects">
-    {#each projects.list as project (project.path)}
+    {#each listed as { project, sessions: ofProject } (project.path)}
       <div class="project">
         <button
           type="button"
@@ -85,7 +99,7 @@
         >
           {initials(project.name)}
         </button>
-        {#each sessions.ofProject(project.path) as session (session.id)}
+        {#each ofProject as session (session.id)}
           {@const title = session.title ?? t('sessions.untitled')}
           <button
             type="button"
@@ -114,6 +128,10 @@
       </div>
     {/each}
   </div>
+
+  {#if projects.list.length > 0}
+    <RailFilter bind:query found={listed} {t} onProject={showOverview} onSession={pick} />
+  {/if}
 
   <div class="usage">
     {#each accounts as usage (usage.account)}

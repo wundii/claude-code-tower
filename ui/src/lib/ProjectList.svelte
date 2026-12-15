@@ -11,6 +11,7 @@
   import type { SessionsState } from './sessions.svelte';
   import SessionMark from './SessionMark.svelte';
   import { conflictText, signalOf, signalText } from './sessionSignal';
+  import { filterProjects, isFiltering } from './projectFilter';
   import { DRAG_THRESHOLD, insertionIndex, positionAfterMove } from './projectDrag';
 
   let {
@@ -24,6 +25,7 @@
     onSessionFiles,
     conflicts,
     collapsed = new CollapsedProjectsState(),
+    query = '',
   }: {
     projects: ProjectsState;
     sessions: SessionsState;
@@ -37,7 +39,24 @@
     conflicts: FileConflictsState;
     /** Which projects show their own row only. */
     collapsed?: CollapsedProjectsState;
+    /** Only what fits this text is listed, also from collapsed projects. */
+    query?: string;
   } = $props();
+
+  const filtering = $derived(isFiltering(query));
+  const listed = $derived(
+    filterProjects(
+      projects.list,
+      (path) => sessions.ofProject(path),
+      query,
+      t('sessions.untitled'),
+    ),
+  );
+
+  /** Whether the sessions of the project are hidden. A filter shows what it finds. */
+  function isFolded(projectPath: string): boolean {
+    return !filtering && collapsed.has(projectPath);
+  }
 
   // A project that is being dragged to another place (spec 0017, Z4). Only for display: the
   // new place goes to the core when the project is let go.
@@ -58,7 +77,8 @@
   }
 
   function startDrag(event: PointerEvent, project: Project, from: number) {
-    if (event.button !== 0) return;
+    // Among the projects a filter leaves, no place can be told.
+    if (event.button !== 0 || filtering) return;
 
     drag = { path: project.path, from, startY: event.clientY, moving: false, before: from };
   }
@@ -99,7 +119,8 @@
 
   /** Alt with an arrow key moves the project one place up or down. */
   function moveByKey(event: KeyboardEvent, project: Project, from: number) {
-    if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    if (filtering || !event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown'))
+      return;
 
     event.preventDefault();
     const position = event.key === 'ArrowUp' ? from - 1 : from + 1;
@@ -142,7 +163,7 @@
   function isMarked(project: Project): boolean {
     if (showsOverview(project)) return true;
 
-    return sessions.selected?.projectPath === project.path && collapsed.has(project.path);
+    return sessions.selected?.projectPath === project.path && isFolded(project.path);
   }
 
   // Which session's name is being typed, and what stands in the field. Only for display:
@@ -227,7 +248,7 @@
     void sessions.list;
     void projects.selectedPath;
     // Every project is asked, so that collapsing any of them moves the selection along.
-    for (const project of projects.list) void collapsed.has(project.path);
+    for (const { project } of listed) void isFolded(project.path);
 
     const row = list?.querySelector<HTMLElement>(
       '.session[aria-current="true"], .row[data-marked]',
@@ -264,12 +285,12 @@
       <div class="drop-line" aria-hidden="true" style:top="{dropLine}px"></div>
     {/if}
 
-    {#each projects.list as project, index (project.path)}
-      {@const ofProject = sessions.ofProject(project.path)}
-      {@const isCollapsed = ofProject.length > 0 && collapsed.has(project.path)}
+    {#each listed as { project, sessions: ofProject } (project.path)}
+      {@const index = projects.list.indexOf(project)}
+      {@const isCollapsed = ofProject.length > 0 && isFolded(project.path)}
       <section class:dragged={drag?.moving && drag.path === project.path}>
         <div class="row" data-marked={isMarked(project) ? '' : undefined}>
-          {#if ofProject.length > 0}
+          {#if ofProject.length > 0 && !filtering}
             {@const foldLabel = t(isCollapsed ? 'projects.expand' : 'projects.collapse', {
               name: project.name,
             })}
@@ -293,7 +314,8 @@
               </svg>
             </button>
           {:else}
-            <!-- A project without sessions has nothing to collapse; its name stays in line. -->
+            <!-- Without sessions, or while a filter shows what it finds, there is nothing to
+                 collapse; the name stays in line. -->
             <span class="fold" aria-hidden="true"></span>
           {/if}
           <button
@@ -439,6 +461,8 @@
           </ul>
         {/if}
       </section>
+    {:else}
+      <p class="none" role="status">{t('sidebar.filter.none')}</p>
     {/each}
   </div>
 {/if}
@@ -449,6 +473,13 @@
     background: none;
     border: 0;
     cursor: pointer;
+  }
+
+  .none {
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--color-text-muted);
   }
 
   .card {

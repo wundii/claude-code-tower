@@ -29,6 +29,7 @@ import { ToastsState } from './lib/toasts.svelte';
 import { TerminalsState } from './lib/terminals.svelte';
 import { GitLogState } from './lib/gitLog.svelte';
 import { GitRemoteState } from './lib/gitRemote.svelte';
+import { SettingsState } from './lib/settings.svelte';
 import { fakeScreens } from './lib/terminals.testing';
 
 async function props() {
@@ -72,7 +73,7 @@ async function props() {
     toasts,
     newSession,
     usage,
-    accounts,
+    settings: new SettingsState({ accounts }),
     stashes,
     timeline,
     sessionFiles,
@@ -128,6 +129,33 @@ describe('App', () => {
     await fireEvent.click(screen.getByText(t('projects.add')));
 
     expect(await screen.findAllByText('neues-projekt')).not.toHaveLength(0);
+  });
+
+  it('filters projects and sessions in the side bar, also in a collapsed project', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    const { projectPath } = all.sessions.list.find(
+      (session) => session.title === 'Räum die Abhängigkeiten auf',
+    )!;
+    all.collapsedProjects.toggle(projectPath);
+    render(App, { props: all });
+    const bar = within(screen.getByLabelText(t('projects.title')));
+    expect(bar.queryByText('Räum die Abhängigkeiten auf')).toBeNull();
+    const field = bar.getByRole('searchbox', { name: t('sidebar.filter.label') });
+
+    await fireEvent.input(field, { target: { value: 'räum' } });
+    expect(bar.getByText('Räum die Abhängigkeiten auf')).toBeTruthy();
+    expect(bar.queryByText('claude-code-tower')).toBeNull();
+
+    await fireEvent.keyDown(field, { key: 'Enter' });
+    await waitFor(() => expect(all.sessions.selected?.title).toBe('Räum die Abhängigkeiten auf'));
+
+    await fireEvent.input(field, { target: { value: 'gibt es nicht' } });
+    expect(bar.getByText(t('sidebar.filter.none'))).toBeTruthy();
+
+    await fireEvent.keyDown(field, { key: 'Escape' });
+    expect(bar.getByText('claude-code-tower')).toBeTruthy();
+    expect(bar.queryByText('Räum die Abhängigkeiten auf')).toBeNull();
   });
 
   it('opens the Git log from the branch in the title bar until another project is shown', async () => {
@@ -352,16 +380,24 @@ describe('App', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
   });
 
-  it('opens the accounts from the menu next to the name', async () => {
+  it('opens the settings from the menu, the title bar and with Ctrl and the comma', async () => {
     const all = await props();
     const t = createTranslate(all.shell.texts);
     render(App, { props: all });
+    const dialog = () => screen.queryByRole('dialog', { name: t('settings.title') });
 
     await fireEvent.click(screen.getByLabelText(t('app.menu')));
-    await fireEvent.click(screen.getByText(t('accounts.manage')));
+    await fireEvent.click(screen.getByRole('menuitem', { name: t('settings.title') }));
+    expect(dialog()).not.toBeNull();
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(dialog()).toBeNull();
 
-    const dialog = await screen.findByRole('dialog', { name: t('accounts.title') });
-    expect(await within(dialog).findByText('/home/beispiel/.claude')).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: t('settings.title') }));
+    expect(dialog()).not.toBeNull();
+    await fireEvent.click(screen.getByLabelText(t('dialog.close')));
+
+    await fireEvent.keyDown(window, { key: ',', ctrlKey: true });
+    expect(dialog()).not.toBeNull();
   });
 
   it('says at its name that it was built for development', async () => {
@@ -555,29 +591,11 @@ describe('App', () => {
     const startWindowDrag = vi.fn();
     render(App, { props: { ...all, windowFrame: { ...all.windowFrame, startWindowDrag } } });
 
-    await fireEvent.mouseDown(screen.getByRole('button', { name: t('sessions.new.open') }));
+    await fireEvent.mouseDown(screen.getByRole('button', { name: t('settings.title') }));
     expect(startWindowDrag).not.toHaveBeenCalled();
 
     await fireEvent.mouseDown(screen.getByText('Tower'));
     expect(startWindowDrag).toHaveBeenCalledOnce();
-  });
-
-  it('offers the text sizes in the menu and marks the chosen one', async () => {
-    const all = await props();
-    const t = createTranslate(all.shell.texts);
-    const apply = vi.fn();
-    render(App, { props: { ...all, textSize: new TextSizeState(apply) } });
-
-    await fireEvent.click(screen.getByRole('button', { name: t('app.menu') }));
-    const standard = screen.getByRole('menuitemradio', { name: t('app.text_size.default') });
-    expect(standard.getAttribute('aria-checked')).toBe('true');
-    await fireEvent.click(screen.getByRole('menuitemradio', { name: t('app.text_size.large') }));
-
-    expect(apply).toHaveBeenLastCalledWith(1.15);
-    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
-    await fireEvent.click(screen.getByRole('button', { name: t('app.menu') }));
-    const large = screen.getByRole('menuitemradio', { name: t('app.text_size.large') });
-    expect(large.getAttribute('aria-checked')).toBe('true');
   });
 
   it('closes the window from the title bar', async () => {

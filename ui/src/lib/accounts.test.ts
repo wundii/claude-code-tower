@@ -19,15 +19,15 @@ describe('AccountsState', () => {
     expect(accounts.list[0]!.main).toBe(true);
   });
 
-  it('opens the dialog with the accounts and closes it again', async () => {
+  it('shows the accounts as they are, without an old failure', async () => {
     const accounts = new AccountsState(createExampleBridge());
 
-    await accounts.show();
-    expect(accounts.shown).toBe(true);
-    expect(accounts.list).toHaveLength(1);
+    accounts.error = { kind: 'blankName' };
 
-    accounts.close();
-    expect(accounts.shown).toBe(false);
+    await accounts.show();
+
+    expect(accounts.list).toHaveLength(1);
+    expect(accounts.error).toBeNull();
   });
 
   it('adds the folder the user picks as an account with the given name', async () => {

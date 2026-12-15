@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { createExampleBridge } from './bridge';
 import { createTranslate } from './i18n';
@@ -35,6 +35,22 @@ describe('SidebarRail', () => {
 
     expect(screen.getByLabelText('claude-code-tower').textContent?.trim()).toBe('CC');
     expect(screen.getByLabelText('fb-dashboard').textContent?.trim()).toBe('FD');
+  });
+
+  it('filters by name in a panel beside it, and takes what is picked there', async () => {
+    const { sessions, t } = await shown();
+    const button = screen.getByRole('button', { name: t('sidebar.filter.label') });
+
+    await fireEvent.click(button);
+    const panel = within(screen.getByRole('dialog', { name: t('sidebar.filter.label') }));
+    await fireEvent.input(panel.getByRole('searchbox'), { target: { value: 'räum' } });
+    expect(screen.queryByLabelText('claude-code-tower')).toBeNull();
+    expect(screen.getByLabelText('fb-dashboard')).toBeTruthy();
+
+    await fireEvent.click(panel.getByRole('button', { name: 'Räum die Abhängigkeiten auf' }));
+    await waitFor(() => expect(sessions.selected?.title).toBe('Räum die Abhängigkeiten auf'));
+    expect(screen.getByLabelText('claude-code-tower')).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('selects the session of a dot, with its project', async () => {

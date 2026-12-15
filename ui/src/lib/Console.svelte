@@ -39,7 +39,15 @@
   import SessionSearchBar from './SessionSearchBar.svelte';
   import SlashCommandPopup from './SlashCommandPopup.svelte';
   import TemplatesPopup from './TemplatesPopup.svelte';
-  import { matching, needsTerminal, typedCommand, withCommand } from './slashCommands';
+  import SkillName from './SkillName.svelte';
+  import {
+    commandOf,
+    matching,
+    needsTerminal,
+    splitCommand,
+    typedCommand,
+    withCommand,
+  } from './slashCommands';
   import type { TerminalsState } from './terminals.svelte';
   import TerminalView from './TerminalView.svelte';
   import BashChanges from './BashChanges.svelte';
@@ -663,7 +671,21 @@
           {/if}
           {#each sessions.conversation as entry, index (key(entry, index))}
             {#if entry.kind === 'user'}
-              <div class="entry user">{entry.text}</div>
+              {@const command = splitCommand(entry.text)}
+              {#if command}
+                {@const known = commandOf(entry.text, sessions.commands)}
+                <!-- Without a blank between them, so the text stays as it was typed. -->
+                <div class="entry user">
+                  <SkillName
+                    name={command.name}
+                    skill={known?.skill ?? false}
+                    slash
+                    title={known?.description ?? undefined}
+                  />{command.rest}
+                </div>
+              {:else}
+                <div class="entry user">{entry.text}</div>
+              {/if}
             {:else if entry.kind === 'assistant'}
               <div
                 class="entry assistant"

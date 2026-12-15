@@ -25,6 +25,15 @@ describe('ToolLine', () => {
     expect(screen.getByText(t('console.tool.running'))).toBeTruthy();
   });
 
+  it('names the skill apart from what it was given', async () => {
+    const { view } = await show('succeeded');
+    await view.rerender({ name: 'Skill', summary: 'esdb:ping http://localhost:3000 bitte' });
+
+    expect(document.querySelector('.skill')?.textContent).toBe('esdb:ping');
+    expect(document.querySelector('.skill b')?.textContent).toBe('ping');
+    expect(document.querySelector('.summary')?.textContent).toBe('http://localhost:3000 bitte');
+  });
+
   it('says that a tool failed', async () => {
     const { t } = await show('failed');
 

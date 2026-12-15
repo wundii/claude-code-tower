@@ -1,10 +1,8 @@
-// In which browser and profile links open (spec 0024), for its dialog. The core finds the
+// In which browser and profile links open (spec 0024), for the settings. The core finds the
 // browsers, checks the domains and stores what is set.
 import type { Bridge, LinkSettings, LinkSettingsError, LinkSetup, TextKey } from './bridge';
 
 export class LinkSetupState {
-  /** The dialog is open. */
-  shown = $state(false);
   /** What the core found, or `null` until it answered. */
   setup = $state<LinkSetup | null>(null);
   /** What went wrong last, as the text that says so. */
@@ -16,14 +14,10 @@ export class LinkSetupState {
     this.#bridge = bridge;
   }
 
+  /** The settings show the links: as they are set now, without an old failure. */
   async show(): Promise<void> {
     this.problem = null;
-    this.shown = true;
     await this.#load();
-  }
-
-  close(): void {
-    this.shown = false;
   }
 
   /** Leaves links to this browser, or to the desktop with `null`. */

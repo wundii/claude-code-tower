@@ -2358,7 +2358,7 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "file.image.show" | "file.shortened" | "window.minimize" | "window.maximize" | "window.close" | 
 /**  Takes `{title}`. */
-"sessions.rename.label" | "sessions.rename.field" | "links.title" | "links.intro" | "links.browser" | "links.system" | "links.profile" | "links.last_profile" | "links.profile_gone" | "links.domains" | "links.domains_hint" | "links.domain" | 
+"sessions.rename.label" | "sessions.rename.field" | "links.intro" | "links.browser" | "links.system" | "links.profile" | "links.last_profile" | "links.profile_gone" | "links.domains" | "links.domains_hint" | "links.domain" | 
 /**  Takes `{domain}`. */
 "links.domain_profile" | "links.new_profile" | "links.add" | 
 /**  Takes `{domain}`. */
@@ -2410,7 +2410,7 @@ export type TextKey = "app.name" |
 /**  Keeps an answer. */
 "favorites.keep" | 
 /**  Lets go of an answer that is kept. */
-"favorites.kept" | "favorites.search" | "favorites.count" | "favorites.this_session" | "favorites.empty" | "favorites.empty_session" | "favorites.no_match" | "favorites.show" | "favorites.remove" | "favorites.confirm" | "favorites.error.storage" | "favorites.error.project_gone" | "favorites.error.conversation_gone" | "favorites.error.running_outside" | "dictation.setup.send_title" | "dictation.setup.send_hint" | "dictation.setup.key_title" | "dictation.setup.key_hint" | "dictation.setup.key_waiting" | "dictation.setup.key_press" | "dictation.setup.key_change" | "dictation.setup.key_reset" | "dictation.setup.key_refused.plain" | "dictation.setup.key_refused.taken" | "dictation.setup.menu" | "dictation.setup.title" | "dictation.setup.intro" | "dictation.setup.install" | "dictation.setup.not_offered" | "dictation.setup.model" | "dictation.setup.model_load_label" | "dictation.setup.model_hint.turbo_q5" | "dictation.setup.model_hint.turbo_q8" | "dictation.setup.model_installed" | "dictation.setup.model_remove_label" | "dictation.setup.model_load" | "dictation.setup.model_loading" | "dictation.setup.model_checking" | "dictation.setup.model_remove" | "dictation.setup.model_ready" | "dictation.setup.device_title" | "dictation.setup.device.npu" | "dictation.setup.device.graphics" | "dictation.setup.device.cpu" | "dictation.setup.device.unknown" | "dictation.setup.npu_unused" | "dictation.setup.release_title" | "dictation.setup.release_hint" | "dictation.setup.release.never" | "dictation.setup.release.one_minute" | "dictation.setup.release.ten_minutes" | "dictation.setup.release.one_hour" | "dictation.setup.error.no_loader" | "dictation.setup.error.damaged" | "dictation.setup.error.model" | "dictation.setup.error.release" | "dictation.setup.error.setup" | "console.composer.stop" | "console.composer.stop_label" | "console.background.title" | "console.background.stop" | "console.tool.stop_task" | "timeline.title.all" | 
+"favorites.kept" | "favorites.search" | "favorites.count" | "favorites.this_session" | "favorites.empty" | "favorites.empty_session" | "favorites.no_match" | "favorites.show" | "favorites.remove" | "favorites.confirm" | "favorites.error.storage" | "favorites.error.project_gone" | "favorites.error.conversation_gone" | "favorites.error.running_outside" | "dictation.setup.send_title" | "dictation.setup.send_hint" | "dictation.setup.key_title" | "dictation.setup.key_hint" | "dictation.setup.key_waiting" | "dictation.setup.key_press" | "dictation.setup.key_change" | "dictation.setup.key_reset" | "dictation.setup.key_refused.plain" | "dictation.setup.key_refused.taken" | "dictation.setup.title" | "dictation.setup.intro" | "dictation.setup.install" | "dictation.setup.not_offered" | "dictation.setup.model" | "dictation.setup.model_load_label" | "dictation.setup.model_hint.turbo_q5" | "dictation.setup.model_hint.turbo_q8" | "dictation.setup.model_installed" | "dictation.setup.model_remove_label" | "dictation.setup.model_load" | "dictation.setup.model_loading" | "dictation.setup.model_checking" | "dictation.setup.model_remove" | "dictation.setup.model_ready" | "dictation.setup.device_title" | "dictation.setup.device.npu" | "dictation.setup.device.graphics" | "dictation.setup.device.cpu" | "dictation.setup.device.unknown" | "dictation.setup.npu_unused" | "dictation.setup.release_title" | "dictation.setup.release_hint" | "dictation.setup.release.never" | "dictation.setup.release.one_minute" | "dictation.setup.release.ten_minutes" | "dictation.setup.release.one_hour" | "dictation.setup.error.no_loader" | "dictation.setup.error.damaged" | "dictation.setup.error.model" | "dictation.setup.error.release" | "dictation.setup.error.setup" | "console.composer.stop" | "console.composer.stop_label" | "console.background.title" | "console.background.stop" | "console.tool.stop_task" | "timeline.title.all" | 
 /**  Takes `{title}`. */
 "stashes.origin" | "timeline.search" | "timeline.no_match" | 
 /**  Takes `{shown}` and `{total}`. */
@@ -2452,7 +2452,7 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "plugins.summary_updates" | 
 /**  Takes `{marketplaces}`. */
-"plugins.stale" | "plugins.update_hint" | "accounts.manage" | "accounts.title" | "accounts.hint" | 
+"plugins.stale" | "plugins.update_hint" | "accounts.title" | "accounts.hint" | 
 /**  Takes `{name}`. */
 "accounts.remove" | "accounts.name" | "accounts.add" | "accounts.pick" | "accounts.error.blank_name" | "accounts.error.name_taken" | 
 /**  Takes `{path}`. */
@@ -2588,7 +2588,7 @@ export type TextKey = "app.name" |
 /**  Takes `{target}`. */
 "git_log.problem.behind" | 
 /**  Takes `{branch}`. */
-"git_log.problem.refused" | "git_log.problem.authentication" | "git_log.problem.unreachable" | "git_log.problem.timed_out" | "git_log.problem.cancelled" | "git_log.remote.pull" | "git_log.remote.push" | "git_log.reading";
+"git_log.problem.refused" | "git_log.problem.authentication" | "git_log.problem.unreachable" | "git_log.problem.timed_out" | "git_log.problem.cancelled" | "git_log.remote.pull" | "git_log.remote.push" | "git_log.reading" | "sidebar.filter.label" | "sidebar.filter.clear" | "sidebar.filter.none" | "settings.title" | "settings.search" | "settings.none" | "settings.rubrics" | "settings.text_size" | "settings.text_size_hint" | "settings.bash_changes_hint" | "settings.git_diff" | "settings.git_diff_hint" | "settings.links_need_browser" | "settings.rubric.display" | "settings.rubric.links";
 
 /**
  *  A wording for every [`TextKey`]. The core reads texts from it, and the UI receives it as a
