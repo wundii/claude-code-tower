@@ -1706,7 +1706,7 @@ export type TextKey = "app.name" |
 /**  Things worth knowing, one of them under the board, divided by `|`. */
 "console.fresh.facts" | 
 /**  Takes `{count}`. */
-"console.code.more_lines" | "console.code.fewer_lines" | 
+"console.code.more_lines" | "console.code.show_all" | "console.code.fewer_lines" | 
 /**  Takes `{name}`. */
 "console.tool.open" | "console.tool.back" | "console.tool.previous" | "console.tool.next" | 
 /**  Takes `{position}` and `{count}`. */

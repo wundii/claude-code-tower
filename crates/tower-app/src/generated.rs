@@ -284,7 +284,7 @@ fn example_tool_calls() -> String {
         tool_use("t1b", "Read", json!({"file_path": "/home/beispiel/Projekte/claude-code-tower/target/build.log"})),
         tool_result("t1b", "     1\tCompiling tower v0.1.0\n     2\tFinished dev profile", false),
         tool_use("t2", "Bash", json!({"command": "cd /home/beispiel/Projekte/claude-code-tower \\\n  && make help \\\n  | sort", "description": "Listet die Befehle des Makefiles auf", "timeout": 10000})),
-        tool_result("t2", "/bin/bash: Zeile 1: make: Kommando nicht gefunden.\n\nExit code 127", true),
+        tool_result("t2", "/bin/bash: Zeile 1: make: Kommando nicht gefunden.\nDer Befehl »make« wurde nicht gefunden, kann aber installiert werden mit: sudo apt install make (Version 4.4.1-2) oder sudo apt install make-guile (Version 4.4.1-2)\n\nExit code 127", true),
         tool_use("t3", "Bash", json!({"command": "git checkout -b docs/befehle"})),
         tool_result("t3", "Zu neuem Branch 'docs/befehle' gewechselt", false),
         tool_use("t4", "Write", json!({"file_path": "/home/beispiel/Projekte/claude-code-tower/docs/befehle.md", "content": "# Befehle\n"})),

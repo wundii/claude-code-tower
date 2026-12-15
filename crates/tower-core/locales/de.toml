@@ -294,6 +294,7 @@ update_hint = "Befehl im Terminal ausführen. Das Update gilt für neue Sessions
 copy = "Kopieren"
 copied = "Kopiert"
 more_lines = "Weitere Zeilen zeigen: {count}"
+show_all = "Alles zeigen"
 fewer_lines = "Weniger zeigen"
 
 [usage]

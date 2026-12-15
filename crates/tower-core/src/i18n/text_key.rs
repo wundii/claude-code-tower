@@ -197,6 +197,8 @@ pub enum TextKey {
     /// Takes `{count}`.
     #[serde(rename = "console.code.more_lines")]
     ConsoleCodeMoreLines,
+    #[serde(rename = "console.code.show_all")]
+    ConsoleCodeShowAll,
     #[serde(rename = "console.code.fewer_lines")]
     ConsoleCodeFewerLines,
     /// Takes `{name}`.
@@ -1024,7 +1026,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 451] = [
+    pub const ALL: [TextKey; 452] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1110,6 +1112,7 @@ impl TextKey {
         TextKey::ConsoleFreshGoals,
         TextKey::ConsoleFreshFacts,
         TextKey::ConsoleCodeMoreLines,
+        TextKey::ConsoleCodeShowAll,
         TextKey::ConsoleCodeFewerLines,
         TextKey::ConsoleToolOpen,
         TextKey::ConsoleToolBack,
@@ -1569,6 +1572,7 @@ impl TextKey {
             TextKey::ConsoleFreshGoals => "console.fresh.goals",
             TextKey::ConsoleFreshFacts => "console.fresh.facts",
             TextKey::ConsoleCodeMoreLines => "console.code.more_lines",
+            TextKey::ConsoleCodeShowAll => "console.code.show_all",
             TextKey::ConsoleCodeFewerLines => "console.code.fewer_lines",
             TextKey::ConsoleToolOpen => "console.tool.open",
             TextKey::ConsoleToolBack => "console.tool.back",

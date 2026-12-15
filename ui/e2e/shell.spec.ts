@@ -199,6 +199,16 @@ test('a tool call in full, in the commands of the session', async ({ page }) => 
 
   await expect(page.getByText('Listet die Befehle des Makefiles auf')).toBeVisible();
   await expect(page).toHaveScreenshot('tool-call.png');
+
+  // A broken line is copied as the one line it is.
+  const copied = await page
+    .locator('.flow .wrapped')
+    .last()
+    .evaluate((code) => {
+      getSelection()?.selectAllChildren(code);
+      return getSelection()?.toString();
+    });
+  expect(copied?.split('\n')).toHaveLength(4);
 });
 
 test('the stashes of a project can be looked at', async ({ page }) => {

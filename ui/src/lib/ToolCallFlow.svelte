@@ -106,6 +106,7 @@
             code={call.mainField.value}
             language={call.mainField.language}
             foldAt={FOLD_AT}
+            wrapped
             {t}
           />
           {@render fileButton(call.mainField)}
@@ -121,7 +122,7 @@
         {:else}
           <div class="field">
             <span class="name">{field.name}{@render fileButton(field)}</span>
-            <CodeBlock code={field.value} language={field.language} foldAt={FOLD_AT} {t} />
+            <CodeBlock code={field.value} language={field.language} foldAt={FOLD_AT} wrapped {t} />
           </div>
         {/if}
       {/each}
@@ -149,7 +150,7 @@
       {#if output === ''}
         <p class="note">{t('console.tool.no_output')}</p>
       {:else}
-        <CodeBlock code={output} language="" foldAt={FOLD_AT} {t} />
+        <CodeBlock code={output} language="" foldAt={FOLD_AT} wrapped {t} />
         {#if call.outputShortened}
           <p class="note">{t('console.tool.output_shortened')}</p>
         {/if}

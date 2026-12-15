@@ -11,6 +11,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Warten mehrere Nachrichten, bis Claude fertig ist, lässt sich ihre Reihenfolge durch Ziehen oder mit den Pfeiltasten ändern
 - fix: Beim Wechsel der Session erscheinen wartende Nachrichten erst zusammen mit der Unterhaltung, nicht schon neben den Platzhaltern
 - feat: Bilder, die Claude liest, schreibt oder ändert, stehen in der Unterhaltung direkt unter der Werkzeugzeile, bei einem geänderten SVG vorher und nachher nebeneinander; ein Klick öffnet das Bild im Betrachter
+- feat: In der Timeline und unter „Befehle“ brechen lange Zeilen von Befehl und Ausgabe um; ein Pfeil zeigt, wo eine Zeile weitergeht
 
 ## [0.8.1] - 2026-12-14
 

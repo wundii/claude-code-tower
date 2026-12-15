@@ -354,9 +354,9 @@
           "language": ""
         }
       ],
-      "output": "/bin/bash: Zeile 1: make: Kommando nicht gefunden.\n\nExit code 127",
+      "output": "/bin/bash: Zeile 1: make: Kommando nicht gefunden.\nDer Befehl »make« wurde nicht gefunden, kann aber installiert werden mit: sudo apt install make (Version 4.4.1-2) oder sudo apt install make-guile (Version 4.4.1-2)\n\nExit code 127",
       "outputShortened": false,
-      "outputLines": 3,
+      "outputLines": 4,
       "failed": true,
       "exitCode": 127,
       "durationMillis": null,

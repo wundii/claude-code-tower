@@ -293,6 +293,7 @@ update_hint = "Run the command in a terminal. The update applies to new sessions
 copy = "Copy"
 copied = "Copied"
 more_lines = "Show more lines: {count}"
+show_all = "Show all"
 fewer_lines = "Show fewer"
 
 [usage]

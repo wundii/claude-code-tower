@@ -2,6 +2,7 @@
   // A block of source code from an answer, coloured by its language, with a button that
   // copies it.
   import type { Snippet } from 'svelte';
+  import { fold, highlightedLines, plainLines } from './codeLines';
   import { highlight } from './highlight';
   import type { Translate } from './i18n';
 
@@ -11,6 +12,7 @@
     t,
     numbered = false,
     foldAt,
+    wrapped = false,
     children,
   }: {
     code: string;
@@ -23,6 +25,8 @@
      * Copying always takes all of it.
      */
     foldAt?: number;
+    /** Breaks long lines and marks where they go on, instead of scrolling sideways. */
+    wrapped?: boolean;
     /** Drawn instead of the code, for a block whose code is a document. Copying takes the code. */
     children?: Snippet;
   } = $props();
@@ -31,11 +35,14 @@
   const COPIED_MS = 1500;
 
   let unfolded = $state(false);
-  // A line break at the very end starts no line of its own.
-  const allLines = $derived(code.replace(/\n$/, '').split('\n'));
-  const folded = $derived(foldAt !== undefined && allLines.length > foldAt && !unfolded);
-  const foldable = $derived(foldAt !== undefined && allLines.length > foldAt);
-  const shownCode = $derived(folded ? allLines.slice(0, foldAt).join('\n') : code);
+  /** How much of broken lines a folded block shows: a single line can fill many rows. */
+  const FOLD_CHARACTERS = 4000;
+
+  const start = $derived(
+    fold(code, foldAt ?? Infinity, foldAt !== undefined && wrapped ? FOLD_CHARACTERS : Infinity),
+  );
+  const folded = $derived(start.shortened && !unfolded);
+  const shownCode = $derived(folded ? start.code : code);
 
   const html = $derived(highlight(shownCode, language));
   let copied = $state(false);
@@ -78,7 +85,16 @@
       {#if numbered}
         <pre class="numbers" aria-hidden="true">{numbers}</pre>
       {/if}
-      {#if html !== null}
+      {#if wrapped}
+        <!-- Without a break between the elements: in a <pre> it would be seen. -->
+        <pre><code class="wrapped syntax {language.toLowerCase()}"
+            >{#if html !== null}{#each highlightedLines(html) as line, index (index)}<!-- eslint-disable-next-line svelte/no-at-html-tags --><span
+                  class="line">{@html line}</span
+                >{/each}{:else}{#each plainLines(shownCode) as line, index (index)}<span
+                  class="line">{line}</span
+                >{/each}{/if}</code
+          ></pre>
+      {:else if html !== null}
         <!-- The HTML comes from highlight(), which escapes everything but its own spans. -->
         <!-- eslint-disable-next-line svelte/no-at-html-tags -->
         <pre><code class="syntax {language.toLowerCase()}">{@html html}</code></pre>
@@ -86,11 +102,15 @@
         <pre><code>{shownCode}</code></pre>
       {/if}
     </div>
-    {#if foldable}
+    {#if start.shortened}
       <button type="button" class="fold" onclick={() => (unfolded = !unfolded)}>
-        {folded
-          ? t('console.code.more_lines', { count: `${allLines.length - (foldAt ?? 0)}` })
-          : t('console.code.fewer_lines')}
+        {#if !folded}
+          {t('console.code.fewer_lines')}
+        {:else if start.hiddenLines > 0}
+          {t('console.code.more_lines', { count: `${start.hiddenLines}` })}
+        {:else}
+          {t('console.code.show_all')}
+        {/if}
       </button>
     {/if}
   {/if}
@@ -197,6 +217,39 @@
     line-height: 1.55;
     white-space: pre;
     color: var(--color-text-normal);
+  }
+
+  /* Broken lines: what goes on is set in and has an arrow in front of it, so it reads as one
+     line. Rows of whole pixels keep the arrows beside their rows, however many there are. */
+  .wrapped {
+    --row: 20px;
+    --indent: 2.5ch;
+
+    line-height: var(--row);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .line {
+    position: relative;
+    display: block;
+    min-height: var(--row);
+    padding-left: var(--indent);
+    text-indent: calc(-1 * var(--indent));
+  }
+
+  .line::before {
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M2.500 5v5.500h8M7.500 7.500l3 3-3 3'/%3E%3C/svg%3E");
+
+    position: absolute;
+    top: var(--row);
+    bottom: 0;
+    left: 0;
+    width: 14px;
+    content: '';
+    background: var(--color-editor-function);
+    -webkit-mask: var(--arrow) 0 0 / 14px 20px repeat-y;
+    mask: var(--arrow) 0 0 / 14px 20px repeat-y;
   }
 
   /* The button that shows the other lines of a long block, across its whole width. */
