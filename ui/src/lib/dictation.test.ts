@@ -57,7 +57,7 @@ describe('dictation', () => {
     await dictation.release();
 
     expect(stopped).toHaveBeenCalledWith(2000);
-    expect(take).toHaveBeenCalledWith('Ja.', SESSION);
+    expect(take).toHaveBeenCalledWith('Ja.', SESSION, false);
     expect(dictation.phase).toBe('ready');
   });
 
@@ -68,7 +68,7 @@ describe('dictation', () => {
     dictation.press(SESSION);
     await dictation.release();
 
-    expect(unseen).toHaveBeenCalledWith(expect.any(String), SESSION);
+    expect(unseen).toHaveBeenCalledWith(expect.any(String), SESSION, false);
   });
 
   it.each([
@@ -169,6 +169,57 @@ describe('dictation', () => {
     await vi.waitFor(() => expect(take).toHaveBeenCalledTimes(1));
     await dictation.release();
     expect(take).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('sending at once', () => {
+  function setUpSending() {
+    const shown = setUp();
+    shown.dictation.sending.toggle();
+
+    return shown;
+  }
+
+  it('sends what was said once the key is let go', async () => {
+    const { dictation, take } = setUpSending();
+
+    dictation.press(SESSION);
+    await dictation.release(true);
+
+    expect(take).toHaveBeenCalledWith(expect.any(String), SESSION, true);
+  });
+
+  it('does not send what the user did not end', async () => {
+    const { dictation, take } = setUpSending();
+
+    dictation.press(SESSION);
+    await dictation.release();
+
+    expect(take).toHaveBeenCalledWith(expect.any(String), SESSION, false);
+  });
+
+  it('does not send a message the user wrote on meanwhile', async () => {
+    const { dictation, bridge, take } = setUpSending();
+    const answer = deferred<Dictated>();
+    vi.spyOn(bridge, 'stopDictation').mockReturnValue(answer.promise);
+
+    dictation.press(SESSION);
+    const released = dictation.release(true);
+    dictation.messageChanged();
+    answer.resolve({ kind: 'text', text: 'Ja.' });
+    await released;
+
+    expect(take).toHaveBeenCalledWith('Ja.', SESSION, false);
+  });
+
+  it('sends a message that was changed before the key was let go', async () => {
+    const { dictation, take } = setUpSending();
+
+    dictation.press(SESSION);
+    dictation.messageChanged();
+    await dictation.release(true);
+
+    expect(take).toHaveBeenCalledWith(expect.any(String), SESSION, true);
   });
 });
 

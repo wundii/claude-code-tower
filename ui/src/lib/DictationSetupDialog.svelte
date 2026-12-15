@@ -222,6 +222,21 @@
         </div>
       </section>
 
+      <label class="row switch">
+        <span class="what">
+          <span class="title">{t('dictation.setup.send_title')}</span>
+          <span class="about" id="dictation-send-hint">{t('dictation.setup.send_hint')}</span>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          aria-label={t('dictation.setup.send_title')}
+          aria-describedby="dictation-send-hint"
+          checked={dictation.sending.atOnce}
+          onchange={() => dictation.sending.toggle()}
+        />
+      </label>
+
       <section class="row">
         <div class="what">
           <h3>{t('dictation.setup.device_title')}</h3>
@@ -307,7 +322,8 @@
     color: var(--color-text-strong);
   }
 
-  h3 {
+  h3,
+  .title {
     margin: 0;
     font-size: 14px;
     font-weight: 600;
@@ -367,6 +383,11 @@
     cursor: default;
   }
 
+  .switch {
+    cursor: pointer;
+  }
+
+  .switch .what,
   .model .what {
     display: flex;
     flex-direction: column;
@@ -382,6 +403,10 @@
     font-size: 12px;
     line-height: 1.45;
     color: var(--color-text-muted);
+  }
+
+  .switch .about {
+    font-size: 13px;
   }
 
   .there {
@@ -407,6 +432,34 @@
 
   input:disabled {
     opacity: 0.45;
+  }
+
+  .switch input {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+  }
+
+  .switch input::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    content: '';
+    background: var(--color-text-muted);
+    border-radius: 50%;
+    transition: transform 140ms ease-out;
+  }
+
+  .switch input:checked {
+    background: var(--color-brand-primary);
+  }
+
+  .switch input:checked::after {
+    background: var(--color-surface-ink);
+    transform: translateX(16px);
   }
 
   .command {
@@ -524,6 +577,10 @@
   @media (prefers-reduced-motion: reduce) {
     .dialog {
       animation: none;
+    }
+
+    .switch input::after {
+      transition: none;
     }
   }
 </style>

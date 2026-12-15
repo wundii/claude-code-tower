@@ -55,6 +55,35 @@ describe('dictation in the console', () => {
     await waitFor(() => expect(sessions.draft).toBe(`Moment. ${EXAMPLE_DICTATED} Danke`));
   });
 
+  it('sends the whole message at once if the user wants that', async () => {
+    const { sessions, dictation, t } = await show();
+    dictation.sending.toggle();
+    sessions.draft = 'Moment.';
+    await waitFor(() => expect(field(t).value).toBe('Moment.'));
+    field(t).setSelectionRange(7, 7);
+
+    await fireEvent.keyDown(field(t), KEY);
+    await fireEvent.keyUp(field(t), KEY);
+
+    expect(await screen.findByText(`Moment. ${EXAMPLE_DICTATED}`)).toBeTruthy();
+    expect(sessions.draft).toBe('');
+  });
+
+  it('does not send for a session that is no longer shown', async () => {
+    const { sessions, dictation, t } = await show();
+    const sent = vi.spyOn(sessions, 'send');
+    dictation.sending.toggle();
+
+    await fireEvent.keyDown(field(t), KEY);
+    await sessions.select(OTHER);
+    await fireEvent.keyUp(window, KEY);
+    await waitFor(() => expect(dictation.phase).toBe('ready'));
+    await sessions.select(SESSION);
+
+    expect(sessions.draft).toBe(EXAMPLE_DICTATED);
+    expect(sent).not.toHaveBeenCalled();
+  });
+
   it('listens to the key the user chose, and no longer to the usual one', async () => {
     const { dictation, started, t } = await show();
     const f8 = { key: 'F8', code: 'F8' };

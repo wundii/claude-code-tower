@@ -231,8 +231,11 @@
     });
   }
 
-  /** Puts what was dictated where the caret stands, in the session it was spoken for. */
-  function insertDictated(text: string, sessionId: string) {
+  /**
+   * Puts what was dictated where the caret stands, in the session it was spoken for, and
+   * sends the message if that is wanted.
+   */
+  function insertDictated(text: string, sessionId: string, sendNow: boolean) {
     if (!field || sessionId !== sessions.selectedId) {
       sessions.addToDraft(sessionId, text);
       return;
@@ -245,6 +248,7 @@
     // history of a field.
     const typed = document.execCommand?.('insertText', false, added) ?? false;
     if (!typed) insertIntoDraft(added);
+    if (sendNow) void send();
   }
 
   $effect(() => {
@@ -253,6 +257,13 @@
 
     listening.take = insertDictated;
     return () => (listening.take = null);
+  });
+
+  // What the user writes while speech is recognized keeps the message from being sent.
+  $effect(() => {
+    void sessions.draft;
+    void sessions.selectedId;
+    dictation?.messageChanged();
   });
 
   /** An image from the clipboard goes along with the message; a large text becomes a placeholder. */

@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: „Diktat sofort senden“ unter „Diktieren“ im Menü schickt die Nachricht nach dem Diktieren gleich ab; voreingestellt ist es aus
+
 ## [0.9.0] - 2026-12-15
 
 - feat: Nachrichten lassen sich diktieren: Strg+Leertaste (einstellbar) oder den Mikrofon-Knopf halten und sprechen, der Text steht an der Schreibmarke; erkannt wird auf dem Rechner, Aufnahmen verlassen ihn nicht; unter „Diktieren …“ im Menü stehen zwei Sprachmodelle zur Auswahl, die Tower einmal herunterlädt

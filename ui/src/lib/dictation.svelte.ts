@@ -2,6 +2,7 @@
 // understood goes into the message. This module holds how far a dictation is, for the display.
 import type { Bridge, DictationError, EngineProblem, TextKey } from './bridge';
 import { DictationKeyState } from './dictationKey.svelte';
+import { DictationSendingState } from './dictationSending.svelte';
 import type { Translate } from './i18n';
 
 /** `opening`: the microphone is open but gives no sound yet, e.g. a headset that wakes up. */
@@ -10,14 +11,19 @@ export type DictationPhase = 'ready' | 'opening' | 'listening' | 'recognizing';
 /** How long a short hint stays, e.g. that nothing was understood. */
 export const HINT_MS = 2500;
 
-/** Puts the dictated text into the message of the session the user spoke for. */
-export type TakeText = (text: string, sessionId: string) => void;
+/**
+ * Puts the dictated text into the message of the session the user spoke for. With `send` the
+ * message goes out right after, if that session is still the one shown.
+ */
+export type TakeText = (text: string, sessionId: string, send: boolean) => void;
 
 interface Run {
   sessionId: string;
   pressedAt: number;
   /** Whether the microphone opened. */
   opened: Promise<boolean>;
+  /** The user changed the message since the key was let go. */
+  written: boolean;
 }
 
 export class DictationState {
@@ -32,6 +38,8 @@ export class DictationState {
   take: TakeText | null = null;
   /** What the user holds while speaking. */
   readonly key: DictationKeyState;
+  /** Whether the message goes out together with the dictated text. */
+  readonly sending: DictationSendingState;
 
   readonly #bridge: Bridge;
   readonly #onError: (error: unknown) => void;
@@ -46,8 +54,10 @@ export class DictationState {
     onError: (error: unknown) => void,
     takeUnseen: TakeText,
     key = new DictationKeyState(),
+    sending = new DictationSendingState(),
   ) {
     this.key = key;
+    this.sending = sending;
     this.#bridge = bridge;
     this.#onError = onError;
     this.#takeUnseen = takeUnseen;
@@ -56,7 +66,7 @@ export class DictationState {
       if (this.phase === 'opening') this.phase = 'listening';
     });
     bridge.onDictationLevel((level) => (this.level = level));
-    // The recording is as long as it can get: as if the key had been let go.
+    // The recording is as long as it can get.
     bridge.onDictationFull(() => void this.release());
   }
 
@@ -83,11 +93,20 @@ export class DictationState {
         return false;
       },
     );
-    this.#run = { sessionId, pressedAt: performance.now(), opened };
+    this.#run = { sessionId, pressedAt: performance.now(), opened, written: false };
   }
 
-  /** The key or the button is let go: what was said becomes text. */
-  async release(): Promise<void> {
+  /** The message was changed. While speech is recognized, it is then not sent at once. */
+  messageChanged(): void {
+    if (this.#run !== null && this.phase === 'recognizing') this.#run.written = true;
+  }
+
+  /**
+   * The recording ends: what was said becomes text. `letGo` says that the user let go of the
+   * key or the button. Only then may the text be sent at once: a recording that something
+   * else ended may stop in the middle of a sentence.
+   */
+  async release(letGo = false): Promise<void> {
     const run = this.#run;
     if (run === null || !this.recording) return;
 
@@ -102,7 +121,10 @@ export class DictationState {
       if (this.#run !== run) return;
 
       this.#end();
-      if (dictated.kind === 'text') (this.take ?? this.#takeUnseen)(dictated.text, run.sessionId);
+      if (dictated.kind === 'text') {
+        const send = this.sending.atOnce && letGo && !run.written;
+        (this.take ?? this.#takeUnseen)(dictated.text, run.sessionId, send);
+      }
       if (dictated.kind === 'nothing') this.#showHint('dictation.nothing');
       if (dictated.kind === 'tooShort') this.#showHint('dictation.hold');
     } catch (error) {

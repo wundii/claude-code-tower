@@ -487,6 +487,10 @@ pub enum TextKey {
     DictationKeyMeta,
     #[serde(rename = "dictation.key.space")]
     DictationKeySpace,
+    #[serde(rename = "dictation.setup.send_title")]
+    DictationSetupSendTitle,
+    #[serde(rename = "dictation.setup.send_hint")]
+    DictationSetupSendHint,
     #[serde(rename = "dictation.setup.key_title")]
     DictationSetupKeyTitle,
     #[serde(rename = "dictation.setup.key_hint")]
@@ -1026,7 +1030,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 452] = [
+    pub const ALL: [TextKey; 454] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1238,6 +1242,8 @@ impl TextKey {
         TextKey::DictationKeyShift,
         TextKey::DictationKeyMeta,
         TextKey::DictationKeySpace,
+        TextKey::DictationSetupSendTitle,
+        TextKey::DictationSetupSendHint,
         TextKey::DictationSetupKeyTitle,
         TextKey::DictationSetupKeyHint,
         TextKey::DictationSetupKeyWaiting,
@@ -1698,6 +1704,8 @@ impl TextKey {
             TextKey::DictationKeyShift => "dictation.key.shift",
             TextKey::DictationKeyMeta => "dictation.key.meta",
             TextKey::DictationKeySpace => "dictation.key.space",
+            TextKey::DictationSetupSendTitle => "dictation.setup.send_title",
+            TextKey::DictationSetupSendHint => "dictation.setup.send_hint",
             TextKey::DictationSetupKeyTitle => "dictation.setup.key_title",
             TextKey::DictationSetupKeyHint => "dictation.setup.key_hint",
             TextKey::DictationSetupKeyWaiting => "dictation.setup.key_waiting",

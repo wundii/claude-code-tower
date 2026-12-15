@@ -4,6 +4,7 @@ import { AccountsState } from './lib/accounts.svelte';
 import { createBridge, type DictationError } from './lib/bridge';
 import { DictationState, dictationErrorText } from './lib/dictation.svelte';
 import { DictationKeyState } from './lib/dictationKey.svelte';
+import { DictationSendingState } from './lib/dictationSending.svelte';
 import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
@@ -78,8 +79,9 @@ const terminals = new TerminalsState(bridge, createXtermScreen, (error) => {
       : t('terminal.error.not_started', { reason: failure.reason ?? failure.kind ?? '' }),
   );
 });
-// What the user holds to dictate is the UI's own to keep.
+// What the user holds to dictate and whether it is sent at once are the UI's own to keep.
 const dictationKey = new DictationKeyState(kept);
+const dictationSending = new DictationSendingState(kept);
 const dictationSetup = new DictationSetupState(
   bridge,
   (problem) => {
@@ -87,6 +89,7 @@ const dictationSetup = new DictationSetupState(
     else toasts.show('error', setupProblemText(t, problem));
   },
   dictationKey,
+  dictationSending,
 );
 const dictation = new DictationState(
   bridge,
@@ -98,6 +101,7 @@ const dictation = new DictationState(
   },
   (text, sessionId) => sessions.addToDraft(sessionId, text),
   dictationKey,
+  dictationSending,
 );
 const usage = new UsageState(bridge, (account, error) =>
   toasts.show('error', usageErrorText(t, account, error)),

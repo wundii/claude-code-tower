@@ -52,6 +52,16 @@ describe('DictationSetupDialog', () => {
     );
   });
 
+  it('switches on that a dictated text is sent at once', async () => {
+    const { state, t } = await show();
+    const atOnce = screen.getByRole('switch', { name: t('dictation.setup.send_title') });
+    expect((atOnce as HTMLInputElement).checked).toBe(false);
+
+    await fireEvent.click(atOnce);
+
+    expect(state.sending.atOnce).toBe(true);
+  });
+
   it('shows how far the model is and lets the user give it up', async () => {
     const { bridge, progress, t } = await show();
     let giveUp: (error: unknown) => void = () => {};

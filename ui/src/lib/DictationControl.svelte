@@ -77,7 +77,7 @@
 
     // A button that has the focus would take the blank for a click.
     event.preventDefault();
-    void dictation.release();
+    void dictation.release(true);
   }
 
   function onPointerdown(event: PointerEvent & { currentTarget: HTMLButtonElement }) {
@@ -127,7 +127,7 @@
     title={name}
     aria-pressed={dictation.recording}
     onpointerdown={onPointerdown}
-    onpointerup={() => void dictation.release()}
+    onpointerup={() => void dictation.release(true)}
     onpointercancel={() => void dictation.release()}
     onkeydown={onButtonKeydown}
   >

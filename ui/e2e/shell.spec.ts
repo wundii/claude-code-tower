@@ -463,7 +463,7 @@ test('setting up dictation from the Tower menu', async ({ page }) => {
   await page.goto('/');
 
   await page.getByRole('button', { name: 'Menü', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Diktieren …' }).click();
+  await page.getByRole('menuitem', { name: 'Diktieren' }).click();
 
   const dialog = page.getByRole('dialog', { name: 'Diktieren' });
   const load = dialog.getByRole('button', { name: /q5_0.* laden/ });
@@ -484,6 +484,32 @@ test('setting up dictation from the Tower menu', async ({ page }) => {
   await load.click();
   await expect(dialog.getByRole('button', { name: /q5_0.* löschen/ })).toBeVisible();
   await expect(page).toHaveScreenshot('dictation-setup-model.png');
+});
+
+test('dictation that is sent at once, switched on where dictation is set up', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const atOnce = page.getByRole('switch', { name: 'Diktat sofort senden' });
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Diktieren' }).click();
+  await atOnce.click();
+  await page.reload();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Diktieren' }).click();
+  await expect(atOnce).toBeChecked();
+  await page.keyboard.press('Escape');
+
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.focus();
+  await page.keyboard.down('Control');
+  await page.keyboard.down('Space');
+  await expect(page.getByText('Ich höre zu')).toBeVisible();
+  await page.keyboard.up('Space');
+  await page.keyboard.up('Control');
+
+  await expect(page.locator('.entry.user').last()).toHaveText('Schau dir bitte noch die Tests an.');
+  await expect(field).toHaveValue('');
 });
 
 test('dictating into the message, as long as the key is held', async ({ page }) => {

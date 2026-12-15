@@ -2,6 +2,7 @@
 // and stores; loading the speech model goes on while the dialog is closed.
 import type { Bridge, DictationSetup, ModelError, Release, SpeechModel, TextKey } from './bridge';
 import { DictationKeyState } from './dictationKey.svelte';
+import { DictationSendingState } from './dictationSending.svelte';
 import type { Translate } from './i18n';
 
 /** Something that went wrong in the dialog. */
@@ -22,6 +23,8 @@ export class DictationSetupState {
   problem = $state<SetupProblem | null>(null);
   /** What the user holds while speaking. */
   readonly key: DictationKeyState;
+  /** Whether a dictated text is sent at once. */
+  readonly sending: DictationSendingState;
 
   readonly #bridge: Bridge;
   readonly #onLoadedUnseen: OnLoadedUnseen;
@@ -30,8 +33,10 @@ export class DictationSetupState {
     bridge: Bridge,
     onLoadedUnseen: OnLoadedUnseen = () => {},
     key = new DictationKeyState(),
+    sending = new DictationSendingState(),
   ) {
     this.key = key;
+    this.sending = sending;
     this.#bridge = bridge;
     this.#onLoadedUnseen = onLoadedUnseen;
 
