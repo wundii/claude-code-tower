@@ -156,6 +156,50 @@ describe('the composer of the console', () => {
     expect(await screen.findByText(`Fasse zusammen: ${placeholder}`)).toBeTruthy();
   });
 
+  it('takes a pasted text back with Ctrl+Z and brings it again, to be sent in full', async () => {
+    const { t, bridge, sessions } = await show(YOUR_TURN);
+    const sent = vi.spyOn(bridge, 'sendComposedMessage');
+    const large = 'x'.repeat(1500);
+    sessions.draft = 'Fasse zusammen:';
+    await paste(field(t), [], large);
+    const withPaste = sessions.draft;
+
+    await fireEvent.keyDown(field(t), { key: 'z', ctrlKey: true });
+    expect(sessions.draft).toBe('Fasse zusammen:');
+
+    await fireEvent.keyDown(field(t), { key: 'Z', ctrlKey: true, shiftKey: true });
+    expect(sessions.draft).toBe(withPaste);
+
+    await fireEvent.click(sendButton(t));
+    await waitFor(() =>
+      expect(sent).toHaveBeenCalledWith(YOUR_TURN, `Fasse zusammen: ${large}`, withPaste, []),
+    );
+  });
+
+  it('brings a pasted text back that was taken away at its chip', async () => {
+    const { t, sessions } = await show(YOUR_TURN);
+    await paste(field(t), [], 'x'.repeat(1500));
+    const withPaste = sessions.draft;
+    const remove = document.querySelector<HTMLElement>('.attachments .text .remove');
+    await fireEvent.click(remove!);
+    expect(sessions.draft).toBe('');
+
+    await fireEvent.keyDown(field(t), { key: 'z', ctrlKey: true });
+
+    expect(sessions.draft).toBe(withPaste);
+    expect(sessions.composer.pastes(YOUR_TURN, sessions.draft)).toHaveLength(1);
+  });
+
+  it('does not bring back a message that was sent', async () => {
+    const { t, sessions } = await show(YOUR_TURN);
+    await fireEvent.input(field(t), { target: { value: 'Los' } });
+    await fireEvent.click(sendButton(t));
+
+    await fireEvent.keyDown(field(t), { key: 'z', ctrlKey: true });
+
+    expect(sessions.draft).toBe('');
+  });
+
   it('leaves a small pasted text to the field', async () => {
     const { t, sessions } = await show(YOUR_TURN);
 

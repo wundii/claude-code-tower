@@ -136,13 +136,6 @@ export class ComposerState {
     return { handled: true, insert: paste.placeholder };
   }
 
-  /** Forgets a pasted text. The caller takes its placeholder out of the draft. */
-  removePaste(sessionId: string, number: number): void {
-    this.#pastes[sessionId] = (this.#pastes[sessionId] ?? []).filter(
-      (paste) => paste.number !== number,
-    );
-  }
-
   /** Attaches the images the clipboard holds, for a paste that came without its data. */
   async #addFromClipboard(sessionId: string): Promise<void> {
     const images = await this.#readClipboardImages();

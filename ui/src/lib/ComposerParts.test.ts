@@ -99,7 +99,7 @@ describe('ComposerAttachments', () => {
     await fireEvent.click(screen.getByLabelText(t('console.paste.remove', { number: '1' })));
 
     expect(onDraft).toHaveBeenCalledWith('Sieh: ');
-    expect(composer.pastes(SESSION, `Sieh: ${insert}`)).toEqual([]);
+    expect(composer.pastes(SESSION, 'Sieh: ')).toEqual([]);
   });
 
   it('shows no chip for a pasted text whose placeholder was deleted', async () => {

@@ -549,9 +549,30 @@ test('dictating into the message, as long as the key is held', async ({ page }) 
   await page.keyboard.up('Control');
   await expect(field).toHaveValue('Moment. Schau dir bitte noch die Tests an. Danke');
 
-  // The browser takes it back like something typed.
-  await page.keyboard.press('ControlOrMeta+z');
+  await page.keyboard.press('Control+z');
   await expect(field).toHaveValue('Moment. Danke');
+  await page.keyboard.press('Control+Shift+Z');
+  await expect(field).toHaveValue('Moment. Schau dir bitte noch die Tests an. Danke');
+});
+
+test('typed text is taken back and brought again in the message', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.focus();
+  await page.keyboard.type('eins zwei');
+
+  await page.keyboard.press('Control+z');
+  await expect(field).toHaveValue('eins ');
+  await page.keyboard.press('Control+z');
+  await expect(field).toHaveValue('');
+  await page.keyboard.press('Control+Shift+Z');
+  await page.keyboard.press('Control+y');
+  await expect(field).toHaveValue('eins zwei');
+
+  // The caret stands behind what came back.
+  await page.keyboard.type('!');
+  await expect(field).toHaveValue('eins zwei!');
 });
 
 test('the pictures Claude read and changed in the conversation', async ({ page }) => {

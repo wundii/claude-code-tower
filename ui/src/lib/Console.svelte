@@ -44,6 +44,7 @@
   import ToolLine from './ToolLine.svelte';
   import ToolPictures from './ToolPictures.svelte';
   import { picturesBelow } from './picturesBelow';
+  import { UndoHistory } from './undoHistory';
   import { ToolPicturesState } from './toolPicturesState.svelte';
   import type { SessionsState } from './sessions.svelte';
 
@@ -210,6 +211,7 @@
     if (composed.text.trim() === '' && composed.images.length === 0) return;
 
     sessions.draft = '';
+    if (sessions.selectedId !== null) undoHistory.forget(sessions.selectedId);
     walk = null;
     following = true;
     if (composed.images.length > 0 || composed.shown !== null) {
@@ -217,6 +219,53 @@
       return;
     }
     await run(composed.text);
+  }
+
+  // What Ctrl+Z takes back, whether it was typed, pasted or put there by Tower.
+  const undoHistory = new UndoHistory();
+  /** An accent or an input method is not done yet: what it shows meanwhile is no step. */
+  let composing = false;
+
+  function noteDraft(id: string | null, draft: string) {
+    if (id !== null && !composing) undoHistory.note(id, draft);
+  }
+
+  $effect(() => noteDraft(sessions.selectedId, sessions.draft));
+
+  function stepDraft(direction: 'undo' | 'redo') {
+    const id = sessions.selectedId;
+    if (id === null) return;
+
+    noteDraft(id, sessions.draft);
+    const step = direction === 'undo' ? undoHistory.undo(id) : undoHistory.redo(id);
+    if (step === null) return;
+
+    walk = null;
+    dismissed = false;
+    marked = 0;
+    sessions.draft = step.text;
+    void tick().then(() => field?.setSelectionRange(step.caret, step.caret));
+  }
+
+  /** Ctrl+Z takes back, Ctrl+Shift+Z and Ctrl+Y bring again. Says whether it was one of them. */
+  function onUndoKey(event: KeyboardEvent): boolean {
+    if (!event.ctrlKey || event.altKey || event.metaKey) return false;
+
+    const key = event.key.toLowerCase();
+    const redo = (key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey);
+    if (key !== 'z' && !redo) return false;
+
+    event.preventDefault();
+    stepDraft(redo ? 'redo' : 'undo');
+    return true;
+  }
+
+  /** The same from the menu of the right mouse button. */
+  function onBeforeInput(event: InputEvent) {
+    if (event.inputType !== 'historyUndo' && event.inputType !== 'historyRedo') return;
+
+    event.preventDefault();
+    stepDraft(event.inputType === 'historyUndo' ? 'undo' : 'redo');
   }
 
   /** Puts a text into the message where the caret stands, e.g. the mentions of dropped files. */
@@ -248,8 +297,7 @@
     const { value, selectionStart, selectionEnd } = field;
     const added = spaced(text, value.slice(0, selectionStart), value.slice(selectionEnd));
     field.focus();
-    // As if it was typed, so Ctrl+Z takes it back. Nothing else reaches the browser's own
-    // history of a field.
+    // As if it was typed, so the caret ends up behind it.
     const typed = document.execCommand?.('insertText', false, added) ?? false;
     if (!typed) insertIntoDraft(added);
     if (sendNow) void send();
@@ -396,6 +444,8 @@
     }
 
     if (event.isComposing) return;
+
+    if (onUndoKey(event)) return;
 
     const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
     // Ctrl+X stops the turn that is running. With text selected it stays "cut".
@@ -677,6 +727,12 @@
               walk = null;
               dismissed = false;
               marked = 0;
+            }}
+            onbeforeinput={onBeforeInput}
+            oncompositionstart={() => (composing = true)}
+            oncompositionend={() => {
+              composing = false;
+              noteDraft(sessions.selectedId, sessions.draft);
             }}
             onpaste={onPaste}
             onkeydown={onKeydown}></textarea>

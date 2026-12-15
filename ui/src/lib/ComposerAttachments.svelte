@@ -32,8 +32,9 @@
   let shownNumber = $state<number | null>(null);
   const shown = $derived(pastes.find((paste) => paste.number === shownNumber) ?? null);
 
+  // Without its placeholder the text does not go along. It is kept aside until the message is
+  // sent: Ctrl+Z brings the placeholder back.
   function removePaste(paste: PastedText) {
-    composer.removePaste(sessionId, paste.number);
     onDraft(without(draft, paste));
   }
 </script>
