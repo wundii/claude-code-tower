@@ -65,6 +65,8 @@ export const commands = {
 	closeTerminal: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<Session_Serialize>("close_terminal", { sessionId }, options),
 	/**  One tool call of a session with all of its input and output, or `None` if it is not known. */
 	loadToolCall: (sessionId: string, toolId: string, options?: InvokeOptions) => __TAURI_INVOKE<ToolCall_Serialize | null>("load_tool_call", { sessionId, toolId }, options),
+	/**  The picture a tool call of a session read or wrote, or `None` if it is about none. */
+	loadToolPicture: (sessionId: string, toolId: string, options?: InvokeOptions) => __TAURI_INVOKE<ToolPicture | null>("load_tool_picture", { sessionId, toolId }, options),
 	/**  How much of each account's limits is used right now, as far as it is known. */
 	loadUsage: (options?: InvokeOptions) => __TAURI_INVOKE<AccountUsage_Serialize[]>("load_usage", undefined, options),
 	/**
@@ -537,7 +539,9 @@ task?: string | null;
  *  The page this call wrote: the full path of the `.htm` or `.html` file that
  *  `Write`, `Edit` or `MultiEdit` worked on. The user can open it in the browser.
  */
-page?: string | null } | 
+page?: string | null; 
+/**  The picture this call read or wrote, to be shown below its line. */
+picture?: PictureFile | null } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -569,7 +573,9 @@ task: string | null;
  *  The page this call wrote: the full path of the `.htm` or `.html` file that
  *  `Write`, `Edit` or `MultiEdit` worked on. The user can open it in the browser.
  */
-page?: string } | 
+page?: string; 
+/**  The picture this call read or wrote, to be shown below its line. */
+picture?: PictureFile } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -871,6 +877,14 @@ export type PermissionMode =
 "dontAsk" | 
 /**  Nothing needs a permission. */
 "bypassPermissions";
+
+/**  The picture a tool call is about, as the line of the call knows it. */
+export type PictureFile = {
+	/**  The whole path of the file. */
+	path: string,
+	/**  The call wrote the picture. Otherwise it only read it. */
+	written: boolean,
+};
 
 /**  What the check found about all installed plugins. */
 export type PluginCheck = PluginCheck_Serialize | PluginCheck_Deserialize;
@@ -1666,7 +1680,7 @@ export type TextKey = "app.name" |
 /**  Takes `{path}`. */
 "projects.error.not_a_folder" | "projects.error.storage" | "toast.dismiss" | "sessions.new.open" | 
 /**  Takes `{name}`. */
-"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
+"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.picture.open" | "console.picture.before" | "console.picture.after" | "console.picture.missing" | "console.picture.not_shown" | "console.picture.info" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
 /**  Takes `{count}`. */
 "console.tool.output_lines" | 
 /**  Takes `{code}`. */
@@ -2064,6 +2078,19 @@ export type ToolField = {
 };
 
 export type ToolOutcome = "running" | "succeeded" | "failed";
+
+/**  What there is to see of the picture of a tool call. */
+export type ToolPicture = { kind: "image"; 
+/**  The picture as a `data:` URL the UI can draw. */
+data: string; 
+/**  The kind of picture as people name it, like `PNG`. */
+format: string } | 
+/**  The call changed the picture, and both versions are known. */
+{ kind: "changed"; before: string; after: string; format: string } | 
+/**  There is no such file (any more). */
+{ kind: "missing" } | 
+/**  The file is there, but Tower cannot show it: it is too big or cannot be read. */
+{ kind: "notShown" };
 
 /**  What the check found. */
 export type UpdateState = UpdateState_Serialize | UpdateState_Deserialize;

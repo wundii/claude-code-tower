@@ -35,6 +35,7 @@ import type {
   StashContent,
   TimelineEntry,
   ToolCall,
+  ToolPicture,
   SearchResult,
 } from './generated/bindings';
 
@@ -91,6 +92,7 @@ export type {
   Session,
   SessionState,
   ToolCall,
+  ToolPicture,
   ToolField,
   ToolOutcome,
   Answer,
@@ -205,6 +207,8 @@ export interface Bridge {
   loadSlashCommands(sessionId: string): Promise<SlashCommand[]>;
   /** One tool call with all of its input and output, or `null` if it is not known. */
   loadToolCall(sessionId: string, toolId: string): Promise<ToolCall | null>;
+  /** The picture a tool call read or wrote, or `null` if it is about none. */
+  loadToolPicture(sessionId: string, toolId: string): Promise<ToolPicture | null>;
   /** How much of each account's limits is used. Empty until Claude Code has said so. */
   loadUsage(): Promise<AccountUsage[]>;
   /**
@@ -443,6 +447,7 @@ const tauriBridge: Bridge = {
   loadConversation: (sessionId) => commands.loadConversation(sessionId),
   loadSlashCommands: (sessionId) => commands.loadSlashCommands(sessionId),
   loadToolCall: (sessionId, toolId) => commands.loadToolCall(sessionId, toolId),
+  loadToolPicture: (sessionId, toolId) => commands.loadToolPicture(sessionId, toolId),
   loadUsage: () => commands.loadUsage(),
   refreshUsage: (account) => commands.refreshUsage(account),
   loadMemory: () => commands.loadMemory(),

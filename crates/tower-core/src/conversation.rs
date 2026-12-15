@@ -8,6 +8,7 @@ use std::path::Path;
 
 use crate::claude_stream::{BackgroundTask, StreamEvent};
 use crate::session_details::PermissionMode;
+use crate::tool_picture::{self, PictureFile};
 
 const TOOL_SUMMARY_LENGTH: usize = 160;
 
@@ -40,6 +41,9 @@ pub enum Entry {
         /// `Write`, `Edit` or `MultiEdit` worked on. The user can open it in the browser.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         page: Option<String>,
+        /// The picture this call read or wrote, to be shown below its line.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        picture: Option<PictureFile>,
     },
     /// Claude Code asks whether it may use a tool (spec 0001, R1 to R3).
     Permission {
@@ -221,6 +225,15 @@ impl Conversation {
         &self.entries
     }
 
+    /// The picture the tool call read or wrote. `None` if there is no such call or if it is
+    /// about no picture.
+    pub fn picture_of(&self, tool_id: &str) -> Option<&PictureFile> {
+        self.entries.iter().rev().find_map(|entry| match entry {
+            Entry::Tool { id, picture, .. } if id == tool_id => picture.as_ref(),
+            _ => None,
+        })
+    }
+
     /// Adds an entry at the end and returns its position.
     pub fn push(&mut self, entry: Entry) -> usize {
         self.entries.push(entry);
@@ -278,6 +291,7 @@ impl Conversation {
                     steps: Vec::new(),
                     task: None,
                     page: crate::links::written_page(name, input),
+                    picture: tool_picture::of_call(name, input),
                 });
 
                 Some(changed.unwrap_or(added))
@@ -754,6 +768,27 @@ mod tests {
             })
             .collect();
         assert_eq!(pages, [Some(path), None]);
+    }
+
+    #[test]
+    fn a_call_on_a_picture_names_it() {
+        let mut conversation = Conversation::default();
+
+        conversation.apply(&tool("t1", json!({ "command": "ls" })));
+        conversation.apply(&StreamEvent::ToolUse {
+            id: "t2".to_string(),
+            name: "Read".to_string(),
+            input: json!({ "file_path": "/work/shot.png" }),
+        });
+
+        assert_eq!(conversation.picture_of("t1"), None);
+        assert_eq!(
+            conversation.picture_of("t2"),
+            Some(&PictureFile {
+                path: "/work/shot.png".to_string(),
+                written: false
+            })
+        );
     }
 
     #[test]

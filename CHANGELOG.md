@@ -10,6 +10,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Die Auswahl des Accounts im Dialog „Neue Session“ hat die Farben von Tower und bleibt lesbar
 - feat: Warten mehrere Nachrichten, bis Claude fertig ist, lässt sich ihre Reihenfolge durch Ziehen oder mit den Pfeiltasten ändern
 - fix: Beim Wechsel der Session erscheinen wartende Nachrichten erst zusammen mit der Unterhaltung, nicht schon neben den Platzhaltern
+- feat: Bilder, die Claude liest, schreibt oder ändert, stehen in der Unterhaltung direkt unter der Werkzeugzeile, bei einem geänderten SVG vorher und nachher nebeneinander; ein Klick öffnet das Bild im Betrachter
 
 ## [0.8.1] - 2026-12-14
 

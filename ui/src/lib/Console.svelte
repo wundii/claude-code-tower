@@ -41,6 +41,9 @@
   import type { TerminalsState } from './terminals.svelte';
   import TerminalView from './TerminalView.svelte';
   import ToolLine from './ToolLine.svelte';
+  import ToolPictures from './ToolPictures.svelte';
+  import { picturesBelow } from './picturesBelow';
+  import { ToolPicturesState } from './toolPicturesState.svelte';
   import type { SessionsState } from './sessions.svelte';
 
   let {
@@ -52,6 +55,7 @@
     search = new SessionSearchState(),
     aside = false,
     dictation,
+    onOpenFile = () => {},
   }: {
     sessions: SessionsState;
     terminals: TerminalsState;
@@ -65,6 +69,8 @@
     aside?: boolean;
     /** The dictation into the message. Without it there is no microphone. */
     dictation?: DictationState;
+    /** Shows a file of the session in the viewer. */
+    onOpenFile?: (path: string) => void;
   } = $props();
 
   let scroller = $state<HTMLDivElement>();
@@ -80,6 +86,13 @@
 
   /** The conversation is on its way; a skeleton stands in for it. */
   const awaited = $derived(sessions.conversation.length === 0 && sessions.loadingConversation);
+
+  // The pictures Claude read or wrote. Another session has its own.
+  const pictures = $derived.by(() => {
+    void sessions.selectedId;
+    return new ToolPicturesState((id) => sessions.loadToolPicture(id));
+  });
+  const below = $derived(picturesBelow(sessions.conversation));
 
   const history = $derived(historyOf(sessions.conversation, session?.queued));
 
@@ -491,15 +504,21 @@
                 <AnswerText text={entry.text} streaming={entry.streaming} {t} />
               </div>
             {:else if entry.kind === 'tool'}
-              <ToolLine
-                name={entry.name}
-                summary={entry.summary}
-                outcome={entry.outcome}
-                steps={entry.steps}
-                page={entry.page}
-                {t}
-                onOpen={() => sessions.showToolCall(entry.id)}
-              />
+              {@const shown = below.get(entry.id)}
+              <div class="call">
+                <ToolLine
+                  name={entry.name}
+                  summary={entry.summary}
+                  outcome={entry.outcome}
+                  steps={entry.steps}
+                  page={entry.page}
+                  {t}
+                  onOpen={() => sessions.showToolCall(entry.id)}
+                />
+                {#if shown}
+                  <ToolPictures calls={shown} {pictures} {t} onOpen={onOpenFile} />
+                {/if}
+              </div>
             {:else if entry.kind === 'permission'}
               <PermissionRequest
                 tool={entry.tool}
@@ -827,6 +846,15 @@
     max-width: var(--conversation-width);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
+  }
+
+  /* The line of a tool call and the pictures below it. */
+  .call {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    max-width: var(--conversation-width);
   }
 
   .user {

@@ -76,6 +76,18 @@ pub enum TextKey {
     ConsoleWithdrawQueued,
     #[serde(rename = "console.move_queued")]
     ConsoleMoveQueued,
+    #[serde(rename = "console.picture.open")]
+    ConsolePictureOpen,
+    #[serde(rename = "console.picture.before")]
+    ConsolePictureBefore,
+    #[serde(rename = "console.picture.after")]
+    ConsolePictureAfter,
+    #[serde(rename = "console.picture.missing")]
+    ConsolePictureMissing,
+    #[serde(rename = "console.picture.not_shown")]
+    ConsolePictureNotShown,
+    #[serde(rename = "console.picture.info")]
+    ConsolePictureInfo,
     #[serde(rename = "console.tool.running")]
     ConsoleToolRunning,
     #[serde(rename = "console.tool.failed")]
@@ -1012,7 +1024,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 445] = [
+    pub const ALL: [TextKey; 451] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1044,6 +1056,12 @@ impl TextKey {
         TextKey::ConsoleQueued,
         TextKey::ConsoleWithdrawQueued,
         TextKey::ConsoleMoveQueued,
+        TextKey::ConsolePictureOpen,
+        TextKey::ConsolePictureBefore,
+        TextKey::ConsolePictureAfter,
+        TextKey::ConsolePictureMissing,
+        TextKey::ConsolePictureNotShown,
+        TextKey::ConsolePictureInfo,
         TextKey::ConsoleToolRunning,
         TextKey::ConsoleToolFailed,
         TextKey::ConsoleToolBrowse,
@@ -1497,6 +1515,12 @@ impl TextKey {
             TextKey::ConsoleQueued => "console.queued",
             TextKey::ConsoleWithdrawQueued => "console.withdraw_queued",
             TextKey::ConsoleMoveQueued => "console.move_queued",
+            TextKey::ConsolePictureOpen => "console.picture.open",
+            TextKey::ConsolePictureBefore => "console.picture.before",
+            TextKey::ConsolePictureAfter => "console.picture.after",
+            TextKey::ConsolePictureMissing => "console.picture.missing",
+            TextKey::ConsolePictureNotShown => "console.picture.not_shown",
+            TextKey::ConsolePictureInfo => "console.picture.info",
             TextKey::ConsoleToolRunning => "console.tool.running",
             TextKey::ConsoleToolFailed => "console.tool.failed",
             TextKey::ConsoleToolBrowse => "console.tool.browse",

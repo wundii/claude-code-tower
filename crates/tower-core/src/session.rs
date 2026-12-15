@@ -25,6 +25,7 @@ use crate::slash_commands::{NamedCommands, SlashCommand};
 use crate::terminal::{
     NoTerminals, Terminal, TerminalLaunch, TerminalLauncher, TerminalOutput, TerminalSize,
 };
+use crate::tool_picture::{self, ToolPicture};
 use crate::usage::{AccountUsage, MAIN_ACCOUNT, UsageBook, UsageReport};
 
 #[cfg(test)]
@@ -626,6 +627,27 @@ impl Sessions {
 
         // The transcript is read without holding the lock: it can be large.
         transcripts.tool_call(&folder, session_id, tool_id)
+    }
+
+    /// The picture the tool call of the session read or wrote. `None` if Tower has no such
+    /// session or call, or if the call is about no picture.
+    pub fn tool_picture(
+        &self,
+        file_system: &dyn FileSystem,
+        session_id: &str,
+        tool_id: &str,
+    ) -> Option<ToolPicture> {
+        let (file, folder, transcripts) = {
+            let mut all = self.shared.lock();
+            let live = find(&mut all, session_id)?;
+            let file = live.conversation.picture_of(tool_id)?.clone();
+            (file, live.folder.clone(), self.shared.transcripts_of(live))
+        };
+
+        // The files are read without holding the lock: they can be large.
+        Some(tool_picture::load(file_system, &file, || {
+            transcripts.recorded_call(&folder, session_id, tool_id)
+        }))
     }
 
     /// Closes the session: its process ends and it is gone from Tower. Its transcript stays,

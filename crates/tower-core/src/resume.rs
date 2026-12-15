@@ -30,6 +30,7 @@ use crate::running_sessions::RunningSessions;
 use crate::session_details::{self, SessionDetails};
 use crate::slash_commands::{self, NamedCommands, SlashCommand};
 use crate::timeline::{self, TimelineEvent, time};
+use crate::tool_picture::RecordedCall;
 use crate::usage::MAIN_ACCOUNT;
 use transcript_summary::TranscriptSummary;
 
@@ -484,12 +485,30 @@ impl ResumableSessions {
     /// One tool call of a session with all of its input and output, or `None` if the
     /// transcript does not have it.
     pub fn tool_call(&self, project: &Path, session_id: &str, tool_id: &str) -> Option<ToolCall> {
+        let text = self.transcript_text(project, session_id)?;
+
+        tool_call::find(&text, tool_id)
+    }
+
+    /// What a tool call handed over and what Claude Code recorded about the file it changed,
+    /// or `None` if the transcript does not have the call.
+    pub fn recorded_call(
+        &self,
+        project: &Path,
+        session_id: &str,
+        tool_id: &str,
+    ) -> Option<RecordedCall> {
+        let text = self.transcript_text(project, session_id)?;
+
+        tool_call::recorded(&text, tool_id)
+    }
+
+    fn transcript_text(&self, project: &Path, session_id: &str) -> Option<String> {
         let path = self
             .transcript_folder(project)
             .join(format!("{session_id}.jsonl"));
-        let text = self.file_system.read_text(&path).ok().flatten()?;
 
-        tool_call::find(&text, tool_id)
+        self.file_system.read_text(&path).ok().flatten()
     }
 
     /// Where Claude Code keeps the transcripts of a working folder: every character that is
@@ -743,6 +762,7 @@ mod tests {
                     steps: Vec::new(),
                     task: None,
                     page: None,
+                    picture: None,
                 },
                 Entry::Assistant {
                     text: "It says x.".to_string(),
@@ -756,6 +776,7 @@ mod tests {
                     steps: Vec::new(),
                     task: None,
                     page: None,
+                    picture: None,
                 },
             ]
         );

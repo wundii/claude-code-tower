@@ -146,7 +146,7 @@ pub fn image(file_system: &dyn FileSystem, document: Option<&Path>, path: &str) 
 /// that is missing, too big or cannot be read.
 pub fn binary_image(file_system: &dyn FileSystem, path: &str) -> Option<String> {
     let whole = Path::new(path);
-    if whole.is_relative() || image_type(whole)? == "image/svg+xml" {
+    if whole.is_relative() || image_type(whole)? == SVG {
         return None;
     }
 
@@ -162,6 +162,23 @@ pub fn is_missing(file_system: &dyn FileSystem, path: &str) -> bool {
     )
 }
 
+/// Whether the file's name says it is a picture Tower shows.
+pub(crate) fn is_picture(path: &Path) -> bool {
+    image_type(path).is_some()
+}
+
+/// Whether the file's name says it is an SVG, the one kind of picture that is text.
+pub(crate) fn is_svg(path: &Path) -> bool {
+    image_type(path) == Some(SVG)
+}
+
+/// The text of an SVG as a `data:` URL the UI can draw.
+pub(crate) fn svg_url(text: &str) -> String {
+    format!("data:{SVG};base64,{}", base64(text.as_bytes()))
+}
+
+const SVG: &str = "image/svg+xml";
+
 /// The kind of picture by the file's name, or `None` if it is none Tower shows.
 fn image_type(path: &Path) -> Option<&'static str> {
     let extension = path.extension()?.to_string_lossy().to_lowercase();
@@ -172,7 +189,7 @@ fn image_type(path: &Path) -> Option<&'static str> {
         "gif" => Some("image/gif"),
         "webp" => Some("image/webp"),
         "avif" => Some("image/avif"),
-        "svg" => Some("image/svg+xml"),
+        "svg" => Some(SVG),
         _ => None,
     }
 }

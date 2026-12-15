@@ -4,6 +4,7 @@
   import type { FileView, Locale } from './bridge';
   import type { Translate } from './i18n';
   import { ImageZoomState, ZOOM_STEP } from './imageZoom.svelte';
+  import { whenInSight } from './inSight';
 
   type Picture = Extract<FileView, { kind: 'image' }>;
 
@@ -126,25 +127,10 @@
     return path.split('/').pop() ?? path;
   }
 
-  /** Loads a picture of the strip once it comes into sight: a folder can hold hundreds. */
-  function whenInSight(node: HTMLElement, load: () => void) {
-    if (typeof IntersectionObserver === 'undefined') {
-      load();
-      return {};
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-
-      observer.disconnect();
-      load();
-    });
-    observer.observe(node);
-
-    return { destroy: () => observer.disconnect() };
-  }
-
-  /** The URLs of the strip's pictures that were asked for, by their path. */
+  /**
+   * The URLs of the strip's pictures that were asked for, by their path. Each is loaded once
+   * it comes into sight: a folder can hold hundreds.
+   */
   let thumbs = $state<Record<string, string | null>>({});
 
   function loadThumbOf(path: string) {

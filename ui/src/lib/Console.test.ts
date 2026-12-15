@@ -1,10 +1,10 @@
 import { tick } from 'svelte';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import CommandsView from './CommandsView.svelte';
 import Console from './Console.svelte';
 import { createExampleBridge } from './bridge';
-import { EXAMPLE_ANSWER } from './bridge/example';
+import { EXAMPLE_ANSWER, EXAMPLE_PICTURE_REQUEST } from './bridge/example';
 import { createTranslate } from './i18n';
 import { SessionsState } from './sessions.svelte';
 import { TerminalsState } from './terminals.svelte';
@@ -61,6 +61,8 @@ function foundInputs(): (string | undefined)[] {
 }
 
 describe('Console', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it('shows what the user wrote, what Claude answered and the tool calls as lines', async () => {
     const { t } = await show('beispiel-1');
     const talk = within(document.querySelector<HTMLElement>('.console')!);
@@ -70,6 +72,18 @@ describe('Console', () => {
     // Once as the tool's line, once as code in the answer.
     expect(talk.getAllByText('make help')).toHaveLength(2);
     expect(talk.getAllByText(t('console.tool.failed'))).toHaveLength(1);
+  });
+
+  it('shows the pictures Claude read and changed below the lines of the calls', async () => {
+    // Nothing comes into sight here; without an observer everything is loaded at once.
+    vi.stubGlobal('IntersectionObserver', undefined);
+    const { sessions } = await show('beispiel-1');
+
+    await sessions.send(EXAMPLE_PICTURE_REQUEST);
+
+    // Two that were read in a row, and one that was changed, before and after.
+    await waitFor(() => expect(document.querySelectorAll('.call .strip img')).toHaveLength(2));
+    expect(document.querySelectorAll('.call .card img')).toHaveLength(2);
   });
 
   it('marks an answer that is still being written and a tool call that runs', async () => {

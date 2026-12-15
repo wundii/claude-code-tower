@@ -31,6 +31,7 @@ use tower_core::session_files::{SessionActivity, SessionConflict, SessionFiles};
 use tower_core::slash_commands::SlashCommand;
 use tower_core::templates::{Template, TemplateError};
 use tower_core::terminal::TerminalSize;
+use tower_core::tool_picture::ToolPicture;
 use tower_core::usage::{AccountUsage, UsageError};
 
 /// All commands of the bridge. The UI's TypeScript bindings are generated from this list.
@@ -63,6 +64,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             resize_terminal,
             close_terminal,
             load_tool_call,
+            load_tool_picture,
             load_usage,
             refresh_usage,
             load_memory,
@@ -572,6 +574,18 @@ pub fn load_tool_call(
     tool_id: String,
 ) -> Option<ToolCall> {
     core.tool_call(&session_id, &tool_id)
+}
+
+/// The picture a tool call of a session read or wrote, or `None` if it is about none.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_tool_picture(
+    core: State<'_, Core>,
+    session_id: String,
+    tool_id: String,
+) -> Option<ToolPicture> {
+    core.tool_picture(&session_id, &tool_id)
 }
 
 /// Sends a message to the session.

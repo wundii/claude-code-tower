@@ -500,3 +500,21 @@ test('dictating into the message, as long as the key is held', async ({ page }) 
   await page.keyboard.press('ControlOrMeta+z');
   await expect(field).toHaveValue('Moment. Danke');
 });
+
+test('the pictures Claude read and changed in the conversation', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Zeig mir die Bilder');
+  await field.press('Enter');
+
+  await expect(page.getByText('Das Bild gibt es nicht mehr.')).toBeVisible();
+  // The strip lies above what is to be seen, so its pictures are not loaded yet.
+  await page.locator('.strip').scrollIntoViewIfNeeded();
+  await expect(page.locator('.call img')).toHaveCount(4);
+  await expect(page).toHaveScreenshot('conversation-pictures.png');
+
+  await page.getByRole('button', { name: 'Im Betrachter öffnen' }).click();
+
+  await expect(page.getByText('200 × 200 px')).toBeVisible();
+});

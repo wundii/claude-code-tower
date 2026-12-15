@@ -29,6 +29,7 @@ use crate::storage_location::config_folder;
 use crate::templates::KeptTemplates;
 use crate::terminal::{TerminalLauncher, TerminalSize};
 use crate::theme::{Theme, ThemeError, default_theme};
+use crate::tool_picture::ToolPicture;
 use crate::usage::AccountUsage;
 use crate::wall_clock::{NoWallClock, WallClock};
 use crate::window_size::{KeptWindowSize, WindowSize};
@@ -496,6 +497,12 @@ impl Core {
     /// known.
     pub fn tool_call(&self, session_id: &str, tool_id: &str) -> Option<ToolCall> {
         self.sessions.tool_call(session_id, tool_id)
+    }
+
+    /// The picture a tool call of a session read or wrote, or `None` if it is about none.
+    pub fn tool_picture(&self, session_id: &str, tool_id: &str) -> Option<ToolPicture> {
+        self.sessions
+            .tool_picture(self.file_system.as_ref(), session_id, tool_id)
     }
 
     /// Sends a message to the session.

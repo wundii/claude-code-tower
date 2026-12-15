@@ -35,6 +35,7 @@ pub mod templates;
 pub mod terminal;
 pub mod theme;
 pub mod timeline;
+pub mod tool_picture;
 pub mod update_check;
 pub mod usage;
 pub mod usage_text;

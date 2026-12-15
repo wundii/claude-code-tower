@@ -203,6 +203,14 @@ output_lines = "Zeilen: {count}"
 exit_code = "Exit-Code {code}"
 took = "nach {duration}"
 
+[console.picture]
+open = "Im Betrachter öffnen"
+before = "Vorher"
+after = "Nachher"
+missing = "Das Bild gibt es nicht mehr."
+not_shown = "Das Bild lässt sich nicht zeigen."
+info = "{width} × {height} px · {format}"
+
 [console.notice]
 turn_stopped = "Du hast die Runde abgebrochen."
 turn_failed = "Claude Code meldet einen Fehler: {reason}"

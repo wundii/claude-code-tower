@@ -481,6 +481,7 @@
               {t}
               aside={views.view !== 'conversation'}
               {dictation}
+              onOpenFile={(path) => void file.open(path, session.projectPath)}
             />
             {#if views.view !== 'conversation'}
               {#key views.view}

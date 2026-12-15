@@ -52,6 +52,34 @@ export const EXAMPLE_SEARCH_TEXT = exampleSearch.text;
 /** What the example answers to every message. */
 export const EXAMPLE_ANSWER = 'Das ist eine Beispielantwort. Hier läuft kein Claude Code.';
 
+/** A message after which Claude reads and changes pictures in the example. */
+export const EXAMPLE_PICTURE_REQUEST = 'Zeig mir die Bilder';
+
+const EXAMPLE_PICTURE_FOLDER = '/home/beispiel/Projekte/claude-code-tower/assets';
+
+function pictureAt(path: string): FileView | undefined {
+  return (examplePictures as Record<string, FileView>)[path];
+}
+
+/** Two pictures that are read in a row, one that is changed and one that is gone. */
+function examplePictureCalls(): Entry[] {
+  return [
+    ['Read', 'ablauf.svg'],
+    ['Read', 'skizze.svg'],
+    ['Edit', 'zeichen.svg'],
+    ['Read', 'fehlt.png'],
+  ].map(([name = '', file = '']) => ({
+    kind: 'tool',
+    id: `bild-${file}`,
+    name,
+    summary: `${EXAMPLE_PICTURE_FOLDER}/${file}`,
+    outcome: 'succeeded',
+    steps: [],
+    task: null,
+    picture: { path: `${EXAMPLE_PICTURE_FOLDER}/${file}`, written: name === 'Edit' },
+  }));
+}
+
 /** A session nothing is known about yet. */
 const NO_DETAILS = {
   model: null,
@@ -318,6 +346,7 @@ export function createExampleBridge(
 
     const added: Entry[] = [
       { kind: 'user', text, sentSeconds: Math.floor(Date.now() / 1000) },
+      ...(text === EXAMPLE_PICTURE_REQUEST ? examplePictureCalls() : []),
       { kind: 'assistant', text: EXAMPLE_ANSWER, streaming: false },
     ];
     const from = conversation.length;
@@ -510,6 +539,27 @@ export function createExampleBridge(
     loadToolCall: async (_sessionId, toolId) =>
       (exampleSessions.toolCalls as Record<string, ToolCall>)[toolId] ?? null,
 
+    loadToolPicture: async (sessionId, toolId) => {
+      const call = conversations
+        .get(sessionId)
+        ?.find((entry) => entry.kind === 'tool' && entry.id === toolId);
+      if (call?.kind !== 'tool' || !call.picture) return null;
+
+      const picture = pictureAt(call.picture.path);
+      if (picture?.kind !== 'image') return { kind: 'missing' };
+      if (call.name !== 'Edit') {
+        return { kind: 'image', data: picture.data, format: picture.format };
+      }
+
+      const before = pictureAt(`${EXAMPLE_PICTURE_FOLDER}/skizze.svg`);
+      return {
+        kind: 'changed',
+        before: before?.kind === 'image' ? before.data : picture.data,
+        after: picture.data,
+        format: picture.format,
+      };
+    },
+
     loadUsage: async () => exampleSessions.usage as AccountUsage[],
 
     // The example asks nobody: a moment later the fixed values are back. An account without
@@ -531,7 +581,7 @@ export function createExampleBridge(
     loadFile: async (path) => {
       if (path.includes('fehlt')) return { kind: 'missing' };
 
-      const picture = (examplePictures as Record<string, FileView>)[path];
+      const picture = pictureAt(path);
       if (picture) return picture;
 
       return { ...exampleFile, path: path.startsWith('/') ? path : exampleFile.path } as FileView;
@@ -540,7 +590,7 @@ export function createExampleBridge(
     // Only the pictures of the example project can be drawn; for the ones a document names,
     // their descriptions stand.
     loadFileImage: async (path) => {
-      const picture = (examplePictures as Record<string, FileView>)[path];
+      const picture = pictureAt(path);
 
       return picture?.kind === 'image' ? picture.data : null;
     },

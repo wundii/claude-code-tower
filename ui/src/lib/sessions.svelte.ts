@@ -12,6 +12,7 @@ import type {
   Session,
   SessionState,
   ToolCall,
+  ToolPicture,
 } from './bridge';
 import type { NewSessionChoice } from './newSession.svelte';
 import { ComposerState, type Composed } from './composer.svelte';
@@ -155,6 +156,13 @@ export class SessionsState {
     if (this.selectedId === null) return null;
 
     return this.#bridge.loadToolCall(this.selectedId, id);
+  }
+
+  /** The picture a tool call of the selected session read or wrote, or `null` without one. */
+  async loadToolPicture(id: string): Promise<ToolPicture | null> {
+    if (this.selectedId === null) return null;
+
+    return this.#bridge.loadToolPicture(this.selectedId, id);
   }
 
   get selected(): Session | null {

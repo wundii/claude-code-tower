@@ -202,6 +202,14 @@ output_lines = "Lines: {count}"
 exit_code = "Exit code {code}"
 took = "after {duration}"
 
+[console.picture]
+open = "Open in the viewer"
+before = "Before"
+after = "After"
+missing = "The image is no longer there."
+not_shown = "The image cannot be shown."
+info = "{width} × {height} px · {format}"
+
 [console.notice]
 turn_stopped = "You stopped the turn."
 turn_failed = "Claude Code reports an error: {reason}"

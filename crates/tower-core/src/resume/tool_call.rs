@@ -7,6 +7,7 @@ use serde_json::Value;
 
 use crate::conversation::{Question, questions};
 use crate::timeline::time::millis_since_1970;
+use crate::tool_picture::RecordedCall;
 use specta::Type;
 
 /// The most characters of an output that are shown. A build log can be many megabytes.
@@ -83,6 +84,41 @@ pub fn find(transcript: &str, tool_id: &str) -> Option<ToolCall> {
                 call.duration_millis = called_at.zip(at).map(|(called, answered)| {
                     u32::try_from(answered.saturating_sub(called)).unwrap_or(u32::MAX)
                 });
+            }
+        }
+    }
+
+    call
+}
+
+/// What the tool call handed over as it is, and the file's text before it if Claude Code
+/// recorded that with the result.
+pub fn recorded(transcript: &str, tool_id: &str) -> Option<RecordedCall> {
+    let mut call: Option<RecordedCall> = None;
+
+    for line in transcript.lines().filter(|line| line.contains(tool_id)) {
+        let Ok(mut entry) = serde_json::from_str::<Value>(line) else {
+            continue;
+        };
+        let original = match entry["toolUseResult"]["originalFile"].take() {
+            Value::String(text) => Some(text),
+            _ => None,
+        };
+        let Some(blocks) = entry["message"]["content"].as_array_mut() else {
+            continue;
+        };
+
+        for block in blocks {
+            if block["type"] == "tool_use" && block["id"] == tool_id {
+                call = Some(RecordedCall {
+                    input: block["input"].take(),
+                    original: None,
+                });
+            } else if block["type"] == "tool_result"
+                && block["tool_use_id"] == tool_id
+                && let Some(call) = &mut call
+            {
+                call.original.clone_from(&original);
             }
         }
     }
@@ -228,6 +264,20 @@ mod tests {
         assert_eq!(open.answers, None);
         assert_eq!(done.answers, Some(vec!["Blau".to_string()]));
         assert_eq!(find(USE, "t1").unwrap().questions, None);
+    }
+
+    #[test]
+    fn a_recorded_call_carries_its_input_and_the_text_before_it() {
+        let edit = r#"{"message":{"content":[{"type":"tool_use","id":"e1","name":"Edit","input":{"old_string":"a","new_string":"b"}}]}}"#;
+        let done = r#"{"message":{"content":[{"type":"tool_result","tool_use_id":"e1","content":"ok"}]},"toolUseResult":{"originalFile":"a c"}}"#;
+
+        let open = recorded(edit, "e1").unwrap();
+        let finished = recorded(&format!("{edit}\n{done}"), "e1").unwrap();
+
+        assert_eq!(open.input["old_string"], "a");
+        assert_eq!(open.original, None);
+        assert_eq!(finished.original, Some("a c".to_string()));
+        assert_eq!(recorded(edit, "e2"), None);
     }
 
     const USE: &str = r#"{"type":"assistant","message":{"content":[{"type":"text","text":"ok"},{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"make test \\\n  && make check","description":"Runs the tests","timeout":5000}}]}}"#;
