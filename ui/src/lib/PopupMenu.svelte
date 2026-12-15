@@ -9,6 +9,8 @@
     disabled?: boolean;
     /** The entry is one of several choices: `true` marks the one that holds. */
     checked?: boolean;
+    /** With `checked`: the entry is no choice among others but is switched on and off. */
+    toggle?: boolean;
     run: () => void;
   }
 </script>
@@ -44,6 +46,12 @@
 
   function entries(): HTMLButtonElement[] {
     return [...(menu?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
+  }
+
+  function roleOf({ checked, toggle }: MenuItem) {
+    if (checked === undefined) return 'menuitem';
+
+    return toggle ? 'menuitemcheckbox' : 'menuitemradio';
   }
 
   function close() {
@@ -129,7 +137,7 @@
         <button
           class:danger={item.danger}
           type="button"
-          role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
+          role={roleOf(item)}
           aria-checked={item.checked}
           aria-label={item.ariaLabel}
           disabled={item.disabled}

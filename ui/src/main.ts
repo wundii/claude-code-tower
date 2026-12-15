@@ -6,6 +6,7 @@ import { DictationState, dictationErrorText } from './lib/dictation.svelte';
 import { DictationKeyState } from './lib/dictationKey.svelte';
 import { DictationSendingState } from './lib/dictationSending.svelte';
 import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svelte';
+import { bashChangesSwitch } from './lib/keptSwitch.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
@@ -185,6 +186,7 @@ export default mount(App, {
     windowFrame: bridge,
     dictation,
     dictationSetup,
+    bashChanges: bashChangesSwitch(kept),
     kept,
   },
 });

@@ -6,6 +6,7 @@
 
 use serde_json::Value;
 
+use crate::bash_changes::{self, BashChanges};
 use crate::session_details::{self, PermissionMode, SessionDetails};
 use crate::slash_commands::{self, NamedCommands};
 use crate::usage::{self, UsageReport};
@@ -25,6 +26,8 @@ pub enum StreamEvent {
     },
     /// A tool call came back.
     ToolResult { id: String, failed: bool },
+    /// Files changed while the Bash command of this tool call ran.
+    FilesChanged { id: String, changes: BashChanges },
     /// Claude Code asks before it goes on: for a permission, or with a question of Claude.
     /// It waits for the answer that names `request_id`.
     Request {
@@ -104,7 +107,10 @@ pub fn parse(line: &str) -> Vec<StreamEvent> {
             .into_iter()
             .collect(),
         Some("assistant") => blocks(&entry).filter_map(assistant_block).collect(),
-        Some("user") => blocks(&entry).filter_map(tool_result).collect(),
+        Some("user") => blocks(&entry)
+            .filter_map(tool_result)
+            .chain(files_changed(&entry))
+            .collect(),
         Some("result") => vec![turn_ended(&entry)],
         Some("prompt_suggestion") => suggestion(&entry).into_iter().collect(),
         Some("system") if entry["subtype"] == "compact_boundary" => vec![StreamEvent::Compacted],
@@ -284,6 +290,20 @@ fn tool_result(block: &Value) -> Option<StreamEvent> {
     })
 }
 
+/// What the Bash command changed whose result the line brings. The stream and the transcript
+/// name that part of the line differently.
+fn files_changed(entry: &Value) -> Option<StreamEvent> {
+    let changes = ["tool_use_result", "toolUseResult"]
+        .iter()
+        .find_map(|name| bash_changes::of_result(&entry[*name]))?;
+    let id = blocks(entry).find_map(|block| block["tool_use_id"].as_str())?;
+
+    Some(StreamEvent::FilesChanged {
+        id: id.to_string(),
+        changes,
+    })
+}
+
 fn request(entry: &Value) -> Option<StreamEvent> {
     if entry["request"]["subtype"] != "can_use_tool" {
         return None;
@@ -412,6 +432,26 @@ mod tests {
 
         assert!(matches!(events[0], StreamEvent::Details(_)));
         assert_eq!(events[1], StreamEvent::TurnEnded { error: None });
+    }
+
+    #[test]
+    fn a_result_names_the_changed_files_in_the_stream_and_in_the_transcript() {
+        for name in ["tool_use_result", "toolUseResult"] {
+            let mut line = json!({"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "t1", "content": "", "is_error": false},
+            ]}});
+            line[name] = json!({"bashEditDiff": {
+                "files": [], "moreFiles": 1, "changedFiles": ["/work/a.png"],
+            }});
+
+            let events = parse(&line.to_string());
+
+            assert!(matches!(&events[0], StreamEvent::ToolResult { id, .. } if id == "t1"));
+            assert!(
+                matches!(&events[1], StreamEvent::FilesChanged { id, changes }
+                    if id == "t1" && changes.files[0].path == "/work/a.png")
+            );
+        }
     }
 
     #[test]

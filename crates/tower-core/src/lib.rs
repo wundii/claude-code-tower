@@ -6,6 +6,7 @@
 
 pub mod accounts;
 pub mod api;
+pub mod bash_changes;
 pub mod claude_process;
 pub mod claude_question;
 pub mod claude_stream;

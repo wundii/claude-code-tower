@@ -763,6 +763,7 @@ mod tests {
                     task: None,
                     page: None,
                     picture: None,
+                    changes: None,
                 },
                 Entry::Assistant {
                     text: "It says x.".to_string(),
@@ -777,6 +778,7 @@ mod tests {
                     task: None,
                     page: None,
                     picture: None,
+                    changes: None,
                 },
             ]
         );

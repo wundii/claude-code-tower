@@ -80,6 +80,61 @@ function examplePictureCalls(): Entry[] {
   }));
 }
 
+/** A message after which Claude changes files with a Bash command in the example. */
+export const EXAMPLE_CHANGES_REQUEST = 'Räum die Skripte auf';
+
+/** A Bash call that edited one file, wrote a long one, deleted one and changed a picture. */
+function exampleChangesCall(projectPath: string, id: string): Entry {
+  const written = Array.from({ length: 24 }, (_, index) => `+echo "Schritt ${index + 1}"`);
+
+  return {
+    kind: 'tool',
+    id,
+    name: 'Bash',
+    summary: "sed -i 's/latest/1.4/' compose.yaml; scripts/neu.sh; rm alt.sh",
+    outcome: 'succeeded',
+    steps: [],
+    task: null,
+    changes: {
+      files: [
+        {
+          path: `${projectPath}/compose.yaml`,
+          change: 'edited',
+          language: 'yaml',
+          diff: '@@ -3,4 +3,4 @@\n services:\n   tools:\n-    image: tower:latest\n+    image: tower:1.4\n     init: true\n',
+          added: 1,
+          removed: 1,
+        },
+        {
+          path: `${projectPath}/scripts/schritte.sh`,
+          change: 'created',
+          language: 'bash',
+          diff: `@@ -0,0 +1,24 @@\n${written.join('\n')}\n`,
+          added: 24,
+          removed: 0,
+        },
+        {
+          path: `${projectPath}/scripts/alt.sh`,
+          change: 'deleted',
+          language: 'bash',
+          diff: '@@ -1,2 +0,0 @@\n-#!/bin/sh\n-echo alt\n',
+          added: 0,
+          removed: 2,
+        },
+        {
+          path: `${projectPath}/assets/logo.png`,
+          change: 'edited',
+          language: '',
+          diff: null,
+          added: 0,
+          removed: 0,
+        },
+      ],
+      more: 0,
+    },
+  };
+}
+
 /** A session nothing is known about yet. */
 const NO_DETAILS = {
   model: null,
@@ -352,6 +407,9 @@ export function createExampleBridge(
     const added: Entry[] = [
       { kind: 'user', text, sentSeconds: Math.floor(Date.now() / 1000) },
       ...(text === EXAMPLE_PICTURE_REQUEST ? examplePictureCalls() : []),
+      ...(text === EXAMPLE_CHANGES_REQUEST
+        ? [exampleChangesCall(session.projectPath, `skripte-${conversation.length}`)]
+        : []),
       { kind: 'assistant', text: EXAMPLE_ANSWER, streaming: false },
     ];
     const from = conversation.length;

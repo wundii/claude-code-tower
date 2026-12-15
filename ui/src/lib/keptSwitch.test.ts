@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KeptSwitch } from './keptSwitch.svelte';
+import { bashChangesSwitch, KeptSwitch } from './keptSwitch.svelte';
 
 function remembering() {
   const texts = new Map<string, string>();
@@ -23,5 +23,9 @@ describe('a switch that is kept', () => {
 
     new KeptSwitch('a', true, kept).toggle();
     expect(new KeptSwitch('a', true, kept).on).toBe(true);
+  });
+
+  it('shows what Bash changed unless the user does not want it', () => {
+    expect(bashChangesSwitch().on).toBe(true);
   });
 });

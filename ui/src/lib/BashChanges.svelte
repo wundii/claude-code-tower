@@ -1,0 +1,280 @@
+<script lang="ts">
+  // The files that changed while a Bash command ran, below its line (spec 0003, BD1 to BD9).
+  // A line leads from the command to them. Of a long diff only the start is drawn at first,
+  // and each only once it comes into sight: a long conversation has hundreds of them.
+  import type { BashChanges, FileChange } from './bridge';
+  import DiffView from './DiffView.svelte';
+  import { diffLines, firstLines, heightOf } from './diffLines';
+  import type { Translate } from './i18n';
+  import { whenInSight } from './inSight';
+  import { pathInProject } from './timelineKinds';
+
+  let {
+    changes,
+    projectPath,
+    t,
+    onOpenFile,
+  }: {
+    changes: BashChanges;
+    projectPath: string;
+    t: Translate;
+    /** Shows the file in the viewer. */
+    onOpenFile: (path: string) => void;
+  } = $props();
+
+  /** How many files are drawn at first. */
+  const FIRST_FILES = 5;
+  /** How many lines of a diff are drawn at first. */
+  const FIRST_LINES = 10;
+  /** So many lines more are drawn at once rather than hidden behind a button. */
+  const FEW_LINES = 4;
+
+  const SIGNS: Record<FileChange, string> = { created: '+', edited: '~', deleted: '−' };
+
+  let allFiles = $state(false);
+  /** The files the user opened or closed, by path. */
+  let opened = $state<Record<string, boolean>>({});
+  /** The files whose diff has been in sight, by path. */
+  let seen = $state<Record<string, boolean>>({});
+
+  const files = $derived(
+    (allFiles ? changes.files : changes.files.slice(0, FIRST_FILES)).map((file) => {
+      const rows = file.diff ? (diffLines(file.diff)?.rows ?? []) : [];
+      const count = rows.filter((row) => row.kind !== 'section').length;
+      // What was in a deleted file is seldom of interest.
+      const first = file.change === 'deleted' ? 0 : FIRST_LINES;
+      const short = first > 0 && count <= first + FEW_LINES;
+
+      return {
+        ...file,
+        rows,
+        count,
+        first,
+        short,
+        shownPath: pathInProject(file.path, projectPath),
+      };
+    }),
+  );
+  const hidden = $derived(changes.files.length - files.length);
+</script>
+
+<ul class="changes">
+  {#each files as file (file.path)}
+    {@const whole = file.short || opened[file.path] === true}
+    <li class={file.change}>
+      <div class="head">
+        <span class="sign" aria-hidden="true">{SIGNS[file.change]}</span>
+        {#if file.change === 'deleted'}
+          <span class="path">{file.shownPath}</span>
+        {:else}
+          <button
+            class="path"
+            type="button"
+            title={t('file.open', { path: file.path })}
+            onclick={() => onOpenFile(file.path)}
+          >
+            {file.shownPath}
+          </button>
+        {/if}
+        <span class="what">{t(`console.changes.${file.change}`)}</span>
+        {#if file.diff}
+          <span class="counts">
+            {#if file.added > 0}<span class="added">+{file.added}</span>{/if}
+            {#if file.removed > 0}<span class="removed">−{file.removed}</span>{/if}
+          </span>
+        {:else}
+          <span class="none">{t('console.changes.no_diff')}</span>
+        {/if}
+      </div>
+      {#if file.diff && (whole || file.first > 0)}
+        {@const most = whole ? undefined : file.first}
+        <div
+          class="lines"
+          style:min-height="{heightOf(firstLines(file.rows, most))}px"
+          use:whenInSight={() => (seen[file.path] = true)}
+        >
+          {#if seen[file.path]}
+            <DiffView diff={file.diff} language={file.language} {most} {t} />
+          {/if}
+        </div>
+      {/if}
+      {#if file.diff && !file.short}
+        <button
+          class="more"
+          type="button"
+          aria-expanded={whole}
+          onclick={() => (opened[file.path] = !whole)}
+        >
+          {whole
+            ? t('console.changes.fewer_lines')
+            : t('console.changes.all_lines', { count: `${file.count}` })}
+        </button>
+      {/if}
+    </li>
+  {/each}
+  {#if hidden > 0}
+    <li class="rest">
+      <button class="more" type="button" onclick={() => (allFiles = true)}>
+        {t('console.changes.more_files', { count: `${hidden}` })}
+      </button>
+    </li>
+  {:else if changes.more > 0}
+    <li class="rest">{t('console.changes.not_named', { count: `${changes.more}` })}</li>
+  {/if}
+</ul>
+
+<style>
+  /* Hangs on the line of the command: a stem down from it and a branch to every file. */
+  .changes {
+    --branch: var(--color-surface-line-strong);
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: -6px 0 0 14px;
+    padding: 6px 0 0;
+    list-style: none;
+  }
+
+  li {
+    --tone: var(--color-brand-highlight);
+
+    position: relative;
+    min-width: 0;
+    margin-left: 18px;
+    background: var(--color-surface-panel);
+    border: 1px solid var(--color-surface-line);
+    border-radius: 6px;
+  }
+
+  li.created {
+    --tone: var(--color-feedback-success);
+  }
+
+  li.deleted {
+    --tone: var(--color-feedback-error);
+  }
+
+  li::before {
+    position: absolute;
+    top: -7px;
+    left: -19px;
+    width: 18px;
+    height: 23px;
+    content: '';
+    border: solid var(--branch);
+    border-width: 0 0 1px 1px;
+    border-bottom-left-radius: 6px;
+  }
+
+  li:not(:last-child)::after {
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: -19px;
+    content: '';
+    border-left: 1px solid var(--branch);
+  }
+
+  .head {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 12px;
+    font-family: var(--font-code);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .sign {
+    flex: none;
+    width: 1ch;
+    font-weight: 700;
+    color: var(--tone);
+  }
+
+  .path {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-text-strong);
+    text-overflow: ellipsis;
+  }
+
+  button {
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  button.path:hover {
+    text-decoration: underline;
+  }
+
+  .what {
+    flex: none;
+    color: var(--tone);
+  }
+
+  .counts {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .added {
+    color: var(--color-feedback-success);
+  }
+
+  .removed {
+    color: var(--color-feedback-error);
+  }
+
+  .none {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-text-faint);
+    text-overflow: ellipsis;
+  }
+
+  .lines {
+    overflow-x: auto;
+    background: var(--color-editor-background);
+    border-top: 1px solid var(--color-surface-line);
+  }
+
+  li:not(:has(.more)) .lines {
+    border-radius: 0 0 5px 5px;
+  }
+
+  .more {
+    display: block;
+    width: 100%;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    border-top: 1px solid var(--color-surface-line);
+  }
+
+  .more:hover {
+    color: var(--color-text-strong);
+  }
+
+  .rest {
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .rest:has(.more) {
+    padding: 0;
+  }
+
+  .rest .more {
+    border-top: 0;
+  }
+</style>

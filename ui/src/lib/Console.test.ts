@@ -4,13 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import CommandsView from './CommandsView.svelte';
 import Console from './Console.svelte';
 import { createExampleBridge } from './bridge';
-import { EXAMPLE_ANSWER, EXAMPLE_PICTURE_REQUEST } from './bridge/example';
+import { EXAMPLE_ANSWER, EXAMPLE_CHANGES_REQUEST, EXAMPLE_PICTURE_REQUEST } from './bridge/example';
 import { createTranslate } from './i18n';
 import { SessionsState } from './sessions.svelte';
 import { TerminalsState } from './terminals.svelte';
 import { fakeScreens } from './terminals.testing';
 
-async function show(sessionId: string) {
+async function show(sessionId: string, more: { bashChanges?: boolean } = {}) {
   const bridge = createExampleBridge();
   const shell = await bridge.loadAppShell();
   const t = createTranslate(shell.texts);
@@ -19,7 +19,7 @@ async function show(sessionId: string) {
   await sessions.select(sessionId);
 
   const terminals = new TerminalsState(bridge, fakeScreens().create);
-  render(Console, { props: { sessions, terminals, t, locale: shell.locale } });
+  render(Console, { props: { sessions, terminals, t, locale: shell.locale, ...more } });
   // A tool call in full is shown by the view of the commands, as in the app.
   render(CommandsView, { props: { sessions, t } });
 
@@ -84,6 +84,25 @@ describe('Console', () => {
     // Two that were read in a row, and one that was changed, before and after.
     await waitFor(() => expect(document.querySelectorAll('.call .strip img')).toHaveLength(2));
     expect(document.querySelectorAll('.call .card img')).toHaveLength(2);
+  });
+
+  it('shows what a Bash command changed below its line', async () => {
+    const { sessions } = await show('beispiel-1');
+
+    await sessions.send(EXAMPLE_CHANGES_REQUEST);
+
+    const path = await screen.findByRole('button', { name: 'compose.yaml' });
+    expect(path.closest('.call')?.querySelector('.tool .name')?.textContent).toBe('Bash');
+  });
+
+  it('leaves out what a Bash command changed when the user does not want it', async () => {
+    const { sessions } = await show('beispiel-1', { bashChanges: false });
+
+    await sessions.send(EXAMPLE_CHANGES_REQUEST);
+
+    const talk = within(document.querySelector<HTMLElement>('.console')!);
+    expect(await talk.findByText(/rm alt\.sh/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'compose.yaml' })).toBeNull();
   });
 
   it('marks an answer that is still being written and a tool call that runs', async () => {

@@ -84,6 +84,27 @@ pub enum TextKey {
     ConsoleEditQueuedHint,
     #[serde(rename = "console.save_queued")]
     ConsoleSaveQueued,
+    #[serde(rename = "console.changes.show")]
+    ConsoleChangesShow,
+    #[serde(rename = "console.changes.created")]
+    ConsoleChangesCreated,
+    #[serde(rename = "console.changes.edited")]
+    ConsoleChangesEdited,
+    #[serde(rename = "console.changes.deleted")]
+    ConsoleChangesDeleted,
+    #[serde(rename = "console.changes.no_diff")]
+    ConsoleChangesNoDiff,
+    /// Takes `{count}`.
+    #[serde(rename = "console.changes.all_lines")]
+    ConsoleChangesAllLines,
+    #[serde(rename = "console.changes.fewer_lines")]
+    ConsoleChangesFewerLines,
+    /// Takes `{count}`.
+    #[serde(rename = "console.changes.more_files")]
+    ConsoleChangesMoreFiles,
+    /// Takes `{count}`.
+    #[serde(rename = "console.changes.not_named")]
+    ConsoleChangesNotNamed,
     #[serde(rename = "console.picture.open")]
     ConsolePictureOpen,
     #[serde(rename = "console.picture.before")]
@@ -1038,7 +1059,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 458] = [
+    pub const ALL: [TextKey; 467] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1074,6 +1095,15 @@ impl TextKey {
         TextKey::ConsoleEditQueuedField,
         TextKey::ConsoleEditQueuedHint,
         TextKey::ConsoleSaveQueued,
+        TextKey::ConsoleChangesShow,
+        TextKey::ConsoleChangesCreated,
+        TextKey::ConsoleChangesEdited,
+        TextKey::ConsoleChangesDeleted,
+        TextKey::ConsoleChangesNoDiff,
+        TextKey::ConsoleChangesAllLines,
+        TextKey::ConsoleChangesFewerLines,
+        TextKey::ConsoleChangesMoreFiles,
+        TextKey::ConsoleChangesNotNamed,
         TextKey::ConsolePictureOpen,
         TextKey::ConsolePictureBefore,
         TextKey::ConsolePictureAfter,
@@ -1540,6 +1570,15 @@ impl TextKey {
             TextKey::ConsoleEditQueuedField => "console.edit_queued_field",
             TextKey::ConsoleEditQueuedHint => "console.edit_queued_hint",
             TextKey::ConsoleSaveQueued => "console.save_queued",
+            TextKey::ConsoleChangesShow => "console.changes.show",
+            TextKey::ConsoleChangesCreated => "console.changes.created",
+            TextKey::ConsoleChangesEdited => "console.changes.edited",
+            TextKey::ConsoleChangesDeleted => "console.changes.deleted",
+            TextKey::ConsoleChangesNoDiff => "console.changes.no_diff",
+            TextKey::ConsoleChangesAllLines => "console.changes.all_lines",
+            TextKey::ConsoleChangesFewerLines => "console.changes.fewer_lines",
+            TextKey::ConsoleChangesMoreFiles => "console.changes.more_files",
+            TextKey::ConsoleChangesNotNamed => "console.changes.not_named",
             TextKey::ConsolePictureOpen => "console.picture.open",
             TextKey::ConsolePictureBefore => "console.picture.before",
             TextKey::ConsolePictureAfter => "console.picture.after",

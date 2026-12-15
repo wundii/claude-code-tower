@@ -40,6 +40,7 @@
   import { matching, needsTerminal, typedCommand, withCommand } from './slashCommands';
   import type { TerminalsState } from './terminals.svelte';
   import TerminalView from './TerminalView.svelte';
+  import BashChanges from './BashChanges.svelte';
   import ToolLine from './ToolLine.svelte';
   import ToolPictures from './ToolPictures.svelte';
   import { picturesBelow } from './picturesBelow';
@@ -55,6 +56,7 @@
     search = new SessionSearchState(),
     aside = false,
     dictation,
+    bashChanges = true,
     onOpenFile = () => {},
   }: {
     sessions: SessionsState;
@@ -69,6 +71,8 @@
     aside?: boolean;
     /** The dictation into the message. Without it there is no microphone. */
     dictation?: DictationState;
+    /** What a Bash command changed stands below its line. */
+    bashChanges?: boolean;
     /** Shows a file of the session in the viewer. */
     onOpenFile?: (path: string) => void;
   } = $props();
@@ -529,6 +533,14 @@
                 {#if shown}
                   <ToolPictures calls={shown} {pictures} {t} onOpen={onOpenFile} />
                 {/if}
+                {#if bashChanges && entry.changes}
+                  <BashChanges
+                    changes={entry.changes}
+                    projectPath={session?.projectPath ?? ''}
+                    {t}
+                    {onOpenFile}
+                  />
+                {/if}
               </div>
             {:else if entry.kind === 'permission'}
               <PermissionRequest
@@ -870,7 +882,7 @@
     white-space: pre-wrap;
   }
 
-  /* The line of a tool call and the pictures below it. */
+  /* The line of a tool call and the pictures or changed files below it. */
   .call {
     display: flex;
     flex-direction: column;

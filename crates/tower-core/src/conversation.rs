@@ -6,6 +6,7 @@ use serde_json::Value;
 use specta::Type;
 use std::path::Path;
 
+use crate::bash_changes::BashChanges;
 use crate::claude_stream::{BackgroundTask, StreamEvent};
 use crate::session_details::PermissionMode;
 use crate::tool_picture::{self, PictureFile};
@@ -44,6 +45,9 @@ pub enum Entry {
         /// The picture this call read or wrote, to be shown below its line.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         picture: Option<PictureFile>,
+        /// The files that changed while this call of `Bash` ran, to be shown below its line.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        changes: Option<BashChanges>,
     },
     /// Claude Code asks whether it may use a tool (spec 0001, R1 to R3).
     Permission {
@@ -292,6 +296,7 @@ impl Conversation {
                     task: None,
                     page: crate::links::written_page(name, input),
                     picture: tool_picture::of_call(name, input),
+                    changes: None,
                 });
 
                 Some(changed.unwrap_or(added))
@@ -317,6 +322,7 @@ impl Conversation {
 
                 Some(position)
             }
+            StreamEvent::FilesChanged { id, changes } => self.files_changed(id, changes),
             StreamEvent::Request {
                 request_id,
                 tool,
@@ -360,6 +366,19 @@ impl Conversation {
             StreamEvent::TurnStopped => Some(self.turn_stopped()),
             StreamEvent::TurnEnded { error } => self.turn_ended(error.as_deref()),
         }
+    }
+
+    /// Notes what changed while the Bash command of a tool call ran. Returns its position.
+    fn files_changed(&mut self, call: &str, found: &BashChanges) -> Option<usize> {
+        let position = self
+            .entries
+            .iter()
+            .rposition(|entry| matches!(entry, Entry::Tool { id, .. } if id == call))?;
+        if let Entry::Tool { changes, .. } = &mut self.entries[position] {
+            *changes = Some(found.clone());
+        }
+
+        Some(position)
     }
 
     /// Settles what was still running and says why the turn failed, if it did. Returns the
@@ -745,6 +764,30 @@ mod tests {
             })
             .collect();
         assert_eq!(summaries, ["ls -la /tmp", "/a/b.rs", ""]);
+    }
+
+    #[test]
+    fn a_bash_call_keeps_what_changed_while_it_ran() {
+        let found = BashChanges {
+            files: Vec::new(),
+            more: 3,
+        };
+        let mut conversation = Conversation::default();
+        conversation.apply(&tool("t1", json!({"command": "make"})));
+        conversation.apply(&tool("t2", json!({"command": "ls"})));
+
+        let position = conversation.apply(&StreamEvent::FilesChanged {
+            id: "t1".to_string(),
+            changes: found.clone(),
+        });
+
+        assert_eq!(position, Some(0));
+        assert!(matches!(&conversation.entries()[0],
+            Entry::Tool { changes, .. } if *changes == Some(found)));
+        assert!(matches!(
+            &conversation.entries()[1],
+            Entry::Tool { changes: None, .. }
+        ));
     }
 
     #[test]

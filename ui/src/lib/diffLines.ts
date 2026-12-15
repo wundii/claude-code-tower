@@ -74,6 +74,28 @@ export function diffLines(diff: string): DiffLines | null {
   return rows.length > 0 ? { rows, added, removed } : null;
 }
 
+/** The rows up to and with the `most`-th line; sections do not count. */
+export function firstLines(rows: DiffRow[], most = Infinity): DiffRow[] {
+  let count = 0;
+  const end = rows.findIndex((row) => row.kind !== 'section' && ++count > most);
+
+  return end < 0 ? rows : rows.slice(0, end);
+}
+
+const LINE_HEIGHT = 20;
+/** A section with the room around it; above the first one there is none. */
+const SECTION_HEIGHT = 40;
+const ROOM_ABOVE = 6;
+const ROOM_BELOW = 8;
+
+/** How high `DiffView` draws these rows, so their room can be kept before they are drawn. */
+export function heightOf(rows: DiffRow[]): number {
+  const sections = rows.filter((row) => row.kind === 'section').length;
+  const lines = rows.length - sections;
+
+  return lines * LINE_HEIGHT + sections * SECTION_HEIGHT - ROOM_ABOVE + ROOM_BELOW;
+}
+
 /** Where a section lies. A new or a removed file starts at 0 on the other side. */
 function placeOf(
   oldStart: number,

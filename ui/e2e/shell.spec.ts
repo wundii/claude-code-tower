@@ -571,3 +571,31 @@ test('the pictures Claude read and changed in the conversation', async ({ page }
 
   await expect(page.getByText('200 × 200 px')).toBeVisible();
 });
+
+test('the files a Bash command changed, below its line and switched off', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Räum die Skripte auf');
+  await field.press('Enter');
+  const changed = page.getByRole('button', { name: 'compose.yaml', exact: true });
+  await expect(changed).toBeVisible();
+  await page.locator('.changes').evaluate((list) => list.closest('.call')!.scrollIntoView());
+  await expect(page).toHaveScreenshot('bash-changes.png');
+  // The room kept for a diff is as high as the diff, so nothing jumps when it is drawn.
+  const heights = await page
+    .locator('.changes .lines:has(.diff)')
+    .evaluateAll((all) =>
+      all.map((lines) => [
+        parseFloat((lines as HTMLElement).style.minHeight),
+        lines.querySelector('.diff')!.getBoundingClientRect().height,
+      ]),
+    );
+  expect(heights.length).toBeGreaterThan(0);
+  for (const [kept, drawn] of heights) expect(kept).toBe(drawn);
+
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'Dateiänderungen von Bash zeigen' }).click();
+
+  await expect(changed).toHaveCount(0);
+});

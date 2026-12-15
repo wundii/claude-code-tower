@@ -40,6 +40,9 @@ import type {
 } from './generated/bindings';
 
 export type {
+  BashChanges,
+  ChangedFile,
+  FileChange,
   Dictated,
   DictationError,
   DictationSetup,

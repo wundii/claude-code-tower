@@ -343,6 +343,23 @@ export type BackgroundTask_Serialize = {
 	toolUseId: string | null,
 };
 
+/**  What changed while one Bash command ran. */
+export type BashChanges = BashChanges_Serialize | BashChanges_Deserialize;
+
+/**  What changed while one Bash command ran. */
+export type BashChanges_Deserialize = {
+	files: ChangedFile_Deserialize[],
+	/**  How many more files changed than are named. */
+	more: number,
+};
+
+/**  What changed while one Bash command ran. */
+export type BashChanges_Serialize = {
+	files: ChangedFile_Serialize[],
+	/**  How many more files changed than are named. */
+	more: number,
+};
+
 /**
  *  What Tower is recognised by: the colours of its wordmark, of the selection and of the
  *  buttons that act. Gradients run from a colour to its `_end`.
@@ -358,6 +375,38 @@ export type BrandColors = {
 	secondary: Color,
 	/**  Where a gradient that starts at `secondary` ends. */
 	secondary_end: Color,
+};
+
+export type ChangedFile = ChangedFile_Serialize | ChangedFile_Deserialize;
+
+export type ChangedFile_Deserialize = {
+	/**  The whole path. */
+	path: string,
+	change: FileChange,
+	/**  Its language, in the names code blocks use. Empty if it is not known. */
+	language: string,
+	/**
+	 *  The sections of the diff as Git writes them. `None` if Claude Code gives none, e.g.
+	 *  for a binary or a very large file.
+	 */
+	diff?: string | null,
+	added: number,
+	removed: number,
+};
+
+export type ChangedFile_Serialize = {
+	/**  The whole path. */
+	path: string,
+	change: FileChange,
+	/**  Its language, in the names code blocks use. Empty if it is not known. */
+	language: string,
+	/**
+	 *  The sections of the diff as Git writes them. `None` if Claude Code gives none, e.g.
+	 *  for a binary or a very large file.
+	 */
+	diff: string | null,
+	added: number,
+	removed: number,
 };
 
 /**  An opaque colour, written `#rrggbb` in lower case. A value of this type is always valid. */
@@ -558,7 +607,9 @@ task?: string | null;
  */
 page?: string | null; 
 /**  The picture this call read or wrote, to be shown below its line. */
-picture?: PictureFile | null } | 
+picture?: PictureFile | null; 
+/**  The files that changed while this call of `Bash` ran, to be shown below its line. */
+changes?: BashChanges_Deserialize | null } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -592,7 +643,9 @@ task: string | null;
  */
 page?: string; 
 /**  The picture this call read or wrote, to be shown below its line. */
-picture?: PictureFile } | 
+picture?: PictureFile; 
+/**  The files that changed while this call of `Bash` ran, to be shown below its line. */
+changes?: BashChanges_Serialize } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -615,6 +668,8 @@ export type FeedbackColors = {
 
 /**  What a session did to a file. The order is the one the UI shows them in. */
 export type FileAction = "read" | "created" | "changed" | "deleted";
+
+export type FileChange = "created" | "edited" | "deleted";
 
 /**  How a file differs from the last commit, as a unified diff. */
 export type FileDiff = FileDiff_Serialize | FileDiff_Deserialize;
@@ -1701,7 +1756,13 @@ export type TextKey = "app.name" |
 /**  Takes `{path}`. */
 "projects.error.not_a_folder" | "projects.error.storage" | "toast.dismiss" | "sessions.new.open" | 
 /**  Takes `{name}`. */
-"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.edit_queued" | "console.edit_queued_field" | "console.edit_queued_hint" | "console.save_queued" | "console.picture.open" | "console.picture.before" | "console.picture.after" | "console.picture.missing" | "console.picture.not_shown" | "console.picture.info" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
+"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.edit_queued" | "console.edit_queued_field" | "console.edit_queued_hint" | "console.save_queued" | "console.changes.show" | "console.changes.created" | "console.changes.edited" | "console.changes.deleted" | "console.changes.no_diff" | 
+/**  Takes `{count}`. */
+"console.changes.all_lines" | "console.changes.fewer_lines" | 
+/**  Takes `{count}`. */
+"console.changes.more_files" | 
+/**  Takes `{count}`. */
+"console.changes.not_named" | "console.picture.open" | "console.picture.before" | "console.picture.after" | "console.picture.missing" | "console.picture.not_shown" | "console.picture.info" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
 /**  Takes `{count}`. */
 "console.tool.output_lines" | 
 /**  Takes `{code}`. */

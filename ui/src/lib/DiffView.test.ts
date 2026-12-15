@@ -45,6 +45,16 @@ describe('DiffView', () => {
     expect(container.querySelector('.diff')?.classList).toContain('rust');
   });
 
+  it('draws only the first lines on request', () => {
+    const { container } = render(DiffView, {
+      props: { diff: '@@ -1,1 +1,3 @@\n eins\n+zwei\n+drei\n@@ -9,1 +11,1 @@\n-x\n', most: 2, t },
+    });
+
+    const texts = [...container.querySelectorAll('.text')].map((text) => text.textContent);
+    expect(texts).toEqual(['eins', 'zwei']);
+    expect(container.querySelectorAll('.section')).toHaveLength(1);
+  });
+
   it('leaves the lines plain for a language it does not know', () => {
     const { container } = render(DiffView, {
       props: { diff: '@@ -1,1 +1,1 @@\n-<b>alt</b>\n+neu\n', language: 'cobol', t },

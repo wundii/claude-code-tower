@@ -33,6 +33,7 @@
   import type { SessionFilesState } from './lib/sessionFiles.svelte';
   import SidebarRail from './lib/SidebarRail.svelte';
   import { KEEPS_NOTHING, type Kept } from './lib/kept';
+  import { bashChangesSwitch, type KeptSwitch } from './lib/keptSwitch.svelte';
   import { untrack } from 'svelte';
   import type { SessionState } from './lib/bridge';
   import Splitter from './lib/Splitter.svelte';
@@ -84,6 +85,7 @@
     windowFrame,
     dictation,
     dictationSetup,
+    bashChanges = bashChangesSwitch(),
     kept = KEEPS_NOTHING,
   }: {
     shell: AppShell;
@@ -123,6 +125,8 @@
     dictation?: DictationState;
     /** What dictation needs, in its dialog. Without it the menu does not offer it. */
     dictationSetup?: DictationSetupState;
+    /** Whether the files a Bash command changed stand below its line. */
+    bashChanges?: KeptSwitch;
     /** Where the UI keeps things of the display across restarts. */
     kept?: Kept;
   } = $props();
@@ -314,6 +318,12 @@
           label: collapsed ? t('sidebar.expand') : t('sidebar.collapse'),
           run: () => collapse(!collapsed),
         },
+        {
+          label: t('console.changes.show'),
+          checked: bashChanges.on,
+          toggle: true,
+          run: () => bashChanges.toggle(),
+        },
         ...TEXT_SIZES.map((size) => ({
           label: t(`app.text_size.${size}`),
           checked: textSize.size === size,
@@ -481,6 +491,7 @@
               {t}
               aside={views.view !== 'conversation'}
               {dictation}
+              bashChanges={bashChanges.on}
               onOpenFile={(path) => void file.open(path, session.projectPath)}
             />
             {#if views.view !== 'conversation'}

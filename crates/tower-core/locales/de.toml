@@ -209,6 +209,17 @@ output_lines = "Zeilen: {count}"
 exit_code = "Exit-Code {code}"
 took = "nach {duration}"
 
+[console.changes]
+show = "Dateiänderungen von Bash zeigen"
+created = "neu"
+edited = "geändert"
+deleted = "gelöscht"
+no_diff = "ohne Diff, etwa weil die Datei binär oder zu groß ist"
+all_lines = "Ganz zeigen, Zeilen: {count}"
+fewer_lines = "Weniger zeigen"
+more_files = "Weitere Dateien zeigen: {count}"
+not_named = "Außerdem geänderte Dateien: {count}"
+
 [console.picture]
 open = "Im Betrachter öffnen"
 before = "Vorher"

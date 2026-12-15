@@ -4,22 +4,26 @@
   // What cannot be taken apart into rows stands there as text. Like a code block it has the
   // editor's colours ("One Dark"), each line coloured by the language of the file.
   import CodeBlock from './CodeBlock.svelte';
-  import { diffLines, type SectionPlace } from './diffLines';
+  import { diffLines, firstLines, type SectionPlace } from './diffLines';
   import { highlight } from './highlight';
   import type { Translate } from './i18n';
 
   let {
     diff,
     language = '',
+    most,
     t,
   }: {
     diff: string;
     /** The language of the file, in the names code blocks use. Empty if not known. */
     language?: string;
+    /** Only so many lines from the start are drawn. All if it is left out. */
+    most?: number;
     t: Translate;
   } = $props();
 
   const lines = $derived(diffLines(diff));
+  const rows = $derived(lines === null ? [] : firstLines(lines.rows, most));
 
   function placeText(place: SectionPlace): string {
     switch (place.kind) {
@@ -39,7 +43,7 @@
   <div class="raw"><CodeBlock code={diff} language="diff" {t} /></div>
 {:else}
   <div class="diff syntax {language.toLowerCase()}">
-    {#each lines.rows as row, index (index)}
+    {#each rows as row, index (index)}
       {#if row.kind === 'section'}
         <div class="section">
           <span class="place">{placeText(row.place)}</span>
@@ -69,6 +73,7 @@
     padding: 12px;
   }
 
+  /* heightOf() in diffLines.ts knows how high this draws its rows. */
   .diff {
     width: max-content;
     min-width: 100%;

@@ -73,6 +73,10 @@ pub const CONFIG_FOLDER_VARIABLE: &str = "CLAUDE_CONFIG_DIR";
 const SUGGESTIONS_ARGUMENT: &str = "--prompt-suggestions";
 const SUGGESTIONS_VARIABLE: &str = "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION";
 
+/// Makes Claude Code name the files that changed while a Bash command ran, in every permission
+/// mode (<https://code.claude.com/docs/en/hooks#bash>).
+const BASH_CHANGES_VARIABLE: &str = "CLAUDE_CODE_BASH_EDIT_DIFF";
+
 /// Starts the `claude` program found on the `PATH`.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ClaudeCommand;
@@ -94,6 +98,10 @@ impl ClaudeLauncher for ClaudeCommand {
             command.env(CONFIG_FOLDER_VARIABLE, config_folder);
         }
         command.env(SUGGESTIONS_VARIABLE, "1");
+        // Who set it for themselves, e.g. to turn it off, keeps it that way.
+        if std::env::var_os(BASH_CHANGES_VARIABLE).is_none() {
+            command.env(BASH_CHANGES_VARIABLE, "1");
+        }
 
         let mut child = command
             .args([

@@ -208,6 +208,17 @@ output_lines = "Lines: {count}"
 exit_code = "Exit code {code}"
 took = "after {duration}"
 
+[console.changes]
+show = "Show file changes made by Bash"
+created = "new"
+edited = "changed"
+deleted = "deleted"
+no_diff = "without a diff, e.g. because the file is binary or too large"
+all_lines = "Show all, lines: {count}"
+fewer_lines = "Show less"
+more_files = "Show more files: {count}"
+not_named = "Other changed files: {count}"
+
 [console.picture]
 open = "Open in the viewer"
 before = "Before"

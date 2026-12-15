@@ -26,3 +26,8 @@ export class KeptSwitch {
     this.#kept.write(this.#name, this.#on ? ON : OFF);
   }
 }
+
+/** Whether the files a Bash command changed stand below its line (spec 0003, BD8). */
+export function bashChangesSwitch(kept?: Kept): KeptSwitch {
+  return new KeptSwitch('bash-changes', true, kept);
+}
