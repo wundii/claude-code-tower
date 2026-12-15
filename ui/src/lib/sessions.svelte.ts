@@ -15,6 +15,7 @@ import type {
 } from './bridge';
 import type { NewSessionChoice } from './newSession.svelte';
 import { ComposerState, type Composed } from './composer.svelte';
+import { spaced } from './dictation.svelte';
 import { KEEPS_NOTHING, type Kept } from './kept';
 
 /** The name the unsent texts are kept under. */
@@ -110,6 +111,15 @@ export class SessionsState {
     if (this.selectedId === null) return;
 
     this.#drafts[this.selectedId] = text;
+    this.#keepDrafts();
+  }
+
+  /** Puts a text behind the unsent text of a session, shown or not. */
+  addToDraft(id: string, text: string): void {
+    if (!this.list.some((session) => session.id === id)) return;
+
+    const written = this.#drafts[id] ?? '';
+    this.#drafts[id] = written + spaced(text, written, '');
     this.#keepDrafts();
   }
 

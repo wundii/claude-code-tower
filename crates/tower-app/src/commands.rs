@@ -5,7 +5,7 @@
 //! main thread and the window stays responsive.
 
 use std::path::Path;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
@@ -15,6 +15,9 @@ use tower_core::accounts::{Account, AccountError};
 use tower_core::api::AppShell;
 use tower_core::composer::{AttachmentError, ImageAttachment, SendError};
 use tower_core::conversation::Entry;
+use tower_core::dictation::{
+    Dictated, DictationError, DictationSetup, ModelError, NotStored, Release, SpeechModel,
+};
 use tower_core::editor::EditorError;
 use tower_core::file_view::FileView;
 use tower_core::git_changes::{DiscardError, FileDiff};
@@ -90,6 +93,15 @@ pub fn bridge() -> Builder<tauri::Wry> {
             send_composed_message,
             check_image,
             mention_files,
+            start_dictation,
+            stop_dictation,
+            cancel_dictation,
+            load_dictation_setup,
+            load_speech_model,
+            cancel_speech_model,
+            choose_speech_model,
+            remove_speech_model,
+            set_dictation_release,
             list_templates,
             add_template,
             rename_template,
@@ -768,6 +780,82 @@ pub fn check_image(
 #[specta::specta]
 pub fn mention_files(core: State<'_, Core>, project_path: String, paths: Vec<String>) -> String {
     core.mention_files(Path::new(&project_path), &paths)
+}
+
+/// Opens the microphone for a dictation.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn start_dictation(core: State<'_, Core>) -> Result<(), DictationError> {
+    core.start_dictation()
+}
+
+/// Closes the microphone and answers what was said, once it is recognized.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn stop_dictation(
+    core: State<'_, Core>,
+    held_milliseconds: u32,
+) -> Result<Dictated, DictationError> {
+    core.stop_dictation(Duration::from_millis(held_milliseconds.into()))
+}
+
+/// Gives up the dictation that is under way, if there is one.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn cancel_dictation(core: State<'_, Core>) {
+    core.cancel_dictation();
+}
+
+/// What dictation has and what it lacks.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_dictation_setup(core: State<'_, Core>) -> Result<DictationSetup, DictationError> {
+    core.dictation_setup()
+}
+
+/// Loads a speech model from the net, recognizes with it from then on and answers then. The progress comes as
+/// the event `dictation-model-progress`.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_speech_model(core: State<'_, Core>, model: SpeechModel) -> Result<(), ModelError> {
+    core.load_speech_model(model)
+}
+
+/// Stops loading the speech model, if it is under way.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn cancel_speech_model(core: State<'_, Core>) {
+    core.cancel_speech_model();
+}
+
+/// Recognizes with this speech model from now on.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn choose_speech_model(core: State<'_, Core>, model: SpeechModel) -> Result<(), NotStored> {
+    core.choose_speech_model(model)
+}
+
+/// Removes a speech model.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn remove_speech_model(core: State<'_, Core>, model: SpeechModel) -> Result<(), ModelError> {
+    core.remove_speech_model(model)
+}
+
+/// Sets how long after the last dictation the speech model leaves the memory.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn set_dictation_release(core: State<'_, Core>, release: Release) -> Result<(), NotStored> {
+    core.set_dictation_release(release)
 }
 
 /// The user's templates, in the order they were added.

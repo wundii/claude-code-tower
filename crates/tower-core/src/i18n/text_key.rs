@@ -425,6 +425,134 @@ pub enum TextKey {
     UsageRing,
     #[serde(rename = "console.notice.turn_stopped")]
     ConsoleNoticeTurnStopped,
+    /// Label of the button that records as long as it is held.
+    #[serde(rename = "dictation.start")]
+    DictationStart,
+    /// The microphone is opened but gives no sound yet.
+    #[serde(rename = "dictation.opening")]
+    DictationOpening,
+    /// The microphone gives sound.
+    #[serde(rename = "dictation.listening")]
+    DictationListening,
+    /// The speech is being turned into text.
+    #[serde(rename = "dictation.recognizing")]
+    DictationRecognizing,
+    /// The key or button was only pressed, not held.
+    #[serde(rename = "dictation.hold")]
+    DictationHold,
+    /// Nobody spoke.
+    #[serde(rename = "dictation.nothing")]
+    DictationNothing,
+    /// No program to record with.
+    #[serde(rename = "dictation.error.no_recorder")]
+    DictationErrorNoRecorder,
+    /// The recorder did not start.
+    #[serde(rename = "dictation.error.recorder")]
+    DictationErrorRecorder,
+    /// Only silence came from the system, not even noise.
+    #[serde(rename = "dictation.error.no_signal")]
+    DictationErrorNoSignal,
+    /// No speech engine is installed.
+    #[serde(rename = "dictation.error.not_installed")]
+    DictationErrorNotInstalled,
+    /// The engine has no model.
+    #[serde(rename = "dictation.error.model_missing")]
+    DictationErrorModelMissing,
+    /// The engine did not start or answer.
+    #[serde(rename = "dictation.error.failed")]
+    DictationErrorFailed,
+    #[serde(rename = "dictation.key.control")]
+    DictationKeyControl,
+    #[serde(rename = "dictation.key.alt")]
+    DictationKeyAlt,
+    #[serde(rename = "dictation.key.shift")]
+    DictationKeyShift,
+    #[serde(rename = "dictation.key.meta")]
+    DictationKeyMeta,
+    #[serde(rename = "dictation.key.space")]
+    DictationKeySpace,
+    #[serde(rename = "dictation.setup.key_title")]
+    DictationSetupKeyTitle,
+    #[serde(rename = "dictation.setup.key_hint")]
+    DictationSetupKeyHint,
+    #[serde(rename = "dictation.setup.key_waiting")]
+    DictationSetupKeyWaiting,
+    #[serde(rename = "dictation.setup.key_press")]
+    DictationSetupKeyPress,
+    #[serde(rename = "dictation.setup.key_change")]
+    DictationSetupKeyChange,
+    #[serde(rename = "dictation.setup.key_reset")]
+    DictationSetupKeyReset,
+    #[serde(rename = "dictation.setup.key_refused.plain")]
+    DictationSetupKeyRefusedPlain,
+    #[serde(rename = "dictation.setup.key_refused.taken")]
+    DictationSetupKeyRefusedTaken,
+    #[serde(rename = "dictation.setup.menu")]
+    DictationSetupMenu,
+    #[serde(rename = "dictation.setup.title")]
+    DictationSetupTitle,
+    #[serde(rename = "dictation.setup.intro")]
+    DictationSetupIntro,
+    #[serde(rename = "dictation.setup.install")]
+    DictationSetupInstall,
+    #[serde(rename = "dictation.setup.not_offered")]
+    DictationSetupNotOffered,
+    #[serde(rename = "dictation.setup.model")]
+    DictationSetupModel,
+    #[serde(rename = "dictation.setup.model_load_label")]
+    DictationSetupModelLoadLabel,
+    #[serde(rename = "dictation.setup.model_hint.turbo_q5")]
+    DictationSetupModelHintTurboQ5,
+    #[serde(rename = "dictation.setup.model_hint.turbo_q8")]
+    DictationSetupModelHintTurboQ8,
+    #[serde(rename = "dictation.setup.model_installed")]
+    DictationSetupModelInstalled,
+    #[serde(rename = "dictation.setup.model_remove_label")]
+    DictationSetupModelRemoveLabel,
+    #[serde(rename = "dictation.setup.model_load")]
+    DictationSetupModelLoad,
+    #[serde(rename = "dictation.setup.model_loading")]
+    DictationSetupModelLoading,
+    #[serde(rename = "dictation.setup.model_checking")]
+    DictationSetupModelChecking,
+    #[serde(rename = "dictation.setup.model_remove")]
+    DictationSetupModelRemove,
+    #[serde(rename = "dictation.setup.model_ready")]
+    DictationSetupModelReady,
+    #[serde(rename = "dictation.setup.device_title")]
+    DictationSetupDeviceTitle,
+    #[serde(rename = "dictation.setup.device.npu")]
+    DictationSetupDeviceNpu,
+    #[serde(rename = "dictation.setup.device.graphics")]
+    DictationSetupDeviceGraphics,
+    #[serde(rename = "dictation.setup.device.cpu")]
+    DictationSetupDeviceCpu,
+    #[serde(rename = "dictation.setup.device.unknown")]
+    DictationSetupDeviceUnknown,
+    #[serde(rename = "dictation.setup.npu_unused")]
+    DictationSetupNpuUnused,
+    #[serde(rename = "dictation.setup.release_title")]
+    DictationSetupReleaseTitle,
+    #[serde(rename = "dictation.setup.release_hint")]
+    DictationSetupReleaseHint,
+    #[serde(rename = "dictation.setup.release.never")]
+    DictationSetupReleaseNever,
+    #[serde(rename = "dictation.setup.release.one_minute")]
+    DictationSetupReleaseOneMinute,
+    #[serde(rename = "dictation.setup.release.ten_minutes")]
+    DictationSetupReleaseTenMinutes,
+    #[serde(rename = "dictation.setup.release.one_hour")]
+    DictationSetupReleaseOneHour,
+    #[serde(rename = "dictation.setup.error.no_loader")]
+    DictationSetupErrorNoLoader,
+    #[serde(rename = "dictation.setup.error.damaged")]
+    DictationSetupErrorDamaged,
+    #[serde(rename = "dictation.setup.error.model")]
+    DictationSetupErrorModel,
+    #[serde(rename = "dictation.setup.error.release")]
+    DictationSetupErrorRelease,
+    #[serde(rename = "dictation.setup.error.setup")]
+    DictationSetupErrorSetup,
     #[serde(rename = "console.composer.stop")]
     ConsoleComposerStop,
     #[serde(rename = "console.composer.stop_label")]
@@ -882,7 +1010,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 386] = [
+    pub const ALL: [TextKey; 444] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1069,6 +1197,64 @@ impl TextKey {
         TextKey::SidebarExpand,
         TextKey::UsageRing,
         TextKey::ConsoleNoticeTurnStopped,
+        TextKey::DictationStart,
+        TextKey::DictationOpening,
+        TextKey::DictationListening,
+        TextKey::DictationRecognizing,
+        TextKey::DictationHold,
+        TextKey::DictationNothing,
+        TextKey::DictationErrorNoRecorder,
+        TextKey::DictationErrorRecorder,
+        TextKey::DictationErrorNoSignal,
+        TextKey::DictationErrorNotInstalled,
+        TextKey::DictationErrorModelMissing,
+        TextKey::DictationErrorFailed,
+        TextKey::DictationKeyControl,
+        TextKey::DictationKeyAlt,
+        TextKey::DictationKeyShift,
+        TextKey::DictationKeyMeta,
+        TextKey::DictationKeySpace,
+        TextKey::DictationSetupKeyTitle,
+        TextKey::DictationSetupKeyHint,
+        TextKey::DictationSetupKeyWaiting,
+        TextKey::DictationSetupKeyPress,
+        TextKey::DictationSetupKeyChange,
+        TextKey::DictationSetupKeyReset,
+        TextKey::DictationSetupKeyRefusedPlain,
+        TextKey::DictationSetupKeyRefusedTaken,
+        TextKey::DictationSetupMenu,
+        TextKey::DictationSetupTitle,
+        TextKey::DictationSetupIntro,
+        TextKey::DictationSetupInstall,
+        TextKey::DictationSetupNotOffered,
+        TextKey::DictationSetupModel,
+        TextKey::DictationSetupModelLoadLabel,
+        TextKey::DictationSetupModelHintTurboQ5,
+        TextKey::DictationSetupModelHintTurboQ8,
+        TextKey::DictationSetupModelInstalled,
+        TextKey::DictationSetupModelRemoveLabel,
+        TextKey::DictationSetupModelLoad,
+        TextKey::DictationSetupModelLoading,
+        TextKey::DictationSetupModelChecking,
+        TextKey::DictationSetupModelRemove,
+        TextKey::DictationSetupModelReady,
+        TextKey::DictationSetupDeviceTitle,
+        TextKey::DictationSetupDeviceNpu,
+        TextKey::DictationSetupDeviceGraphics,
+        TextKey::DictationSetupDeviceCpu,
+        TextKey::DictationSetupDeviceUnknown,
+        TextKey::DictationSetupNpuUnused,
+        TextKey::DictationSetupReleaseTitle,
+        TextKey::DictationSetupReleaseHint,
+        TextKey::DictationSetupReleaseNever,
+        TextKey::DictationSetupReleaseOneMinute,
+        TextKey::DictationSetupReleaseTenMinutes,
+        TextKey::DictationSetupReleaseOneHour,
+        TextKey::DictationSetupErrorNoLoader,
+        TextKey::DictationSetupErrorDamaged,
+        TextKey::DictationSetupErrorModel,
+        TextKey::DictationSetupErrorRelease,
+        TextKey::DictationSetupErrorSetup,
         TextKey::ConsoleComposerStop,
         TextKey::ConsoleComposerStopLabel,
         TextKey::ConsoleBackgroundTitle,
@@ -1463,6 +1649,64 @@ impl TextKey {
             TextKey::SidebarExpand => "sidebar.expand",
             TextKey::UsageRing => "usage.ring",
             TextKey::ConsoleNoticeTurnStopped => "console.notice.turn_stopped",
+            TextKey::DictationStart => "dictation.start",
+            TextKey::DictationOpening => "dictation.opening",
+            TextKey::DictationListening => "dictation.listening",
+            TextKey::DictationRecognizing => "dictation.recognizing",
+            TextKey::DictationHold => "dictation.hold",
+            TextKey::DictationNothing => "dictation.nothing",
+            TextKey::DictationErrorNoRecorder => "dictation.error.no_recorder",
+            TextKey::DictationErrorRecorder => "dictation.error.recorder",
+            TextKey::DictationErrorNoSignal => "dictation.error.no_signal",
+            TextKey::DictationErrorNotInstalled => "dictation.error.not_installed",
+            TextKey::DictationErrorModelMissing => "dictation.error.model_missing",
+            TextKey::DictationErrorFailed => "dictation.error.failed",
+            TextKey::DictationKeyControl => "dictation.key.control",
+            TextKey::DictationKeyAlt => "dictation.key.alt",
+            TextKey::DictationKeyShift => "dictation.key.shift",
+            TextKey::DictationKeyMeta => "dictation.key.meta",
+            TextKey::DictationKeySpace => "dictation.key.space",
+            TextKey::DictationSetupKeyTitle => "dictation.setup.key_title",
+            TextKey::DictationSetupKeyHint => "dictation.setup.key_hint",
+            TextKey::DictationSetupKeyWaiting => "dictation.setup.key_waiting",
+            TextKey::DictationSetupKeyPress => "dictation.setup.key_press",
+            TextKey::DictationSetupKeyChange => "dictation.setup.key_change",
+            TextKey::DictationSetupKeyReset => "dictation.setup.key_reset",
+            TextKey::DictationSetupKeyRefusedPlain => "dictation.setup.key_refused.plain",
+            TextKey::DictationSetupKeyRefusedTaken => "dictation.setup.key_refused.taken",
+            TextKey::DictationSetupMenu => "dictation.setup.menu",
+            TextKey::DictationSetupTitle => "dictation.setup.title",
+            TextKey::DictationSetupIntro => "dictation.setup.intro",
+            TextKey::DictationSetupInstall => "dictation.setup.install",
+            TextKey::DictationSetupNotOffered => "dictation.setup.not_offered",
+            TextKey::DictationSetupModel => "dictation.setup.model",
+            TextKey::DictationSetupModelLoadLabel => "dictation.setup.model_load_label",
+            TextKey::DictationSetupModelHintTurboQ5 => "dictation.setup.model_hint.turbo_q5",
+            TextKey::DictationSetupModelHintTurboQ8 => "dictation.setup.model_hint.turbo_q8",
+            TextKey::DictationSetupModelInstalled => "dictation.setup.model_installed",
+            TextKey::DictationSetupModelRemoveLabel => "dictation.setup.model_remove_label",
+            TextKey::DictationSetupModelLoad => "dictation.setup.model_load",
+            TextKey::DictationSetupModelLoading => "dictation.setup.model_loading",
+            TextKey::DictationSetupModelChecking => "dictation.setup.model_checking",
+            TextKey::DictationSetupModelRemove => "dictation.setup.model_remove",
+            TextKey::DictationSetupModelReady => "dictation.setup.model_ready",
+            TextKey::DictationSetupDeviceTitle => "dictation.setup.device_title",
+            TextKey::DictationSetupDeviceNpu => "dictation.setup.device.npu",
+            TextKey::DictationSetupDeviceGraphics => "dictation.setup.device.graphics",
+            TextKey::DictationSetupDeviceCpu => "dictation.setup.device.cpu",
+            TextKey::DictationSetupDeviceUnknown => "dictation.setup.device.unknown",
+            TextKey::DictationSetupNpuUnused => "dictation.setup.npu_unused",
+            TextKey::DictationSetupReleaseTitle => "dictation.setup.release_title",
+            TextKey::DictationSetupReleaseHint => "dictation.setup.release_hint",
+            TextKey::DictationSetupReleaseNever => "dictation.setup.release.never",
+            TextKey::DictationSetupReleaseOneMinute => "dictation.setup.release.one_minute",
+            TextKey::DictationSetupReleaseTenMinutes => "dictation.setup.release.ten_minutes",
+            TextKey::DictationSetupReleaseOneHour => "dictation.setup.release.one_hour",
+            TextKey::DictationSetupErrorNoLoader => "dictation.setup.error.no_loader",
+            TextKey::DictationSetupErrorDamaged => "dictation.setup.error.damaged",
+            TextKey::DictationSetupErrorModel => "dictation.setup.error.model",
+            TextKey::DictationSetupErrorRelease => "dictation.setup.error.release",
+            TextKey::DictationSetupErrorSetup => "dictation.setup.error.setup",
             TextKey::ConsoleComposerStop => "console.composer.stop",
             TextKey::ConsoleComposerStopLabel => "console.composer.stop_label",
             TextKey::ConsoleBackgroundTitle => "console.background.title",

@@ -2,6 +2,7 @@
 //! interface: the UI listens for exactly these (`ui/src/lib/bridge`).
 
 use tauri::{AppHandle, Emitter};
+use tower_core::dictation::DictationEvents;
 use tower_core::session::{ConversationChange, Session, SessionEvents};
 use tower_core::usage::AccountUsage;
 
@@ -16,6 +17,15 @@ pub const USAGE_CHANGED: &str = "usage-changed";
 pub const TERMINAL_OUTPUT: &str = "terminal-output";
 /// The user wants to close the window while sessions are at work. The payload is their number.
 pub const QUIT_REQUESTED: &str = "quit-requested";
+
+/// The microphone of a dictation gives sound now.
+pub const DICTATION_LISTENING: &str = "dictation-listening";
+/// How loud the microphone is. The payload is a number from 0 to 1.
+pub const DICTATION_LEVEL: &str = "dictation-level";
+/// The recording is as long as it can get.
+pub const DICTATION_FULL: &str = "dictation-full";
+/// How far the speech model is loaded, in percent. At 100 it is being checked.
+pub const DICTATION_MODEL_PROGRESS: &str = "dictation-model-progress";
 
 /// What a terminal wrote, as the UI gets it. The bytes are text with control sequences,
 /// cut anywhere, so they go as they are.
@@ -76,5 +86,23 @@ impl SessionEvents for WindowEvents {
             bytes: bytes.to_vec(),
         };
         let _ = self.app.emit(TERMINAL_OUTPUT, output);
+    }
+}
+
+impl DictationEvents for WindowEvents {
+    fn listening(&self) {
+        let _ = self.app.emit(DICTATION_LISTENING, ());
+    }
+
+    fn level(&self, level: f64) {
+        let _ = self.app.emit(DICTATION_LEVEL, level);
+    }
+
+    fn full(&self) {
+        let _ = self.app.emit(DICTATION_FULL, ());
+    }
+
+    fn model_progress(&self, percent: u32) {
+        let _ = self.app.emit(DICTATION_MODEL_PROGRESS, percent);
     }
 }

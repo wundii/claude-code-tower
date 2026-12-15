@@ -5,4 +5,4 @@
 mod storage_location_linux;
 
 #[cfg(target_os = "linux")]
-pub use storage_location_linux::config_folder;
+pub use storage_location_linux::{config_folder, data_folder};

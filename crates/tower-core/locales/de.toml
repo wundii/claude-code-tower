@@ -101,6 +101,82 @@ stop_label = "Runde abbrechen, auch die Subagents (Strg+X)"
 placeholder = "Nachricht an Claude …"
 send = "Senden"
 
+[dictation]
+start = "Diktieren ({key} halten)"
+opening = "Mikrofon wird geöffnet …"
+listening = "Ich höre zu"
+recognizing = "Wird erkannt …"
+hold = "Zum Diktieren gedrückt halten"
+nothing = "Nichts verstanden"
+
+[dictation.error]
+no_recorder = "Zum Aufnehmen fehlt ein Programm. Installiere das Paket pipewire-bin."
+recorder = "Die Aufnahme ließ sich nicht starten: {reason}"
+no_signal = "Das Mikrofon liefert keinen Ton. Ist es angeschlossen und eingeschaltet?"
+not_installed = "Zum Erkennen der Sprache fehlt ein Programm. Installiere das Paket whisper.cpp."
+model_missing = "Zum Erkennen der Sprache fehlt das Sprachmodell."
+failed = "Die Sprache ließ sich nicht erkennen: {reason}"
+
+[dictation.key]
+control = "Strg"
+alt = "Alt"
+shift = "Umschalt"
+meta = "Super"
+space = "Leertaste"
+
+[dictation.setup]
+menu = "Diktieren …"
+title = "Diktieren"
+intro = "Halte {key} und sprich. Erkannt wird auf diesem Rechner, Aufnahmen verlassen ihn nicht."
+install = "Es fehlt noch ein Programm. Führe diesen Befehl in einem Terminal aus:"
+not_offered = "Dein System bietet {packages} nicht als Paket an, deshalb geht Diktieren hier noch nicht. Auf Ubuntu gibt es alles Nötige ab Version 26.04. Ist die Paketliste veraltet, hilft „sudo apt update“."
+model = "Sprachmodell"
+model_load_label = "{name} laden"
+model_installed = "installiert"
+model_remove_label = "{name} löschen"
+model_load = "Laden"
+model_loading = "Wird geladen … {percent} %"
+model_checking = "Wird geprüft …"
+model_remove = "Löschen"
+model_ready = "Das Sprachmodell ist geladen, du kannst diktieren."
+key_title = "Taste"
+key_hint = "Klick auf die Taste, um eine andere zu wählen."
+key_waiting = "Kommt nichts an, benutzt das System die Taste selbst. Escape bricht ab."
+key_press = "Taste drücken …"
+key_change = "Taste ändern: {key}"
+key_reset = "Zurücksetzen"
+device_title = "Läuft auf"
+npu_unused = "Dieser Rechner hat eine NPU, sie ist aber nicht eingerichtet. Dafür fehlt FastFlowLM oder sein Modell whisper-v3:turbo. Nötig ist das nicht, Tower nähme sie nur als Ersatz."
+release_title = "Arbeitsspeicher freigeben"
+release_hint = "Solange das Modell geladen bleibt, beginnt die Erkennung sofort."
+
+[dictation.setup.key_refused]
+plain = "Diese Taste schreibt Text. Nimm sie mit Strg, Alt oder Super oder nimm eine F-Taste."
+taken = "Diese Taste hat schon eine andere Aufgabe."
+
+[dictation.setup.model_hint]
+turbo_q5 = "{size} MB, empfohlen"
+turbo_q8 = "{size} MB"
+
+[dictation.setup.device]
+npu = "NPU"
+graphics = "Grafikeinheit"
+cpu = "CPU, das ist langsam"
+unknown = "Zeigt sich beim ersten Diktat"
+
+[dictation.setup.release]
+never = "Nie"
+one_minute = "Nach 1 Minute"
+ten_minutes = "Nach 10 Minuten"
+one_hour = "Nach 1 Stunde"
+
+[dictation.setup.error]
+no_loader = "Zum Laden fehlt ein Programm. Installiere das Paket curl."
+damaged = "Die geladene Datei ist beschädigt und wurde verworfen. Versuch es noch einmal."
+model = "Das hat mit dem Sprachmodell nicht geklappt: {reason}"
+release = "Die Einstellung ließ sich nicht speichern."
+setup = "Was zum Diktieren fehlt, ließ sich nicht prüfen."
+
 [console.tool]
 steps = "Schritte des Subagents"
 step_count = "Schritte: {count}"

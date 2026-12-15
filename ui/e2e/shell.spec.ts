@@ -132,7 +132,7 @@ test('a conversation whose process ended', async ({ page }) => {
     .first()
     .click();
 
-  await expect(page.getByRole('status')).toContainText('wurde beendet');
+  await expect(page.getByRole('status').filter({ hasText: 'wurde beendet' })).toBeVisible();
   await expect(page).toHaveScreenshot('console-process-ended.png');
 });
 
@@ -427,4 +427,56 @@ test('a conversation nobody has written in yet shows the departure board', async
 
   await expect(page.getByText('Schon gewusst?')).toBeVisible();
   await expect(page).toHaveScreenshot('conversation-empty.png');
+});
+
+test('setting up dictation from the Tower menu', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Diktieren …' }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Diktieren' });
+  const load = dialog.getByRole('button', { name: /q5_0.* laden/ });
+  await expect(load).toBeVisible();
+  await expect(page).toHaveScreenshot('dictation-setup.png');
+
+  await dialog.getByRole('button', { name: 'Arbeitsspeicher freigeben: Nie' }).click();
+  await expect(page).toHaveScreenshot('dictation-setup-release.png');
+  await page.getByRole('option', { name: 'Nach 10 Minuten' }).click();
+
+  // Space, let go on the button, must not press it again.
+  await dialog.getByRole('button', { name: 'Taste ändern: Strg+Leertaste' }).click();
+  await page.keyboard.press('Alt+Space');
+  await expect(dialog.getByRole('button', { name: 'Taste ändern: Alt+Leertaste' })).toHaveText(
+    'Alt+Leertaste',
+  );
+
+  await load.click();
+  await expect(dialog.getByRole('button', { name: /q5_0.* löschen/ })).toBeVisible();
+  await expect(page).toHaveScreenshot('dictation-setup-model.png');
+});
+
+test('dictating into the message, as long as the key is held', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Moment. Danke');
+  await field.press('Home');
+  for (let step = 0; step < 8; step += 1) await field.press('ArrowRight');
+  // The time of the recording stands still.
+  await page.clock.install();
+
+  await page.keyboard.down('Control');
+  await page.keyboard.down('Space');
+
+  await expect(page.getByText('Ich höre zu')).toBeVisible();
+  await expect(page).toHaveScreenshot('dictation.png');
+
+  await page.keyboard.up('Space');
+  await page.keyboard.up('Control');
+  await expect(field).toHaveValue('Moment. Schau dir bitte noch die Tests an. Danke');
+
+  // The browser takes it back like something typed.
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(field).toHaveValue('Moment. Danke');
 });

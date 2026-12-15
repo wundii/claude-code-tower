@@ -8,6 +8,7 @@ use crate::accounts::Accounts;
 use crate::api::AppShell;
 use crate::claude_process::ClaudeLauncher;
 use crate::conversation::Entry;
+use crate::dictation::Dictation;
 use crate::editor::{Editor, EditorError};
 use crate::environment::Environment;
 use crate::file_system::FileSystem;
@@ -34,6 +35,7 @@ use crate::window_size::{KeptWindowSize, WindowSize};
 
 mod accounts;
 mod composer;
+mod dictation;
 mod files;
 mod search;
 mod usage;
@@ -61,6 +63,8 @@ pub struct Core {
     claude_folder: PathBuf,
     window_size: KeptWindowSize,
     templates: KeptTemplates,
+    /// Not there where nothing can be recorded, e.g. in tests.
+    dictation: Option<Dictation>,
 }
 
 /// Everything outside of Tower the core reaches for. The bridge hands in the real things,
@@ -159,6 +163,7 @@ impl Core {
             editor,
             file_system,
             claude_folder,
+            dictation: None,
         })
     }
 
@@ -517,9 +522,12 @@ impl Core {
         self.window_size.save(self.file_system.as_ref());
     }
 
-    /// Ends all processes of Claude Code, for when Tower quits.
+    /// Ends all processes Tower started, for when it quits.
     pub fn end_processes(&self) {
         self.sessions.end_processes();
+        if let Some(dictation) = &self.dictation {
+            dictation.end();
+        }
     }
 
     /// Answers a request for a permission.

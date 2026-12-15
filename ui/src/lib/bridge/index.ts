@@ -8,6 +8,10 @@ import { createExampleBridge } from './example';
 import { commands } from './generated/bindings';
 import { listen, TauriEvent } from '@tauri-apps/api/event';
 import type {
+  Dictated,
+  DictationSetup,
+  Release,
+  SpeechModel,
   ImageAttachment,
   Template,
   SlashCommand,
@@ -35,6 +39,14 @@ import type {
 } from './generated/bindings';
 
 export type {
+  Dictated,
+  DictationError,
+  DictationSetup,
+  ModelChoice,
+  ModelError,
+  Release,
+  SpeechModel,
+  EngineProblem,
   AttachmentError,
   ImageAttachment,
   SendError,
@@ -306,6 +318,39 @@ export interface Bridge {
    * relative to the project folder where the file lies in it.
    */
   mentionFiles(projectPath: string, paths: string[]): Promise<string>;
+  /** Opens the microphone for a dictation. Rejects with a `DictationError`. */
+  startDictation(): Promise<void>;
+  /**
+   * Closes the microphone and answers what was said, once it is recognized. Rejects with a
+   * `DictationError`.
+   */
+  stopDictation(heldMilliseconds: number): Promise<Dictated>;
+  /** Gives up the dictation that is under way, if there is one. */
+  cancelDictation(): Promise<void>;
+  /** Calls `listener` when the microphone of a dictation gives sound. */
+  onDictationListening(listener: () => void): void;
+  /** Calls `listener` with how loud the microphone is, from 0 to 1. */
+  onDictationLevel(listener: (level: number) => void): void;
+  /** Calls `listener` when the recording is as long as it can get. */
+  onDictationFull(listener: () => void): void;
+  /** What dictation has and what it lacks. Rejects with a `DictationError`. */
+  loadDictationSetup(): Promise<DictationSetup>;
+  /**
+   * Loads a speech model from the net and recognizes with it from then on. Takes minutes;
+   * rejects with a `ModelError`.
+   */
+  loadSpeechModel(model: SpeechModel): Promise<void>;
+  /** Stops loading the speech model, if it is under way. */
+  cancelSpeechModel(): Promise<void>;
+  /** Recognizes with this model from now on. Rejects if that cannot be stored. */
+  chooseSpeechModel(model: SpeechModel): Promise<void>;
+  /** Removes a speech model. Rejects with a `ModelError`. */
+  removeSpeechModel(model: SpeechModel): Promise<void>;
+  /** Calls `listener` with how far the model is loaded, in percent. At 100 it is checked. */
+  onSpeechModelProgress(listener: (percent: number) => void): void;
+  /** Sets how long after the last dictation the model leaves the memory. Rejects if it cannot
+   * be stored. */
+  setDictationRelease(release: Release): Promise<void>;
   /** The user's templates for messages, in the order they were added. */
   listTemplates(): Promise<Template[]>;
   /** Keeps the text under the name. Answers all templates; rejects with a `TemplateError`. */
@@ -439,6 +484,37 @@ const tauriBridge: Bridge = {
     await commands.checkImage(mediaType, bytes, already);
   },
   mentionFiles: (projectPath, paths) => commands.mentionFiles(projectPath, paths),
+  startDictation: async () => {
+    await commands.startDictation();
+  },
+  stopDictation: (heldMilliseconds) => commands.stopDictation(heldMilliseconds),
+  cancelDictation: () => commands.cancelDictation(),
+  onDictationListening: (listener) => {
+    void listen('dictation-listening', () => listener());
+  },
+  onDictationLevel: (listener) => {
+    void listen<number>('dictation-level', (event) => listener(event.payload));
+  },
+  onDictationFull: (listener) => {
+    void listen('dictation-full', () => listener());
+  },
+  loadDictationSetup: () => commands.loadDictationSetup(),
+  loadSpeechModel: async (model) => {
+    await commands.loadSpeechModel(model);
+  },
+  cancelSpeechModel: () => commands.cancelSpeechModel(),
+  chooseSpeechModel: async (model) => {
+    await commands.chooseSpeechModel(model);
+  },
+  removeSpeechModel: async (model) => {
+    await commands.removeSpeechModel(model);
+  },
+  onSpeechModelProgress: (listener) => {
+    void listen<number>('dictation-model-progress', (event) => listener(event.payload));
+  },
+  setDictationRelease: async (release) => {
+    await commands.setDictationRelease(release);
+  },
   listTemplates: () => commands.listTemplates(),
   addTemplate: (name, text) => commands.addTemplate(name, text),
   renameTemplate: (name, newName) => commands.renameTemplate(name, newName),

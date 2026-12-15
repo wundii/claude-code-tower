@@ -10,6 +10,8 @@
   import { insertedAt, pasteLabel, withTemplate } from './composer.svelte';
   import ComposerAttachments from './ComposerAttachments.svelte';
   import ComposerDropTarget from './ComposerDropTarget.svelte';
+  import { spaced, type DictationState } from './dictation.svelte';
+  import DictationControl from './DictationControl.svelte';
   import type { Translate } from './i18n';
   import InputHistoryPopup from './InputHistoryPopup.svelte';
   import {
@@ -48,6 +50,7 @@
     modes = [],
     search = new SessionSearchState(),
     aside = false,
+    dictation,
   }: {
     sessions: SessionsState;
     terminals: TerminalsState;
@@ -59,6 +62,8 @@
     search?: SessionSearchState;
     /** Another view of the session is shown in place of the conversation (spec 0019). */
     aside?: boolean;
+    /** The dictation into the message. Without it there is no microphone. */
+    dictation?: DictationState;
   } = $props();
 
   let scroller = $state<HTMLDivElement>();
@@ -208,6 +213,30 @@
       field?.setSelectionRange(caret, caret);
     });
   }
+
+  /** Puts what was dictated where the caret stands, in the session it was spoken for. */
+  function insertDictated(text: string, sessionId: string) {
+    if (!field || sessionId !== sessions.selectedId) {
+      sessions.addToDraft(sessionId, text);
+      return;
+    }
+
+    const { value, selectionStart, selectionEnd } = field;
+    const added = spaced(text, value.slice(0, selectionStart), value.slice(selectionEnd));
+    field.focus();
+    // As if it was typed, so Ctrl+Z takes it back. Nothing else reaches the browser's own
+    // history of a field.
+    const typed = document.execCommand?.('insertText', false, added) ?? false;
+    if (!typed) insertIntoDraft(added);
+  }
+
+  $effect(() => {
+    const listening = dictation;
+    if (!listening) return;
+
+    listening.take = insertDictated;
+    return () => (listening.take = null);
+  });
 
   /** An image from the clipboard goes along with the message; a large text becomes a placeholder. */
   function onPaste(event: ClipboardEvent) {
@@ -576,7 +605,7 @@
         {#if session?.state === 'yourTurn' && session.suggestion !== null}
           <QuickAnswers {t} onSend={(answer) => void run(answer)} />
         {/if}
-        <div class="card">
+        <div class="card" class:dictating={dictation?.recording}>
           {#if session}
             <ComposerAttachments
               composer={sessions.composer}
@@ -614,6 +643,9 @@
               />
             {/if}
             <div class="actions">
+              {#if session && dictation && !aside}
+                <DictationControl {dictation} sessionId={session.id} {t} />
+              {/if}
               {#if session}
                 <button
                   type="button"
@@ -883,6 +915,11 @@
   .card:focus-within {
     border-color: var(--color-brand-secondary-end);
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-secondary-end) 45%, transparent);
+  }
+
+  .card.dictating {
+    border-color: var(--color-brand-highlight);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--color-brand-highlight) 30%, transparent);
   }
 
   textarea {

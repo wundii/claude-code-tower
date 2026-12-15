@@ -11,6 +11,7 @@ pub mod claude_question;
 pub mod claude_stream;
 pub mod composer;
 pub mod conversation;
+pub mod dictation;
 pub mod editor;
 pub mod environment;
 pub mod file_system;

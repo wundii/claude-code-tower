@@ -2,6 +2,7 @@
 // changes in memory. For the browser, tests and screenshots (ADR 0008).
 
 import type {
+  DictationSetup,
   DiscardError,
   FileDiff,
   SessionActivity,
@@ -82,6 +83,12 @@ export const EXAMPLE_MOST_IMAGE_BYTES = 3_700_000;
 
 /** The name of the window event that plays files dragged over the example's window. */
 export const EXAMPLE_DRAG_EVENT = 'tower-example-drag';
+
+/** What the example understands, whatever is said. */
+export const EXAMPLE_DICTATED = 'Schau dir bitte noch die Tests an.';
+
+/** How loud the example's microphone is. */
+const EXAMPLE_LEVEL = 0.8;
 
 /** The templates the example starts with. */
 export const EXAMPLE_TEMPLATES: Template[] = [
@@ -165,6 +172,31 @@ export function createExampleBridge(
   const renewedListeners: ((formerId: string, session: Session) => void)[] = [];
   const conversationListeners: ((change: ConversationChange) => void)[] = [];
   const terminalListeners: ((sessionId: string, bytes: Uint8Array) => void)[] = [];
+  let dictationSetup: DictationSetup = {
+    install: null,
+    notOffered: [],
+    models: [
+      {
+        model: 'turboQ5',
+        name: 'Whisper large-v3-turbo (q5_0)',
+        megabytes: 574,
+        there: false,
+        chosen: true,
+      },
+      {
+        model: 'turboQ8',
+        name: 'Whisper large-v3-turbo (q8_0)',
+        megabytes: 874,
+        there: false,
+        chosen: false,
+      },
+    ],
+    device: null,
+    npuUnused: false,
+    release: 'never',
+  };
+  const dictationListeners: (() => void)[] = [];
+  const levelListeners: ((level: number) => void)[] = [];
   let newSessions = 0;
   // The files of the example sessions and their diffs; discarding a change alters them.
   const sessionFiles = new Map<string, SessionFiles>(
@@ -711,6 +743,61 @@ export function createExampleBridge(
         )
         .map((path) => (/\s/.test(path) ? `@"${path}" ` : `@${path} `))
         .join(''),
+
+    // No microphone: it hears at once, and always the same.
+    startDictation: async () => {
+      dictationListeners.forEach((listener) => listener());
+      levelListeners.forEach((listener) => listener(EXAMPLE_LEVEL));
+    },
+
+    stopDictation: async () => ({ kind: 'text', text: EXAMPLE_DICTATED }),
+
+    cancelDictation: async () => {},
+
+    onDictationListening: (listener) => {
+      dictationListeners.push(listener);
+    },
+
+    onDictationLevel: (listener) => {
+      levelListeners.push(listener);
+    },
+
+    onDictationFull: () => {},
+
+    loadDictationSetup: async () => ({ ...dictationSetup }),
+
+    loadSpeechModel: async (model) => {
+      const models = dictationSetup.models.map((choice) => ({
+        ...choice,
+        there: choice.there || choice.model === model,
+        chosen: choice.model === model,
+      }));
+      dictationSetup = { ...dictationSetup, models };
+    },
+
+    cancelSpeechModel: async () => {},
+
+    chooseSpeechModel: async (model) => {
+      const models = dictationSetup.models.map((choice) => ({
+        ...choice,
+        chosen: choice.model === model,
+      }));
+      dictationSetup = { ...dictationSetup, models };
+    },
+
+    removeSpeechModel: async (model) => {
+      const models = dictationSetup.models.map((choice) => ({
+        ...choice,
+        there: choice.there && choice.model !== model,
+      }));
+      dictationSetup = { ...dictationSetup, models };
+    },
+
+    onSpeechModelProgress: () => {},
+
+    setDictationRelease: async (release) => {
+      dictationSetup = { ...dictationSetup, release };
+    },
 
     listTemplates: async () => [...templates],
 

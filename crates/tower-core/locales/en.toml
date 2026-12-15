@@ -100,6 +100,82 @@ stop_label = "Stop the turn, subagents included (Ctrl+X)"
 placeholder = "Message to Claude …"
 send = "Send"
 
+[dictation]
+start = "Dictate (hold {key})"
+opening = "Opening the microphone …"
+listening = "Listening"
+recognizing = "Recognizing …"
+hold = "Hold to dictate"
+nothing = "Nothing understood"
+
+[dictation.error]
+no_recorder = "There is no program to record with. Install the package pipewire-bin."
+recorder = "The recording could not be started: {reason}"
+no_signal = "The microphone gives no sound. Is it connected and switched on?"
+not_installed = "There is no program to recognize speech with. Install the package whisper.cpp."
+model_missing = "The speech model is missing."
+failed = "The speech could not be recognized: {reason}"
+
+[dictation.key]
+control = "Ctrl"
+alt = "Alt"
+shift = "Shift"
+meta = "Super"
+space = "Space"
+
+[dictation.setup]
+menu = "Dictation …"
+title = "Dictation"
+intro = "Hold {key} and speak. Recognition runs on this computer, recordings never leave it."
+install = "A program is still missing. Run this command in a terminal:"
+not_offered = "Your system offers no package for {packages}, so dictation does not work here yet. Ubuntu has all that is needed from version 26.04 on. If the package list is outdated, “sudo apt update” helps."
+model = "Speech model"
+model_load_label = "Load {name}"
+model_installed = "installed"
+model_remove_label = "Delete {name}"
+model_load = "Load"
+model_loading = "Loading … {percent} %"
+model_checking = "Checking …"
+model_remove = "Delete"
+model_ready = "The speech model is loaded, you can dictate."
+key_title = "Key"
+key_hint = "Click the key to choose another."
+key_waiting = "If nothing arrives, the system uses the key itself. Escape cancels."
+key_press = "Press a key …"
+key_change = "Change the key: {key}"
+key_reset = "Reset"
+device_title = "Runs on"
+npu_unused = "This computer has an NPU, but it is not set up: FastFlowLM or its model whisper-v3:turbo is missing. It is not required, Tower would only use it as a fallback."
+release_title = "Free the memory"
+release_hint = "While the model stays loaded, recognition starts at once."
+
+[dictation.setup.key_refused]
+plain = "This key writes text. Use it with Ctrl, Alt or Super, or use a function key."
+taken = "This key already does something else."
+
+[dictation.setup.model_hint]
+turbo_q5 = "{size} MB, recommended"
+turbo_q8 = "{size} MB"
+
+[dictation.setup.device]
+npu = "NPU"
+graphics = "Graphics unit"
+cpu = "CPU, which is slow"
+unknown = "Shows with the first dictation"
+
+[dictation.setup.release]
+never = "Never"
+one_minute = "After 1 minute"
+ten_minutes = "After 10 minutes"
+one_hour = "After 1 hour"
+
+[dictation.setup.error]
+no_loader = "There is no program to load it with. Install the package curl."
+damaged = "The loaded file is damaged and was discarded. Try again."
+model = "That did not work with the speech model: {reason}"
+release = "The setting could not be stored."
+setup = "What dictation lacks could not be checked."
+
 [console.tool]
 steps = "Steps of the subagent"
 step_count = "Steps: {count}"

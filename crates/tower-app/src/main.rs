@@ -15,8 +15,12 @@ mod generated;
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use tauri::{Emitter, LogicalSize, Manager, RunEvent, Window, WindowEvent};
+use tauri::{AppHandle, Emitter, LogicalSize, Manager, RunEvent, Window, WindowEvent};
 use tower_core::claude_process::ClaudeCommand;
+use tower_core::dictation::{
+    AptPackages, DictationOutside, ModelFiles, NpuSpeech, SystemRecorder, ThreadTimer,
+    WhisperSpeech, speech_folder,
+};
 use tower_core::editor::PhpStorm;
 use tower_core::environment::ProcessEnvironment;
 use tower_core::file_system::LocalFileSystem;
@@ -54,6 +58,25 @@ fn keep_window_size(window: &Window, event: &WindowEvent) {
     }
 }
 
+/// The microphone and the speech engines. The graphics unit goes first: it holds the model
+/// in a third of the memory the NPU takes (ADR 0017).
+fn dictation(app: &AppHandle) -> DictationOutside {
+    let folder = speech_folder(&ProcessEnvironment).unwrap_or_default();
+
+    DictationOutside {
+        recorder: Arc::new(SystemRecorder),
+        engines: vec![
+            Arc::new(WhisperSpeech::new(folder.clone())),
+            Arc::new(NpuSpeech::default()),
+        ],
+        model: Arc::new(ModelFiles::new(folder)),
+        packages: Arc::new(AptPackages),
+        events: Arc::new(events::WindowEvents::new(app.clone())),
+        timer: Arc::new(ThreadTimer),
+        file_system: Arc::new(LocalFileSystem),
+    }
+}
+
 fn main() -> ExitCode {
     let bridge = commands::bridge();
     let result = tauri::Builder::default()
@@ -73,7 +96,8 @@ fn main() -> ExitCode {
                 now: Arc::new(commands::now_seconds),
             };
             let core = Core::start(&ProcessEnvironment, outside, env!("CARGO_PKG_VERSION"))?
-                .with_wall_clock(Arc::new(local_clock()));
+                .with_wall_clock(Arc::new(local_clock()))
+                .with_dictation(dictation(app.handle()));
             // A Tower started with `make dev` says so at its name.
             let core = if cfg!(debug_assertions) {
                 core.in_development()

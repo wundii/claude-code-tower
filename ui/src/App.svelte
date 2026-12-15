@@ -26,6 +26,9 @@
   import PopupMenu from './lib/PopupMenu.svelte';
   import ProjectList from './lib/ProjectList.svelte';
   import type { SessionsState } from './lib/sessions.svelte';
+  import type { DictationState } from './lib/dictation.svelte';
+  import DictationSetupDialog from './lib/DictationSetupDialog.svelte';
+  import type { DictationSetupState } from './lib/dictationSetup.svelte';
   import type { TerminalsState } from './lib/terminals.svelte';
   import type { SessionFilesState } from './lib/sessionFiles.svelte';
   import SidebarRail from './lib/SidebarRail.svelte';
@@ -79,6 +82,8 @@
     collapsedProjects,
     textSize,
     windowFrame,
+    dictation,
+    dictationSetup,
     kept = KEEPS_NOTHING,
   }: {
     shell: AppShell;
@@ -115,6 +120,9 @@
     collapsedProjects: CollapsedProjectsState;
     textSize: TextSizeState;
     windowFrame: WindowFrame;
+    dictation?: DictationState;
+    /** What dictation needs, in its dialog. Without it the menu does not offer it. */
+    dictationSetup?: DictationSetupState;
     /** Where the UI keeps things of the display across restarts. */
     kept?: Kept;
   } = $props();
@@ -299,6 +307,9 @@
         { label: t('timeline.title.all'), run: () => void timeline.openAll() },
         { label: t('search.all.title'), run: () => globalSearch.open() },
         { label: t('accounts.manage'), run: () => void accounts.show() },
+        ...(dictationSetup
+          ? [{ label: t('dictation.setup.menu'), run: () => void dictationSetup.show() }]
+          : []),
         {
           label: collapsed ? t('sidebar.expand') : t('sidebar.collapse'),
           run: () => collapse(!collapsed),
@@ -469,6 +480,7 @@
               {search}
               {t}
               aside={views.view !== 'conversation'}
+              {dictation}
             />
             {#if views.view !== 'conversation'}
               {#key views.view}
@@ -595,6 +607,9 @@
 {/if}
 {#if accounts.shown}
   <AccountsDialog {accounts} {t} />
+{/if}
+{#if dictationSetup?.shown}
+  <DictationSetupDialog state={dictationSetup} {t} />
 {/if}
 {#if sessions.closingId !== null}
   <ConfirmDialog

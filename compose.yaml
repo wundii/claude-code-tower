@@ -57,6 +57,8 @@ services:
       - ${HOME}:${HOME}
       - ${XDG_RUNTIME_DIR:-/run/user/1000}/${WAYLAND_DISPLAY:-wayland-0}:/run/user/${UID:-1000}/${WAYLAND_DISPLAY:-wayland-0}
       - ${XDG_RUNTIME_DIR:-/run/user/1000}/bus:/run/user/${UID:-1000}/bus
+      # Das Mikrofon, zum Diktieren
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pipewire-0:/run/user/${UID:-1000}/pipewire-0
     network_mode: host
     # Sonst blockiert AppArmor die D-Bus-Session (Desktop-Portal, Benachrichtigungen)
     security_opt:

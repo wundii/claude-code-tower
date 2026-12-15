@@ -3,6 +3,7 @@
   import type { Locale } from './bridge';
   import type { Translate } from './i18n';
   import type { NewSessionState } from './newSession.svelte';
+  import SelectMenu from './SelectMenu.svelte';
 
   let { dialog, t, locale }: { dialog: NewSessionState; t: Translate; locale: Locale } = $props();
 
@@ -53,17 +54,15 @@
       </div>
 
       {#if dialog.accounts.length > 1}
-        <label class="account">
+        <div class="account">
           <span>{t('accounts.pick')}</span>
-          <select
+          <SelectMenu
+            label={t('accounts.pick')}
+            options={dialog.accounts.map(({ name }) => ({ value: name, label: name }))}
             value={pickedAccount}
-            onchange={(event) => void dialog.pickAccount(event.currentTarget.value)}
-          >
-            {#each dialog.accounts as account (account.name)}
-              <option value={account.name}>{account.name}</option>
-            {/each}
-          </select>
-        </label>
+            onPick={(name) => void dialog.pickAccount(name)}
+          />
+        </div>
       {/if}
 
       <button
@@ -188,18 +187,6 @@
     font-size: 12px;
     font-weight: 500;
     color: var(--color-text-muted);
-  }
-
-  select {
-    min-width: 0;
-    max-width: 280px;
-    padding: 6px 8px;
-    font: inherit;
-    font-size: 13px;
-    color: var(--color-text-strong);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
   }
 
   .close {

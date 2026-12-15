@@ -40,4 +40,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 USER dev
 
+# Diktieren in der Dev-App (Spec 0022): Aufnahme, Erkennung und der Weg über die Grafikeinheit.
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        pipewire-bin whisper.cpp libggml0-backend-vulkan mesa-vulkan-drivers \
+    && rm -rf /var/lib/apt/lists/*
+USER dev
+
 WORKDIR /workspace

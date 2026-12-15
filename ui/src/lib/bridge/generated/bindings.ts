@@ -158,6 +158,27 @@ export const commands = {
 	checkImage: (mediaType: string, bytes: number, already: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("check_image", { mediaType, bytes, already }, options),
 	/**  The text that mentions the files in a message to a session of the project. */
 	mentionFiles: (projectPath: string, paths: string[], options?: InvokeOptions) => __TAURI_INVOKE<string>("mention_files", { projectPath, paths }, options),
+	/**  Opens the microphone for a dictation. */
+	startDictation: (options?: InvokeOptions) => __TAURI_INVOKE<null>("start_dictation", undefined, options),
+	/**  Closes the microphone and answers what was said, once it is recognized. */
+	stopDictation: (heldMilliseconds: number, options?: InvokeOptions) => __TAURI_INVOKE<Dictated>("stop_dictation", { heldMilliseconds }, options),
+	/**  Gives up the dictation that is under way, if there is one. */
+	cancelDictation: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_dictation", undefined, options),
+	/**  What dictation has and what it lacks. */
+	loadDictationSetup: (options?: InvokeOptions) => __TAURI_INVOKE<DictationSetup_Serialize>("load_dictation_setup", undefined, options),
+	/**
+	 *  Loads a speech model from the net, recognizes with it from then on and answers then. The progress comes as
+	 *  the event `dictation-model-progress`.
+	 */
+	loadSpeechModel: (model: SpeechModel, options?: InvokeOptions) => __TAURI_INVOKE<null>("load_speech_model", { model }, options),
+	/**  Stops loading the speech model, if it is under way. */
+	cancelSpeechModel: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_speech_model", undefined, options),
+	/**  Recognizes with this speech model from now on. */
+	chooseSpeechModel: (model: SpeechModel, options?: InvokeOptions) => __TAURI_INVOKE<null>("choose_speech_model", { model }, options),
+	/**  Removes a speech model. */
+	removeSpeechModel: (model: SpeechModel, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_speech_model", { model }, options),
+	/**  Sets how long after the last dictation the speech model leaves the memory. */
+	setDictationRelease: (release: Release, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_dictation_release", { release }, options),
 	/**  The user's templates, in the order they were added. */
 	listTemplates: (options?: InvokeOptions) => __TAURI_INVOKE<Template[]>("list_templates", undefined, options),
 	/**  Keeps the text as a template under the name and returns all templates. */
@@ -350,6 +371,74 @@ export type Decision =
 /**  The session stopped before the user decided. */
 "dropped";
 
+/**  What a model computes on. */
+export type Device = "npu" | "graphics" | "cpu";
+
+/**  What became of a recording. */
+export type Dictated = { kind: "text"; text: string } | 
+/**  Nobody spoke, or nothing was understood. */
+{ kind: "nothing" } | 
+/**  The key was not held, only pressed. */
+{ kind: "tooShort" } | 
+/**  The user gave it up meanwhile. */
+{ kind: "cancelled" };
+
+/**  Why dictation does not work. */
+export type DictationError = 
+/**  A recording or a recognition is still under way (A8). */
+{ kind: "busy" } | 
+/**  There is no recording to end. */
+{ kind: "notRecording" } | 
+/**  The system has no program to record with. */
+{ kind: "noRecorder" } | 
+/**  A program or the speech model is missing; [`DictationSetup`] says what (E1, E3). */
+{ kind: "notSetUp" } | 
+/**  The recorder did not start. */
+{ kind: "recorderFailed"; reason: string } | 
+/**  The microphone gives no sound, or there is none (F1). */
+{ kind: "noSignal" } | 
+/**  No engine recognized the speech (F2), with what kept each of them from it. */
+{ kind: "notRecognized"; problems: EngineProblem[] };
+
+/**  What dictation has and what it lacks, for the dialog that sets it up. */
+export type DictationSetup = DictationSetup_Serialize | DictationSetup_Deserialize;
+
+/**  What dictation has and what it lacks, for the dialog that sets it up. */
+export type DictationSetup_Deserialize = {
+	/**
+	 *  The command that installs the missing programs. `None` if none is missing or the
+	 *  system offers none of them.
+	 */
+	install?: string | null,
+	/**  The missing programs the system has no package for (E6). */
+	notOffered: string[],
+	/**  All speech models, also those that are not loaded. */
+	models: ModelChoice[],
+	/**  What the last model in memory computed on. `None` before the first dictation. */
+	device?: Device | null,
+	/**  The computer has an NPU that Tower cannot use yet (W3). */
+	npuUnused: boolean,
+	release: Release,
+};
+
+/**  What dictation has and what it lacks, for the dialog that sets it up. */
+export type DictationSetup_Serialize = {
+	/**
+	 *  The command that installs the missing programs. `None` if none is missing or the
+	 *  system offers none of them.
+	 */
+	install: string | null,
+	/**  The missing programs the system has no package for (E6). */
+	notOffered: string[],
+	/**  All speech models, also those that are not loaded. */
+	models: ModelChoice[],
+	/**  What the last model in memory computed on. `None` before the first dictation. */
+	device: Device | null,
+	/**  The computer has an NPU that Tower cannot use yet (W3). */
+	npuUnused: boolean,
+	release: Release,
+};
+
 /**  Why a file could not be put back. */
 export type DiscardError = 
 /**  Tower has no session with this id. */
@@ -391,6 +480,30 @@ export type EditorColors = {
 export type EditorError = 
 /**  The editor could not be started; `reason` is what the system said. */
 { kind: "notStarted"; reason: string };
+
+/**  Why a way to recognize speech is not usable. */
+export type EngineError = 
+/**  The computer does not have what the engine runs on. */
+{ kind: "noDevice" } | 
+/**  The program is not installed. */
+{ kind: "notInstalled" } | 
+/**  The program is there, its speech model is not. */
+{ kind: "modelMissing" } | 
+/**  It did not start, or it did not answer. */
+{ kind: "failed"; reason: string };
+
+/**  One way to recognize speech. */
+export type EngineKind = 
+/**  `FastFlowLM` on the NPU of an AMD Ryzen AI */
+"npu" | 
+/**  whisper.cpp on the graphics unit or the CPU */
+"whisper";
+
+/**  What kept one engine from recognizing speech. */
+export type EngineProblem = {
+	engine: EngineKind,
+	error: EngineError,
+};
 
 /**  One entry of a conversation. */
 export type Entry = Entry_Serialize | Entry_Deserialize;
@@ -661,6 +774,33 @@ export type Limit = {
 /**  A language Tower has a catalog for. For the UI it is the two-letter language code. */
 export type Locale = "de" | "en";
 
+/**  A speech model as the dialog shows it. */
+export type ModelChoice = {
+	model: SpeechModel,
+	name: string,
+	megabytes: number,
+	/**  It has been loaded from the net. */
+	there: boolean,
+	/**  The one that recognizes. */
+	chosen: boolean,
+};
+
+/**  Why a model could not be loaded or removed. */
+export type ModelError = 
+/**  It is being loaded already. */
+{ kind: "busy" } | 
+/**  The user gave it up. */
+{ kind: "cancelled" } | 
+/**  The system has no program to load it with. */
+{ kind: "noLoader" } | 
+/**  What came is not the model. */
+{ kind: "damaged" } | 
+/**  The net, the disk or something else did not go along. */
+{ kind: "failed"; reason: string };
+
+/**  The settings could not be written. Nothing has changed. */
+export type NotStored = null;
+
 /**  What kind of change a note tells. */
 export type NoteKind = 
 /**  Tower can do something new. */
@@ -860,6 +1000,11 @@ export type QuestionOption = {
 	label: string,
 	description: string,
 };
+
+/**  How long after the last dictation the model is freed (W5). */
+export type Release = 
+/**  Not before Tower ends. */
+"never" | "oneMinute" | "tenMinutes" | "oneHour";
 
 /**  One change of a release, as its notes tell it. */
 export type ReleaseNote = {
@@ -1330,6 +1475,14 @@ export type Speaker =
 /**  The title of the session. */
 "title";
 
+/**
+ *  The speech models the user can choose from. They differ in how far their numbers are
+ *  shortened.
+ */
+export type SpeechModel = 
+/**  The smallest. In the measurement of spec 0022 the others wrote no better. */
+"turboQ5" | "turboQ8";
+
 /**  One stash of a repository. */
 export type Stash = Stash_Serialize | Stash_Deserialize;
 
@@ -1586,7 +1739,31 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "console.tool.step_count" | "sidebar.collapse" | "sidebar.expand" | 
 /**  Takes `{limit}` and `{percent}`. */
-"usage.ring" | "console.notice.turn_stopped" | "console.composer.stop" | "console.composer.stop_label" | "console.background.title" | "console.background.stop" | "console.tool.stop_task" | "timeline.title.all" | 
+"usage.ring" | "console.notice.turn_stopped" | 
+/**  Label of the button that records as long as it is held. */
+"dictation.start" | 
+/**  The microphone is opened but gives no sound yet. */
+"dictation.opening" | 
+/**  The microphone gives sound. */
+"dictation.listening" | 
+/**  The speech is being turned into text. */
+"dictation.recognizing" | 
+/**  The key or button was only pressed, not held. */
+"dictation.hold" | 
+/**  Nobody spoke. */
+"dictation.nothing" | 
+/**  No program to record with. */
+"dictation.error.no_recorder" | 
+/**  The recorder did not start. */
+"dictation.error.recorder" | 
+/**  Only silence came from the system, not even noise. */
+"dictation.error.no_signal" | 
+/**  No speech engine is installed. */
+"dictation.error.not_installed" | 
+/**  The engine has no model. */
+"dictation.error.model_missing" | 
+/**  The engine did not start or answer. */
+"dictation.error.failed" | "dictation.key.control" | "dictation.key.alt" | "dictation.key.shift" | "dictation.key.meta" | "dictation.key.space" | "dictation.setup.key_title" | "dictation.setup.key_hint" | "dictation.setup.key_waiting" | "dictation.setup.key_press" | "dictation.setup.key_change" | "dictation.setup.key_reset" | "dictation.setup.key_refused.plain" | "dictation.setup.key_refused.taken" | "dictation.setup.menu" | "dictation.setup.title" | "dictation.setup.intro" | "dictation.setup.install" | "dictation.setup.not_offered" | "dictation.setup.model" | "dictation.setup.model_load_label" | "dictation.setup.model_hint.turbo_q5" | "dictation.setup.model_hint.turbo_q8" | "dictation.setup.model_installed" | "dictation.setup.model_remove_label" | "dictation.setup.model_load" | "dictation.setup.model_loading" | "dictation.setup.model_checking" | "dictation.setup.model_remove" | "dictation.setup.model_ready" | "dictation.setup.device_title" | "dictation.setup.device.npu" | "dictation.setup.device.graphics" | "dictation.setup.device.cpu" | "dictation.setup.device.unknown" | "dictation.setup.npu_unused" | "dictation.setup.release_title" | "dictation.setup.release_hint" | "dictation.setup.release.never" | "dictation.setup.release.one_minute" | "dictation.setup.release.ten_minutes" | "dictation.setup.release.one_hour" | "dictation.setup.error.no_loader" | "dictation.setup.error.damaged" | "dictation.setup.error.model" | "dictation.setup.error.release" | "dictation.setup.error.setup" | "console.composer.stop" | "console.composer.stop_label" | "console.background.title" | "console.background.stop" | "console.tool.stop_task" | "timeline.title.all" | 
 /**  Takes `{title}`. */
 "stashes.origin" | "timeline.search" | "timeline.no_match" | 
 /**  Takes `{shown}` and `{total}`. */

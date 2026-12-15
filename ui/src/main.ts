@@ -1,7 +1,10 @@
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { AccountsState } from './lib/accounts.svelte';
-import { createBridge } from './lib/bridge';
+import { createBridge, type DictationError } from './lib/bridge';
+import { DictationState, dictationErrorText } from './lib/dictation.svelte';
+import { DictationKeyState } from './lib/dictationKey.svelte';
+import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
@@ -75,6 +78,27 @@ const terminals = new TerminalsState(bridge, createXtermScreen, (error) => {
       : t('terminal.error.not_started', { reason: failure.reason ?? failure.kind ?? '' }),
   );
 });
+// What the user holds to dictate is the UI's own to keep.
+const dictationKey = new DictationKeyState(kept);
+const dictationSetup = new DictationSetupState(
+  bridge,
+  (problem) => {
+    if (problem === null) toasts.show('success', t('dictation.setup.model_ready'));
+    else toasts.show('error', setupProblemText(t, problem));
+  },
+  dictationKey,
+);
+const dictation = new DictationState(
+  bridge,
+  (error) => {
+    // Something is missing: the dialog says what and helps (spec 0022, E1).
+    if ((error as DictationError).kind === 'notSetUp') void dictationSetup.show();
+    const text = dictationErrorText(t, error);
+    if (text !== null) toasts.show('error', text);
+  },
+  (text, sessionId) => sessions.addToDraft(sessionId, text),
+  dictationKey,
+);
 const usage = new UsageState(bridge, (account, error) =>
   toasts.show('error', usageErrorText(t, account, error)),
 );
@@ -155,6 +179,8 @@ export default mount(App, {
     collapsedProjects,
     textSize,
     windowFrame: bridge,
+    dictation,
+    dictationSetup,
     kept,
   },
 });

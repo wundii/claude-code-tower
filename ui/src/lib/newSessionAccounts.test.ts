@@ -41,7 +41,7 @@ describe('the account of a new session', () => {
     await dialog.open(project);
 
     expect(await screen.findByText(t('sessions.new.fresh.title'))).toBeTruthy();
-    expect(screen.queryByLabelText(t('accounts.pick'))).toBeNull();
+    expect(screen.queryByText(t('accounts.pick'))).toBeNull();
   });
 
   it('can be picked once there is more than one, with the main one picked first', async () => {
@@ -49,9 +49,10 @@ describe('the account of a new session', () => {
 
     await dialog.open(project);
 
-    const choice = (await screen.findByLabelText(t('accounts.pick'))) as HTMLSelectElement;
-    expect(choice.value).toBe('main');
-    expect([...choice.options].map((option) => option.value)).toEqual(['main', 'arbeit']);
+    const name = `${t('accounts.pick')}: main`;
+    await fireEvent.click(await screen.findByRole('button', { name }));
+    const options = screen.getAllByRole('option').map((option) => option.textContent.trim());
+    expect(options).toEqual(['main', 'arbeit']);
   });
 
   it('shows the earlier sessions of the picked account', async () => {
@@ -59,8 +60,9 @@ describe('the account of a new session', () => {
     await dialog.open(project);
     expect(dialog.sessions.length).toBeGreaterThan(0);
 
-    const choice = await screen.findByLabelText(t('accounts.pick'));
-    await fireEvent.change(choice, { target: { value: 'arbeit' } });
+    const name = `${t('accounts.pick')}: main`;
+    await fireEvent.click(await screen.findByRole('button', { name }));
+    await fireEvent.click(screen.getByRole('option', { name: 'arbeit' }));
 
     expect(await screen.findByText(t('sessions.new.resume.empty'))).toBeTruthy();
     expect(dialog.account).toBe('arbeit');
