@@ -20,7 +20,7 @@ import { TextSizeState } from './lib/textSize.svelte';
 import { SessionViewState } from './lib/sessionView.svelte';
 import { ViewListWidthState } from './lib/viewListWidth.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
-import { SessionFilesState } from './lib/sessionFiles.svelte';
+import { passes, SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionsState } from './lib/sessions.svelte';
 import { StashesState } from './lib/stashes.svelte';
 import { TimelineState } from './lib/timeline.svelte';
@@ -460,6 +460,28 @@ describe('App', () => {
     ).toBe('true');
     expect(await screen.findByRole('region', { name: t('timeline.open') })).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('counts at the tab of the files what is not committed, with the conversation shown', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(await screen.findByText('Welche Befehle hat das Makefile?'));
+    const listed = await createExampleBridge().loadSessionFiles(all.sessions.selectedId!);
+    const count = (listed?.files ?? []).filter((file) => passes(file, 'uncommitted')).length;
+    const tabs = within(screen.getByRole('group', { name: t('views.label') }));
+    const files = tabs.getByRole('button', { name: t('files.open') });
+
+    expect(count).toBeGreaterThan(0);
+    await waitFor(() =>
+      expect(document.getElementById(files.getAttribute('aria-describedby')!)?.textContent).toBe(
+        t('views.uncommitted', { count: `${count}` }),
+      ),
+    );
+    expect(files.querySelector('.count')?.textContent).toBe(`${count}`);
+    expect(
+      tabs.getByRole('button', { name: t('views.conversation') }).getAttribute('aria-pressed'),
+    ).toBe('true');
   });
 
   it('shows the command of a change of the timeline in the commands', async () => {

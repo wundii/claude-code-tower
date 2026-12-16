@@ -338,6 +338,7 @@
     "views.commands_empty": "Diese Session hat noch keinen Befehl ausgeführt.",
     "views.commands_loading": "Befehle laden …",
     "views.news": "Neues",
+    "views.uncommitted": "{count} nicht committet",
     "views.show_in_files": "In Dateien zeigen",
     "views.show_command": "Befehl zeigen",
     "views.resize": "Breite der Liste ändern, mit den Pfeiltasten oder durch Ziehen",

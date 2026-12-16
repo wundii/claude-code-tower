@@ -748,6 +748,8 @@ pub enum TextKey {
     ViewsCommandsLoading,
     #[serde(rename = "views.news")]
     ViewsNews,
+    #[serde(rename = "views.uncommitted")]
+    ViewsUncommitted,
     #[serde(rename = "views.show_in_files")]
     ViewsShowInFiles,
     #[serde(rename = "views.show_command")]
@@ -1411,7 +1413,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 622] = [
+    pub const ALL: [TextKey; 623] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1747,6 +1749,7 @@ impl TextKey {
         TextKey::ViewsCommandsEmpty,
         TextKey::ViewsCommandsLoading,
         TextKey::ViewsNews,
+        TextKey::ViewsUncommitted,
         TextKey::ViewsShowInFiles,
         TextKey::ViewsShowCommand,
         TextKey::ViewsResize,
@@ -2377,6 +2380,7 @@ impl TextKey {
             TextKey::ViewsCommandsEmpty => "views.commands_empty",
             TextKey::ViewsCommandsLoading => "views.commands_loading",
             TextKey::ViewsNews => "views.news",
+            TextKey::ViewsUncommitted => "views.uncommitted",
             TextKey::ViewsShowInFiles => "views.show_in_files",
             TextKey::ViewsShowCommand => "views.show_command",
             TextKey::ViewsResize => "views.resize",

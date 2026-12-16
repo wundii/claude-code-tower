@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: Am Reiter „Dateien“ steht klein, wie viele Dateien nicht committet sind
+
 ## [0.12.0] - 2026-12-16
 
 - feat: Branches und Tags lassen sich im Git-Log mit einem Stern als Favoriten markieren; sie stehen dann ganz oben im Baum

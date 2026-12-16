@@ -312,6 +312,10 @@
   // files change without the session, too.
   const shownId = $derived(sessions.selectedId);
   const shownView = $derived(views.view);
+  /** How many files of the shown session are not committed, for the tab of the files. */
+  const uncommittedCount = $derived(
+    sessionFiles.sessionId === shownId ? sessionFiles.countOf('uncommitted') : 0,
+  );
 
   $effect(() => {
     void shownId;
@@ -323,8 +327,8 @@
 
       const title = session.title ?? t('sessions.untitled');
       if (view === 'timeline') void sessionTimeline.openSession(session, title);
-      if (view !== 'timeline' && view !== 'files') return;
 
+      // Always read: the tab of the files counts what is not committed.
       if (sessionFiles.sessionId !== session.id) void sessionFiles.open(session, title);
       else if (view === 'files') void sessionFiles.refresh();
     });
@@ -384,7 +388,7 @@
   onfocus={() => {
     void projects.load();
     void usage.load();
-    if (views.view === 'files') void sessionFiles.refresh();
+    if (sessions.selected !== null) void sessionFiles.refresh();
     void gitLog.refresh();
   }}
   onkeydown={onShortcut}
@@ -589,11 +593,20 @@
                 <button
                   type="button"
                   aria-pressed={views.view === view}
+                  aria-describedby={view === 'files' && uncommittedCount > 0
+                    ? 'uncommitted-files'
+                    : undefined}
                   onclick={() => views.show(view)}
                 >
                   {t(VIEW_TEXTS[view])}
                   {#if view === 'conversation' && views.conversationHasNews}
                     <span class="news" role="img" aria-label={t('views.news')}></span>
+                  {/if}
+                  {#if view === 'files' && uncommittedCount > 0}
+                    <span class="count" aria-hidden="true">{uncommittedCount}</span>
+                    <span id="uncommitted-files" hidden>
+                      {t('views.uncommitted', { count: `${uncommittedCount}` })}
+                    </span>
                   {/if}
                 </button>
               {/each}
@@ -1164,6 +1177,20 @@
   }
 
   /* Something new in the conversation while another view is shown. */
+  .count {
+    display: inline-block;
+    min-width: 16px;
+    padding: 0 4px;
+    margin-left: 5px;
+    font-size: 0.75em;
+    line-height: 16px;
+    text-align: center;
+    vertical-align: middle;
+    color: var(--color-text-muted);
+    background: var(--color-surface-line);
+    border-radius: 8px;
+  }
+
   .news {
     display: inline-block;
     width: 7px;
