@@ -7,6 +7,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - feat: Am Reiter „Dateien“ steht klein, wie viele Dateien nicht committet sind
+- fix: Ordner in den Dateibäumen von Git-Log und „Dateien“ gehen auch nach mehrmaligem Auf- und Zuklappen weiter auf und zu
 
 ## [0.12.0] - 2026-12-16
 

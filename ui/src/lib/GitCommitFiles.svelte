@@ -1,6 +1,5 @@
 <script lang="ts">
   // The files that differ in what is picked in the history, as a tree (spec 0021, C2).
-  import { SvelteSet } from 'svelte/reactivity';
   import type { CommitFile } from './bridge';
   import { fileTree, type TreeRow } from './fileTree';
   import GitLineCounts from './GitLineCounts.svelte';
@@ -19,17 +18,21 @@
     t: Translate;
   } = $props();
 
-  const closed = new SvelteSet<string>();
+  // A new list on each change: a `SvelteSet` that is run through stopped telling about
+  // changes after a few clicks in Tower's window, and the tree no longer opened or closed.
+  let closed = $state.raw<string[]>([]);
   const tree = $derived(fileTree(files, (file) => file.path));
+  /** The rows outside closed folders. */
+  const rows = $derived(tree.filter((row) => !hidden(row)));
 
   function toggle(path: string) {
-    if (!closed.delete(path)) closed.add(path);
+    closed = closed.includes(path) ? closed.filter((folder) => folder !== path) : [...closed, path];
   }
 
   function hidden(row: TreeRow<CommitFile>): boolean {
     const path = row.kind === 'folder' ? row.path.slice(0, -1) : row.file.path;
 
-    return [...closed].some((folder) => path.startsWith(folder) && path !== folder.slice(0, -1));
+    return closed.some((folder) => path.startsWith(folder) && path !== folder.slice(0, -1));
   }
 
   type Look = { tone: 'made' | 'changed' | 'gone' | 'moved'; letter: string; text: string };
@@ -50,38 +53,36 @@
 </script>
 
 <ul>
-  {#each tree as row (row.kind === 'folder' ? `folder ${row.path}` : row.file.path)}
-    {#if !hidden(row)}
-      <li style:--depth={row.depth}>
-        {#if row.kind === 'folder'}
-          <button
-            type="button"
-            class="view-row folder"
-            aria-expanded={!closed.has(row.path)}
-            onclick={() => toggle(row.path)}
-          >
-            <svg class="chevron" aria-hidden="true" width="8" height="8" viewBox="0 0 8 8">
-              <path d="M2 1l3.5 3L2 7" fill="none" stroke="currentColor" stroke-width="1.4" />
-            </svg>
-            <span class="grow">{row.name}</span>
-          </button>
-        {:else}
-          {@const look = lookOf(row.file)}
-          <button
-            type="button"
-            class="view-row file {look.tone}"
-            title="{row.file.path} – {look.text}"
-            aria-current={row.file.path === current}
-            onclick={() => onPick(row.file)}
-          >
-            <span class="letter" aria-hidden="true">{look.letter}</span>
-            <span class="name grow">{row.name}</span>
-            <span class="view-spoken">{look.text}</span>
-            <GitLineCounts file={row.file} />
-          </button>
-        {/if}
-      </li>
-    {/if}
+  {#each rows as row (row.kind === 'folder' ? `folder ${row.path}` : row.file.path)}
+    <li style:--depth={row.depth}>
+      {#if row.kind === 'folder'}
+        <button
+          type="button"
+          class="view-row folder"
+          aria-expanded={!closed.includes(row.path)}
+          onclick={() => toggle(row.path)}
+        >
+          <svg class="chevron" aria-hidden="true" width="8" height="8" viewBox="0 0 8 8">
+            <path d="M2 1l3.5 3L2 7" fill="none" stroke="currentColor" stroke-width="1.4" />
+          </svg>
+          <span class="grow">{row.name}</span>
+        </button>
+      {:else}
+        {@const look = lookOf(row.file)}
+        <button
+          type="button"
+          class="view-row file {look.tone}"
+          title="{row.file.path} – {look.text}"
+          aria-current={row.file.path === current}
+          onclick={() => onPick(row.file)}
+        >
+          <span class="letter" aria-hidden="true">{look.letter}</span>
+          <span class="name grow">{row.name}</span>
+          <span class="view-spoken">{look.text}</span>
+          <GitLineCounts file={row.file} />
+        </button>
+      {/if}
+    </li>
   {/each}
 </ul>
 

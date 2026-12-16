@@ -8,7 +8,6 @@
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
   import FileChange from './FileChange.svelte';
-  import { SvelteSet } from 'svelte/reactivity';
   import { fileTree, type TreeRow } from './fileTree';
   import type { Translate } from './i18n';
   import PopupMenu from './PopupMenu.svelte';
@@ -120,17 +119,19 @@
   }
 
   /** The folders the user closed, by their path in the tree. */
-  let closed = new SvelteSet<string>();
+  // A new list on each change: a `SvelteSet` that is run through stopped telling about
+  // changes after a few clicks in Tower's window, and the tree no longer opened or closed.
+  let closed = $state.raw<string[]>([]);
 
   function toggle(path: string) {
-    if (!closed.delete(path)) closed.add(path);
+    closed = closed.includes(path) ? closed.filter((folder) => folder !== path) : [...closed, path];
   }
 
   /** Whether the row lies in a folder that is closed. */
   function hidden(row: TreeRow<SessionFile>): boolean {
     const path = row.kind === 'folder' ? row.path.slice(0, -1) : row.file.shownPath;
 
-    return [...closed].some((folder) => path.startsWith(folder) && path !== folder.slice(0, -1));
+    return closed.some((folder) => path.startsWith(folder) && path !== folder.slice(0, -1));
   }
 
   /** The files the filter lets through, as a tree from the project folder on. */
@@ -216,7 +217,7 @@
                 <button
                   type="button"
                   class="view-row folder"
-                  aria-expanded={!closed.has(row.path)}
+                  aria-expanded={!closed.includes(row.path)}
                   onclick={() => toggle(row.path)}
                 >
                   <svg
