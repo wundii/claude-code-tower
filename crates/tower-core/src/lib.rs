@@ -35,6 +35,7 @@ pub mod pdf;
 pub mod plugin_updates;
 pub mod programs;
 pub mod project;
+pub mod project_files;
 pub mod resume;
 pub mod running_sessions;
 pub mod session;

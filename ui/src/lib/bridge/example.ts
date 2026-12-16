@@ -49,6 +49,7 @@ import exampleSearch from './generated/example-search.json';
 import exampleSessionFiles from './generated/example-session-files.json';
 import exampleSessionSources from './generated/example-session-sources.json';
 import { exampleGitLog } from './exampleGitLog';
+import { exampleProjectFiles, exampleProjectView } from './exampleProjectFiles';
 import type { Bridge, FileDrag } from '.';
 
 /** The only example project that has earlier sessions. */
@@ -782,6 +783,9 @@ export function createExampleBridge(
         return { kind: 'text', path, language: '', text: EXAMPLE_PRICES, shortened: false };
       }
 
+      const ofProject = exampleProjectView(path);
+      if (ofProject) return ofProject;
+
       return { ...exampleFile, path: path.startsWith('/') ? path : exampleFile.path } as FileView;
     },
 
@@ -983,6 +987,10 @@ export function createExampleBridge(
         atWork: session.state === 'working' || session.state === 'needsYou',
       };
     },
+
+    ...exampleProjectFiles((sessionId) =>
+      (sessionFiles.get(sessionId)?.files ?? []).map((file) => file.shownPath),
+    ),
 
     // A session without example sources took nothing from the web.
     loadSessionSources: async (sessionId) =>

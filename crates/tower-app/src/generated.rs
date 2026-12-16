@@ -18,6 +18,7 @@ use tower_core::file_system::MemoryFileSystem;
 use tower_core::git_changes::FileDiff;
 use tower_core::git_stash::{FakeGit, Stash, StashContent};
 use tower_core::programs::RecordingPrograms;
+use tower_core::project_files::{ProjectEntryKind, ProjectTree};
 use tower_core::resume::search::SearchResult;
 use tower_core::resume::{TimelineEntry, ToolCall};
 use tower_core::running_sessions::FixedRunningSessions;
@@ -560,7 +561,7 @@ fn example_git_changes(git: &mut FakeGit) {
     git.answer(&["rev-parse", "--show-prefix"], "\n");
     git.answer(
         &["status", "--porcelain=v1", "-z", "--ignored"],
-        " M README.md\0 D notizen.txt\0?? assets/skizze.svg\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0!! target/\0",
+        " M README.md\0 M CHANGELOG.md\0 D notizen.txt\0?? assets/skizze.svg\0?? docs/befehle.md\0?? ui/src/lib/ProjectList.test.ts\0!! target/\0",
     );
     git.answer(
         &["status", "--porcelain=v1", "-z", "--untracked-files=all"],
@@ -634,6 +635,10 @@ fn example_files_of_sessions(files: &MemoryFileSystem) {
             format!("{EXAMPLE_WORK}/claude-code-tower/assets/{name}"),
             picture,
         );
+    }
+
+    for (path, text) in EXAMPLE_PROJECT_FILES {
+        files.add_file(format!("{EXAMPLE_WORK}/claude-code-tower/{path}"), text);
     }
 
     let edit = |id: &str, tool: &str, path: &str| {
@@ -868,6 +873,98 @@ fn example_session_files() -> String {
 #[test]
 fn generated_example_session_files_are_up_to_date() {
     assert_up_to_date("example-session-files.json", &example_session_files());
+}
+
+/// More files of the first example project, for its tree and the search in it. Invented.
+const EXAMPLE_PROJECT_FILES: [(&str, &str); 8] = [
+    (".gitignore", "target/\nnode_modules/\n"),
+    (
+        "Cargo.toml",
+        "[workspace]\nresolver = \"3\"\nmembers = [\"crates/*\"]\n",
+    ),
+    (
+        "crates/tower-core/src/lib.rs",
+        "//! The core of Tower.\n\npub mod limits;\npub mod usage;\n",
+    ),
+    (
+        "crates/tower-core/src/limits.rs",
+        "//! The limits of an account.\n\nuse crate::usage::Limit;\n\n/// The limits that count for a session.\npub struct Limits {\n    pub window: Limit,\n    pub week: Limit,\n}\n\nimpl Limits {\n    /// The limit that is used up first.\n    pub fn tightest(&self) -> &Limit {\n        if self.window.percent() > self.week.percent() {\n            &self.window\n        } else {\n            &self.week\n        }\n    }\n}\n",
+    ),
+    ("crates/tower-core/src/usage.rs", EXAMPLE_FILE),
+    (
+        "docs/adr/0001-kern-und-oberflaeche.md",
+        "# Kern und Oberfläche\n\nDer Kern rechnet, die Oberfläche zeigt.\n\n## Folgen\n\n- Ein Limit berechnet nur der Kern.\n- Die Oberfläche bekommt fertige Werte.\n",
+    ),
+    (
+        "ui/src/App.svelte",
+        "<script lang=\"ts\">\n  import UsageRing from './lib/UsageRing.svelte';\n</script>\n\n<UsageRing />\n",
+    ),
+    (
+        "ui/src/lib/UsageRing.svelte",
+        "<script lang=\"ts\">\n  // How much of a limit is used, as a ring.\n  let { limit } = $props();\n</script>\n\n<svg class:full={limit.percent >= 80}></svg>\n",
+    ),
+];
+
+/// The first example project as the tree and the search of the files read it.
+#[derive(serde::Serialize)]
+struct ExampleProjectFiles {
+    /// Every folder, without what Git ignores.
+    plain: ProjectTree,
+    /// Every folder with everything in it.
+    all: ProjectTree,
+    /// The text files as the viewer gets them, by their path from the project folder on.
+    views: BTreeMap<String, tower_core::file_view::FileView>,
+}
+
+fn example_project_files() -> String {
+    let core = example_core();
+    let views = EXAMPLE_PROJECT_FILES
+        .iter()
+        .map(|(path, _)| *path)
+        .chain(["docs/befehle.md"])
+        .map(|path| {
+            let whole = format!("{EXAMPLE_WORK}/claude-code-tower/{path}");
+            (path.to_string(), core.file_view(None, &whole))
+        })
+        .collect();
+
+    pretty_json(&ExampleProjectFiles {
+        plain: whole_example_project(&core, false),
+        all: whole_example_project(&core, true),
+        views,
+    })
+}
+
+/// All folders of the first example project, also those in the middle of a chain.
+fn whole_example_project(core: &Core, with_ignored: bool) -> ProjectTree {
+    let mut paths = vec![String::new()];
+    let mut read = 0;
+    while read < paths.len() {
+        let tree = core
+            .project_tree("beispiel-1", &paths[read..=read], with_ignored)
+            .expect("the session is there");
+        read += 1;
+        for entry in tree.folders.iter().flat_map(|folder| &folder.entries) {
+            if entry.kind != ProjectEntryKind::Folder {
+                continue;
+            }
+            let ends = entry.path.match_indices('/').map(|(at, _)| at);
+            for end in ends.chain([entry.path.len()]) {
+                let path = entry.path[..end].to_string();
+                if !paths.contains(&path) {
+                    paths.push(path);
+                }
+            }
+        }
+    }
+
+    core.project_tree("beispiel-1", &paths, with_ignored)
+        .expect("the session is there")
+}
+
+#[test]
+fn generated_example_project_files_are_up_to_date() {
+    assert_up_to_date("example-project-files.json", &example_project_files());
 }
 
 /// Compares the file with what the core generates now, or writes it if asked to.

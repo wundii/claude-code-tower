@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearMarks, firstMatchInView, firstPlace, HIT_ATTRIBUTE, markHits } from './searchMarks';
+import {
+  clearMarks,
+  clearTextMarks,
+  firstMatchInView,
+  firstPlace,
+  HIT_ATTRIBUTE,
+  markHits,
+  markText,
+} from './searchMarks';
 
 /** A conversation as the console draws it: one element per entry. */
 function conversation(...entries: string[]): HTMLElement {
@@ -151,5 +159,27 @@ describe('firstMatchInView', () => {
 
   it('starts at the first place without hits', () => {
     expect(firstMatchInView(placed(0, []), [])).toBe(0);
+  });
+});
+
+describe('markText', () => {
+  it('marks every place in a code, however its colours cut it', () => {
+    const [code] = conversation('<i>pub</i> <b>fn</b> main\nPUB FN rest').children;
+    const painted = fakeHighlights();
+
+    markText(code!, ' pub fn ');
+    expect(texts(painted, 'tower-file-search')).toEqual(['pub fn', 'PUB FN']);
+
+    clearTextMarks();
+    expect(painted.has('tower-file-search')).toBe(false);
+  });
+
+  it('finds the places behind a letter that grows in lower case', () => {
+    const [code] = conversation('İ limit').children;
+    const painted = fakeHighlights();
+
+    markText(code!, 'LIMIT');
+
+    expect(texts(painted, 'tower-file-search')).toEqual(['limit']);
   });
 });

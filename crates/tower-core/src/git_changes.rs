@@ -5,6 +5,7 @@
 //! from that folder on and taken by their letters (`--literal-pathspecs`), so a file named
 //! `*.rs` never stands for every Rust file.
 
+use std::collections::HashMap;
 use std::fmt;
 use std::path::Path;
 
@@ -100,8 +101,10 @@ impl std::error::Error for DiscardError {}
 /// The files of a folder that differ from the last commit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GitStatus {
-    /// `None` if the folder is in no repository.
-    changed: Option<Vec<ChangedPath>>,
+    /// The changed and ignored paths from the folder on that was asked about. Git names a
+    /// folder it does not know instead of every file in it; that one ends in `/`. `None` if
+    /// the folder is in no repository.
+    changed: Option<HashMap<String, GitState>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -118,19 +121,17 @@ impl GitStatus {
             return GitState::NoRepository;
         };
 
-        changed
-            .iter()
-            .find(|entry| entry.covers(path))
-            .map_or(GitState::Unchanged, |entry| entry.state)
+        let folders = path.match_indices('/').map(|(at, _)| &path[..=at]);
+        std::iter::once(path)
+            .chain(folders)
+            .find_map(|known| changed.get(known))
+            .copied()
+            .unwrap_or(GitState::Unchanged)
     }
-}
 
-impl ChangedPath {
-    fn covers(&self, path: &str) -> bool {
-        // Git names an untracked folder instead of every file in it.
-        let is_folder = self.path.ends_with('/');
-
-        self.path == path || (is_folder && path.starts_with(&self.path))
+    /// The folder that was asked about is in a repository.
+    pub fn in_repository(&self) -> bool {
+        self.changed.is_some()
     }
 }
 
@@ -200,7 +201,13 @@ pub fn status(git: &dyn GitRunner, folder: &Path) -> GitStatus {
     let changed = run(git, folder, &PREFIX).and_then(|prefix| {
         let entries = run(git, folder, &STATUS)?;
 
-        Some(parse_status(&entries, prefix.trim_end_matches('\n')))
+        let mut changed = HashMap::new();
+        for entry in parse_status(&entries, prefix.trim_end_matches('\n')) {
+            // A file that was taken out of the index has a second entry: the first counts.
+            changed.entry(entry.path).or_insert(entry.state);
+        }
+
+        Some(changed)
     });
 
     GitStatus { changed }

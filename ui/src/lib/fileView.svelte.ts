@@ -30,6 +30,8 @@ export class FileViewState {
   view = $state<FileView | undefined>(undefined);
   /** The lines to show first, or `null` to begin at the start. */
   place = $state<LinePlace | null>(null);
+  /** A Markdown file is shown as its source instead of as the document it describes. */
+  asSource = $state(false);
   /** The page of the PDF that is shown, counted from 1. */
   page = $state(1);
   /** The file of the PDF that is picked in its list, by its place there. */
@@ -66,6 +68,36 @@ export class FileViewState {
     await this.#show(path, projectPath, place, { origins: [], page: 1, picked: null });
   }
 
+  /** Goes to another place of the file, which is read only if it is not shown already. */
+  async goTo(path: string, projectPath: string | null, place: LinePlace | null): Promise<void> {
+    if (this.path !== path || this.#asked !== path || this.view?.kind !== 'text') {
+      await this.open(path, projectPath, place);
+      return;
+    }
+
+    this.place = place;
+    this.asSource = place !== null;
+  }
+
+  /** Reads the shown file again, as it may have changed. It stays in sight meanwhile. */
+  async reload(): Promise<void> {
+    const path = this.path;
+    if (path === null || this.origin !== null) return;
+
+    const view = await this.#bridge.loadFile(path, this.projectPath);
+    if (this.path !== path || this.#asked !== path || this.origin !== null) return;
+    // The same content is not drawn anew: a PDF would begin at its first page.
+    if (JSON.stringify(view) !== JSON.stringify(this.view)) this.view = view;
+  }
+
+  /** Shows no file any more, also not the PDF the last one lay in. */
+  clear(): void {
+    this.origins = [];
+    this.path = null;
+    this.view = undefined;
+    this.#asked = null;
+  }
+
   /** Shows a PDF with one of its files picked in the list. */
   async openWithFile(path: string, projectPath: string | null, picked: number): Promise<void> {
     await this.#show(path, projectPath, null, { origins: [], page: 1, picked });
@@ -96,6 +128,8 @@ export class FileViewState {
     this.path = path;
     this.projectPath = projectPath;
     this.place = place;
+    // Only the source has lines.
+    this.asSource = place !== null;
     this.origins = pdf.origins;
     this.page = pdf.page;
     this.picked = pdf.picked;

@@ -2,21 +2,12 @@
   // A file to look at, in place of the console: its text with line numbers, coloured like in
   // an editor, or the picture it is. A Markdown file is shown as the document it describes; its
   // source is one click away. Tower only shows files; it never changes them.
-  import AnswerText from './AnswerText.svelte';
   import type { Locale } from './bridge';
-  import CodeBlock from './CodeBlock.svelte';
+  import FileContent from './FileContent.svelte';
   import type { FileViewState } from './fileView.svelte';
-  import { splitFrontMatter } from './frontMatter';
   import type { Translate } from './i18n';
-  import ImageView from './ImageView.svelte';
-  import { findPlace } from './linePlace';
-  import { provideImages } from './markdownImages';
-  import PdfView from './PdfView.svelte';
 
   let { file, locale, t }: { file: FileViewState; locale: Locale; t: Translate } = $props();
-
-  // A document shows the pictures it names.
-  provideImages((source) => file.loadImage(source));
 
   const view = $derived(file.view);
   // While the text is on its way, the path that was asked for stands in.
@@ -31,32 +22,6 @@
   const folder = $derived(origin ? '' : path.slice(0, path.length - name.length));
 
   const isMarkdown = $derived(view?.kind === 'text' && view.language === 'markdown');
-  /** A Markdown file opens as a document. */
-  let asSource = $state(false);
-  const document = $derived(view?.kind === 'text' ? splitFrontMatter(view.text) : null);
-
-  /** The lines to begin at, where they are in the file now. */
-  const marked = $derived(
-    view?.kind === 'text' && file.place !== null ? findPlace(view.text, file.place) : null,
-  );
-  let body = $state<HTMLDivElement>();
-
-  // Only the source has lines.
-  $effect(() => {
-    if (file.place !== null) asSource = true;
-  });
-
-  // Brings the lines into view, with some of what stands before them. Not with
-  // `scrollIntoView`: it would scroll the place the viewer slides into, too.
-  $effect(() => {
-    if (marked === null || !body || (isMarkdown && !asSource)) return;
-
-    const lines = body.querySelector('.marked');
-    if (!lines) return;
-
-    const above = lines.getBoundingClientRect().top - body.getBoundingClientRect().top;
-    body.scrollTop += above - body.clientHeight / 4;
-  });
 
   let backButton = $state<HTMLButtonElement>();
 
@@ -92,10 +57,10 @@
     {/if}
     {#if isMarkdown}
       <div class="views" role="group" aria-label={t('file.view_label')}>
-        <button type="button" aria-pressed={!asSource} onclick={() => (asSource = false)}>
+        <button type="button" aria-pressed={!file.asSource} onclick={() => (file.asSource = false)}>
           {t('file.preview')}
         </button>
-        <button type="button" aria-pressed={asSource} onclick={() => (asSource = true)}>
+        <button type="button" aria-pressed={file.asSource} onclick={() => (file.asSource = true)}>
           {t('file.source')}
         </button>
       </div>
@@ -120,47 +85,7 @@
     {/if}
   </header>
 
-  <div
-    bind:this={body}
-    class="body"
-    class:source={!isMarkdown || asSource}
-    class:still={view?.kind === 'image' || view?.kind === 'pdf'}
-  >
-    {#if view?.kind === 'image'}
-      <ImageView
-        picture={view}
-        {locale}
-        {t}
-        onShow={(shown) => void file.open(shown, file.projectPath)}
-        loadThumb={(shown) => file.loadPicture(shown)}
-      />
-    {:else if view?.kind === 'pdf'}
-      {#key view}
-        <PdfView pdf={view} {file} {locale} {t} />
-      {/key}
-    {:else if view?.kind === 'text' && isMarkdown && !asSource && document}
-      <article class="document">
-        {#if document.frontMatter !== null}
-          <div class="front-matter" aria-label={t('file.front_matter')}>
-            <CodeBlock code={document.frontMatter} language="yaml" {t} />
-          </div>
-        {/if}
-        <AnswerText text={document.body} {t} />
-      </article>
-      {#if view.shortened}
-        <p>{t('file.shortened')}</p>
-      {/if}
-    {:else if view?.kind === 'text'}
-      <CodeBlock code={view.text} language={view.language} numbered {marked} {t} />
-      {#if view.shortened}
-        <p>{t('file.shortened')}</p>
-      {/if}
-    {:else if view?.kind === 'missing'}
-      <p>{t('file.missing')}</p>
-    {:else if view?.kind === 'notText'}
-      <p>{t('file.not_text')}</p>
-    {/if}
-  </div>
+  <FileContent {file} {locale} {t} onShow={(shown) => void file.open(shown, file.projectPath)} />
 </section>
 
 <style>
@@ -269,15 +194,6 @@
     background: color-mix(in srgb, var(--color-brand-secondary) 26%, transparent);
   }
 
-  .document {
-    max-width: 820px;
-    padding: 22px 28px 40px;
-  }
-
-  .front-matter {
-    margin-bottom: 18px;
-  }
-
   h2 {
     margin: 0;
     font-family: var(--font-code);
@@ -297,27 +213,5 @@
     /* A long path loses its start, not the folder the file is in. */
     direction: rtl;
     text-align: left;
-  }
-
-  .body {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-  }
-
-  /* A picture fills the room and moves in it; nothing scrolls. */
-  .body.still {
-    overflow: hidden;
-  }
-
-  /* The code fills the view: no frame of its own. */
-  .body.source :global(.block) {
-    border: 0;
-    border-radius: 0;
-  }
-
-  p {
-    margin: 16px;
-    color: var(--color-editor-text);
   }
 </style>

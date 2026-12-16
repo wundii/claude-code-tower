@@ -4,12 +4,14 @@
 // discarded.
 
 import type { Bridge, FileDiff, GitState, Session, SessionFile } from './bridge';
+import { FileViewState, type PdfNews } from './fileView.svelte';
+import { ProjectTreeState } from './projectTree.svelte';
 
 /** What the list is narrowed to: what the branch changed, what is not committed, and what the
- *  session changed or read. */
-export type FileFilter = 'branch' | 'uncommitted' | 'changed' | 'read';
+ *  session changed or read. `project` is the whole project folder, file by file. */
+export type FileFilter = 'branch' | 'uncommitted' | 'changed' | 'read' | 'project';
 
-/** Until the user picks one, the first of these filters with a file is used. */
+/** Until the user picks one, the first of these filters with a file is used, or else the project. */
 const FIRST_FILTERS: FileFilter[] = ['uncommitted', 'changed', 'branch', 'read'];
 
 /** What Git says of a file that differs from the last commit and is not ignored. */
@@ -35,6 +37,9 @@ export function passes(file: SessionFile, filter: FileFilter): boolean {
       return onlyRead(file);
     case 'changed':
       return !byGitOnly(file) && !onlyRead(file);
+    case 'project':
+      // Its files come from the tree, not from the list.
+      return false;
   }
 }
 
@@ -65,6 +70,13 @@ export class SessionFilesState {
   /** The filter in use since the user picked it or a file in it. */
   #picked = $state<FileFilter | null>(null);
 
+  /** All files of the project, for the filter of that name. */
+  readonly tree: ProjectTreeState;
+  /** What the file picked in the tree holds. */
+  readonly content: FileViewState;
+  /** The detail of a file of the tree shows how it differs instead of what it holds. */
+  showDiff = $state(false);
+
   readonly #bridge: Bridge;
   readonly #reportError: () => void;
   /** The state the session had when its files were last read. */
@@ -72,10 +84,17 @@ export class SessionFilesState {
   /** Counts the diffs asked for: only the last one is shown. */
   #asked = 0;
 
-  /** `reportError` is called when a change could not be discarded. */
-  constructor(bridge: Bridge, reportError: () => void = () => {}) {
+  /** `reportError` is called when a change could not be discarded, `tell` with what became of
+   *  a file of a PDF. */
+  constructor(
+    bridge: Bridge,
+    reportError: () => void = () => {},
+    tell: (news: PdfNews) => void = () => {},
+  ) {
     this.#bridge = bridge;
     this.#reportError = reportError;
+    this.tree = new ProjectTreeState(bridge);
+    this.content = new FileViewState(bridge, tell);
   }
 
   /** The files that are listed: all of them, or all but the ones Git ignores. */
@@ -88,7 +107,9 @@ export class SessionFilesState {
     if (this.#picked !== null && (this.#picked !== 'branch' || this.branchStart !== null)) {
       return this.#picked;
     }
-    return FIRST_FILTERS.find((filter) => this.countOf(filter) > 0) ?? 'changed';
+    const first = FIRST_FILTERS.find((filter) => this.countOf(filter) > 0);
+
+    return first ?? (this.loaded ? 'project' : 'uncommitted');
   }
 
   /** The files the filter lets through. */
@@ -109,6 +130,14 @@ export class SessionFilesState {
     return this.list.find((file) => file.path === this.selectedPath) ?? null;
   }
 
+  /** The file picked in the tree differs from the last commit, so there is a diff to show. */
+  get differs(): boolean {
+    const path = this.#inProject(this.selectedPath);
+    const git = path === null ? null : (this.tree.entryOf(path)?.git ?? null);
+
+    return git !== null && UNCOMMITTED.includes(git);
+  }
+
   /** Shows the files of the session, with the first one of the filter selected. */
   async open(session: Session, title: string): Promise<void> {
     this.sessionId = session.id;
@@ -123,6 +152,9 @@ export class SessionFilesState {
     this.diff = undefined;
     this.asking = null;
     this.#seenState = session.state;
+    this.showDiff = false;
+    this.content.clear();
+    this.tree.show(session.id);
 
     await this.#load();
   }
@@ -139,13 +171,50 @@ export class SessionFilesState {
   /** Reads the files again, as they may have changed outside the session, e.g. by hand. */
   async refresh(): Promise<void> {
     await this.#load();
-    await this.#settle();
+    if (this.filter !== 'project') await this.#settle();
   }
 
   /** Narrows the list. The selected file stays if it is still listed. */
   async choose(filter: FileFilter): Promise<void> {
     this.#picked = filter;
-    await this.#settle();
+    if (filter === 'project') await this.#settleInProject(true);
+    else await this.#settle();
+  }
+
+  /** Lists the files Git ignores, too, or leaves them out again. */
+  async toggleIgnored(): Promise<void> {
+    this.showIgnored = !this.showIgnored;
+    if (this.filter === 'project') await this.#settleInProject(false);
+  }
+
+  /** Opens or closes a folder of the project. */
+  async toggleFolder(path: string): Promise<void> {
+    await this.tree.toggle(path, this.showIgnored);
+  }
+
+  /** The user picks a file of the project, named from its folder on. */
+  async pickInProject(path: string): Promise<void> {
+    this.#picked = 'project';
+    this.#startAt(path);
+    await this.#showContent();
+  }
+
+  /** Shows a file of the project from elsewhere, with the tree open down to it, and begins at
+   *  the line if one is given. */
+  async openInProject(path: string, line: number | null = null): Promise<void> {
+    const sessionId = this.sessionId;
+    this.#picked = 'project';
+    this.#startAt(path);
+    this.showDiff = false;
+    this.tree.openTo(path);
+    const content = this.content.open(
+      `${this.projectPath}/${path}`,
+      this.projectPath,
+      line === null ? null : { from: line, lines: [] },
+    );
+    await this.tree.load(this.showIgnored);
+    await content;
+    if (this.sessionId === sessionId) await this.#showDiffOfSelected();
   }
 
   /** The user picks a file of the list. */
@@ -227,7 +296,9 @@ export class SessionFilesState {
     this.atWork = files?.atWork ?? false;
     this.loaded = true;
 
-    if (this.selected === null) {
+    if (this.filter === 'project') {
+      await this.#settleInProject(false);
+    } else if (this.selected === null) {
       await this.#settle();
     } else {
       await this.select(this.selected.path, this.sinceBranch && this.branchStart !== null);
@@ -238,7 +309,8 @@ export class SessionFilesState {
   async #settle(): Promise<void> {
     const sinceBranch = this.filter === 'branch';
     const kept = this.listed.find((file) => file.path === this.selectedPath);
-    if (kept && this.sinceBranch === sinceBranch) return;
+    // Without a diff the file was picked among all of the project.
+    if (kept && this.sinceBranch === sinceBranch && this.diff !== undefined) return;
 
     const next = kept ?? this.listed.at(0);
     if (next) {
@@ -246,5 +318,57 @@ export class SessionFilesState {
     } else {
       this.selectedPath = null;
     }
+  }
+  /** The path from the project folder on, or `null` if the file lies elsewhere. */
+  #inProject(path: string | null): string | null {
+    const folder = `${this.projectPath}/`;
+
+    return path?.startsWith(folder) ? path.slice(folder.length) : null;
+  }
+
+  /** Another file of the project is selected: it begins with what it holds. */
+  #startAt(path: string): void {
+    const whole = `${this.projectPath}/${path}`;
+    if (this.selectedPath !== whole) {
+      this.diff = undefined;
+      this.showDiff = false;
+    }
+    this.selectedPath = whole;
+  }
+
+  /** Reads the tree again and keeps the selected file if it is in there. `reveal` opens the
+   *  folders down to it. */
+  async #settleInProject(reveal: boolean): Promise<void> {
+    const sessionId = this.sessionId;
+    const path = this.#inProject(this.selectedPath);
+    await this.tree.load(this.showIgnored, path);
+    // The user may have gone on while the tree was read.
+    if (this.sessionId !== sessionId || this.filter !== 'project') return;
+    if (path !== this.#inProject(this.selectedPath)) return;
+
+    if (path === null || this.tree.entryOf(path)?.kind !== 'file') {
+      this.selectedPath = null;
+      this.content.clear();
+      return;
+    }
+    if (reveal) {
+      this.tree.openTo(path);
+      this.showDiff = false;
+    }
+    await this.#showContent();
+  }
+
+  /** Reads what the selected file holds, or whether that has changed, and how it differs. */
+  async #showContent(): Promise<void> {
+    const path = this.selectedPath;
+    if (path === null) return;
+
+    if (this.content.path === path) await this.content.reload();
+    else await this.content.open(path, this.projectPath);
+    if (this.selectedPath === path) await this.#showDiffOfSelected();
+  }
+
+  async #showDiffOfSelected(): Promise<void> {
+    if (this.selectedPath !== null && this.differs) await this.select(this.selectedPath);
   }
 }

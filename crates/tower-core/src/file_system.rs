@@ -19,6 +19,23 @@ pub struct FileInfo {
     pub bytes: u64,
 }
 
+/// What lies in a folder: a file or a folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FolderEntry {
+    /// Its name, without the folder.
+    pub name: String,
+    pub kind: EntryKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntryKind {
+    /// A file, or a link to one.
+    File,
+    Folder,
+    /// A link to a folder. Who follows it may go round in circles.
+    LinkedFolder,
+}
+
 /// The file operations Tower needs.
 pub trait FileSystem: Send + Sync {
     /// The file's text, or `None` if there is no such file.
@@ -47,13 +64,32 @@ pub trait FileSystem: Send + Sync {
     /// Fails if the folder exists but cannot be read.
     fn list_files(&self, folder: &Path) -> io::Result<Vec<FileInfo>>;
 
+    /// The files and folders directly in the folder, in no particular order. What is neither,
+    /// like a socket or a link to nothing, is left out.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the folder does not exist or cannot be read.
+    fn list_folder(&self, folder: &Path) -> io::Result<Vec<FolderEntry>>;
+
+    /// The first `max_bytes` of the file as they are.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file cannot be read.
+    fn read_start_bytes(&self, path: &Path, max_bytes: u64) -> io::Result<Vec<u8>>;
+
     /// The first `max_bytes` of the file as text. Bytes that are no text become `�`. For
     /// files that are too big to read whole.
     ///
     /// # Errors
     ///
     /// Fails if the file cannot be read.
-    fn read_start(&self, path: &Path, max_bytes: u64) -> io::Result<String>;
+    fn read_start(&self, path: &Path, max_bytes: u64) -> io::Result<String> {
+        let bytes = self.read_start_bytes(path, max_bytes)?;
+
+        Ok(String::from_utf8_lossy(&bytes).into_owned())
+    }
 
     /// The last `max_bytes` of the file as text, like [`FileSystem::read_start`].
     ///
@@ -125,13 +161,38 @@ impl FileSystem for LocalFileSystem {
         Ok(files)
     }
 
-    fn read_start(&self, path: &Path, max_bytes: u64) -> io::Result<String> {
+    fn list_folder(&self, folder: &Path) -> io::Result<Vec<FolderEntry>> {
+        let mut entries = Vec::new();
+        for entry in std::fs::read_dir(folder)? {
+            let entry = entry?;
+            let file_type = entry.file_type()?;
+            let kind = if file_type.is_dir() {
+                EntryKind::Folder
+            } else if file_type.is_file() {
+                EntryKind::File
+            } else {
+                match std::fs::metadata(entry.path()) {
+                    Ok(target) if target.is_dir() => EntryKind::LinkedFolder,
+                    Ok(target) if target.is_file() => EntryKind::File,
+                    _ => continue,
+                }
+            };
+            entries.push(FolderEntry {
+                name: entry.file_name().to_string_lossy().into_owned(),
+                kind,
+            });
+        }
+
+        Ok(entries)
+    }
+
+    fn read_start_bytes(&self, path: &Path, max_bytes: u64) -> io::Result<Vec<u8>> {
         let mut bytes = Vec::new();
         std::fs::File::open(path)?
             .take(max_bytes)
             .read_to_end(&mut bytes)?;
 
-        Ok(String::from_utf8_lossy(&bytes).into_owned())
+        Ok(bytes)
     }
 
     fn read_end(&self, path: &Path, max_bytes: u64) -> io::Result<String> {
@@ -161,6 +222,7 @@ pub struct MemoryFileSystem {
     files: Mutex<BTreeMap<PathBuf, String>>,
     modified: Mutex<BTreeMap<PathBuf, SystemTime>>,
     folders: Mutex<BTreeSet<PathBuf>>,
+    linked_folders: Mutex<BTreeSet<PathBuf>>,
     read_only: Mutex<bool>,
 }
 
@@ -172,6 +234,11 @@ impl MemoryFileSystem {
     /// Makes the folder exist.
     pub fn add_folder(&self, path: impl Into<PathBuf>) {
         lock(&self.folders).insert(path.into());
+    }
+
+    /// Makes a link to some folder exist.
+    pub fn add_linked_folder(&self, path: impl Into<PathBuf>) {
+        lock(&self.linked_folders).insert(path.into());
     }
 
     /// Makes the folder disappear.
@@ -245,13 +312,44 @@ impl FileSystem for MemoryFileSystem {
         Ok(files)
     }
 
-    fn read_start(&self, path: &Path, max_bytes: u64) -> io::Result<String> {
-        let text = self.text(path)?;
-        let length = text
-            .len()
-            .min(usize::try_from(max_bytes).unwrap_or(usize::MAX));
+    fn list_folder(&self, folder: &Path) -> io::Result<Vec<FolderEntry>> {
+        let mut entries = BTreeMap::new();
+        // The first part of the path below the folder: a folder, unless it is the whole rest.
+        let mut note = |path: &Path, last: EntryKind| {
+            let mut rest = path.strip_prefix(folder).into_iter().flat_map(Path::iter);
+            if let Some(name) = rest.next() {
+                let kind = if rest.next().is_some() {
+                    EntryKind::Folder
+                } else {
+                    last
+                };
+                entries.insert(name.to_string_lossy().into_owned(), kind);
+            }
+        };
+        for path in lock(&self.folders).iter() {
+            note(path, EntryKind::Folder);
+        }
+        for path in lock(&self.files).keys() {
+            note(path, EntryKind::File);
+        }
+        for path in lock(&self.linked_folders).iter() {
+            note(path, EntryKind::LinkedFolder);
+        }
+        if entries.is_empty() && !self.is_folder(folder) {
+            return Err(io::ErrorKind::NotFound.into());
+        }
 
-        Ok(String::from_utf8_lossy(&text.as_bytes()[..length]).into_owned())
+        Ok(entries
+            .into_iter()
+            .map(|(name, kind)| FolderEntry { name, kind })
+            .collect())
+    }
+
+    fn read_start_bytes(&self, path: &Path, max_bytes: u64) -> io::Result<Vec<u8>> {
+        let mut bytes = self.text(path)?.into_bytes();
+        bytes.truncate(usize::try_from(max_bytes).unwrap_or(usize::MAX));
+
+        Ok(bytes)
     }
 
     fn read_end(&self, path: &Path, max_bytes: u64) -> io::Result<String> {
@@ -361,6 +459,36 @@ mod tests {
 
         let names: Vec<&str> = files.iter().map(|file| file.name.as_str()).collect();
         assert_eq!(names, ["a.txt"]);
+    }
+
+    #[test]
+    fn local_tells_files_folders_and_links_apart() {
+        let folder = Scratch::new("list-folder");
+        let files = LocalFileSystem;
+        files.write_text(&folder.0.join("a.txt"), "a").unwrap();
+        files
+            .write_text(&folder.0.join("inner/b.txt"), "b")
+            .unwrap();
+        std::os::unix::fs::symlink(folder.0.join("inner"), folder.0.join("to-folder")).unwrap();
+        std::os::unix::fs::symlink(folder.0.join("a.txt"), folder.0.join("to-file")).unwrap();
+        std::os::unix::fs::symlink(folder.0.join("nothing"), folder.0.join("broken")).unwrap();
+
+        let mut entries = files.list_folder(&folder.0.join("")).unwrap();
+
+        entries.sort_by(|a, b| a.name.cmp(&b.name));
+        let found: Vec<(&str, EntryKind)> = entries
+            .iter()
+            .map(|entry| (entry.name.as_str(), entry.kind))
+            .collect();
+        assert_eq!(
+            found,
+            vec![
+                ("a.txt", EntryKind::File),
+                ("inner", EntryKind::Folder),
+                ("to-file", EntryKind::File),
+                ("to-folder", EntryKind::LinkedFolder),
+            ]
+        );
     }
 
     #[test]

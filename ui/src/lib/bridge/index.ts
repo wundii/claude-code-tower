@@ -47,6 +47,9 @@ import type {
   SessionActivity,
   SessionConflict,
   SessionFiles,
+  ProjectTree,
+  FoundFiles,
+  FoundLines,
   SessionSources,
   Stash,
   StashContent,
@@ -106,6 +109,14 @@ export type {
   SessionConflict,
   SessionFile,
   SessionFiles,
+  ProjectTree,
+  ProjectFolder,
+  ProjectEntry,
+  FoundFile,
+  FoundFiles,
+  FoundLine,
+  FoundLines,
+  TextPart,
   SessionSources,
   SourceFile,
   FilePlace,
@@ -429,6 +440,32 @@ export interface Bridge {
    */
   loadSessionFiles(sessionId: string): Promise<SessionFiles | null>;
   /**
+   * What lies in some folders of the session's project, each named from its folder on; the
+   * empty path is the folder itself. `null` if Tower has no such session.
+   */
+  loadProjectTree(
+    sessionId: string,
+    paths: string[],
+    withIgnored: boolean,
+  ): Promise<ProjectTree | null>;
+  /**
+   * Looks for files of the session's project by name; without a text those the session
+   * touched. `null` if another search was started in the meantime.
+   */
+  findProjectFiles(
+    sessionId: string,
+    text: string,
+    withIgnored: boolean,
+  ): Promise<FoundFiles | null>;
+  /** Looks for a text in the files of the session's project, else like `findProjectFiles`. */
+  findProjectText(
+    sessionId: string,
+    text: string,
+    withIgnored: boolean,
+  ): Promise<FoundLines | null>;
+  /** Ends the search through the files of a project that runs. */
+  cancelProjectSearch(): Promise<void>;
+  /**
    * What a session and its subagents searched and fetched on the web, downloaded and made of
    * it. `null` if Tower has no such session.
    */
@@ -675,6 +712,15 @@ const tauriBridge: Bridge = {
   gitCommitDiff: (projectPath, root, oldest, newest, path, before) =>
     commands.gitCommitDiff(projectPath, root, oldest, newest, path, before),
   loadSessionFiles: (sessionId) => commands.loadSessionFiles(sessionId),
+  loadProjectTree: (sessionId, paths, withIgnored) =>
+    commands.loadProjectTree(sessionId, paths, withIgnored),
+  findProjectFiles: (sessionId, text, withIgnored) =>
+    commands.findProjectFiles(sessionId, text, withIgnored),
+  findProjectText: (sessionId, text, withIgnored) =>
+    commands.findProjectText(sessionId, text, withIgnored),
+  cancelProjectSearch: async () => {
+    await commands.cancelProjectSearch();
+  },
   loadSessionSources: (sessionId) => commands.loadSessionSources(sessionId),
   loadReceivedFromWeb: (sessionId, toolId) => commands.loadReceivedFromWeb(sessionId, toolId),
   openSourceFolder: (sessionId, path) => commands.openSourceFolder(sessionId, path),

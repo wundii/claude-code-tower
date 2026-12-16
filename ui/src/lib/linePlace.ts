@@ -2,7 +2,8 @@
 // diff may be older than the file: the lines are then looked for where they are now.
 import type { DiffRow } from './diffLines';
 
-/** The lines of a section in the new state, the first of them counted from 1. */
+/** The lines of a section in the new state, the first of them counted from 1. Without lines it
+ *  is the line of that number, whatever stands there. */
 export interface LinePlace {
   from: number;
   lines: string[];
@@ -47,5 +48,5 @@ export function findPlace(text: string, place: LinePlace): { from: number; to: n
   );
   const from = nearest ?? Math.min(place.from, lines.length);
 
-  return { from, to: Math.min(from + count - 1, lines.length) };
+  return { from, to: Math.min(from + Math.max(count, 1) - 1, lines.length) };
 }

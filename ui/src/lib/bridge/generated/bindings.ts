@@ -206,6 +206,23 @@ export const commands = {
 	 */
 	loadSessionFiles: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionFiles_Serialize | null>("load_session_files", { sessionId }, options),
 	/**
+	 *  What lies in some folders of the session's project, each named from its folder on (spec
+	 *  0028). `None` if Tower has no such session.
+	 */
+	loadProjectTree: (sessionId: string, paths: string[], withIgnored: boolean, options?: InvokeOptions) => __TAURI_INVOKE<ProjectTree | null>("load_project_tree", { sessionId, paths, withIgnored }, options),
+	/**
+	 *  Looks for files of the session's project by name; without a text those the session touched.
+	 *  `None` if another search was started in the meantime.
+	 */
+	findProjectFiles: (sessionId: string, text: string, withIgnored: boolean, options?: InvokeOptions) => __TAURI_INVOKE<FoundFiles | null>("find_project_files", { sessionId, text, withIgnored }, options),
+	/**
+	 *  Looks for a text in the files of the session's project. `None` if another search was
+	 *  started in the meantime.
+	 */
+	findProjectText: (sessionId: string, text: string, withIgnored: boolean, options?: InvokeOptions) => __TAURI_INVOKE<FoundLines | null>("find_project_text", { sessionId, text, withIgnored }, options),
+	/**  Ends the search through the files of a project that runs. */
+	cancelProjectSearch: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_project_search", undefined, options),
+	/**
 	 *  What a session and its subagents searched and fetched on the web, downloaded and made of
 	 *  it (spec 0029). `None` if Tower has no such session.
 	 */
@@ -1057,6 +1074,43 @@ files: PdfFile[] } |
 /**  The file is no text, or it cannot be read. */
 { kind: "notText" };
 
+export type FoundFile = {
+	/**  From the project folder on. */
+	path: string,
+	name: TextPart[],
+	/**  The folder it lies in, from the project folder on. Empty in the project folder. */
+	folder: TextPart[],
+	git: GitState,
+};
+
+/**  What a search by name found. */
+export type FoundFiles = {
+	files: FoundFile[],
+	/**  There are more than the `MOST_FILES` that are given. */
+	more: boolean,
+};
+
+/**  A line that holds the text, once or more. */
+export type FoundLine = {
+	/**  The file, from the project folder on. */
+	path: string,
+	/**  Counted from 1. */
+	line: number,
+	/**  The line without the space before it. Of a long one what stands around the first place. */
+	text: TextPart[],
+};
+
+/**  What a search in the files found, in the order of the tree. */
+export type FoundLines = {
+	lines: FoundLine[],
+	/**  In how many files these lines are. */
+	files: number,
+	/**  There are more lines than are given, in all or in one of the files. */
+	more: boolean,
+	/**  The text was too short to search for it. */
+	tooShort: boolean,
+};
+
 /**  Someone who wrote commits. */
 export type GitAuthor = {
 	name: string,
@@ -1726,6 +1780,20 @@ export type PluginVersion_Serialize = {
 /**  A folder the user added to Tower. */
 export type Project = Project_Serialize | Project_Deserialize;
 
+export type ProjectEntry = {
+	/**  The name. For a chain of folders that hold nothing else all of them: `crates/core/src`. */
+	name: string,
+	/**  From the project folder on. For a chain the path of its last folder. */
+	path: string,
+	kind: ProjectEntryKind,
+	/**  How it differs from the last commit. */
+	git: GitState,
+};
+
+export type ProjectEntryKind = "file" | "folder" | 
+/**  A link to a folder. Tower does not follow it. */
+"linkedFolder";
+
 /**  Why a project could not be added or removed. */
 export type ProjectError = 
 /**  The path is not an existing folder. */
@@ -1734,6 +1802,21 @@ export type ProjectError =
 { kind: "storage"; reason: string } | 
 /**  The project still has sessions. They have to be closed first. */
 { kind: "hasSessions" };
+
+export type ProjectFolder = {
+	/**  From the project folder on. Empty for that one itself. */
+	path: string,
+	/**  Folders first, then files, each by name. */
+	entries: ProjectEntry[],
+};
+
+/**  Some folders of a project with what lies in them. */
+export type ProjectTree = {
+	/**  The folders that were asked for and are there. */
+	folders: ProjectFolder[],
+	/**  The project is in a Git repository: only then can files be ignored. */
+	inRepository: boolean,
+};
 
 /**  A folder the user added to Tower. */
 export type Project_Deserialize = {
@@ -2755,7 +2838,13 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`, e.g. `2,3k`. */
 "console.activity.tokens" | "views.label" | "views.conversation" | "views.commands" | "views.commands_empty" | "views.commands_loading" | "pdf.one_page" | "pdf.page_count" | "pdf.open_with" | "pdf.save" | "pdf.zoom" | "pdf.fit_width" | "pdf.fit_page" | "pdf.smaller" | "pdf.larger" | "pdf.pages" | "pdf.go_to_page" | "pdf.previous" | "pdf.next" | "pdf.place" | "pdf.files" | "pdf.file_view" | "pdf.file_save" | "pdf.file_open" | "pdf.file_program" | "pdf.more_files" | "pdf.save_all" | "pdf.taken" | "pdf.overwrite" | "pdf.skip" | "pdf.cancel" | "pdf.saved" | "pdf.from" | "pdf.loading" | "pdf.missing" | "pdf.not_shown" | "pdf.reason.damaged" | "pdf.reason.locked" | "pdf.reason.too_large" | "pdf.error.not_there" | "pdf.error.not_written" | "pdf.error.not_opened" | "views.news" | "views.uncommitted" | "views.show_in_files" | "views.show_command" | "views.resize" | 
 /**  Takes `{name}`. */
-"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.branch" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | "files.picture" | 
+"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.branch" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | "files.filter.project" | "files.search" | "files.search_key" | "files.show_content" | "files.show_diff" | "files.content_or_diff" | "files.pick" | "files.linked_folder" | "search.project.title" | "search.project.by" | "search.project.by_name" | "search.project.by_text" | "search.project.name_field" | "search.project.text_field" | "search.project.hint" | "search.project.touched" | 
+/**  Takes `{count}`. */
+"search.project.files" | "search.project.one_file" | 
+/**  Takes `{hits}` and `{files}`. */
+"search.project.hits" | 
+/**  Takes `{hits}`. */
+"search.project.hits_in_one_file" | "search.project.one_hit" | "search.project.more_files" | "search.project.more_hits" | "search.project.without_ignored" | "search.project.preview" | "search.project.key_choose" | "search.project.key_open" | "search.project.key_tabs" | "search.project.key_close" | "files.picture" | 
 /**  Takes `{line}`. */
 "diff.line" | 
 /**  Takes `{from}` and `{to}`. */
@@ -2932,6 +3021,12 @@ export type TextKey = "app.name" |
 "git_log.problem.refused" | "git_log.problem.authentication" | "git_log.problem.unreachable" | "git_log.problem.timed_out" | "git_log.problem.cancelled" | "git_log.remote.pull" | "git_log.remote.push" | "git_log.reading" | "sidebar.filter.label" | "sidebar.filter.clear" | "sidebar.filter.none" | "settings.title" | "settings.search" | "settings.none" | "settings.rubrics" | "settings.text_size" | "settings.text_size_hint" | "settings.bash_changes_hint" | "settings.git_diff" | "settings.git_diff_hint" | "settings.links_need_browser" | "settings.rubric.display" | "settings.rubric.links" | "git_log.tree.favorite" | "git_log.tree.no_favorite" | 
 /**  Takes `{path}`. */
 "links.error.file";
+
+/**  A piece of a text: found, or standing around what was found. */
+export type TextPart = {
+	text: string,
+	found: boolean,
+};
 
 /**
  *  A wording for every [`TextKey`]. The core reads texts from it, and the UI receives it as a

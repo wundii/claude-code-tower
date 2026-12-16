@@ -3,7 +3,7 @@
   // the project folder on, with what the session did to each file, on the right how the
   // picked file differs from the last commit or from where the branch began (D12), or what the
   // session wrote to it (D7). From here a file can be looked at or put back to the last
-  // commit.
+  // commit. One more filter lists all files of the project with what they hold (spec 0028).
   import type { FileAction, GitState, Locale, SessionFile, TextKey } from './bridge';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
@@ -11,6 +11,8 @@
   import { fileTree, type TreeRow } from './fileTree';
   import type { Translate } from './i18n';
   import PopupMenu from './PopupMenu.svelte';
+  import ProjectFileDetail from './ProjectFileDetail.svelte';
+  import type { ProjectRow } from './projectTree.svelte';
   import {
     byGitOnly,
     onlyRead,
@@ -26,6 +28,7 @@
     t,
     onShowCommand,
     onOpenFile,
+    onSearch,
     listWidth = new ViewListWidthState(),
   }: {
     files: SessionFilesState;
@@ -35,6 +38,8 @@
     onShowCommand: (toolId: string) => void;
     /** Shows the file in Tower. `projectPath` is where relative paths start. */
     onOpenFile: (path: string, projectPath: string | null) => void;
+    /** Opens the search in the project. */
+    onSearch: () => void;
     /** How wide the list is; shared by the views of a session. */
     listWidth?: ViewListWidthState;
   } = $props();
@@ -77,13 +82,17 @@
     { filter: 'uncommitted', text: 'files.filter.uncommitted' },
     { filter: 'changed', text: 'files.filter.changed' },
     { filter: 'read', text: 'files.filter.read' },
+    { filter: 'project', text: 'files.filter.project' },
   ];
 
   const filters = $derived(
     FILTERS.filter(({ filter }) => filter !== 'branch' || files.branchStart !== null),
   );
 
-  const selected = $derived(files.selected);
+  /** All files of the project are listed, not only those of the session. */
+  const ofProject = $derived(files.filter === 'project');
+
+  const selected = $derived(ofProject ? null : files.selected);
 
   /** What happened to the file in the sense of the filter: what Git says, or what the session
    *  did that says most about it. */
@@ -134,8 +143,110 @@
     return closed.some((folder) => path.startsWith(folder) && path !== folder.slice(0, -1));
   }
 
+  /** A row of the tree, whichever files are listed. */
+  type Row = { key: string; name: string; depth: number } & (
+    | { kind: 'folder'; open: boolean; toggle: () => void }
+    | { kind: 'link' }
+    | {
+        kind: 'file';
+        /** The whole path. */
+        path: string;
+        /** `null` for a file nothing is to be said about. */
+        tone: Tone | null;
+        /** What happened to the file, in words. */
+        facts: string[];
+        /** The names of other sessions that wrote to it. */
+        others: string;
+        pick: () => void;
+      }
+  );
+
+  function sessionRow(row: TreeRow<SessionFile>): Row {
+    const { name, depth } = row;
+    if (row.kind === 'folder') {
+      const { path } = row;
+      const open = !closed.includes(path);
+
+      return {
+        kind: 'folder',
+        key: `folder ${path}`,
+        name,
+        depth,
+        open,
+        toggle: () => toggle(path),
+      };
+    }
+
+    const { file } = row;
+    return {
+      kind: 'file',
+      key: file.path,
+      name,
+      depth,
+      path: file.path,
+      tone: toneOf(file),
+      facts: [actionsText(file), gitText(file)],
+      others: others(file),
+      pick: () => void files.pick(file.path),
+    };
+  }
+
+  function projectRow({ entry, depth }: ProjectRow): Row {
+    const { name, path, kind, git } = entry;
+    if (kind === 'linkedFolder') return { kind: 'link', key: `link ${path}`, name, depth };
+    if (kind === 'folder') {
+      const open = files.tree.isOpen(path);
+      const toggle = () => void files.toggleFolder(path);
+
+      return { kind: 'folder', key: `folder ${path}`, name, depth, open, toggle };
+    }
+
+    const tone = GIT_TONES[git] ?? null;
+    return {
+      kind: 'file',
+      key: path,
+      name,
+      depth,
+      path: `${files.projectPath}/${path}`,
+      tone,
+      facts: tone === null ? [] : [t(GIT_TEXTS[git])],
+      others: '',
+      pick: () => void files.pickInProject(path),
+    };
+  }
+
   /** The files the filter lets through, as a tree from the project folder on. */
-  const tree = $derived(fileTree(files.listed, (file) => file.shownPath));
+  const rows = $derived(
+    ofProject
+      ? files.tree.rows.map(projectRow)
+      : fileTree(files.listed, (file) => file.shownPath)
+          .filter((row) => !hidden(row))
+          .map(sessionRow),
+  );
+  const listLoaded = $derived(ofProject ? files.tree.loaded : files.loaded);
+
+  let list = $state<HTMLUListElement>();
+  /** The file that was brought into sight last. */
+  let inSight: string | null = null;
+
+  // A file that is shown from elsewhere comes into sight in the tree, once its row is there.
+  // Not with `scrollIntoView`: it would scroll the place this view slides into, too.
+  $effect(() => {
+    const path = files.selectedPath;
+    void rows;
+    if (!list || path === inSight) return;
+
+    const row = list.querySelector('[aria-current="true"]');
+    if (path !== null && row === null) return;
+
+    inSight = path;
+    if (row === null) return;
+    const room = list.getBoundingClientRect();
+    const place = row.getBoundingClientRect();
+    if (place.top < room.top || place.bottom > room.bottom) {
+      list.scrollTop += place.top - room.top - room.height / 3;
+    }
+  });
 
   /** The shown path in two parts: its folders and the name of the file. */
   const shownParts = $derived.by(() => {
@@ -174,184 +285,207 @@
 {/snippet}
 
 <section class="view" aria-label={t('files.open')}>
-  {#if files.loaded && files.list.length === 0}
-    <p class="view-note">{t('files.empty')}</p>
-  {:else}
-    <div class="view-tools" role="group" aria-label={t('files.filter.label')}>
-      {#each filters as choice (choice.filter)}
-        <button
-          type="button"
-          class="view-chip"
-          aria-pressed={files.filter === choice.filter}
-          onclick={() => void files.choose(choice.filter)}
-        >
-          {t(choice.text, { name: files.branchStart ?? '' })}<span class="count">
+  <div class="view-tools" role="group" aria-label={t('files.filter.label')}>
+    {#each filters as choice (choice.filter)}
+      <button
+        type="button"
+        class="view-chip"
+        aria-pressed={files.filter === choice.filter}
+        onclick={() => void files.choose(choice.filter)}
+      >
+        {t(choice.text, { name: files.branchStart ?? '' })}{#if choice.filter !== 'project'}<span
+            class="count"
+          >
             {files.countOf(choice.filter)}
-          </span>
-        </button>
-      {/each}
-      {#if files.ignoredCount > 0}
-        <button
-          type="button"
-          class="view-chip ignored"
-          aria-pressed={files.showIgnored}
-          onclick={() => (files.showIgnored = !files.showIgnored)}
-        >
-          {t('files.filter.ignored')}<span class="count">{files.ignoredCount}</span>
-        </button>
-      {/if}
-    </div>
+          </span>{/if}
+      </button>
+    {/each}
+    {#if ofProject ? files.tree.inRepository : files.ignoredCount > 0}
+      <button
+        type="button"
+        class="view-chip ignored"
+        aria-pressed={files.showIgnored}
+        onclick={() => void files.toggleIgnored()}
+      >
+        {t('files.filter.ignored')}{#if !ofProject}<span class="count">
+            {files.ignoredCount}
+          </span>{/if}
+      </button>
+    {/if}
+  </div>
 
-    <div class="view-columns" bind:this={columns}>
-      <ul class="view-list" style:width="{listWidth.width}px">
-        {#if files.projectPath}
-          <li class="view-row root" title={files.projectPath}>
-            {@render folderIcon()}
-            {files.projectPath.split('/').filter(Boolean).pop()}
-          </li>
-        {/if}
-        {#each tree as row (row.kind === 'folder' ? `folder ${row.path}` : row.file.path)}
-          {#if !hidden(row)}
-            {#if row.kind === 'folder'}
-              <li style:--depth={row.depth + 1}>
-                <button
-                  type="button"
-                  class="view-row folder"
-                  aria-expanded={!closed.includes(row.path)}
-                  onclick={() => toggle(row.path)}
-                >
-                  <svg
-                    class="chevron"
-                    aria-hidden="true"
-                    width="8"
-                    height="8"
-                    viewBox="0 0 8 8"
-                    fill="none"
-                  >
-                    <path d="M2 1l3.5 3L2 7" stroke="currentColor" stroke-width="1.4" />
-                  </svg>
-                  {@render folderIcon()}
-                  <span class="grow">{row.name}</span>
-                </button>
-              </li>
-            {:else}
-              {@const file = row.file}
-              {@const tone = toneOf(file)}
-              <li class="entry" style:--depth={row.depth + 1}>
-                <button
-                  type="button"
-                  class="view-row file {tone}"
-                  title="{file.path} – {actionsText(file)} – {gitText(file)}"
-                  aria-current={file.path === files.selectedPath}
-                  onclick={() => void files.pick(file.path)}
-                >
-                  <span class="letter" aria-hidden="true">{LETTERS[tone]}</span>
-                  <span class="name grow">{row.name}</span>
-                  <span class="view-spoken">{actionsText(file)}, {gitText(file)}</span>
-                  {#if file.alsoChangedBy.length > 0}
-                    <span class="conflict" title={t('files.conflict', { sessions: others(file) })}>
-                      {@render warning()}
-                      <span class="view-spoken">
-                        {t('files.conflict', { sessions: others(file) })}
-                      </span>
-                    </span>
-                  {/if}
-                </button>
-                <span class="more">
-                  <PopupMenu
-                    label={t('files.menu', { name: row.name })}
-                    items={[
-                      {
-                        label: t('files.copy_path'),
-                        run: () => void navigator.clipboard.writeText(file.path),
-                      },
-                    ]}
-                  />
-                </span>
-              </li>
-            {/if}
+  <div class="view-columns" bind:this={columns}>
+    <ul class="view-list" style:width="{listWidth.width}px" bind:this={list}>
+      {#if files.projectPath}
+        <li class="view-row root" class:head={ofProject} title={files.projectPath}>
+          {@render folderIcon()}
+          <span class="grow">{files.projectPath.split('/').filter(Boolean).pop()}</span>
+          {#if ofProject}
+            <button type="button" class="view-button search" onclick={onSearch}>
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+                <path
+                  d="M6 1.8a4.2 4.2 0 1 0 0 8.4 4.2 4.2 0 0 0 0-8.4ZM9.2 9.2l3.3 3.3"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                />
+              </svg>
+              {t('files.search')}
+              <kbd>{t('files.search_key')}</kbd>
+            </button>
           {/if}
-        {/each}
-        {#if files.loaded && files.listed.length === 0}
-          <li class="view-note">{t('files.filter.none')}</li>
-        {/if}
-      </ul>
-
-      <Splitter
-        width={listWidth.width}
-        min={VIEW_LIST_MIN}
-        max={VIEW_LIST_MAX}
-        label={t('views.resize')}
-        origin={() => columns?.getBoundingClientRect().left ?? 0}
-        onResize={(width) => listWidth.resize(width)}
-      />
-
-      <div class="view-detail">
-        {#if selected}
-          <div class="view-bar">
-            <span class="what" title={selected.path}>
-              {shownParts.folder}<strong>{shownParts.name}</strong>
-            </span>
-            {#each selected.actions as done (done)}
-              <span class="view-pill {ACTIONS[done].tone}">{t(ACTIONS[done].text)}</span>
-            {/each}
-            {#if byGitOnly(selected)}
-              <span class="view-pill other">{t('files.action.other')}</span>
-            {/if}
-            {#if lines && toneOf(selected) !== 'seen'}
-              <span class="lines">
-                {#if lines.added > 0}<span class="plus">+{lines.added}</span>{/if}
-                {#if lines.removed > 0}<span class="minus">−{lines.removed}</span>{/if}
-              </span>
-            {/if}
-            <span class="spacer"></span>
+        </li>
+      {/if}
+      {#each rows as row (row.key)}
+        {#if row.kind === 'folder'}
+          <li style:--depth={row.depth + 1}>
             <button
               type="button"
-              class="view-button"
-              onclick={() => onOpenFile(selected.path, files.projectPath)}
+              class="view-row folder"
+              aria-expanded={row.open}
+              onclick={row.toggle}
             >
-              {t('files.view')}
-            </button>
-            {#if selected.discardable && !files.sinceBranch}
-              <button
-                type="button"
-                class="view-button danger"
-                disabled={files.atWork}
-                onclick={() => files.askDiscard(selected)}
+              <svg
+                class="chevron"
+                aria-hidden="true"
+                width="8"
+                height="8"
+                viewBox="0 0 8 8"
+                fill="none"
               >
-                {t('files.discard.open')}
-              </button>
-            {/if}
-          </div>
-          {#if selected.alsoChangedBy.length > 0}
-            <p class="notice">
-              {@render warning()}
-              {t('files.conflict', { sessions: others(selected) })}
-            </p>
-          {/if}
-          {#if files.sinceBranch}
-            <!-- What to know about discarding and about the last commit does not matter here. -->
-          {:else if byGitOnly(selected)}
-            <p class="hint">{t('files.other_hint')}</p>
-          {:else if selected.discardable && files.atWork}
-            <p class="hint">{t('files.discard.at_work')}</p>
-          {:else if isNew(selected)}
-            <p class="hint">{t('files.discard.new_file')}</p>
-          {/if}
-
-          <div class="view-scroll">
-            <FileChange
-              diff={files.diff}
-              written={!onlyRead(selected)}
-              {locale}
-              {t}
-              {onShowCommand}
-            />
-          </div>
+                <path d="M2 1l3.5 3L2 7" stroke="currentColor" stroke-width="1.4" />
+              </svg>
+              {@render folderIcon()}
+              <span class="grow">{row.name}</span>
+            </button>
+          </li>
+        {:else if row.kind === 'link'}
+          <li style:--depth={row.depth + 1}>
+            <span class="view-row folder link" title={t('files.linked_folder')}>
+              <span class="chevron-room"></span>
+              {@render folderIcon()}
+              <span class="grow">{row.name}</span>
+              <span aria-hidden="true">↗</span>
+              <span class="view-spoken">{t('files.linked_folder')}</span>
+            </span>
+          </li>
+        {:else}
+          <li class="entry" style:--depth={row.depth + 1}>
+            <button
+              type="button"
+              class="view-row file {row.tone ?? 'plain'}"
+              title={[row.path, ...row.facts].join(' – ')}
+              aria-current={row.path === files.selectedPath}
+              onclick={row.pick}
+            >
+              <span class="letter" class:none={row.tone === null} aria-hidden="true">
+                {row.tone === null ? '' : LETTERS[row.tone]}
+              </span>
+              <span class="name grow">{row.name}</span>
+              <span class="view-spoken">{row.facts.join(', ')}</span>
+              {#if row.others !== ''}
+                <span class="conflict" title={t('files.conflict', { sessions: row.others })}>
+                  {@render warning()}
+                  <span class="view-spoken">
+                    {t('files.conflict', { sessions: row.others })}
+                  </span>
+                </span>
+              {/if}
+            </button>
+            <span class="more">
+              <PopupMenu
+                label={t('files.menu', { name: row.name })}
+                items={[
+                  {
+                    label: t('files.copy_path'),
+                    run: () => void navigator.clipboard.writeText(row.path),
+                  },
+                ]}
+              />
+            </span>
+          </li>
         {/if}
-      </div>
+      {/each}
+      {#if listLoaded && rows.length === 0}
+        <li class="view-note">{t('files.filter.none')}</li>
+      {/if}
+    </ul>
+
+    <Splitter
+      width={listWidth.width}
+      min={VIEW_LIST_MIN}
+      max={VIEW_LIST_MAX}
+      label={t('views.resize')}
+      origin={() => columns?.getBoundingClientRect().left ?? 0}
+      onResize={(width) => listWidth.resize(width)}
+    />
+
+    <div class="view-detail">
+      {#if ofProject}
+        <ProjectFileDetail {files} {locale} {t} {onShowCommand} {onOpenFile} />
+      {:else if selected}
+        <div class="view-bar">
+          <span class="what" title={selected.path}>
+            {shownParts.folder}<strong>{shownParts.name}</strong>
+          </span>
+          {#each selected.actions as done (done)}
+            <span class="view-pill {ACTIONS[done].tone}">{t(ACTIONS[done].text)}</span>
+          {/each}
+          {#if byGitOnly(selected)}
+            <span class="view-pill other">{t('files.action.other')}</span>
+          {/if}
+          {#if lines && toneOf(selected) !== 'seen'}
+            <span class="lines">
+              {#if lines.added > 0}<span class="plus">+{lines.added}</span>{/if}
+              {#if lines.removed > 0}<span class="minus">−{lines.removed}</span>{/if}
+            </span>
+          {/if}
+          <span class="spacer"></span>
+          <button
+            type="button"
+            class="view-button"
+            onclick={() => onOpenFile(selected.path, files.projectPath)}
+          >
+            {t('files.view')}
+          </button>
+          {#if selected.discardable && !files.sinceBranch}
+            <button
+              type="button"
+              class="view-button danger"
+              disabled={files.atWork}
+              onclick={() => files.askDiscard(selected)}
+            >
+              {t('files.discard.open')}
+            </button>
+          {/if}
+        </div>
+        {#if selected.alsoChangedBy.length > 0}
+          <p class="notice">
+            {@render warning()}
+            {t('files.conflict', { sessions: others(selected) })}
+          </p>
+        {/if}
+        {#if files.sinceBranch}
+          <!-- What to know about discarding and about the last commit does not matter here. -->
+        {:else if byGitOnly(selected)}
+          <p class="hint">{t('files.other_hint')}</p>
+        {:else if selected.discardable && files.atWork}
+          <p class="hint">{t('files.discard.at_work')}</p>
+        {:else if isNew(selected)}
+          <p class="hint">{t('files.discard.new_file')}</p>
+        {/if}
+
+        <div class="view-scroll">
+          <FileChange
+            diff={files.diff}
+            written={!onlyRead(selected)}
+            {locale}
+            {t}
+            {onShowCommand}
+          />
+        </div>
+      {/if}
     </div>
-  {/if}
+  </div>
 </section>
 
 {#if files.asking !== null}
@@ -408,8 +542,41 @@
     background: none;
   }
 
+  /* Stays in sight with the button of the search while the tree scrolls below it. */
+  .root.head {
+    position: sticky;
+    top: -10px;
+    z-index: 1;
+    margin-top: -10px;
+    padding-block: 8px;
+    background: var(--color-surface-ink);
+  }
+
+  .search {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    font-family: var(--font-text);
+    font-weight: 400;
+  }
+
+  kbd {
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: var(--color-text-faint);
+  }
+
   .folder {
     color: var(--color-text-muted);
+  }
+
+  .link {
+    cursor: default;
+  }
+
+  .chevron-room {
+    flex: none;
+    width: 8px;
   }
 
   .folder-icon {
@@ -458,6 +625,10 @@
     color: var(--tone);
     background: color-mix(in srgb, var(--tone) 15%, transparent);
     border-radius: 4px;
+  }
+
+  .letter.none {
+    background: none;
   }
 
   .file.gone .name {

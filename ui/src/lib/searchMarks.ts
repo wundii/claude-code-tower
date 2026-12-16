@@ -9,6 +9,8 @@ export const HIT_ATTRIBUTE = 'data-search-hit';
 /** The names of the highlights, as the styles know them (`::highlight(…)`). */
 const ALL_HITS = 'tower-search';
 const CURRENT_HIT = 'tower-search-current';
+/** The places of a text in a file that is shown beside the hits. */
+const IN_FILE = 'tower-file-search';
 
 /** What this module uses of the browser's highlights. Not every browser has them. */
 type Highlights = {
@@ -87,6 +89,59 @@ function rangesOf(element: Element, wanted: string): Range[] {
   }
 
   return ranges;
+}
+
+/** The text in lower case, letter by letter in its old place. */
+function lowerInPlace(text: string): string {
+  const lower = text.toLowerCase();
+  if (lower.length === text.length) return lower;
+
+  // A few letters change their length in lower case. They stay as they are.
+  return Array.from(text, (letter) => {
+    const small = letter.toLowerCase();
+    return small.length === letter.length ? small : letter;
+  }).join('');
+}
+
+/**
+ * Marks every place the text stands at in the element, whose texts are read as one: the colours
+ * of code cut it into many pieces.
+ */
+export function markText(element: Element, query: string): void {
+  const painted = highlights();
+  const wanted = query.trim().toLowerCase();
+  if (!painted || wanted === '') return;
+
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const nodes: { node: Text; from: number }[] = [];
+  let whole = '';
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    nodes.push({ node: node as Text, from: whole.length });
+    whole += (node as Text).data;
+  }
+
+  const lower = lowerInPlace(whole);
+  const ranges: Range[] = [];
+  // The places come in order, so the pieces are gone through only once.
+  let piece = 0;
+  const pieceAt = (place: number) => {
+    while (nodes[piece + 1] !== undefined && nodes[piece + 1]!.from <= place) piece += 1;
+    return nodes[piece]!;
+  };
+  for (let at = lower.indexOf(wanted); at !== -1; at = lower.indexOf(wanted, at + wanted.length)) {
+    const range = document.createRange();
+    const first = pieceAt(at);
+    range.setStart(first.node, at - first.from);
+    const last = pieceAt(at + wanted.length - 1);
+    range.setEnd(last.node, at + wanted.length - last.from);
+    ranges.push(range);
+  }
+  painted.registry.set(IN_FILE, painted.make(ranges));
+}
+
+/** Takes the marks in a file away again. */
+export function clearTextMarks(): void {
+  highlights()?.registry.delete(IN_FILE);
 }
 
 /** The element in which the text stands first. `null` if it stands nowhere. */

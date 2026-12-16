@@ -38,6 +38,35 @@ describe('FileViewState', () => {
     expect(file.path).toBeNull();
   });
 
+  it('goes to another line of the shown file without reading it again', async () => {
+    const bridge = createExampleBridge();
+    const file = new FileViewState(bridge);
+    await file.open('/work/src/usage.rs', null);
+    const loadFile = vi.spyOn(bridge, 'loadFile');
+
+    await file.goTo('/work/src/usage.rs', null, { from: 4, lines: [] });
+    expect(loadFile).not.toHaveBeenCalled();
+    expect(file.place?.from).toBe(4);
+
+    await file.goTo('/work/src/other.rs', null, { from: 2, lines: [] });
+    expect(loadFile).toHaveBeenCalledOnce();
+    expect(file.path).toBe('/work/src/other.rs');
+  });
+
+  it('draws a file that is read again anew only if it has changed', async () => {
+    const bridge = createExampleBridge();
+    const file = new FileViewState(bridge);
+    await file.open('/work/src/usage.rs', null);
+    const before = file.view;
+
+    await file.reload();
+    expect(file.view).toBe(before);
+
+    vi.spyOn(bridge, 'loadFile').mockResolvedValue({ kind: 'missing' });
+    await file.reload();
+    expect(file.view).toEqual({ kind: 'missing' });
+  });
+
   it('says that a file is missing', async () => {
     const file = new FileViewState(createExampleBridge());
 

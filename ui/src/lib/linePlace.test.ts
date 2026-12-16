@@ -39,4 +39,8 @@ describe('findPlace', () => {
     expect(findPlace('x\ny\nz\nu\n', place)).toEqual({ from: 2, to: 3 });
     expect(findPlace('x\n', place)).toEqual({ from: 1, to: 1 });
   });
+
+  it('is a single line when only its number is known', () => {
+    expect(findPlace('x\ny\nz\n', { from: 2, lines: [] })).toEqual({ from: 2, to: 2 });
+  });
 });

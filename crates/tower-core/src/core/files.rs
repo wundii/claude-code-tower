@@ -192,7 +192,7 @@ fn unsettled(mut session: SessionTouches, status: &GitStatus) -> SessionTouches 
 }
 
 /// Reads from the session's transcript what it did to files.
-fn touches_of(place: &SessionPlace) -> SessionTouches {
+pub(super) fn touches_of(place: &SessionPlace) -> SessionTouches {
     SessionTouches {
         session_id: place.session_id.clone(),
         title: place.title.clone(),

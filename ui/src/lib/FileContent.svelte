@@ -1,0 +1,164 @@
+<script lang="ts">
+  // What a file holds: its text with line numbers, coloured like in an editor, the document a
+  // Markdown file describes, a picture or the pages of a PDF. The viewer, the files of a
+  // session and the preview of the search show it.
+  import AnswerText from './AnswerText.svelte';
+  import type { Locale } from './bridge';
+  import CodeBlock from './CodeBlock.svelte';
+  import type { FileViewState } from './fileView.svelte';
+  import { splitFrontMatter } from './frontMatter';
+  import type { Translate } from './i18n';
+  import ImageView from './ImageView.svelte';
+  import { findPlace } from './linePlace';
+  import { provideImages } from './markdownImages';
+  import PdfView from './PdfView.svelte';
+  import { clearTextMarks, markText } from './searchMarks';
+
+  let {
+    file,
+    locale,
+    t,
+    onShow,
+    asSource = file.asSource,
+    above = 0.25,
+    found = '',
+  }: {
+    file: FileViewState;
+    locale: Locale;
+    t: Translate;
+    /** Shows another picture of the folder. */
+    onShow: (path: string) => void;
+    /** Shows a Markdown file as its source. */
+    asSource?: boolean;
+    /** How much of the room lies above the lines to begin at: 0.5 puts them in the middle. */
+    above?: number;
+    /** The text to mark wherever it stands in the source. */
+    found?: string;
+  } = $props();
+
+  // A document shows the pictures it names.
+  provideImages((source) => file.loadImage(source));
+
+  const view = $derived(file.view);
+  const asDocument = $derived(view?.kind === 'text' && view.language === 'markdown' && !asSource);
+  const document = $derived(
+    asDocument && view?.kind === 'text' ? splitFrontMatter(view.text) : null,
+  );
+
+  /** The lines to begin at, where they are in the file now. */
+  const marked = $derived(
+    view?.kind === 'text' && file.place !== null ? findPlace(view.text, file.place) : null,
+  );
+  let body = $state<HTMLDivElement>();
+
+  // Brings the lines into view, with some of what stands before them. Not with
+  // `scrollIntoView`: it would scroll the place the viewer slides into, too.
+  $effect(() => {
+    if (marked === null || !body || asDocument) return;
+
+    const lines = body.querySelector('.marked');
+    if (!lines) return;
+
+    const top = lines.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    body.scrollTop += top - body.clientHeight * above;
+  });
+
+  $effect(() => {
+    const code = body?.querySelector('pre:not(.numbers)');
+    if (found === '' || view?.kind !== 'text' || asDocument || !code) return;
+
+    markText(code, found);
+    return clearTextMarks;
+  });
+</script>
+
+<div
+  bind:this={body}
+  class="body"
+  class:source={!asDocument}
+  class:still={view?.kind === 'image' || view?.kind === 'pdf'}
+>
+  {#if view?.kind === 'image'}
+    <ImageView
+      picture={view}
+      {locale}
+      {t}
+      {onShow}
+      loadThumb={(shown) => file.loadPicture(shown)}
+    />
+  {:else if view?.kind === 'pdf'}
+    {#key view}
+      <PdfView pdf={view} {file} {locale} {t} />
+    {/key}
+  {:else if view?.kind === 'text' && document}
+    <article class="document">
+      {#if document.frontMatter !== null}
+        <div class="front-matter" aria-label={t('file.front_matter')}>
+          <CodeBlock code={document.frontMatter} language="yaml" {t} />
+        </div>
+      {/if}
+      <AnswerText text={document.body} {t} />
+    </article>
+    {#if view.shortened}
+      <p>{t('file.shortened')}</p>
+    {/if}
+  {:else if view?.kind === 'text'}
+    <CodeBlock code={view.text} language={view.language} numbered {marked} {t} />
+    {#if view.shortened}
+      <p>{t('file.shortened')}</p>
+    {/if}
+  {:else if view?.kind === 'missing'}
+    <p>{t('file.missing')}</p>
+  {:else if view?.kind === 'notText'}
+    <p>{t('file.not_text')}</p>
+  {/if}
+</div>
+
+<style>
+  /* A file has the editor's colours wherever it is shown: everything in it that asks for the
+     app's colours gets these instead. */
+  .body {
+    --color-text-normal: var(--color-editor-text);
+    --color-surface-panel: var(--color-editor-background);
+    --color-surface-line: var(--color-editor-line);
+    --color-surface-line-strong: var(--color-editor-line);
+    --code-line-number: var(--color-editor-line-number);
+    --code-gutter: var(--color-editor-background);
+
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: var(--color-editor-background);
+  }
+
+  /* A picture fills the room and moves in it; nothing scrolls. */
+  .body.still {
+    overflow: hidden;
+  }
+
+  /* The code fills the view: no frame of its own. */
+  .body.source :global(.block) {
+    border: 0;
+    border-radius: 0;
+  }
+
+  .document {
+    max-width: 820px;
+    padding: 22px 28px 40px;
+  }
+
+  .front-matter {
+    margin-bottom: 18px;
+  }
+
+  p {
+    margin: 16px;
+    color: var(--color-editor-text);
+  }
+
+  /* Its own names: the search in the conversation may be open at the same time. */
+  :global(::highlight(tower-file-search)) {
+    color: var(--color-text-strong);
+    background-color: color-mix(in srgb, var(--color-brand-highlight) 38%, transparent);
+  }
+</style>

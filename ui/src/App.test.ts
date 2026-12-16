@@ -20,6 +20,7 @@ import { TextSizeState } from './lib/textSize.svelte';
 import { SessionViewState } from './lib/sessionView.svelte';
 import { ViewListWidthState } from './lib/viewListWidth.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
+import { ProjectSearchState } from './lib/projectSearch.svelte';
 import { passes, SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionSourcesState } from './lib/sessionSources.svelte';
 import { SessionsState } from './lib/sessions.svelte';
@@ -51,6 +52,7 @@ async function props() {
   const timeline = new TimelineState(bridge);
   const file = new FileViewState(bridge);
   const sessionFiles = new SessionFilesState(bridge);
+  const projectSearch = new ProjectSearchState(bridge, sessionFiles, 0);
   const sessionSources = new SessionSourcesState(bridge);
   const conflicts = new FileConflictsState(bridge);
   await conflicts.load();
@@ -79,6 +81,7 @@ async function props() {
     stashes,
     timeline,
     sessionFiles,
+    projectSearch,
     sessionSources,
     conflicts,
     file,
@@ -633,6 +636,22 @@ describe('App', () => {
 
     expect(closeWindow).toHaveBeenCalledOnce();
   });
+  it('searches the project with Ctrl+F in the files and nowhere else', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(screen.getByText('Welche Befehle hat das Makefile?'));
+    await fireEvent.keyDown(window, { key: 'f', ctrlKey: true });
+    expect(all.projectSearch.shown).toBe(false);
+    all.search.close();
+
+    all.views.show('files');
+    await screen.findByRole('region', { name: t('files.open') });
+    await fireEvent.keyDown(window, { key: 'f', ctrlKey: true });
+
+    expect(await screen.findByRole('dialog', { name: t('search.project.title') })).toBeTruthy();
+  });
+
   it('shows the files of the selected session and from there one of them', async () => {
     const all = await props();
     const t = createTranslate(all.shell.texts);

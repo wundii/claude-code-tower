@@ -3,6 +3,7 @@ import { createExampleBridge, type Bridge, type Session } from './bridge';
 import { SessionFilesState } from './sessionFiles.svelte';
 
 const README = '/home/beispiel/Projekte/claude-code-tower/README.md';
+const PROJECT = '/home/beispiel/Projekte/claude-code-tower';
 const MAKEFILE = '/home/beispiel/Projekte/claude-code-tower/Makefile';
 
 async function sessionNamed(bridge: Bridge, id: string): Promise<Session> {
@@ -245,5 +246,79 @@ describe('SessionFilesState', () => {
     files.showIgnored = true;
 
     expect(files.shown.map((file) => file.shownPath)).toContain('target/build.log');
+  });
+
+  it('keeps the file when the project is listed, and opens the way to it', async () => {
+    const files = await opened(createExampleBridge());
+    await files.choose('uncommitted');
+    await files.pick(`${PROJECT}/docs/befehle.md`);
+
+    await files.choose('project');
+
+    expect(files.selectedPath).toBe(`${PROJECT}/docs/befehle.md`);
+    expect(files.tree.isOpen('docs')).toBe(true);
+    expect(files.tree.isOpen('assets')).toBe(false);
+    expect(files.content.view?.kind).toBe('text');
+    expect(files.differs).toBe(true);
+    expect(files.showDiff).toBe(false);
+  });
+
+  it('selects nothing in the project for a file that is gone', async () => {
+    const files = await opened(createExampleBridge());
+    await files.pick(`${PROJECT}/notizen.txt`);
+
+    await files.choose('project');
+
+    expect(files.selectedPath).toBeNull();
+    expect(files.content.path).toBeNull();
+  });
+
+  it('shows how a file differs when it goes back from the project to another filter', async () => {
+    const files = await opened(createExampleBridge());
+    await files.choose('read');
+    await files.choose('project');
+    await files.pickInProject('Cargo.toml');
+    await files.pickInProject('Makefile');
+    expect(files.diff).toBeUndefined();
+
+    await files.choose('read');
+
+    expect(files.selectedPath).toBe(MAKEFILE);
+    expect(files.diff?.compared).toBe(true);
+  });
+
+  it('opens a file of the project at a line, as its source', async () => {
+    const files = await opened(createExampleBridge());
+
+    await files.openInProject('docs/adr/0001-kern-und-oberflaeche.md', 7);
+
+    expect(files.filter).toBe('project');
+    expect(files.tree.isOpen('docs/adr')).toBe(true);
+    expect(files.content.place).toEqual({ from: 7, lines: [] });
+    expect(files.content.asSource).toBe(true);
+  });
+
+  it('reads the tree again and leaves closed what the user closed', async () => {
+    const bridge = createExampleBridge();
+    const files = await opened(bridge);
+    await files.openInProject('docs/befehle.md');
+    await files.toggleFolder('docs');
+    const load = vi.spyOn(bridge, 'loadProjectTree');
+
+    await files.refresh();
+
+    expect(load).toHaveBeenCalledOnce();
+    expect(files.tree.isOpen('docs')).toBe(false);
+    expect(files.selectedPath).toBe(`${PROJECT}/docs/befehle.md`);
+  });
+
+  it('lists the ignored files of the project on request', async () => {
+    const files = await opened(createExampleBridge());
+    await files.choose('project');
+    expect(files.tree.entryOf('target')).toBeNull();
+
+    await files.toggleIgnored();
+
+    expect(files.tree.entryOf('target')?.git).toBe('ignored');
   });
 });

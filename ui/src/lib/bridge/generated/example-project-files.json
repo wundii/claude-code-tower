@@ -1,0 +1,608 @@
+{
+  "plain": {
+    "folders": [
+      {
+        "path": "",
+        "entries": [
+          {
+            "name": ".claude/skills/release-notes",
+            "path": ".claude/skills/release-notes",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "assets",
+            "path": "assets",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "crates/tower-core/src",
+            "path": "crates/tower-core/src",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "docs",
+            "path": "docs",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "ui/src",
+            "path": "ui/src",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": ".gitignore",
+            "path": ".gitignore",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "Cargo.toml",
+            "path": "Cargo.toml",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "CHANGELOG.md",
+            "path": "CHANGELOG.md",
+            "kind": "file",
+            "git": "modified"
+          },
+          {
+            "name": "docker-compose.yml",
+            "path": "docker-compose.yml",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "Makefile",
+            "path": "Makefile",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "README.md",
+            "path": "README.md",
+            "kind": "file",
+            "git": "modified"
+          }
+        ]
+      },
+      {
+        "path": ".claude",
+        "entries": [
+          {
+            "name": "skills/release-notes",
+            "path": ".claude/skills/release-notes",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": ".claude/skills",
+        "entries": [
+          {
+            "name": "release-notes",
+            "path": ".claude/skills/release-notes",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": ".claude/skills/release-notes",
+        "entries": [
+          {
+            "name": "SKILL.md",
+            "path": ".claude/skills/release-notes/SKILL.md",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "assets",
+        "entries": [
+          {
+            "name": "ablauf.svg",
+            "path": "assets/ablauf.svg",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "skizze.svg",
+            "path": "assets/skizze.svg",
+            "kind": "file",
+            "git": "untracked"
+          },
+          {
+            "name": "zeichen.svg",
+            "path": "assets/zeichen.svg",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "crates",
+        "entries": [
+          {
+            "name": "tower-core/src",
+            "path": "crates/tower-core/src",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "crates/tower-core",
+        "entries": [
+          {
+            "name": "src",
+            "path": "crates/tower-core/src",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "crates/tower-core/src",
+        "entries": [
+          {
+            "name": "lib.rs",
+            "path": "crates/tower-core/src/lib.rs",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "limits.rs",
+            "path": "crates/tower-core/src/limits.rs",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "usage.rs",
+            "path": "crates/tower-core/src/usage.rs",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "docs",
+        "entries": [
+          {
+            "name": "adr",
+            "path": "docs/adr",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "befehle.md",
+            "path": "docs/befehle.md",
+            "kind": "file",
+            "git": "untracked"
+          },
+          {
+            "name": "preise-2026.txt",
+            "path": "docs/preise-2026.txt",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "ui",
+        "entries": [
+          {
+            "name": "src",
+            "path": "ui/src",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "ui/src",
+        "entries": [
+          {
+            "name": "lib",
+            "path": "ui/src/lib",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "App.svelte",
+            "path": "ui/src/App.svelte",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "docs/adr",
+        "entries": [
+          {
+            "name": "0001-kern-und-oberflaeche.md",
+            "path": "docs/adr/0001-kern-und-oberflaeche.md",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "ui/src/lib",
+        "entries": [
+          {
+            "name": "ProjectList.svelte",
+            "path": "ui/src/lib/ProjectList.svelte",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "ProjectList.test.ts",
+            "path": "ui/src/lib/ProjectList.test.ts",
+            "kind": "file",
+            "git": "untracked"
+          },
+          {
+            "name": "UsageRing.svelte",
+            "path": "ui/src/lib/UsageRing.svelte",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      }
+    ],
+    "inRepository": true
+  },
+  "all": {
+    "folders": [
+      {
+        "path": "",
+        "entries": [
+          {
+            "name": ".claude/skills/release-notes",
+            "path": ".claude/skills/release-notes",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "assets",
+            "path": "assets",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "crates/tower-core/src",
+            "path": "crates/tower-core/src",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "docs",
+            "path": "docs",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "target",
+            "path": "target",
+            "kind": "folder",
+            "git": "ignored"
+          },
+          {
+            "name": "ui/src",
+            "path": "ui/src",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": ".gitignore",
+            "path": ".gitignore",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "Cargo.toml",
+            "path": "Cargo.toml",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "CHANGELOG.md",
+            "path": "CHANGELOG.md",
+            "kind": "file",
+            "git": "modified"
+          },
+          {
+            "name": "docker-compose.yml",
+            "path": "docker-compose.yml",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "Makefile",
+            "path": "Makefile",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "README.md",
+            "path": "README.md",
+            "kind": "file",
+            "git": "modified"
+          }
+        ]
+      },
+      {
+        "path": ".claude",
+        "entries": [
+          {
+            "name": "skills/release-notes",
+            "path": ".claude/skills/release-notes",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": ".claude/skills",
+        "entries": [
+          {
+            "name": "release-notes",
+            "path": ".claude/skills/release-notes",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": ".claude/skills/release-notes",
+        "entries": [
+          {
+            "name": "SKILL.md",
+            "path": ".claude/skills/release-notes/SKILL.md",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "assets",
+        "entries": [
+          {
+            "name": "ablauf.svg",
+            "path": "assets/ablauf.svg",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "skizze.svg",
+            "path": "assets/skizze.svg",
+            "kind": "file",
+            "git": "untracked"
+          },
+          {
+            "name": "zeichen.svg",
+            "path": "assets/zeichen.svg",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "crates",
+        "entries": [
+          {
+            "name": "tower-core/src",
+            "path": "crates/tower-core/src",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "crates/tower-core",
+        "entries": [
+          {
+            "name": "src",
+            "path": "crates/tower-core/src",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "crates/tower-core/src",
+        "entries": [
+          {
+            "name": "lib.rs",
+            "path": "crates/tower-core/src/lib.rs",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "limits.rs",
+            "path": "crates/tower-core/src/limits.rs",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "usage.rs",
+            "path": "crates/tower-core/src/usage.rs",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "docs",
+        "entries": [
+          {
+            "name": "adr",
+            "path": "docs/adr",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "befehle.md",
+            "path": "docs/befehle.md",
+            "kind": "file",
+            "git": "untracked"
+          },
+          {
+            "name": "preise-2026.txt",
+            "path": "docs/preise-2026.txt",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "target",
+        "entries": [
+          {
+            "name": "build.log",
+            "path": "target/build.log",
+            "kind": "file",
+            "git": "ignored"
+          }
+        ]
+      },
+      {
+        "path": "ui",
+        "entries": [
+          {
+            "name": "src",
+            "path": "ui/src",
+            "kind": "folder",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "ui/src",
+        "entries": [
+          {
+            "name": "lib",
+            "path": "ui/src/lib",
+            "kind": "folder",
+            "git": "unchanged"
+          },
+          {
+            "name": "App.svelte",
+            "path": "ui/src/App.svelte",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "docs/adr",
+        "entries": [
+          {
+            "name": "0001-kern-und-oberflaeche.md",
+            "path": "docs/adr/0001-kern-und-oberflaeche.md",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      },
+      {
+        "path": "ui/src/lib",
+        "entries": [
+          {
+            "name": "ProjectList.svelte",
+            "path": "ui/src/lib/ProjectList.svelte",
+            "kind": "file",
+            "git": "unchanged"
+          },
+          {
+            "name": "ProjectList.test.ts",
+            "path": "ui/src/lib/ProjectList.test.ts",
+            "kind": "file",
+            "git": "untracked"
+          },
+          {
+            "name": "UsageRing.svelte",
+            "path": "ui/src/lib/UsageRing.svelte",
+            "kind": "file",
+            "git": "unchanged"
+          }
+        ]
+      }
+    ],
+    "inRepository": true
+  },
+  "views": {
+    ".gitignore": {
+      "kind": "text",
+      "path": "/home/beispiel/Projekte/claude-code-tower/.gitignore",
+      "language": "",
+      "text": "target/\nnode_modules/\n",
+      "shortened": false
+    },
+    "Cargo.toml": {
+      "kind": "text",
+      "path": "/home/beispiel/Projekte/claude-code-tower/Cargo.toml",
+      "language": "ini",
+      "text": "[workspace]\nresolver = \"3\"\nmembers = [\"crates/*\"]\n",
+      "shortened": false
+    },
+    "crates/tower-core/src/lib.rs": {
+      "kind": "text",
+      "path": "/home/beispiel/Projekte/claude-code-tower/crates/tower-core/src/lib.rs",
+      "language": "rust",
+      "text": "//! The core of Tower.\n\npub mod limits;\npub mod usage;\n",
+      "shortened": false
+    },
+    "crates/tower-core/src/limits.rs": {
+      "kind": "text",
+      "path": "/home/beispiel/Projekte/claude-code-tower/crates/tower-core/src/limits.rs",
+      "language": "rust",
+      "text": "//! The limits of an account.\n\nuse crate::usage::Limit;\n\n/// The limits that count for a session.\npub struct Limits {\n    pub window: Limit,\n    pub week: Limit,\n}\n\nimpl Limits {\n    /// The limit that is used up first.\n    pub fn tightest(&self) -> &Limit {\n        if self.window.percent() > self.week.percent() {\n            &self.window\n        } else {\n            &self.week\n        }\n    }\n}\n",
+      "shortened": false
+    },
+    "crates/tower-core/src/usage.rs": {
+      "kind": "text",
+      "path": "/home/beispiel/Projekte/claude-code-tower/crates/tower-core/src/usage.rs",
+      "language": "rust",
+      "text": "//! How much of a limit is used.\n\nuse std::fmt;\n\n/// One limit of an account.\n#[derive(Debug, Clone, Copy)]\npub struct Limit {\n    pub used_percent: u8,\n    pub resets_at_seconds: u32,\n}\n\nimpl Limit {\n    /// From here on the limit is close.\n    const HIGH: u8 = 80;\n\n    pub fn is_high(&self) -> bool {\n        self.used_percent >= Self::HIGH\n    }\n}\n\nimpl fmt::Display for Limit {\n    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {\n        write!(formatter, \"{} %\", self.used_percent)\n    }\n}\n",
+      "shortened": false
+    },
+    "docs/adr/0001-kern-und-oberflaeche.md": {
+      "kind": "text",
+      "path": "/home/beispiel/Projekte/claude-code-tower/docs/adr/0001-kern-und-oberflaeche.md",
+      "language": "markdown",
+      "text": "# Kern und Oberfläche\n\nDer Kern rechnet, die Oberfläche zeigt.\n\n## Folgen\n\n- Ein Limit berechnet nur der Kern.\n- Die Oberfläche bekommt fertige Werte.\n",
+      "shortened": false
+    },
+    "docs/befehle.md": {
+      "kind": "text",
+      "path": "/home/beispiel/Projekte/claude-code-tower/docs/befehle.md",
+      "language": "markdown",
+      "text": "# Befehle\n\nAlle Befehle laufen im Container.\n\n- `make dev` startet die App mit Hot-Reload\n- `make check` prüft Format, Lint und Typen\n- `make test` lässt alle Tests laufen\n",
+      "shortened": false
+    },
+    "ui/src/App.svelte": {
+      "kind": "text",
+      "path": "/home/beispiel/Projekte/claude-code-tower/ui/src/App.svelte",
+      "language": "xml",
+      "text": "<script lang=\"ts\">\n  import UsageRing from './lib/UsageRing.svelte';\n</script>\n\n<UsageRing />\n",
+      "shortened": false
+    },
+    "ui/src/lib/UsageRing.svelte": {
+      "kind": "text",
+      "path": "/home/beispiel/Projekte/claude-code-tower/ui/src/lib/UsageRing.svelte",
+      "language": "xml",
+      "text": "<script lang=\"ts\">\n  // How much of a limit is used, as a ring.\n  let { limit } = $props();\n</script>\n\n<svg class:full={limit.percent >= 80}></svg>\n",
+      "shortened": false
+    }
+  }
+}

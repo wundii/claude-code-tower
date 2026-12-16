@@ -18,6 +18,8 @@
   import FavoritesList from './lib/FavoritesList.svelte';
   import type { FavoritesState } from './lib/favorites.svelte';
   import GlobalSearchDialog from './lib/GlobalSearchDialog.svelte';
+  import ProjectSearchDialog from './lib/ProjectSearchDialog.svelte';
+  import type { ProjectSearchState } from './lib/projectSearch.svelte';
   import type { GlobalSearchState } from './lib/globalSearch.svelte';
   import type { SessionSearchState } from './lib/sessionSearch.svelte';
   import type { FileViewState } from './lib/fileView.svelte';
@@ -83,6 +85,7 @@
     views,
     viewListWidth,
     sessionFiles,
+    projectSearch,
     sessionSources,
     conflicts,
     file,
@@ -123,6 +126,7 @@
     /** How wide the list of those views is. */
     viewListWidth: ViewListWidthState;
     sessionFiles: SessionFilesState;
+    projectSearch: ProjectSearchState;
     /** What the shown session took from the web and made of it. */
     sessionSources: SessionSourcesState;
     conflicts: FileConflictsState;
@@ -355,12 +359,25 @@
     views.show(view);
   }
 
-  /** Ctrl+Shift+F opens the search over all sessions, Ctrl+comma the settings. */
+  /** Ctrl+F searches the project while its files are shown and nothing lies above them, Ctrl+Shift+F
+   *  opens the search over all sessions, Ctrl+comma the settings. */
   function onShortcut(event: KeyboardEvent) {
     const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
     if (onlyControl && event.key === ',') {
       event.preventDefault();
       settings.open();
+      return;
+    }
+    if (onlyControl && event.key.toLowerCase() === 'f') {
+      const filesShown =
+        sessions.selected !== null &&
+        views.view === 'files' &&
+        file.path === null &&
+        gitLog.project === null;
+      if (!filesShown || document.querySelector('[aria-modal="true"]') !== null) return;
+
+      event.preventDefault();
+      projectSearch.open();
       return;
     }
 
@@ -684,6 +701,7 @@
                       listWidth={viewListWidth}
                       onShowCommand={(toolId) => sessions.showToolCall(toolId)}
                       onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
+                      onSearch={() => projectSearch.open()}
                     />
                   {:else if views.view === 'sources'}
                     <SessionSourcesView
@@ -816,6 +834,10 @@
 
 {#if globalSearch.shown}
   <GlobalSearchDialog search={globalSearch} locale={shell.locale} {t} canOpen={canOpenFound} />
+{/if}
+
+{#if projectSearch.shown}
+  <ProjectSearchDialog search={projectSearch} locale={shell.locale} {t} />
 {/if}
 
 {#if favorites.shown}

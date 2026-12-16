@@ -847,6 +847,67 @@ pub enum TextKey {
     FilesFilterChanged,
     #[serde(rename = "files.filter.read")]
     FilesFilterRead,
+    #[serde(rename = "files.filter.project")]
+    FilesFilterProject,
+    #[serde(rename = "files.search")]
+    FilesSearch,
+    #[serde(rename = "files.search_key")]
+    FilesSearchKey,
+    #[serde(rename = "files.show_content")]
+    FilesShowContent,
+    #[serde(rename = "files.show_diff")]
+    FilesShowDiff,
+    #[serde(rename = "files.content_or_diff")]
+    FilesContentOrDiff,
+    #[serde(rename = "files.pick")]
+    FilesPick,
+    #[serde(rename = "files.linked_folder")]
+    FilesLinkedFolder,
+    #[serde(rename = "search.project.title")]
+    SearchProjectTitle,
+    #[serde(rename = "search.project.by")]
+    SearchProjectBy,
+    #[serde(rename = "search.project.by_name")]
+    SearchProjectByName,
+    #[serde(rename = "search.project.by_text")]
+    SearchProjectByText,
+    #[serde(rename = "search.project.name_field")]
+    SearchProjectNameField,
+    #[serde(rename = "search.project.text_field")]
+    SearchProjectTextField,
+    #[serde(rename = "search.project.hint")]
+    SearchProjectHint,
+    #[serde(rename = "search.project.touched")]
+    SearchProjectTouched,
+    /// Takes `{count}`.
+    #[serde(rename = "search.project.files")]
+    SearchProjectFiles,
+    #[serde(rename = "search.project.one_file")]
+    SearchProjectOneFile,
+    /// Takes `{hits}` and `{files}`.
+    #[serde(rename = "search.project.hits")]
+    SearchProjectHits,
+    /// Takes `{hits}`.
+    #[serde(rename = "search.project.hits_in_one_file")]
+    SearchProjectHitsInOneFile,
+    #[serde(rename = "search.project.one_hit")]
+    SearchProjectOneHit,
+    #[serde(rename = "search.project.more_files")]
+    SearchProjectMoreFiles,
+    #[serde(rename = "search.project.more_hits")]
+    SearchProjectMoreHits,
+    #[serde(rename = "search.project.without_ignored")]
+    SearchProjectWithoutIgnored,
+    #[serde(rename = "search.project.preview")]
+    SearchProjectPreview,
+    #[serde(rename = "search.project.key_choose")]
+    SearchProjectKeyChoose,
+    #[serde(rename = "search.project.key_open")]
+    SearchProjectKeyOpen,
+    #[serde(rename = "search.project.key_tabs")]
+    SearchProjectKeyTabs,
+    #[serde(rename = "search.project.key_close")]
+    SearchProjectKeyClose,
     #[serde(rename = "files.picture")]
     FilesPicture,
     /// Takes `{line}`.
@@ -1589,7 +1650,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 709] = [
+    pub const ALL: [TextKey; 738] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1974,6 +2035,35 @@ impl TextKey {
         TextKey::FilesFilterUncommitted,
         TextKey::FilesFilterChanged,
         TextKey::FilesFilterRead,
+        TextKey::FilesFilterProject,
+        TextKey::FilesSearch,
+        TextKey::FilesSearchKey,
+        TextKey::FilesShowContent,
+        TextKey::FilesShowDiff,
+        TextKey::FilesContentOrDiff,
+        TextKey::FilesPick,
+        TextKey::FilesLinkedFolder,
+        TextKey::SearchProjectTitle,
+        TextKey::SearchProjectBy,
+        TextKey::SearchProjectByName,
+        TextKey::SearchProjectByText,
+        TextKey::SearchProjectNameField,
+        TextKey::SearchProjectTextField,
+        TextKey::SearchProjectHint,
+        TextKey::SearchProjectTouched,
+        TextKey::SearchProjectFiles,
+        TextKey::SearchProjectOneFile,
+        TextKey::SearchProjectHits,
+        TextKey::SearchProjectHitsInOneFile,
+        TextKey::SearchProjectOneHit,
+        TextKey::SearchProjectMoreFiles,
+        TextKey::SearchProjectMoreHits,
+        TextKey::SearchProjectWithoutIgnored,
+        TextKey::SearchProjectPreview,
+        TextKey::SearchProjectKeyChoose,
+        TextKey::SearchProjectKeyOpen,
+        TextKey::SearchProjectKeyTabs,
+        TextKey::SearchProjectKeyClose,
         TextKey::FilesPicture,
         TextKey::DiffLine,
         TextKey::DiffLines,
@@ -2691,6 +2781,35 @@ impl TextKey {
             TextKey::FilesFilterUncommitted => "files.filter.uncommitted",
             TextKey::FilesFilterChanged => "files.filter.changed",
             TextKey::FilesFilterRead => "files.filter.read",
+            TextKey::FilesFilterProject => "files.filter.project",
+            TextKey::FilesSearch => "files.search",
+            TextKey::FilesSearchKey => "files.search_key",
+            TextKey::FilesShowContent => "files.show_content",
+            TextKey::FilesShowDiff => "files.show_diff",
+            TextKey::FilesContentOrDiff => "files.content_or_diff",
+            TextKey::FilesPick => "files.pick",
+            TextKey::FilesLinkedFolder => "files.linked_folder",
+            TextKey::SearchProjectTitle => "search.project.title",
+            TextKey::SearchProjectBy => "search.project.by",
+            TextKey::SearchProjectByName => "search.project.by_name",
+            TextKey::SearchProjectByText => "search.project.by_text",
+            TextKey::SearchProjectNameField => "search.project.name_field",
+            TextKey::SearchProjectTextField => "search.project.text_field",
+            TextKey::SearchProjectHint => "search.project.hint",
+            TextKey::SearchProjectTouched => "search.project.touched",
+            TextKey::SearchProjectFiles => "search.project.files",
+            TextKey::SearchProjectOneFile => "search.project.one_file",
+            TextKey::SearchProjectHits => "search.project.hits",
+            TextKey::SearchProjectHitsInOneFile => "search.project.hits_in_one_file",
+            TextKey::SearchProjectOneHit => "search.project.one_hit",
+            TextKey::SearchProjectMoreFiles => "search.project.more_files",
+            TextKey::SearchProjectMoreHits => "search.project.more_hits",
+            TextKey::SearchProjectWithoutIgnored => "search.project.without_ignored",
+            TextKey::SearchProjectPreview => "search.project.preview",
+            TextKey::SearchProjectKeyChoose => "search.project.key_choose",
+            TextKey::SearchProjectKeyOpen => "search.project.key_open",
+            TextKey::SearchProjectKeyTabs => "search.project.key_tabs",
+            TextKey::SearchProjectKeyClose => "search.project.key_close",
             TextKey::FilesPicture => "files.picture",
             TextKey::DiffLine => "diff.line",
             TextKey::DiffLines => "diff.lines",

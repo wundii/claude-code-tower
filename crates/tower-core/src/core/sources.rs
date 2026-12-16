@@ -17,7 +17,7 @@ impl Core {
     /// What a session and its subagents searched and fetched on the web, downloaded and made
     /// of it. `None` if Tower has no such session.
     pub fn session_sources(&self, session_id: &str) -> Option<SessionSources> {
-        let place = self.session_place(session_id)?;
+        let place = self.place_of(session_id)?;
         let places = Places {
             folder: place.folder,
             home: self.home.clone(),
@@ -30,7 +30,7 @@ impl Core {
     /// What Claude got from a search or fetch of the session or one of its subagents. `None`
     /// if there is no such call.
     pub fn received_from_web(&self, session_id: &str, tool_id: &str) -> Option<String> {
-        let place = self.session_place(session_id)?;
+        let place = self.place_of(session_id)?;
 
         place
             .transcripts
@@ -39,10 +39,10 @@ impl Core {
 
     /// The folder an open session works in.
     pub fn session_folder(&self, session_id: &str) -> Option<PathBuf> {
-        self.session_place(session_id).map(|place| place.folder)
+        self.place_of(session_id).map(|place| place.folder)
     }
 
-    fn session_place(&self, session_id: &str) -> Option<SessionPlace> {
+    pub(super) fn place_of(&self, session_id: &str) -> Option<SessionPlace> {
         self.sessions
             .places()
             .into_iter()

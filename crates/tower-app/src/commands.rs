@@ -31,6 +31,7 @@ use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
 use tower_core::pdf::{Existing, PdfError};
 use tower_core::project::{Project, ProjectError};
+use tower_core::project_files::{FoundFiles, FoundLines, ProjectTree};
 use tower_core::resume::search::SearchResult;
 use tower_core::resume::{ResumableSession, TimelineEntry, ToolCall};
 use tower_core::session::{ConversationChange, Session, SessionError};
@@ -122,6 +123,10 @@ pub fn bridge() -> Builder<tauri::Wry> {
             git_range,
             git_commit_diff,
             load_session_files,
+            load_project_tree,
+            find_project_files,
+            find_project_text,
+            cancel_project_search,
             load_session_sources,
             load_received_from_web,
             open_source_folder,
@@ -784,6 +789,56 @@ pub fn git_commit_diff(
 #[specta::specta]
 pub fn load_session_files(core: State<'_, Core>, session_id: String) -> Option<SessionFiles> {
     core.session_files(&session_id)
+}
+
+/// What lies in some folders of the session's project, each named from its folder on (spec
+/// 0028). `None` if Tower has no such session.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_project_tree(
+    core: State<'_, Core>,
+    session_id: String,
+    paths: Vec<String>,
+    with_ignored: bool,
+) -> Option<ProjectTree> {
+    core.project_tree(&session_id, &paths, with_ignored)
+}
+
+/// Looks for files of the session's project by name; without a text those the session touched.
+/// `None` if another search was started in the meantime.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn find_project_files(
+    core: State<'_, Core>,
+    session_id: String,
+    text: String,
+    with_ignored: bool,
+) -> Option<FoundFiles> {
+    core.find_project_files(&session_id, &text, with_ignored)
+}
+
+/// Looks for a text in the files of the session's project. `None` if another search was
+/// started in the meantime.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn find_project_text(
+    core: State<'_, Core>,
+    session_id: String,
+    text: String,
+    with_ignored: bool,
+) -> Option<FoundLines> {
+    core.find_project_text(&session_id, &text, with_ignored)
+}
+
+/// Ends the search through the files of a project that runs.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn cancel_project_search(core: State<'_, Core>) {
+    core.cancel_project_search();
 }
 
 /// What a session and its subagents searched and fetched on the web, downloaded and made of

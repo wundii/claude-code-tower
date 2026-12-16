@@ -21,6 +21,7 @@ use crate::i18n::{CatalogError, Locale, Texts, locale_from_environment};
 use crate::memory;
 use crate::programs::Programs;
 use crate::project::{Project, ProjectError, Projects};
+use crate::project_files::RunningSearch;
 use crate::resume::{ResumableSession, ResumableSessions, TimelineEntry, ToolCall, claude_folder};
 use crate::running_sessions::RunningSessions;
 use crate::session::{
@@ -46,6 +47,8 @@ mod files;
 mod git_log;
 mod links;
 mod pdf;
+mod project_files;
+use project_files::SearchedStatus;
 mod search;
 mod sources;
 mod usage;
@@ -70,6 +73,10 @@ pub struct Core {
     /// What fetches, pulls or pushes right now.
     git_changes: RunningChanges,
     links: LinkOpener,
+    /// The search through a project that runs right now.
+    project_search: RunningSearch,
+    /// What Git said last about the folder of a search.
+    searched_status: SearchedStatus,
     file_system: Arc<dyn FileSystem>,
     /// The config folder of Claude Code's main account.
     claude_folder: PathBuf,
@@ -192,6 +199,8 @@ impl Core {
             git,
             git_changes: RunningChanges::default(),
             links,
+            project_search: RunningSearch::default(),
+            searched_status: SearchedStatus::default(),
             file_system,
             claude_folder,
             home,
@@ -882,6 +891,33 @@ mod tests {
             Err(std::io::ErrorKind::PermissionDenied)
         );
         assert_eq!(core.session_sources("unknown"), None);
+    }
+
+    #[test]
+    fn the_files_of_a_project_are_listed_and_found_in_the_folder_of_the_session() {
+        let files = Arc::new(MemoryFileSystem::new());
+        files.add_file("/work/tower/src/main.rs", "fn main() {}");
+        files.add_file("/work/tower/README.md", "# Tower");
+        let call = serde_json::json!({"type": "assistant", "message": {"content": [{
+            "type": "tool_use", "id": "r1", "name": "Read",
+            "input": {"file_path": "/work/tower/README.md"}}]}});
+        files.add_file(
+            "/home/me/.claude/projects/-work-tower/aaa.jsonl",
+            &call.to_string(),
+        );
+        let core = start("de_DE.UTF-8", &files);
+        core.resume_session(Path::new("/work/tower"), "aaa", "Earlier");
+
+        let tree = core.project_tree("aaa", &[String::new()], false).unwrap();
+        let touched = core.find_project_files("aaa", "", false).unwrap();
+        let named = core.find_project_files("aaa", "main", false).unwrap();
+        let lines = core.find_project_text("aaa", "FN MAIN", false).unwrap();
+
+        assert_eq!(tree.folders[0].entries.len(), 2);
+        assert_eq!(touched.files[0].path, "README.md");
+        assert_eq!(named.files[0].path, "src/main.rs");
+        assert_eq!(lines.lines[0].path, "src/main.rs");
+        assert_eq!(core.project_tree("unknown", &[], false), None);
     }
 
     #[test]

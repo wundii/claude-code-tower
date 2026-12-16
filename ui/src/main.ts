@@ -9,7 +9,7 @@ import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svel
 import { favoriteErrorText, FavoritesState } from './lib/favorites.svelte';
 import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
-import { FileViewState, pdfErrorText } from './lib/fileView.svelte';
+import { FileViewState, pdfErrorText, type PdfNews } from './lib/fileView.svelte';
 import { GitLogState } from './lib/gitLog.svelte';
 import { BranchFavoritesState } from './lib/branchFavorites.svelte';
 import { GitRemoteState } from './lib/gitRemote.svelte';
@@ -28,6 +28,7 @@ import { ProjectsState } from './lib/projects.svelte';
 import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
 import { TextSizeState } from './lib/textSize.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
+import { ProjectSearchState } from './lib/projectSearch.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionSourcesState, type SourceNews } from './lib/sessionSources.svelte';
 import { SessionsState } from './lib/sessions.svelte';
@@ -140,10 +141,11 @@ setLinkOpener(async (address) => {
 setPageOpener((path) => void bridge.openPage(path));
 watchLinkKey(window, document.documentElement);
 
-const file = new FileViewState(bridge, (news) => {
+const tellOfPdf = (news: PdfNews) => {
   if (news.saved) toasts.show('success', t('pdf.saved'));
   else toasts.show('error', pdfErrorText(t, news.error));
-});
+};
+const file = new FileViewState(bridge, tellOfPdf);
 const gitLog = new GitLogState(bridge);
 const memory = new MemoryState(bridge);
 const update = new UpdateState(bridge);
@@ -161,9 +163,12 @@ const favorites = new FavoritesState(
   { projects, sessions, views, untitled: t('sessions.untitled') },
   (error) => toasts.show('error', favoriteErrorText(t, error)),
 );
-const sessionFiles = new SessionFilesState(bridge, () =>
-  toasts.show('error', t('files.discard.error')),
+const sessionFiles = new SessionFilesState(
+  bridge,
+  () => toasts.show('error', t('files.discard.error')),
+  tellOfPdf,
 );
+const projectSearch = new ProjectSearchState(bridge, sessionFiles);
 const SOURCE_NEWS = {
   saved: ['success', 'sources.saved'],
   saveFailed: ['error', 'sources.save_error'],
@@ -229,6 +234,7 @@ export default mount(App, {
     views,
     viewListWidth,
     sessionFiles,
+    projectSearch,
     sessionSources,
     conflicts,
     file,

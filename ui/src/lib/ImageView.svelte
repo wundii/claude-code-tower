@@ -135,6 +135,9 @@
 
 <svelte:window
   onkeydown={(event) => {
+    // In a field the arrows move the caret.
+    if (event.target instanceof HTMLElement && event.target.closest('input, textarea')) return;
+
     if (event.key === 'ArrowLeft') step(-1);
     if (event.key === 'ArrowRight') step(1);
   }}

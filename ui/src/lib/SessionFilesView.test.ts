@@ -19,17 +19,23 @@ async function show(sessionId = 'beispiel-1') {
   await files.open(session, 'Makefile');
   const onOpenFile = vi.fn();
   const onShowCommand = vi.fn();
+  const onSearch = vi.fn();
   render(SessionFilesView, {
-    props: { files, locale: 'de', t, onShowCommand, onOpenFile },
+    props: { files, locale: 'de', t, onShowCommand, onOpenFile, onSearch },
   });
 
-  return { bridge, files, onOpenFile, onShowCommand };
+  return { bridge, files, onOpenFile, onShowCommand, onSearch };
 }
 
 /** Narrows the list with the button of this text and count. */
 async function filterBy(text: string, count: number) {
   const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
   await fireEvent.click(filters.getByRole('button', { name: new RegExp(`^${text}\\s*${count}$`) }));
+}
+
+function projectFilter(): HTMLElement {
+  const filters = within(screen.getByRole('group', { name: t('files.filter.label') }));
+  return filters.getByRole('button', { name: t('files.filter.project') });
 }
 
 const BRANCH = t('files.filter.branch', { name: 'main' });
@@ -203,10 +209,51 @@ describe('SessionFilesView', () => {
     expect(screen.getByText(t('files.discard.at_work'))).toBeTruthy();
   });
 
-  it('says that a session has touched no file', async () => {
+  it('shows the project for a session that has touched no file', async () => {
     await show('beispiel-3');
 
-    expect(screen.getByText(t('files.empty'))).toBeTruthy();
+    expect(projectFilter().getAttribute('aria-pressed')).toBe('true');
+    expect(row('Cargo.toml')).toBeTruthy();
+    expect(screen.getByText(t('files.pick'))).toBeTruthy();
+  });
+
+  it('lists all files of the project with its folders closed', async () => {
+    const { onSearch } = await show('beispiel-3');
+
+    expect(screen.queryByText('limits.rs', { selector: '.name' })).toBeNull();
+    expect(letter('CHANGELOG.md')?.trim()).toBe('M');
+    expect(letter('Cargo.toml')?.trim()).toBe('');
+    await fireEvent.click(screen.getByRole('button', { name: 'crates/tower-core/src' }));
+    expect(await screen.findByText('limits.rs', { selector: '.name' })).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole('button', { name: new RegExp(t('files.search')) }));
+    expect(onSearch).toHaveBeenCalledOnce();
+  });
+
+  it('shows what a file of the project holds, and how it differs on request', async () => {
+    await show();
+    await fireEvent.click(row('README.md'));
+    await fireEvent.click(projectFilter());
+
+    const diff = await screen.findByRole('radio', { name: t('files.show_diff') });
+    expect(document.querySelector('.diff')).toBeNull();
+    expect(screen.queryByRole('button', { name: t('files.discard.open') })).toBeNull();
+    await fireEvent.click(diff);
+    await waitFor(() => expect(document.querySelector('.diff')).toBeTruthy());
+
+    await fireEvent.click(row('Cargo.toml'));
+    await waitFor(() => expect(document.querySelector('.numbers')).toBeTruthy());
+    expect(screen.queryByRole('radio', { name: t('files.show_diff') })).toBeNull();
+  });
+
+  it('shows a Markdown file of the project as a document or as its source', async () => {
+    const { files } = await show();
+    await files.openInProject('docs/befehle.md');
+
+    expect(await screen.findByRole('heading', { name: 'Befehle' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('radio', { name: t('file.source') }));
+
+    await waitFor(() => expect(document.querySelector('.numbers')).toBeTruthy());
   });
 
   it('marks each file with a letter for what the session did to it', async () => {
