@@ -658,6 +658,67 @@ read = "Gelesen"
 none = "Keine Datei."
 ignored = "Ignorierte"
 
+[sources]
+open = "Quellen"
+empty = "Diese Session hat nichts im Netz gesucht oder abgerufen und keine Dateien heruntergeladen."
+keeps = "Tower löscht nichts davon"
+count = "Einträge: {count}"
+hits = "Treffer: {count}"
+no_hits = "Die Suche hat nichts gefunden."
+by_session = "Session"
+by_subagent = "Subagent: {description}"
+browser = "Im Browser öffnen"
+received = "Was Claude bekam"
+characters = "{count} Zeichen"
+folder = "Ordner öffnen"
+folder_error = "Der Ordner ließ sich nicht öffnen."
+save = "Speichern unter …"
+saved = "Kopie gespeichert"
+save_error = "Die Datei ließ sich nicht speichern."
+origin = "Herkunft"
+made_from_it = "Daraus"
+preview = "Anfang der Datei"
+
+[sources.filter]
+label = "Quellen eingrenzen"
+all = "Alles"
+web = "Web"
+files = "Dateien"
+temporary = "Temporär"
+none = "Kein Eintrag."
+
+[sources.group]
+searches = "Websuchen"
+pages = "Abgerufene Seiten"
+downloads = "Heruntergeladen"
+derived = "Daraus entstanden"
+
+[sources.mark]
+subagent = "Subagent"
+failed = "fehlgeschlagen"
+temporary = "temporär"
+project = "im Projekt"
+gone = "nicht mehr da"
+fetched = "abgerufen"
+
+[sources.detail]
+address = "Adresse"
+time = "Zeit"
+by = "Von"
+answer = "Antwort"
+put_aside = "Abgelegt"
+path = "Pfad"
+size = "Größe heute"
+made_with = "Entstanden mit"
+state = "Stand"
+files = "Dateien"
+
+[sources.state]
+temporary = "liegt in einem temporären Ordner und kann beim nächsten Neustart des Rechners verschwinden"
+project = "liegt im Projekt"
+elsewhere = "liegt außerhalb des Projekts"
+gone = "gibt es nicht mehr"
+
 [diff]
 line = "Zeile {line}"
 lines = "Zeilen {from}–{to}"

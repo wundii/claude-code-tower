@@ -37,6 +37,8 @@
   import type { DictationState } from './lib/dictation.svelte';
   import type { TerminalsState } from './lib/terminals.svelte';
   import type { SessionFilesState } from './lib/sessionFiles.svelte';
+  import type { SessionSourcesState } from './lib/sessionSources.svelte';
+  import SessionSourcesView from './lib/SessionSourcesView.svelte';
   import { filterProjects, isFiltering } from './lib/projectFilter';
   import SidebarFilterField from './lib/SidebarFilterField.svelte';
   import SidebarRail from './lib/SidebarRail.svelte';
@@ -81,6 +83,7 @@
     views,
     viewListWidth,
     sessionFiles,
+    sessionSources,
     conflicts,
     file,
     gitLog,
@@ -120,6 +123,8 @@
     /** How wide the list of those views is. */
     viewListWidth: ViewListWidthState;
     sessionFiles: SessionFilesState;
+    /** What the shown session took from the web and made of it. */
+    sessionSources: SessionSourcesState;
     conflicts: FileConflictsState;
     file: FileViewState;
     /** The branches and the history of a project. */
@@ -261,6 +266,7 @@
     timeline: 'timeline.open',
     files: 'files.open',
     commands: 'views.commands',
+    sources: 'sources.open',
     favorites: 'favorites.title',
   };
 
@@ -317,6 +323,11 @@
     sessionFiles.sessionId === shownId ? sessionFiles.countOf('uncommitted') : 0,
   );
 
+  /** How many sources the shown session has, for their tab. */
+  const sourcesCount = $derived(
+    sessionSources.sessionId === shownId ? sessionSources.entries.length : 0,
+  );
+
   $effect(() => {
     void shownId;
     const view = shownView;
@@ -331,6 +342,10 @@
       // Always read: the tab of the files counts what is not committed.
       if (sessionFiles.sessionId !== session.id) void sessionFiles.open(session, title);
       else if (view === 'files') void sessionFiles.refresh();
+
+      // Always read, too: its tab counts the entries.
+      if (sessionSources.sessionId !== session.id) void sessionSources.open(session);
+      else if (view === 'sources') void sessionSources.refresh();
     });
   });
 
@@ -388,7 +403,10 @@
   onfocus={() => {
     void projects.load();
     void usage.load();
-    if (sessions.selected !== null) void sessionFiles.refresh();
+    if (sessions.selected !== null) {
+      void sessionFiles.refresh();
+      void sessionSources.refresh();
+    }
     void gitLog.refresh();
   }}
   onkeydown={onShortcut}
@@ -595,7 +613,9 @@
                   aria-pressed={views.view === view}
                   aria-describedby={view === 'files' && uncommittedCount > 0
                     ? 'uncommitted-files'
-                    : undefined}
+                    : view === 'sources' && sourcesCount > 0
+                      ? 'sources-count'
+                      : undefined}
                   onclick={() => views.show(view)}
                 >
                   {t(VIEW_TEXTS[view])}
@@ -606,6 +626,12 @@
                     <span class="count" aria-hidden="true">{uncommittedCount}</span>
                     <span id="uncommitted-files" hidden>
                       {t('views.uncommitted', { count: `${uncommittedCount}` })}
+                    </span>
+                  {/if}
+                  {#if view === 'sources' && sourcesCount > 0}
+                    <span class="count" aria-hidden="true">{sourcesCount}</span>
+                    <span id="sources-count" hidden>
+                      {t('sources.count', { count: `${sourcesCount}` })}
                     </span>
                   {/if}
                 </button>
@@ -658,6 +684,15 @@
                       listWidth={viewListWidth}
                       onShowCommand={(toolId) => sessions.showToolCall(toolId)}
                       onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
+                    />
+                  {:else if views.view === 'sources'}
+                    <SessionSourcesView
+                      sources={sessionSources}
+                      locale={shell.locale}
+                      {t}
+                      listWidth={viewListWidth}
+                      onShowCommand={(toolId) => sessions.showToolCall(toolId)}
+                      onOpenFile={(path) => void file.open(path, session.projectPath)}
                     />
                   {:else if views.view === 'favorites'}
                     <section class="view" aria-label={t('favorites.title')}>

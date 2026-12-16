@@ -29,6 +29,7 @@ use crate::file_system::{FileInfo, FileSystem};
 use crate::running_sessions::RunningSessions;
 use crate::session_details::{self, SessionDetails};
 use crate::slash_commands::{self, NamedCommands, SlashCommand};
+use crate::sources;
 use crate::timeline::{self, TimelineEvent, time};
 use crate::tool_picture::RecordedCall;
 use crate::usage::MAIN_ACCOUNT;
@@ -447,6 +448,98 @@ impl ResumableSessions {
         };
 
         timeline::file_touches(&text)
+    }
+
+    /// What a session and its subagents took from the web and made of it (spec 0029).
+    /// Nothing if its transcript cannot be read.
+    pub(crate) fn sources(
+        &self,
+        places: &sources::Places,
+        session_id: &str,
+    ) -> sources::SessionSources {
+        let transcripts = self.all_transcripts(&places.folder, session_id);
+        let saved = self.saved_fetches(
+            &self
+                .transcript_folder(&places.folder)
+                .join(session_id)
+                .join("tool-results"),
+        );
+
+        sources::sources(&transcripts, &saved, places, self.file_system.as_ref())
+    }
+
+    /// What Claude got from a call of the session or of one of its subagents.
+    pub(crate) fn received(
+        &self,
+        project: &Path,
+        session_id: &str,
+        tool_id: &str,
+    ) -> Option<String> {
+        sources::received(&self.all_transcripts(project, session_id), tool_id)
+    }
+
+    /// The transcript of a session and those of its subagents. None if it cannot be read.
+    fn all_transcripts(&self, project: &Path, session_id: &str) -> Vec<sources::Transcript> {
+        let folder = self.transcript_folder(project);
+        let path = folder.join(format!("{session_id}.jsonl"));
+        let Ok(Some(text)) = self.file_system.read_text(&path) else {
+            return Vec::new();
+        };
+
+        let mut transcripts = vec![sources::Transcript { agent: None, text }];
+        transcripts.extend(self.subagent_transcripts(&folder.join(session_id).join("subagents")));
+
+        transcripts
+    }
+
+    /// The whole transcripts of the subagents in the folder, with what they were asked to do.
+    fn subagent_transcripts(&self, folder: &Path) -> Vec<sources::Transcript> {
+        let files = self.file_system.list_files(folder).unwrap_or_default();
+
+        files
+            .iter()
+            .filter_map(|file| {
+                let name = file.name.strip_suffix(".meta.json")?;
+                let meta: serde_json::Value = self
+                    .file_system
+                    .read_text(&folder.join(&file.name))
+                    .ok()
+                    .flatten()
+                    .and_then(|text| serde_json::from_str(&text).ok())?;
+                let agent = sources::Subagent {
+                    tool_id: meta["toolUseId"].as_str()?.to_string(),
+                    description: meta["description"].as_str().unwrap_or_default().to_string(),
+                };
+                let text = self
+                    .file_system
+                    .read_text(&folder.join(format!("{name}.jsonl")))
+                    .ok()
+                    .flatten()?;
+
+                Some(sources::Transcript {
+                    agent: Some(agent),
+                    text,
+                })
+            })
+            .collect()
+    }
+
+    /// The files `WebFetch` put aside in the folder, named `webfetch-<milliseconds>-…`.
+    fn saved_fetches(&self, folder: &Path) -> Vec<sources::SavedFetch> {
+        let files = self.file_system.list_files(folder).unwrap_or_default();
+
+        files
+            .iter()
+            .filter_map(|file| {
+                let rest = file.name.strip_prefix("webfetch-")?;
+                let millis = rest.split(['-', '.']).next()?.parse().ok()?;
+
+                Some(sources::SavedFetch {
+                    path: folder.join(&file.name),
+                    at_millis: millis,
+                })
+            })
+            .collect()
     }
 
     /// Whether the session is running right now, wherever it was started.

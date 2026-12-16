@@ -47,6 +47,7 @@ mod git_log;
 mod links;
 mod pdf;
 mod search;
+mod sources;
 mod usage;
 
 /// Tower without a window. The bridge owns one and passes every command on to it.
@@ -72,6 +73,10 @@ pub struct Core {
     file_system: Arc<dyn FileSystem>,
     /// The config folder of Claude Code's main account.
     claude_folder: PathBuf,
+    /// The user's home folder, for `~` in command lines.
+    home: Option<PathBuf>,
+    /// The folders for temporary files.
+    temporary: Vec<PathBuf>,
     window_size: KeptWindowSize,
     templates: KeptTemplates,
     favorites: KeptFavorites,
@@ -157,10 +162,12 @@ impl Core {
 
         let window_size = KeptWindowSize::load(file_system.as_ref(), &folder.join(WINDOW_FILE));
         let templates = KeptTemplates::load(file_system.clone(), &folder.join(TEMPLATES_FILE));
+        let home = environment.variable("HOME").map(PathBuf::from);
+        let temporary = sources::temporary_folders(environment);
         let links = LinkOpener::load(
             file_system.clone(),
             programs,
-            environment.variable("HOME").map(PathBuf::from),
+            home.clone(),
             folder.join(LINKS_FILE),
         );
         let favorites = KeptFavorites::load(file_system.clone(), &folder.join(FAVORITES_FILE));
@@ -187,6 +194,8 @@ impl Core {
             links,
             file_system,
             claude_folder,
+            home,
+            temporary,
             dictation: None,
         })
     }
@@ -849,6 +858,30 @@ mod tests {
         let offered = core.resumable_sessions(Path::new("/work/tower"));
         assert_eq!(offered.len(), 1);
         assert_eq!(offered[0].session_id, "bbb");
+    }
+
+    #[test]
+    fn the_sources_of_a_session_are_read_from_its_transcript_and_only_they_are_opened() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let call = serde_json::json!({"type": "assistant", "message": {"content": [{
+            "type": "tool_use", "id": "b1", "name": "Bash",
+            "input": {"command": "curl -o /tmp/law.pdf https://example.org/law.pdf"}}]}});
+        files.add_file(
+            "/home/me/.claude/projects/-work-tower/aaa.jsonl",
+            &call.to_string(),
+        );
+        let core = start("de_DE.UTF-8", &files);
+        core.resume_session(Path::new("/work/tower"), "aaa", "Earlier");
+
+        let sources = core.session_sources("aaa").unwrap();
+        let opened = core.open_source_folder("aaa", "/etc/passwd");
+
+        assert_eq!(sources.downloads[0].files[0].path, "/tmp/law.pdf");
+        assert_eq!(
+            opened.map_err(|error| error.kind()),
+            Err(std::io::ErrorKind::PermissionDenied)
+        );
+        assert_eq!(core.session_sources("unknown"), None);
     }
 
     #[test]

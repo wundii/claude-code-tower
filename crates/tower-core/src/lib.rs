@@ -41,6 +41,7 @@ pub mod session;
 pub mod session_details;
 pub mod session_files;
 pub mod slash_commands;
+pub mod sources;
 pub mod stash_origin;
 pub mod templates;
 pub mod terminal;

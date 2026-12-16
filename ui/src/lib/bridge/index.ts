@@ -47,6 +47,7 @@ import type {
   SessionActivity,
   SessionConflict,
   SessionFiles,
+  SessionSources,
   Stash,
   StashContent,
   TimelineEntry,
@@ -105,6 +106,14 @@ export type {
   SessionConflict,
   SessionFile,
   SessionFiles,
+  SessionSources,
+  SourceFile,
+  FilePlace,
+  OriginLink,
+  PageAnswer,
+  Subagent,
+  WebPage,
+  WebSearch,
   Step,
   SlashCommand,
   SessionDetails,
@@ -420,6 +429,20 @@ export interface Bridge {
    */
   loadSessionFiles(sessionId: string): Promise<SessionFiles | null>;
   /**
+   * What a session and its subagents searched and fetched on the web, downloaded and made of
+   * it. `null` if Tower has no such session.
+   */
+  loadSessionSources(sessionId: string): Promise<SessionSources | null>;
+  /** What Claude got from a search or fetch, or `null` if there is no such call. */
+  loadReceivedFromWeb(sessionId: string, toolId: string): Promise<string | null>;
+  /** Opens the folder a file of the sources lies in. Says whether that worked. */
+  openSourceFolder(sessionId: string, path: string): Promise<boolean>;
+  /**
+   * Asks where to save a copy of a file of the sources and writes it there. `false` if the
+   * user cancels, `null` if it could not be written.
+   */
+  saveSourceCopy(sessionId: string, path: string): Promise<boolean | null>;
+  /**
    * What each open session of a project folder has been doing: when it was last active and
    * how many files it changed.
    */
@@ -652,6 +675,10 @@ const tauriBridge: Bridge = {
   gitCommitDiff: (projectPath, root, oldest, newest, path, before) =>
     commands.gitCommitDiff(projectPath, root, oldest, newest, path, before),
   loadSessionFiles: (sessionId) => commands.loadSessionFiles(sessionId),
+  loadSessionSources: (sessionId) => commands.loadSessionSources(sessionId),
+  loadReceivedFromWeb: (sessionId, toolId) => commands.loadReceivedFromWeb(sessionId, toolId),
+  openSourceFolder: (sessionId, path) => commands.openSourceFolder(sessionId, path),
+  saveSourceCopy: (sessionId, path) => commands.saveSourceCopy(sessionId, path),
   loadFileDiff: (sessionId, path, sinceBranch) =>
     commands.loadFileDiff(sessionId, path, sinceBranch),
   loadSessionActivity: (projectPath) => commands.loadSessionActivity(projectPath),

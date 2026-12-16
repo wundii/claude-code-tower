@@ -15,6 +15,8 @@ pub struct FileInfo {
     pub name: String,
     /// When the file was last written.
     pub modified: SystemTime,
+    /// How large it is, in bytes.
+    pub bytes: u64,
 }
 
 /// The file operations Tower needs.
@@ -115,6 +117,7 @@ impl FileSystem for LocalFileSystem {
                 files.push(FileInfo {
                     name: entry.file_name().to_string_lossy().into_owned(),
                     modified: metadata.modified()?,
+                    bytes: metadata.len(),
                 });
             }
         }
@@ -225,15 +228,16 @@ impl FileSystem for MemoryFileSystem {
     fn list_files(&self, folder: &Path) -> io::Result<Vec<FileInfo>> {
         let modified = lock(&self.modified);
         let files = lock(&self.files)
-            .keys()
-            .filter(|path| path.parent() == Some(folder))
-            .filter_map(|path| {
+            .iter()
+            .filter(|(path, _)| path.parent() == Some(folder))
+            .filter_map(|(path, text)| {
                 Some(FileInfo {
                     name: path.file_name()?.to_string_lossy().into_owned(),
                     modified: modified
                         .get(path)
                         .copied()
                         .unwrap_or(SystemTime::UNIX_EPOCH),
+                    bytes: u64::try_from(text.len()).unwrap_or(u64::MAX),
                 })
             })
             .collect();
@@ -431,7 +435,8 @@ mod tests {
             listed,
             [FileInfo {
                 name: "one".to_string(),
-                modified: time
+                modified: time,
+                bytes: 1
             }]
         );
     }

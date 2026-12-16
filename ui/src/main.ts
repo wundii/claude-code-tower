@@ -29,6 +29,7 @@ import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
 import { TextSizeState } from './lib/textSize.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
+import { SessionSourcesState, type SourceNews } from './lib/sessionSources.svelte';
 import { SessionsState } from './lib/sessions.svelte';
 import { SessionViewState } from './lib/sessionView.svelte';
 import { ViewListWidthState } from './lib/viewListWidth.svelte';
@@ -163,6 +164,15 @@ const favorites = new FavoritesState(
 const sessionFiles = new SessionFilesState(bridge, () =>
   toasts.show('error', t('files.discard.error')),
 );
+const SOURCE_NEWS = {
+  saved: ['success', 'sources.saved'],
+  saveFailed: ['error', 'sources.save_error'],
+  folderFailed: ['error', 'sources.folder_error'],
+} as const satisfies Record<SourceNews, unknown>;
+const sessionSources = new SessionSourcesState(bridge, (news) => {
+  const [kind, text] = SOURCE_NEWS[news];
+  toasts.show(kind, t(text));
+});
 const conflicts = new FileConflictsState(bridge);
 const overview = new ProjectOverviewState(bridge);
 // Which projects of the side bar are collapsed is the UI's own to keep.
@@ -184,6 +194,7 @@ const gitRemote = new GitRemoteState(bridge, {
 // What a session does to files shows when it stops working; then both ask the core again.
 bridge.onSessionChanged((session) => {
   void sessionFiles.sessionChanged(session);
+  void sessionSources.sessionChanged(session);
   void conflicts.sessionChanged(session);
   void gitLog.sessionChanged(session);
 });
@@ -218,6 +229,7 @@ export default mount(App, {
     views,
     viewListWidth,
     sessionFiles,
+    sessionSources,
     conflicts,
     file,
     gitLog,

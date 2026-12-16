@@ -1,12 +1,31 @@
 //! Splits a shell command line into its simple commands and their words, as far as the
-//! timeline needs it. This is not a shell: nothing is expanded, and what a command
-//! substitution (`$(...)` or backticks) runs is kept as text and not read as commands.
+//! timeline and the sources of a session need it. This is not a shell: nothing is expanded,
+//! and what a command substitution (`$(...)` or backticks) runs is kept as text and not read
+//! as commands.
+
+/// One simple command: its words without quotes, and the files its output is sent to.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct SimpleCommand {
+    pub words: Vec<String>,
+    /// The targets of `>`, `>>` and `&>`, as written. Not those of `<`, nor a duplicated
+    /// descriptor like `2>&1`.
+    pub written_to: Vec<String>,
+}
 
 /// The simple commands of a command line, each as its words without quotes.
 ///
 /// Commands end at `&&`, `||`, `;`, `|`, `&`, parentheses and line ends. Redirections and
 /// the bodies of heredocs are left out, as they are neither commands nor arguments.
-pub(super) fn simple_commands(command_line: &str) -> Vec<Vec<String>> {
+pub(crate) fn simple_commands(command_line: &str) -> Vec<Vec<String>> {
+    commands(command_line)
+        .into_iter()
+        .map(|command| command.words)
+        .collect()
+}
+
+/// The simple commands of a command line like [`simple_commands`], with the files their
+/// output is sent to.
+pub(crate) fn commands(command_line: &str) -> Vec<SimpleCommand> {
     let mut scanner = Scanner {
         characters: command_line.chars().collect(),
         ..Scanner::default()
@@ -17,7 +36,7 @@ pub(super) fn simple_commands(command_line: &str) -> Vec<Vec<String>> {
 
 /// The arguments of a command that are not options. After `--` every word counts.
 /// `options_with_value` names the options whose next word is their value.
-pub(super) fn positionals<'a>(
+pub(crate) fn positionals<'a>(
     arguments: &'a [String],
     options_with_value: &[&str],
 ) -> Vec<&'a str> {
@@ -45,17 +64,28 @@ fn is_option(word: &str) -> bool {
     word.starts_with('-') && word != "-"
 }
 
+/// What the next word of a command is.
+#[derive(Default, Clone, Copy, PartialEq, Eq)]
+enum NextWord {
+    #[default]
+    Argument,
+    /// Where output goes to.
+    Written,
+    /// Where input comes from, or a descriptor: left out.
+    Skipped,
+}
+
 #[derive(Default)]
 struct Scanner {
     characters: Vec<char>,
     position: usize,
-    commands: Vec<Vec<String>>,
-    /// The words of the command being read.
-    words: Vec<String>,
+    commands: Vec<SimpleCommand>,
+    /// The command being read.
+    command: SimpleCommand,
     /// The word being read. An empty text for a word like `""`.
     word: Option<String>,
     /// The next word is the target of a redirection, not an argument.
-    skip_next_word: bool,
+    next_word: NextWord,
     /// The end markers of the heredocs whose bodies start on the next line.
     heredoc_ends: Vec<String>,
 }
@@ -109,19 +139,20 @@ impl Scanner {
             return;
         };
 
-        if self.skip_next_word {
-            self.skip_next_word = false;
-        } else {
-            self.words.push(word);
+        match std::mem::take(&mut self.next_word) {
+            NextWord::Argument => self.command.words.push(word),
+            NextWord::Written => self.command.written_to.push(word),
+            NextWord::Skipped => {}
         }
     }
 
     fn end_command(&mut self) {
         self.end_word();
-        self.skip_next_word = false;
+        self.next_word = NextWord::Argument;
 
-        if !self.words.is_empty() {
-            self.commands.push(std::mem::take(&mut self.words));
+        let command = std::mem::take(&mut self.command);
+        if !command.words.is_empty() {
+            self.commands.push(command);
         }
     }
 
@@ -187,21 +218,35 @@ impl Scanner {
         }
     }
 
-    /// Drops a redirection such as `> file`, `2>/dev/null`, `2>&1` or `&> file`.
+    /// Takes a redirection such as `> file`, `2>/dev/null`, `2>&1` or `&> file` out of the
+    /// words. The target of one that writes standard output is kept.
     fn redirection(&mut self) {
-        let is_file_descriptor = self
+        let operator = self.characters.get(self.position - 1).copied();
+        let descriptor = self
             .word
             .as_ref()
-            .is_some_and(|word| word.chars().all(|character| character.is_ascii_digit()));
-        if is_file_descriptor {
+            .filter(|word| word.chars().all(|character| character.is_ascii_digit()))
+            .cloned();
+        if descriptor.is_some() {
             self.word = None;
         }
         self.end_word();
 
-        while matches!(self.peek(), Some('>' | '&' | '|')) {
+        let mut duplicates = false;
+        while let Some(character @ ('>' | '&' | '|')) = self.peek() {
+            duplicates |= character == '&';
             self.position += 1;
         }
-        self.skip_next_word = true;
+        let writes_output = operator != Some('<')
+            && !duplicates
+            && descriptor
+                .as_deref()
+                .is_none_or(|descriptor| descriptor == "1");
+        self.next_word = if writes_output {
+            NextWord::Written
+        } else {
+            NextWord::Skipped
+        };
     }
 
     /// Reads `<<END`, whose body follows on the next lines, or drops `<<< text`.
@@ -211,7 +256,7 @@ impl Scanner {
 
         if self.peek() == Some('<') {
             self.position += 1;
-            self.skip_next_word = true;
+            self.next_word = NextWord::Skipped;
             return;
         }
 
@@ -420,6 +465,17 @@ mod tests {
         let commands = simple_commands("rm a 2>/dev/null > out.txt 2>&1 b &> all < in >> log");
 
         assert_eq!(commands, vec![words(&["rm", "a", "b"])]);
+    }
+
+    #[test]
+    fn keeps_the_files_output_is_written_to() {
+        let found = commands("curl -s url > out.pdf 2>/dev/null; a >> log 2>&1 < in; b &> all");
+
+        let written: Vec<Vec<String>> = found.into_iter().map(|c| c.written_to).collect();
+        assert_eq!(
+            written,
+            vec![words(&["out.pdf"]), words(&["log"]), words(&["all"])]
+        );
     }
 
     #[test]

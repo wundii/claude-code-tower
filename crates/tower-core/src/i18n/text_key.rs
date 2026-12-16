@@ -1048,6 +1048,108 @@ pub enum TextKey {
     FilesOtherHint,
     #[serde(rename = "files.filter.none")]
     FilesFilterNone,
+    #[serde(rename = "sources.open")]
+    SourcesOpen,
+    #[serde(rename = "sources.empty")]
+    SourcesEmpty,
+    #[serde(rename = "sources.keeps")]
+    SourcesKeeps,
+    /// Takes `{count}`.
+    #[serde(rename = "sources.count")]
+    SourcesCount,
+    #[serde(rename = "sources.filter.label")]
+    SourcesFilterLabel,
+    #[serde(rename = "sources.filter.all")]
+    SourcesFilterAll,
+    #[serde(rename = "sources.filter.web")]
+    SourcesFilterWeb,
+    #[serde(rename = "sources.filter.files")]
+    SourcesFilterFiles,
+    #[serde(rename = "sources.filter.temporary")]
+    SourcesFilterTemporary,
+    #[serde(rename = "sources.filter.none")]
+    SourcesFilterNone,
+    #[serde(rename = "sources.group.searches")]
+    SourcesGroupSearches,
+    #[serde(rename = "sources.group.pages")]
+    SourcesGroupPages,
+    #[serde(rename = "sources.group.downloads")]
+    SourcesGroupDownloads,
+    #[serde(rename = "sources.group.derived")]
+    SourcesGroupDerived,
+    /// Takes `{count}`.
+    #[serde(rename = "sources.hits")]
+    SourcesHits,
+    #[serde(rename = "sources.no_hits")]
+    SourcesNoHits,
+    #[serde(rename = "sources.mark.subagent")]
+    SourcesMarkSubagent,
+    #[serde(rename = "sources.mark.failed")]
+    SourcesMarkFailed,
+    #[serde(rename = "sources.mark.temporary")]
+    SourcesMarkTemporary,
+    #[serde(rename = "sources.mark.project")]
+    SourcesMarkProject,
+    #[serde(rename = "sources.mark.gone")]
+    SourcesMarkGone,
+    #[serde(rename = "sources.mark.fetched")]
+    SourcesMarkFetched,
+    #[serde(rename = "sources.by_session")]
+    SourcesBySession,
+    /// Takes `{description}`.
+    #[serde(rename = "sources.by_subagent")]
+    SourcesBySubagent,
+    #[serde(rename = "sources.browser")]
+    SourcesBrowser,
+    #[serde(rename = "sources.received")]
+    SourcesReceived,
+    /// Takes `{count}`.
+    #[serde(rename = "sources.characters")]
+    SourcesCharacters,
+    #[serde(rename = "sources.folder")]
+    SourcesFolder,
+    #[serde(rename = "sources.folder_error")]
+    SourcesFolderError,
+    #[serde(rename = "sources.save")]
+    SourcesSave,
+    #[serde(rename = "sources.saved")]
+    SourcesSaved,
+    #[serde(rename = "sources.save_error")]
+    SourcesSaveError,
+    #[serde(rename = "sources.detail.address")]
+    SourcesDetailAddress,
+    #[serde(rename = "sources.detail.time")]
+    SourcesDetailTime,
+    #[serde(rename = "sources.detail.by")]
+    SourcesDetailBy,
+    #[serde(rename = "sources.detail.answer")]
+    SourcesDetailAnswer,
+    #[serde(rename = "sources.detail.put_aside")]
+    SourcesDetailPutAside,
+    #[serde(rename = "sources.detail.path")]
+    SourcesDetailPath,
+    #[serde(rename = "sources.detail.size")]
+    SourcesDetailSize,
+    #[serde(rename = "sources.detail.made_with")]
+    SourcesDetailMadeWith,
+    #[serde(rename = "sources.detail.state")]
+    SourcesDetailState,
+    #[serde(rename = "sources.detail.files")]
+    SourcesDetailFiles,
+    #[serde(rename = "sources.state.temporary")]
+    SourcesStateTemporary,
+    #[serde(rename = "sources.state.project")]
+    SourcesStateProject,
+    #[serde(rename = "sources.state.elsewhere")]
+    SourcesStateElsewhere,
+    #[serde(rename = "sources.state.gone")]
+    SourcesStateGone,
+    #[serde(rename = "sources.origin")]
+    SourcesOrigin,
+    #[serde(rename = "sources.made_from_it")]
+    SourcesMadeFromIt,
+    #[serde(rename = "sources.preview")]
+    SourcesPreview,
     #[serde(rename = "files.git.unchanged")]
     FilesGitUnchanged,
     #[serde(rename = "files.git.modified")]
@@ -1485,7 +1587,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 659] = [
+    pub const ALL: [TextKey; 708] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1959,6 +2061,55 @@ impl TextKey {
         TextKey::FilesActionOther,
         TextKey::FilesOtherHint,
         TextKey::FilesFilterNone,
+        TextKey::SourcesOpen,
+        TextKey::SourcesEmpty,
+        TextKey::SourcesKeeps,
+        TextKey::SourcesCount,
+        TextKey::SourcesFilterLabel,
+        TextKey::SourcesFilterAll,
+        TextKey::SourcesFilterWeb,
+        TextKey::SourcesFilterFiles,
+        TextKey::SourcesFilterTemporary,
+        TextKey::SourcesFilterNone,
+        TextKey::SourcesGroupSearches,
+        TextKey::SourcesGroupPages,
+        TextKey::SourcesGroupDownloads,
+        TextKey::SourcesGroupDerived,
+        TextKey::SourcesHits,
+        TextKey::SourcesNoHits,
+        TextKey::SourcesMarkSubagent,
+        TextKey::SourcesMarkFailed,
+        TextKey::SourcesMarkTemporary,
+        TextKey::SourcesMarkProject,
+        TextKey::SourcesMarkGone,
+        TextKey::SourcesMarkFetched,
+        TextKey::SourcesBySession,
+        TextKey::SourcesBySubagent,
+        TextKey::SourcesBrowser,
+        TextKey::SourcesReceived,
+        TextKey::SourcesCharacters,
+        TextKey::SourcesFolder,
+        TextKey::SourcesFolderError,
+        TextKey::SourcesSave,
+        TextKey::SourcesSaved,
+        TextKey::SourcesSaveError,
+        TextKey::SourcesDetailAddress,
+        TextKey::SourcesDetailTime,
+        TextKey::SourcesDetailBy,
+        TextKey::SourcesDetailAnswer,
+        TextKey::SourcesDetailPutAside,
+        TextKey::SourcesDetailPath,
+        TextKey::SourcesDetailSize,
+        TextKey::SourcesDetailMadeWith,
+        TextKey::SourcesDetailState,
+        TextKey::SourcesDetailFiles,
+        TextKey::SourcesStateTemporary,
+        TextKey::SourcesStateProject,
+        TextKey::SourcesStateElsewhere,
+        TextKey::SourcesStateGone,
+        TextKey::SourcesOrigin,
+        TextKey::SourcesMadeFromIt,
+        TextKey::SourcesPreview,
         TextKey::FilesGitUnchanged,
         TextKey::FilesGitModified,
         TextKey::FilesGitAdded,
@@ -2626,6 +2777,55 @@ impl TextKey {
             TextKey::FilesActionOther => "files.action.other",
             TextKey::FilesOtherHint => "files.other_hint",
             TextKey::FilesFilterNone => "files.filter.none",
+            TextKey::SourcesOpen => "sources.open",
+            TextKey::SourcesEmpty => "sources.empty",
+            TextKey::SourcesKeeps => "sources.keeps",
+            TextKey::SourcesCount => "sources.count",
+            TextKey::SourcesFilterLabel => "sources.filter.label",
+            TextKey::SourcesFilterAll => "sources.filter.all",
+            TextKey::SourcesFilterWeb => "sources.filter.web",
+            TextKey::SourcesFilterFiles => "sources.filter.files",
+            TextKey::SourcesFilterTemporary => "sources.filter.temporary",
+            TextKey::SourcesFilterNone => "sources.filter.none",
+            TextKey::SourcesGroupSearches => "sources.group.searches",
+            TextKey::SourcesGroupPages => "sources.group.pages",
+            TextKey::SourcesGroupDownloads => "sources.group.downloads",
+            TextKey::SourcesGroupDerived => "sources.group.derived",
+            TextKey::SourcesHits => "sources.hits",
+            TextKey::SourcesNoHits => "sources.no_hits",
+            TextKey::SourcesMarkSubagent => "sources.mark.subagent",
+            TextKey::SourcesMarkFailed => "sources.mark.failed",
+            TextKey::SourcesMarkTemporary => "sources.mark.temporary",
+            TextKey::SourcesMarkProject => "sources.mark.project",
+            TextKey::SourcesMarkGone => "sources.mark.gone",
+            TextKey::SourcesMarkFetched => "sources.mark.fetched",
+            TextKey::SourcesBySession => "sources.by_session",
+            TextKey::SourcesBySubagent => "sources.by_subagent",
+            TextKey::SourcesBrowser => "sources.browser",
+            TextKey::SourcesReceived => "sources.received",
+            TextKey::SourcesCharacters => "sources.characters",
+            TextKey::SourcesFolder => "sources.folder",
+            TextKey::SourcesFolderError => "sources.folder_error",
+            TextKey::SourcesSave => "sources.save",
+            TextKey::SourcesSaved => "sources.saved",
+            TextKey::SourcesSaveError => "sources.save_error",
+            TextKey::SourcesDetailAddress => "sources.detail.address",
+            TextKey::SourcesDetailTime => "sources.detail.time",
+            TextKey::SourcesDetailBy => "sources.detail.by",
+            TextKey::SourcesDetailAnswer => "sources.detail.answer",
+            TextKey::SourcesDetailPutAside => "sources.detail.put_aside",
+            TextKey::SourcesDetailPath => "sources.detail.path",
+            TextKey::SourcesDetailSize => "sources.detail.size",
+            TextKey::SourcesDetailMadeWith => "sources.detail.made_with",
+            TextKey::SourcesDetailState => "sources.detail.state",
+            TextKey::SourcesDetailFiles => "sources.detail.files",
+            TextKey::SourcesStateTemporary => "sources.state.temporary",
+            TextKey::SourcesStateProject => "sources.state.project",
+            TextKey::SourcesStateElsewhere => "sources.state.elsewhere",
+            TextKey::SourcesStateGone => "sources.state.gone",
+            TextKey::SourcesOrigin => "sources.origin",
+            TextKey::SourcesMadeFromIt => "sources.made_from_it",
+            TextKey::SourcesPreview => "sources.preview",
             TextKey::FilesGitUnchanged => "files.git.unchanged",
             TextKey::FilesGitModified => "files.git.modified",
             TextKey::FilesGitAdded => "files.git.added",

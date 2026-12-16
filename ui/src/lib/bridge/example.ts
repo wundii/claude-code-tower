@@ -9,6 +9,7 @@ import type {
   SessionActivity,
   SessionConflict,
   SessionFiles,
+  SessionSources,
   Account,
   AccountError,
   FileView,
@@ -46,6 +47,7 @@ import exampleSessions from './generated/example-sessions.json';
 import exampleStashes from './generated/example-stashes.json';
 import exampleSearch from './generated/example-search.json';
 import exampleSessionFiles from './generated/example-session-files.json';
+import exampleSessionSources from './generated/example-session-sources.json';
 import { exampleGitLog } from './exampleGitLog';
 import type { Bridge, FileDrag } from '.';
 
@@ -109,6 +111,14 @@ export const EXAMPLE_PDF_REQUEST = 'Prüf die Rechnung';
 
 /** Where the example "unpacks" the files of its PDF. */
 const EXAMPLE_UNPACKED = '/home/beispiel/.config/tower/unpacked/1';
+
+/** The text of the price list among the sources of the first session. */
+const EXAMPLE_PRICES = `Preisliste 2026
+
+Tarif      Fenster    Wochenlimit
+Pro        5 Stunden  40 Stunden
+Max        5 Stunden  240 Stunden
+`;
 
 const EXAMPLE_INVOICE = [
   '<?xml version="1.0" encoding="UTF-8"?>',
@@ -768,6 +778,9 @@ export function createExampleBridge(
       if (path.startsWith(EXAMPLE_UNPACKED) && path.endsWith('.xml')) {
         return { kind: 'text', path, language: 'xml', text: EXAMPLE_INVOICE, shortened: false };
       }
+      if (path.endsWith('.txt') && path.includes('preise')) {
+        return { kind: 'text', path, language: '', text: EXAMPLE_PRICES, shortened: false };
+      }
 
       return { ...exampleFile, path: path.startsWith('/') ? path : exampleFile.path } as FileView;
     },
@@ -970,6 +983,21 @@ export function createExampleBridge(
         atWork: session.state === 'working' || session.state === 'needsYou',
       };
     },
+
+    // A session without example sources took nothing from the web.
+    loadSessionSources: async (sessionId) =>
+      sessions.some((session) => session.id === sessionId)
+        ? ((exampleSessionSources as Record<string, SessionSources>)[sessionId] ?? {
+            searches: [],
+            pages: [],
+            downloads: [],
+            derived: [],
+          })
+        : null,
+    loadReceivedFromWeb: async () =>
+      '# Limits und Tarife\nJeder Tarif hat ein Fenster von fünf Stunden und ein Wochenlimit.',
+    openSourceFolder: async () => true,
+    saveSourceCopy: async () => true,
 
     loadFileDiff: async (_sessionId, path, sinceBranch) => {
       const diffs = exampleSessionFiles.branchDiffs as Record<string, FileDiff>;

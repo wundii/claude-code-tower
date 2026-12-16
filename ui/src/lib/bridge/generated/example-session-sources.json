@@ -1,0 +1,232 @@
+{
+  "beispiel-1": {
+    "searches": [
+      {
+        "toolId": "r1",
+        "agent": {
+          "toolId": "t-recherche",
+          "description": "Limits der Tarife recherchieren"
+        },
+        "atSeconds": 1796560805,
+        "query": "Wochenlimit Tarife Nutzung 2026",
+        "hits": [
+          {
+            "title": "Limits und Tarife im Überblick",
+            "url": "https://docs.example.com/tarife/limits",
+            "fetched": true
+          },
+          {
+            "title": "Was das Wochenlimit bedeutet",
+            "url": "https://blog.example.org/wochenlimit",
+            "fetched": true
+          },
+          {
+            "title": "Preisliste 2026 (PDF)",
+            "url": "https://example.com/preise-2026.pdf",
+            "fetched": false
+          }
+        ],
+        "failed": null
+      }
+    ],
+    "pages": [
+      {
+        "url": "https://docs.example.com/tarife/limits",
+        "title": "Limits und Tarife im Überblick",
+        "fetches": [
+          {
+            "toolId": "r2",
+            "agent": {
+              "toolId": "t-recherche",
+              "description": "Limits der Tarife recherchieren"
+            },
+            "atSeconds": 1796560820,
+            "answer": {
+              "status": "HTTP 200 OK",
+              "content": "HTML",
+              "characters": 18342
+            },
+            "failed": null
+          }
+        ],
+        "saved": null,
+        "failed": false
+      },
+      {
+        "url": "https://blog.example.org/wochenlimit",
+        "title": "Was das Wochenlimit bedeutet",
+        "fetches": [
+          {
+            "toolId": "r3",
+            "agent": {
+              "toolId": "t-recherche",
+              "description": "Limits der Tarife recherchieren"
+            },
+            "atSeconds": 1796560831,
+            "answer": null,
+            "failed": "HTTP 403 Forbidden"
+          }
+        ],
+        "saved": null,
+        "failed": true
+      }
+    ],
+    "downloads": [
+      {
+        "files": [
+          {
+            "path": "/tmp/tarife/preise-2026.pdf",
+            "bytes": 19
+          }
+        ],
+        "program": "curl",
+        "toolId": "r4",
+        "agent": {
+          "toolId": "t-recherche",
+          "description": "Limits der Tarife recherchieren"
+        },
+        "atSeconds": 1796560862,
+        "place": "temporary",
+        "origin": [
+          {
+            "kind": "page",
+            "target": "https://example.com/preise-2026.pdf",
+            "program": ""
+          }
+        ],
+        "madeFromIt": [
+          "/tmp/tarife/preise-2026.txt",
+          "/tmp/tarife/seite-1.png"
+        ]
+      },
+      {
+        "files": [
+          {
+            "path": "/tmp/tarife/preise-2025.pdf",
+            "bytes": null
+          }
+        ],
+        "program": "curl",
+        "toolId": "r4",
+        "agent": {
+          "toolId": "t-recherche",
+          "description": "Limits der Tarife recherchieren"
+        },
+        "atSeconds": 1796560862,
+        "place": "temporary",
+        "origin": [
+          {
+            "kind": "page",
+            "target": "https://example.com/preise-2025.pdf",
+            "program": ""
+          }
+        ],
+        "madeFromIt": []
+      }
+    ],
+    "derived": [
+      {
+        "files": [
+          {
+            "path": "/tmp/tarife/preise-2026.txt",
+            "bytes": 118
+          }
+        ],
+        "program": "pdftotext",
+        "toolId": "r4",
+        "agent": {
+          "toolId": "t-recherche",
+          "description": "Limits der Tarife recherchieren"
+        },
+        "atSeconds": 1796560862,
+        "place": "temporary",
+        "origin": [
+          {
+            "kind": "page",
+            "target": "https://example.com/preise-2026.pdf",
+            "program": ""
+          },
+          {
+            "kind": "file",
+            "target": "/tmp/tarife/preise-2026.pdf",
+            "program": "curl"
+          }
+        ],
+        "madeFromIt": [
+          "/home/beispiel/Projekte/claude-code-tower/docs/preise-2026.txt"
+        ]
+      },
+      {
+        "files": [
+          {
+            "path": "/tmp/tarife/seite-1.png",
+            "bytes": 3
+          },
+          {
+            "path": "/tmp/tarife/seite-2.png",
+            "bytes": 3
+          },
+          {
+            "path": "/tmp/tarife/seite-3.png",
+            "bytes": 3
+          }
+        ],
+        "program": "pdftoppm",
+        "toolId": "r5",
+        "agent": {
+          "toolId": "t-recherche",
+          "description": "Limits der Tarife recherchieren"
+        },
+        "atSeconds": 1796560900,
+        "place": "temporary",
+        "origin": [
+          {
+            "kind": "page",
+            "target": "https://example.com/preise-2026.pdf",
+            "program": ""
+          },
+          {
+            "kind": "file",
+            "target": "/tmp/tarife/preise-2026.pdf",
+            "program": "curl"
+          }
+        ],
+        "madeFromIt": []
+      },
+      {
+        "files": [
+          {
+            "path": "/home/beispiel/Projekte/claude-code-tower/docs/preise-2026.txt",
+            "bytes": 118
+          }
+        ],
+        "program": "cp",
+        "toolId": "r6",
+        "agent": {
+          "toolId": "t-recherche",
+          "description": "Limits der Tarife recherchieren"
+        },
+        "atSeconds": 1796560935,
+        "place": "project",
+        "origin": [
+          {
+            "kind": "page",
+            "target": "https://example.com/preise-2026.pdf",
+            "program": ""
+          },
+          {
+            "kind": "file",
+            "target": "/tmp/tarife/preise-2026.pdf",
+            "program": "curl"
+          },
+          {
+            "kind": "file",
+            "target": "/tmp/tarife/preise-2026.txt",
+            "program": "pdftotext"
+          }
+        ],
+        "madeFromIt": []
+      }
+    ]
+  }
+}

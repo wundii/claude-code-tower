@@ -37,6 +37,7 @@ use tower_core::session::{ConversationChange, Session, SessionError};
 use tower_core::session_details::PermissionMode;
 use tower_core::session_files::{SessionActivity, SessionConflict, SessionFiles};
 use tower_core::slash_commands::SlashCommand;
+use tower_core::sources::SessionSources;
 use tower_core::templates::{Template, TemplateError};
 use tower_core::terminal::TerminalSize;
 use tower_core::tool_picture::ToolPicture;
@@ -121,6 +122,10 @@ pub fn bridge() -> Builder<tauri::Wry> {
             git_range,
             git_commit_diff,
             load_session_files,
+            load_session_sources,
+            load_received_from_web,
+            open_source_folder,
+            save_source_copy,
             load_file_diff,
             load_session_activity,
             discard_file_change,
@@ -779,6 +784,59 @@ pub fn git_commit_diff(
 #[specta::specta]
 pub fn load_session_files(core: State<'_, Core>, session_id: String) -> Option<SessionFiles> {
     core.session_files(&session_id)
+}
+
+/// What a session and its subagents searched and fetched on the web, downloaded and made of
+/// it (spec 0029). `None` if Tower has no such session.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_session_sources(core: State<'_, Core>, session_id: String) -> Option<SessionSources> {
+    core.session_sources(&session_id)
+}
+
+/// What Claude got from a search or fetch of the session or one of its subagents. `None` if
+/// there is no such call.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_received_from_web(
+    core: State<'_, Core>,
+    session_id: String,
+    tool_id: String,
+) -> Option<String> {
+    core.received_from_web(&session_id, &tool_id)
+}
+
+/// Opens the folder a file of the session's sources lies in. `false` if that did not work.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn open_source_folder(core: State<'_, Core>, session_id: String, path: String) -> bool {
+    core.open_source_folder(&session_id, &path).is_ok()
+}
+
+/// Asks with the system's dialog where to save a copy of a file of the session's sources,
+/// beginning in the folder of the session, and writes it there. `Some(false)` if the user cancels, `None` if it could not be written.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn save_source_copy(
+    app: AppHandle,
+    core: State<'_, Core>,
+    session_id: String,
+    path: String,
+) -> Option<bool> {
+    let file = Path::new(&path);
+    let name = file.file_name().unwrap_or_default().to_string_lossy();
+    let beside = core.session_folder(&session_id)?.join(name.as_ref());
+    let Some(target) = ask_where_to_save(&app, &beside, &name) else {
+        return Some(false);
+    };
+
+    core.save_source_copy(&session_id, &path, &target)
+        .ok()
+        .map(|()| true)
 }
 
 /// What each open session of a project folder has been doing: when it was last active and

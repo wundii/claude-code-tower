@@ -37,7 +37,7 @@ mod command;
 mod edits;
 mod files;
 mod git;
-mod shell;
+pub(crate) mod shell;
 pub(crate) mod time;
 mod touches;
 

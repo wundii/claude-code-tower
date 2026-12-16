@@ -1,5 +1,5 @@
 // Which view of the shown session stands on the right: its conversation, its timeline, its
-// files, its commands or its favorites (spec 0019, R1 to R4). A thing of the display, and not kept: each
+// files, its commands, its sources or its favorites (spec 0019, R1 to R4). A thing of the display, and not kept: each
 // session starts with its conversation.
 import type { SessionsState } from './sessions.svelte';
 
@@ -7,6 +7,7 @@ export const SESSION_VIEWS = [
   'conversation',
   'files',
   'commands',
+  'sources',
   'timeline',
   'favorites',
 ] as const;

@@ -657,6 +657,67 @@ read = "Read"
 none = "No files."
 ignored = "Ignored"
 
+[sources]
+open = "Sources"
+empty = "This session has not searched or fetched anything on the web and has not downloaded any files."
+keeps = "Tower deletes none of this"
+count = "Entries: {count}"
+hits = "Hits: {count}"
+no_hits = "The search found nothing."
+by_session = "Session"
+by_subagent = "Subagent: {description}"
+browser = "Open in browser"
+received = "What Claude got"
+characters = "{count} characters"
+folder = "Open folder"
+folder_error = "The folder could not be opened."
+save = "Save as …"
+saved = "Copy saved"
+save_error = "The file could not be saved."
+origin = "Origin"
+made_from_it = "Made from it"
+preview = "Start of the file"
+
+[sources.filter]
+label = "Narrow down the sources"
+all = "All"
+web = "Web"
+files = "Files"
+temporary = "Temporary"
+none = "No entry."
+
+[sources.group]
+searches = "Web searches"
+pages = "Fetched pages"
+downloads = "Downloaded"
+derived = "Made from them"
+
+[sources.mark]
+subagent = "Subagent"
+failed = "failed"
+temporary = "temporary"
+project = "in the project"
+gone = "gone"
+fetched = "fetched"
+
+[sources.detail]
+address = "Address"
+time = "Time"
+by = "By"
+answer = "Answer"
+put_aside = "Put aside"
+path = "Path"
+size = "Size today"
+made_with = "Made with"
+state = "State"
+files = "Files"
+
+[sources.state]
+temporary = "is in a temporary folder and may be gone after the next restart of the computer"
+project = "is in the project"
+elsewhere = "is outside the project"
+gone = "does not exist any more"
+
 [diff]
 line = "Line {line}"
 lines = "Lines {from}–{to}"

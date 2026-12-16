@@ -205,6 +205,23 @@ export const commands = {
 	 *  `None` if Tower has no such session.
 	 */
 	loadSessionFiles: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionFiles_Serialize | null>("load_session_files", { sessionId }, options),
+	/**
+	 *  What a session and its subagents searched and fetched on the web, downloaded and made of
+	 *  it (spec 0029). `None` if Tower has no such session.
+	 */
+	loadSessionSources: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionSources_Serialize | null>("load_session_sources", { sessionId }, options),
+	/**
+	 *  What Claude got from a search or fetch of the session or one of its subagents. `None` if
+	 *  there is no such call.
+	 */
+	loadReceivedFromWeb: (sessionId: string, toolId: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("load_received_from_web", { sessionId, toolId }, options),
+	/**  Opens the folder a file of the session's sources lies in. `false` if that did not work. */
+	openSourceFolder: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("open_source_folder", { sessionId, path }, options),
+	/**
+	 *  Asks with the system's dialog where to save a copy of a file of the session's sources,
+	 *  beginning in the folder of the session, and writes it there. `Some(false)` if the user cancels, `None` if it could not be written.
+	 */
+	saveSourceCopy: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean | null>("save_source_copy", { sessionId, path }, options),
 	/**  How a file of a session differs from the last commit, or `None` if Git cannot say. */
 	loadFileDiff: (sessionId: string, path: string, sinceBranch: boolean, options?: InvokeOptions) => __TAURI_INVOKE<FileDiff_Serialize | null>("load_file_diff", { sessionId, path, sinceBranch }, options),
 	/**
@@ -979,6 +996,27 @@ export type FileEdit_Serialize = {
 	shortened: boolean,
 };
 
+/**  Where a file lies. */
+export type FilePlace = 
+/**  In a folder for temporary files: it may be gone after the next restart. */
+"temporary" | 
+/**  In the folder of the session. */
+"project" | "elsewhere";
+
+export type FileState = FileState_Serialize | FileState_Deserialize;
+
+export type FileState_Deserialize = {
+	path: string,
+	/**  How large it is now. `None` if it is not there any more. */
+	bytes?: number | null,
+};
+
+export type FileState_Serialize = {
+	path: string,
+	/**  How large it is now. `None` if it is not there any more. */
+	bytes: number | null,
+};
+
 /**  What there is to see of a file. */
 export type FileView = { kind: "text"; 
 /**  The whole path of the file. */
@@ -1429,6 +1467,26 @@ summary: string | null } |
 /**  Claude Code did not change to the permission mode the user picked. */
 { kind: "modeRefused"; mode: PermissionMode; reason: string };
 
+export type OriginKind = 
+/**  A page on the web. */
+"page" | 
+/**  A file among the sources. */
+"file" | 
+/**  A file that was there before, like a PDF in the downloads. */
+"outside";
+
+/**  One step of where a file came from. */
+export type OriginLink = {
+	kind: OriginKind,
+	/**  The address of the page, or the path of the file. */
+	target: string,
+	/**
+	 *  What made this file, like `curl`. Empty for a page and for a file Tower knows no
+	 *  origin of.
+	 */
+	program: string,
+};
+
 /**  Another session open in Tower. */
 export type OtherSession = OtherSession_Serialize | OtherSession_Deserialize;
 
@@ -1482,6 +1540,51 @@ export type Outgoing_Serialize = {
 	images: ImageAttachment[],
 	/**  The pasted texts whose placeholders stand in `shown_text`. */
 	pastes: PastedPart[],
+};
+
+/**  What a server sent for a page. */
+export type PageAnswer = PageAnswer_Serialize | PageAnswer_Deserialize;
+
+/**  What a server sent for a page. */
+export type PageAnswer_Deserialize = {
+	/**  Like `HTTP 200 OK`. */
+	status: string,
+	/**  The kind of content as people name it, like `HTML`. Empty if unknown. */
+	content: string,
+	/**  How long its text is. */
+	characters?: number | null,
+};
+
+/**  What a server sent for a page. */
+export type PageAnswer_Serialize = {
+	/**  Like `HTTP 200 OK`. */
+	status: string,
+	/**  The kind of content as people name it, like `HTML`. Empty if unknown. */
+	content: string,
+	/**  How long its text is. */
+	characters: number | null,
+};
+
+export type PageFetch = PageFetch_Serialize | PageFetch_Deserialize;
+
+export type PageFetch_Deserialize = {
+	toolId: string,
+	agent?: Subagent | null,
+	atSeconds?: number | null,
+	/**  What came back, as far as Claude Code says. */
+	answer?: PageAnswer_Deserialize | null,
+	/**  Why the fetch failed, if it did. */
+	failed?: string | null,
+};
+
+export type PageFetch_Serialize = {
+	toolId: string,
+	agent: Subagent | null,
+	atSeconds: number | null,
+	/**  What came back, as far as Claude Code says. */
+	answer: PageAnswer_Serialize | null,
+	/**  Why the fetch failed, if it did. */
+	failed: string | null,
 };
 
 /**
@@ -2101,6 +2204,38 @@ export type SessionHits_Serialize = {
 	runningOutside: boolean,
 };
 
+/**
+ *  Everything a session took from the web, downloaded and made of it, each in the order it
+ *  happened.
+ */
+export type SessionSources = SessionSources_Serialize | SessionSources_Deserialize;
+
+/**
+ *  Everything a session took from the web, downloaded and made of it, each in the order it
+ *  happened.
+ */
+export type SessionSources_Deserialize = {
+	searches: WebSearch_Deserialize[],
+	pages: WebPage_Deserialize[],
+	/**  Files that came from the web. */
+	downloads: SourceFile_Deserialize[],
+	/**  Files made of other files. */
+	derived: SourceFile_Deserialize[],
+};
+
+/**
+ *  Everything a session took from the web, downloaded and made of it, each in the order it
+ *  happened.
+ */
+export type SessionSources_Serialize = {
+	searches: WebSearch_Serialize[],
+	pages: WebPage_Serialize[],
+	/**  Files that came from the web. */
+	downloads: SourceFile_Serialize[],
+	/**  Files made of other files. */
+	derived: SourceFile_Serialize[],
+};
+
 export type SessionState = 
 /**  No process is running. The next message starts one. */
 "resting" | 
@@ -2250,6 +2385,41 @@ export type SlashCommand_Serialize = {
 	arguments: string[],
 };
 
+/**  A file that was downloaded or made, or several alike that one step made (QD5). */
+export type SourceFile = SourceFile_Serialize | SourceFile_Deserialize;
+
+/**  A file that was downloaded or made, or several alike that one step made (QD5). */
+export type SourceFile_Deserialize = {
+	/**  One file, or the files of a group in the order of their names. */
+	files: FileState_Deserialize[],
+	/**  What made it, like `curl` or `WebFetch`. */
+	program: string,
+	toolId: string,
+	agent?: Subagent | null,
+	atSeconds?: number | null,
+	place: FilePlace,
+	/**  Where it came from, from the start up to what it was made of directly. */
+	origin: OriginLink[],
+	/**  The files made of it, by the path of their first file. */
+	madeFromIt: string[],
+};
+
+/**  A file that was downloaded or made, or several alike that one step made (QD5). */
+export type SourceFile_Serialize = {
+	/**  One file, or the files of a group in the order of their names. */
+	files: FileState_Serialize[],
+	/**  What made it, like `curl` or `WebFetch`. */
+	program: string,
+	toolId: string,
+	agent: Subagent | null,
+	atSeconds: number | null,
+	place: FilePlace,
+	/**  Where it came from, from the start up to what it was made of directly. */
+	origin: OriginLink[],
+	/**  The files made of it, by the path of their first file. */
+	madeFromIt: string[],
+};
+
 /**  Whose words a hit was found in. */
 export type Speaker = 
 /**  A message the user wrote. */
@@ -2360,6 +2530,14 @@ export type Step_Serialize = {
 	/**  The main thing of the tool's input, or the start of the text. */
 	summary: string,
 	outcome: ToolOutcome,
+};
+
+/**  The subagent that did something, if it was not the session itself. */
+export type Subagent = {
+	/**  The call of the session that started it. */
+	toolId: string,
+	/**  What the session asked it to do, in a few words. */
+	description: string,
 };
 
 /**  Backgrounds and lines. */
@@ -2623,7 +2801,15 @@ export type TextKey = "app.name" |
 /**  Takes `{title}`. */
 "files.title" | "files.empty" | 
 /**  Takes `{sessions}`. */
-"files.conflict" | "files.view" | "files.action.read" | "files.action.created" | "files.action.changed" | "files.action.deleted" | "files.action.other" | "files.other_hint" | "files.filter.none" | "files.git.unchanged" | "files.git.modified" | "files.git.added" | "files.git.untracked" | "files.git.deleted" | "files.git.ignored" | "files.filter.ignored" | "files.git.no_repository" | "files.git.outside" | "files.discard.open" | 
+"files.conflict" | "files.view" | "files.action.read" | "files.action.created" | "files.action.changed" | "files.action.deleted" | "files.action.other" | "files.other_hint" | "files.filter.none" | "sources.open" | "sources.empty" | "sources.keeps" | 
+/**  Takes `{count}`. */
+"sources.count" | "sources.filter.label" | "sources.filter.all" | "sources.filter.web" | "sources.filter.files" | "sources.filter.temporary" | "sources.filter.none" | "sources.group.searches" | "sources.group.pages" | "sources.group.downloads" | "sources.group.derived" | 
+/**  Takes `{count}`. */
+"sources.hits" | "sources.no_hits" | "sources.mark.subagent" | "sources.mark.failed" | "sources.mark.temporary" | "sources.mark.project" | "sources.mark.gone" | "sources.mark.fetched" | "sources.by_session" | 
+/**  Takes `{description}`. */
+"sources.by_subagent" | "sources.browser" | "sources.received" | 
+/**  Takes `{count}`. */
+"sources.characters" | "sources.folder" | "sources.folder_error" | "sources.save" | "sources.saved" | "sources.save_error" | "sources.detail.address" | "sources.detail.time" | "sources.detail.by" | "sources.detail.answer" | "sources.detail.put_aside" | "sources.detail.path" | "sources.detail.size" | "sources.detail.made_with" | "sources.detail.state" | "sources.detail.files" | "sources.state.temporary" | "sources.state.project" | "sources.state.elsewhere" | "sources.state.gone" | "sources.origin" | "sources.made_from_it" | "sources.preview" | "files.git.unchanged" | "files.git.modified" | "files.git.added" | "files.git.untracked" | "files.git.deleted" | "files.git.ignored" | "files.filter.ignored" | "files.git.no_repository" | "files.git.outside" | "files.discard.open" | 
 /**  Takes `{path}`. */
 "files.discard.confirm" | "files.discard.yes" | "files.discard.at_work" | "files.discard.new_file" | "files.discard.error" | "files.diff.none" | "files.diff.unknown" | "files.diff.shortened" | 
 /**  Takes `{sessions}`. */
@@ -2999,3 +3185,65 @@ export type UsageError =
  *  has no subscription or is not signed in.
  */
 { kind: "notUnderstood" };
+
+export type WebHit = {
+	title: string,
+	url: string,
+	/**  The page was fetched, too. */
+	fetched: boolean,
+};
+
+/**  A page that was fetched once or more. */
+export type WebPage = WebPage_Serialize | WebPage_Deserialize;
+
+/**  A page that was fetched once or more. */
+export type WebPage_Deserialize = {
+	url: string,
+	/**
+	 *  The title of a search hit for it, else the first line of its text. `None` if neither
+	 *  gives one.
+	 */
+	title?: string | null,
+	fetches: PageFetch_Deserialize[],
+	/**  Where Claude Code put the page aside as a file, for a PDF or a picture. */
+	saved?: string | null,
+	/**  Every fetch of it failed. */
+	failed: boolean,
+};
+
+/**  A page that was fetched once or more. */
+export type WebPage_Serialize = {
+	url: string,
+	/**
+	 *  The title of a search hit for it, else the first line of its text. `None` if neither
+	 *  gives one.
+	 */
+	title: string | null,
+	fetches: PageFetch_Serialize[],
+	/**  Where Claude Code put the page aside as a file, for a PDF or a picture. */
+	saved: string | null,
+	/**  Every fetch of it failed. */
+	failed: boolean,
+};
+
+export type WebSearch = WebSearch_Serialize | WebSearch_Deserialize;
+
+export type WebSearch_Deserialize = {
+	toolId: string,
+	agent?: Subagent | null,
+	atSeconds?: number | null,
+	query: string,
+	hits: WebHit[],
+	/**  Why the search failed, if it did. */
+	failed?: string | null,
+};
+
+export type WebSearch_Serialize = {
+	toolId: string,
+	agent: Subagent | null,
+	atSeconds: number | null,
+	query: string,
+	hits: WebHit[],
+	/**  Why the search failed, if it did. */
+	failed: string | null,
+};

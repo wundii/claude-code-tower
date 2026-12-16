@@ -25,6 +25,7 @@ use tower_core::session::Session;
 use tower_core::session::testing::{FakeClaude, RecordedEvents};
 use tower_core::session_files::{SessionActivity, SessionConflict, SessionFiles};
 use tower_core::slash_commands::SlashCommand;
+use tower_core::sources::SessionSources;
 use tower_core::usage::AccountUsage;
 use tower_core::{Core, Outside};
 
@@ -176,6 +177,7 @@ fn example_core() -> Core {
         SystemTime::UNIX_EPOCH + Duration::from_secs(1_796_562_605),
     );
     example_files_of_sessions(&files);
+    example_research(&files);
 
     core
 }
@@ -649,6 +651,129 @@ fn example_files_of_sessions(files: &MemoryFileSystem) {
         .join("\n"),
         SystemTime::UNIX_EPOCH + Duration::from_secs(1_796_563_207),
     );
+}
+
+/// A subagent of the first example session that searched the web, fetched pages, downloaded
+/// a PDF and made text, pictures and a copy in the project of it. Everything is invented.
+fn example_research(files: &MemoryFileSystem) {
+    let folder = format!("{EXAMPLE_TRANSCRIPT_FOLDER}/beispiel-1/subagents");
+    let call = |id: &str,
+                tool: &str,
+                input: serde_json::Value,
+                result: &str,
+                failed: bool,
+                recorded: serde_json::Value,
+                at: &str| {
+        [
+            json!({"type": "assistant", "timestamp": at, "message": {"content": [
+                {"type": "tool_use", "id": id, "name": tool, "input": input}]}}),
+            json!({"type": "user", "timestamp": at, "toolUseResult": recorded, "message": {"content": [
+                {"type": "tool_result", "tool_use_id": id, "is_error": failed, "content": result}]}}),
+        ]
+        .map(|line| line.to_string())
+        .join("\n")
+    };
+    let bash = |id: &str, command: &str, at: &str| {
+        call(
+            id,
+            "Bash",
+            json!({"command": command}),
+            "",
+            false,
+            serde_json::Value::Null,
+            at,
+        )
+    };
+    let fetch = |id: &str, url: &str, result: &str, at: &str| {
+        call(
+            id,
+            "WebFetch",
+            json!({"url": url}),
+            result,
+            false,
+            serde_json::Value::Null,
+            at,
+        )
+    };
+
+    files.add_file(
+        format!("{folder}/agent-limits.meta.json"),
+        &json!({"description": "Limits der Tarife recherchieren", "toolUseId": "t-recherche"})
+            .to_string(),
+    );
+    files.add_file(
+        format!("{folder}/agent-limits.jsonl"),
+        &[
+            call(
+                "r1",
+                "WebSearch",
+                json!({"query": "Wochenlimit Tarife Nutzung 2026"}),
+                "Web search results",
+                false,
+                json!({"results": [{"content": [
+                    {"title": "Limits und Tarife im Überblick", "url": "https://docs.example.com/tarife/limits"},
+                    {"title": "Was das Wochenlimit bedeutet", "url": "https://blog.example.org/wochenlimit"},
+                    {"title": "Preisliste 2026 (PDF)", "url": "https://example.com/preise-2026.pdf"}]}]}),
+                "2026-12-06T12:40:05.000Z",
+            ),
+            fetch(
+                "r2",
+                "https://docs.example.com/tarife/limits",
+                "Fetched https://docs.example.com/tarife/limits (HTTP 200 OK, text/html, 18342 characters) <fetched-web-content>\n# Limits und Tarife  [Start](/)\nJeder Tarif hat ein Fenster von fünf Stunden und ein Wochenlimit.",
+                "2026-12-06T12:40:20.000Z",
+            ),
+            fetch(
+                "r3",
+                "https://blog.example.org/wochenlimit",
+                "The server returned HTTP 403 Forbidden. The response body was not retrieved.",
+                "2026-12-06T12:40:31.000Z",
+            ),
+            bash(
+                "r4",
+                "mkdir -p /tmp/tarife && curl -sL -o /tmp/tarife/preise-2026.pdf https://example.com/preise-2026.pdf && pdftotext -layout /tmp/tarife/preise-2026.pdf && curl -sL -o /tmp/tarife/preise-2025.pdf https://example.com/preise-2025.pdf",
+                "2026-12-06T12:41:02.000Z",
+            ),
+            bash(
+                "r5",
+                "pdftoppm -png -r 80 /tmp/tarife/preise-2026.pdf /tmp/tarife/seite",
+                "2026-12-06T12:41:40.000Z",
+            ),
+            bash(
+                "r6",
+                &format!("cd {EXAMPLE_WORK}/claude-code-tower && cp /tmp/tarife/preise-2026.txt docs/preise-2026.txt"),
+                "2026-12-06T12:42:15.000Z",
+            ),
+        ]
+        .join("\n"),
+    );
+
+    let text = "Preisliste 2026\n\nTarif      Fenster    Wochenlimit\nPro        5 Stunden  40 Stunden\nMax        5 Stunden  240 Stunden\n";
+    files.add_file("/tmp/tarife/preise-2026.pdf", "%PDF-1.7 Preisliste");
+    files.add_file("/tmp/tarife/preise-2026.txt", text);
+    files.add_file(
+        format!("{EXAMPLE_WORK}/claude-code-tower/docs/preise-2026.txt"),
+        text,
+    );
+    for page in ["seite-1.png", "seite-2.png", "seite-3.png"] {
+        files.add_file(format!("/tmp/tarife/{page}"), "png");
+    }
+    // The price list of the year before is gone again: it was never put into memory.
+}
+
+/// What the first example session took from the web, by session.
+fn example_session_sources() -> String {
+    let core = example_core();
+    let sources: BTreeMap<String, SessionSources> = ["beispiel-1"]
+        .into_iter()
+        .filter_map(|id| Some((id.to_string(), core.session_sources(id)?)))
+        .collect();
+
+    pretty_json(&sources)
+}
+
+#[test]
+fn generated_example_session_sources_are_up_to_date() {
+    assert_up_to_date("example-session-sources.json", &example_session_sources());
 }
 
 /// Pictures in the first example project, drawn as SVG so that they are text like every

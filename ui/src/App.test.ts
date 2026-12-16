@@ -21,6 +21,7 @@ import { SessionViewState } from './lib/sessionView.svelte';
 import { ViewListWidthState } from './lib/viewListWidth.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
 import { passes, SessionFilesState } from './lib/sessionFiles.svelte';
+import { SessionSourcesState } from './lib/sessionSources.svelte';
 import { SessionsState } from './lib/sessions.svelte';
 import { StashesState } from './lib/stashes.svelte';
 import { TimelineState } from './lib/timeline.svelte';
@@ -50,6 +51,7 @@ async function props() {
   const timeline = new TimelineState(bridge);
   const file = new FileViewState(bridge);
   const sessionFiles = new SessionFilesState(bridge);
+  const sessionSources = new SessionSourcesState(bridge);
   const conflicts = new FileConflictsState(bridge);
   await conflicts.load();
   const memory = new MemoryState(bridge);
@@ -77,6 +79,7 @@ async function props() {
     stashes,
     timeline,
     sessionFiles,
+    sessionSources,
     conflicts,
     file,
     gitLog: new GitLogState(bridge),
