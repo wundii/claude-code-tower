@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-16
+
 - feat: Branches und Tags lassen sich im Git-Log mit einem Stern als Favoriten markieren; sie stehen dann ganz oben im Baum
 - feat!: Gemerkte Antworten lassen sich nicht mehr anpinnen; der zuletzt gemerkte Favorit steht wieder oben
 - feat: Adressen von Dateien (file:///…) in einer Antwort sind Links; Strg und Klick öffnet sie mit dem Programm, das der Desktop dafür vorsieht
@@ -13,6 +15,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: „Dateien“ beginnt mit „Nicht committet“; ist alles committet, wie bisher mit „Geändert“
 - fix: Verdichtet Claude Code die Unterhaltung, steht der neue Kontext gleich ausklappbar in der Meldung und nicht mehr nach dem Wiederöffnen als eigene Nachricht da
 - feat: Mit Strg+V Eingefügtes verliert die Zeilenumbrüche am Ende
+- fix: Stop an einer Arbeit im Hintergrund entfernt sie nach fünf Sekunden auch dann, wenn Claude Code sie nicht mehr kennt, etwa nach dem Verdichten
 
 ## [0.11.0] - 2026-12-16
 
