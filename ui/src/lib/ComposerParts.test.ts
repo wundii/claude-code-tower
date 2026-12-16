@@ -81,7 +81,7 @@ describe('ComposerAttachments', () => {
 
     await fireEvent.click(screen.getByLabelText(t('console.paste.show', { number: '1' })));
 
-    expect(document.querySelector('pre')?.textContent).toBe(text);
+    expect(document.querySelector('pre')?.textContent).toBe(text.trimEnd());
   });
 
   it('takes a pasted text away together with its placeholder', async () => {

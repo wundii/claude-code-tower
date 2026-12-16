@@ -451,6 +451,16 @@ impl Core {
         self.sessions.stop_task(session_id, task_id)
     }
 
+    /// Takes one piece of work off a session without asking Claude Code: for work it no
+    /// longer knows, so a stop never ends it.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such session.
+    pub fn forget_task(&self, session_id: &str, task_id: &str) -> Result<(), SessionError> {
+        self.sessions.forget_task(session_id, task_id)
+    }
+
     /// Takes the session back from its terminal.
     ///
     /// # Errors

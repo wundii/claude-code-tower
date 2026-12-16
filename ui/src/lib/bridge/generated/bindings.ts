@@ -139,6 +139,11 @@ export const commands = {
 	leaveQueued: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("leave_queued", { sessionId }, options),
 	/**  Stops one subagent or shell that runs beside the turn of a session. */
 	stopTask: (sessionId: string, taskId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("stop_task", { sessionId, taskId }, options),
+	/**
+	 *  Takes one piece of work off a session without asking Claude Code, for work it no longer
+	 *  knows.
+	 */
+	forgetTask: (sessionId: string, taskId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("forget_task", { sessionId, taskId }, options),
 	/**  Changes how much the session does without asking. */
 	setPermissionMode: (sessionId: string, mode: PermissionMode, options?: InvokeOptions) => __TAURI_INVOKE<Session_Serialize>("set_permission_mode", { sessionId, mode }, options),
 	/**  Changes the session to the permission mode that follows its own. */

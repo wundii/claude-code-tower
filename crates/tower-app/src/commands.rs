@@ -96,6 +96,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             save_queued,
             leave_queued,
             stop_task,
+            forget_task,
             set_permission_mode,
             next_permission_mode,
             list_stashes,
@@ -879,6 +880,19 @@ pub fn stop_task(
     task_id: String,
 ) -> Result<(), SessionError> {
     core.stop_task(&session_id, &task_id)
+}
+
+/// Takes one piece of work off a session without asking Claude Code, for work it no longer
+/// knows.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn forget_task(
+    core: State<'_, Core>,
+    session_id: String,
+    task_id: String,
+) -> Result<(), SessionError> {
+    core.forget_task(&session_id, &task_id)
 }
 
 /// Answers a request for a permission.

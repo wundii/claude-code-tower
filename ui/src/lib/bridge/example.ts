@@ -867,6 +867,11 @@ export function createExampleBridge(
       );
     },
 
+    // The example's work ends at once when it is stopped; taking it off does the same.
+    async forgetTask(sessionId, taskId) {
+      await this.stopTask(sessionId, taskId);
+    },
+
     setPermissionMode: async (sessionId, mode) => inMode(sessionId, mode),
 
     // Like the core: the offered mode after the session's own, or the first.

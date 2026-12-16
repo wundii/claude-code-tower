@@ -3,7 +3,7 @@ import { createExampleBridge } from './bridge';
 import type { Bridge, ConversationChange, Entry, Project, Session } from './bridge';
 import { EXAMPLE_ANSWER, EXAMPLE_PROJECT_WITH_SESSIONS } from './bridge/example';
 import { keptIn } from './kept';
-import { LONG_CONVERSATION, SessionsState } from './sessions.svelte';
+import { LONG_CONVERSATION, SessionsState, TASK_STOP_GRACE_MS } from './sessions.svelte';
 
 const project: Project = {
   path: EXAMPLE_PROJECT_WITH_SESSIONS,
@@ -437,6 +437,53 @@ describe('SessionsState, work beside the turn', () => {
     await sessions.stopTask('b1');
 
     expect(asked).toEqual([['beispiel-2', 'b1']]);
+  });
+
+  it('takes work off that Claude Code does not say ended in time', async () => {
+    const forgotten: string[][] = [];
+    const bridge: Bridge = {
+      ...createExampleBridge(),
+      stopTask: async () => {},
+      forgetTask: async (sessionId, taskId) => {
+        forgotten.push([sessionId, taskId]);
+      },
+    };
+    const sessions = await loaded(bridge);
+    await sessions.select('beispiel-2');
+    vi.useFakeTimers();
+
+    try {
+      await sessions.stopTask('b1');
+      vi.advanceTimersByTime(TASK_STOP_GRACE_MS - 1);
+      expect(forgotten).toEqual([]);
+      vi.advanceTimersByTime(1);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(forgotten).toEqual([['beispiel-2', 'b1']]);
+  });
+
+  it('leaves work alone that ended when it was stopped', async () => {
+    const forgotten: string[] = [];
+    const bridge: Bridge = {
+      ...createExampleBridge(),
+      forgetTask: async (_sessionId, taskId) => {
+        forgotten.push(taskId);
+      },
+    };
+    const sessions = await loaded(bridge);
+    await sessions.select('beispiel-2');
+    vi.useFakeTimers();
+
+    try {
+      await sessions.stopTask('b1');
+      vi.advanceTimersByTime(TASK_STOP_GRACE_MS);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(forgotten).toEqual([]);
   });
 
   it('reports work that could not be stopped', async () => {

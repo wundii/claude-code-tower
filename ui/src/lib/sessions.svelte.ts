@@ -19,6 +19,9 @@ import { ComposerState, type Composed } from './composer.svelte';
 import { spaced } from './dictation.svelte';
 import { KEEPS_NOTHING, type Kept } from './kept';
 
+/** How long Claude Code has to say that stopped work ended, before Tower takes it off. */
+export const TASK_STOP_GRACE_MS = 5000;
+
 /** The name the unsent texts are kept under. */
 const DRAFTS = 'drafts';
 
@@ -399,12 +402,33 @@ export class SessionsState {
     }
   }
 
-  /** Stops one subagent or shell of the selected session. Its turn goes on. */
+  /**
+   * Stops one subagent or shell of the selected session. Its turn goes on. Does Claude Code
+   * not say in time that the work ended, it no longer knows it: then the work is taken off.
+   */
   async stopTask(taskId: string): Promise<void> {
-    if (this.selectedId === null) return;
+    const sessionId = this.selectedId;
+    if (sessionId === null) return;
 
     try {
-      await this.#bridge.stopTask(this.selectedId, taskId);
+      await this.#bridge.stopTask(sessionId, taskId);
+    } catch (error) {
+      this.#reportError(error);
+      return;
+    }
+    setTimeout(() => void this.#forgetTaskIfShown(sessionId, taskId), TASK_STOP_GRACE_MS);
+  }
+
+  async #forgetTaskIfShown(sessionId: string, taskId: string): Promise<void> {
+    const session = this.list.find((candidate) => candidate.id === sessionId);
+    const shown =
+      session?.background.some((task) => task.id === taskId) ||
+      (this.selectedId === sessionId &&
+        this.conversation.some((entry) => entry.kind === 'tool' && entry.task === taskId));
+    if (!shown) return;
+
+    try {
+      await this.#bridge.forgetTask(sessionId, taskId);
     } catch (error) {
       this.#reportError(error);
     }

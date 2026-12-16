@@ -325,6 +325,11 @@ export interface Bridge {
    */
   stopTask(sessionId: string, taskId: string): Promise<void>;
   /**
+   * Takes one piece of work off the session without asking Claude Code: for work it no
+   * longer knows, so a stop never ends it. Rejects with a `SessionError`.
+   */
+  forgetTask(sessionId: string, taskId: string): Promise<void>;
+  /**
    * Changes how much the session does without asking. A running process is asked to change
    * and the session shows the mode once it did; without one the next process starts in it.
    * Rejects with a `SessionError`.
@@ -577,6 +582,9 @@ const tauriBridge: Bridge = {
   },
   stopTask: async (sessionId, taskId) => {
     await commands.stopTask(sessionId, taskId);
+  },
+  forgetTask: async (sessionId, taskId) => {
+    await commands.forgetTask(sessionId, taskId);
   },
   withdrawQueued: async (sessionId, index, shown) => {
     await commands.withdrawQueued(sessionId, index, shown);

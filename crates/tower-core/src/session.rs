@@ -1111,6 +1111,31 @@ impl Sessions {
         }
     }
 
+    /// Takes one piece of work off the session without asking Claude Code. For work that
+    /// Claude Code no longer knows: it answers a stop for such work with `success` but never
+    /// says it ended, so it would be shown for good (seen 2026-12-16 after `/compact`).
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such session.
+    pub fn forget_task(&self, session_id: &str, task_id: &str) -> Result<(), SessionError> {
+        let mut all = self.shared.lock();
+        let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
+        if !live.tasks.iter().any(|task| task.id == task_id) {
+            return Ok(());
+        }
+
+        live.tasks.retain(|task| task.id != task_id);
+        self.shared.announce_tasks(live);
+        let ended = StreamEvent::TaskChanged {
+            id: task_id.to_string(),
+            backgrounded: None,
+            ended: true,
+        };
+        self.shared.show_task_at_its_call(live, &ended);
+        Ok(())
+    }
+
     /// Changes how much the session does without asking. A running process is asked to
     /// change; the session shows the new mode once Claude Code says it changed. Without a
     /// process the mode is remembered, and the next process starts in it.
@@ -3379,6 +3404,28 @@ mod tests {
         assert_eq!(setup.sessions.list()[0].background.len(), 0);
         assert_eq!(task_at_first_call(&setup, &session.id), None);
         assert_eq!(setup.sessions.list()[0].state, SessionState::Working);
+    }
+
+    #[test]
+    fn work_claude_code_no_longer_knows_can_be_taken_off_without_asking() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "Hello").unwrap();
+        setup.claude.print(AGENT_CALL);
+        setup.claude.print(AGENT_STARTED);
+        let sent_before = setup.claude.sent().len();
+
+        setup.sessions.forget_task(&session.id, "a2").unwrap();
+
+        assert_eq!(setup.claude.sent().len(), sent_before);
+        assert_eq!(setup.sessions.list()[0].background.len(), 0);
+        assert_eq!(task_at_first_call(&setup, &session.id), None);
+        assert_eq!(setup.sessions.list()[0].state, SessionState::Working);
+        assert_eq!(setup.sessions.forget_task(&session.id, "a2"), Ok(()));
+        assert_eq!(
+            setup.sessions.forget_task("no-such-session", "a2"),
+            Err(SessionError::UnknownSession)
+        );
     }
 
     #[test]
