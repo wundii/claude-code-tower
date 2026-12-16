@@ -13,7 +13,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Wartende Nachrichten lassen sich bearbeiten wie im Eingabefeld: mit Bildern, großen eingefügten Texten als Platzhalter, Vorlagen, früheren Eingaben, Befehlen und Strg+Z; sie sind neu gestaltet und haben Symbole
 - feat: Die Reiter der Session stehen in neuer Reihenfolge: Unterhaltung, Dateien, Befehle, Timeline, Favoriten
 - fix: Meldet Claude Code nach einer fertigen Antwort einen Fehler, wiederholt Tower nicht mehr die ganze Antwort als Fehlermeldung, sondern nennt den Grund oder schweigt
-- feat: Der Reiter „Quellen“ zeigt, was eine Session im Netz gesucht, abgerufen und heruntergeladen hat und welche Dateien daraus entstanden sind, mit Herkunft, Ansehen und Speichern
+- feat: Der Reiter „Quellen“ zeigt, was eine Session im Netz gesucht, abgerufen und heruntergeladen hat und welche Dateien daraus entstanden sind, mit Suche, Herkunft, Ansehen und Speichern
 
 ## [0.12.0] - 2026-12-16
 

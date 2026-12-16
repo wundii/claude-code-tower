@@ -244,6 +244,12 @@
     <p class="view-note">{t('sources.empty')}</p>
   {:else}
     <div class="view-tools" role="group" aria-label={t('sources.filter.label')}>
+      <input
+        type="search"
+        bind:value={sources.query}
+        placeholder={t('sources.search')}
+        aria-label={t('sources.search')}
+      />
       {#each SOURCE_FILTERS as filter (filter)}
         <button
           type="button"
@@ -530,6 +536,23 @@
 </section>
 
 <style>
+  input {
+    flex: 1 1 180px;
+    max-width: 260px;
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--color-text-strong);
+    background: var(--color-surface-ink);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 7px;
+  }
+
+  input:focus {
+    border-color: var(--color-brand-secondary);
+    outline: none;
+  }
+
   .keeps {
     margin-left: auto;
     font-size: 12px;

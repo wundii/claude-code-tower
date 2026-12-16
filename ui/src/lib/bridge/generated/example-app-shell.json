@@ -480,6 +480,7 @@
     "sources.empty": "Diese Session hat nichts im Netz gesucht oder abgerufen und keine Dateien heruntergeladen.",
     "sources.keeps": "Tower löscht nichts davon",
     "sources.count": "Einträge: {count}",
+    "sources.search": "Quellen durchsuchen",
     "sources.filter.label": "Quellen eingrenzen",
     "sources.filter.all": "Alles",
     "sources.filter.web": "Web",

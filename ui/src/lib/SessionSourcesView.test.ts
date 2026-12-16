@@ -80,6 +80,36 @@ describe('SessionSourcesView', () => {
     ]);
   });
 
+  it('finds entries by name, address, program and the hits of a search', async () => {
+    const { container } = await show();
+    const find = (value: string) =>
+      fireEvent.input(screen.getByRole('searchbox', { name: t('sources.search') }), {
+        target: { value },
+      });
+
+    await find('TXT pdftotext');
+    expect(names(container)).toEqual(['preise-2026.txt']);
+
+    await find('blog.example.org');
+    expect(names(container)).toEqual([
+      'Wochenlimit Tarife Nutzung 2026',
+      'Was das Wochenlimit bedeutet',
+    ]);
+
+    await find('gibt es nicht');
+    expect(screen.getByText(t('sources.filter.none'))).toBeTruthy();
+  });
+
+  it('empties the search when a picked origin would be hidden by it', async () => {
+    const { sources } = await show();
+    sources.query = 'pdftotext';
+
+    sources.pick(sources.fileEntry('/tmp/tarife/preise-2026.pdf')!);
+
+    expect(sources.query).toBe('');
+    expect(sources.selected?.id).toBe('file /tmp/tarife/preise-2026.pdf');
+  });
+
   it('opens a hit in the browser and leads to the page if it was fetched', async () => {
     const opened = vi.fn();
     setLinkOpener(opened);

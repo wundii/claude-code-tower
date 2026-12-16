@@ -2803,7 +2803,7 @@ export type TextKey = "app.name" |
 /**  Takes `{sessions}`. */
 "files.conflict" | "files.view" | "files.action.read" | "files.action.created" | "files.action.changed" | "files.action.deleted" | "files.action.other" | "files.other_hint" | "files.filter.none" | "sources.open" | "sources.empty" | "sources.keeps" | 
 /**  Takes `{count}`. */
-"sources.count" | "sources.filter.label" | "sources.filter.all" | "sources.filter.web" | "sources.filter.files" | "sources.filter.temporary" | "sources.filter.none" | "sources.group.searches" | "sources.group.pages" | "sources.group.downloads" | "sources.group.derived" | 
+"sources.count" | "sources.search" | "sources.filter.label" | "sources.filter.all" | "sources.filter.web" | "sources.filter.files" | "sources.filter.temporary" | "sources.filter.none" | "sources.group.searches" | "sources.group.pages" | "sources.group.downloads" | "sources.group.derived" | 
 /**  Takes `{count}`. */
 "sources.hits" | "sources.no_hits" | "sources.mark.subagent" | "sources.mark.failed" | "sources.mark.temporary" | "sources.mark.project" | "sources.mark.gone" | "sources.mark.fetched" | "sources.by_session" | 
 /**  Takes `{description}`. */

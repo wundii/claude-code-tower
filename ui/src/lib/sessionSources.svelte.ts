@@ -58,6 +58,28 @@ function passes(entry: SourceEntry, filter: SourceFilter): boolean {
   }
 }
 
+/** What the search looks at: names, addresses, paths, programs and the hits of a search. */
+function searchedText(entry: SourceEntry): string {
+  if (entry.group === 'searches') {
+    return [entry.search.query, ...entry.search.hits.flatMap((hit) => [hit.title, hit.url])].join(
+      '\n',
+    );
+  }
+  if (entry.group === 'pages') return `${entry.page.title ?? ''}\n${entry.page.url}`;
+
+  return [entry.file.program, ...entry.file.files.map((state) => state.path)].join('\n');
+}
+
+/** Whether every word of the query stands somewhere in the entry. */
+function fits(entry: SourceEntry, query: string): boolean {
+  const text = searchedText(entry).toLowerCase();
+
+  return query
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
+}
+
 export class SessionSourcesState {
   /** The session whose sources are shown. */
   sessionId = $state<string | null>(null);
@@ -65,6 +87,8 @@ export class SessionSourcesState {
   /** `false` while the list is on its way. */
   loaded = $state(false);
   filter = $state<SourceFilter>('all');
+  /** What the user looks for in the list. */
+  query = $state('');
   #pickedId = $state<string | null>(null);
 
   readonly #bridge: Bridge;
@@ -77,9 +101,9 @@ export class SessionSourcesState {
     this.#tell = tell;
   }
 
-  /** The entries the filter lets through. */
+  /** The entries the filter and the search let through. */
   get listed(): SourceEntry[] {
-    return this.entries.filter((entry) => passes(entry, this.filter));
+    return this.entries.filter((entry) => passes(entry, this.filter) && fits(entry, this.query));
   }
 
   /** The entry the user picked, or the first one if it is not listed. */
@@ -112,6 +136,7 @@ export class SessionSourcesState {
     this.entries = [];
     this.loaded = false;
     this.filter = 'all';
+    this.query = '';
     this.#pickedId = null;
     this.#seenState = session.state;
 
@@ -139,9 +164,10 @@ export class SessionSourcesState {
     await this.refresh();
   }
 
-  /** Picks an entry. One the filter hides, e.g. where a file came from, takes the filter away. */
+  /** Picks an entry. One that is hidden, e.g. where a file came from, takes away what hides it. */
   pick(entry: SourceEntry): void {
     if (!passes(entry, this.filter)) this.filter = 'all';
+    if (!fits(entry, this.query)) this.query = '';
     this.#pickedId = entry.id;
   }
 

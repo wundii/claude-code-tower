@@ -1057,6 +1057,8 @@ pub enum TextKey {
     /// Takes `{count}`.
     #[serde(rename = "sources.count")]
     SourcesCount,
+    #[serde(rename = "sources.search")]
+    SourcesSearch,
     #[serde(rename = "sources.filter.label")]
     SourcesFilterLabel,
     #[serde(rename = "sources.filter.all")]
@@ -1587,7 +1589,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 708] = [
+    pub const ALL: [TextKey; 709] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2065,6 +2067,7 @@ impl TextKey {
         TextKey::SourcesEmpty,
         TextKey::SourcesKeeps,
         TextKey::SourcesCount,
+        TextKey::SourcesSearch,
         TextKey::SourcesFilterLabel,
         TextKey::SourcesFilterAll,
         TextKey::SourcesFilterWeb,
@@ -2781,6 +2784,7 @@ impl TextKey {
             TextKey::SourcesEmpty => "sources.empty",
             TextKey::SourcesKeeps => "sources.keeps",
             TextKey::SourcesCount => "sources.count",
+            TextKey::SourcesSearch => "sources.search",
             TextKey::SourcesFilterLabel => "sources.filter.label",
             TextKey::SourcesFilterAll => "sources.filter.all",
             TextKey::SourcesFilterWeb => "sources.filter.web",
