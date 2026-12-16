@@ -746,7 +746,7 @@ changes?: BashChanges_Deserialize | null } |
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
 { kind: "question"; requestId: string; questions: Question[]; answer: Answer } | 
 /**  Something Tower has to say about the session itself. */
-{ kind: "notice"; notice: Notice };
+{ kind: "notice"; notice: Notice_Deserialize };
 
 /**  One entry of a conversation. */
 export type Entry_Serialize = 
@@ -782,7 +782,7 @@ changes?: BashChanges_Serialize } |
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
 { kind: "question"; requestId: string; questions: Question[]; answer: Answer } | 
 /**  Something Tower has to say about the session itself. */
-{ kind: "notice"; notice: Notice };
+{ kind: "notice"; notice: Notice_Serialize };
 
 /**  An answer the user kept. */
 export type Favorite = Favorite_Serialize | Favorite_Deserialize;
@@ -1333,7 +1333,9 @@ export type NoteKind =
 /**  A note that names no kind. */
 "other";
 
-export type Notice = 
+export type Notice = Notice_Serialize | Notice_Deserialize;
+
+export type Notice_Deserialize = 
 /**  Claude Code reported that the turn failed. */
 { kind: "turnFailed"; reason: string } | 
 /**
@@ -1350,7 +1352,34 @@ command: string } |
 /**  The process of Claude Code could not be started. */
 { kind: "startFailed"; reason: string } | 
 /**  Claude Code made the conversation shorter to free its context. */
-{ kind: "compacted" } | 
+{ kind: "compacted"; 
+/**  What it goes on with. `None` until Claude Code says it. */
+summary?: string | null } | 
+/**  The user stopped the turn. */
+{ kind: "turnStopped" } | 
+/**  Claude Code did not change to the permission mode the user picked. */
+{ kind: "modeRefused"; mode: PermissionMode; reason: string };
+
+export type Notice_Serialize = 
+/**  Claude Code reported that the turn failed. */
+{ kind: "turnFailed"; reason: string } | 
+/**
+ *  The turn failed because Claude Code is not logged in any more: the login ran out or
+ *  its token is not accepted.
+ */
+{ kind: "loginNeeded"; 
+/**  What Claude Code said. */
+reason: string; 
+/**  The command that logs in again, for the account the session runs on. */
+command: string } | 
+/**  The process of Claude Code ended although nobody closed the session. */
+{ kind: "processEnded" } | 
+/**  The process of Claude Code could not be started. */
+{ kind: "startFailed"; reason: string } | 
+/**  Claude Code made the conversation shorter to free its context. */
+{ kind: "compacted"; 
+/**  What it goes on with. `None` until Claude Code says it. */
+summary: string | null } | 
 /**  The user stopped the turn. */
 { kind: "turnStopped" } | 
 /**  Claude Code did not change to the permission mode the user picked. */
@@ -2380,7 +2409,7 @@ export type TextKey = "app.name" |
 /**  Takes `{tokens}`. */
 "console.details.tokens" | 
 /**  Takes `{amount}`. */
-"console.details.cost" | "console.commands.label" | "console.commands.skill" | "console.notice.compacted" | "sessions.state.in_terminal" | "sessions.state.background" | "terminal.open" | "terminal.open_label" | "terminal.title" | "terminal.hint" | "terminal.back" | "terminal.error.at_work" | 
+"console.details.cost" | "console.commands.label" | "console.commands.skill" | "console.notice.compacted" | "console.notice.compacted_summary" | "sessions.state.in_terminal" | "sessions.state.background" | "terminal.open" | "terminal.open_label" | "terminal.title" | "terminal.hint" | "terminal.back" | "terminal.error.at_work" | 
 /**  Takes `{reason}`. */
 "terminal.error.not_started" | "console.details.model_menu" | "console.details.effort" | "console.details.effort_menu" | "console.details.compact" | "console.details.compact_label" | "console.details.model_unknown" | 
 /**  Takes `{mode}` and `{reason}`. */

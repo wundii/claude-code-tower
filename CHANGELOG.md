@@ -10,6 +10,9 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat!: Gemerkte Antworten lassen sich nicht mehr anpinnen; der zuletzt gemerkte Favorit steht wieder oben
 - feat: Adressen von Dateien (file:///…) in einer Antwort sind Links; Strg und Klick öffnet sie mit dem Programm, das der Desktop dafür vorsieht
 - fix: Diffs sind besser lesbar: dunklere Zeilen, und was sich darin geändert hat, steht weiß auf kräftigem Rot oder Grün; auch Stashes und Diffs in Antworten sehen so aus
+- feat: „Dateien“ beginnt mit „Nicht committet“; ist alles committet, wie bisher mit „Geändert“
+- fix: Verdichtet Claude Code die Unterhaltung, steht der neue Kontext gleich ausklappbar in der Meldung und nicht mehr nach dem Wiederöffnen als eigene Nachricht da
+- feat: Mit Strg+V Eingefügtes verliert die Zeilenumbrüche am Ende
 
 ## [0.11.0] - 2026-12-16
 

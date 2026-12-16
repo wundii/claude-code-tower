@@ -63,6 +63,9 @@ pub enum StreamEvent {
     Usage(UsageReport),
     /// Claude Code made the conversation shorter to free its context (`/compact`).
     Compacted,
+    /// What Claude Code goes on with after it compacted the conversation: its summary of what
+    /// was said before. It comes right after `Compacted`.
+    CompactSummary(String),
     /// The model finished one answer of the turn and wrote this many tokens for it (seen
     /// 2026-12-06: `message_delta` names `usage.output_tokens` once per answer).
     Written { tokens: u32 },
@@ -110,6 +113,7 @@ pub fn parse(line: &str) -> Vec<StreamEvent> {
         Some("user") => blocks(&entry)
             .filter_map(tool_result)
             .chain(files_changed(&entry))
+            .chain(compact_summary(&entry))
             .collect(),
         Some("result") => vec![turn_ended(&entry)],
         Some("prompt_suggestion") => suggestion(&entry).into_iter().collect(),
@@ -302,6 +306,18 @@ fn files_changed(entry: &Value) -> Option<StreamEvent> {
         id: id.to_string(),
         changes,
     })
+}
+
+/// The text Claude Code inserted as a message of the user after it compacted the conversation.
+/// The transcript names it as such, the stream only says that the user did not write it (seen
+/// 2026-12-16, version 2.1.347).
+fn compact_summary(entry: &Value) -> Option<StreamEvent> {
+    if entry["isCompactSummary"] != true && entry["isSynthetic"] != true {
+        return None;
+    }
+    let text = entry["message"]["content"].as_str()?.trim();
+
+    (!text.is_empty()).then(|| StreamEvent::CompactSummary(text.to_string()))
 }
 
 fn request(entry: &Value) -> Option<StreamEvent> {
@@ -646,6 +662,23 @@ mod tests {
         let in_transcript = r#"{"type":"assistant","isSidechain":true,"message":{"content":[{"type":"text","text":"x"}]}}"#;
 
         assert_eq!(parse(in_transcript), []);
+    }
+
+    #[test]
+    fn the_summary_of_a_compacted_conversation_is_read_from_stream_and_transcript() {
+        for mark in ["isSynthetic", "isCompactSummary"] {
+            let line = format!(
+                r#"{{"type":"user","{mark}":true,"message":{{"role":"user","content":"What was said"}}}}"#
+            );
+
+            assert_eq!(
+                parse(&line),
+                [StreamEvent::CompactSummary("What was said".to_string())]
+            );
+        }
+
+        let own = r#"{"type":"user","message":{"role":"user","content":"What was said"}}"#;
+        assert_eq!(parse(own), []);
     }
 
     #[test]

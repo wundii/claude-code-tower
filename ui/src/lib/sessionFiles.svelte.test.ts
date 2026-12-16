@@ -147,6 +147,7 @@ describe('SessionFilesState', () => {
   it('drops a file that is gone when it reads the files again', async () => {
     const bridge = createExampleBridge();
     const files = await opened(bridge);
+    await files.choose('changed');
     const before = await bridge.loadSessionFiles('beispiel-1');
     vi.spyOn(bridge, 'loadSessionFiles').mockResolvedValue({
       ...before!,
@@ -193,6 +194,17 @@ describe('SessionFilesState', () => {
     expect(files.selectedPath).toBe(MAKEFILE);
   });
 
+  it('starts with what is not committed, and with what the session changed if all is', async () => {
+    const bridge = createExampleBridge();
+    expect((await opened(bridge)).filter).toBe('uncommitted');
+
+    const before = await bridge.loadSessionFiles('beispiel-1');
+    const files = before!.files.map((file) => ({ ...file, git: 'unchanged' as const }));
+    vi.spyOn(bridge, 'loadSessionFiles').mockResolvedValue({ ...before!, files });
+
+    expect((await opened(bridge)).filter).toBe('changed');
+  });
+
   it('has no filter for a branch without a start', async () => {
     const bridge = createExampleBridge();
     const files = await opened(bridge);
@@ -202,7 +214,7 @@ describe('SessionFilesState', () => {
 
     await files.refresh();
 
-    expect(files.filter).toBe('changed');
+    expect(files.filter).toBe('uncommitted');
     expect(files.sinceBranch).toBe(false);
   });
 

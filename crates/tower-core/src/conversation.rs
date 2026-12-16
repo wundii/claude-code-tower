@@ -208,7 +208,10 @@ pub enum Notice {
     /// The process of Claude Code could not be started.
     StartFailed { reason: String },
     /// Claude Code made the conversation shorter to free its context.
-    Compacted,
+    Compacted {
+        /// What it goes on with. `None` until Claude Code says it.
+        summary: Option<String>,
+    },
     /// The user stopped the turn.
     TurnStopped,
     /// Claude Code did not change to the permission mode the user picked.
@@ -360,12 +363,40 @@ impl Conversation {
                 ended.then(|| self.task_ended(id)).flatten()
             }
             StreamEvent::Compacted => Some(self.push(Entry::Notice {
-                notice: Notice::Compacted,
+                notice: Notice::Compacted { summary: None },
             })),
+            StreamEvent::CompactSummary(text) => self.compact_summary(text),
             StreamEvent::ModeRefused { mode, reason } => Some(self.mode_refused(*mode, reason)),
             StreamEvent::TurnStopped => Some(self.turn_stopped()),
             StreamEvent::TurnEnded { error } => self.turn_ended(error.as_deref()),
         }
+    }
+
+    /// Puts the summary into the notice that the conversation was compacted. Returns its
+    /// position. Without such a notice since the user's last message the text is something
+    /// else Claude Code inserted, and is dropped.
+    fn compact_summary(&mut self, text: &str) -> Option<usize> {
+        let position = self.entries.iter().rposition(|entry| {
+            matches!(
+                entry,
+                Entry::User { .. }
+                    | Entry::Notice {
+                        notice: Notice::Compacted { .. }
+                    }
+            )
+        })?;
+        let Entry::Notice {
+            notice: Notice::Compacted { summary },
+        } = &mut self.entries[position]
+        else {
+            return None;
+        };
+        if summary.is_some() {
+            return None;
+        }
+        *summary = Some(text.to_string());
+
+        Some(position)
     }
 
     /// Notes what changed while the Bash command of a tool call ran. Returns its position.
@@ -1138,6 +1169,26 @@ mod tests {
     }
 
     #[test]
+    fn the_notice_of_a_compacted_conversation_takes_its_summary_once() {
+        let mut conversation = Conversation::default();
+        let summary = |text: &str| StreamEvent::CompactSummary(text.to_string());
+
+        assert_eq!(conversation.apply(&summary("too early")), None);
+        conversation.apply(&StreamEvent::Compacted);
+        assert_eq!(conversation.apply(&summary("so far")), Some(0));
+        assert_eq!(conversation.apply(&summary("something else")), None);
+
+        assert_eq!(
+            conversation.entries(),
+            [Entry::Notice {
+                notice: Notice::Compacted {
+                    summary: Some("so far".to_string())
+                }
+            }]
+        );
+    }
+
+    #[test]
     fn a_compacted_conversation_leaves_a_notice() {
         let mut conversation = Conversation::default();
 
@@ -1147,7 +1198,7 @@ mod tests {
         assert_eq!(
             conversation.entries()[0],
             Entry::Notice {
-                notice: Notice::Compacted
+                notice: Notice::Compacted { summary: None }
             }
         );
     }

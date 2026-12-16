@@ -62,6 +62,7 @@ describe('SessionFilesView', () => {
 
   it('names the other session that wrote to a file', async () => {
     await show();
+    await filterBy(t('files.filter.changed'), 4);
 
     expect(row('README.md').textContent).toContain(
       t('files.conflict', { sessions: 'Schreib Tests für die Projektliste' }),
@@ -88,6 +89,7 @@ describe('SessionFilesView', () => {
 
   it('shows what the session wrote to a file whose change is committed already', async () => {
     const { onShowCommand } = await show();
+    await filterBy(t('files.filter.changed'), 4);
 
     await fireEvent.click(row('docker-compose.yml'));
 
@@ -102,6 +104,7 @@ describe('SessionFilesView', () => {
 
   it('lists the files only Git names as changed with a note', async () => {
     await show();
+    await filterBy(t('files.filter.changed'), 4);
     expect(screen.queryByText('CHANGELOG.md', { selector: '.name' })).toBeNull();
 
     await filterBy(t('files.filter.uncommitted'), 6);
@@ -161,7 +164,11 @@ describe('SessionFilesView', () => {
     await fireEvent.click(screen.getByRole('button', { name: t('files.discard.yes') }));
 
     expect(discard).toHaveBeenCalledWith('beispiel-1', README);
-    await waitFor(() => expect(row('README.md').textContent).toContain(t('files.git.unchanged')));
+    // It is level with the last commit, so only what the session changed still lists it.
+    await waitFor(() => expect(screen.queryByText('README.md', { selector: '.name' })).toBeNull());
+    await filterBy(t('files.filter.changed'), 4);
+    expect(row('README.md').textContent).toContain(t('files.git.unchanged'));
+    await fireEvent.click(row('README.md'));
     expect(screen.queryByRole('button', { name: t('files.discard.open') })).toBeNull();
   });
 
@@ -212,9 +219,13 @@ describe('SessionFilesView', () => {
     expect(letter('Makefile')).toBe('·');
   });
 
-  it('begins with what the session changed and narrows to what it read', async () => {
+  it('narrows from what is not committed to what the session changed and to what it read', async () => {
     const { files } = await show();
 
+    expect(listed()).toHaveLength(6);
+    expect(listed()).toContain('CHANGELOG.md');
+
+    await filterBy(t('files.filter.changed'), 4);
     expect(listed()).toEqual(['befehle.md', 'docker-compose.yml', 'notizen.txt', 'README.md']);
     expect(files.selected?.shownPath).toBe('README.md');
 

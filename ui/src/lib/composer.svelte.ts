@@ -15,7 +15,7 @@ import type {
 import { readClipboardImages } from './clipboardImages';
 import type { ReadClipboardImages } from './clipboardImages';
 import type { Translate } from './i18n';
-import { expanded, isLarge, pasted, present } from './pastedText';
+import { expanded, isLarge, pasted, present, withoutTrailingBreaks } from './pastedText';
 import type { Describe, PastedText } from './pastedText';
 
 /** An image that waits to be sent with the next message. */
@@ -125,9 +125,14 @@ export class ComposerState {
       return { handled: true, insert: null };
     }
 
-    const text = data.getData('text/plain');
-    if (text === '') void this.#addFromClipboard(sessionId);
-    if (!isLarge(text)) return { handled: false, insert: null };
+    const copied = data.getData('text/plain');
+    if (copied === '') void this.#addFromClipboard(sessionId);
+    const text = withoutTrailingBreaks(copied);
+    if (!isLarge(text)) {
+      // Without the line ends at its end, the composer puts the text in itself.
+      const cut = text !== copied && text !== '';
+      return cut ? { handled: true, insert: text } : { handled: false, insert: null };
+    }
 
     const paste = pasted(text, this.#pastes[sessionId] ?? [], describe);
     this.#pastes[sessionId] = [...(this.#pastes[sessionId] ?? []), paste];

@@ -241,6 +241,7 @@ login_needed = "Claude Code is not logged in any more. Log in again in a termina
 login_reason = "Claude Code says: {reason}"
 process_ended = "The process of Claude Code has ended. The next message starts it again."
 compacted = "Claude Code compacted the conversation. The context is free again."
+compacted_summary = "New context"
 start_failed = "Claude Code could not be started: {reason}"
 mode_refused = "Claude Code refused to change to the mode “{mode}”: {reason}"
 

@@ -30,6 +30,7 @@ test('a file without a diff shows what the session wrote to it', async ({ page }
   await page.getByText('Welche Befehle hat das Makefile?').click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^Geändert/ }).click();
   await files.getByRole('button', { name: /^docker-compose\.yml/ }).click();
 
   await expect(files.getByText('Was die Session an der Datei geändert hat')).toBeVisible();

@@ -732,6 +732,26 @@ mod tests {
     }
 
     #[test]
+    fn the_summary_of_a_compacted_session_stands_in_its_notice() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let text = [
+            r#"{"type":"system","subtype":"compact_boundary","compactMetadata":{"postTokens":5}}"#,
+            r#"{"type":"user","isCompactSummary":true,"message":{"content":"What was said"}}"#,
+        ]
+        .join("\n");
+        files.add_file(format!("{FOLDER}/aaa.jsonl"), &text);
+
+        assert_eq!(
+            sessions(&files, &[]).history(Path::new("/work/my_app.v2"), "aaa"),
+            [Entry::Notice {
+                notice: Notice::Compacted {
+                    summary: Some("What was said".to_string())
+                }
+            }]
+        );
+    }
+
+    #[test]
     fn reads_the_conversation_of_an_earlier_session() {
         let files = Arc::new(MemoryFileSystem::new());
         let text = [

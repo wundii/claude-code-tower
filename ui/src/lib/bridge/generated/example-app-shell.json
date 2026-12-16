@@ -194,6 +194,7 @@
     "console.commands.label": "Befehle und Skills",
     "console.commands.skill": "Skill",
     "console.notice.compacted": "Claude Code hat die Unterhaltung verdichtet. Der Kontext ist wieder frei.",
+    "console.notice.compacted_summary": "Neuer Kontext",
     "sessions.state.in_terminal": "im Terminal",
     "sessions.state.background": "arbeitet im Hintergrund",
     "terminal.open": "Terminal",

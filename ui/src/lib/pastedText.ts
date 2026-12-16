@@ -26,6 +26,15 @@ export function normalized(text: string): string {
   return text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
 }
 
+/**
+ * The text without the line ends it closes with, and the blanks among them: a copied line
+ * often brings one along, and it is of no use in a message. Blanks at the end of a text with
+ * no line end there stay.
+ */
+export function withoutTrailingBreaks(text: string): string {
+  return text.replace(/[^\S\r\n]*[\r\n]\s*$/, '');
+}
+
 /** A text without a line end has one line; a line end at the very end opens no new line. */
 export function lineCount(text: string): number {
   if (text === '') return 0;

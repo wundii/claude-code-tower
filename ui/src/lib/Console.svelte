@@ -3,6 +3,7 @@
   // (spec 0001, K1 to K9).
   import ConversationSkeleton from './ConversationSkeleton.svelte';
   import EmptyConversation from './EmptyConversation.svelte';
+  import CompactedNotice from './CompactedNotice.svelte';
   import LoginNotice from './LoginNotice.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import AnswerText from './AnswerText.svelte';
@@ -747,6 +748,10 @@
             {:else if entry.notice.kind === 'loginNeeded'}
               <div class="entry">
                 <LoginNotice reason={entry.notice.reason} command={entry.notice.command} {t} />
+              </div>
+            {:else if entry.notice.kind === 'compacted'}
+              <div class="entry">
+                <CompactedNotice summary={entry.notice.summary} {t} />
               </div>
             {:else}
               <div class="entry notice" role="status">{noticeText(entry.notice)}</div>

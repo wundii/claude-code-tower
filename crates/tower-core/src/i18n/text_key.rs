@@ -435,6 +435,8 @@ pub enum TextKey {
     ConsoleCommandsSkill,
     #[serde(rename = "console.notice.compacted")]
     ConsoleNoticeCompacted,
+    #[serde(rename = "console.notice.compacted_summary")]
+    ConsoleNoticeCompactedSummary,
     #[serde(rename = "sessions.state.in_terminal")]
     SessionsStateInTerminal,
     #[serde(rename = "sessions.state.background")]
@@ -1409,7 +1411,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 621] = [
+    pub const ALL: [TextKey; 622] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1601,6 +1603,7 @@ impl TextKey {
         TextKey::ConsoleCommandsLabel,
         TextKey::ConsoleCommandsSkill,
         TextKey::ConsoleNoticeCompacted,
+        TextKey::ConsoleNoticeCompactedSummary,
         TextKey::SessionsStateInTerminal,
         TextKey::SessionsStateBackground,
         TextKey::TerminalOpen,
@@ -2230,6 +2233,7 @@ impl TextKey {
             TextKey::ConsoleCommandsLabel => "console.commands.label",
             TextKey::ConsoleCommandsSkill => "console.commands.skill",
             TextKey::ConsoleNoticeCompacted => "console.notice.compacted",
+            TextKey::ConsoleNoticeCompactedSummary => "console.notice.compacted_summary",
             TextKey::SessionsStateInTerminal => "sessions.state.in_terminal",
             TextKey::SessionsStateBackground => "sessions.state.background",
             TextKey::TerminalOpen => "terminal.open",

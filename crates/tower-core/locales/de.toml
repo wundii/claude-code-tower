@@ -242,6 +242,7 @@ login_needed = "Claude Code ist nicht mehr angemeldet. Melde dich im Terminal ne
 login_reason = "Claude Code meldet: {reason}"
 process_ended = "Der Prozess von Claude Code wurde beendet. Die nächste Nachricht startet ihn wieder."
 compacted = "Claude Code hat die Unterhaltung verdichtet. Der Kontext ist wieder frei."
+compacted_summary = "Neuer Kontext"
 start_failed = "Claude Code ließ sich nicht starten: {reason}"
 mode_refused = "Claude Code hat den Wechsel in den Modus „{mode}“ abgelehnt: {reason}"
 

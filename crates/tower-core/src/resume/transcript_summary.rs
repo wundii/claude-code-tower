@@ -71,7 +71,8 @@ fn own_message(entry: &Value) -> Option<String> {
 /// The text of a `user` entry the user wrote themselves. With `with_images` the images that
 /// went along are shown as marks, as the conversation showed them when they were sent.
 fn own_text(entry: &Value, with_images: bool) -> Option<String> {
-    if entry["isMeta"] == true || entry["isSidechain"] == true {
+    if entry["isMeta"] == true || entry["isSidechain"] == true || entry["isCompactSummary"] == true
+    {
         return None;
     }
 
@@ -126,6 +127,13 @@ mod tests {
 
     fn summary(text: &str) -> TranscriptSummary {
         TranscriptSummary::from_edges(text, "")
+    }
+
+    #[test]
+    fn the_summary_of_a_compacted_conversation_is_no_message_of_the_user() {
+        let line = r#"{"type":"user","isCompactSummary":true,"message":{"content":"This session is being continued"}}"#;
+
+        assert_eq!(own_message_of_line(line), None);
     }
 
     #[test]

@@ -10,7 +10,7 @@ import type { Bridge, FileDiff, GitState, Session, SessionFile } from './bridge'
 export type FileFilter = 'branch' | 'uncommitted' | 'changed' | 'read';
 
 /** Until the user picks one, the first of these filters with a file is used. */
-const FIRST_FILTERS: FileFilter[] = ['changed', 'uncommitted', 'branch', 'read'];
+const FIRST_FILTERS: FileFilter[] = ['uncommitted', 'changed', 'branch', 'read'];
 
 /** What Git says of a file that differs from the last commit and is not ignored. */
 const UNCOMMITTED: GitState[] = ['modified', 'added', 'untracked', 'deleted'];

@@ -90,6 +90,31 @@ describe('ComposerState', () => {
     expect(result).toEqual({ handled: false, insert: null });
   });
 
+  it('puts a small pasted text in itself without the line ends at its end', () => {
+    const composer = new ComposerState(createExampleBridge());
+
+    const result = composer.paste(SESSION, clipboard([], 'just a line \r\n\n  \n'), describeIt);
+
+    expect(result).toEqual({ handled: true, insert: 'just a line' });
+  });
+
+  it('leaves a paste of nothing but line ends to the browser', () => {
+    const composer = new ComposerState(createExampleBridge());
+
+    const result = composer.paste(SESSION, clipboard([], '\n\n'), describeIt);
+
+    expect(result).toEqual({ handled: false, insert: null });
+  });
+
+  it('keeps a large pasted text aside without the line ends at its end', () => {
+    const composer = new ComposerState(createExampleBridge());
+    const text = `${'x'.repeat(1500)}\n\n`;
+
+    composer.paste(SESSION, clipboard([], text), describeIt);
+
+    expect(composer.expandedDraft(SESSION, 'see [Text #1 1/1500]')).toBe(`see ${'x'.repeat(1500)}`);
+  });
+
   it('keeps a large pasted text aside and hands out its placeholder', () => {
     const composer = new ComposerState(createExampleBridge());
     const text = 'x'.repeat(1500);
@@ -131,7 +156,7 @@ describe('ComposerState', () => {
 
     const composed = composer.compose(SESSION, `Look: ${insert}`);
 
-    expect(composed.text).toBe(`Look: ${'a\n'.repeat(20)}`);
+    expect(composed.text).toBe(`Look: ${'a\n'.repeat(19)}a`);
     expect(composed.shown).toBe(`Look: ${insert}`);
     expect(composed.images).toHaveLength(1);
     expect(composer.images(SESSION)).toEqual([]);
