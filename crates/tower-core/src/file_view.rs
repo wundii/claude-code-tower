@@ -7,6 +7,7 @@ use serde::Serialize;
 use specta::Type;
 
 use crate::file_system::FileSystem;
+use crate::pdf::{self, PDF_LIMIT, PdfFile};
 
 /// How many characters of a file Tower shows at most.
 pub const TEXT_LIMIT: usize = 400_000;
@@ -40,6 +41,20 @@ pub enum FileView {
         /// At most `SIBLINGS_LIMIT` of them.
         siblings: Vec<String>,
     },
+    /// A PDF. Its pages are loaded on their own (`pdf_data`).
+    #[serde(rename_all = "camelCase")]
+    Pdf {
+        /// The whole path of the file.
+        path: String,
+        /// How large the file is, in bytes. 0 if it is larger than Tower shows.
+        bytes: u32,
+        /// The file is larger than Tower shows.
+        too_large: bool,
+        /// The archive standard it says it keeps to, like `PDF/A-3B`. Empty if none.
+        standard: String,
+        /// The files that lie in it.
+        files: Vec<PdfFile>,
+    },
     /// There is no such file (any more).
     Missing,
     /// The file is no text, or it cannot be read.
@@ -53,6 +68,9 @@ pub fn view(file_system: &dyn FileSystem, base: Option<&Path>, path: &str) -> Fi
 
     if let Some(picture) = picture(file_system, &path) {
         return picture;
+    }
+    if pdf::is_pdf(&path) || pdf::begins_like_pdf(file_system, &path) {
+        return pdf_view(file_system, &path);
     }
 
     match file_system.read_text(&path) {
@@ -87,6 +105,40 @@ fn picture(file_system: &dyn FileSystem, path: &Path) -> Option<FileView> {
         bytes: u32::try_from(bytes.len()).unwrap_or(u32::MAX),
         siblings: siblings(file_system, path),
     })
+}
+
+fn pdf_view(file_system: &dyn FileSystem, path: &Path) -> FileView {
+    let shown = path.to_string_lossy().into_owned();
+
+    match file_system.read_bytes(path, PDF_LIMIT) {
+        Ok(Some(bytes)) => {
+            let facts = pdf::facts(&bytes);
+            FileView::Pdf {
+                path: shown,
+                bytes: u32::try_from(bytes.len()).unwrap_or(u32::MAX),
+                too_large: false,
+                standard: facts.standard,
+                files: facts.files,
+            }
+        }
+        Ok(None) if is_missing(file_system, &shown) => FileView::Missing,
+        Ok(None) => FileView::Pdf {
+            path: shown,
+            bytes: 0,
+            too_large: true,
+            standard: String::new(),
+            files: Vec::new(),
+        },
+        Err(_) => FileView::NotText,
+    }
+}
+
+/// What a PDF holds, as base64, for the UI to draw its pages. `None` if it is gone, too large
+/// or no PDF.
+pub fn pdf_data(file_system: &dyn FileSystem, path: &Path) -> Option<String> {
+    let bytes = file_system.read_bytes(path, PDF_LIMIT).ok()??;
+
+    bytes.starts_with(b"%PDF-").then(|| base64(&bytes))
 }
 
 /// The pictures in the folder of this one, by name without regard to case.

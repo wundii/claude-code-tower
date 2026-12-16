@@ -29,7 +29,7 @@ export function picturesBelow(conversation: Entry[]): Map<string, PictureCall[]>
 
   for (const entry of conversation) {
     const picture = entry.kind === 'tool' ? entry.picture : null;
-    if (entry.kind !== 'tool' || !picture) {
+    if (entry.kind !== 'tool' || !picture || isPdf(picture.path)) {
       endRun();
       continue;
     }
@@ -44,6 +44,35 @@ export function picturesBelow(conversation: Entry[]): Map<string, PictureCall[]>
     }
   }
   endRun();
+
+  return below;
+}
+
+/** The core names the PDF of a tool call like a picture; it is shown in another way. */
+function isPdf(path: string): boolean {
+  return path.toLowerCase().endsWith('.pdf');
+}
+
+/**
+ * The PDF below each line, by the id of the line's tool call (spec 0026, PU1). Claude reads a
+ * long PDF in several calls: if they follow one another, it stands below the last of them.
+ */
+export function pdfsBelow(conversation: Entry[]): Map<string, string> {
+  const below = new Map<string, string>();
+  let last = { id: '', path: '' };
+
+  for (const entry of conversation) {
+    const path = entry.kind === 'tool' ? entry.picture?.path : undefined;
+    if (entry.kind !== 'tool' || path === undefined || !isPdf(path)) {
+      last = { id: '', path: '' };
+      continue;
+    }
+    if (entry.outcome !== 'succeeded') continue;
+
+    if (last.path === path) below.delete(last.id);
+    below.set(entry.id, path);
+    last = { id: entry.id, path };
+  }
 
   return below;
 }

@@ -11,6 +11,7 @@
   import ImageView from './ImageView.svelte';
   import { findPlace } from './linePlace';
   import { provideImages } from './markdownImages';
+  import PdfView from './PdfView.svelte';
 
   let { file, locale, t }: { file: FileViewState; locale: Locale; t: Translate } = $props();
 
@@ -20,10 +21,14 @@
   const view = $derived(file.view);
   // While the text is on its way, the path that was asked for stands in.
   const path = $derived(
-    view?.kind === 'text' || view?.kind === 'image' ? view.path : (file.path ?? ''),
+    view?.kind === 'text' || view?.kind === 'image' || view?.kind === 'pdf'
+      ? view.path
+      : (file.path ?? ''),
   );
   const name = $derived(path.split('/').pop() ?? path);
-  const folder = $derived(path.slice(0, path.length - name.length));
+  /** The PDF the file lies in. Where it was unpacked to is nothing the user needs to know. */
+  const origin = $derived(file.origin);
+  const folder = $derived(origin ? '' : path.slice(0, path.length - name.length));
 
   const isMarkdown = $derived(view?.kind === 'text' && view.language === 'markdown');
   /** A Markdown file opens as a document. */
@@ -80,7 +85,11 @@
       {t('console.tool.back')}
     </button>
     <h2>{name}</h2>
-    <span class="folder">{folder}</span>
+    {#if origin}
+      <span class="from">{t('pdf.from', { name: origin.path.split('/').pop() ?? '' })}</span>
+    {:else}
+      <span class="folder">{folder}</span>
+    {/if}
     {#if isMarkdown}
       <div class="views" role="group" aria-label={t('file.view_label')}>
         <button type="button" aria-pressed={!asSource} onclick={() => (asSource = false)}>
@@ -91,13 +100,31 @@
         </button>
       </div>
     {/if}
+    {#if origin}
+      <div class="actions">
+        <button
+          type="button"
+          onclick={() => void file.savePdfFile(origin.path, origin.index, origin.name)}
+        >
+          {t('pdf.save')}
+        </button>
+        {#if !origin.program}
+          <button
+            type="button"
+            onclick={() => void file.openPdfFile(origin.path, origin.index, origin.name)}
+          >
+            {t('pdf.file_open')}
+          </button>
+        {/if}
+      </div>
+    {/if}
   </header>
 
   <div
     bind:this={body}
     class="body"
     class:source={!isMarkdown || asSource}
-    class:still={view?.kind === 'image'}
+    class:still={view?.kind === 'image' || view?.kind === 'pdf'}
   >
     {#if view?.kind === 'image'}
       <ImageView
@@ -107,6 +134,10 @@
         onShow={(shown) => void file.open(shown, file.projectPath)}
         loadThumb={(shown) => file.loadPicture(shown)}
       />
+    {:else if view?.kind === 'pdf'}
+      {#key view}
+        <PdfView pdf={view} {file} {locale} {t} />
+      {/key}
     {:else if view?.kind === 'text' && isMarkdown && !asSource && document}
       <article class="document">
         {#if document.frontMatter !== null}
@@ -175,6 +206,40 @@
   }
 
   .back:hover {
+    color: var(--color-text-strong);
+    border-color: var(--color-editor-function);
+  }
+
+  .from {
+    font-size: 12px;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .actions {
+    display: flex;
+    flex: none;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .views + .actions {
+    margin-left: 0;
+  }
+
+  .actions button {
+    height: 28px;
+    padding: 0 12px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--color-editor-text);
+    background: none;
+    border: 1px solid var(--color-editor-line-number);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .actions button:hover {
     color: var(--color-text-strong);
     border-color: var(--color-editor-function);
   }

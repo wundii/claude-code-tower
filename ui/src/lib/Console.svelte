@@ -55,7 +55,8 @@
   import type { LinePlace } from './linePlace';
   import ToolLine from './ToolLine.svelte';
   import ToolPictures from './ToolPictures.svelte';
-  import { picturesBelow } from './picturesBelow';
+  import PdfCard from './PdfCard.svelte';
+  import { pdfsBelow, picturesBelow } from './picturesBelow';
   import { UndoHistory } from './undoHistory';
   import { ToolPicturesState } from './toolPicturesState.svelte';
   import type { SessionsState } from './sessions.svelte';
@@ -90,7 +91,8 @@
     /** What a Bash command changed stands below its line. */
     bashChanges?: boolean;
     /** Shows a file of the session in the viewer. */
-    onOpenFile?: (path: string, place?: LinePlace | null) => void;
+    /** `pdfFile` picks one of the files that lie in a PDF. */
+    onOpenFile?: (path: string, place?: LinePlace | null, pdfFile?: number) => void;
   } = $props();
 
   let scroller = $state<HTMLDivElement>();
@@ -113,6 +115,7 @@
     return new ToolPicturesState((id) => sessions.loadToolPicture(id));
   });
   const below = $derived(picturesBelow(sessions.conversation));
+  const pdfs = $derived(pdfsBelow(sessions.conversation));
 
   const history = $derived(historyOf(sessions.conversation, session?.queued));
 
@@ -707,6 +710,7 @@
               </div>
             {:else if entry.kind === 'tool'}
               {@const shown = below.get(entry.id)}
+              {@const pdf = pdfs.get(entry.id)}
               <div class="call">
                 <ToolLine
                   name={entry.name}
@@ -719,6 +723,16 @@
                 />
                 {#if shown}
                   <ToolPictures calls={shown} {pictures} {t} onOpen={(path) => onOpenFile(path)} />
+                {/if}
+                {#if pdf}
+                  <PdfCard
+                    path={pdf}
+                    loadFacts={(path) => sessions.loadPdfFacts(path)}
+                    loadData={(path) => sessions.loadPdf(path)}
+                    {locale}
+                    {t}
+                    onOpen={(path, file) => onOpenFile(path, null, file)}
+                  />
                 {/if}
                 {#if bashChanges && entry.changes}
                   <BashChanges

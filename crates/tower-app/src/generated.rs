@@ -819,6 +819,29 @@ fn generated_example_file_is_up_to_date() {
     assert_up_to_date("example-file.json", &example_file());
 }
 
+/// The example PDF as the viewer gets it: what the core says about it, and its bytes.
+fn example_pdf() -> String {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../ui/src/lib/bridge/example.pdf");
+    let files = tower_core::file_system::LocalFileSystem;
+    let mut view = serde_json::to_value(tower_core::file_view::view(
+        &files,
+        None,
+        &file.to_string_lossy(),
+    ))
+    .expect("the view is JSON");
+    view["path"] = json!("/home/beispiel/Projekte/claude-code-tower/assets/rechnung-2026-0815.pdf");
+
+    pretty_json(&json!({
+        "view": view,
+        "data": tower_core::file_view::pdf_data(&files, &file),
+    }))
+}
+
+#[test]
+fn generated_example_pdf_is_up_to_date() {
+    assert_up_to_date("example-pdf.json", &example_pdf());
+}
+
 #[test]
 fn generated_example_git_log_is_up_to_date() {
     assert_up_to_date(

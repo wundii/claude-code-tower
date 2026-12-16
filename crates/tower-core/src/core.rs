@@ -44,6 +44,7 @@ mod favorites;
 mod files;
 mod git_log;
 mod links;
+mod pdf;
 mod search;
 mod usage;
 

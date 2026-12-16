@@ -12,6 +12,7 @@ use specta::Type;
 
 use crate::file_system::FileSystem;
 use crate::file_view::{self, FileView};
+use crate::pdf;
 
 /// The picture a tool call is about, as the line of the call knows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -54,7 +55,7 @@ pub struct RecordedCall {
 }
 
 /// The picture a tool call is about: the file of `Read`, `Write`, `Edit` or `MultiEdit`, if
-/// its name says it is a picture.
+/// its name says it is a picture or a PDF. The UI shows a PDF as a card (spec 0026).
 pub(crate) fn of_call(tool: &str, input: &Value) -> Option<PictureFile> {
     let written = match tool {
         "Read" => false,
@@ -64,7 +65,9 @@ pub(crate) fn of_call(tool: &str, input: &Value) -> Option<PictureFile> {
     let path = input["file_path"].as_str()?;
     let whole = path.starts_with('/') && !path.chars().any(char::is_control);
 
-    (whole && file_view::is_picture(Path::new(path))).then(|| PictureFile {
+    let file = Path::new(path);
+
+    (whole && (file_view::is_picture(file) || pdf::is_pdf(file))).then(|| PictureFile {
         path: path.to_string(),
         written,
     })
@@ -87,7 +90,7 @@ pub fn load(
     match file_view::view(file_system, None, &file.path) {
         FileView::Image { data, format, .. } => ToolPicture::Image { data, format },
         FileView::Missing => ToolPicture::Missing,
-        FileView::Text { .. } | FileView::NotText => ToolPicture::NotShown,
+        FileView::Text { .. } | FileView::Pdf { .. } | FileView::NotText => ToolPicture::NotShown,
     }
 }
 

@@ -39,6 +39,7 @@ import type {
   Project,
   ResumableSession,
   Session,
+  Existing,
   FileView,
   UpdateState,
   PluginCheck,
@@ -111,7 +112,10 @@ export type {
   LinkSettingsError,
   LinkSetup,
   BackgroundTask,
+  Existing,
   FileView,
+  PdfError,
+  PdfFile,
   UpdateState,
   PluginCheck,
   TimelineEntry,
@@ -264,6 +268,24 @@ export interface Bridge {
    * the document lies in. `null` if there is no such picture to show.
    */
   loadFileImage(path: string, documentPath: string | null): Promise<string | null>;
+  /** What a PDF holds, as base64. `null` if it is gone, too large or no PDF. */
+  loadPdf(path: string): Promise<string | null>;
+  /**
+   * Unpacks a file that lies in a PDF for looking at it and says where it lies. A file is
+   * named by its place in the list and its name. Rejects with a `PdfError`.
+   */
+  viewPdfFile(path: string, index: number, name: string): Promise<string>;
+  /** Opens such a file in the desktop's program for it. Rejects with a `PdfError`. */
+  openPdfFile(path: string, index: number, name: string): Promise<void>;
+  /** Asks where to save such a file. `false` if cancelled. Rejects with a `PdfError`. */
+  savePdfFile(path: string, index: number, name: string): Promise<boolean>;
+  /**
+   * Saves all files of a PDF into the folder. With `ask` nothing is written if some are there
+   * already; their names are the answer. Rejects with a `PdfError`.
+   */
+  savePdfFiles(path: string, folder: string, existing: Existing): Promise<string[]>;
+  /** Asks where to save a copy of a PDF. `false` if cancelled. Rejects with a `PdfError`. */
+  savePdf(path: string): Promise<boolean>;
   /**
    * Opens an address on the web in the user's browser, and the file of a `file://` address in
    * the program the desktop has for it. Says whether that worked; a program is not opened.
@@ -565,6 +587,14 @@ const tauriBridge: Bridge = {
   loadMemory: () => commands.loadMemory(),
   loadFile: (path, projectPath) => commands.loadFile(path, projectPath),
   loadFileImage: (path, documentPath) => commands.loadFileImage(path, documentPath),
+  loadPdf: (path) => commands.loadPdf(path),
+  viewPdfFile: (path, index, name) => commands.viewPdfFile(path, index, name),
+  openPdfFile: async (path, index, name) => {
+    await commands.openPdfFile(path, index, name);
+  },
+  savePdfFile: (path, index, name) => commands.savePdfFile(path, index, name),
+  savePdfFiles: (path, folder, existing) => commands.savePdfFiles(path, folder, existing),
+  savePdf: (path) => commands.savePdf(path),
   openLink: (address) => commands.openLink(address),
   openPage: (path) => commands.openPage(path),
   checkForUpdate: () => commands.checkForUpdate(),

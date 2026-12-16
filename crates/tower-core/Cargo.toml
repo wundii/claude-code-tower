@@ -13,6 +13,7 @@ specta.workspace = true
 toml.workspace = true
 portable-pty.workspace = true
 chrono.workspace = true
+lopdf = { version = "0.48.0", default-features = false }
 
 
 [lints]

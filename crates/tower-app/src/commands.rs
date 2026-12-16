@@ -4,7 +4,7 @@
 //! Commands that touch the disk or wait for the user are marked `async`, so they run off the
 //! main thread and the window stays responsive.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use tauri::{AppHandle, State};
@@ -29,6 +29,7 @@ use tower_core::git_refs::GitRefs;
 use tower_core::git_remote::{Fetched, Pulled, PushPreview, Pushed, RemoteError};
 use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
+use tower_core::pdf::{Existing, PdfError};
 use tower_core::project::{Project, ProjectError};
 use tower_core::resume::search::SearchResult;
 use tower_core::resume::{ResumableSession, TimelineEntry, ToolCall};
@@ -79,6 +80,12 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_memory,
             load_file,
             load_file_image,
+            load_pdf,
+            view_pdf_file,
+            open_pdf_file,
+            save_pdf_file,
+            save_pdf_files,
+            save_pdf,
             open_link,
             open_page,
             check_for_update,
@@ -167,6 +174,108 @@ pub fn load_app_shell(core: State<'_, Core>) -> AppShell {
 #[specta::specta]
 pub fn list_projects(core: State<'_, Core>) -> Vec<Project> {
     core.projects()
+}
+
+/// What a PDF holds, as base64, for drawing its pages. `None` if it is gone, too large or no
+/// PDF.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_pdf(core: State<'_, Core>, path: String) -> Option<String> {
+    core.pdf_data(Path::new(&path))
+}
+
+/// Unpacks a file that lies in a PDF for looking at it and says where it lies.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn view_pdf_file(
+    core: State<'_, Core>,
+    path: String,
+    index: u32,
+    name: String,
+) -> Result<String, PdfError> {
+    core.unpack_pdf_file(Path::new(&path), index, &name)
+        .map(|file| file.to_string_lossy().into_owned())
+}
+
+/// Opens a file that lies in a PDF in the program the desktop has for it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn open_pdf_file(
+    core: State<'_, Core>,
+    path: String,
+    index: u32,
+    name: String,
+) -> Result<(), PdfError> {
+    core.open_pdf_file(Path::new(&path), index, &name)
+}
+
+/// Asks with the system's dialog where to save a file that lies in a PDF, and writes it
+/// there. `false` if the user cancels.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn save_pdf_file(
+    app: AppHandle,
+    core: State<'_, Core>,
+    path: String,
+    index: u32,
+    name: String,
+) -> Result<bool, PdfError> {
+    let Some(target) = ask_where_to_save(&app, Path::new(&path), &name) else {
+        return Ok(false);
+    };
+
+    core.save_pdf_file(Path::new(&path), index, &name, &target)
+        .map(|()| true)
+}
+
+/// Writes all files that lie in a PDF into the folder. The answer names those that are there
+/// already, if that was to be asked; then nothing was written.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn save_pdf_files(
+    core: State<'_, Core>,
+    path: String,
+    folder: String,
+    existing: Existing,
+) -> Result<Vec<String>, PdfError> {
+    core.save_pdf_files(Path::new(&path), Path::new(&folder), existing)
+}
+
+/// Asks with the system's dialog where to save a copy of a PDF, and writes it there. `false`
+/// if the user cancels.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn save_pdf(app: AppHandle, path: String) -> Result<bool, PdfError> {
+    let path = Path::new(&path);
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let Some(target) = ask_where_to_save(&app, path, &name) else {
+        return Ok(false);
+    };
+    // Copying a file onto itself would empty it.
+    if target.canonicalize().ok() == path.canonicalize().ok() {
+        return Ok(true);
+    }
+
+    std::fs::copy(path, target)
+        .map(|_| true)
+        .map_err(|_| PdfError::NotWritten)
+}
+
+/// Where the user wants to save a file, starting beside `beside`. The dialog asks itself
+/// before a file is replaced.
+fn ask_where_to_save(app: &AppHandle, beside: &Path, name: &str) -> Option<PathBuf> {
+    let mut dialog = app.dialog().file().set_file_name(name);
+    if let Some(folder) = beside.parent() {
+        dialog = dialog.set_directory(folder);
+    }
+
+    dialog.blocking_save_file()?.into_path().ok()
 }
 
 /// Lets the user pick a folder with the system's dialog. `None` if they cancel, or if the

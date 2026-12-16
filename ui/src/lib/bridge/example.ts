@@ -12,6 +12,7 @@ import type {
   Account,
   AccountError,
   FileView,
+  PdfError,
   TimelineEntry,
   AccountUsage,
   UsageError,
@@ -38,6 +39,7 @@ import exampleAppShell from './generated/example-app-shell.json';
 import exampleProjects from './generated/example-projects.json';
 import exampleResumableSessions from './generated/example-resumable-sessions.json';
 import exampleFile from './generated/example-file.json';
+import examplePdf from './generated/example-pdf.json';
 import examplePictures from './generated/example-pictures.json';
 import exampleSessions from './generated/example-sessions.json';
 import exampleStashes from './generated/example-stashes.json';
@@ -88,6 +90,39 @@ function examplePictureCalls(): Entry[] {
     steps: [],
     task: null,
     picture: { path: `${EXAMPLE_PICTURE_FOLDER}/${file}`, written: name === 'Edit' },
+  }));
+}
+
+/** The PDF of the example project, with two pages and three files in it. */
+export const EXAMPLE_PDF = examplePdf.view.path;
+
+/** A message after which Claude reads a PDF and one that is gone in the example. */
+export const EXAMPLE_PDF_REQUEST = 'Prüf die Rechnung';
+
+/** Where the example "unpacks" the files of its PDF. */
+const EXAMPLE_UNPACKED = '/home/beispiel/.config/tower/unpacked/1';
+
+const EXAMPLE_INVOICE = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<rsm:CrossIndustryInvoice>',
+  '  <rsm:ExchangedDocument>',
+  '    <ram:ID>2026-0815</ram:ID>',
+  '    <ram:TypeCode>380</ram:TypeCode>',
+  '  </rsm:ExchangedDocument>',
+  '</rsm:CrossIndustryInvoice>',
+  '',
+].join('\n');
+
+function examplePdfCalls(): Entry[] {
+  return [EXAMPLE_PDF, EXAMPLE_PDF.replace('rechnung', 'fehlt')].map((path) => ({
+    kind: 'tool',
+    id: `pdf-${path}`,
+    name: 'Read',
+    summary: path,
+    outcome: 'succeeded',
+    steps: [],
+    task: null,
+    picture: { path, written: false },
   }));
 }
 
@@ -473,6 +508,7 @@ export function createExampleBridge(
     const added: Entry[] = [
       { kind: 'user', text, sentSeconds: Math.floor(Date.now() / 1000) },
       ...(text === EXAMPLE_PICTURE_REQUEST ? examplePictureCalls() : []),
+      ...(text === EXAMPLE_PDF_REQUEST ? examplePdfCalls() : []),
       ...(text === EXAMPLE_SKILL_REQUEST ? [exampleSkillCall(`skill-${conversation.length}`)] : []),
       ...(text === EXAMPLE_CHANGES_REQUEST
         ? [exampleChangesCall(session.projectPath, `skripte-${conversation.length}`)]
@@ -718,6 +754,10 @@ export function createExampleBridge(
 
       const picture = pictureAt(path);
       if (picture) return picture;
+      if (path === EXAMPLE_PDF) return examplePdf.view as FileView;
+      if (path.startsWith(EXAMPLE_UNPACKED) && path.endsWith('.xml')) {
+        return { kind: 'text', path, language: 'xml', text: EXAMPLE_INVOICE, shortened: false };
+      }
 
       return { ...exampleFile, path: path.startsWith('/') ? path : exampleFile.path } as FileView;
     },
@@ -729,6 +769,15 @@ export function createExampleBridge(
 
       return picture?.kind === 'image' ? picture.data : null;
     },
+
+    loadPdf: async (path) => (path === EXAMPLE_PDF ? examplePdf.data : null),
+    viewPdfFile: async (_path, _index, name) => `${EXAMPLE_UNPACKED}/${name}`,
+    openPdfFile: async () => {
+      throw { kind: 'notOpened' } satisfies PdfError;
+    },
+    savePdfFile: async () => true,
+    savePdfFiles: async (_path, _folder, existing) => (existing === 'ask' ? ['factur-x.xml'] : []),
+    savePdf: async () => true,
 
     // The example opens no browser.
     openLink: async () => false,

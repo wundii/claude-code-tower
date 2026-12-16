@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Entry, ToolOutcome } from './bridge';
-import { picturesBelow } from './picturesBelow';
+import { pdfsBelow, picturesBelow } from './picturesBelow';
 
 function picture(id: string, written = false, outcome: ToolOutcome = 'succeeded'): Entry {
   return {
@@ -48,5 +48,36 @@ describe('picturesBelow', () => {
     ];
 
     expect(ids(conversation)).toEqual({ c: ['a'] });
+  });
+});
+
+describe('pdfsBelow', () => {
+  const pdf = (id: string, path: string, outcome: ToolOutcome = 'succeeded'): Entry => ({
+    ...(picture(id, false, outcome) as Extract<Entry, { kind: 'tool' }>),
+    picture: { path, written: false },
+  });
+
+  it('puts a PDF that is read in several calls below the last of them', () => {
+    const conversation = [pdf('a', '/x.pdf'), pdf('b', '/x.pdf'), pdf('c', '/y.PDF')];
+
+    expect([...pdfsBelow(conversation)]).toEqual([
+      ['b', '/x.pdf'],
+      ['c', '/y.PDF'],
+    ]);
+  });
+
+  it('shows it again after anything else, and nothing of a call that failed', () => {
+    const conversation = [
+      pdf('a', '/x.pdf'),
+      ANSWER,
+      pdf('b', '/x.pdf'),
+      pdf('c', '/z.pdf', 'failed'),
+    ];
+
+    expect([...pdfsBelow(conversation).keys()]).toEqual(['a', 'b']);
+  });
+
+  it('is no picture', () => {
+    expect(ids([picture('a'), pdf('b', '/x.pdf'), picture('c')])).toEqual({ a: ['a'], c: ['c'] });
   });
 });

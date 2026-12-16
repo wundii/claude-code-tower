@@ -746,6 +746,78 @@ pub enum TextKey {
     ViewsCommandsEmpty,
     #[serde(rename = "views.commands_loading")]
     ViewsCommandsLoading,
+    #[serde(rename = "pdf.one_page")]
+    PdfOnePage,
+    #[serde(rename = "pdf.page_count")]
+    PdfPageCount,
+    #[serde(rename = "pdf.open_with")]
+    PdfOpenWith,
+    #[serde(rename = "pdf.save")]
+    PdfSave,
+    #[serde(rename = "pdf.zoom")]
+    PdfZoom,
+    #[serde(rename = "pdf.fit_width")]
+    PdfFitWidth,
+    #[serde(rename = "pdf.fit_page")]
+    PdfFitPage,
+    #[serde(rename = "pdf.smaller")]
+    PdfSmaller,
+    #[serde(rename = "pdf.larger")]
+    PdfLarger,
+    #[serde(rename = "pdf.pages")]
+    PdfPages,
+    #[serde(rename = "pdf.go_to_page")]
+    PdfGoToPage,
+    #[serde(rename = "pdf.previous")]
+    PdfPrevious,
+    #[serde(rename = "pdf.next")]
+    PdfNext,
+    #[serde(rename = "pdf.place")]
+    PdfPlace,
+    #[serde(rename = "pdf.files")]
+    PdfFiles,
+    #[serde(rename = "pdf.file_view")]
+    PdfFileView,
+    #[serde(rename = "pdf.file_save")]
+    PdfFileSave,
+    #[serde(rename = "pdf.file_open")]
+    PdfFileOpen,
+    #[serde(rename = "pdf.file_program")]
+    PdfFileProgram,
+    #[serde(rename = "pdf.more_files")]
+    PdfMoreFiles,
+    #[serde(rename = "pdf.save_all")]
+    PdfSaveAll,
+    #[serde(rename = "pdf.taken")]
+    PdfTaken,
+    #[serde(rename = "pdf.overwrite")]
+    PdfOverwrite,
+    #[serde(rename = "pdf.skip")]
+    PdfSkip,
+    #[serde(rename = "pdf.cancel")]
+    PdfCancel,
+    #[serde(rename = "pdf.saved")]
+    PdfSaved,
+    #[serde(rename = "pdf.from")]
+    PdfFrom,
+    #[serde(rename = "pdf.loading")]
+    PdfLoading,
+    #[serde(rename = "pdf.missing")]
+    PdfMissing,
+    #[serde(rename = "pdf.not_shown")]
+    PdfNotShown,
+    #[serde(rename = "pdf.reason.damaged")]
+    PdfReasonDamaged,
+    #[serde(rename = "pdf.reason.locked")]
+    PdfReasonLocked,
+    #[serde(rename = "pdf.reason.too_large")]
+    PdfReasonTooLarge,
+    #[serde(rename = "pdf.error.not_there")]
+    PdfErrorNotThere,
+    #[serde(rename = "pdf.error.not_written")]
+    PdfErrorNotWritten,
+    #[serde(rename = "pdf.error.not_opened")]
+    PdfErrorNotOpened,
     #[serde(rename = "views.news")]
     ViewsNews,
     #[serde(rename = "views.uncommitted")]
@@ -1413,7 +1485,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 623] = [
+    pub const ALL: [TextKey; 659] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1748,6 +1820,42 @@ impl TextKey {
         TextKey::ViewsCommands,
         TextKey::ViewsCommandsEmpty,
         TextKey::ViewsCommandsLoading,
+        TextKey::PdfOnePage,
+        TextKey::PdfPageCount,
+        TextKey::PdfOpenWith,
+        TextKey::PdfSave,
+        TextKey::PdfZoom,
+        TextKey::PdfFitWidth,
+        TextKey::PdfFitPage,
+        TextKey::PdfSmaller,
+        TextKey::PdfLarger,
+        TextKey::PdfPages,
+        TextKey::PdfGoToPage,
+        TextKey::PdfPrevious,
+        TextKey::PdfNext,
+        TextKey::PdfPlace,
+        TextKey::PdfFiles,
+        TextKey::PdfFileView,
+        TextKey::PdfFileSave,
+        TextKey::PdfFileOpen,
+        TextKey::PdfFileProgram,
+        TextKey::PdfMoreFiles,
+        TextKey::PdfSaveAll,
+        TextKey::PdfTaken,
+        TextKey::PdfOverwrite,
+        TextKey::PdfSkip,
+        TextKey::PdfCancel,
+        TextKey::PdfSaved,
+        TextKey::PdfFrom,
+        TextKey::PdfLoading,
+        TextKey::PdfMissing,
+        TextKey::PdfNotShown,
+        TextKey::PdfReasonDamaged,
+        TextKey::PdfReasonLocked,
+        TextKey::PdfReasonTooLarge,
+        TextKey::PdfErrorNotThere,
+        TextKey::PdfErrorNotWritten,
+        TextKey::PdfErrorNotOpened,
         TextKey::ViewsNews,
         TextKey::ViewsUncommitted,
         TextKey::ViewsShowInFiles,
@@ -2379,6 +2487,42 @@ impl TextKey {
             TextKey::ViewsCommands => "views.commands",
             TextKey::ViewsCommandsEmpty => "views.commands_empty",
             TextKey::ViewsCommandsLoading => "views.commands_loading",
+            TextKey::PdfOnePage => "pdf.one_page",
+            TextKey::PdfPageCount => "pdf.page_count",
+            TextKey::PdfOpenWith => "pdf.open_with",
+            TextKey::PdfSave => "pdf.save",
+            TextKey::PdfZoom => "pdf.zoom",
+            TextKey::PdfFitWidth => "pdf.fit_width",
+            TextKey::PdfFitPage => "pdf.fit_page",
+            TextKey::PdfSmaller => "pdf.smaller",
+            TextKey::PdfLarger => "pdf.larger",
+            TextKey::PdfPages => "pdf.pages",
+            TextKey::PdfGoToPage => "pdf.go_to_page",
+            TextKey::PdfPrevious => "pdf.previous",
+            TextKey::PdfNext => "pdf.next",
+            TextKey::PdfPlace => "pdf.place",
+            TextKey::PdfFiles => "pdf.files",
+            TextKey::PdfFileView => "pdf.file_view",
+            TextKey::PdfFileSave => "pdf.file_save",
+            TextKey::PdfFileOpen => "pdf.file_open",
+            TextKey::PdfFileProgram => "pdf.file_program",
+            TextKey::PdfMoreFiles => "pdf.more_files",
+            TextKey::PdfSaveAll => "pdf.save_all",
+            TextKey::PdfTaken => "pdf.taken",
+            TextKey::PdfOverwrite => "pdf.overwrite",
+            TextKey::PdfSkip => "pdf.skip",
+            TextKey::PdfCancel => "pdf.cancel",
+            TextKey::PdfSaved => "pdf.saved",
+            TextKey::PdfFrom => "pdf.from",
+            TextKey::PdfLoading => "pdf.loading",
+            TextKey::PdfMissing => "pdf.missing",
+            TextKey::PdfNotShown => "pdf.not_shown",
+            TextKey::PdfReasonDamaged => "pdf.reason.damaged",
+            TextKey::PdfReasonLocked => "pdf.reason.locked",
+            TextKey::PdfReasonTooLarge => "pdf.reason.too_large",
+            TextKey::PdfErrorNotThere => "pdf.error.not_there",
+            TextKey::PdfErrorNotWritten => "pdf.error.not_written",
+            TextKey::PdfErrorNotOpened => "pdf.error.not_opened",
             TextKey::ViewsNews => "views.news",
             TextKey::ViewsUncommitted => "views.uncommitted",
             TextKey::ViewsShowInFiles => "views.show_in_files",

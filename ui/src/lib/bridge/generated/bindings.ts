@@ -84,6 +84,30 @@ export const commands = {
 	 */
 	loadFileImage: (path: string, documentPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("load_file_image", { path, documentPath }, options),
 	/**
+	 *  What a PDF holds, as base64, for drawing its pages. `None` if it is gone, too large or no
+	 *  PDF.
+	 */
+	loadPdf: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("load_pdf", { path }, options),
+	/**  Unpacks a file that lies in a PDF for looking at it and says where it lies. */
+	viewPdfFile: (path: string, index: number, name: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("view_pdf_file", { path, index, name }, options),
+	/**  Opens a file that lies in a PDF in the program the desktop has for it. */
+	openPdfFile: (path: string, index: number, name: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_pdf_file", { path, index, name }, options),
+	/**
+	 *  Asks with the system's dialog where to save a file that lies in a PDF, and writes it
+	 *  there. `false` if the user cancels.
+	 */
+	savePdfFile: (path: string, index: number, name: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("save_pdf_file", { path, index, name }, options),
+	/**
+	 *  Writes all files that lie in a PDF into the folder. The answer names those that are there
+	 *  already, if that was to be asked; then nothing was written.
+	 */
+	savePdfFiles: (path: string, folder: string, existing: Existing, options?: InvokeOptions) => __TAURI_INVOKE<string[]>("save_pdf_files", { path, folder, existing }, options),
+	/**
+	 *  Asks with the system's dialog where to save a copy of a PDF, and writes it there. `false`
+	 *  if the user cancels.
+	 */
+	savePdf: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("save_pdf", { path }, options),
+	/**
 	 *  Opens an address on the web in the user's browser, and the file of a `file://` address in
 	 *  the program the desktop has for it. Says whether that worked; nothing else is opened, and
 	 *  no file that is a program.
@@ -789,6 +813,11 @@ changes?: BashChanges_Serialize } |
 /**  Something Tower has to say about the session itself. */
 { kind: "notice"; notice: Notice_Serialize };
 
+/**  What to do with files that are already in the folder. */
+export type Existing = 
+/**  Write nothing and name them. */
+"ask" | "overwrite" | "skip";
+
 /**  An answer the user kept. */
 export type Favorite = Favorite_Serialize | Favorite_Deserialize;
 
@@ -975,6 +1004,18 @@ bytes: number;
  *  At most `SIBLINGS_LIMIT` of them.
  */
 siblings: string[] } | 
+/**  A PDF. Its pages are loaded on their own (`pdf_data`). */
+{ kind: "pdf"; 
+/**  The whole path of the file. */
+path: string; 
+/**  How large the file is, in bytes. 0 if it is larger than Tower shows. */
+bytes: number; 
+/**  The file is larger than Tower shows. */
+tooLarge: boolean; 
+/**  The archive standard it says it keeps to, like `PDF/A-3B`. Empty if none. */
+standard: string; 
+/**  The files that lie in it. */
+files: PdfFile[] } | 
 /**  There is no such file (any more). */
 { kind: "missing" } | 
 /**  The file is no text, or it cannot be read. */
@@ -1405,6 +1446,29 @@ export type OtherSession_Serialize = {
 	sessionId: string,
 	/**  `None` until the session has something to be named after. */
 	title: string | null,
+};
+
+/**  Why an embedded file could not be taken out of a PDF. */
+export type PdfError = 
+/**  The PDF is gone, cannot be read, or no longer holds the file. */
+{ kind: "notThere" } | 
+/**  The file would be started instead of shown. */
+{ kind: "program" } | 
+/**  It could not be written. */
+{ kind: "notWritten" } | 
+/**  The desktop has no program for it. */
+{ kind: "notOpened" };
+
+/**  A file that lies in a PDF, as the list beside the pages shows it. */
+export type PdfFile = {
+	/**  Its name without any folder, different from that of every other file in the PDF. */
+	name: string,
+	/**  How large it is, in bytes. */
+	bytes: number,
+	/**  Its kind as the PDF names it, like `text/xml`. Empty if it does not say. */
+	mediaType: string,
+	/**  Opening it would start it, so it can only be saved. */
+	program: boolean,
 };
 
 /**  How much a session does without asking, under the names Claude Code gives the modes. */
@@ -2464,7 +2528,7 @@ export type TextKey = "app.name" |
 /**  Takes `{time}`. */
 "console.activity.spoken" | 
 /**  Takes `{count}`, e.g. `2,3k`. */
-"console.activity.tokens" | "views.label" | "views.conversation" | "views.commands" | "views.commands_empty" | "views.commands_loading" | "views.news" | "views.uncommitted" | "views.show_in_files" | "views.show_command" | "views.resize" | 
+"console.activity.tokens" | "views.label" | "views.conversation" | "views.commands" | "views.commands_empty" | "views.commands_loading" | "pdf.one_page" | "pdf.page_count" | "pdf.open_with" | "pdf.save" | "pdf.zoom" | "pdf.fit_width" | "pdf.fit_page" | "pdf.smaller" | "pdf.larger" | "pdf.pages" | "pdf.go_to_page" | "pdf.previous" | "pdf.next" | "pdf.place" | "pdf.files" | "pdf.file_view" | "pdf.file_save" | "pdf.file_open" | "pdf.file_program" | "pdf.more_files" | "pdf.save_all" | "pdf.taken" | "pdf.overwrite" | "pdf.skip" | "pdf.cancel" | "pdf.saved" | "pdf.from" | "pdf.loading" | "pdf.missing" | "pdf.not_shown" | "pdf.reason.damaged" | "pdf.reason.locked" | "pdf.reason.too_large" | "pdf.error.not_there" | "pdf.error.not_written" | "pdf.error.not_opened" | "views.news" | "views.uncommitted" | "views.show_in_files" | "views.show_command" | "views.resize" | 
 /**  Takes `{name}`. */
 "files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.branch" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | "files.picture" | 
 /**  Takes `{line}`. */

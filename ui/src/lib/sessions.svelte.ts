@@ -8,6 +8,7 @@ import type {
   Bridge,
   ConversationChange,
   Entry,
+  FileView,
   PermissionMode,
   Session,
   SessionState,
@@ -168,6 +169,16 @@ export class SessionsState {
     if (this.selectedId === null) return null;
 
     return this.#bridge.loadToolPicture(this.selectedId, id);
+  }
+
+  /** What there is to know about a PDF of the conversation, by its whole path. */
+  async loadPdfFacts(path: string): Promise<FileView> {
+    return this.#bridge.loadFile(path, null);
+  }
+
+  /** What the PDF holds, as base64. `null` if it is gone. */
+  async loadPdf(path: string): Promise<string | null> {
+    return this.#bridge.loadPdf(path);
   }
 
   get selected(): Session | null {

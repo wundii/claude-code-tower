@@ -31,6 +31,7 @@ pub mod git_stash;
 pub mod i18n;
 pub mod links;
 pub mod memory;
+pub mod pdf;
 pub mod plugin_updates;
 pub mod programs;
 pub mod project;

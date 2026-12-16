@@ -130,6 +130,7 @@ fn main() -> ExitCode {
                 let _ = window.set_size(LogicalSize::new(size.width, size.height));
             }
 
+            core.clear_unpacked();
             app.manage(core);
             Ok(())
         })

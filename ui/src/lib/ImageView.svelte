@@ -1,6 +1,7 @@
 <script lang="ts">
   // A picture in the viewer (spec 0013, B1 to B9): large in the middle, to zoom and to move,
   // with its measures above and the other pictures of its folder as a strip below.
+  import { byteSize } from './byteSize';
   import type { FileView, Locale } from './bridge';
   import type { Translate } from './i18n';
   import { ImageZoomState, ZOOM_STEP } from './imageZoom.svelte';
@@ -86,24 +87,7 @@
     ),
   );
 
-  const BYTES_PER_KILOBYTE = 1000;
-  const BYTES_PER_MEGABYTE = 1_000_000;
-
-  /** The size of the file in the unit people read it in. */
-  const size = $derived.by(() => {
-    const [unit, amount] =
-      picture.bytes >= BYTES_PER_MEGABYTE
-        ? ['megabyte', picture.bytes / BYTES_PER_MEGABYTE]
-        : picture.bytes >= BYTES_PER_KILOBYTE
-          ? ['kilobyte', picture.bytes / BYTES_PER_KILOBYTE]
-          : ['byte', picture.bytes];
-
-    return new Intl.NumberFormat(locale, {
-      style: 'unit',
-      unit,
-      maximumFractionDigits: 1,
-    }).format(amount);
-  });
+  const size = $derived(byteSize(picture.bytes, locale));
 
   const info = $derived(
     natural

@@ -11,6 +11,11 @@ export function setLinkOpener(open: OpenLink): void {
   opener = open;
 }
 
+/** The address of a file on this machine, for opening it in the desktop's program for it. */
+export function fileAddress(path: string): string {
+  return `file://${path.split('/').map(encodeURIComponent).join('/')}`;
+}
+
 /** Opens an address the app itself offers, e.g. the page of a release. */
 export function openLink(address: string): void {
   opener(address);

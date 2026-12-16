@@ -9,7 +9,7 @@ import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svel
 import { favoriteErrorText, FavoritesState } from './lib/favorites.svelte';
 import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
-import { FileViewState } from './lib/fileView.svelte';
+import { FileViewState, pdfErrorText } from './lib/fileView.svelte';
 import { GitLogState } from './lib/gitLog.svelte';
 import { BranchFavoritesState } from './lib/branchFavorites.svelte';
 import { GitRemoteState } from './lib/gitRemote.svelte';
@@ -139,7 +139,10 @@ setLinkOpener(async (address) => {
 setPageOpener((path) => void bridge.openPage(path));
 watchLinkKey(window, document.documentElement);
 
-const file = new FileViewState(bridge);
+const file = new FileViewState(bridge, (news) => {
+  if (news.saved) toasts.show('success', t('pdf.saved'));
+  else toasts.show('error', pdfErrorText(t, news.error));
+});
 const gitLog = new GitLogState(bridge);
 const memory = new MemoryState(bridge);
 const update = new UpdateState(bridge);
