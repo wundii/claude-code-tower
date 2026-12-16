@@ -10,6 +10,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Ordner in den Dateibäumen von Git-Log und „Dateien“ gehen auch nach mehrmaligem Auf- und Zuklappen weiter auf und zu
 - feat: Liest oder schreibt Claude ein PDF, steht es mit seinen ersten Seiten und den eingebetteten Dateien in der Unterhaltung
 - feat: PDFs öffnen im Datei-Betrachter mit allen Seiten, Zoom, markierbarem Text und Links; darin gespeicherte Dateien wie die XML einer E-Rechnung lassen sich ansehen, speichern oder mit einem Programm öffnen
+- feat: Wartende Nachrichten lassen sich bearbeiten wie im Eingabefeld: mit Bildern, großen eingefügten Texten als Platzhalter, Vorlagen, früheren Eingaben, Befehlen und Strg+Z; sie sind neu gestaltet und haben Symbole
 
 ## [0.12.0] - 2026-12-16
 

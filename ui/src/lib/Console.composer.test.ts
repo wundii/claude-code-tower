@@ -1,6 +1,6 @@
 // The composer inside the console: quick answers, images, pasted texts, dropped files and
 // templates, from the field to the message that goes out.
-import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import Console from './Console.svelte';
 import { createExampleBridge } from './bridge';
@@ -95,9 +95,12 @@ describe('the composer of the console', () => {
     await fireEvent.click(sendButton(t));
 
     await waitFor(() =>
-      expect(sent).toHaveBeenCalledWith(YOUR_TURN, 'Welche Farbe?', null, [
-        { mediaType: 'image/png', data: 'AAAAAA==' },
-      ]),
+      expect(sent).toHaveBeenCalledWith(YOUR_TURN, {
+        text: 'Welche Farbe?',
+        shownText: null,
+        images: [{ mediaType: 'image/png', data: 'AAAAAA==' }],
+        pastes: [],
+      }),
     );
     expect(await screen.findByText(/Welche Farbe\?\s*\[Image #1\]/)).toBeTruthy();
     expect(screen.queryByText(t('console.attachment.image', { number: '1' }))).toBeNull();
@@ -112,7 +115,9 @@ describe('the composer of the console', () => {
     await waitFor(() => expect(sendButton(t).disabled).toBe(false));
     await fireEvent.click(sendButton(t));
 
-    await waitFor(() => expect(sent).toHaveBeenCalledWith(YOUR_TURN, '', null, expect.any(Array)));
+    await waitFor(() =>
+      expect(sent).toHaveBeenCalledWith(YOUR_TURN, expect.objectContaining({ text: '' })),
+    );
   });
 
   it('has text and image back in the field if the message does not go out', async () => {
@@ -146,12 +151,12 @@ describe('the composer of the console', () => {
     await fireEvent.click(sendButton(t));
 
     await waitFor(() =>
-      expect(sent).toHaveBeenCalledWith(
-        YOUR_TURN,
-        `Fasse zusammen: ${large}`,
-        `Fasse zusammen: ${placeholder}`,
-        [],
-      ),
+      expect(sent).toHaveBeenCalledWith(YOUR_TURN, {
+        text: `Fasse zusammen: ${large}`,
+        shownText: `Fasse zusammen: ${placeholder}`,
+        images: [],
+        pastes: [{ number: 1, placeholder, text: large }],
+      }),
     );
     expect(await screen.findByText(`Fasse zusammen: ${placeholder}`)).toBeTruthy();
   });
@@ -172,7 +177,10 @@ describe('the composer of the console', () => {
 
     await fireEvent.click(sendButton(t));
     await waitFor(() =>
-      expect(sent).toHaveBeenCalledWith(YOUR_TURN, `Fasse zusammen: ${large}`, withPaste, []),
+      expect(sent).toHaveBeenCalledWith(
+        YOUR_TURN,
+        expect.objectContaining({ text: `Fasse zusammen: ${large}`, shownText: withPaste }),
+      ),
     );
   });
 
@@ -244,5 +252,127 @@ describe('the composer of the console', () => {
     await fireEvent.click(await screen.findByText('Review'));
 
     expect(sessions.draft).toMatch(/^Sieh dir den Diff an/);
+  });
+});
+
+describe('Console, editing a message that waits', () => {
+  const large = Array.from({ length: 42 }, (_, index) => `Zeile ${index + 1}`).join('\n');
+  const placeholder = `[Eingefügter Text #1 · Zeilen: 42 · Zeichen: ${large.length}]`;
+
+  /** A message with an image and a large text waits, and is being edited. */
+  async function edit() {
+    const shown = await show(WORKING);
+    const { t, sessions } = shown;
+    await paste(field(t), [png()]);
+    await screen.findByText(t('console.attachment.image', { number: '1' }));
+    sessions.draft = 'Lies das:';
+    await paste(field(t), [], large);
+    await fireEvent.click(sendButton(t));
+    await waitFor(() => expect(sessions.selected?.queued).toHaveLength(2));
+
+    await fireEvent.click(screen.getAllByRole('button', { name: t('console.edit_queued') })[1]!);
+    const editor = await screen.findByRole('textbox', { name: t('console.edit_queued_field') });
+
+    return { ...shown, editor: editor as HTMLTextAreaElement };
+  }
+
+  const inEditor = () => within(document.querySelector<HTMLElement>('.editor')!);
+
+  it('shows its large text as a placeholder and its image, and keeps both', async () => {
+    const { t, bridge, editor, sessions } = await edit();
+    const saved = vi.spyOn(bridge, 'saveQueued');
+    expect(editor.value).toBe(`Lies das: ${placeholder}`);
+    expect(inEditor().getByText(t('console.attachment.image', { number: '1' }))).toBeTruthy();
+    expect(inEditor().getByText(t('console.paste.chip', { number: '1' }))).toBeTruthy();
+
+    await fireEvent.input(editor, { target: { value: `Prüf das: ${placeholder}` } });
+    await fireEvent.keyDown(editor, { key: 'Enter' });
+
+    await waitFor(() =>
+      expect(saved).toHaveBeenCalledWith(WORKING, {
+        text: `Prüf das: ${large}`,
+        shownText: `Prüf das: ${placeholder}`,
+        images: [{ mediaType: 'image/png', data: 'AAAAAA==' }],
+        pastes: [{ number: 1, placeholder, text: large }],
+      }),
+    );
+    await waitFor(() =>
+      expect(sessions.selected?.queued[1]).toBe(`Prüf das: ${placeholder}\n[Image #1]`),
+    );
+  });
+
+  it('takes another image and another large text, apart from the next message', async () => {
+    const { t, editor, sessions } = await edit();
+
+    await paste(editor, [png()]);
+    await paste(editor, [], large);
+
+    expect(
+      await inEditor().findByText(t('console.attachment.image', { number: '2' })),
+    ).toBeTruthy();
+    expect(editor.value).toContain('#2 ·');
+    expect(sessions.draft).toBe('');
+    expect(sessions.composer.images(WORKING)).toHaveLength(0);
+  });
+
+  it('can be left with nothing but its image', async () => {
+    const { t, editor } = await edit();
+    const save = inEditor().getByText(t('console.save_queued')) as HTMLButtonElement;
+
+    await fireEvent.input(editor, { target: { value: '' } });
+    expect(save.disabled).toBe(false);
+    await fireEvent.click(
+      inEditor().getByLabelText(t('console.attachment.remove', { number: '1' })),
+    );
+
+    expect(save.disabled).toBe(true);
+  });
+
+  it('has everything back in the field if the core does not take it', async () => {
+    const { t, bridge, editor } = await edit();
+    bridge.saveQueued = () =>
+      Promise.reject({ kind: 'attachment', error: { kind: 'tooMany', most: 10 } });
+
+    await fireEvent.keyDown(editor, { key: 'Enter' });
+
+    expect((await inEditor().findByRole('alert')).textContent).toContain('10');
+    expect(editor.value).toBe(`Lies das: ${placeholder}`);
+    expect(inEditor().getByText(t('console.attachment.image', { number: '1' }))).toBeTruthy();
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+  });
+
+  it('takes back with Ctrl+Z what was pasted into it', async () => {
+    const { editor } = await edit();
+    const before = editor.value;
+    await paste(editor, [], large);
+
+    await fireEvent.keyDown(editor, { key: 'z', ctrlKey: true });
+
+    expect(editor.value).toBe(before);
+  });
+
+  it('gets dropped files as long as the user writes there', async () => {
+    const { t, editor, sessions } = await edit();
+
+    await fireEvent.focus(editor);
+    sessions.composer.onDropped?.([`${sessions.selected!.projectPath}/Makefile`]);
+    await waitFor(() => expect(editor.value).toContain('Makefile'));
+    expect(sessions.draft).toBe('');
+
+    await fireEvent.focus(field(t));
+    sessions.composer.onDropped?.([`${sessions.selected!.projectPath}/README.md`]);
+    await waitFor(() => expect(sessions.draft).toContain('README.md'));
+  });
+
+  it('asks for the message again if the window is drawn anew meanwhile', async () => {
+    const { bridge } = await edit();
+    const { SessionsState } = await import('./sessions.svelte');
+    const again = new SessionsState(bridge);
+
+    await again.load();
+    await again.select(WORKING);
+
+    await waitFor(() => expect(again.editedIndex).toBe(1));
+    expect(again.editedText).toBe(`Lies das: ${placeholder}`);
   });
 });

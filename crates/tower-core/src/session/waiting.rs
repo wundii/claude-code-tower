@@ -9,12 +9,9 @@ use crate::composer::Outgoing;
 
 /// The waiting message the user is writing anew.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
 pub struct EditedMessage {
     /// Its place in the line.
     pub index: u32,
-    /// Its whole text, also where the conversation shows a placeholder for a pasted one.
-    pub text: String,
 }
 
 /// The line of the waiting messages. The one that is being edited does not leave it.
@@ -69,35 +66,26 @@ impl Waiting {
     }
 
     /// The user edits the `index`-th message from now on, if it still is the one with the
-    /// text `shown`. Only one is edited at a time. Says whether it was.
-    pub fn edit(&mut self, index: usize, shown: &str) -> bool {
-        let there = self.is_at(index, shown);
-        if there {
-            self.edited = Some(index);
+    /// text `shown`, and gets all of it. Only one is edited at a time.
+    pub fn edit(&mut self, index: usize, shown: &str) -> Option<Outgoing> {
+        if !self.is_at(index, shown) {
+            return None;
         }
 
-        there
+        self.edited = Some(index);
+        self.messages.get(index).cloned()
     }
 
-    /// Gives the edited message its new text; its images stay. A text that is the same as
-    /// before keeps the placeholder it is shown with.
-    pub fn save(&mut self, text: &str) {
+    /// Puts what the user made of the edited message in its place.
+    pub fn save(&mut self, message: Outgoing) {
         let edited = self.edited.take();
-        let Some(message) = edited.and_then(|index| self.messages.get_mut(index)) else {
-            return;
-        };
-
-        if message.text != text {
-            message.text = text.to_string();
-            message.shown_text = None;
+        if let Some(waiting) = edited.and_then(|index| self.messages.get_mut(index)) {
+            *waiting = message;
         }
     }
 
-    /// Whether the edited message would be blank with this text.
-    pub fn blank_with(&self, text: &str) -> bool {
-        self.edited
-            .and_then(|index| self.messages.get(index))
-            .is_some_and(|message| text.trim().is_empty() && message.images.is_empty())
+    pub fn is_editing(&self) -> bool {
+        self.edited.is_some()
     }
 
     /// The edited message stays as it was.
@@ -111,11 +99,8 @@ impl Waiting {
     }
 
     pub fn edited(&self) -> Option<EditedMessage> {
-        let index = self.edited?;
-
         Some(EditedMessage {
-            index: u32::try_from(index).ok()?,
-            text: self.messages.get(index)?.text.clone(),
+            index: u32::try_from(self.edited?).ok()?,
         })
     }
 
@@ -140,6 +125,7 @@ impl Waiting {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::composer::PastedPart;
 
     fn line(texts: &[&str]) -> Waiting {
         let mut waiting = Waiting::default();
@@ -200,27 +186,25 @@ mod tests {
     }
 
     #[test]
-    fn a_pasted_text_is_edited_in_full_and_shown_in_full_once_it_changed() {
+    fn a_message_is_edited_with_all_that_goes_along() {
         let mut waiting = Waiting::default();
-        let placeholder = Some("[Pasted]".to_string());
-        waiting.push(Outgoing::composed("Long text", placeholder, Vec::new()));
-        waiting.edit(0, "[Pasted]");
-        assert_eq!(waiting.edited().unwrap().text, "Long text");
+        let message = Outgoing {
+            text: "Look: long text".to_string(),
+            shown_text: Some("Look: [Pasted]".to_string()),
+            images: Vec::new(),
+            pastes: vec![PastedPart {
+                number: 1,
+                placeholder: "[Pasted]".to_string(),
+                text: "long text".to_string(),
+            }],
+        };
+        waiting.push(message.clone());
 
-        waiting.save("Longer text");
+        assert_eq!(waiting.edit(0, "Look: [Pasted]"), Some(message));
+        assert_eq!(waiting.edit(0, "Something else"), None);
 
-        assert_eq!(waiting.shown(), ["Longer text"]);
-    }
-
-    #[test]
-    fn a_pasted_text_that_is_saved_unchanged_keeps_its_placeholder() {
-        let mut waiting = Waiting::default();
-        let placeholder = Some("[Pasted]".to_string());
-        waiting.push(Outgoing::composed("Long text", placeholder, Vec::new()));
-        waiting.edit(0, "[Pasted]");
-
-        waiting.save("Long text");
-
-        assert_eq!(waiting.shown(), ["[Pasted]"]);
+        waiting.save(Outgoing::text("Short"));
+        assert_eq!(waiting.shown(), ["Short"]);
+        assert!(!waiting.is_editing());
     }
 }

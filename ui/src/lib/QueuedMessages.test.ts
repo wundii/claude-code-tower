@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { createRawSnippet } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
 import { createTranslate } from './i18n';
@@ -9,8 +10,7 @@ const ROW = 40;
 async function show(messages: string[], edited: number | null = null) {
   const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
   const onMove = vi.fn(async () => {});
-  const onSave = vi.fn();
-  const onLeave = vi.fn();
+  const editor = createRawSnippet(() => ({ render: () => '<textarea></textarea>' }));
   const { rerender } = render(QueuedMessages, {
     props: {
       messages,
@@ -18,10 +18,8 @@ async function show(messages: string[], edited: number | null = null) {
       onWithdraw: () => {},
       onMove,
       edited,
-      editedText: edited === null ? '' : (messages[edited] ?? ''),
       onEdit: () => {},
-      onSave,
-      onLeave,
+      editor,
     },
   });
   // Each message is as high as the others, one below the other.
@@ -30,7 +28,7 @@ async function show(messages: string[], edited: number | null = null) {
   });
   const handles = screen.queryAllByRole('button', { name: t('console.move_queued') });
 
-  return { handles, onLeave, onMove, onSave, rerender, t };
+  return { handles, onMove, rerender, t };
 }
 
 describe('the messages that wait', () => {
@@ -112,40 +110,18 @@ describe('the messages that wait', () => {
     expect(onMove).not.toHaveBeenCalled();
   });
 
-  it('take what was written with Enter, but not with Shift+Enter', async () => {
-    const { onSave } = await show(['Eins'], 0);
-    const field = screen.getByRole('textbox');
+  it('show their images apart from their text', async () => {
+    const { t } = await show(['Schau [Image #1] an\n[Image #1] [Image #2]', '[Image #1]']);
 
-    await fireEvent.keyDown(field, { key: 'Enter', shiftKey: true });
-    expect(onSave).not.toHaveBeenCalled();
-    await fireEvent.keyDown(field, { key: 'Enter' });
-
-    expect(onSave).toHaveBeenCalledOnce();
-  });
-
-  it('take no blank text', async () => {
-    const { onSave, t } = await show(['Eins'], 0);
-    const field = screen.getByRole('textbox');
-
-    await fireEvent.input(field, { target: { value: '  ' } });
-    await fireEvent.keyDown(field, { key: 'Enter' });
-
-    expect(onSave).not.toHaveBeenCalled();
-    const save = screen.getByRole('button', { name: t('console.save_queued') });
-    expect((save as HTMLButtonElement).disabled).toBe(true);
-  });
-
-  it('give up editing with Escape', async () => {
-    const { onLeave } = await show(['Eins'], 0);
-
-    await fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' });
-
-    expect(onLeave).toHaveBeenCalledOnce();
+    expect(screen.getByText('Schau [Image #1] an')).toBeTruthy();
+    expect(screen.getAllByText(t('console.attachment.image', { number: '1' }))).toHaveLength(2);
+    expect(screen.getAllByText(t('console.attachment.image', { number: '2' }))).toHaveLength(1);
   });
 
   it('keep the field and the keyboard when Claude gets one before the edited one', async () => {
     const { rerender } = await show(['Eins', 'Zwei'], 1);
     const field = screen.getByRole('textbox');
+    field.focus();
     expect(document.activeElement).toBe(field);
 
     await rerender({ messages: ['Zwei'], edited: 0 });

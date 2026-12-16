@@ -181,3 +181,27 @@ test('a line as wide as Claude Code draws them fits into a message and into an a
   expect(long?.height).toBe(short?.height);
   expect(fitsIntoAnAnswer).toBe(true);
 });
+
+test('a message that waits is edited with its image and its large text', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Schreib Tests für die Projektliste').first().click();
+  const field = page.getByLabel('Nachricht an Claude …');
+  await field.fill('Prüf bitte dieses Protokoll:');
+  await paste(page, { image: true });
+  await paste(page, {
+    text: Array.from({ length: 40 }, (_, line) => `Zeile ${line + 1}: alles in Ordnung`).join('\n'),
+  });
+  await expect(field).toHaveValue(/Eingefügter Text #1/);
+  await field.press('Enter');
+  await expect(page.locator('.queue .message')).toHaveCount(2);
+  await expect(page).toHaveScreenshot('queued-waiting.png');
+
+  await page.getByRole('button', { name: 'Bearbeiten', exact: true }).last().click();
+  const editor = page.getByRole('textbox', { name: 'Wartende Nachricht bearbeiten' });
+  await expect(editor).toBeFocused();
+  await page.keyboard.type(' Danke!');
+  await expect(page).toHaveScreenshot('queued-editing-full.png');
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(/Danke!/)).toBeVisible();
+});

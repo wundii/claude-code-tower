@@ -8,6 +8,7 @@ import type {
   Bridge,
   ImageAttachment,
   Locale,
+  Outgoing,
   SendError,
   Template,
   TemplateError,
@@ -15,7 +16,15 @@ import type {
 import { readClipboardImages } from './clipboardImages';
 import type { ReadClipboardImages } from './clipboardImages';
 import type { Translate } from './i18n';
-import { expanded, isLarge, pasted, present, withoutTrailingBreaks } from './pastedText';
+import {
+  characterCount,
+  expanded,
+  isLarge,
+  lineCount,
+  pasted,
+  present,
+  withoutTrailingBreaks,
+} from './pastedText';
 import type { Describe, PastedText } from './pastedText';
 
 /** An image that waits to be sent with the next message. */
@@ -47,6 +56,28 @@ export interface Composed {
   pastes: PastedText[];
 }
 
+/**
+ * The id under which the images and pasted texts of the waiting message are kept that is
+ * being edited in the session, apart from those of its next message.
+ */
+export function editOf(sessionId: string): string {
+  return `edit ${sessionId}`;
+}
+
+/** The message as the core takes it. */
+export function outgoing(composed: Composed): Outgoing {
+  return {
+    text: composed.text,
+    shownText: composed.shown,
+    images: composed.images.map(({ mediaType, data }) => ({ mediaType, data })),
+    pastes: composed.pastes.map(({ number, placeholder, text }) => ({
+      number,
+      placeholder,
+      text,
+    })),
+  };
+}
+
 /** Reads a file in as a `data:` URL. */
 function dataUrlOf(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -67,6 +98,8 @@ export class ComposerState {
   dragging = $state(false);
   /** What went wrong last, until the user does the next thing. */
   problem = $state<ComposerProblem | null>(null);
+  /** The message it went wrong with, by the id its images are kept under. */
+  problemAt = $state<string | null>(null);
   /** Is called with the paths of files that were dropped onto the window. */
   onDropped: ((paths: string[]) => void) | null = null;
 
@@ -87,9 +120,46 @@ export class ComposerState {
       if (drag.kind === 'drop' && drag.paths.length > 0) this.onDropped?.(drag.paths);
     });
     bridge.onSessionClosed((id) => {
-      delete this.#images[id];
-      delete this.#pastes[id];
+      for (const message of [id, editOf(id)]) this.clear(message);
     });
+  }
+
+  /**
+   * Takes in a message that was put together before, so it can be edited, and hands out its
+   * text as it stands in the field. `id` is the one of [`editOf`].
+   */
+  takeIn(id: string, message: Outgoing): string {
+    this.#images[id] = message.images.map((image) => ({
+      ...image,
+      id: this.#nextId++,
+      url: `data:${image.mediaType};base64,${image.data}`,
+    }));
+    this.#pastes[id] = message.pastes.map((paste) => ({
+      ...paste,
+      lines: lineCount(paste.text),
+      characters: characterCount(paste.text),
+    }));
+    this.problem = null;
+
+    return message.shownText ?? message.text;
+  }
+
+  /** Drops what goes along with the message. */
+  clear(id: string): void {
+    delete this.#images[id];
+    delete this.#pastes[id];
+  }
+
+  /** The session goes on under a new id: what goes along with its messages comes with it. */
+  renew(formerId: string, id: string): void {
+    for (const [from, to] of [
+      [formerId, id],
+      [editOf(formerId), editOf(id)],
+    ] as const) {
+      if (this.#images[from]) this.#images[to] = this.#images[from];
+      if (this.#pastes[from]) this.#pastes[to] = this.#pastes[from];
+      this.clear(from);
+    }
   }
 
   /** The images that go along with the next message of the session. */
@@ -160,7 +230,7 @@ export class ComposerState {
     try {
       await this.#bridge.checkImage(file.type, Math.min(file.size, MOST_COUNTED_BYTES), already);
     } catch (error) {
-      this.problem = { kind: 'attachment', error: error as AttachmentError };
+      this.#fail(sessionId, { kind: 'attachment', error: error as AttachmentError });
       return;
     }
 
@@ -168,7 +238,7 @@ export class ComposerState {
     try {
       url = await dataUrlOf(file);
     } catch {
-      this.problem = { kind: 'attachment', error: { kind: 'broken' } };
+      this.#fail(sessionId, { kind: 'attachment', error: { kind: 'broken' } });
       return;
     }
 
@@ -194,10 +264,7 @@ export class ComposerState {
   compose(sessionId: string | null, draft: string): Composed {
     const images = this.images(sessionId);
     const pastes = this.pastes(sessionId, draft);
-    if (sessionId !== null) {
-      delete this.#images[sessionId];
-      delete this.#pastes[sessionId];
-    }
+    if (sessionId !== null) this.clear(sessionId);
     this.problem = null;
 
     return {
@@ -214,10 +281,17 @@ export class ComposerState {
     this.#pastes[sessionId] = [...composed.pastes, ...(this.#pastes[sessionId] ?? [])];
 
     const failure = error as Partial<SendError> | null;
-    this.problem =
+    this.#fail(
+      sessionId,
       failure?.kind === 'attachment' && failure.error
         ? { kind: 'attachment', error: failure.error }
-        : { kind: 'notSent' };
+        : { kind: 'notSent' },
+    );
+  }
+
+  #fail(id: string, problem: ComposerProblem): void {
+    this.problem = problem;
+    this.problemAt = id;
   }
 
   /** The text that mentions the files in a message to a session of the project. */

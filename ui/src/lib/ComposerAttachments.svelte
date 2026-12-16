@@ -27,6 +27,7 @@
   } = $props();
 
   const images = $derived(composer.images(sessionId));
+  const problem = $derived(composer.problemAt === sessionId ? composer.problem : null);
   const pastes = $derived(composer.pastes(sessionId, draft));
   /** The number of the pasted text that is shown in full, or `null`. */
   let shownNumber = $state<number | null>(null);
@@ -45,7 +46,7 @@
   </svg>
 {/snippet}
 
-{#if images.length > 0 || pastes.length > 0 || composer.problem !== null}
+{#if images.length > 0 || pastes.length > 0 || problem !== null}
   <div class="attachments">
     {#if images.length > 0 || pastes.length > 0}
       <ul aria-label={t('console.attachment.list')}>
@@ -98,9 +99,9 @@
     {#if shown !== null}
       <pre>{shown.text}</pre>
     {/if}
-    {#if composer.problem !== null}
+    {#if problem !== null}
       <p class="problem" role="alert">
-        <span>{problemText(t, locale, composer.problem)}</span>
+        <span>{problemText(t, locale, problem)}</span>
         <button
           type="button"
           class="remove"

@@ -16,7 +16,7 @@ import type {
   ToolPicture,
 } from './bridge';
 import type { NewSessionChoice } from './newSession.svelte';
-import { ComposerState, type Composed } from './composer.svelte';
+import { ComposerState, editOf, outgoing, type Composed } from './composer.svelte';
 import { spaced } from './dictation.svelte';
 import { KEEPS_NOTHING, type Kept } from './kept';
 
@@ -188,6 +188,13 @@ export class SessionsState {
   /** Reads the sessions from the core. */
   async load(): Promise<void> {
     this.list = await this.#bridge.listSessions();
+
+    // The window was drawn anew while a message was edited: what it holds is asked for again.
+    for (const { id, edited, queued } of this.list) {
+      const shown = edited ? queued[edited.index] : undefined;
+      if (!edited || shown === undefined || this.#edits[id] !== undefined) continue;
+      void this.#startEdit(id, edited.index, shown);
+    }
   }
 
   /** The sessions of a project, in the order the core lists them: the pinned ones first. */
@@ -313,9 +320,8 @@ export class SessionsState {
     if (id === null) return;
     if (composed.images.length === 0 && composed.shown === null) return this.send(composed.text);
 
-    const images = composed.images.map(({ mediaType, data }) => ({ mediaType, data }));
     try {
-      await this.#bridge.sendComposedMessage(id, composed.text, composed.shown, images);
+      await this.#bridge.sendComposedMessage(id, outgoing(composed));
     } catch (error) {
       this.composer.putBack(id, composed, error);
       // What the user wrote since then stays; the text that did not go out stands before it.
@@ -362,12 +368,20 @@ export class SessionsState {
     }
   }
 
-  /** The text of the waiting message of the selected session that is being edited. */
-  get editedText(): string {
+  /**
+   * The place of the waiting message of the selected session that is being edited, or `null`.
+   * Only once all of it is here: what is missing would be lost when it is saved.
+   */
+  get editedIndex(): number | null {
     const id = this.selectedId;
-    if (id === null) return '';
+    if (id === null || this.#edits[id] === undefined) return null;
 
-    return this.#edits[id] ?? this.list.find((session) => session.id === id)?.edited?.text ?? '';
+    return this.selected?.edited?.index ?? null;
+  }
+
+  /** The text of that message, with placeholders for large texts. */
+  get editedText(): string {
+    return (this.selectedId === null ? undefined : this.#edits[this.selectedId]) ?? '';
   }
 
   set editedText(text: string) {
@@ -376,27 +390,33 @@ export class SessionsState {
 
   /** Holds back a waiting message of the selected session so the user can edit it. */
   async editQueued(index: number, shown: string): Promise<void> {
-    const id = this.selectedId;
-    if (id === null) return;
+    if (this.selectedId !== null) await this.#startEdit(this.selectedId, index, shown);
+  }
 
+  async #startEdit(id: string, index: number, shown: string): Promise<void> {
     delete this.#edits[id];
     try {
-      await this.#bridge.editQueued(id, index, shown);
+      const message = await this.#bridge.editQueued(id, index, shown);
+      if (message !== null) this.#edits[id] = this.composer.takeIn(editOf(id), message);
     } catch (error) {
       this.#reportError(error);
     }
   }
 
-  /** The message that is being edited waits on with its new text. */
+  /**
+   * The message that is being edited waits on as the user made it. If the core does not take
+   * it, all of it is back in the field, with the reason.
+   */
   async saveQueued(): Promise<void> {
     const id = this.selectedId;
     if (id === null) return;
 
+    const composed = this.composer.compose(editOf(id), this.editedText);
     try {
-      await this.#bridge.saveQueued(id, this.editedText);
+      await this.#bridge.saveQueued(id, outgoing(composed));
       delete this.#edits[id];
     } catch (error) {
-      this.#reportError(error);
+      this.composer.putBack(editOf(id), composed, error);
     }
   }
 
@@ -408,6 +428,7 @@ export class SessionsState {
     try {
       await this.#bridge.leaveQueued(id);
       delete this.#edits[id];
+      this.composer.clear(editOf(id));
     } catch (error) {
       this.#reportError(error);
     }
@@ -587,6 +608,7 @@ export class SessionsState {
     const edit = this.#edits[formerId];
     delete this.#edits[formerId];
     if (edit !== undefined) this.#edits[session.id] = edit;
+    this.composer.renew(formerId, session.id);
     this.#keepDrafts();
 
     if (this.selectedId === formerId) {

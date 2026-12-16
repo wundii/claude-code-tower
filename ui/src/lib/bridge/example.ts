@@ -12,6 +12,7 @@ import type {
   Account,
   AccountError,
   FileView,
+  Outgoing,
   PdfError,
   TimelineEntry,
   AccountUsage,
@@ -61,6 +62,13 @@ export const EXAMPLE_ANSWER = 'Das ist eine Beispielantwort. Hier läuft kein Cl
 export const EXAMPLE_PICTURE_REQUEST = 'Zeig mir die Bilder';
 
 const EXAMPLE_PICTURE_FOLDER = '/home/beispiel/Projekte/claude-code-tower/assets';
+
+/** Like the core: the conversation shows the placeholders and a mark for each image. */
+function shownOf({ text, shownText, images }: Outgoing): string {
+  const marks = images.map((_, index) => `[Image #${index + 1}]`).join(' ');
+
+  return [(shownText ?? text).trimEnd(), marks].filter(Boolean).join('\n');
+}
 
 function pictureAt(path: string): FileView | undefined {
   return (examplePictures as Record<string, FileView>)[path];
@@ -377,6 +385,8 @@ export function createExampleBridge(
     ],
     settings: { browser: null, profile: null, domains: [] },
   };
+  /** What went along with the messages that were sent, by what is shown of them. */
+  const waitingMessages = new Map<string, Outgoing>();
   const dictationListeners: (() => void)[] = [];
   const levelListeners: ((level: number) => void)[] = [];
   let newSessions = 0;
@@ -844,17 +854,21 @@ export function createExampleBridge(
     editQueued: async (sessionId, index, shown) => {
       const session = sessions.find((candidate) => candidate.id === sessionId);
       if (!session) throw { kind: 'unknownSession' };
-      if (session.queued[index] !== shown) return;
+      if (session.queued[index] !== shown) return null;
 
-      change({ ...session, edited: { index, text: shown } });
+      change({ ...session, edited: { index } });
+
+      return waitingMessages.get(shown) ?? { text: shown, shownText: null, images: [], pastes: [] };
     },
 
-    saveQueued: async (sessionId, text) => {
+    saveQueued: async (sessionId, message) => {
       const session = sessions.find((candidate) => candidate.id === sessionId);
       if (!session) throw { kind: 'unknownSession' };
       const { edited } = session;
       if (!edited) return;
 
+      const text = shownOf(message);
+      waitingMessages.set(text, message);
       const queued = session.queued.map((shown, index) => (index === edited.index ? text : shown));
       change({ ...session, queued, edited: null });
     },
@@ -1012,14 +1026,14 @@ export function createExampleBridge(
 
     sendMessage: async (sessionId, text) => answer(sessionId, text),
 
-    // Like the core: the conversation shows `shown` and a mark for each image.
-    sendComposedMessage: async (sessionId, text, shown, images) => {
-      if (images.some((image) => !image.mediaType.startsWith('image/'))) {
+    sendComposedMessage: async (sessionId, message) => {
+      if (message.images.some((image) => !image.mediaType.startsWith('image/'))) {
         throw { kind: 'attachment', error: { kind: 'notAnImage' } };
       }
 
-      const marks = images.map((_, index) => `[Image #${index + 1}]`).join(' ');
-      answer(sessionId, [(shown ?? text).trimEnd(), marks].filter(Boolean).join('\n'));
+      const shown = shownOf(message);
+      waitingMessages.set(shown, message);
+      answer(sessionId, shown);
     },
 
     checkImage: async (mediaType, bytes) => {

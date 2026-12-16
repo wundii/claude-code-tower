@@ -8,6 +8,7 @@ use crate::accounts::Accounts;
 use crate::api::AppShell;
 use crate::browser::LinkOpener;
 use crate::claude_process::ClaudeLauncher;
+use crate::composer::Outgoing;
 use crate::conversation::Entry;
 use crate::dictation::Dictation;
 use crate::environment::Environment;
@@ -409,8 +410,8 @@ impl Core {
         self.sessions.move_queued(session_id, index, shown, to)
     }
 
-    /// The user edits a message that waits for the end of the turn, if it still waits. It is
-    /// not sent meanwhile, nor are those behind it.
+    /// The user edits a message that waits for the end of the turn, if it still waits, and
+    /// gets all of it. It is not sent meanwhile, nor are those behind it.
     ///
     /// # Errors
     ///
@@ -420,17 +421,8 @@ impl Core {
         session_id: &str,
         index: usize,
         shown: &str,
-    ) -> Result<(), SessionError> {
+    ) -> Result<Option<Outgoing>, SessionError> {
         self.sessions.edit_queued(session_id, index, shown)
-    }
-
-    /// Gives the message that is being edited its new text.
-    ///
-    /// # Errors
-    ///
-    /// Fails if there is no such session or if the message would be blank.
-    pub fn save_queued(&self, session_id: &str, text: &str) -> Result<(), SessionError> {
-        self.sessions.save_queued(session_id, text)
     }
 
     /// Gives up editing a message that waits: it stays as it was.

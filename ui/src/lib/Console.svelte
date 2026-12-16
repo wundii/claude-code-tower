@@ -7,8 +7,8 @@
   import LoginNotice from './LoginNotice.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import AnswerText from './AnswerText.svelte';
-  import type { Entry, Locale, Notice, PermissionMode, SlashCommand, Template } from './bridge';
-  import { insertedAt, pasteLabel, withTemplate } from './composer.svelte';
+  import type { Entry, Locale, Notice, PermissionMode, Template } from './bridge';
+  import { editOf, insertedAt, pasteLabel, withTemplate } from './composer.svelte';
   import ComposerAttachments from './ComposerAttachments.svelte';
   import ComposerDropTarget from './ComposerDropTarget.svelte';
   import FavoriteStar from './FavoriteStar.svelte';
@@ -30,6 +30,7 @@
   import { modeName } from './permissionMode';
   import PermissionRequest from './PermissionRequest.svelte';
   import QuestionRequest from './QuestionRequest.svelte';
+  import QueuedEditor from './QueuedEditor.svelte';
   import QueuedMessages from './QueuedMessages.svelte';
   import QuickAnswers from './QuickAnswers.svelte';
   import TurnActivity from './TurnActivity.svelte';
@@ -41,14 +42,8 @@
   import SlashCommandPopup from './SlashCommandPopup.svelte';
   import TemplatesPopup from './TemplatesPopup.svelte';
   import SkillName from './SkillName.svelte';
-  import {
-    commandOf,
-    matching,
-    needsTerminal,
-    splitCommand,
-    typedCommand,
-    withCommand,
-  } from './slashCommands';
+  import { commandOf, needsTerminal, splitCommand } from './slashCommands';
+  import { SlashOffer } from './slashOffer.svelte';
   import type { TerminalsState } from './terminals.svelte';
   import TerminalView from './TerminalView.svelte';
   import BashChanges from './BashChanges.svelte';
@@ -336,8 +331,7 @@
     if (step === null) return;
 
     walk = null;
-    dismissed = false;
-    marked = 0;
+    offer.textChanged();
     sessions.draft = step.text;
     void tick().then(() => field?.setSelectionRange(step.caret, step.caret));
   }
@@ -379,6 +373,21 @@
     });
   }
 
+  /** The field of the waiting message that is being edited, and whether it was used last. */
+  let queuedEditor = $state<QueuedEditor>();
+  let writesInEditor = false;
+
+  /** Where the user writes: in the waiting message that is being edited, or in the next one. */
+  function editorInUse(): QueuedEditor | null {
+    return writesInEditor && sessions.editedIndex !== null ? (queuedEditor ?? null) : null;
+  }
+
+  function insertWhereWritten(added: string) {
+    const editor = editorInUse();
+    if (editor) editor.insert(added);
+    else insertIntoDraft(added);
+  }
+
   /**
    * A message that the spoken word sends in a moment: what stands in the field until then,
    * with the word, and what goes out. If the user stops it, the sentence is still whole.
@@ -392,6 +401,12 @@
   function insertDictated(text: string, sessionId: string, sendNow: boolean, told: string | null) {
     if (!field || sessionId !== sessions.selectedId) {
       sessions.addToDraft(sessionId, text);
+      return;
+    }
+    // Speaking never takes over a waiting message: the user does that.
+    const editor = editorInUse();
+    if (editor) {
+      editor.insert(text);
       return;
     }
 
@@ -478,16 +493,17 @@
     await sessions.send(text);
   }
 
-  // What the user has typed of a command's name, and the commands that fit it.
-  const typed = $derived(typedCommand(sessions.draft));
-  const offered = $derived(typed === null ? [] : matching(sessions.commands, typed));
-  /** The user closed the list with Escape; it stays closed until the text changes. */
-  let dismissed = $state(false);
-  let marked = $state(0);
-  const offering = $derived(offered.length > 0 && !dismissed);
+  const offer = new SlashOffer(
+    () => sessions.draft,
+    (text) => {
+      sessions.draft = text;
+      field?.focus();
+    },
+    () => sessions.commands,
+  );
 
   // A process names its commands when it starts: read them anew each time a command begins.
-  const naming = $derived(typed !== null);
+  const naming = $derived(offer.typed !== null);
   $effect(() => {
     if (naming) void untrack(() => sessions.loadCommands());
   });
@@ -495,43 +511,6 @@
   /** The fixed choices of a command of the session, e.g. the models of `model`. */
   function argumentsOf(name: string): string[] {
     return sessions.commands.find((command) => command.name === name)?.arguments ?? [];
-  }
-
-  function pickCommand(command: SlashCommand) {
-    sessions.draft = withCommand(command);
-    marked = 0;
-    field?.focus();
-  }
-
-  /** Handles the keys of the command list. Says whether the key was one of them. */
-  function onCommandKey(event: KeyboardEvent): boolean {
-    if (!offering || event.ctrlKey || event.altKey || event.metaKey) return false;
-
-    const command = offered[Math.min(marked, offered.length - 1)]!;
-    switch (event.key) {
-      case 'ArrowDown':
-        marked = (marked + 1) % offered.length;
-        break;
-      case 'ArrowUp':
-        marked = (marked - 1 + offered.length) % offered.length;
-        break;
-      case 'Tab':
-        pickCommand(command);
-        break;
-      case 'Enter':
-        // A name that is typed out in full is sent as it is.
-        if (event.shiftKey || command.name === typed) return false;
-        pickCommand(command);
-        break;
-      case 'Escape':
-        dismissed = true;
-        break;
-      default:
-        return false;
-    }
-
-    event.preventDefault();
-    return true;
   }
 
   function onKeydown(event: KeyboardEvent) {
@@ -545,7 +524,7 @@
 
     if (!event.isComposing && onSuggestionKey(event)) return;
 
-    if (!event.isComposing && onCommandKey(event)) return;
+    if (!event.isComposing && offer.onKey(event)) return;
 
     // Enter sends, Shift+Enter makes a new line. Not while a composition (e.g. an accent
     // or an input method) is still open.
@@ -779,18 +758,32 @@
               {t}
               onWithdraw={(index, text) => void sessions.withdrawQueued(index, text)}
               onMove={(index, text, to) => sessions.moveQueued(index, text, to)}
-              edited={session.edited?.index ?? null}
-              bind:editedText={sessions.editedText}
+              edited={sessions.editedIndex}
               onEdit={(index, text) => void sessions.editQueued(index, text)}
-              onSave={() => {
-                field?.focus();
-                void sessions.saveQueued();
-              }}
-              onLeave={() => {
-                field?.focus();
-                void sessions.leaveQueued();
-              }}
-            />
+            >
+              {#snippet editor()}
+                <QueuedEditor
+                  bind:this={queuedEditor}
+                  composer={sessions.composer}
+                  id={editOf(session.id)}
+                  bind:text={sessions.editedText}
+                  commands={sessions.commands}
+                  onCommands={() => void sessions.loadCommands()}
+                  {history}
+                  {locale}
+                  {t}
+                  onSave={() => {
+                    field?.focus();
+                    void sessions.saveQueued();
+                  }}
+                  onLeave={() => {
+                    field?.focus();
+                    void sessions.leaveQueued();
+                  }}
+                  onFocus={() => (writesInEditor = true)}
+                />
+              {/snippet}
+            </QueuedMessages>
           {/if}
         </div>
       {/key}
@@ -806,7 +799,7 @@
           composer={sessions.composer}
           projectPath={session.projectPath}
           {t}
-          onInsert={insertIntoDraft}
+          onInsert={insertWhereWritten}
         />
       {/if}
 
@@ -881,8 +874,7 @@
             bind:value={sessions.draft}
             oninput={() => {
               walk = null;
-              dismissed = false;
-              marked = 0;
+              offer.textChanged();
             }}
             onbeforeinput={onBeforeInput}
             oncompositionstart={() => (composing = true)}
@@ -891,6 +883,7 @@
               noteDraft(sessions.selectedId, sessions.draft);
             }}
             onpaste={onPaste}
+            onfocus={() => (writesInEditor = false)}
             onkeydown={onKeydown}></textarea>
           <div class="toolbar">
             {#if session}
@@ -987,12 +980,12 @@
             </div>
           </div>
         </div>
-        {#if offering}
+        {#if offer.shown.length > 0}
           <SlashCommandPopup
-            commands={offered}
-            active={Math.min(marked, offered.length - 1)}
+            commands={offer.shown}
+            active={offer.marked}
             {t}
-            onPick={pickCommand}
+            onPick={(command) => offer.pick(command)}
           />
         {/if}
       </form>

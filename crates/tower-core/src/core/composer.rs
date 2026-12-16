@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::Core;
-use crate::composer::{self, AttachmentError, ImageAttachment, Outgoing, SendError};
+use crate::composer::{self, AttachmentError, Outgoing, SendError};
 use crate::templates::{Template, TemplateError};
 
 impl Core {
@@ -68,7 +68,7 @@ impl Core {
     }
 
     /// Sends a message as the composer put it together: with images (then the text can be
-    /// blank), or with a large pasted text that the conversation shows as `shown` only.
+    /// blank), or with a large pasted text that the conversation shows as a placeholder.
     ///
     /// # Errors
     ///
@@ -76,14 +76,26 @@ impl Core {
     pub fn send_composed_message(
         &self,
         session_id: &str,
-        text: &str,
-        shown: Option<String>,
-        images: Vec<ImageAttachment>,
+        message: Outgoing,
     ) -> Result<(), SendError> {
-        composer::check_images(&images).map_err(|error| SendError::Attachment { error })?;
+        composer::check_images(&message.images).map_err(|error| SendError::Attachment { error })?;
 
         self.sessions
-            .send_composed(session_id, Outgoing::composed(text, shown, images))
+            .send_composed(session_id, message)
+            .map_err(|error| SendError::Session { error })
+    }
+
+    /// Puts what the user made of a waiting message in its place.
+    ///
+    /// # Errors
+    ///
+    /// Fails if an image cannot go along, if there is no such session, or if the message
+    /// would be blank.
+    pub fn save_queued(&self, session_id: &str, message: Outgoing) -> Result<(), SendError> {
+        composer::check_images(&message.images).map_err(|error| SendError::Attachment { error })?;
+
+        self.sessions
+            .save_queued(session_id, message)
             .map_err(|error| SendError::Session { error })
     }
 }
@@ -93,6 +105,7 @@ mod tests {
     use std::sync::Arc;
 
     use super::*;
+    use crate::composer::ImageAttachment;
     use crate::core::Outside;
     use crate::environment::Environment;
     use crate::file_system::{FileSystem, MemoryFileSystem};
@@ -198,8 +211,11 @@ mod tests {
         let core = start(&Arc::new(MemoryFileSystem::new()), &claude);
         let session = core.start_fresh_session(Path::new("/work/tower"));
 
-        core.send_composed_message(&session.id, "", None, vec![image("image/png")])
-            .unwrap();
+        core.send_composed_message(
+            &session.id,
+            Outgoing::with_images("", vec![image("image/png")]),
+        )
+        .unwrap();
 
         assert!(claude.sent()[0].contains(r#""type":"image""#));
     }
@@ -212,9 +228,10 @@ mod tests {
 
         core.send_composed_message(
             &session.id,
-            "one\ntwo",
-            Some("[Pasted #1]".to_string()),
-            Vec::new(),
+            Outgoing {
+                shown_text: Some("[Pasted #1]".to_string()),
+                ..Outgoing::text("one\ntwo")
+            },
         )
         .unwrap();
 
@@ -234,7 +251,10 @@ mod tests {
         let core = start(&Arc::new(MemoryFileSystem::new()), &claude);
         let session = core.start_fresh_session(Path::new("/work/tower"));
 
-        let sent = core.send_composed_message(&session.id, "Look", None, vec![image("text/plain")]);
+        let sent = core.send_composed_message(
+            &session.id,
+            Outgoing::with_images("Look", vec![image("text/plain")]),
+        );
 
         assert_eq!(
             sent,
@@ -252,7 +272,10 @@ mod tests {
             &Arc::new(FakeClaude::new()),
         );
 
-        let sent = core.send_composed_message("unknown", "Look", None, vec![image("image/png")]);
+        let sent = core.send_composed_message(
+            "unknown",
+            Outgoing::with_images("Look", vec![image("image/png")]),
+        );
 
         assert_eq!(
             sent,

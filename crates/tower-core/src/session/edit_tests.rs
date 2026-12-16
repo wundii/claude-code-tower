@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use super::testing::{FakeClaude, RecordedEvents};
 use super::{Session, SessionError, SessionState, Sessions};
-use crate::composer::ImageAttachment;
+use crate::composer::{ImageAttachment, Outgoing};
 use crate::file_system::MemoryFileSystem;
 use crate::resume::ResumableSessions;
 use crate::running_sessions::FixedRunningSessions;
@@ -55,7 +55,10 @@ fn an_edited_message_goes_to_claude_with_its_new_text() {
     let setup = waiting(&["Two"]);
     setup.sessions.edit_queued(ID, 0, "Two").unwrap();
 
-    setup.sessions.save_queued(ID, "Two and a half").unwrap();
+    setup
+        .sessions
+        .save_queued(ID, Outgoing::text("Two and a half"))
+        .unwrap();
 
     assert_eq!(session(&setup).queued, ["Two and a half"]);
     assert_eq!(session(&setup).edited, None);
@@ -94,7 +97,10 @@ fn a_message_whose_turn_came_meanwhile_goes_out_when_it_is_saved() {
     setup.sessions.edit_queued(ID, 0, "Two").unwrap();
     setup.claude.print(DONE);
 
-    setup.sessions.save_queued(ID, "Changed").unwrap();
+    setup
+        .sessions
+        .save_queued(ID, Outgoing::text("Changed"))
+        .unwrap();
 
     assert!(last_sent(&setup).contains("Changed"));
     assert_eq!(session(&setup).state, SessionState::Working);
@@ -141,7 +147,7 @@ fn an_edited_message_needs_text() {
     let setup = waiting(&["Two"]);
     setup.sessions.edit_queued(ID, 0, "Two").unwrap();
 
-    let saved = setup.sessions.save_queued(ID, "  ");
+    let saved = setup.sessions.save_queued(ID, Outgoing::text("  "));
 
     assert_eq!(saved, Err(SessionError::EmptyMessage));
     assert_eq!(session(&setup).queued, ["Two"]);
@@ -149,25 +155,45 @@ fn an_edited_message_needs_text() {
 }
 
 #[test]
-fn an_edited_message_keeps_its_images() {
+fn an_edited_message_comes_back_with_its_images_and_takes_others() {
     let setup = waiting(&[]);
     let image = ImageAttachment {
         media_type: "image/png".to_string(),
         data: "iVBORw0KGgo=".to_string(),
     };
-    setup
-        .sessions
-        .send_with_images(ID, "Look", vec![image])
-        .unwrap();
-    setup
+    let message = Outgoing::with_images("Look", vec![image.clone()]);
+    setup.sessions.send_composed(ID, message.clone()).unwrap();
+
+    let edited = setup
         .sessions
         .edit_queued(ID, 0, "Look\n[Image #1]")
         .unwrap();
-    assert_eq!(session(&setup).edited.unwrap().text, "Look");
+    assert_eq!(edited, Some(message));
 
-    setup.sessions.save_queued(ID, "Look here").unwrap();
+    let with_another = Outgoing::with_images("Look here", vec![image.clone(), image]);
+    setup.sessions.save_queued(ID, with_another).unwrap();
 
-    assert_eq!(session(&setup).queued, ["Look here\n[Image #1]"]);
+    assert_eq!(session(&setup).queued, ["Look here\n[Image #1] [Image #2]"]);
+
+    setup.claude.print(DONE);
+    assert_eq!(last_sent(&setup).matches(r#""type":"image""#).count(), 2);
+}
+
+#[test]
+fn an_edited_message_can_be_left_with_an_image_alone() {
+    let setup = waiting(&["Two"]);
+    let image = ImageAttachment {
+        media_type: "image/png".to_string(),
+        data: "iVBORw0KGgo=".to_string(),
+    };
+    setup.sessions.edit_queued(ID, 0, "Two").unwrap();
+
+    let saved = setup
+        .sessions
+        .save_queued(ID, Outgoing::with_images("", vec![image]));
+
+    assert_eq!(saved, Ok(()));
+    assert_eq!(session(&setup).queued, ["[Image #1]"]);
 }
 
 #[test]
@@ -175,7 +201,13 @@ fn editing_needs_a_known_session() {
     let setup = waiting(&[]);
 
     let unknown = Err(SessionError::UnknownSession);
-    assert_eq!(setup.sessions.edit_queued("nobody", 0, "Two"), unknown);
-    assert_eq!(setup.sessions.save_queued("nobody", "Two"), unknown);
+    assert_eq!(
+        setup.sessions.edit_queued("nobody", 0, "Two"),
+        Err(SessionError::UnknownSession)
+    );
+    assert_eq!(
+        setup.sessions.save_queued("nobody", Outgoing::text("Two")),
+        unknown
+    );
     assert_eq!(setup.sessions.leave_queued("nobody"), unknown);
 }

@@ -879,7 +879,7 @@ impl Sessions {
         text: &str,
         images: Vec<ImageAttachment>,
     ) -> Result<(), SessionError> {
-        self.send_composed(session_id, Outgoing::composed(text, None, images))
+        self.send_composed(session_id, Outgoing::with_images(text, images))
     }
 
     /// Sends a message as the composer put it together: with images, or with a text to
@@ -964,7 +964,8 @@ impl Sessions {
     }
 
     /// The user edits a message that waits for the end of the turn: the `index`-th one in the
-    /// line, if it is still the one with the text `shown`. Until [`Sessions::save_queued`] or
+    /// line, if it is still the one with the text `shown`. The answer is all of it, or `None`
+    /// if it no longer waits there. Until [`Sessions::save_queued`] or
     /// [`Sessions::leave_queued`] it stays in the line, and so do those behind it.
     ///
     /// # Errors
@@ -975,31 +976,32 @@ impl Sessions {
         session_id: &str,
         index: usize,
         shown: &str,
-    ) -> Result<(), SessionError> {
+    ) -> Result<Option<Outgoing>, SessionError> {
         let mut all = self.shared.lock();
         let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
 
-        if live.waiting.edit(index, shown) {
+        let message = live.waiting.edit(index, shown);
+        if message.is_some() {
             self.shared.announce(live);
         }
 
-        Ok(())
+        Ok(message)
     }
 
-    /// Gives the message that is being edited its new text. If its turn came meanwhile,
-    /// it goes to Claude at once.
+    /// Puts what the user made of the message that is being edited in its place. If its turn
+    /// came meanwhile, it goes to Claude at once.
     ///
     /// # Errors
     ///
     /// Fails if Tower has no such session, or if the message would be blank.
-    pub fn save_queued(&self, session_id: &str, text: &str) -> Result<(), SessionError> {
+    pub fn save_queued(&self, session_id: &str, message: Outgoing) -> Result<(), SessionError> {
         let mut all = self.shared.lock();
         let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
-        if live.waiting.blank_with(text) {
+        if live.waiting.is_editing() && message.is_empty() {
             return Err(SessionError::EmptyMessage);
         }
 
-        live.waiting.save(text);
+        live.waiting.save(message);
         self.shared.go_on(live);
         self.shared.persist(&all);
 

@@ -153,12 +153,12 @@ export const commands = {
 	 */
 	moveQueued: (sessionId: string, index: number, shown: string, to: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("move_queued", { sessionId, index, shown, to }, options),
 	/**
-	 *  The user edits a message that waits for the end of the turn, if it still waits. It is not
-	 *  sent meanwhile, nor are those behind it.
+	 *  The user edits a message that waits for the end of the turn, if it still waits, and gets
+	 *  all of it. It is not sent meanwhile, nor are those behind it.
 	 */
-	editQueued: (sessionId: string, index: number, shown: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("edit_queued", { sessionId, index, shown }, options),
-	/**  Gives the message that is being edited its new text. */
-	saveQueued: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_queued", { sessionId, text }, options),
+	editQueued: (sessionId: string, index: number, shown: string, options?: InvokeOptions) => __TAURI_INVOKE<Outgoing_Serialize | null>("edit_queued", { sessionId, index, shown }, options),
+	/**  Puts what the user made of the message that is being edited in its place. */
+	saveQueued: (sessionId: string, message: Outgoing_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_queued", { sessionId, message }, options),
 	/**  Gives up editing a message that waits: it stays as it was. */
 	leaveQueued: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("leave_queued", { sessionId }, options),
 	/**  Stops one subagent or shell that runs beside the turn of a session. */
@@ -220,9 +220,9 @@ export const commands = {
 	sendMessage: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("send_message", { sessionId, text }, options),
 	/**
 	 *  Sends a message as the composer put it together: with images (then the text can be
-	 *  blank), or with a large pasted text that the conversation shows as `shown` only.
+	 *  blank), or with a large pasted text that the conversation shows as a placeholder.
 	 */
-	sendComposedMessage: (sessionId: string, text: string, shown: string | null, images: ImageAttachment[], options?: InvokeOptions) => __TAURI_INVOKE<null>("send_composed_message", { sessionId, text, shown, images }, options),
+	sendComposedMessage: (sessionId: string, message: Outgoing_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>("send_composed_message", { sessionId, message }, options),
 	/**
 	 *  Says whether an image of this kind and size can be added to a message that already has
 	 *  `already` images.
@@ -686,8 +686,6 @@ export type DomainProfile = {
 export type EditedMessage = {
 	/**  Its place in the line. */
 	index: number,
-	/**  Its whole text, also where the conversation shows a placeholder for a pasted one. */
-	text: string,
 };
 
 /**
@@ -1446,6 +1444,55 @@ export type OtherSession_Serialize = {
 	sessionId: string,
 	/**  `None` until the session has something to be named after. */
 	title: string | null,
+};
+
+/**
+ *  A message on its way to Claude Code: the text and the images that go along. The composer
+ *  hands it over like this, and gets it back like this if the user edits it while it waits.
+ */
+export type Outgoing = Outgoing_Serialize | Outgoing_Deserialize;
+
+/**
+ *  A message on its way to Claude Code: the text and the images that go along. The composer
+ *  hands it over like this, and gets it back like this if the user edits it while it waits.
+ */
+export type Outgoing_Deserialize = {
+	text: string,
+	/**
+	 *  What the conversation shows in place of the text, if that differs: a large pasted
+	 *  text goes to Claude Code in full but is shown as a short placeholder.
+	 */
+	shownText?: string | null,
+	images: ImageAttachment[],
+	/**  The pasted texts whose placeholders stand in `shown_text`. */
+	pastes: PastedPart[],
+};
+
+/**
+ *  A message on its way to Claude Code: the text and the images that go along. The composer
+ *  hands it over like this, and gets it back like this if the user edits it while it waits.
+ */
+export type Outgoing_Serialize = {
+	text: string,
+	/**
+	 *  What the conversation shows in place of the text, if that differs: a large pasted
+	 *  text goes to Claude Code in full but is shown as a short placeholder.
+	 */
+	shownText: string | null,
+	images: ImageAttachment[],
+	/**  The pasted texts whose placeholders stand in `shown_text`. */
+	pastes: PastedPart[],
+};
+
+/**
+ *  A large text that was pasted into a message. Claude Code gets it in full; the placeholder
+ *  stands for it where the user writes and reads.
+ */
+export type PastedPart = {
+	/**  Tells the pasted texts of one message apart. */
+	number: number,
+	placeholder: string,
+	text: string,
 };
 
 /**  Why an embedded file could not be taken out of a PDF. */

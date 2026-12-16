@@ -1,8 +1,8 @@
 <script lang="ts">
   // The messages that wait until Claude is done, at the end of the conversation (spec 0003,
-  // W1 to W11). Each can be edited and taken back; more than one can be put into another
+  // W1 to W13). Each can be edited and taken back; more than one can be put into another
   // order, by dragging the handle or with the arrow keys on it.
-  import { tick } from 'svelte';
+  import { tick, type Snippet } from 'svelte';
   import type { Translate } from './i18n';
   import { insertionIndex, positionAfterMove } from './projectDrag';
 
@@ -12,10 +12,8 @@
     onWithdraw,
     onMove,
     edited,
-    editedText = $bindable(),
     onEdit,
-    onSave,
-    onLeave,
+    editor,
   }: {
     messages: string[];
     t: Translate;
@@ -24,11 +22,9 @@
     onMove: (index: number, text: string, to: number) => Promise<void>;
     /** The place of the message that is being edited, or `null`. */
     edited: number | null;
-    /** What the user made of it so far. */
-    editedText: string;
     onEdit: (index: number, text: string) => void;
-    onSave: () => void;
-    onLeave: () => void;
+    /** The field that stands in the place of that message. */
+    editor: Snippet;
   } = $props();
 
   let list = $state<HTMLDivElement>();
@@ -92,25 +88,12 @@
     rows()[to]?.querySelector<HTMLElement>('.handle')?.focus();
   }
 
-  const blank = $derived(editedText.trim() === '');
+  /** The text of the message, and how many images go along with it. */
+  function parts(message: string): { text: string; images: number } {
+    const marks = /(?:^|\n)\[Image #1\](?: \[Image #\d+\])*$/.exec(message);
+    if (marks === null) return { text: message, images: 0 };
 
-  // As in the field to write in: Enter is done, Shift+Enter makes a new line.
-  function onEditKeydown(event: KeyboardEvent) {
-    if (event.isComposing) return;
-
-    if (event.key === 'Escape') {
-      event.stopPropagation();
-      onLeave();
-    }
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      if (!blank) onSave();
-    }
-  }
-
-  function startWriting(field: HTMLTextAreaElement) {
-    field.focus();
-    field.setSelectionRange(field.value.length, field.value.length);
+    return { text: message.slice(0, marks.index), images: marks[0].split('#').length - 1 };
   }
 
   /** Whether the dragged message would land somewhere else than where it stands. */
@@ -119,7 +102,8 @@
 
 <div class="queue" bind:this={list}>
   <!-- The edited one keeps its field, and the caret in it, when one before it leaves. -->
-  {#each messages as text, index (index === edited ? 'edited' : index)}
+  {#each messages as message, index (index === edited ? 'edited' : index)}
+    {@const { text, images } = parts(message)}
     <div
       class="message"
       class:edited={index === edited}
@@ -128,56 +112,86 @@
       class:after={moves && drag?.before === messages.length && index === messages.length - 1}
     >
       {#if index === edited}
-        <!-- The text behind the field makes it as large as what is written in it. -->
-        <div class="writing" data-text={editedText}>
-          <textarea
-            rows="1"
-            aria-label={t('console.edit_queued_field')}
-            bind:value={editedText}
-            onkeydown={onEditKeydown}
-            {@attach startWriting}></textarea>
-        </div>
+        {@render editor()}
       {:else}
-        {text}
-      {/if}
-      <span class="hint">
-        {#if messages.length > 1 && index !== edited}
-          <button
-            type="button"
-            class="handle"
-            title={t('console.move_queued')}
-            aria-label={t('console.move_queued')}
-            onpointerdown={(event) => startDrag(event, index)}
-            onpointermove={followDrag}
-            onpointerup={endDrag}
-            onpointercancel={() => (drag = null)}
-            onkeydown={(event) => void onKeydown(event, index, text)}
-          >
-            <svg aria-hidden="true" width="8" height="12" viewBox="0 0 8 12" fill="currentColor">
-              <circle cx="2" cy="2" r="1.1" /><circle cx="6" cy="2" r="1.1" />
-              <circle cx="2" cy="6" r="1.1" /><circle cx="6" cy="6" r="1.1" />
-              <circle cx="2" cy="10" r="1.1" /><circle cx="6" cy="10" r="1.1" />
-            </svg>
-          </button>
-        {/if}
-        {#if index === edited}
-          <span>{t('console.edit_queued_hint')}</span>
-          <button type="button" class="action" disabled={blank} onclick={onSave}>
-            {t('console.save_queued')}
-          </button>
-          <button type="button" class="action" onclick={onLeave}>{t('dialog.cancel')}</button>
-        {:else}
-          <span>{t('console.queued')}</span>
-          {#if edited === null}
-            <button type="button" class="action" onclick={() => onEdit(index, text)}>
-              {t('console.edit_queued')}
+        <span class="hint">
+          {#if messages.length > 1}
+            <button
+              type="button"
+              class="handle"
+              title={t('console.move_queued')}
+              aria-label={t('console.move_queued')}
+              onpointerdown={(event) => startDrag(event, index)}
+              onpointermove={followDrag}
+              onpointerup={endDrag}
+              onpointercancel={() => (drag = null)}
+              onkeydown={(event) => void onKeydown(event, index, message)}
+            >
+              <svg aria-hidden="true" width="8" height="12" viewBox="0 0 8 12" fill="currentColor">
+                <circle cx="2" cy="2" r="1.1" /><circle cx="6" cy="2" r="1.1" />
+                <circle cx="2" cy="6" r="1.1" /><circle cx="6" cy="6" r="1.1" />
+                <circle cx="2" cy="10" r="1.1" /><circle cx="6" cy="10" r="1.1" />
+              </svg>
             </button>
           {/if}
-          <button type="button" class="action" onclick={() => onWithdraw(index, text)}>
-            {t('console.withdraw_queued')}
-          </button>
+          <svg
+            class="clock"
+            aria-hidden="true"
+            width="12"
+            height="12"
+            viewBox="0 0 12 12"
+            fill="none"
+          >
+            <circle cx="6" cy="6" r="4.9" stroke="currentColor" stroke-width="1.2" />
+            <path d="M6 3.2V6l1.9 1.3" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+          <span>{t('console.queued')}</span>
+          <span class="actions">
+            {#if edited === null}
+              <button
+                type="button"
+                title={t('console.edit_queued')}
+                aria-label={t('console.edit_queued')}
+                onclick={() => onEdit(index, message)}
+              >
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path
+                    d="M2 12l.6-2.8L9.4 2.4l2.2 2.2-6.8 6.8z"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                  />
+                </svg>
+              </button>
+            {/if}
+            <button
+              type="button"
+              class="withdraw"
+              title={t('console.withdraw_queued')}
+              aria-label={t('console.withdraw_queued')}
+              onclick={() => onWithdraw(index, message)}
+            >
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.3" />
+              </svg>
+            </button>
+          </span>
+        </span>
+        {#if text !== ''}<div class="text">{text}</div>{/if}
+        {#if images > 0}
+          <div class="images">
+            {#each { length: images } as _, position (position)}
+              <span class="image">
+                <svg aria-hidden="true" width="13" height="11" viewBox="0 0 13 11" fill="none">
+                  <rect x=".6" y=".6" width="11.8" height="9.8" rx="1.6" stroke="currentColor" />
+                  <path d="M1.5 8.5l3-3 2.2 2.2 1.8-1.7 3 2.5" stroke="currentColor" />
+                  <circle cx="8.8" cy="3.4" r=".9" fill="currentColor" />
+                </svg>
+                {t('console.attachment.image', { number: `${position + 1}` })}
+              </span>
+            {/each}
+          </div>
         {/if}
-      </span>
+      {/if}
     </div>
   {/each}
 </div>
@@ -193,58 +207,51 @@
   .message {
     position: relative;
     max-width: var(--conversation-width);
-    padding: 8px 14px;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    color: var(--color-text-strong);
-    background: linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
-      color-mix(in srgb, var(--color-brand-secondary-end) 20%, transparent)
-    );
+    padding: 6px 14px 10px;
+    background: color-mix(in srgb, var(--color-brand-secondary) 12%, transparent);
     border: 1px dashed color-mix(in srgb, var(--color-brand-secondary) 60%, transparent);
     border-radius: 10px 10px 2px 10px;
-    opacity: 0.6;
+    transition:
+      background 150ms,
+      border-color 150ms;
   }
 
+  .message:hover {
+    background: color-mix(in srgb, var(--color-brand-secondary) 20%, transparent);
+    border-color: var(--color-brand-secondary);
+  }
+
+  /* The field brings a frame of its own. */
   .message.edited {
-    min-width: min(420px, 100%);
-    white-space: normal;
-    border-style: solid;
-    opacity: 1;
-  }
-
-  .writing {
-    display: grid;
-  }
-
-  .writing::after {
-    visibility: hidden;
-    content: attr(data-text) ' ';
-  }
-
-  .writing::after,
-  textarea {
-    grid-area: 1 / 1;
-    min-width: 0;
+    width: 100%;
     padding: 0;
-    font: inherit;
+    background: none;
+    border: 0;
+  }
+
+  .text {
+    color: var(--color-text-normal);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
   }
 
-  textarea {
-    overflow: hidden;
-    color: inherit;
-    resize: none;
-    background: none;
-    border: 0;
-    outline: none;
+  .images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
   }
 
-  button:disabled {
-    cursor: default;
-    opacity: 0.4;
+  .image {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 1px 9px;
+    font-size: 12px;
+    color: var(--color-text-normal);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 999px;
   }
 
   .message.dragged {
@@ -274,11 +281,44 @@
 
   .hint {
     display: flex;
-    gap: 10px;
+    gap: 7px;
     align-items: center;
-    margin-top: 4px;
-    font-size: 11px;
+    min-height: 24px;
+    margin-bottom: 2px;
+    font-size: 11.5px;
     color: var(--color-text-muted);
+  }
+
+  .clock {
+    flex: none;
+    color: var(--color-brand-secondary-end);
+  }
+
+  .actions {
+    display: flex;
+    gap: 2px;
+    margin-right: -6px;
+    margin-left: auto;
+    padding-left: 14px;
+  }
+
+  .actions button {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+  }
+
+  .actions button:hover,
+  .actions button:focus-visible {
+    background: color-mix(in srgb, var(--color-brand-secondary) 30%, transparent);
+  }
+
+  .actions .withdraw:hover,
+  .actions .withdraw:focus-visible {
+    color: var(--color-feedback-error);
+    background: color-mix(in srgb, var(--color-feedback-error) 18%, transparent);
   }
 
   button {
@@ -309,15 +349,5 @@
 
   .handle:active {
     cursor: grabbing;
-  }
-
-  /* What can be done with a message that waits: plain until it is pointed at. */
-  .action {
-    text-decoration: underline dotted;
-  }
-
-  .action:hover,
-  .action:focus-visible {
-    text-decoration-style: solid;
   }
 </style>

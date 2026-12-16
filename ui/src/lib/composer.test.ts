@@ -276,9 +276,12 @@ describe('the example bridge as the composer needs it', () => {
   it('shows a mark for each image and the placeholder instead of the pasted text', async () => {
     const bridge: Bridge = createExampleBridge();
 
-    await bridge.sendComposedMessage(SESSION, 'full text', 'short', [
-      { mediaType: 'image/png', data: 'AAAA' },
-    ]);
+    await bridge.sendComposedMessage(SESSION, {
+      text: 'full text',
+      shownText: 'short',
+      images: [{ mediaType: 'image/png', data: 'AAAA' }],
+      pastes: [],
+    });
 
     const conversation = (await bridge.loadConversation(SESSION)) ?? [];
     const sent = conversation[conversation.length - 2];

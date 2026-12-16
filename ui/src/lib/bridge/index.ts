@@ -26,7 +26,7 @@ import type {
   Locale,
   Release,
   SpeechModel,
-  ImageAttachment,
+  Outgoing,
   Favorite,
   Template,
   SlashCommand,
@@ -86,6 +86,7 @@ export type {
   EngineProblem,
   AttachmentError,
   ImageAttachment,
+  Outgoing,
   SendError,
   Favorite,
   FavoriteError,
@@ -334,11 +335,15 @@ export interface Bridge {
   /**
    * The user edits the `index`-th message that waits, if it is still the one with the text
    * `shown`. The session names it as `edited` then, and it is not sent meanwhile, nor are
-   * those behind it. Rejects with a `SessionError`.
+   * those behind it. Gives all of the message, or `null` if it no longer waits there. Rejects
+   * with a `SessionError`.
    */
-  editQueued(sessionId: string, index: number, shown: string): Promise<void>;
-  /** Gives the message that is being edited its new text. Rejects with a `SessionError`. */
-  saveQueued(sessionId: string, text: string): Promise<void>;
+  editQueued(sessionId: string, index: number, shown: string): Promise<Outgoing | null>;
+  /**
+   * Puts what the user made of the message that is being edited in its place. Rejects with a
+   * `SendError`.
+   */
+  saveQueued(sessionId: string, message: Outgoing): Promise<void>;
   /** Gives up editing: the message stays as it was. Rejects with a `SessionError`. */
   leaveQueued(sessionId: string): Promise<void>;
   /**
@@ -432,15 +437,10 @@ export interface Bridge {
   sendMessage(sessionId: string, text: string): Promise<void>;
   /**
    * Sends a message as the composer put it together: with images (then the text can be
-   * blank), or with a large pasted text, of which the conversation shows `shown` only.
+   * blank), or with a large pasted text, for which the conversation shows a placeholder.
    * Rejects with a `SendError`.
    */
-  sendComposedMessage(
-    sessionId: string,
-    text: string,
-    shown: string | null,
-    images: ImageAttachment[],
-  ): Promise<void>;
+  sendComposedMessage(sessionId: string, message: Outgoing): Promise<void>;
   /**
    * Resolves if an image of this kind and size can be added to a message that already has
    * `already` images. Rejects with an `AttachmentError`.
@@ -622,11 +622,9 @@ const tauriBridge: Bridge = {
   moveQueued: async (sessionId, index, shown, to) => {
     await commands.moveQueued(sessionId, index, shown, to);
   },
-  editQueued: async (sessionId, index, shown) => {
-    await commands.editQueued(sessionId, index, shown);
-  },
-  saveQueued: async (sessionId, text) => {
-    await commands.saveQueued(sessionId, text);
+  editQueued: (sessionId, index, shown) => commands.editQueued(sessionId, index, shown),
+  saveQueued: async (sessionId, message) => {
+    await commands.saveQueued(sessionId, message);
   },
   leaveQueued: async (sessionId) => {
     await commands.leaveQueued(sessionId);
@@ -664,8 +662,8 @@ const tauriBridge: Bridge = {
   sendMessage: async (sessionId, text) => {
     await commands.sendMessage(sessionId, text);
   },
-  sendComposedMessage: async (sessionId, text, shown, images) => {
-    await commands.sendComposedMessage(sessionId, text, shown, images);
+  sendComposedMessage: async (sessionId, message) => {
+    await commands.sendComposedMessage(sessionId, message);
   },
   checkImage: async (mediaType, bytes, already) => {
     await commands.checkImage(mediaType, bytes, already);

@@ -14,7 +14,7 @@ use tower_core::Core;
 use tower_core::accounts::{Account, AccountError};
 use tower_core::api::AppShell;
 use tower_core::browser::{LinkSettings, LinkSettingsError, LinkSetup};
-use tower_core::composer::{AttachmentError, ImageAttachment, SendError};
+use tower_core::composer::{AttachmentError, Outgoing, SendError};
 use tower_core::conversation::Entry;
 use tower_core::dictation::{
     Dictated, DictationError, DictationSetup, ModelError, NotStored, Release, SpeechModel,
@@ -945,8 +945,8 @@ pub fn move_queued(
     core.move_queued(&session_id, index as usize, &shown, to as usize)
 }
 
-/// The user edits a message that waits for the end of the turn, if it still waits. It is not
-/// sent meanwhile, nor are those behind it.
+/// The user edits a message that waits for the end of the turn, if it still waits, and gets
+/// all of it. It is not sent meanwhile, nor are those behind it.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
@@ -955,20 +955,20 @@ pub fn edit_queued(
     session_id: String,
     index: u32,
     shown: String,
-) -> Result<(), SessionError> {
+) -> Result<Option<Outgoing>, SessionError> {
     core.edit_queued(&session_id, index as usize, &shown)
 }
 
-/// Gives the message that is being edited its new text.
+/// Puts what the user made of the message that is being edited in its place.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
 pub fn save_queued(
     core: State<'_, Core>,
     session_id: String,
-    text: String,
-) -> Result<(), SessionError> {
-    core.save_queued(&session_id, &text)
+    message: Outgoing,
+) -> Result<(), SendError> {
+    core.save_queued(&session_id, message)
 }
 
 /// Gives up editing a message that waits: it stays as it was.
@@ -1109,18 +1109,16 @@ fn zoom_in_range(factor: f64) -> f64 {
 }
 
 /// Sends a message as the composer put it together: with images (then the text can be
-/// blank), or with a large pasted text that the conversation shows as `shown` only.
+/// blank), or with a large pasted text that the conversation shows as a placeholder.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
 pub fn send_composed_message(
     core: State<'_, Core>,
     session_id: String,
-    text: String,
-    shown: Option<String>,
-    images: Vec<ImageAttachment>,
+    message: Outgoing,
 ) -> Result<(), SendError> {
-    core.send_composed_message(&session_id, &text, shown, images)
+    core.send_composed_message(&session_id, message)
 }
 
 /// Says whether an image of this kind and size can be added to a message that already has

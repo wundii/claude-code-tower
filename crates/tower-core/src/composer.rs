@@ -18,7 +18,7 @@ pub const MOST_IMAGES: u32 = 10;
 const IMAGE_TYPES: [&str; 4] = ["image/png", "image/jpeg", "image/gif", "image/webp"];
 
 /// An image that goes along with a message.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ImageAttachment {
     /// E.g. `image/png`.
@@ -109,14 +109,28 @@ fn decoded_bytes(data: &str) -> Option<u32> {
     u32::try_from(data.len() / 4 * 3 - padding).ok()
 }
 
-/// A message on its way to Claude Code: the text and the images that go along.
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// A large text that was pasted into a message. Claude Code gets it in full; the placeholder
+/// stands for it where the user writes and reads.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct PastedPart {
+    /// Tells the pasted texts of one message apart.
+    pub number: u32,
+    pub placeholder: String,
+    pub text: String,
+}
+
+/// A message on its way to Claude Code: the text and the images that go along. The composer
+/// hands it over like this, and gets it back like this if the user edits it while it waits.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub struct Outgoing {
     pub text: String,
     /// What the conversation shows in place of the text, if that differs: a large pasted
     /// text goes to Claude Code in full but is shown as a short placeholder.
     pub shown_text: Option<String>,
     pub images: Vec<ImageAttachment>,
+    /// The pasted texts whose placeholders stand in `shown_text`.
+    pub pastes: Vec<PastedPart>,
 }
 
 impl Outgoing {
@@ -126,15 +140,15 @@ impl Outgoing {
             text: text.to_string(),
             shown_text: None,
             images: Vec::new(),
+            pastes: Vec::new(),
         }
     }
 
-    /// A message as the composer hands it over. A blank `shown_text` counts as none.
-    pub fn composed(text: &str, shown_text: Option<String>, images: Vec<ImageAttachment>) -> Self {
+    /// A text with the images that go along.
+    pub fn with_images(text: &str, images: Vec<ImageAttachment>) -> Self {
         Self {
-            text: text.to_string(),
-            shown_text: shown_text.filter(|shown| !shown.trim().is_empty()),
             images,
+            ..Self::text(text)
         }
     }
 
@@ -145,7 +159,11 @@ impl Outgoing {
 
     /// The message as the conversation shows it: the text and a mark for each image.
     pub fn shown(&self) -> String {
-        let text = self.shown_text.as_deref().unwrap_or(&self.text);
+        let text = self
+            .shown_text
+            .as_deref()
+            .filter(|shown| !shown.trim().is_empty())
+            .unwrap_or(&self.text);
 
         shown_with_images(text, self.images.len())
     }
@@ -310,7 +328,7 @@ mod tests {
 
     #[test]
     fn a_message_with_an_image_goes_as_blocks_the_text_first() {
-        let message = Outgoing::composed("Which colour?", None, vec![image("image/png", PIXEL)]);
+        let message = Outgoing::with_images("Which colour?", vec![image("image/png", PIXEL)]);
 
         let line: Value = serde_json::from_str(&message.line()).unwrap();
 
@@ -326,7 +344,7 @@ mod tests {
 
     #[test]
     fn an_image_without_text_goes_alone() {
-        let message = Outgoing::composed("  ", None, vec![image("image/jpeg", PIXEL)]);
+        let message = Outgoing::with_images("  ", vec![image("image/jpeg", PIXEL)]);
 
         let line: Value = serde_json::from_str(&message.line()).unwrap();
 
@@ -339,8 +357,8 @@ mod tests {
     fn the_conversation_shows_a_mark_for_each_image() {
         let both = vec![image("image/png", PIXEL), image("image/png", PIXEL)];
 
-        let with_text = Outgoing::composed("Look at these\n", None, both.clone());
-        let alone = Outgoing::composed("", None, both);
+        let with_text = Outgoing::with_images("Look at these\n", both.clone());
+        let alone = Outgoing::with_images("", both);
 
         assert_eq!(with_text.shown(), "Look at these\n[Image #1] [Image #2]");
         assert_eq!(alone.shown(), "[Image #1] [Image #2]");
@@ -349,11 +367,13 @@ mod tests {
 
     #[test]
     fn a_large_pasted_text_goes_in_full_but_is_shown_as_its_placeholder() {
-        let message = Outgoing::composed(
-            "Read this: line one\nline two",
-            Some("Read this: [Pasted text #1]".to_string()),
-            vec![image("image/png", PIXEL)],
-        );
+        let message = Outgoing {
+            shown_text: Some("Read this: [Pasted text #1]".to_string()),
+            ..Outgoing::with_images(
+                "Read this: line one\nline two",
+                vec![image("image/png", PIXEL)],
+            )
+        };
 
         let line: Value = serde_json::from_str(&message.line()).unwrap();
 
@@ -366,7 +386,10 @@ mod tests {
 
     #[test]
     fn a_blank_text_to_show_counts_as_none() {
-        let message = Outgoing::composed("Hello", Some("  ".to_string()), Vec::new());
+        let message = Outgoing {
+            shown_text: Some("  ".to_string()),
+            ..Outgoing::text("Hello")
+        };
 
         assert_eq!(message.shown(), "Hello");
     }
