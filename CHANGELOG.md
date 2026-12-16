@@ -12,6 +12,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: PDFs öffnen im Datei-Betrachter mit allen Seiten, Zoom, markierbarem Text und Links; darin gespeicherte Dateien wie die XML einer E-Rechnung lassen sich ansehen, speichern oder mit einem Programm öffnen
 - feat: Wartende Nachrichten lassen sich bearbeiten wie im Eingabefeld: mit Bildern, großen eingefügten Texten als Platzhalter, Vorlagen, früheren Eingaben, Befehlen und Strg+Z; sie sind neu gestaltet und haben Symbole
 - feat: Die Reiter der Session stehen in neuer Reihenfolge: Unterhaltung, Dateien, Befehle, Timeline, Favoriten
+- fix: Meldet Claude Code nach einer fertigen Antwort einen Fehler, wiederholt Tower nicht mehr die ganze Antwort als Fehlermeldung, sondern nennt den Grund oder schweigt
 
 ## [0.12.0] - 2026-12-16
 

@@ -416,13 +416,25 @@ impl Conversation {
     /// position of the first entry that changed.
     fn turn_ended(&mut self, error: Option<&str>) -> Option<usize> {
         let changed = self.settle(ToolOutcome::Succeeded);
-        let added = error.map(|reason| {
-            self.push(Entry::Notice {
-                notice: Notice::turn_failed(reason.to_string()),
+        let notice = error.map(|reason| Notice::turn_failed(reason.to_string()));
+        // A reason that is only the last answer again tells nothing new: the answer is there
+        // already. Seen 2026-12-16 after an answer that had ended well. Logging in again is told
+        // even so, as it comes with the command that does it.
+        let added = notice
+            .filter(|notice| {
+                !matches!(notice, Notice::TurnFailed { reason } if self.is_last_answer(reason))
             })
-        });
+            .map(|notice| self.push(Entry::Notice { notice }));
 
         changed.or(added)
+    }
+
+    /// Whether the text is that of the last answer, apart from space around it.
+    fn is_last_answer(&self, text: &str) -> bool {
+        self.entries.iter().rev().find_map(|entry| match entry {
+            Entry::Assistant { text: answer, .. } => Some(answer.trim() == text.trim()),
+            _ => None,
+        }) == Some(true)
     }
 
     /// Says that Claude Code did not change to the permission mode. Returns the position.
@@ -1201,6 +1213,37 @@ mod tests {
                 notice: Notice::Compacted { summary: None }
             }
         );
+    }
+
+    #[test]
+    fn a_failure_that_only_repeats_the_last_answer_leaves_no_notice() {
+        let mut conversation = Conversation::default();
+        conversation.apply(&text("Here is the plan.\n\nWhich one?"));
+
+        let changed = conversation.apply(&StreamEvent::TurnEnded {
+            error: Some("Here is the plan.\n\nWhich one?\n".to_string()),
+        });
+
+        assert_eq!(changed, None);
+        assert_eq!(conversation.entries().len(), 1);
+    }
+
+    #[test]
+    fn a_failure_that_repeats_the_last_answer_still_asks_to_log_in() {
+        let expired = "OAuth token has expired";
+        let mut conversation = Conversation::default();
+        conversation.apply(&text(expired));
+
+        conversation.apply(&StreamEvent::TurnEnded {
+            error: Some(expired.to_string()),
+        });
+
+        assert!(matches!(
+            conversation.entries().last(),
+            Some(Entry::Notice {
+                notice: Notice::LoginNeeded { .. }
+            })
+        ));
     }
 
     #[test]

@@ -424,14 +424,33 @@ fn turn_ended(entry: &Value) -> StreamEvent {
     }
 
     let failed = entry["is_error"] == true;
-    let reason = entry["result"]
-        .as_str()
-        .or(entry["subtype"].as_str())
-        .unwrap_or("error");
 
     StreamEvent::TurnEnded {
-        error: failed.then(|| reason.to_string()),
+        error: failed.then(|| failure_reason(entry)),
     }
+}
+
+/// Why a turn failed. A result of another kind than `success` names it in `errors`; its
+/// `result`, if any, is not the reason. Otherwise `result` holds the text of the last answer,
+/// which is what Claude Code wrote in place of an answer when a request to the API failed.
+fn failure_reason(entry: &Value) -> String {
+    let subtype = entry["subtype"].as_str();
+    if let Some(subtype) = subtype.filter(|subtype| *subtype != "success") {
+        let errors: Vec<&str> = entry["errors"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .filter(|error| !error.trim().is_empty())
+            .collect();
+        return if errors.is_empty() {
+            subtype.to_string()
+        } else {
+            errors.join("\n")
+        };
+    }
+
+    entry["result"].as_str().unwrap_or("error").to_string()
 }
 
 #[cfg(test)]
@@ -448,6 +467,34 @@ mod tests {
 
         assert!(matches!(events[0], StreamEvent::Details(_)));
         assert_eq!(events[1], StreamEvent::TurnEnded { error: None });
+    }
+
+    #[test]
+    fn a_failed_result_that_is_no_success_names_its_errors_not_the_last_answer() {
+        let line = json!({"type": "result", "subtype": "error_during_execution", "is_error": true,
+            "result": "Here is the plan.", "errors": ["Stop hook failed", ""]})
+        .to_string();
+
+        assert_eq!(
+            parse(&line).last(),
+            Some(&StreamEvent::TurnEnded {
+                error: Some("Stop hook failed".to_string())
+            })
+        );
+    }
+
+    #[test]
+    fn a_failed_success_names_what_claude_code_wrote_in_place_of_an_answer() {
+        let line = json!({"type": "result", "subtype": "success", "is_error": true,
+            "result": "You've hit your limit"})
+        .to_string();
+
+        assert_eq!(
+            parse(&line).last(),
+            Some(&StreamEvent::TurnEnded {
+                error: Some("You've hit your limit".to_string())
+            })
+        );
     }
 
     #[test]
