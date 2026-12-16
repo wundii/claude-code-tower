@@ -5,9 +5,9 @@ import type { SessionsState } from './sessions.svelte';
 
 export const SESSION_VIEWS = [
   'conversation',
-  'timeline',
   'files',
   'commands',
+  'timeline',
   'favorites',
 ] as const;
 export type SessionView = (typeof SESSION_VIEWS)[number];

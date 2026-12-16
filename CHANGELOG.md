@@ -11,6 +11,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Liest oder schreibt Claude ein PDF, steht es mit seinen ersten Seiten und den eingebetteten Dateien in der Unterhaltung
 - feat: PDFs öffnen im Datei-Betrachter mit allen Seiten, Zoom, markierbarem Text und Links; darin gespeicherte Dateien wie die XML einer E-Rechnung lassen sich ansehen, speichern oder mit einem Programm öffnen
 - feat: Wartende Nachrichten lassen sich bearbeiten wie im Eingabefeld: mit Bildern, großen eingefügten Texten als Platzhalter, Vorlagen, früheren Eingaben, Befehlen und Strg+Z; sie sind neu gestaltet und haben Symbole
+- feat: Die Reiter der Session stehen in neuer Reihenfolge: Unterhaltung, Dateien, Befehle, Timeline, Favoriten
 
 ## [0.12.0] - 2026-12-16
 
