@@ -52,6 +52,25 @@
   }
 </script>
 
+{#snippet icon(rubric: Rubric)}
+  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+    {#if rubric === 'display'}
+      <rect x="1.5" y="2.5" width="13" height="9" rx="1.5" />
+      <path d="M5.5 14h5M8 11.5V14" />
+    {:else if rubric === 'dictation'}
+      <rect x="5.5" y="1.5" width="5" height="8" rx="2.5" />
+      <path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2" />
+    {:else if rubric === 'links'}
+      <path
+        d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.8 2.8 0 0 1 4 4L11 8.5M9 11.5l-1.2 1.2a2.8 2.8 0 0 1-4-4L5 7.5"
+      />
+    {:else}
+      <circle cx="8" cy="5.5" r="3" />
+      <path d="M2.5 14a5.5 5.5 0 0 1 11 0" />
+    {/if}
+  </svg>
+{/snippet}
+
 {#snippet content(rubric: Rubric)}
   {#if rubric === 'display'}
     <SettingsDisplay {textSize} {bashChanges} {gitLogSplit} {shows} {query} {t} />
@@ -73,16 +92,22 @@
   {onEscape}
 >
   {#snippet head()}
-    <input
-      type="text"
-      role="searchbox"
-      autocomplete="off"
-      spellcheck="false"
-      placeholder={t('settings.search')}
-      aria-label={t('settings.search')}
-      bind:this={field}
-      bind:value={settings.query}
-    />
+    <label class="find">
+      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none">
+        <circle cx="7" cy="7" r="4.5" />
+        <path d="M10.5 10.5L14 14" />
+      </svg>
+      <input
+        type="text"
+        role="searchbox"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={t('settings.search')}
+        aria-label={t('settings.search')}
+        bind:this={field}
+        bind:value={settings.query}
+      />
+    </label>
   {/snippet}
 
   <div class="columns">
@@ -93,6 +118,7 @@
           aria-current={!searching && rubric === settings.rubric}
           onclick={() => settings.go(rubric)}
         >
+          {@render icon(rubric)}
           {t(title)}
         </button>
       {/each}
@@ -111,21 +137,39 @@
 </DialogFrame>
 
 <style>
-  input {
-    width: 260px;
+  /* Only the line to write on, as in the search of the other dialogs: it turns pink while
+     the keyboard is in it. */
+  .find {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 280px;
     min-width: 0;
-    height: 32px;
-    padding: 0 12px;
-    font: inherit;
-    font-size: 13px;
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    height: 34px;
+    border-bottom: 2px solid var(--color-surface-line-strong);
+    transition: border-color 150ms;
   }
 
-  input:focus {
-    border-color: var(--color-brand-secondary);
+  .find:focus-within {
+    border-color: var(--color-brand-primary);
+  }
+
+  .find svg {
+    flex: none;
+    stroke: var(--color-text-faint);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--color-text-strong);
+    background: none;
+    border: 0;
     outline: none;
   }
 
@@ -139,18 +183,22 @@
     min-height: 0;
   }
 
+  /* The rubrics run from the colour line of the dialog: the picked one glows from there. */
   nav {
     flex: 0 0 196px;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 12px 10px;
+    padding: 12px 10px 12px 0;
     background: var(--color-surface-chrome);
     border-right: 1px solid var(--color-surface-line);
   }
 
   nav button {
-    padding: 8px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 12px 8px 20px;
     font: inherit;
     font-size: 14px;
     font-weight: 500;
@@ -159,7 +207,15 @@
     cursor: pointer;
     background: none;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  nav svg {
+    flex: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   nav button:hover {
@@ -169,8 +225,15 @@
 
   nav button[aria-current='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) 24%, transparent);
-    box-shadow: inset 3px 0 var(--color-brand-primary);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-brand-primary) 24%, transparent),
+      transparent 90%
+    );
+  }
+
+  nav button[aria-current='true'] svg {
+    color: var(--color-brand-primary);
   }
 
   .page {
