@@ -1199,11 +1199,13 @@
     align-self: flex-end;
     max-width: var(--conversation-width);
     padding: 8px 16px 6px 14px;
-    background: linear-gradient(
-      270deg,
-      color-mix(in srgb, var(--color-brand-primary) 10%, transparent),
-      transparent 70%
-    );
+    background:
+      linear-gradient(
+        270deg,
+        color-mix(in srgb, var(--color-brand-primary) 10%, transparent),
+        transparent 70%
+      ),
+      color-mix(in srgb, var(--color-surface-hover) 50%, transparent);
     border: 1px solid var(--color-surface-line-strong);
     border-right: 0;
     border-radius: 10px 0 0 10px;
