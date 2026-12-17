@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-17
+
 - feat: Gesendete Nachrichten haben einen etwas helleren Hintergrund
 - feat: Im Git-Log lässt sich ein Branch auschecken, auch einer vom Remote, ohne Änderungen zu überschreiben
 - feat: Die Knöpfe für Pull und Push an einem Branch im Git-Log erscheinen nur, wenn es etwas zu pullen oder zu pushen gibt
