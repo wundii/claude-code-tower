@@ -1576,6 +1576,22 @@ pub enum TextKey {
     GitLogRemotePullAtWork,
     #[serde(rename = "git_log.remote.pull_yes")]
     GitLogRemotePullYes,
+    #[serde(rename = "git_log.remote.checkout")]
+    GitLogRemoteCheckout,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.remote.checkout_branch")]
+    GitLogRemoteCheckoutBranch,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.remote.checking_out")]
+    GitLogRemoteCheckingOut,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.remote.checked_out")]
+    GitLogRemoteCheckedOut,
+    /// Takes `{branch}` and `{target}`.
+    #[serde(rename = "git_log.remote.checked_out_new")]
+    GitLogRemoteCheckedOutNew,
+    #[serde(rename = "git_log.remote.checkout_at_work")]
+    GitLogRemoteCheckoutAtWork,
     #[serde(rename = "git_log.remote.push_yes")]
     GitLogRemotePushYes,
     #[serde(rename = "git_log.remote.push_to")]
@@ -1608,6 +1624,9 @@ pub enum TextKey {
     /// Takes `{branch}`.
     #[serde(rename = "git_log.problem.push")]
     GitLogProblemPush,
+    /// Takes `{branch}`.
+    #[serde(rename = "git_log.problem.checkout")]
+    GitLogProblemCheckout,
     #[serde(rename = "git_log.problem.busy")]
     GitLogProblemBusy,
     /// Takes `{branch}`.
@@ -1624,6 +1643,9 @@ pub enum TextKey {
     /// Takes `{files}`.
     #[serde(rename = "git_log.problem.in_the_way")]
     GitLogProblemInTheWay,
+    /// Takes `{files}`.
+    #[serde(rename = "git_log.problem.in_the_way_checkout")]
+    GitLogProblemInTheWayCheckout,
     /// Takes `{branch}` and `{path}`.
     #[serde(rename = "git_log.problem.other_worktree")]
     GitLogProblemOtherWorktree,
@@ -1691,7 +1713,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 754] = [
+    pub const ALL: [TextKey; 762] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2398,6 +2420,12 @@ impl TextKey {
         TextKey::GitLogRemotePullCurrent,
         TextKey::GitLogRemotePullAtWork,
         TextKey::GitLogRemotePullYes,
+        TextKey::GitLogRemoteCheckout,
+        TextKey::GitLogRemoteCheckoutBranch,
+        TextKey::GitLogRemoteCheckingOut,
+        TextKey::GitLogRemoteCheckedOut,
+        TextKey::GitLogRemoteCheckedOutNew,
+        TextKey::GitLogRemoteCheckoutAtWork,
         TextKey::GitLogRemotePushYes,
         TextKey::GitLogRemotePushTo,
         TextKey::GitLogRemotePushFollows,
@@ -2411,12 +2439,14 @@ impl TextKey {
         TextKey::GitLogProblemFetch,
         TextKey::GitLogProblemPull,
         TextKey::GitLogProblemPush,
+        TextKey::GitLogProblemCheckout,
         TextKey::GitLogProblemBusy,
         TextKey::GitLogProblemBranchGone,
         TextKey::GitLogProblemNoUpstream,
         TextKey::GitLogProblemNoRemote,
         TextKey::GitLogProblemDiverged,
         TextKey::GitLogProblemInTheWay,
+        TextKey::GitLogProblemInTheWayCheckout,
         TextKey::GitLogProblemOtherWorktree,
         TextKey::GitLogProblemChanged,
         TextKey::GitLogProblemBehind,
@@ -3160,6 +3190,12 @@ impl TextKey {
             TextKey::GitLogRemotePullCurrent => "git_log.remote.pull_current",
             TextKey::GitLogRemotePullAtWork => "git_log.remote.pull_at_work",
             TextKey::GitLogRemotePullYes => "git_log.remote.pull_yes",
+            TextKey::GitLogRemoteCheckout => "git_log.remote.checkout",
+            TextKey::GitLogRemoteCheckoutBranch => "git_log.remote.checkout_branch",
+            TextKey::GitLogRemoteCheckingOut => "git_log.remote.checking_out",
+            TextKey::GitLogRemoteCheckedOut => "git_log.remote.checked_out",
+            TextKey::GitLogRemoteCheckedOutNew => "git_log.remote.checked_out_new",
+            TextKey::GitLogRemoteCheckoutAtWork => "git_log.remote.checkout_at_work",
             TextKey::GitLogRemotePushYes => "git_log.remote.push_yes",
             TextKey::GitLogRemotePushTo => "git_log.remote.push_to",
             TextKey::GitLogRemotePushFollows => "git_log.remote.push_follows",
@@ -3173,12 +3209,14 @@ impl TextKey {
             TextKey::GitLogProblemFetch => "git_log.problem.fetch",
             TextKey::GitLogProblemPull => "git_log.problem.pull",
             TextKey::GitLogProblemPush => "git_log.problem.push",
+            TextKey::GitLogProblemCheckout => "git_log.problem.checkout",
             TextKey::GitLogProblemBusy => "git_log.problem.busy",
             TextKey::GitLogProblemBranchGone => "git_log.problem.branch_gone",
             TextKey::GitLogProblemNoUpstream => "git_log.problem.no_upstream",
             TextKey::GitLogProblemNoRemote => "git_log.problem.no_remote",
             TextKey::GitLogProblemDiverged => "git_log.problem.diverged",
             TextKey::GitLogProblemInTheWay => "git_log.problem.in_the_way",
+            TextKey::GitLogProblemInTheWayCheckout => "git_log.problem.in_the_way_checkout",
             TextKey::GitLogProblemOtherWorktree => "git_log.problem.other_worktree",
             TextKey::GitLogProblemChanged => "git_log.problem.changed",
             TextKey::GitLogProblemBehind => "git_log.problem.behind",

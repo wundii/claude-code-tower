@@ -7,6 +7,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - feat: Gesendete Nachrichten haben einen etwas helleren Hintergrund
+- feat: Im Git-Log lässt sich ein Branch auschecken, auch einer vom Remote, ohne Änderungen zu überschreiben
 
 ## [0.15.0] - 2026-12-17
 

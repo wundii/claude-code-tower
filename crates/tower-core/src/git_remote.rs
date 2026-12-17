@@ -1,6 +1,6 @@
-//! Fetch, pull and push (ADR 0016 and spec 0021, H1 to U5), each only in a way that can lose
-//! nothing: a pull is a fast-forward or nothing, a push never uses force, and changes that
-//! are not committed are never touched.
+//! Fetch, pull, push and checkout (ADR 0016 and spec 0021, H1 to U5, K1 to K4), each only in
+//! a way that can lose nothing: a pull is a fast-forward or nothing, a push never uses force,
+//! a checkout does not overwrite, and changes that are not committed are never thrown away.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -97,6 +97,15 @@ pub struct Fetched {
 pub struct Pulled {
     /// How many commits the branch went forward. 0 if there was nothing new.
     pub commits: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct CheckedOut {
+    /// The local branch that is checked out now.
+    pub branch: String,
+    /// It was made just now, to follow the remote branch that was chosen.
+    pub created: bool,
 }
 
 /// What a push would do.
@@ -323,6 +332,77 @@ pub fn pull(
     Ok(Pulled {
         commits: found.behind,
     })
+}
+
+/// Checks out a branch, given by its id (K1 to K4). For a branch of a remote that is the
+/// local branch of the same name, made to follow it if there is none yet. Changes that are
+/// not committed go along; if one of them, or a file Git ignores, would be overwritten,
+/// nothing changes.
+///
+/// # Errors
+///
+/// Fails without having changed anything.
+pub fn checkout(
+    git: &dyn GitRunner,
+    folder: &Path,
+    id: &str,
+    stop: &AtomicBool,
+) -> Result<CheckedOut, RemoteError> {
+    let all = all_refs(git, folder)?;
+    let chosen = all
+        .refs
+        .iter()
+        .find(|found| found.id == id && found.kind != GitRefKind::Tag)
+        .ok_or(RemoteProblem::BranchGone)?;
+    let local = match chosen.kind {
+        GitRefKind::Remote => named(&all, &chosen.name).ok(),
+        _ => Some(chosen),
+    };
+
+    // Never a branch that is there already, and never a guess of Git's which remote is meant.
+    let (branch, created, arguments) = if let Some(local) = local {
+        if local.current {
+            return Ok(CheckedOut {
+                branch: local.name.clone(),
+                created: false,
+            });
+        }
+        if let Some(path) = worktree_of(git, folder, &local.id) {
+            return Err(RemoteProblem::OtherWorktree { path }.into());
+        }
+        let arguments = vec![
+            "switch".to_string(),
+            "--no-guess".to_string(),
+            "--no-overwrite-ignore".to_string(),
+            local.name.clone(),
+        ];
+        (local.name.clone(), false, arguments)
+    } else {
+        let arguments = vec![
+            "switch".to_string(),
+            "--no-overwrite-ignore".to_string(),
+            "--create".to_string(),
+            chosen.name.clone(),
+            "--track".to_string(),
+            chosen.id.clone(),
+        ];
+        (chosen.name.clone(), true, arguments)
+    };
+
+    // From here on it goes through: a folder half changed helps nobody.
+    if stop.load(Ordering::Relaxed) {
+        return Err(RemoteProblem::Cancelled.into());
+    }
+    let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
+    change(
+        git,
+        folder,
+        &arguments,
+        CHECKOUT_LIMIT,
+        &AtomicBool::new(false),
+    )?;
+
+    Ok(CheckedOut { branch, created })
 }
 
 /// What a push of the branch would do (U1 and U2). `remote` is the user's choice for a
@@ -700,6 +780,15 @@ mod tests {
                 .map_err(|error| error.problem)
         }
 
+        fn checkout(&self, id: &str) -> Result<CheckedOut, RemoteProblem> {
+            checkout(&LocalGit, &self.mine(), id, &AtomicBool::new(false))
+                .map_err(|error| error.problem)
+        }
+
+        fn current(&self) -> String {
+            self.git("mine", &["branch", "--show-current"])
+        }
+
         fn preview(&self, branch: &str) -> PushPreview {
             push_preview(&LocalGit, &self.mine(), branch, None).unwrap()
         }
@@ -832,6 +921,111 @@ mod tests {
 
         std::fs::rename(place.0.join("origin.git"), place.0.join("gone.git")).unwrap();
         assert_eq!(place.pull("main"), Err(RemoteProblem::Failed));
+    }
+
+    #[test]
+    fn a_checkout_takes_the_changes_along_that_are_not_in_the_way() {
+        let place = Place::new("checkout");
+        place.git("mine", &["checkout", "-q", "side"]);
+        place.commit("mine", "b.txt", "b\n");
+        place.git("mine", &["checkout", "-q", "main"]);
+        std::fs::write(place.mine().join("a.txt"), "meins\n").unwrap();
+        std::fs::write(place.mine().join("neu.txt"), "neu\n").unwrap();
+
+        let side = CheckedOut {
+            branch: "side".to_string(),
+            created: false,
+        };
+        assert_eq!(place.checkout("refs/heads/side"), Ok(side.clone()));
+
+        assert_eq!(place.current(), "side");
+        assert!(place.mine().join("b.txt").exists());
+        let kept = std::fs::read_to_string(place.mine().join("a.txt")).unwrap();
+        assert_eq!(kept, "meins\n");
+        assert!(place.mine().join("neu.txt").exists());
+        // Once more changes nothing.
+        assert_eq!(place.checkout("refs/heads/side"), Ok(side));
+    }
+
+    #[test]
+    fn a_checkout_never_overwrites_a_change_or_a_file_of_the_user() {
+        let place = Place::new("checkout-way");
+        place.git("mine", &["checkout", "-q", "side"]);
+        place.commit("mine", "a.txt", "anders\n");
+        place.commit("mine", "b.txt", "b\n");
+        place.git("mine", &["checkout", "-q", "main"]);
+        let in_the_way = |file: &str| {
+            Err(RemoteProblem::InTheWay {
+                files: vec![file.to_string()],
+            })
+        };
+
+        std::fs::write(place.mine().join("a.txt"), "meins\n").unwrap();
+        assert_eq!(place.checkout("refs/heads/side"), in_the_way("a.txt"));
+
+        place.git("mine", &["checkout", "-q", "a.txt"]);
+        std::fs::write(place.mine().join("b.txt"), "meins\n").unwrap();
+        assert_eq!(place.checkout("refs/heads/side"), in_the_way("b.txt"));
+
+        // Neither one that Git ignores.
+        std::fs::write(place.mine().join(".git/info/exclude"), "b.txt\n").unwrap();
+        assert_eq!(place.checkout("refs/heads/side"), in_the_way("b.txt"));
+
+        assert_eq!(place.current(), "main");
+        let kept = std::fs::read_to_string(place.mine().join("b.txt")).unwrap();
+        assert_eq!(kept, "meins\n");
+    }
+
+    #[test]
+    fn a_branch_of_the_remote_is_checked_out_as_a_local_one_that_follows_it() {
+        let place = Place::new("checkout-remote");
+        place.git("theirs", &["push", "-q", "origin", "main:feature/x"]);
+        place.git("mine", &["fetch", "-q"]);
+
+        assert_eq!(
+            place.checkout("refs/remotes/origin/feature/x"),
+            Ok(CheckedOut {
+                branch: "feature/x".to_string(),
+                created: true,
+            })
+        );
+        assert_eq!(place.current(), "feature/x");
+        assert_eq!(
+            place.git(
+                "mine",
+                &["rev-parse", "--abbrev-ref", "feature/x@{upstream}"]
+            ),
+            "origin/feature/x"
+        );
+
+        // A local branch of that name is taken as it is.
+        place.theirs("side", "b.txt", "b\n");
+        place.git("mine", &["fetch", "-q"]);
+        let before = place.at("mine", "side");
+        assert_eq!(
+            place.checkout("refs/remotes/origin/side"),
+            Ok(CheckedOut {
+                branch: "side".to_string(),
+                created: false,
+            })
+        );
+        assert_eq!(place.current(), "side");
+        assert_eq!(place.at("mine", "side"), before);
+    }
+
+    #[test]
+    fn a_checkout_says_what_stands_against_it() {
+        let place = Place::new("checkout-against");
+        assert_eq!(
+            place.checkout("refs/heads/weg"),
+            Err(RemoteProblem::BranchGone)
+        );
+        place.git("mine", &["worktree", "add", "-q", "../elsewhere", "side"]);
+        let Err(RemoteProblem::OtherWorktree { path }) = place.checkout("refs/heads/side") else {
+            panic!("the branch is checked out elsewhere");
+        };
+        assert!(path.ends_with("elsewhere"));
+        assert_eq!(place.current(), "main");
     }
 
     #[test]

@@ -41,6 +41,7 @@ export function exampleGitLog(): Pick<
   | 'gitDistance'
   | 'gitFetch'
   | 'gitPull'
+  | 'gitCheckout'
   | 'gitPushPreview'
   | 'gitPush'
   | 'gitCancel'
@@ -86,6 +87,30 @@ export function exampleGitLog(): Pick<
       const { behind } = branchNamed(branch);
       settle(branch);
       return { commits: behind };
+    },
+
+    gitCheckout: async (_projectPath, id) => {
+      const chosen = refs.refs.find((ref) => ref.id === id && ref.kind !== 'tag');
+      if (!chosen) throw { problem: { kind: 'branchGone' }, output: '' } satisfies RemoteError;
+      const local = refs.refs.find((ref) => ref.kind === 'local' && ref.name === chosen.name);
+      const made = local ?? {
+        ...chosen,
+        id: `refs/heads/${chosen.name}`,
+        kind: 'local' as const,
+        remote: null,
+        upstream: chosen.id,
+        ahead: 0,
+        behind: 0,
+      };
+      refs = {
+        ...refs,
+        head: made.commit,
+        refs: [...refs.refs, ...(local ? [] : [made])].map((ref) => ({
+          ...ref,
+          current: ref.id === made.id,
+        })),
+      };
+      return { branch: made.name, created: local === undefined };
     },
 
     gitPushPreview: async (_projectPath, branch, remote) => {

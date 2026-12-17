@@ -9,6 +9,7 @@ import { commands } from './generated/bindings';
 import { listen, TauriEvent } from '@tauri-apps/api/event';
 import type {
   Fetched,
+  CheckedOut,
   Pulled,
   Pushed,
   PushPreview,
@@ -63,6 +64,7 @@ import type {
 export type {
   PastedPart,
   Fetched,
+  CheckedOut,
   Pulled,
   Pushed,
   PushPreview,
@@ -400,13 +402,18 @@ export interface Bridge {
   /** Moves a local branch forward to its upstream. Rejects with a `RemoteError`. */
   gitPull(projectPath: string, branch: string): Promise<Pulled>;
   /**
+   * Checks out a branch, given by its id; one of a remote as a local branch that follows it.
+   * Rejects with a `RemoteError`.
+   */
+  gitCheckout(projectPath: string, id: string): Promise<CheckedOut>;
+  /**
    * What a push of the branch would do. `remote` is the choice for a branch that is new
    * there. Rejects with a `RemoteError`.
    */
   gitPushPreview(projectPath: string, branch: string, remote: string | null): Promise<PushPreview>;
   /** Pushes a branch that still stands at this commit. Rejects with a `RemoteError`. */
   gitPush(projectPath: string, branch: string, remote: string, commit: string): Promise<Pushed>;
-  /** Stops the fetch, pull or push under way in a project. */
+  /** Stops the fetch, pull, push or checkout under way in a project. */
   gitCancel(projectPath: string): Promise<void>;
   /**
    * The next commits of a project's history, narrowed by the filter. `open` is what the page
@@ -702,6 +709,7 @@ const tauriBridge: Bridge = {
   gitDistance: (projectPath) => commands.gitDistance(projectPath),
   gitFetch: (projectPath) => commands.gitFetch(projectPath),
   gitPull: (projectPath, branch) => commands.gitPull(projectPath, branch),
+  gitCheckout: (projectPath, id) => commands.gitCheckout(projectPath, id),
   gitPushPreview: (projectPath, branch, remote) =>
     commands.gitPushPreview(projectPath, branch, remote),
   gitPush: (projectPath, branch, remote, commit) =>

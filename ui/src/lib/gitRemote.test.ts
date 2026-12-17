@@ -59,13 +59,49 @@ describe('GitRemoteState', () => {
     expect(bridge.gitPull).toHaveBeenCalledTimes(1);
 
     await remote.pull('/p', 'main', true);
-    expect(remote.asking).toEqual({ projectPath: '/p', branch: 'main' });
+    expect(remote.asking).toEqual({ kind: 'pull', projectPath: '/p', branch: 'main' });
     expect(bridge.gitPull).toHaveBeenCalledTimes(1);
-    remote.cancelPull();
+    remote.cancelAsking();
 
     await remote.pull('/p', 'main', true);
-    await remote.confirmPull();
+    await remote.confirm();
     expect(bridge.gitPull).toHaveBeenLastCalledWith('/p', 'main');
+  });
+
+  it('checks out a branch of the remote as a local one, and asks while Claude works', async () => {
+    const { bridge, around, remote } = setUp(true);
+    const refs = (await bridge.gitRefs('/p'))!.refs;
+    const search = refs.find((ref) => ref.id === 'refs/remotes/origin/fix/search')!;
+
+    await remote.checkout('/p', search);
+    expect(remote.asking).toEqual({ kind: 'checkout', projectPath: '/p', ref: search });
+    await remote.confirm();
+
+    expect(around.toast).toHaveBeenLastCalledWith(
+      'success',
+      'fix/search ist neu angelegt und ausgecheckt, folgt origin/fix/search',
+    );
+    const current = (await bridge.gitRefs('/p'))!.refs.find((ref) => ref.current);
+    expect(current?.id).toBe('refs/heads/fix/search');
+    expect(around.onChanged).toHaveBeenCalledWith('/p');
+  });
+
+  it('names the files a checkout would overwrite', async () => {
+    const { bridge, around, remote } = setUp();
+    const refs = (await bridge.gitRefs('/p'))!.refs;
+    bridge.gitCheckout = () =>
+      Promise.reject({ problem: { kind: 'inTheWay', files: ['a.txt'] }, output: 'error' });
+
+    await remote.checkout(
+      '/p',
+      refs.find((ref) => ref.name === 'fix/scroll')!,
+    );
+
+    const [kind, text] = around.toast.mock.lastCall!;
+    expect(kind).toBe('error');
+    expect(text).toBe(
+      'Das Auschecken würde deine Änderungen überschreiben. Es ist nichts passiert. Im Weg: a.txt',
+    );
   });
 
   it('pushes only what was shown, and only once the user says so', async () => {

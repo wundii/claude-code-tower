@@ -11,7 +11,7 @@ use crate::git_commit::{self, CommitDetail, CommitFile};
 use crate::git_graph::Lane;
 use crate::git_log::{self, GitAuthor, GitLogFilter, GitLogPage};
 use crate::git_refs::{self, GitRefs};
-use crate::git_remote::{self, Fetched, Pulled, PushPreview, Pushed, RemoteError};
+use crate::git_remote::{self, CheckedOut, Fetched, Pulled, PushPreview, Pushed, RemoteError};
 
 impl Core {
     /// The branches and tags of a project. `None` if it is in no repository or Git is missing.
@@ -61,6 +61,17 @@ impl Core {
         let running = self.git_changes.begin(self.git.as_ref(), project)?;
 
         git_remote::pull(self.git.as_ref(), project, branch, running.stop())
+    }
+
+    /// Checks out a branch of the project, given by its id.
+    ///
+    /// # Errors
+    ///
+    /// Fails without having changed anything.
+    pub fn git_checkout(&self, project: &Path, id: &str) -> Result<CheckedOut, RemoteError> {
+        let running = self.git_changes.begin(self.git.as_ref(), project)?;
+
+        git_remote::checkout(self.git.as_ref(), project, id, running.stop())
     }
 
     /// What a push of the branch would do.

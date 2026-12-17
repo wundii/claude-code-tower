@@ -26,7 +26,7 @@ use tower_core::git_commit::{CommitDetail, CommitFile};
 use tower_core::git_graph::Lane;
 use tower_core::git_log::{GitAuthor, GitLogFilter, GitLogPage};
 use tower_core::git_refs::{GitRefs, RemoteDistance};
-use tower_core::git_remote::{Fetched, Pulled, PushPreview, Pushed, RemoteError};
+use tower_core::git_remote::{CheckedOut, Fetched, Pulled, PushPreview, Pushed, RemoteError};
 use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
 use tower_core::pdf::{Existing, PdfError};
@@ -114,6 +114,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             git_distance,
             git_fetch,
             git_pull,
+            git_checkout,
             git_push_preview,
             git_push,
             git_cancel,
@@ -681,6 +682,18 @@ pub fn git_pull(
     branch: String,
 ) -> Result<Pulled, RemoteError> {
     core.git_pull(Path::new(&project_path), &branch)
+}
+
+/// Checks out a branch, given by its id. A branch of a remote gets a local one that follows it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_checkout(
+    core: State<'_, Core>,
+    project_path: String,
+    id: String,
+) -> Result<CheckedOut, RemoteError> {
+    core.git_checkout(Path::new(&project_path), &id)
 }
 
 /// What a push of the branch would do. `remote` is the user's choice for a new branch.

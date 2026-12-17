@@ -1,12 +1,25 @@
-// Fetch, pull and push of the Git log (spec 0021, H1 to R4): what is under way in which
+// Fetch, pull, push and checkout of the Git log (spec 0021, H1 to R4, K1 to K4): what is under way in which
 // project, what the user is asked before, and how it ended. What may be done is the core's
 // to say (ADR 0016).
 
-import type { Bridge, CommitDetail, PushPreview, RemoteDistance, RemoteError } from './bridge';
+import type {
+  Bridge,
+  CommitDetail,
+  GitRef,
+  PushPreview,
+  RemoteDistance,
+  RemoteError,
+} from './bridge';
 import type { Translate } from './i18n';
 import type { ToastAction, ToastKind } from './toasts.svelte';
 
-export type RemoteAction = { kind: 'fetch' } | { kind: 'pull' | 'push'; branch: string };
+export type RemoteAction =
+  { kind: 'fetch' } | { kind: 'pull' | 'push' | 'checkout'; branch: string };
+
+/** A change of the checked out files the user is asked about, because Claude is at work. */
+export type AskedChange =
+  | { kind: 'pull'; projectPath: string; branch: string }
+  | { kind: 'checkout'; projectPath: string; ref: GitRef };
 
 /** What it needs of the rest of the UI. */
 export interface RemoteSurroundings {
@@ -22,8 +35,8 @@ export interface RemoteSurroundings {
 export class GitRemoteState {
   /** What is under way, by the path of the project. */
   running = $state.raw<Record<string, RemoteAction | undefined>>({});
-  /** The pull the user is asked about, because Claude is at work. */
-  asking = $state.raw<{ projectPath: string; branch: string } | null>(null);
+  /** The pull or checkout the user is asked about, because Claude is at work. */
+  asking = $state.raw<AskedChange | null>(null);
   /** The push the user looks at before it goes out. */
   push = $state.raw<{ projectPath: string; preview: PushPreview } | null>(null);
   /** What Git said about a failure, while the user looks at it. */
@@ -72,20 +85,46 @@ export class GitRemoteState {
   /** Pulls a branch. Files of the checked out one may be in use by Claude: then it asks. */
   async pull(projectPath: string, branch: string, current: boolean): Promise<void> {
     if (current && this.#around.isAtWork(projectPath)) {
-      this.asking = { projectPath, branch };
+      this.asking = { kind: 'pull', projectPath, branch };
       return;
     }
     await this.#pull(projectPath, branch);
   }
 
-  async confirmPull(): Promise<void> {
-    const asked = this.asking;
-    this.asking = null;
-    if (asked !== null) await this.#pull(asked.projectPath, asked.branch);
+  /** Checks out a branch. It changes the files Claude may be using: then it asks. */
+  async checkout(projectPath: string, ref: GitRef): Promise<void> {
+    if (this.#around.isAtWork(projectPath)) {
+      this.asking = { kind: 'checkout', projectPath, ref };
+      return;
+    }
+    await this.#checkout(projectPath, ref);
   }
 
-  cancelPull(): void {
+  async confirm(): Promise<void> {
+    const asked = this.asking;
     this.asking = null;
+    if (asked?.kind === 'pull') await this.#pull(asked.projectPath, asked.branch);
+    else if (asked?.kind === 'checkout') await this.#checkout(asked.projectPath, asked.ref);
+  }
+
+  cancelAsking(): void {
+    this.asking = null;
+  }
+
+  async #checkout(projectPath: string, ref: GitRef): Promise<void> {
+    const { t, toast } = this.#around;
+    const branch = ref.name;
+
+    await this.#run(projectPath, { kind: 'checkout', branch }, async () => {
+      const done = await this.#bridge.gitCheckout(projectPath, ref.id);
+      const target = `${ref.remote}/${ref.name}`;
+      toast(
+        'success',
+        done.created
+          ? t('git_log.remote.checked_out_new', { branch: done.branch, target })
+          : t('git_log.remote.checked_out', { branch: done.branch }),
+      );
+    });
   }
 
   async #pull(projectPath: string, branch: string): Promise<void> {
@@ -175,7 +214,7 @@ export class GitRemoteState {
   }
 }
 
-/** What went wrong, in a sentence (P2 to P5, U4, R1 to R4). */
+/** What went wrong, in a sentence (P2 to P5, U4, R1 to R4, K3, K4). */
 export function problemText(t: Translate, action: RemoteAction, error: unknown): string {
   const problem = (error as Partial<RemoteError> | null)?.problem;
   const branch = action.kind === 'fetch' ? '' : action.branch;
@@ -192,7 +231,12 @@ export function problemText(t: Translate, action: RemoteAction, error: unknown):
     case 'diverged':
       return t('git_log.problem.diverged', { branch, upstream: problem.upstream });
     case 'inTheWay':
-      return t('git_log.problem.in_the_way', { files: problem.files.join(', ') });
+      return t(
+        action.kind === 'checkout'
+          ? 'git_log.problem.in_the_way_checkout'
+          : 'git_log.problem.in_the_way',
+        { files: problem.files.join(', ') },
+      );
     case 'otherWorktree':
       return t('git_log.problem.other_worktree', { branch, path: problem.path });
     case 'changed':

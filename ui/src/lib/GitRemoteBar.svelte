@@ -1,6 +1,6 @@
 <script lang="ts">
   // The button that fetches all remotes, when that was done last, and what is under way
-  // instead (spec 0021, H1 to H4).
+  // instead (spec 0021, H1 to H4, K2).
   import type { Locale } from './bridge';
   import type { GitLogState } from './gitLog.svelte';
   import type { GitRemoteState, RemoteAction } from './gitRemote.svelte';
@@ -22,6 +22,7 @@
     if (action.kind === 'fetch') return t('git_log.remote.fetching');
 
     const { branch } = action;
+    if (action.kind === 'checkout') return t('git_log.remote.checking_out', { branch });
     return action.kind === 'pull'
       ? t('git_log.remote.pulling', { branch })
       : t('git_log.remote.pushing', { branch });
@@ -32,9 +33,12 @@
   {#if running}
     <span class="turning" aria-hidden="true"></span>
     <span>{runningText(running)}</span>
-    <button type="button" class="view-button" onclick={() => void remote.cancel(path)}>
-      {t('dialog.cancel')}
-    </button>
+    <!-- A checkout writes the files in one go: it cannot be stopped half way. -->
+    {#if running.kind !== 'checkout'}
+      <button type="button" class="view-button" onclick={() => void remote.cancel(path)}>
+        {t('dialog.cancel')}
+      </button>
+    {/if}
   {:else if fetched !== null}
     <span class="when">
       {t('git_log.remote.fetched_at', { when: ago(fetched, Date.now() / 1000, locale) })}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The branches and tags of a project as a tree (spec 0021, B1 to B9). A click narrows the
+  // The branches and tags of a project as a tree (spec 0021, B1 to B9, K1). A click narrows the
   // history to one, a double click goes to its commit.
   import { SvelteSet } from 'svelte/reactivity';
   import { BranchFavoritesState } from './branchFavorites.svelte';
@@ -35,6 +35,7 @@
     favorite: 'M7 1.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8L7 10.2 3.6 12l.7-3.8L1.5 5.5 5.3 5Z',
     pull: 'M7 1.5v7.5M3.8 6 7 9.2 10.2 6M2 12.5h10',
     push: 'M7 9.2V1.7M3.8 4.7 7 1.5l3.2 3.2M2 12.5h10',
+    checkout: 'M1.5 7h8M6.3 3.8 9.5 7l-3.2 3.2M12.5 2v10',
     commit: 'M1 7h3.4M9.6 7H13M4.4 7a2.6 2.6 0 1 0 5.2 0 2.6 2.6 0 1 0-5.2 0',
     copy: 'M5 4.5h6.5a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1ZM9 4.5V2a1 1 0 0 0-1-1H2.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1H5',
   };
@@ -86,6 +87,17 @@
     return !busy && hasRemotes && (ref.ahead > 0 || !placed);
   }
 
+  /** A branch of a remote is checked out as the local one of that name (K1). */
+  function canCheckout(ref: GitRef): boolean {
+    if (busy || ref.kind === 'tag') return false;
+    const local =
+      ref.kind === 'local'
+        ? ref
+        : refs.find((found) => found.kind === 'local' && found.name === ref.name);
+
+    return !(local?.current ?? false);
+  }
+
   function pull(ref: GitRef) {
     void remote.pull(path, ref.name, ref.current);
   }
@@ -121,7 +133,21 @@
           ]
         : [];
 
+    const checkout: MenuItem[] =
+      ref.kind === 'tag'
+        ? []
+        : [
+            {
+              label: t('git_log.remote.checkout'),
+              ariaLabel: t('git_log.remote.checkout_branch', { branch: refName(ref) }),
+              icon: ICONS.checkout,
+              disabled: !canCheckout(ref),
+              run: () => void remote.checkout(path, ref),
+            },
+          ];
+
     return [
+      ...checkout,
       ...changes,
       {
         label: favoriteText(ref),

@@ -184,6 +184,8 @@ export const commands = {
 	gitFetch: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<Fetched>("git_fetch", { projectPath }, options),
 	/**  Moves a local branch forward to what it follows on its remote, or changes nothing. */
 	gitPull: (projectPath: string, branch: string, options?: InvokeOptions) => __TAURI_INVOKE<Pulled>("git_pull", { projectPath, branch }, options),
+	/**  Checks out a branch, given by its id. A branch of a remote gets a local one that follows it. */
+	gitCheckout: (projectPath: string, id: string, options?: InvokeOptions) => __TAURI_INVOKE<CheckedOut>("git_checkout", { projectPath, id }, options),
 	/**  What a push of the branch would do. `remote` is the user's choice for a new branch. */
 	gitPushPreview: (projectPath: string, branch: string, remote: string | null, options?: InvokeOptions) => __TAURI_INVOKE<PushPreview_Serialize>("git_push_preview", { projectPath, branch, remote }, options),
 	/**  Pushes a branch, if it still stands at the commit the user was shown. */
@@ -524,6 +526,13 @@ export type ChangedFile_Serialize = {
 	diff: string | null,
 	added: number,
 	removed: number,
+};
+
+export type CheckedOut = {
+	/**  The local branch that is checked out now. */
+	branch: string,
+	/**  It was made just now, to follow the remote branch that was chosen. */
+	created: boolean,
 };
 
 /**  An opaque colour, written `#rrggbb` in lower case. A value of this type is always valid. */
@@ -3022,7 +3031,15 @@ export type TextKey = "app.name" |
 /**  Takes `{branch}` and `{count}`. */
 "git_log.remote.pulled" | 
 /**  Takes `{branch}`. */
-"git_log.remote.pull_current" | "git_log.remote.pull_at_work" | "git_log.remote.pull_yes" | "git_log.remote.push_yes" | "git_log.remote.push_to" | 
+"git_log.remote.pull_current" | "git_log.remote.pull_at_work" | "git_log.remote.pull_yes" | "git_log.remote.checkout" | 
+/**  Takes `{branch}`. */
+"git_log.remote.checkout_branch" | 
+/**  Takes `{branch}`. */
+"git_log.remote.checking_out" | 
+/**  Takes `{branch}`. */
+"git_log.remote.checked_out" | 
+/**  Takes `{branch}` and `{target}`. */
+"git_log.remote.checked_out_new" | "git_log.remote.checkout_at_work" | "git_log.remote.push_yes" | "git_log.remote.push_to" | 
 /**  Takes `{branch}` and `{target}`. */
 "git_log.remote.push_follows" | 
 /**  Takes `{count}`. */
@@ -3034,7 +3051,9 @@ export type TextKey = "app.name" |
 /**  Takes `{branch}`. */
 "git_log.problem.pull" | 
 /**  Takes `{branch}`. */
-"git_log.problem.push" | "git_log.problem.busy" | 
+"git_log.problem.push" | 
+/**  Takes `{branch}`. */
+"git_log.problem.checkout" | "git_log.problem.busy" | 
 /**  Takes `{branch}`. */
 "git_log.problem.branch_gone" | 
 /**  Takes `{branch}`. */
@@ -3043,6 +3062,8 @@ export type TextKey = "app.name" |
 "git_log.problem.diverged" | 
 /**  Takes `{files}`. */
 "git_log.problem.in_the_way" | 
+/**  Takes `{files}`. */
+"git_log.problem.in_the_way_checkout" | 
 /**  Takes `{branch}` and `{path}`. */
 "git_log.problem.other_worktree" | 
 /**  Takes `{branch}`. */

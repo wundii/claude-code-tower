@@ -929,12 +929,13 @@
   />
 {/if}
 {#if gitRemote.asking !== null}
+  {@const checkout = gitRemote.asking.kind === 'checkout'}
   <ConfirmDialog
-    text={t('git_log.remote.pull_at_work')}
-    confirmLabel={t('git_log.remote.pull_yes')}
+    text={t(checkout ? 'git_log.remote.checkout_at_work' : 'git_log.remote.pull_at_work')}
+    confirmLabel={t(checkout ? 'git_log.remote.checkout' : 'git_log.remote.pull_yes')}
     cancelLabel={t('dialog.cancel')}
-    onConfirm={() => void gitRemote.confirmPull()}
-    onCancel={() => gitRemote.cancelPull()}
+    onConfirm={() => void gitRemote.confirm()}
+    onCancel={() => gitRemote.cancelAsking()}
   />
 {/if}
 

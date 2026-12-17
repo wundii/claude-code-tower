@@ -55,6 +55,7 @@ test('the menu of a branch', async ({ page }) => {
   await page.getByRole('button', { name: /^main – ausgecheckt/ }).hover();
   await page.getByRole('button', { name: 'Menü von main', exact: true }).click();
   await expect(page.getByRole('menuitem')).toHaveText([
+    'Auschecken',
     'Pull',
     'Push',
     'Als Favorit markieren',
@@ -62,6 +63,25 @@ test('the menu of a branch', async ({ page }) => {
     'Namen kopieren',
   ]);
   await expect(page).toHaveScreenshot('git-log-branch-menu.png');
+});
+
+test('a branch of the remote is checked out as a local one', async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openLog(page);
+
+  await page.getByRole('button', { name: /^origin\/fix\/search/ }).hover();
+  await page.getByRole('button', { name: 'Menü von origin/fix/search', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'origin/fix/search auschecken' }).click();
+  // A session of the example works in the project: its files change under it, so it asks.
+  const asking = page.getByRole('alertdialog', {
+    name: 'Claude arbeitet gerade in diesem Projekt. Trotzdem auschecken?',
+  });
+  await asking.getByRole('button', { name: 'Auschecken' }).click();
+
+  await expect(
+    page.getByText('fix/search ist neu angelegt und ausgecheckt, folgt origin/fix/search'),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /^fix\/search – ausgecheckt/ })).toBeVisible();
 });
 
 test('a push shows first what goes out', async ({ page }) => {
