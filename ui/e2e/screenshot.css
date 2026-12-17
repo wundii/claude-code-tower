@@ -4,3 +4,8 @@
   /* Gone, not only unseen: its width grows with the time, and would move what stands behind. */
   display: none;
 }
+
+/* When a message was sent: the example sends with the time of the test. */
+.sent-by time {
+  visibility: hidden;
+}

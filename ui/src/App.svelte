@@ -514,16 +514,18 @@
           {@const label = t('git_log.to_pull', { count: `${toPull}` })}
           <button
             type="button"
-            class="distance"
+            class="distance pull"
             title={label}
             aria-label={label}
             disabled={busy}
             onclick={() =>
               void gitRemote.pull(selectedProject.path, selectedProject.branch ?? '', true)}
           >
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M6 1.5v7M3 5.5l3 3 3-3" stroke="currentColor" stroke-linecap="round" />
-              <path d="M2.5 10.5h7" stroke="currentColor" stroke-linecap="round" />
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M4.5 12.5H4a3 3 0 0 1-.5-5.96A4.5 4.5 0 0 1 12.2 5.5 3.5 3.5 0 0 1 12 12.5h-.5"
+              />
+              <path d="M8 8v6M6 12l2 2 2-2" />
             </svg>
             {toPull}
           </button>
@@ -532,16 +534,18 @@
           {@const label = t('git_log.to_push', { count: `${toPush}` })}
           <button
             type="button"
-            class="distance"
+            class="distance push"
             title={label}
             aria-label={label}
             disabled={busy}
             onclick={() =>
               void gitRemote.preparePush(selectedProject.path, selectedProject.branch ?? '')}
           >
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-              <path d="M6 9.5v-7M3 5.5l3-3 3 3" stroke="currentColor" stroke-linecap="round" />
-              <path d="M2.5 10.5h7" stroke="currentColor" stroke-linecap="round" />
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M4.5 12.5H4a3 3 0 0 1-.5-5.96A4.5 4.5 0 0 1 12.2 5.5 3.5 3.5 0 0 1 12 12.5h-.5"
+              />
+              <path d="M8 14V8M6 10l2-2 2 2" />
             </svg>
             {toPush}
           </button>
@@ -1104,26 +1108,48 @@
     background: color-mix(in srgb, var(--color-brand-secondary-end) 15%, transparent);
   }
 
+  /* What waits to be pulled or pushed: a cloud with its arrow and the number, nothing more. */
   header .distance {
-    height: auto;
+    height: 26px;
     display: flex;
     align-items: center;
     gap: 4px;
-    margin-left: -4px;
-    padding: 2px 8px;
+    margin-left: -6px;
+    padding: 0 6px;
     font-family: var(--font-code);
     font-size: 12px;
-    color: var(--color-brand-highlight);
-    background: color-mix(in srgb, var(--color-brand-highlight) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 45%, transparent);
-    border-radius: 999px;
+    font-weight: 600;
+    background: none;
+    border: 0;
+    border-radius: 6px;
     cursor: pointer;
   }
 
-  header .distance:hover:not(:disabled) {
+  header .distance svg {
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  header .distance.pull {
+    color: var(--color-brand-secondary-end);
+  }
+
+  header .distance.push {
     color: var(--color-brand-highlight);
-    border-color: var(--color-brand-highlight);
-    background: color-mix(in srgb, var(--color-brand-highlight) 20%, transparent);
+  }
+
+  header .distance:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+  }
+
+  header .distance.pull:hover:not(:disabled) {
+    color: var(--color-brand-secondary-end);
+  }
+
+  header .distance.push:hover:not(:disabled) {
+    color: var(--color-brand-highlight);
   }
 
   header button:disabled {
