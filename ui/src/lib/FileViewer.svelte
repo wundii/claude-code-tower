@@ -89,16 +89,9 @@
 </section>
 
 <style>
-  /* The view has the editor's colours: everything inside it that asks for the app's colours
-     gets these instead. */
+  /* The bar has the editor's colours; what lies below it gets them from the file's view,
+     which leaves Markdown read as a document in Tower's colours. */
   .viewer {
-    --color-text-normal: var(--color-editor-text);
-    --color-surface-panel: var(--color-editor-background);
-    --color-surface-line: var(--color-editor-line);
-    --color-surface-line-strong: var(--color-editor-line);
-    --code-line-number: var(--color-editor-line-number);
-    --code-gutter: var(--color-editor-background);
-
     position: absolute;
     inset: 0;
     z-index: 10;
@@ -174,7 +167,7 @@
     flex: none;
     margin-left: auto;
     overflow: hidden;
-    border: 1px solid var(--color-surface-line-strong);
+    border: 1px solid var(--color-editor-line);
     border-radius: 6px;
   }
 

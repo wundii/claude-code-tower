@@ -7,6 +7,7 @@
   import DialogFrame from './DialogFrame.svelte';
   import { DialogSplit, keptDialogLayout } from './dialogLayout.svelte';
   import FileContent from './FileContent.svelte';
+  import FileIcon from './FileIcon.svelte';
   import type { Translate } from './i18n';
   import { KeptSwitch } from './keptSwitch.svelte';
   import type { ProjectSearchState, SearchBy } from './projectSearch.svelte';
@@ -240,10 +241,11 @@
               onclick={() => search.select(index)}
               ondblclick={() => search.openSelected()}
             >
-              <span class="letter {sign?.tone ?? ''}" aria-hidden="true">{sign?.letter ?? ''}</span>
-              <span class="name">{@render marked(hit.name)}</span>
+              <FileIcon name={nameOf(hit.path)} />
+              <span class="name {sign?.tone ?? ''}">{@render marked(hit.name)}</span>
               <span class="folder">{@render marked(hit.folder)}</span>
               {#if sign}
+                <span class="letter {sign.tone}" aria-hidden="true">{sign.letter}</span>
                 <span class="view-spoken">
                   {t(hit.git === 'modified' ? 'files.git.modified' : 'files.git.added')}
                 </span>
@@ -260,7 +262,10 @@
     {/snippet}
     {#snippet second()}
       <section class="preview" aria-label={t('search.project.preview')}>
-        <div class="path">{shownPath}</div>
+        <div class="path">
+          {#if shownPath !== ''}<FileIcon name={nameOf(shownPath)} />{/if}
+          <span>{shownPath}</span>
+        </div>
         <FileContent
           file={search.preview}
           {locale}
@@ -401,6 +406,8 @@
 
   .folder,
   .where {
+    flex: 0 1 auto;
+    min-width: 0;
     overflow: hidden;
     font-size: 11.5px;
     color: var(--color-text-faint);
@@ -414,6 +421,7 @@
 
   .letter {
     flex: none;
+    margin-left: auto;
     width: 16px;
     height: 16px;
     font-size: 10px;
@@ -424,9 +432,15 @@
     border-radius: 4px;
   }
 
-  .made,
-  .changed {
+  .letter.made,
+  .letter.changed {
     background: color-mix(in srgb, var(--tone) 15%, transparent);
+  }
+
+  /* The name says in its colour what the mark at the end of the row says. */
+  .name.made,
+  .name.changed {
+    color: var(--tone);
   }
 
   .made {
@@ -452,6 +466,9 @@
 
   .path {
     flex: none;
+    display: flex;
+    gap: 8px;
+    align-items: center;
     min-height: 32px;
     padding: 0 16px;
     overflow: hidden;
@@ -459,7 +476,11 @@
     font-size: 12px;
     line-height: 32px;
     color: var(--color-text-muted);
-    text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .path span {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 </style>

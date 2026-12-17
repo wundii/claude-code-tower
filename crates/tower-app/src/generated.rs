@@ -627,7 +627,7 @@ fn example_files_of_sessions(files: &MemoryFileSystem) {
     }
     files.add_file(
         format!("{EXAMPLE_WORK}/claude-code-tower/docs/befehle.md"),
-        "# Befehle\n\nAlle Befehle laufen im Container.\n\n- `make dev` startet die App mit Hot-Reload\n- `make check` prüft Format, Lint und Typen\n- `make test` lässt alle Tests laufen\n",
+        "# Befehle\n\nAlle Befehle laufen im Container.\n\n- `make dev` startet die App mit Hot-Reload\n- `make check` prüft Format, Lint und Typen\n- `make test` lässt alle Tests laufen\n\n| Befehl | Was er tut | Wann man ihn braucht | Wie lange er dauert | Was er voraussetzt |\n| --- | --- | --- | --- | --- |\n| `make e2e` | Nimmt die Bilder der Oberfläche mit Beispieldaten auf und vergleicht sie | Nach jeder Änderung an der Oberfläche | Etwa eine Minute | Docker und das Image mit Playwright |\n| `make readme-shots` | Erneuert die Bilder im README | Vor einem Release | Etwa eine halbe Minute | Docker |\n",
     );
 
     for (name, picture) in EXAMPLE_PICTURES {

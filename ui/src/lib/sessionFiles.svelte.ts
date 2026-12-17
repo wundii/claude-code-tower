@@ -69,6 +69,9 @@ export class SessionFilesState {
 
   /** The filter in use since the user picked it or a file in it. */
   #picked = $state<FileFilter | null>(null);
+  /** Whether the user chose the selected file, and not the list by being first. Only such a
+   *  file goes along into the project (spec 0028, PF4). */
+  #chosen = false;
 
   /** All files of the project, for the filter of that name. */
   readonly tree: ProjectTreeState;
@@ -76,6 +79,8 @@ export class SessionFilesState {
   readonly content: FileViewState;
   /** The detail of a file of the tree shows how it differs instead of what it holds. */
   showDiff = $state(false);
+  /** The detail of a file the session touched shows what it holds instead of how it differs. */
+  showContent = $state(false);
 
   readonly #bridge: Bridge;
   readonly #reportError: () => void;
@@ -146,6 +151,7 @@ export class SessionFilesState {
     this.list = [];
     this.branchStart = null;
     this.#picked = null;
+    this.#chosen = false;
     this.loaded = false;
     this.atWork = false;
     this.selectedPath = null;
@@ -153,6 +159,7 @@ export class SessionFilesState {
     this.asking = null;
     this.#seenState = session.state;
     this.showDiff = false;
+    this.showContent = false;
     this.content.clear();
     this.tree.show(session.id);
 
@@ -177,6 +184,7 @@ export class SessionFilesState {
   /** Narrows the list. The selected file stays if it is still listed. */
   async choose(filter: FileFilter): Promise<void> {
     this.#picked = filter;
+    if (filter === 'project' && !this.#chosen) this.#forgetSelected();
     if (filter === 'project') await this.#settleInProject(true);
     else await this.#settle();
   }
@@ -195,6 +203,7 @@ export class SessionFilesState {
   /** The user picks a file of the project, named from its folder on. */
   async pickInProject(path: string): Promise<void> {
     this.#picked = 'project';
+    this.#chosen = true;
     this.#startAt(path);
     await this.#showContent();
   }
@@ -204,6 +213,7 @@ export class SessionFilesState {
   async openInProject(path: string, line: number | null = null): Promise<void> {
     const sessionId = this.sessionId;
     this.#picked = 'project';
+    this.#chosen = true;
     this.#startAt(path);
     this.showDiff = false;
     this.tree.openTo(path);
@@ -220,7 +230,15 @@ export class SessionFilesState {
   /** The user picks a file of the list. */
   async pick(path: string): Promise<void> {
     this.#picked = this.filter;
+    this.#chosen = true;
     await this.select(path, this.filter === 'branch');
+    await this.#followContent();
+  }
+
+  /** Shows what the file the session touched holds, or how it differs again. */
+  async toggleContent(show: boolean): Promise<void> {
+    this.showContent = show;
+    await this.#followContent();
   }
 
   /** Selects a file from elsewhere, with a filter that lists it. */
@@ -302,6 +320,7 @@ export class SessionFilesState {
       await this.#settle();
     } else {
       await this.select(this.selected.path, this.sinceBranch && this.branchStart !== null);
+      await this.#followContent();
     }
   }
 
@@ -313,12 +332,30 @@ export class SessionFilesState {
     if (kept && this.sinceBranch === sinceBranch && this.diff !== undefined) return;
 
     const next = kept ?? this.listed.at(0);
+    if (!kept) this.#chosen = false;
     if (next) {
       await this.select(next.path, sinceBranch);
+      await this.#followContent();
     } else {
       this.selectedPath = null;
     }
   }
+  /** Reads what the selected file of the list holds, if that is what its detail shows. */
+  async #followContent(): Promise<void> {
+    const path = this.selectedPath;
+    if (!this.showContent || this.filter === 'project' || path === null) return;
+
+    if (this.content.path === path) await this.content.reload();
+    else await this.content.open(path, this.projectPath);
+  }
+
+  /** Nothing is selected any more. */
+  #forgetSelected(): void {
+    this.selectedPath = null;
+    this.diff = undefined;
+    this.content.clear();
+  }
+
   /** The path from the project folder on, or `null` if the file lies elsewhere. */
   #inProject(path: string | null): string | null {
     const folder = `${this.projectPath}/`;

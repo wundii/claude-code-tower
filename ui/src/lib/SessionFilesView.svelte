@@ -8,6 +8,7 @@
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
   import FileChange from './FileChange.svelte';
+  import FileContent from './FileContent.svelte';
   import { fileTree, type TreeRow } from './fileTree';
   import type { Translate } from './i18n';
   import PopupMenu from './PopupMenu.svelte';
@@ -19,6 +20,8 @@
     type FileFilter,
     type SessionFilesState,
   } from './sessionFiles.svelte';
+  import FileIcon from './FileIcon.svelte';
+  import Segments from './Segments.svelte';
   import Splitter from './Splitter.svelte';
   import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
 
@@ -93,6 +96,12 @@
   const ofProject = $derived(files.filter === 'project');
 
   const selected = $derived(ofProject ? null : files.selected);
+  /** A file that is gone has nothing to show but how it was. */
+  const canHold = $derived(selected !== null && toneOf(selected) !== 'gone');
+  const asContent = $derived(canHold && files.showContent);
+  const isMarkdown = $derived(
+    asContent && files.content.view?.kind === 'text' && files.content.view.language === 'markdown',
+  );
 
   /** What happened to the file in the sense of the filter: what Git says, or what the session
    *  did that says most about it. */
@@ -377,9 +386,7 @@
               aria-current={row.path === files.selectedPath}
               onclick={row.pick}
             >
-              <span class="letter" class:none={row.tone === null} aria-hidden="true">
-                {row.tone === null ? '' : LETTERS[row.tone]}
-              </span>
+              <FileIcon name={row.name} />
               <span class="name grow">{row.name}</span>
               <span class="view-spoken">{row.facts.join(', ')}</span>
               {#if row.others !== ''}
@@ -391,16 +398,23 @@
                 </span>
               {/if}
             </button>
-            <span class="more">
-              <PopupMenu
-                label={t('files.menu', { name: row.name })}
-                items={[
-                  {
-                    label: t('files.copy_path'),
-                    run: () => void navigator.clipboard.writeText(row.path),
-                  },
-                ]}
-              />
+            <!-- The mark and the menu share the end of the row: the menu takes the mark's place
+                 while the pointer or the focus is on the row. -->
+            <span class="end {row.tone ?? ''}">
+              {#if row.tone !== null}
+                <span class="letter" aria-hidden="true">{LETTERS[row.tone]}</span>
+              {/if}
+              <span class="more">
+                <PopupMenu
+                  label={t('files.menu', { name: row.name })}
+                  items={[
+                    {
+                      label: t('files.copy_path'),
+                      run: () => void navigator.clipboard.writeText(row.path),
+                    },
+                  ]}
+                />
+              </span>
             </span>
           </li>
         {/if}
@@ -423,7 +437,7 @@
       {#if ofProject}
         <ProjectFileDetail {files} {locale} {t} {onShowCommand} {onOpenFile} />
       {:else if selected}
-        <div class="view-bar">
+        <div class="view-bar bar">
           <span class="what" title={selected.path}>
             {shownParts.folder}<strong>{shownParts.name}</strong>
           </span>
@@ -440,6 +454,28 @@
             </span>
           {/if}
           <span class="spacer"></span>
+          {#if isMarkdown}
+            <Segments
+              label={t('file.view_label')}
+              options={[
+                { value: 'document', label: t('file.preview') },
+                { value: 'source', label: t('file.source') },
+              ]}
+              value={files.content.asSource ? 'source' : 'document'}
+              onPick={(value) => (files.content.asSource = value === 'source')}
+            />
+          {/if}
+          {#if canHold}
+            <Segments
+              label={t('files.content_or_diff')}
+              options={[
+                { value: 'content', label: t('files.show_content') },
+                { value: 'diff', label: t('files.show_diff') },
+              ]}
+              value={files.showContent ? 'content' : 'diff'}
+              onPick={(value) => void files.toggleContent(value === 'content')}
+            />
+          {/if}
           <button
             type="button"
             class="view-button"
@@ -474,15 +510,26 @@
           <p class="hint">{t('files.discard.new_file')}</p>
         {/if}
 
-        <div class="view-scroll">
-          <FileChange
-            diff={files.diff}
-            written={!onlyRead(selected)}
-            {locale}
-            {t}
-            {onShowCommand}
-          />
-        </div>
+        {#if asContent}
+          {#key selected.path}
+            <FileContent
+              file={files.content}
+              {locale}
+              {t}
+              onShow={(sibling) => void files.content.open(sibling, files.projectPath)}
+            />
+          {/key}
+        {:else}
+          <div class="view-scroll">
+            <FileChange
+              diff={files.diff}
+              written={!onlyRead(selected)}
+              {locale}
+              {t}
+              {onShowCommand}
+            />
+          </div>
+        {/if}
       {/if}
     </div>
   </div>
@@ -499,6 +546,11 @@
 {/if}
 
 <style>
+  /* With both choices the bar can be too narrow for one row: they go below the path then. */
+  .bar {
+    flex-wrap: wrap;
+  }
+
   /* Stands apart from the three filters: it adds files instead of choosing among them. */
   .ignored {
     margin-left: auto;
@@ -521,8 +573,17 @@
     min-width: 0;
   }
 
-  .more {
+  .end {
     flex: none;
+    display: grid;
+    place-items: center;
+  }
+
+  .end > * {
+    grid-area: 1 / 1;
+  }
+
+  .more {
     opacity: 0;
   }
 
@@ -530,6 +591,12 @@
   .entry:focus-within .more,
   .more:has(:global([aria-expanded='true'])) {
     opacity: 1;
+  }
+
+  .entry:hover .letter,
+  .entry:focus-within .letter,
+  .end:has(:global([aria-expanded='true'])) .letter {
+    opacity: 0;
   }
 
   .root {
@@ -627,10 +694,6 @@
     border-radius: 4px;
   }
 
-  .letter.none {
-    background: none;
-  }
-
   .file.gone .name {
     color: var(--color-feedback-error);
     text-decoration: line-through;
@@ -638,6 +701,12 @@
 
   .file.seen .name {
     color: var(--color-text-muted);
+  }
+
+  /* The name says in its colour what the mark at the end of the row says. */
+  .file.made .name,
+  .file.changed .name {
+    color: var(--tone);
   }
 
   .conflict {

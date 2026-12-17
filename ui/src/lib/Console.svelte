@@ -7,6 +7,7 @@
   import LoginNotice from './LoginNotice.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import AnswerText from './AnswerText.svelte';
+  import { motionDuration, pop } from './motion';
   import type { Entry, Locale, Notice, PermissionMode, Template } from './bridge';
   import { editOf, insertedAt, pasteLabel, withTemplate } from './composer.svelte';
   import ComposerAttachments from './ComposerAttachments.svelte';
@@ -114,10 +115,33 @@
 
   const history = $derived(historyOf(sessions.conversation, session?.queued));
 
+  /** The view glides to the end after a click on the jump; on its way it is not behind. */
+  let jumping = false;
+
   function onScroll() {
     if (!scroller) return;
     const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-    following = distance < 40;
+    if (distance < 40) jumping = false;
+    following = jumping || distance < 40;
+  }
+
+  /** Brings the user back to the end, from where the view follows new text again. */
+  function toEnd() {
+    if (!scroller) return;
+    following = true;
+    arrived = null;
+    jumping = true;
+    scroller.scrollTo({
+      top: scroller.scrollHeight,
+      behavior: motionDuration(1) === 0 ? 'instant' : 'smooth',
+    });
+  }
+
+  /** The glide is over, or the user took the wheel: from here the view is where it is. */
+  function stopJumping() {
+    if (!jumping) return;
+    jumping = false;
+    onScroll();
   }
 
   $effect(() => {
@@ -643,6 +667,8 @@
           class:searching={search.shown}
           bind:this={scroller}
           onscroll={onScroll}
+          onscrollend={stopJumping}
+          onwheel={stopJumping}
         >
           {#if awaited}
             <ConversationSkeleton {t} />
@@ -810,6 +836,20 @@
           void send();
         }}
       >
+        {#if !following && !awaited && sessions.conversation.length > 0}
+          <button
+            type="button"
+            class="to-end"
+            aria-label={t('console.to_end')}
+            title={t('console.to_end')}
+            onclick={toEnd}
+            transition:pop={{ duration: 160 }}
+          >
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M6 1.5v8M2 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </button>
+        {/if}
         {#if session && session.background.length > 0}
           <ul class="background" aria-label={t('console.background.title')}>
             <li class="heading" aria-hidden="true">{t('console.background.title')}</li>
@@ -1151,6 +1191,31 @@
     position: relative;
     padding: 12px 28px 16px;
     border-top: 1px solid var(--color-surface-line);
+  }
+
+  /* The jump to the end: small and quiet in the corner above the field, while the user reads
+     further up. Popups of the field come later and lie above it. */
+  .to-end {
+    position: absolute;
+    right: 28px;
+    bottom: calc(100% + 12px);
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 50%;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+    cursor: pointer;
+  }
+
+  .to-end:hover,
+  .to-end:focus-visible {
+    color: var(--color-text-strong);
+    border-color: var(--color-brand-secondary);
   }
 
   /* One frame for the text and all that belongs to it: what the session is, and what can

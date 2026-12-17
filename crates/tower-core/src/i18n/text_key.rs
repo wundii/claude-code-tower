@@ -72,6 +72,8 @@ pub enum TextKey {
     ConsoleQueued,
     #[serde(rename = "console.withdraw_queued")]
     ConsoleWithdrawQueued,
+    #[serde(rename = "console.to_end")]
+    ConsoleToEnd,
     #[serde(rename = "console.move_queued")]
     ConsoleMoveQueued,
     #[serde(rename = "console.edit_queued")]
@@ -1656,7 +1658,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 741] = [
+    pub const ALL: [TextKey; 742] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1686,6 +1688,7 @@ impl TextKey {
         TextKey::ConsoleComposerSend,
         TextKey::ConsoleQueued,
         TextKey::ConsoleWithdrawQueued,
+        TextKey::ConsoleToEnd,
         TextKey::ConsoleMoveQueued,
         TextKey::ConsoleEditQueued,
         TextKey::ConsoleEditQueuedField,
@@ -2435,6 +2438,7 @@ impl TextKey {
             TextKey::ConsoleComposerSend => "console.composer.send",
             TextKey::ConsoleQueued => "console.queued",
             TextKey::ConsoleWithdrawQueued => "console.withdraw_queued",
+            TextKey::ConsoleToEnd => "console.to_end",
             TextKey::ConsoleMoveQueued => "console.move_queued",
             TextKey::ConsoleEditQueued => "console.edit_queued",
             TextKey::ConsoleEditQueuedField => "console.edit_queued_field",

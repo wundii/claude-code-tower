@@ -82,3 +82,16 @@ test('the search dragged wider, with the preview on the right, also after a rest
   await dialog.getByRole('button', { name: 'Ganzes Fenster' }).click();
   expect((await dialog.boundingBox())!.width).toBe(1180);
 });
+
+test('a wide table of a document stays inside the window', async ({ page }) => {
+  const files = await openProject(page);
+  await files.getByRole('button', { name: 'docs', exact: true }).click();
+  await files.getByRole('button', { name: /^befehle\.md/ }).click();
+
+  const table = files.getByRole('table');
+  await expect(table).toBeVisible();
+
+  const scroller = await table.locator('..').boundingBox();
+  const view = page.viewportSize();
+  expect(scroller!.x + scroller!.width).toBeLessThanOrEqual(view!.width);
+});

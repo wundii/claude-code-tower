@@ -205,3 +205,15 @@ test('a message that waits is edited with its image and its large text', async (
   await page.keyboard.press('Enter');
   await expect(page.getByText(/Danke!/)).toBeVisible();
 });
+
+test('a jump to the end while the user reads further up', async ({ page }) => {
+  await openSession(page);
+  await page.locator('.conversation').evaluate((conversation) => conversation.scrollTo(0, 0));
+
+  const jump = page.getByRole('button', { name: 'Zum Ende der Unterhaltung' });
+  await expect(jump).toBeVisible();
+  await expect(page).toHaveScreenshot('conversation-to-end.png');
+
+  await jump.click();
+  await expect(jump).toBeHidden();
+});

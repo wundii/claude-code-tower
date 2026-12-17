@@ -764,4 +764,23 @@ describe('Console, permission mode', () => {
     expect(await screen.findByText(t('console.notice.turn_stopped'))).toBeTruthy();
     expect(sessions.selected?.state).toBe('yourTurn');
   });
+
+  it('offers a jump to the end while the user reads further up, and takes them there', async () => {
+    const { t } = await show('beispiel-1');
+    const conversation = document.querySelector<HTMLElement>('.conversation')!;
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(conversation, 'clientHeight', { configurable: true, value: 500 });
+    const scrollTo = vi.fn();
+    conversation.scrollTo = scrollTo;
+    expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull();
+
+    conversation.scrollTop = 600;
+    await fireEvent.scroll(conversation);
+    await fireEvent.click(screen.getByRole('button', { name: t('console.to_end') }));
+
+    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: 2000 }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull(),
+    );
+  });
 });

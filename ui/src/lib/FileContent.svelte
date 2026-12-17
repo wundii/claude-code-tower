@@ -76,6 +76,7 @@
   bind:this={body}
   class="body"
   class:source={!asDocument}
+  class:paper={asDocument}
   class:still={view?.kind === 'image' || view?.kind === 'pdf'}
 >
   {#if view?.kind === 'image'}
@@ -115,9 +116,15 @@
 </div>
 
 <style>
-  /* A file has the editor's colours wherever it is shown: everything in it that asks for the
-     app's colours gets these instead. */
   .body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* A file has the editor's colours wherever it is shown, unless Markdown is read as a
+     document: everything in it that asks for the app's colours gets these instead. */
+  .body:not(.paper) {
     --color-text-normal: var(--color-editor-text);
     --color-surface-panel: var(--color-editor-background);
     --color-surface-line: var(--color-editor-line);
@@ -125,10 +132,14 @@
     --code-line-number: var(--color-editor-line-number);
     --code-gutter: var(--color-editor-background);
 
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
     background: var(--color-editor-background);
+  }
+
+  /* Markdown read as a document looks like an answer in the conversation: Tower's colours.
+     Its wide tables measure their room against this view, not against the window. */
+  .body.paper {
+    container-type: inline-size;
+    background: var(--color-surface-ink);
   }
 
   /* A picture fills the room and moves in it; nothing scrolls. */
@@ -153,7 +164,7 @@
 
   p {
     margin: 16px;
-    color: var(--color-editor-text);
+    color: var(--color-text-normal);
   }
 
   /* Its own names: the search in the conversation may be open at the same time. */

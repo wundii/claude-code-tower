@@ -2708,7 +2708,7 @@ export type TextKey = "app.name" |
 /**  Takes `{path}`. */
 "projects.error.not_a_folder" | "projects.error.storage" | "toast.dismiss" | "sessions.new.open" | 
 /**  Takes `{name}`. */
-"sessions.new.title" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.edit_queued" | "console.edit_queued_field" | "console.edit_queued_hint" | "console.save_queued" | "console.changes.show" | "console.changes.created" | "console.changes.edited" | "console.changes.deleted" | "console.changes.no_diff" | 
+"sessions.new.title" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.to_end" | "console.move_queued" | "console.edit_queued" | "console.edit_queued_field" | "console.edit_queued_hint" | "console.save_queued" | "console.changes.show" | "console.changes.created" | "console.changes.edited" | "console.changes.deleted" | "console.changes.no_diff" | 
 /**  Takes `{count}`. */
 "console.changes.all_lines" | "console.changes.fewer_lines" | 
 /**  Takes `{count}`. */

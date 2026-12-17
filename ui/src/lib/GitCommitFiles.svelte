@@ -1,5 +1,6 @@
 <script lang="ts">
   // The files that differ in what is picked in the history, as a tree (spec 0021, C2).
+  import FileIcon from './FileIcon.svelte';
   import type { CommitFile } from './bridge';
   import { fileTree, type TreeRow } from './fileTree';
   import GitLineCounts from './GitLineCounts.svelte';
@@ -76,10 +77,11 @@
           aria-current={row.file.path === current}
           onclick={() => onPick(row.file)}
         >
-          <span class="letter" aria-hidden="true">{look.letter}</span>
+          <FileIcon name={row.name} />
           <span class="name grow">{row.name}</span>
           <span class="view-spoken">{look.text}</span>
           <GitLineCounts file={row.file} />
+          <span class="letter" aria-hidden="true">{look.letter}</span>
         </button>
       {/if}
     </li>
@@ -143,6 +145,13 @@
     color: var(--tone);
     background: color-mix(in srgb, var(--tone) 15%, transparent);
     border-radius: 4px;
+  }
+
+  /* The name says in its colour what the mark at the end of the row says. */
+  .made .name,
+  .changed .name,
+  .moved .name {
+    color: var(--tone);
   }
 
   .gone .name {

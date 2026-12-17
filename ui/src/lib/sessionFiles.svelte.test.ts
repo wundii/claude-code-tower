@@ -263,6 +263,19 @@ describe('SessionFilesState', () => {
     expect(files.showDiff).toBe(false);
   });
 
+  it('takes no file into the project that only came first in the list', async () => {
+    const files = await opened(createExampleBridge());
+    await files.choose('uncommitted');
+    expect(files.selectedPath).not.toBeNull();
+
+    await files.choose('project');
+
+    expect(files.selectedPath).toBeNull();
+    expect(files.content.path).toBeNull();
+    expect(files.tree.isOpen('docs')).toBe(false);
+    expect(files.tree.isOpen('ui')).toBe(false);
+  });
+
   it('selects nothing in the project for a file that is gone', async () => {
     const files = await opened(createExampleBridge());
     await files.pick(`${PROJECT}/notizen.txt`);
@@ -320,5 +333,31 @@ describe('SessionFilesState', () => {
     await files.toggleIgnored();
 
     expect(files.tree.entryOf('target')?.git).toBe('ignored');
+  });
+
+  it('shows what a file of the list holds once asked, also for the next one picked', async () => {
+    const files = await opened(createExampleBridge());
+    await files.pick(`${PROJECT}/docs/befehle.md`);
+    expect(files.content.path).toBeNull();
+
+    await files.toggleContent(true);
+    expect(files.content.path).toBe(`${PROJECT}/docs/befehle.md`);
+    expect(files.content.view?.kind).toBe('text');
+
+    await files.pick(MAKEFILE);
+    expect(files.content.path).toBe(MAKEFILE);
+  });
+
+  it('reads no content while the list shows how files differ', async () => {
+    const files = await opened(createExampleBridge());
+    await files.toggleContent(true);
+    await files.toggleContent(false);
+    const before = files.content.path;
+
+    await files.pick(README);
+
+    expect(files.showContent).toBe(false);
+    expect(files.content.path).toBe(before);
+    expect(files.diff).not.toBeUndefined();
   });
 });

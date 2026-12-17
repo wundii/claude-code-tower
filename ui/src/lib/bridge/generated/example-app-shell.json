@@ -32,6 +32,7 @@
     "console.composer.send": "Senden",
     "console.queued": "wartet, bis Claude fertig ist",
     "console.withdraw_queued": "Nicht mehr senden",
+    "console.to_end": "Zum Ende der Unterhaltung",
     "console.move_queued": "Verschieben (ziehen oder Pfeiltasten)",
     "console.edit_queued": "Bearbeiten",
     "console.edit_queued_field": "Wartende Nachricht bearbeiten",

@@ -12,6 +12,19 @@ test('the files of a session, with the diff of a changed one', async ({ page }) 
   await expect(page).toHaveScreenshot('session-files.png');
 });
 
+test('a changed Markdown file read as a document instead of its diff', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
+  const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^befehle\.md/ }).click();
+
+  await files.getByRole('radio', { name: 'Inhalt' }).click();
+
+  await expect(files.getByRole('heading', { name: 'Befehle' })).toBeVisible();
+  await expect(page).toHaveScreenshot('session-files-content.png');
+});
+
 test('everything the branch changed, also what is committed', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').click();

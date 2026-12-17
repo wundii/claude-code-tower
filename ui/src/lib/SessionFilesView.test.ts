@@ -44,8 +44,9 @@ function listed(): (string | null)[] {
   return [...document.querySelectorAll('.file .name')].map((name) => name.textContent);
 }
 
+/** The mark at the end of a file's row, where its menu is. */
 function letter(name: string): string | null | undefined {
-  return row(name).querySelector('.letter')?.textContent;
+  return row(name).closest('li')!.querySelector('.end .letter')?.textContent;
 }
 
 function row(name: string): HTMLElement {
@@ -222,7 +223,10 @@ describe('SessionFilesView', () => {
 
     expect(screen.queryByText('limits.rs', { selector: '.name' })).toBeNull();
     expect(letter('CHANGELOG.md')?.trim()).toBe('M');
-    expect(letter('Cargo.toml')?.trim()).toBe('');
+    expect(letter('Cargo.toml')).toBeUndefined();
+    // The icon comes first; the mark for Git stands at the end, where the menu is.
+    expect(row('CHANGELOG.md').firstElementChild?.tagName).toBe('IMG');
+    expect(row('CHANGELOG.md').querySelector('.letter')).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'crates/tower-core/src' }));
     expect(await screen.findByText('limits.rs', { selector: '.name' })).toBeTruthy();
 
@@ -365,5 +369,28 @@ describe('SessionFilesView', () => {
 
     expect(writeText).toHaveBeenCalledWith(README);
     vi.unstubAllGlobals();
+  });
+
+  it('switches a file of the list from its diff to what it holds, as a document', async () => {
+    await show();
+    await fireEvent.click(row('befehle.md'));
+    const choice = within(screen.getByRole('radiogroup', { name: t('files.content_or_diff') }));
+    const diff = choice.getByRole('radio', { name: t('files.show_diff') });
+    expect(diff.getAttribute('aria-checked')).toBe('true');
+
+    await fireEvent.click(choice.getByRole('radio', { name: t('files.show_content') }));
+
+    expect(await screen.findByRole('heading', { name: 'Befehle' })).toBeTruthy();
+    expect(screen.getByRole('radiogroup', { name: t('file.view_label') })).toBeTruthy();
+  });
+
+  it('offers no content for a file that is gone', async () => {
+    await show();
+    await fireEvent.click(row('notizen.txt'));
+
+    await waitFor(() =>
+      expect(screen.getByText('notizen.txt', { selector: 'strong' })).toBeTruthy(),
+    );
+    expect(screen.queryByRole('radiogroup', { name: t('files.content_or_diff') })).toBeNull();
   });
 });

@@ -265,7 +265,7 @@
       ]
     },
     "/home/beispiel/Projekte/claude-code-tower/docs/befehle.md": {
-      "diff": "diff --git a/docs/befehle.md b/docs/befehle.md\nnew file\n--- /dev/null\n+++ b/docs/befehle.md\n@@ -0,0 +1,7 @@\n+# Befehle\n+\n+Alle Befehle laufen im Container.\n+\n+- `make dev` startet die App mit Hot-Reload\n+- `make check` prüft Format, Lint und Typen\n+- `make test` lässt alle Tests laufen\n",
+      "diff": "diff --git a/docs/befehle.md b/docs/befehle.md\nnew file\n--- /dev/null\n+++ b/docs/befehle.md\n@@ -0,0 +1,12 @@\n+# Befehle\n+\n+Alle Befehle laufen im Container.\n+\n+- `make dev` startet die App mit Hot-Reload\n+- `make check` prüft Format, Lint und Typen\n+- `make test` lässt alle Tests laufen\n+\n+| Befehl | Was er tut | Wann man ihn braucht | Wie lange er dauert | Was er voraussetzt |\n+| --- | --- | --- | --- | --- |\n+| `make e2e` | Nimmt die Bilder der Oberfläche mit Beispieldaten auf und vergleicht sie | Nach jeder Änderung an der Oberfläche | Etwa eine Minute | Docker und das Image mit Playwright |\n+| `make readme-shots` | Erneuert die Bilder im README | Vor einem Release | Etwa eine halbe Minute | Docker |\n",
       "language": "markdown",
       "image": null,
       "missing": false,
@@ -339,7 +339,7 @@
       "edits": []
     },
     "/home/beispiel/Projekte/claude-code-tower/docs/befehle.md": {
-      "diff": "diff --git a/docs/befehle.md b/docs/befehle.md\nnew file\n--- /dev/null\n+++ b/docs/befehle.md\n@@ -0,0 +1,7 @@\n+# Befehle\n+\n+Alle Befehle laufen im Container.\n+\n+- `make dev` startet die App mit Hot-Reload\n+- `make check` prüft Format, Lint und Typen\n+- `make test` lässt alle Tests laufen\n",
+      "diff": "diff --git a/docs/befehle.md b/docs/befehle.md\nnew file\n--- /dev/null\n+++ b/docs/befehle.md\n@@ -0,0 +1,12 @@\n+# Befehle\n+\n+Alle Befehle laufen im Container.\n+\n+- `make dev` startet die App mit Hot-Reload\n+- `make check` prüft Format, Lint und Typen\n+- `make test` lässt alle Tests laufen\n+\n+| Befehl | Was er tut | Wann man ihn braucht | Wie lange er dauert | Was er voraussetzt |\n+| --- | --- | --- | --- | --- |\n+| `make e2e` | Nimmt die Bilder der Oberfläche mit Beispieldaten auf und vergleicht sie | Nach jeder Änderung an der Oberfläche | Etwa eine Minute | Docker und das Image mit Playwright |\n+| `make readme-shots` | Erneuert die Bilder im README | Vor einem Release | Etwa eine halbe Minute | Docker |\n",
       "language": "markdown",
       "image": null,
       "missing": false,
