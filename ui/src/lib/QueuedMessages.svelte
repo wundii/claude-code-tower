@@ -96,8 +96,12 @@
     return { text: message.slice(0, marks.index), images: marks[0].split('#').length - 1 };
   }
 
-  /** Whether the dragged message would land somewhere else than where it stands. */
-  const moves = $derived(drag !== null && positionAfterMove(drag.from, drag.before) !== drag.from);
+  /** Where the line shows the dragged message would land. From the start of the drag on: while
+   * it would not move, the line stands right above it, at its own place. */
+  const landing = $derived.by(() => {
+    if (drag === null) return null;
+    return positionAfterMove(drag.from, drag.before) === drag.from ? drag.from : drag.before;
+  });
 </script>
 
 <div class="queue" bind:this={list}>
@@ -108,12 +112,14 @@
       class="message"
       class:edited={index === edited}
       class:dragged={drag?.from === index}
-      class:before={moves && drag?.before === index}
-      class:after={moves && drag?.before === messages.length && index === messages.length - 1}
+      class:before={landing === index}
+      class:after={landing === messages.length && index === messages.length - 1}
     >
       {#if index === edited}
         {@render editor()}
       {:else}
+        <!-- The edge on the right. Its own element: before and after mark where a message lands. -->
+        <span class="edge" aria-hidden="true"></span>
         <span class="hint">
           {#if messages.length > 1}
             <button
@@ -204,21 +210,44 @@
     align-items: flex-end;
   }
 
+  /* Like a sent message, only not yet there: the outline dashed and the edge of Tower's
+     colours broken up, both paler. */
   .message {
     position: relative;
     max-width: var(--conversation-width);
-    padding: 6px 14px 10px;
-    background: color-mix(in srgb, var(--color-brand-secondary) 12%, transparent);
-    border: 1px dashed color-mix(in srgb, var(--color-brand-secondary) 60%, transparent);
-    border-radius: 10px 10px 2px 10px;
+    padding: 6px 16px 10px 14px;
+    background: linear-gradient(
+      270deg,
+      color-mix(in srgb, var(--color-brand-primary) 6%, transparent),
+      transparent 70%
+    );
+    border: 1px dashed var(--color-surface-line-strong);
+    border-right: 0;
+    border-radius: 10px 0 0 10px;
     transition:
       background 150ms,
       border-color 150ms;
   }
 
+  .edge {
+    position: absolute;
+    top: -1px;
+    right: 0;
+    bottom: -1px;
+    width: 3px;
+    background: linear-gradient(var(--color-brand-primary), var(--color-brand-primary-end));
+    border-radius: 2px;
+    opacity: 0.7;
+    mask: repeating-linear-gradient(#000 0 6px, transparent 6px 10px);
+  }
+
   .message:hover {
-    background: color-mix(in srgb, var(--color-brand-secondary) 20%, transparent);
-    border-color: var(--color-brand-secondary);
+    background: linear-gradient(
+      270deg,
+      color-mix(in srgb, var(--color-brand-primary) 12%, transparent),
+      transparent 70%
+    );
+    border-color: color-mix(in srgb, var(--color-brand-primary) 45%, transparent);
   }
 
   /* The field brings a frame of its own. */

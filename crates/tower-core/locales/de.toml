@@ -332,6 +332,9 @@ update_hint = "Befehl im Terminal ausführen. Das Update gilt für neue Sessions
 [console.answer]
 copy = "Antwort kopieren"
 
+[console.user]
+copy = "Nachricht kopieren"
+
 [console.code]
 copy = "Kopieren"
 copied = "Kopiert"

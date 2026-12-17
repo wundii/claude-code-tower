@@ -90,6 +90,7 @@
     "projects.menu": "Aktionen für {name}",
     "console.code.copy": "Kopieren",
     "console.answer.copy": "Antwort kopieren",
+    "console.user.copy": "Nachricht kopieren",
     "console.code.copied": "Kopiert",
     "console.loading": "Unterhaltung lädt …",
     "console.fresh.title": "Schon gewusst?",

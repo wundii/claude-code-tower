@@ -158,7 +158,11 @@ describe('the composer of the console', () => {
         pastes: [{ number: 1, placeholder, text: large }],
       }),
     );
-    expect(await screen.findByText(`Fasse zusammen: ${placeholder}`)).toBeTruthy();
+    // The conversation shows the placeholder, which shows the whole text when clicked.
+    const look = await screen.findByRole('button', { name: placeholder });
+    expect(look.closest('.entry')?.textContent).toBe(`Fasse zusammen: ${placeholder}`);
+    await fireEvent.click(look);
+    expect(look.closest('.entry')?.querySelector('pre')?.textContent).toBe(large);
   });
 
   it('takes a pasted text back with Ctrl+Z and brings it again, to be sent in full', async () => {

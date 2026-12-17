@@ -104,6 +104,11 @@ test('dropped files are mentioned, a pasted image and a large pasted text go alo
   await expect(sent).toContainText('[Image #1]');
   await expect(sent).not.toContainText('Zeile 42 des Protokolls');
   await expect(page.locator('.attachments')).toHaveCount(0);
+
+  // What went out can be looked at again in the conversation.
+  await sent.getByRole('button', { name: /\[Eingefügter Text #1/ }).click();
+  await expect(sent.locator('pre')).toContainText('Zeile 42 des Protokolls');
+  await expect(page).toHaveScreenshot('sent-paste.png');
 });
 
 test('an image that cannot go along is refused with the reason', async ({ page }) => {

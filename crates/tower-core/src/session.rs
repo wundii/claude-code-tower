@@ -1387,6 +1387,7 @@ impl Shared {
         let from = live.conversation.push(Entry::User {
             text: shown.clone(),
             sent_seconds: Some((self.now)()),
+            pastes: message.pastes.clone(),
         });
         if live.session.title.is_none() {
             live.session.title = Some(shorten(&shown, TITLE_LENGTH));
@@ -2195,6 +2196,7 @@ mod tests {
                 Entry::User {
                     text: "Hello".to_string(),
                     sent_seconds: Some(NOW),
+                    pastes: Vec::new(),
                 },
                 Entry::Assistant {
                     text: "Hi.".to_string(),
@@ -3834,6 +3836,7 @@ mod tests {
             Entry::User {
                 text: "Hello".to_string(),
                 sent_seconds: None,
+                pastes: Vec::new(),
             }
         );
         assert_eq!(after.conversation(&session.id).unwrap().len(), 3);

@@ -22,17 +22,17 @@
   let levels = $state.raw<number[]>([]);
   let sampling: ReturnType<typeof setInterval> | undefined;
 
-  // A new recording starts with an empty wave; it grows while the microphone is open.
+  // A new recording starts with an empty wave. It runs only once the microphone listens, at
+  // the tone that says so: before that there is nothing to hear yet.
   $effect(() => {
     const phase = dictation.phase;
     clearInterval(sampling);
     // What was heard stays behind a hint, e.g. how quiet it was when nothing was understood.
     if (phase === 'opening') levels = [];
-    if (phase !== 'opening' && phase !== 'listening') return;
+    if (phase !== 'listening') return;
 
     sampling = setInterval(() => {
-      const level = dictation.phase === 'listening' ? Math.max(SILENCE, dictation.level) : SILENCE;
-      levels = [...levels.slice(1 - BARS), level];
+      levels = [...levels.slice(1 - BARS), Math.max(SILENCE, dictation.level)];
     }, STEP_MS);
     return () => clearInterval(sampling);
   });
@@ -148,9 +148,11 @@
     animation: blink 1.1s ease-in-out infinite;
   }
 
+  /* It pulses from the tone on, like the wave. */
   .opening .dot {
     background: var(--color-text-faint);
     box-shadow: none;
+    animation: none;
   }
 
   .recognizing .dot {
@@ -270,10 +272,6 @@
     min-height: 2px;
     background: linear-gradient(var(--color-brand-primary-end), var(--color-brand-primary));
     border-radius: 2px;
-  }
-
-  .opening .lines i {
-    background: var(--color-surface-line-strong);
   }
 
   /* The wave stands; a light runs over it while the words are found. */

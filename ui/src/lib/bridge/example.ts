@@ -25,6 +25,7 @@ import type {
   AppShell,
   ConversationChange,
   Entry,
+  PastedPart,
   PermissionMode,
   Project,
   ToolCall,
@@ -517,7 +518,7 @@ export function createExampleBridge(
     sessionListeners.forEach((listener) => listener(changed));
   }
 
-  function answer(sessionId: string, text: string): void {
+  function answer(sessionId: string, text: string, pastes: PastedPart[] = []): void {
     const session = sessions.find((candidate) => candidate.id === sessionId);
     const conversation = conversations.get(sessionId);
     if (!session || !conversation) throw { kind: 'unknownSession' };
@@ -535,7 +536,12 @@ export function createExampleBridge(
     }
 
     const added: Entry[] = [
-      { kind: 'user', text, sentSeconds: Math.floor(Date.now() / 1000) },
+      {
+        kind: 'user',
+        text,
+        sentSeconds: Math.floor(Date.now() / 1000),
+        ...(pastes.length > 0 ? { pastes } : {}),
+      },
       ...(text === EXAMPLE_PICTURE_REQUEST ? examplePictureCalls() : []),
       ...(text === EXAMPLE_PDF_REQUEST ? examplePdfCalls() : []),
       ...(text === EXAMPLE_SKILL_REQUEST ? [exampleSkillCall(`skill-${conversation.length}`)] : []),
@@ -1077,7 +1083,7 @@ export function createExampleBridge(
 
       const shown = shownOf(message);
       waitingMessages.set(shown, message);
-      answer(sessionId, shown);
+      answer(sessionId, shown, message.pastes);
     },
 
     checkImage: async (mediaType, bytes) => {

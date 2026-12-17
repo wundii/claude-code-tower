@@ -7,6 +7,10 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - feat: Neben dem Branch im Kopf zeigt Tower, wie viele Commits zu pullen und zu pushen sind; ein Klick pullt oder öffnet den Push
+- feat: Ein Klick auf den Platzhalter eines eingefügten Textes in einer gesendeten Nachricht zeigt den ganzen Text
+- fix: Beim Diktieren läuft die Welle erst los, wenn der Ton sagt, dass das Mikrofon zuhört
+- fix: Beim Verschieben einer wartenden Nachricht zeigt die Linie gleich beim Anfassen, wo sie liegt, nicht erst über einer anderen
+- feat: Gesendete Nachrichten haben einen neuen Rahmen mit Kante in Pink und Orange, darunter die Uhrzeit und einen Knopf zum Kopieren; wartende Nachrichten passen dazu
 
 ## [0.14.0] - 2026-12-17
 

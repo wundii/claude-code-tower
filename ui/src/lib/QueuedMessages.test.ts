@@ -42,6 +42,8 @@ describe('the messages that wait', () => {
     const { handles, onMove } = await show(['Eins', 'Zwei', 'Drei']);
 
     await fireEvent.pointerDown(handles[2]!, { button: 0, clientY: 2 * ROW + 5 });
+    // From the start the line shows the place the message has now.
+    expect(document.querySelector('.message.before')?.textContent).toContain('Drei');
     await fireEvent.pointerMove(handles[2]!, { clientY: 5 });
     expect(document.querySelector('.message.before')?.textContent).toContain('Eins');
     await fireEvent.pointerUp(handles[2]!);
@@ -54,7 +56,10 @@ describe('the messages that wait', () => {
 
     await fireEvent.pointerDown(handles[0]!, { button: 0, clientY: 5 });
     await fireEvent.pointerMove(handles[0]!, { clientY: 30 });
+    expect(document.querySelector('.message.before')?.textContent).toContain('Eins');
+    expect(document.querySelector('.message.after')).toBeNull();
     await fireEvent.pointerUp(handles[0]!);
+    expect(document.querySelector('.message.before')).toBeNull();
 
     expect(onMove).not.toHaveBeenCalled();
   });

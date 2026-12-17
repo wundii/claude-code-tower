@@ -225,22 +225,30 @@ mod tests {
         let claude = Arc::new(FakeClaude::new());
         let core = start(&Arc::new(MemoryFileSystem::new()), &claude);
         let session = core.start_fresh_session(Path::new("/work/tower"));
+        let pasted = crate::composer::PastedPart {
+            number: 1,
+            placeholder: "[Pasted #1]".to_string(),
+            text: "one\ntwo".to_string(),
+        };
 
         core.send_composed_message(
             &session.id,
             Outgoing {
                 shown_text: Some("[Pasted #1]".to_string()),
+                pastes: vec![pasted.clone()],
                 ..Outgoing::text("one\ntwo")
             },
         )
         .unwrap();
 
         assert!(claude.sent()[0].contains(r#""content":"one\ntwo""#));
+        // The conversation keeps the pasted text, to be looked at again.
         assert_eq!(
             core.conversation(&session.id).unwrap()[0],
             crate::conversation::Entry::User {
                 text: "[Pasted #1]".to_string(),
                 sent_seconds: Some(0),
+                pastes: vec![pasted],
             }
         );
     }

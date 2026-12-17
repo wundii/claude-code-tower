@@ -202,6 +202,8 @@ pub enum TextKey {
     /// The button in the margin of an answer that copies it as Markdown.
     #[serde(rename = "console.answer.copy")]
     ConsoleAnswerCopy,
+    #[serde(rename = "console.user.copy")]
+    ConsoleUserCopy,
     #[serde(rename = "console.code.copied")]
     ConsoleCodeCopied,
     #[serde(rename = "console.loading")]
@@ -1689,7 +1691,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 753] = [
+    pub const ALL: [TextKey; 754] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1777,6 +1779,7 @@ impl TextKey {
         TextKey::ProjectsMenu,
         TextKey::ConsoleCodeCopy,
         TextKey::ConsoleAnswerCopy,
+        TextKey::ConsoleUserCopy,
         TextKey::ConsoleCodeCopied,
         TextKey::ConsoleLoading,
         TextKey::ConsoleFreshTitle,
@@ -2538,6 +2541,7 @@ impl TextKey {
             TextKey::ProjectsMenu => "projects.menu",
             TextKey::ConsoleCodeCopy => "console.code.copy",
             TextKey::ConsoleAnswerCopy => "console.answer.copy",
+            TextKey::ConsoleUserCopy => "console.user.copy",
             TextKey::ConsoleCodeCopied => "console.code.copied",
             TextKey::ConsoleLoading => "console.loading",
             TextKey::ConsoleFreshTitle => "console.fresh.title",

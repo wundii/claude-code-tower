@@ -780,7 +780,9 @@ export type Entry_Deserialize =
 /**  A message the user wrote. */
 { kind: "user"; text: string; 
 /**  When it was sent, in seconds since 1970 (UTC), if that is known. */
-sentSeconds?: number | null } | 
+sentSeconds?: number | null; 
+/**  The large texts pasted into it. `text` shows each by its placeholder. */
+pastes?: PastedPart[] } | 
 /**  A piece of Claude's answer. While `streaming`, more text is still coming. */
 { kind: "assistant"; text: string; streaming: boolean } | 
 /**  A tool call, as one line: the tool's name and the main thing of its input. */
@@ -816,7 +818,9 @@ export type Entry_Serialize =
 /**  A message the user wrote. */
 { kind: "user"; text: string; 
 /**  When it was sent, in seconds since 1970 (UTC), if that is known. */
-sentSeconds: number | null } | 
+sentSeconds: number | null; 
+/**  The large texts pasted into it. `text` shows each by its placeholder. */
+pastes?: PastedPart[] } | 
 /**  A piece of Claude's answer. While `streaming`, more text is still coming. */
 { kind: "assistant"; text: string; streaming: boolean } | 
 /**  A tool call, as one line: the tool's name and the main thing of its input. */
@@ -2746,7 +2750,7 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "projects.menu" | "console.code.copy" | 
 /**  The button in the margin of an answer that copies it as Markdown. */
-"console.answer.copy" | "console.code.copied" | "console.loading" | "console.fresh.title" | "console.fresh.flight" | "console.fresh.number" | "console.fresh.destination" | "console.fresh.status" | "console.fresh.boarding" | "console.fresh.departed" | 
+"console.answer.copy" | "console.user.copy" | "console.code.copied" | "console.loading" | "console.fresh.title" | "console.fresh.flight" | "console.fresh.number" | "console.fresh.destination" | "console.fresh.status" | "console.fresh.boarding" | "console.fresh.departed" | 
 /**  Destinations for the board, at most ten letters each, divided by `|`. */
 "console.fresh.goals" | 
 /**  Things worth knowing, one of them under the board, divided by `|`. */

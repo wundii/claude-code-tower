@@ -791,4 +791,15 @@ describe('Console, permission mode', () => {
     expect(answers).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: t('console.answer.copy') })).toHaveLength(answers);
   });
+
+  it('offers below each message of the user to copy it', async () => {
+    const { t } = await show('beispiel-1');
+
+    const sent = document.querySelectorAll('.sent');
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent.length).toBe(document.querySelectorAll('.entry.user').length);
+    expect(screen.getAllByRole('button', { name: t('console.user.copy') })).toHaveLength(
+      sent.length,
+    );
+  });
 });

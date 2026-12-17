@@ -331,6 +331,9 @@ update_hint = "Run the command in a terminal. The update applies to new sessions
 [console.answer]
 copy = "Copy the answer"
 
+[console.user]
+copy = "Copy the message"
+
 [console.code]
 copy = "Copy"
 copied = "Copied"

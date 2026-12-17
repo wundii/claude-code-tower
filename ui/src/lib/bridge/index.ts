@@ -61,6 +61,7 @@ import type {
 } from './generated/bindings';
 
 export type {
+  PastedPart,
   Fetched,
   Pulled,
   Pushed,

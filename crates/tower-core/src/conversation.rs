@@ -8,6 +8,7 @@ use std::path::Path;
 
 use crate::bash_changes::BashChanges;
 use crate::claude_stream::{BackgroundTask, StreamEvent};
+use crate::composer::PastedPart;
 use crate::session_details::PermissionMode;
 use crate::tool_picture::{self, PictureFile};
 
@@ -23,6 +24,9 @@ pub enum Entry {
         /// When it was sent, in seconds since 1970 (UTC), if that is known.
         #[serde(rename = "sentSeconds")]
         sent_seconds: Option<u32>,
+        /// The large texts pasted into it. `text` shows each by its placeholder.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pastes: Vec<PastedPart>,
     },
     /// A piece of Claude's answer. While `streaming`, more text is still coming.
     Assistant { text: String, streaming: bool },

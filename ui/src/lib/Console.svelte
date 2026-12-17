@@ -7,6 +7,8 @@
   import LoginNotice from './LoginNotice.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import AnswerCopy from './AnswerCopy.svelte';
+  import SentPastes from './SentPastes.svelte';
+  import { commitTime } from './gitTime';
   import AnswerText from './AnswerText.svelte';
   import { motionDuration, pop } from './motion';
   import type { Entry, Locale, Notice, PermissionMode, Template } from './bridge';
@@ -647,6 +649,14 @@
     }
   }
 
+  /** What a message of the user said in full: its pasted texts in place of their placeholders. */
+  function sentText(entry: Extract<Entry, { kind: 'user' }>): string {
+    return (entry.pastes ?? []).reduce(
+      (text, paste) => text.replace(paste.placeholder, () => paste.text),
+      entry.text,
+    );
+  }
+
   function key(entry: Entry, index: number): string {
     if (entry.kind === 'tool') return entry.id;
     if (entry.kind === 'permission' || entry.kind === 'question') return entry.requestId;
@@ -683,20 +693,32 @@
           {#each sessions.conversation as entry, index (key(entry, index))}
             {#if entry.kind === 'user'}
               {@const command = splitCommand(entry.text)}
-              {#if command}
-                {@const known = commandOf(entry.text, sessions.commands)}
-                <!-- Without a blank between them, so the text stays as it was typed. -->
-                <div class="entry user">
-                  <SkillName
-                    name={command.name}
-                    skill={known?.skill ?? false}
-                    slash
-                    title={known?.description ?? undefined}
-                  />{command.rest}
+              <div class="sent">
+                {#if command}
+                  {@const known = commandOf(entry.text, sessions.commands)}
+                  <!-- Without a blank between them, so the text stays as it was typed. -->
+                  <div class="entry user">
+                    <SkillName
+                      name={command.name}
+                      skill={known?.skill ?? false}
+                      slash
+                      title={known?.description ?? undefined}
+                    />{command.rest}
+                  </div>
+                {:else}
+                  <!-- Without blanks around the text, so it stays as it was typed. -->
+                  <!-- prettier-ignore -->
+                  <div class="entry user">{#if entry.pastes?.length}<SentPastes text={entry.text} pastes={entry.pastes} {t} />{:else}{entry.text}{/if}</div>
+                {/if}
+                <div class="sent-by">
+                  <AnswerCopy text={sentText(entry)} {t} label={t('console.user.copy')} inline />
+                  {#if entry.sentSeconds != null}
+                    <time datetime={new Date(entry.sentSeconds * 1000).toISOString()}>
+                      {commitTime(entry.sentSeconds, locale)}
+                    </time>
+                  {/if}
                 </div>
-              {:else}
-                <div class="entry user">{entry.text}</div>
-              {/if}
+              </div>
             {:else if entry.kind === 'assistant'}
               <div
                 class="entry assistant"
@@ -1168,17 +1190,53 @@
     max-width: var(--conversation-width);
   }
 
-  .user {
+  /* A message of the user: on the right, a fine outline that runs into an edge of Tower's
+     colours, and below the text a button to copy it and when it was sent. */
+  .sent {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     align-self: flex-end;
-    padding: 8px 14px;
-    color: var(--color-text-strong);
+    max-width: var(--conversation-width);
+    padding: 8px 16px 6px 14px;
     background: linear-gradient(
-      120deg,
-      color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
-      color-mix(in srgb, var(--color-brand-secondary-end) 20%, transparent)
+      270deg,
+      color-mix(in srgb, var(--color-brand-primary) 10%, transparent),
+      transparent 70%
     );
-    border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 60%, transparent);
-    border-radius: 10px 10px 2px 10px;
+    border: 1px solid var(--color-surface-line-strong);
+    border-right: 0;
+    border-radius: 10px 0 0 10px;
+  }
+
+  .sent::after {
+    position: absolute;
+    top: -1px;
+    right: 0;
+    bottom: -1px;
+    width: 3px;
+    content: '';
+    background: linear-gradient(var(--color-brand-primary), var(--color-brand-primary-end));
+    border-radius: 2px;
+  }
+
+  .user {
+    color: var(--color-text-strong);
+  }
+
+  .sent-by {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 20px;
+    margin-top: 2px;
+    font-size: 11.5px;
+  }
+
+  .sent-by time {
+    font-family: var(--font-code);
+    color: var(--color-text-faint);
   }
 
   /* An answer is as wide as its text, or as its widest table (up to 85 % of the

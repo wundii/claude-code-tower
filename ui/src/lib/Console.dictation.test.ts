@@ -273,6 +273,19 @@ describe('dictation in the console', () => {
     expect(started).not.toHaveBeenCalled();
   });
 
+  it('lets the wave run only once the microphone listens', async () => {
+    const { started, t } = await show();
+    // The microphone takes its time to open and gives no sound yet.
+    started.mockReturnValue(new Promise(() => {}));
+
+    await fireEvent.keyDown(field(t), KEY);
+    expect(await screen.findByText(t('dictation.opening'))).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 250));
+
+    expect(document.querySelector('.wave.opening')).not.toBeNull();
+    expect(document.querySelectorAll('.wave .lines i')).toHaveLength(0);
+  });
+
   it('shows the recording at the foot of the field, with what the keys do', async () => {
     const { stopped, t } = await show();
     let done!: () => void;

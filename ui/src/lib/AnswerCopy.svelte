@@ -5,7 +5,19 @@
   import { onDestroy } from 'svelte';
   import type { Translate } from './i18n';
 
-  let { text, t }: { text: string; t: Translate } = $props();
+  let {
+    text,
+    t,
+    label = t('console.answer.copy'),
+    inline = false,
+  }: {
+    text: string;
+    t: Translate;
+    /** What the button is called, for another kind of text than an answer. */
+    label?: string;
+    /** In the line of the text instead of the margin, as under a message of the user. */
+    inline?: boolean;
+  } = $props();
 
   /** How long the tick stays. */
   const TICK_MS = 1500;
@@ -22,14 +34,15 @@
 
   onDestroy(() => clearTimeout(ticking));
 
-  const label = $derived(copied ? t('console.code.copied') : t('console.answer.copy'));
+  const title = $derived(copied ? t('console.code.copied') : label);
 </script>
 
 <button
   type="button"
   class:copied
-  aria-label={t('console.answer.copy')}
-  title={label}
+  class:inline
+  aria-label={label}
+  {title}
   onclick={() => void copy()}
 >
   {#if copied}
@@ -86,6 +99,14 @@
   :global(.entry.assistant:hover) > button,
   button:focus-visible,
   button.copied {
+    opacity: 1;
+  }
+
+  /* Under a message it is always there, quietly. */
+  button.inline {
+    position: static;
+    width: 22px;
+    height: 20px;
     opacity: 1;
   }
 

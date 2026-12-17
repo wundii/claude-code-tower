@@ -290,7 +290,11 @@ impl ResumableSessions {
                 let sent_seconds = serde_json::from_str::<serde_json::Value>(line)
                     .ok()
                     .and_then(|entry| time::seconds_since_1970(entry["timestamp"].as_str()?));
-                conversation.push(Entry::User { text, sent_seconds });
+                conversation.push(Entry::User {
+                    text,
+                    sent_seconds,
+                    pastes: Vec::new(),
+                });
             }
             // What Claude Code wrote in place of an answer that failed is shown as the failure
             // it was, like while the session ran.
@@ -871,6 +875,7 @@ mod tests {
                 Entry::User {
                     text: "Read the file".to_string(),
                     sent_seconds: None,
+                    pastes: Vec::new(),
                 },
                 Entry::Tool {
                     id: "t1".to_string(),
@@ -964,6 +969,7 @@ mod tests {
             [Entry::User {
                 text: "Hi".to_string(),
                 sent_seconds: Some(1_796_562_000),
+                pastes: Vec::new(),
             }]
         );
     }
