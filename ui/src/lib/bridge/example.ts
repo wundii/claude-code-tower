@@ -407,6 +407,7 @@ export function createExampleBridge(
   const dictationListeners: (() => void)[] = [];
   const levelListeners: ((level: number) => void)[] = [];
   let speaking: ReturnType<typeof setInterval> | undefined;
+  let offset: ReturnType<typeof setTimeout> | undefined;
   let newSessions = 0;
   // The files of the example sessions and their diffs; discarding a change alters them.
   const sessionFiles = new Map<string, SessionFiles>(
@@ -1106,10 +1107,17 @@ export function createExampleBridge(
       };
       tell();
       clearInterval(speaking);
-      speaking = setInterval(tell, EXAMPLE_LEVEL_MS);
+      clearTimeout(offset);
+      // Half a step later than the wave takes the level, so the two never meet and the
+      // pictures of the tests come out the same each time.
+      offset = setTimeout(() => {
+        tell();
+        speaking = setInterval(tell, EXAMPLE_LEVEL_MS);
+      }, EXAMPLE_LEVEL_MS / 2);
     },
 
     stopDictation: async () => {
+      clearTimeout(offset);
       clearInterval(speaking);
       return {
         kind: 'text',
@@ -1118,7 +1126,10 @@ export function createExampleBridge(
       };
     },
 
-    cancelDictation: async () => clearInterval(speaking),
+    cancelDictation: async () => {
+      clearTimeout(offset);
+      clearInterval(speaking);
+    },
 
     onDictationListening: (listener) => {
       dictationListeners.push(listener);

@@ -545,8 +545,9 @@ test('dictating into the message, as long as the key is held', async ({ page }) 
   await field.fill('Moment. Danke');
   await field.press('Home');
   for (let step = 0; step < 8; step += 1) await field.press('ArrowRight');
-  // The time of the recording stands still.
-  await page.clock.install();
+  // The time stands still and only moves on as the test says, so the wave comes out the same.
+  await page.clock.install({ time: new Date('2026-12-15T12:00:00') });
+  await page.clock.pauseAt(new Date('2026-12-15T12:00:01'));
 
   await page.keyboard.down('Control');
   await page.keyboard.down('Space');
