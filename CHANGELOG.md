@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-17
+
 - feat: Neben dem Branch im Kopf zeigt Tower, wie viele Commits zu pullen und zu pushen sind; ein Klick pullt oder öffnet den Push
 - feat: Ein Klick auf den Platzhalter eines eingefügten Textes in einer gesendeten Nachricht zeigt den ganzen Text
 - fix: Beim Diktieren läuft die Welle erst los, wenn der Ton sagt, dass das Mikrofon zuhört
