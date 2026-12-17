@@ -106,3 +106,29 @@ test('dictating a message', async ({ page }) => {
 
   await take(page, 'dictation');
 });
+
+test('a PDF with the files that lie in it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Prüf die Rechnung');
+  await field.press('Enter');
+  await page.getByRole('button', { name: 'factur-x.xml' }).click();
+
+  const viewer = page.getByRole('region', { name: /rechnung-2026-0815\.pdf/ });
+  await viewer.getByRole('button', { name: 'Ganze Seite' }).click();
+  await expect(viewer.locator('.stage canvas').first()).toBeVisible();
+  await expect(viewer.locator('nav canvas')).toHaveCount(2);
+
+  await take(page, 'pdf');
+});
+
+test('the Git log of a project', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByRole('button', { name: 'Git-Log von claude-code-tower öffnen' }).first().click();
+  await expect(page.getByRole('region', { name: 'Git-Log' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /^Projektübersicht zeigt/ })).toBeInViewport();
+
+  await take(page, 'git-log');
+});

@@ -6,8 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
-- feat: „Dateien“ zeigt unter „Projekt“ den ganzen Dateibaum mit dem Inhalt jeder Datei; Strg+F sucht dort nach Dateinamen und im Inhalt, mit Vorschau
-- feat: Dialoge gleiten als Leiste vom rechten Rand herein, lassen sich breiter ziehen und über das ganze Fenster legen; das Fenster dahinter verliert dabei sanft seine Farbe; die Vorschau der Suche im Projekt steht unten oder rechts
+## [0.13.0] - 2026-12-16
+
 - feat: Am Reiter „Dateien“ steht klein, wie viele Dateien nicht committet sind
 - fix: Ordner in den Dateibäumen von Git-Log und „Dateien“ gehen auch nach mehrmaligem Auf- und Zuklappen weiter auf und zu
 - feat: Liest oder schreibt Claude ein PDF, steht es mit seinen ersten Seiten und den eingebetteten Dateien in der Unterhaltung
@@ -16,6 +16,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Reiter der Session stehen in neuer Reihenfolge: Unterhaltung, Dateien, Befehle, Timeline, Favoriten
 - fix: Meldet Claude Code nach einer fertigen Antwort einen Fehler, wiederholt Tower nicht mehr die ganze Antwort als Fehlermeldung, sondern nennt den Grund oder schweigt
 - feat: Der Reiter „Quellen“ zeigt, was eine Session im Netz gesucht, abgerufen und heruntergeladen hat und welche Dateien daraus entstanden sind, mit Suche, Herkunft, Ansehen und Speichern
+- feat: „Dateien“ zeigt unter „Projekt“ den ganzen Dateibaum mit dem Inhalt jeder Datei; Strg+F sucht dort nach Dateinamen und im Inhalt, mit Vorschau
+- feat: Dialoge gleiten als Leiste vom rechten Rand herein, lassen sich breiter ziehen und über das ganze Fenster legen; das Fenster dahinter verliert dabei sanft seine Farbe; die Vorschau der Suche im Projekt steht unten oder rechts
 - feat: Vor jeder Datei in den Dateibäumen, im Git-Log und in der Suche im Projekt steht ein Icon für ihre Art; die Zeichen M, N und D stehen ganz rechts und machen beim Darüberfahren den drei Punkten Platz, der Name steht in ihrer Farbe
 - feat: Die Vorschau von Markdown-Dateien steht in Towers Farben, der Quelltext bleibt im Editor-Look
 - fix: Breite Tabellen in der Vorschau von Markdown-Dateien bleiben im Fenster und lassen sich seitlich scrollen
