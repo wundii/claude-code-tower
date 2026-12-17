@@ -2,6 +2,7 @@
   // What a push would send, before it goes out (spec 0021, U1 to U3): where to, and each
   // commit with its files on a click.
   import type { Bridge, CommitFile, Locale, PushPreview } from './bridge';
+  import DialogFrame from './DialogFrame.svelte';
   import GitLineCounts from './GitLineCounts.svelte';
   import { commitTime } from './gitTime';
   import type { Translate } from './i18n';
@@ -49,21 +50,8 @@
   }
 </script>
 
-<svelte:window
-  onkeydown={(event) => {
-    if (event.key === 'Escape') onClose();
-  }}
-/>
-
-<div
-  class="backdrop"
-  role="presentation"
-  onclick={(event) => {
-    if (event.target === event.currentTarget) onClose();
-  }}
->
-  <div class="dialog" role="dialog" aria-modal="true" aria-label={title}>
-    <h2>{title}</h2>
+<DialogFrame name="git-push" step="m" {title} {t} {onClose}>
+  <div class="content">
     <p class="way">
       <code>{preview.branch}</code>
       <span aria-hidden="true">→</span>
@@ -115,52 +103,30 @@
         <p class="hint">{t('git_log.remote.push_more', { count: `${unnamed}` })}</p>
       {/if}
     {/if}
-
-    <div class="answers">
-      <button type="button" class="view-button" bind:this={cancelButton} onclick={onClose}>
-        {t('dialog.cancel')}
-      </button>
-      <button type="button" class="view-button push" disabled={preview.behind} onclick={onPush}>
-        {t('git_log.remote.push_yes')}
-      </button>
-    </div>
   </div>
-</div>
+
+  {#snippet actions()}
+    <button type="button" class="view-button" bind:this={cancelButton} onclick={onClose}>
+      {t('dialog.cancel')}
+    </button>
+    <button type="button" class="view-button push" disabled={preview.behind} onclick={onPush}>
+      {t('git_log.remote.push_yes')}
+    </button>
+  {/snippet}
+</DialogFrame>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: grid;
-    place-items: center;
-    background: color-mix(in srgb, var(--color-surface-ink) 70%, transparent);
-  }
-
-  .dialog {
+  .content {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    width: min(680px, calc(100vw - 48px));
-    max-height: min(640px, calc(100vh - 48px));
-    padding: 18px 20px;
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 12px;
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
-      0 24px 60px rgb(0 0 0 / 60%);
+    min-height: 0;
+    padding: 16px 18px 16px 19px;
   }
 
-  h2,
   h3,
   p {
     margin: 0;
-  }
-
-  h2 {
-    font-size: 16px;
-    color: var(--color-text-strong);
   }
 
   h3 {
@@ -244,13 +210,6 @@
     display: flex;
     gap: 12px;
     padding: 2px 0;
-  }
-
-  .answers {
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-    margin-top: 6px;
   }
 
   .push {

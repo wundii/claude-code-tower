@@ -294,6 +294,59 @@ pre {
   white-space: nowrap;
 }
 
+/* Tower's line of colours at the left edge of a dialog or a question (spec 0030, SR2). */
+.dialog-line::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: 3px;
+  background: linear-gradient(
+    180deg,
+    var(--color-brand-primary),
+    var(--color-brand-primary-end) 55%,
+    var(--color-signal-working)
+  );
+}
+
+/* What lies behind a dialog or a question loses most of its colour, so that the colours of
+   what is open stand out (spec 0030, SR1). The way there and back is `veil` in motion.ts. */
+.dialog-behind {
+  -webkit-backdrop-filter: saturate(0.2);
+  backdrop-filter: saturate(0.2);
+}
+
+/* The field a dialog searches with: a line to write on, in colour while it has the keyboard. */
+.dialog-find {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: 46px;
+  margin: 0 18px 0 19px;
+  border-bottom: 2px solid var(--color-surface-line-strong);
+}
+
+.dialog-find:focus-within {
+  border-color: var(--color-brand-primary);
+}
+
+.dialog-find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  font-size: 14.5px;
+  color: var(--color-text-strong);
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.dialog-find input::placeholder {
+  color: var(--color-text-faint);
+}
+
 /* A stand-in for text that is on its way: a quiet bar with a light that runs over it. The
    light moves by transform, so it costs the page no new layout. */
 .skeleton-bar {

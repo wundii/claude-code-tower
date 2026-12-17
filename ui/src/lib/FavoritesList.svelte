@@ -7,6 +7,8 @@
   import type { Favorite, Locale } from './bridge';
   import { firstLine, holds, isSameFavorite, type FavoritesState } from './favorites.svelte';
   import type { Translate } from './i18n';
+  import type { DialogSplit } from './dialogLayout.svelte';
+  import SplitPane from './SplitPane.svelte';
   import Splitter from './Splitter.svelte';
   import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
 
@@ -18,6 +20,7 @@
     locale,
     t,
     listWidth = new ViewListWidthState(),
+    split,
     filters,
   }: {
     favorites: FavoritesState;
@@ -30,6 +33,8 @@
     locale: Locale;
     t: Translate;
     listWidth?: ViewListWidthState;
+    /** How list and answer share the room of a dialog. It takes the place of `listWidth`. */
+    split?: DialogSplit;
     /** More ways to narrow the list down, next to the search. */
     filters?: Snippet;
   } = $props();
@@ -83,8 +88,8 @@
 {:else if shown.length === 0}
   <p class="view-note">{t('favorites.no_match')}</p>
 {:else}
-  <div class="view-columns" bind:this={columns}>
-    <ul class="view-list" style:width="{listWidth.width}px">
+  {#snippet list()}
+    <ul class="view-list" class:shared={split} style:width={split ? null : `${listWidth.width}px`}>
       {#each shown as favorite (`${favorite.sessionId}\n${favorite.text}`)}
         <li>
           <button
@@ -104,16 +109,9 @@
         </li>
       {/each}
     </ul>
+  {/snippet}
 
-    <Splitter
-      width={listWidth.width}
-      min={VIEW_LIST_MIN}
-      max={VIEW_LIST_MAX}
-      label={t('views.resize')}
-      origin={() => columns?.getBoundingClientRect().left ?? 0}
-      onResize={(width) => listWidth.resize(width)}
-    />
-
+  {#snippet detail()}
     <div class="view-detail">
       {#if picked}
         <div class="view-bar">
@@ -148,10 +146,32 @@
         {/key}
       {/if}
     </div>
-  </div>
+  {/snippet}
+
+  {#if split}
+    <SplitPane {split} label={t('dialog.split')} first={list} second={detail} />
+  {:else}
+    <div class="view-columns" bind:this={columns}>
+      {@render list()}
+      <Splitter
+        width={listWidth.width}
+        min={VIEW_LIST_MIN}
+        max={VIEW_LIST_MAX}
+        label={t('views.resize')}
+        origin={() => columns?.getBoundingClientRect().left ?? 0}
+        onResize={(width) => listWidth.resize(width)}
+      />
+      {@render detail()}
+    </div>
+  {/if}
 {/if}
 
 <style>
+  .shared {
+    flex: 1;
+    max-width: none;
+  }
+
   input {
     flex: 1 1 180px;
     max-width: 320px;

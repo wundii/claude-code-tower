@@ -2,6 +2,7 @@
   // The search over all sessions: a field for the text and the hits the core found, a group
   // per session, the most recently active first. A picked hit opens its session.
   import type { Locale, SearchHit, SessionHits, Speaker, TextKey } from './bridge';
+  import DialogFrame from './DialogFrame.svelte';
   import type { GlobalSearchState } from './globalSearch.svelte';
   import type { Translate } from './i18n';
 
@@ -91,12 +92,6 @@
   }
 
   function onKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      search.close();
-      return;
-    }
-
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const next = selected + (event.key === 'ArrowDown' ? 1 : -1);
@@ -115,196 +110,90 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<div
-  class="backdrop"
-  role="presentation"
-  onclick={(event) => {
-    if (event.target === event.currentTarget) search.close();
-  }}
+<DialogFrame
+  name="global-search"
+  step="l"
+  title={t('search.all.title')}
+  {t}
+  onClose={() => search.close()}
 >
-  <div class="dialog" role="dialog" aria-modal="true" aria-label={t('search.all.title')}>
-    <header>
-      <h2>{t('search.all.title')}</h2>
-      <button
-        type="button"
-        class="close"
-        title={t('dialog.close')}
-        aria-label={t('dialog.close')}
-        onclick={() => search.close()}
-      >
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
-          <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" />
-        </svg>
-      </button>
-    </header>
-
-    <div class="tools">
-      <input
-        type="search"
-        autocomplete="off"
-        spellcheck="false"
-        bind:this={field}
-        value={search.query}
-        placeholder={t('search.all.field')}
-        aria-label={t('search.all.field')}
-        oninput={(event) => search.type(event.currentTarget.value)}
-      />
-      <div class="filters">
-        <button
-          type="button"
-          aria-pressed={search.withTools}
-          onclick={() => search.includeTools(!search.withTools)}
-        >
-          {t('search.all.tools')}
-        </button>
-        <span class="shown" role="status">{status}</span>
-      </div>
-    </div>
-
-    {#if note !== null}
-      <p class="note">{note}</p>
-    {:else}
-      <div class="list" class:stale={search.searching} bind:this={list}>
-        {#each found as session (session.sessionId)}
-          {@const open = canOpen(session)}
-          <section aria-label={session.title}>
-            <h3>
-              <span class="project">{folderName(session.projectPath)}</span>
-              <span class="session">{session.title}</span>
-              {#if !open}
-                <span class="outside">{t('sessions.new.running_outside')}</span>
-              {/if}
-              <time>{dayFormat.format(session.lastActiveSeconds * 1000)}</time>
-            </h3>
-            <ol>
-              {#each session.hits as hit, position (position)}
-                <li>
-                  <button
-                    type="button"
-                    class="hit {hit.who}"
-                    class:selected={isSelected(hit)}
-                    disabled={!open}
-                    onclick={() => search.pick(session, hit)}
-                  >
-                    <span class="who">{t(WHO_TEXTS[hit.who])}</span>
-                    <!-- prettier-ignore -->
-                    <span class="excerpt">{hit.before}<mark>{hit.found}</mark>{hit.after}</span>
-                    <time>
-                      {hit.atSeconds != null ? timeFormat.format(hit.atSeconds * 1000) : ''}
-                    </time>
-                  </button>
-                </li>
-              {/each}
-            </ol>
-            {#if session.hidden > 0}
-              <p class="hidden">{t('search.all.hidden', { count: `${session.hidden}` })}</p>
-            {/if}
-          </section>
-        {/each}
-        {#if result?.more}
-          <p class="more">{t('search.all.more', { count: `${hitCount}` })}</p>
-        {/if}
-      </div>
-    {/if}
+  <div class="dialog-find">
+    <input
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      bind:this={field}
+      value={search.query}
+      placeholder={t('search.all.field')}
+      aria-label={t('search.all.field')}
+      oninput={(event) => search.type(event.currentTarget.value)}
+    />
   </div>
-</div>
+  <div class="filters">
+    <button
+      type="button"
+      aria-pressed={search.withTools}
+      onclick={() => search.includeTools(!search.withTools)}
+    >
+      {t('search.all.tools')}
+    </button>
+    <span class="shown" role="status">{status}</span>
+  </div>
+
+  {#if note !== null}
+    <p class="note">{note}</p>
+  {:else}
+    <div class="list" class:stale={search.searching} bind:this={list}>
+      {#each found as session (session.sessionId)}
+        {@const open = canOpen(session)}
+        <section aria-label={session.title}>
+          <h3>
+            <span class="project">{folderName(session.projectPath)}</span>
+            <span class="session">{session.title}</span>
+            {#if !open}
+              <span class="outside">{t('sessions.new.running_outside')}</span>
+            {/if}
+            <time>{dayFormat.format(session.lastActiveSeconds * 1000)}</time>
+          </h3>
+          <ol>
+            {#each session.hits as hit, position (position)}
+              <li>
+                <button
+                  type="button"
+                  class="hit {hit.who}"
+                  class:selected={isSelected(hit)}
+                  disabled={!open}
+                  onclick={() => search.pick(session, hit)}
+                >
+                  <span class="who">{t(WHO_TEXTS[hit.who])}</span>
+                  <!-- prettier-ignore -->
+                  <span class="excerpt">{hit.before}<mark>{hit.found}</mark>{hit.after}</span>
+                  <time>
+                    {hit.atSeconds != null ? timeFormat.format(hit.atSeconds * 1000) : ''}
+                  </time>
+                </button>
+              </li>
+            {/each}
+          </ol>
+          {#if session.hidden > 0}
+            <p class="hidden">{t('search.all.hidden', { count: `${session.hidden}` })}</p>
+          {/if}
+        </section>
+      {/each}
+      {#if result?.more}
+        <p class="more">{t('search.all.more', { count: `${hitCount}` })}</p>
+      {/if}
+    </div>
+  {/if}
+</DialogFrame>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: grid;
-    place-items: center;
-    background: color-mix(in srgb, var(--color-surface-ink) 70%, transparent);
-  }
-
-  .dialog {
-    display: flex;
-    flex-direction: column;
-    width: min(900px, calc(100vw - 48px));
-    height: min(720px, calc(100vh - 48px));
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 12px;
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
-      0 24px 60px color-mix(in srgb, var(--color-surface-ink) 85%, transparent),
-      0 0 30px color-mix(in srgb, var(--color-brand-secondary) 25%, transparent);
-    animation: arrive 240ms ease-out both;
-  }
-
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(-6px) scale(0.98);
-    }
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--color-surface-line);
-  }
-
-  h2 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--color-text-strong);
-  }
-
-  .close {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-
-  .close:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-surface-line-strong);
-  }
-
-  .tools {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--color-surface-line);
-  }
-
-  input[type='search'] {
-    width: 100%;
-    height: 34px;
-    padding: 0 12px;
-    font: inherit;
-    font-size: 13px;
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
-    outline: none;
-  }
-
-  input[type='search']:focus-visible {
-    border-color: var(--color-brand-secondary);
-  }
-
   .filters {
     display: flex;
     gap: 6px;
     align-items: center;
     min-height: 26px;
+    padding: 12px 18px 8px 19px;
   }
 
   .filters button {
@@ -510,10 +399,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .dialog {
-      animation: none;
-    }
-
     .list {
       transition: none;
     }

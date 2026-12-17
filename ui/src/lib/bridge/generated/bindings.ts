@@ -2708,7 +2708,7 @@ export type TextKey = "app.name" |
 /**  Takes `{path}`. */
 "projects.error.not_a_folder" | "projects.error.storage" | "toast.dismiss" | "sessions.new.open" | 
 /**  Takes `{name}`. */
-"sessions.new.title" | "sessions.new.close" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.edit_queued" | "console.edit_queued_field" | "console.edit_queued_hint" | "console.save_queued" | "console.changes.show" | "console.changes.created" | "console.changes.edited" | "console.changes.deleted" | "console.changes.no_diff" | 
+"sessions.new.title" | "sessions.new.loading" | "sessions.new.running_outside" | "sessions.new.fresh.title" | "sessions.new.fresh.hint" | "sessions.new.resume.title" | "sessions.new.resume.empty" | "projects.error.has_sessions" | "sessions.untitled" | "sessions.state.resting" | "sessions.state.working" | "sessions.state.your_turn" | "console.composer.placeholder" | "console.composer.send" | "console.queued" | "console.withdraw_queued" | "console.move_queued" | "console.edit_queued" | "console.edit_queued_field" | "console.edit_queued_hint" | "console.save_queued" | "console.changes.show" | "console.changes.created" | "console.changes.edited" | "console.changes.deleted" | "console.changes.no_diff" | 
 /**  Takes `{count}`. */
 "console.changes.all_lines" | "console.changes.fewer_lines" | 
 /**  Takes `{count}`. */
@@ -2762,7 +2762,7 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "stashes.title" | "stashes.empty" | 
 /**  Takes `{branch}`. */
-"stashes.branch" | "stashes.shortened" | "stashes.unknown" | "dialog.close" | "console.history.open" | "console.history.title" | "console.history.search" | "console.history.empty" | "timeline.open" | 
+"stashes.branch" | "stashes.shortened" | "stashes.unknown" | "dialog.close" | "dialog.whole" | "dialog.resize" | "dialog.split" | "console.history.open" | "console.history.title" | "console.history.search" | "console.history.empty" | "timeline.open" | 
 /**  Takes `{title}`. */
 "timeline.title.session" | 
 /**  Takes `{name}`. */
@@ -2844,7 +2844,7 @@ export type TextKey = "app.name" |
 /**  Takes `{hits}` and `{files}`. */
 "search.project.hits" | 
 /**  Takes `{hits}`. */
-"search.project.hits_in_one_file" | "search.project.one_hit" | "search.project.more_files" | "search.project.more_hits" | "search.project.without_ignored" | "search.project.preview" | "search.project.key_choose" | "search.project.key_open" | "search.project.key_tabs" | "search.project.key_close" | "files.picture" | 
+"search.project.hits_in_one_file" | "search.project.one_hit" | "search.project.more_files" | "search.project.more_hits" | "search.project.without_ignored" | "search.project.preview" | "search.project.beside" | "search.project.key_choose" | "search.project.key_open" | "search.project.key_tabs" | "search.project.key_close" | "files.picture" | 
 /**  Takes `{line}`. */
 "diff.line" | 
 /**  Takes `{from}` and `{to}`. */

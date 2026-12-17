@@ -44,6 +44,7 @@
   import { filterProjects, isFiltering } from './lib/projectFilter';
   import SidebarFilterField from './lib/SidebarFilterField.svelte';
   import SidebarRail from './lib/SidebarRail.svelte';
+  import { provideDialogLayout } from './lib/dialogLayout.svelte';
   import { KEEPS_NOTHING, type Kept } from './lib/kept';
   import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
   import { untrack } from 'svelte';
@@ -198,6 +199,8 @@
 
   const SIDEBAR_MIN = 200;
   const SIDEBAR_MAX = 620;
+  untrack(() => provideDialogLayout(kept));
+
   /** The name the width of the side bar is kept under. */
   const SIDEBAR_WIDTH = 'sidebar-width';
   // Only what was kept at the start counts; later the user's hand sets the width.

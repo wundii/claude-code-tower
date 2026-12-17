@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import NewSessionDialog from './NewSessionDialog.svelte';
 import { createExampleBridge } from './bridge';
@@ -38,7 +38,7 @@ describe('NewSessionDialog', () => {
   it('shows nothing while it is closed', async () => {
     await show();
 
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   // The third earlier session of the example is open in Tower, so it is not offered.
@@ -87,7 +87,7 @@ describe('NewSessionDialog', () => {
     await fireEvent.click(await screen.findByText(t('sessions.new.fresh.title')));
 
     expect(onChoose).toHaveBeenCalledWith({ kind: 'fresh', project: withSessions });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('reports the session that was picked', async () => {
@@ -105,10 +105,10 @@ describe('NewSessionDialog', () => {
 
     await dialog.open(withSessions);
     await fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
     await dialog.open(withSessions);
-    await fireEvent.click(await screen.findByLabelText(t('sessions.new.close')));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await fireEvent.click(await screen.findByLabelText(t('dialog.close')));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });

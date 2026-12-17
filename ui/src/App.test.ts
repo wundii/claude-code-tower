@@ -374,7 +374,7 @@ describe('App', () => {
     await waitFor(() =>
       expect(screen.queryByText('Schreib Tests für die Projektliste')).toBeNull(),
     );
-    expect(screen.queryByRole('alertdialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
   });
 
   it('shows a toast above the window', async () => {
@@ -396,11 +396,12 @@ describe('App', () => {
     await fireEvent.click(screen.getByRole('menuitem', { name: t('settings.title') }));
     expect(dialog()).not.toBeNull();
     await fireEvent.keyDown(window, { key: 'Escape' });
-    expect(dialog()).toBeNull();
+    await waitFor(() => expect(dialog()).toBeNull());
 
     await fireEvent.click(screen.getByRole('button', { name: t('settings.title') }));
     expect(dialog()).not.toBeNull();
     await fireEvent.click(screen.getByLabelText(t('dialog.close')));
+    await waitFor(() => expect(dialog()).toBeNull());
 
     await fireEvent.keyDown(window, { key: ',', ctrlKey: true });
     expect(dialog()).not.toBeNull();
@@ -465,7 +466,7 @@ describe('App', () => {
       tabs.getByRole('button', { name: t('timeline.open') }).getAttribute('aria-pressed'),
     ).toBe('true');
     expect(await screen.findByRole('region', { name: t('timeline.open') })).toBeTruthy();
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
   it('counts at the tab of the files what is not committed, with the conversation shown', async () => {
@@ -663,7 +664,7 @@ describe('App', () => {
     const files = within(await screen.findByRole('region', { name: t('files.open') }));
     await fireEvent.click(await files.findByRole('button', { name: t('files.view') }));
 
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(await screen.findByRole('heading', { name: 'README.md' })).toBeTruthy();
   });
 
@@ -677,7 +678,7 @@ describe('App', () => {
     expect(await screen.findByRole('dialog', { name: t('search.all.title') })).toBeTruthy();
 
     await fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
     await fireEvent.keyDown(window, { key: 'F', ctrlKey: true, shiftKey: true });
     expect(await screen.findByRole('dialog', { name: t('search.all.title') })).toBeTruthy();
@@ -696,7 +697,7 @@ describe('App', () => {
     await fireEvent.click(await within(dialog).findByText(/soll das/));
 
     await waitFor(() => expect(all.sessions.selectedId).toBe('beispiel-limits'));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(all.projects.selectedPath).toBe('/home/beispiel/Projekte/fb-dashboard');
     const field = (await screen.findByLabelText(t('search.session.field'))) as HTMLInputElement;
     expect(field.value).toBe('limit');

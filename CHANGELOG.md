@@ -7,6 +7,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - feat: „Dateien“ zeigt unter „Projekt“ den ganzen Dateibaum mit dem Inhalt jeder Datei; Strg+F sucht dort nach Dateinamen und im Inhalt, mit Vorschau
+- feat: Dialoge gleiten als Leiste vom rechten Rand herein, lassen sich breiter ziehen und über das ganze Fenster legen; das Fenster dahinter verliert dabei sanft seine Farbe; die Vorschau der Suche im Projekt steht unten oder rechts
 - feat: Am Reiter „Dateien“ steht klein, wie viele Dateien nicht committet sind
 - fix: Ordner in den Dateibäumen von Git-Log und „Dateien“ gehen auch nach mehrmaligem Auf- und Zuklappen weiter auf und zu
 - feat: Liest oder schreibt Claude ein PDF, steht es mit seinen ersten Seiten und den eingebetteten Dateien in der Unterhaltung

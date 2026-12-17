@@ -2,6 +2,7 @@
   // What a session or the sessions of a project changed: files, branches, commits, pushes and
   // stashes, the oldest at the top. It opens at the newest.
   import type { Locale, TextKey, TimelineEntry } from './bridge';
+  import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
   import type { TimelineState } from './timeline.svelte';
   import { isFileChange, pathInProject, TIMELINE_KINDS } from './timelineKinds';
@@ -99,221 +100,126 @@
   }
 </script>
 
-<svelte:window
-  onkeydown={(event) => {
-    if (event.key === 'Escape') timeline.close();
-  }}
-/>
-
-<div
-  class="backdrop"
-  role="presentation"
-  onclick={(event) => {
-    if (event.target === event.currentTarget) timeline.close();
-  }}
->
-  <div class="dialog" role="dialog" aria-modal="true" aria-label={title}>
-    <header>
-      <h2>{title}</h2>
-      <button
-        type="button"
-        class="close"
-        title={t('dialog.close')}
-        aria-label={t('dialog.close')}
-        onclick={() => timeline.close()}
-      >
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
-          <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" />
-        </svg>
-      </button>
-    </header>
-
-    {#if timeline.loaded && timeline.entries.length === 0}
-      <p class="note">{t('timeline.empty')}</p>
-    {:else}
-      <div class="tools">
-        <input
-          type="search"
-          bind:this={searchField}
-          bind:value={query}
-          placeholder={t('timeline.search')}
-          aria-label={t('timeline.search')}
-        />
-        <div class="filters" role="group" aria-label={t('timeline.filter_label')}>
-          {#each TIMELINE_FILTERS as kind (kind)}
-            {#if kind === 'all' || counts[kind] > 0}
-              <button
-                type="button"
-                class:failed-filter={kind === 'failed'}
-                aria-pressed={filter === kind}
-                onclick={() => (filter = kind)}
-              >
-                {t(FILTER_TEXTS[kind])}
-                <span class="count">{counts[kind]}</span>
-              </button>
+<DialogFrame name="timeline" step="l" {title} {t} onClose={() => timeline.close()}>
+  {#if timeline.loaded && timeline.entries.length === 0}
+    <p class="note">{t('timeline.empty')}</p>
+  {:else}
+    <div class="dialog-find">
+      <input
+        type="search"
+        bind:this={searchField}
+        bind:value={query}
+        placeholder={t('timeline.search')}
+        aria-label={t('timeline.search')}
+      />
+    </div>
+    <div class="filters" role="group" aria-label={t('timeline.filter_label')}>
+      {#each TIMELINE_FILTERS as kind (kind)}
+        {#if kind === 'all' || counts[kind] > 0}
+          <button
+            type="button"
+            class:failed-filter={kind === 'failed'}
+            aria-pressed={filter === kind}
+            onclick={() => (filter = kind)}
+          >
+            {t(FILTER_TEXTS[kind])}
+            <span class="count">{counts[kind]}</span>
+          </button>
+        {/if}
+      {/each}
+      <span class="shown" role="status">
+        {t('timeline.count', { shown: `${shown.length}`, total: `${counts.all}` })}
+      </span>
+    </div>
+    {#if timeline.loaded && shown.length === 0}
+      <p class="note">{t('timeline.no_match')}</p>
+    {/if}
+    <div class="list" bind:this={list}>
+      {#each days as group (group.day)}
+        {#if group.day !== ''}
+          <h3>{group.day}</h3>
+        {/if}
+        <ol>
+          {#each group.entries as entry, position (position)}
+            {@const kind = TIMELINE_KINDS[entry.event.kind]}
+            {@const event = entry.event}
+            {#if scope?.kind !== 'session' && entry.sessionId !== group.entries[position - 1]?.sessionId}
+              <li class="by">
+                {#if scope?.kind === 'all'}
+                  <span class="project">{folderName(entry.projectPath)}</span>
+                {/if}
+                <span class="session">{entry.sessionTitle ?? t('sessions.untitled')}</span>
+              </li>
             {/if}
-          {/each}
-          <span class="shown" role="status">
-            {t('timeline.count', { shown: `${shown.length}`, total: `${counts.all}` })}
-          </span>
-        </div>
-      </div>
-      {#if timeline.loaded && shown.length === 0}
-        <p class="note">{t('timeline.no_match')}</p>
-      {/if}
-      <div class="list" bind:this={list}>
-        {#each days as group (group.day)}
-          {#if group.day !== ''}
-            <h3>{group.day}</h3>
-          {/if}
-          <ol>
-            {#each group.entries as entry, position (position)}
-              {@const kind = TIMELINE_KINDS[entry.event.kind]}
-              {@const event = entry.event}
-              {#if scope?.kind !== 'session' && entry.sessionId !== group.entries[position - 1]?.sessionId}
-                <li class="by">
-                  {#if scope?.kind === 'all'}
-                    <span class="project">{folderName(entry.projectPath)}</span>
+            <li class={kind.tone} class:failed={event.failed}>
+              <time>
+                {event.atSeconds != null ? timeFormat.format(event.atSeconds * 1000) : ''}
+              </time>
+              <span class="node" aria-hidden="true"></span>
+              <div class="card">
+                <span class="kind">{t(kind.text)}</span>
+                {#snippet subject()}
+                  {#if isFileChange(event.kind)}
+                    {@const parts = pathParts(event.subject, entry.projectPath)}
+                    <span class="folder">{parts.folder}</span><span class="name">
+                      {parts.name}
+                    </span>
+                  {:else}
+                    <span class="name">{event.subject}</span>
                   {/if}
-                  <span class="session">{entry.sessionTitle ?? t('sessions.untitled')}</span>
-                </li>
-              {/if}
-              <li class={kind.tone} class:failed={event.failed}>
-                <time>
-                  {event.atSeconds != null ? timeFormat.format(event.atSeconds * 1000) : ''}
-                </time>
-                <span class="node" aria-hidden="true"></span>
-                <div class="card">
-                  <span class="kind">{t(kind.text)}</span>
-                  {#snippet subject()}
-                    {#if isFileChange(event.kind)}
-                      {@const parts = pathParts(event.subject, entry.projectPath)}
-                      <span class="folder">{parts.folder}</span><span class="name">
-                        {parts.name}
-                      </span>
-                    {:else}
-                      <span class="name">{event.subject}</span>
-                    {/if}
-                  {/snippet}
-                  {#if scope?.kind === 'session'}
+                {/snippet}
+                {#if scope?.kind === 'session'}
+                  <button
+                    type="button"
+                    class="subject"
+                    title={event.subject}
+                    onclick={() => onShowToolCall(event.toolId)}
+                  >
+                    {@render subject()}
+                  </button>
+                {:else}
+                  <span class="subject" title={event.subject}>{@render subject()}</span>
+                {/if}
+                {#if event.failed}
+                  <span class="mark">{t('console.tool.failed')}</span>
+                {:else if event.kind === 'fileCreated' || event.kind === 'fileChanged'}
+                  <span class="actions">
                     <button
                       type="button"
-                      class="subject"
-                      title={event.subject}
-                      onclick={() => onShowToolCall(event.toolId)}
+                      class="open"
+                      title={t('file.open', { path: event.subject })}
+                      aria-label={t('file.open', { path: event.subject })}
+                      onclick={() => onOpenFile(event.subject, entry.projectPath)}
                     >
-                      {@render subject()}
-                    </button>
-                  {:else}
-                    <span class="subject" title={event.subject}>{@render subject()}</span>
-                  {/if}
-                  {#if event.failed}
-                    <span class="mark">{t('console.tool.failed')}</span>
-                  {:else if event.kind === 'fileCreated' || event.kind === 'fileChanged'}
-                    <span class="actions">
-                      <button
-                        type="button"
-                        class="open"
-                        title={t('file.open', { path: event.subject })}
-                        aria-label={t('file.open', { path: event.subject })}
-                        onclick={() => onOpenFile(event.subject, entry.projectPath)}
+                      <svg
+                        aria-hidden="true"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 14 14"
+                        fill="none"
                       >
-                        <svg
-                          aria-hidden="true"
-                          width="14"
-                          height="14"
-                          viewBox="0 0 14 14"
-                          fill="none"
-                        >
-                          <path
-                            d="M1.5 7s2-4 5.5-4 5.5 4 5.5 4-2 4-5.5 4S1.5 7 1.5 7z"
-                            stroke="currentColor"
-                          />
-                          <circle cx="7" cy="7" r="1.6" stroke="currentColor" />
-                        </svg>
-                      </button>
-                    </span>
-                  {/if}
-                </div>
-              </li>
-            {/each}
-          </ol>
-        {/each}
-      </div>
-    {/if}
-  </div>
-</div>
+                        <path
+                          d="M1.5 7s2-4 5.5-4 5.5 4 5.5 4-2 4-5.5 4S1.5 7 1.5 7z"
+                          stroke="currentColor"
+                        />
+                        <circle cx="7" cy="7" r="1.6" stroke="currentColor" />
+                      </svg>
+                    </button>
+                  </span>
+                {/if}
+              </div>
+            </li>
+          {/each}
+        </ol>
+      {/each}
+    </div>
+  {/if}
+</DialogFrame>
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: grid;
-    place-items: center;
-    background: color-mix(in srgb, var(--color-surface-ink) 70%, transparent);
-  }
-
-  .dialog {
-    display: flex;
-    flex-direction: column;
-    width: min(900px, calc(100vw - 48px));
-    max-height: min(720px, calc(100vh - 48px));
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 12px;
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
-      0 24px 60px rgb(0 0 0 / 60%),
-      0 0 30px color-mix(in srgb, var(--color-brand-secondary) 25%, transparent);
-    animation: arrive 240ms ease-out both;
-  }
-
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(-6px) scale(0.98);
-    }
-  }
-
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--color-surface-line);
-  }
-
-  h2 {
-    margin: 0;
-    overflow: hidden;
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--color-text-strong);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .close {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-
-  .close:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-surface-line-strong);
-  }
-
   .list {
+    flex: 1;
+    min-height: 0;
     padding: 4px 18px 18px;
     overflow-y: auto;
   }
@@ -507,36 +413,12 @@
     white-space: nowrap;
   }
 
-  .tools {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--color-surface-line);
-  }
-
-  input[type='search'] {
-    width: 100%;
-    height: 34px;
-    padding: 0 12px;
-    font: inherit;
-    font-size: 13px;
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
-    outline: none;
-  }
-
-  input[type='search']:focus-visible {
-    border-color: var(--color-brand-secondary);
-  }
-
   .filters {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     align-items: center;
+    padding: 12px 18px 8px 19px;
   }
 
   .filters button {
@@ -584,11 +466,5 @@
   .note {
     margin: 16px;
     color: var(--color-text-muted);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .dialog {
-      animation: none;
-    }
   }
 </style>

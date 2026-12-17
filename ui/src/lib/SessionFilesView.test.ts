@@ -186,7 +186,7 @@ describe('SessionFilesView', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: t('dialog.cancel') }));
 
-    expect(screen.queryByRole('alertdialog')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
     expect(discard).not.toHaveBeenCalled();
   });
 

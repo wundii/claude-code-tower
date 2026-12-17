@@ -29,11 +29,11 @@ describe('GitCommitFiles', () => {
 
     for (const name of ['ui', 'src', 'lib', 'e2e', 'crates/core/src']) {
       for (let click = 0; click < 6; click += 1) {
-        const before = folder(name).getAttribute('aria-expanded');
-        await fireEvent.click(folder(name));
-        expect(folder(name).getAttribute('aria-expanded')).toBe(
-          before === 'true' ? 'false' : 'true',
-        );
+        // Looked up once per click: finding a button by its role takes long.
+        const button = folder(name);
+        const before = button.getAttribute('aria-expanded');
+        await fireEvent.click(button);
+        expect(button.getAttribute('aria-expanded')).toBe(before === 'true' ? 'false' : 'true');
       }
     }
   });

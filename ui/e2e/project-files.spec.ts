@@ -49,3 +49,36 @@ test('the search for a text, and its hit in the tree', async ({ page }) => {
   await expect(files.locator('.marked')).toBeVisible();
   await expect(page).toHaveScreenshot('project-search-opened.png');
 });
+
+test('the search dragged wider, with the preview on the right, also after a restart', async ({
+  page,
+}) => {
+  await openProject(page);
+  await page.keyboard.press('Control+f');
+  const dialog = page.getByRole('dialog', { name: 'Im Projekt suchen' });
+  await page.keyboard.type('us');
+  await expect(dialog.getByText('How much of a limit is used.')).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Vorschau rechts' }).click();
+  const edge = (await dialog.boundingBox())!;
+  await page.mouse.move(edge.x, 300);
+  await page.mouse.down();
+  await page.mouse.move(200, 300);
+  await page.mouse.up();
+  const line = (await dialog.getByRole('button', { name: /^Aufteilung/ }).boundingBox())!;
+  await page.mouse.move(line.x + 4, 300);
+  await page.mouse.down();
+  await page.mouse.move(line.x - 60, 300);
+  await page.mouse.up();
+
+  // The mouse leaves the keyboard in the field.
+  await expect(dialog.getByRole('searchbox')).toBeFocused();
+  expect((await dialog.boundingBox())!.width).toBeCloseTo(1180 - 200, -1);
+  await expect(page).toHaveScreenshot('project-search-right.png');
+
+  await openProject(page);
+  await page.keyboard.press('Control+f');
+  expect((await dialog.boundingBox())!.width).toBeCloseTo(1180 - 200, -1);
+  await dialog.getByRole('button', { name: 'Ganzes Fenster' }).click();
+  expect((await dialog.boundingBox())!.width).toBe(1180);
+});

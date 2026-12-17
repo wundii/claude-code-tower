@@ -1,6 +1,9 @@
 <script lang="ts">
   // Asks the user to confirm something that cannot be taken back. Escape and a click next to
-  // the dialog cancel.
+  // the dialog cancel. It stands above everything, also above an open dialog (spec 0030, SK1).
+  import { keepTabInside, returnFocus } from './dialogFocus';
+  import { veil } from './motion';
+
   let {
     text,
     confirmLabel,
@@ -15,7 +18,10 @@
     onCancel: () => void;
   } = $props();
 
+  let dialog = $state<HTMLDivElement>();
   let cancelButton = $state<HTMLButtonElement>();
+
+  returnFocus();
 
   // The harmless answer has the focus.
   $effect(() => cancelButton?.focus());
@@ -24,17 +30,25 @@
 <svelte:window
   onkeydown={(event) => {
     if (event.key === 'Escape') onCancel();
+    else keepTabInside(event, dialog);
   }}
 />
 
 <div
-  class="backdrop"
+  class="backdrop dialog-behind"
+  transition:veil={{ duration: 200 }}
   role="presentation"
   onclick={(event) => {
     if (event.target === event.currentTarget) onCancel();
   }}
 >
-  <div class="dialog" role="alertdialog" aria-modal="true" aria-label={text}>
+  <div
+    class="dialog dialog-line"
+    role="alertdialog"
+    aria-modal="true"
+    aria-label={text}
+    bind:this={dialog}
+  >
     <p>{text}</p>
     <div class="answers">
       <button type="button" bind:this={cancelButton} onclick={onCancel}>{cancelLabel}</button>
@@ -47,29 +61,27 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 20;
+    z-index: 60;
     display: grid;
     place-items: center;
-    background: color-mix(in srgb, var(--color-surface-ink) 70%, transparent);
+    background: color-mix(in srgb, var(--color-surface-ink) 60%, transparent);
   }
 
   .dialog {
+    position: relative;
     width: min(440px, calc(100vw - 48px));
-    padding: 20px;
+    max-height: calc(100vh - 48px);
+    padding: 20px 20px 18px 23px;
+    overflow: auto;
     background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 12px;
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),
-      0 24px 60px rgb(0 0 0 / 60%),
-      0 0 30px color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
-    animation: arrive 240ms ease-out both;
+    box-shadow: 0 24px 80px color-mix(in srgb, var(--color-surface-ink) 85%, transparent);
+    animation: arrive 200ms ease-out backwards;
   }
 
   @keyframes arrive {
     from {
       opacity: 0;
-      transform: translateY(-6px) scale(0.98);
+      transform: translateY(-6px);
     }
   }
 

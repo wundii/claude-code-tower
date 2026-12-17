@@ -63,7 +63,6 @@ needs_you = "braucht dich"
 [sessions.new]
 open = "Neue Session"
 title = "Neue Session in {name}"
-close = "Schließen"
 loading = "Suche frühere Sessions …"
 running_outside = "läuft außerhalb"
 
@@ -273,6 +272,9 @@ yes = "Beenden"
 [dialog]
 close = "Schließen"
 cancel = "Abbrechen"
+whole = "Ganzes Fenster"
+resize = "Breite des Dialogs ändern, mit den Pfeiltasten oder durch Ziehen. Doppelklick stellt sie zurück"
+split = "Aufteilung ändern, mit den Pfeiltasten oder durch Ziehen. Doppelklick stellt sie zurück"
 
 [sidebar]
 collapse = "Seitenleiste einklappen"
@@ -556,6 +558,7 @@ more_files = "Es gibt noch mehr Dateien. Gib mehr vom Namen ein."
 more_hits = "Es gibt noch mehr Treffer. Gezeigt werden höchstens 500, je Datei höchstens 50."
 without_ignored = "Ignorierte Dateien wurden nicht durchsucht."
 preview = "Vorschau"
+beside = "Vorschau rechts"
 key_choose = "wählen"
 key_open = "oder Doppelklick öffnen"
 key_tabs = "Datei / Inhalt"

@@ -22,6 +22,24 @@ export function pop(_node: Element, { duration }: { duration: number }): Transit
   };
 }
 
+/** How much colour is left behind a dialog (spec 0030, SR1). */
+const SATURATION_BEHIND = 0.2;
+
+/**
+ * What lies behind a dialog darkens and loses its colour, and gets both back when the dialog
+ * goes.
+ */
+export function veil(_node: Element, { duration }: { duration: number }): TransitionConfig {
+  return {
+    duration: motionDuration(duration),
+    easing: cubicOut,
+    css: (progress) => {
+      const saturation = 1 - (1 - SATURATION_BEHIND) * progress;
+      return `opacity: ${progress}; backdrop-filter: saturate(${saturation}); -webkit-backdrop-filter: saturate(${saturation})`;
+    },
+  };
+}
+
 /** Moves an element in from the right edge of its place, or out to it. */
 export function slideFromRight(
   _node: Element,

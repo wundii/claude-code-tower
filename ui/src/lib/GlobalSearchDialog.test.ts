@@ -189,7 +189,7 @@ describe('GlobalSearchDialog', () => {
     expect(search.shown).toBe(false);
 
     search.open();
-    await fireEvent.click(document.querySelector('.backdrop')!);
+    await fireEvent.click(screen.getByRole('dialog').previousElementSibling!);
     expect(search.shown).toBe(false);
   });
 });

@@ -62,7 +62,6 @@ needs_you = "needs you"
 [sessions.new]
 open = "New session"
 title = "New session in {name}"
-close = "Close"
 loading = "Looking for earlier sessions …"
 running_outside = "running outside"
 
@@ -272,6 +271,9 @@ yes = "Quit"
 [dialog]
 close = "Close"
 cancel = "Cancel"
+whole = "Whole window"
+resize = "Change the width of the dialog, with the arrow keys or by dragging. Double-click resets it"
+split = "Change how the room is shared, with the arrow keys or by dragging. Double-click resets it"
 
 [sidebar]
 collapse = "Collapse the side bar"
@@ -555,6 +557,7 @@ more_files = "There are more files. Type more of the name."
 more_hits = "There are more hits. At most 500 are shown, at most 50 per file."
 without_ignored = "Ignored files were not searched."
 preview = "Preview"
+beside = "Preview on the right"
 key_choose = "choose"
 key_open = "or double-click opens"
 key_tabs = "file / content"

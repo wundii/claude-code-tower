@@ -42,8 +42,6 @@ pub enum TextKey {
     /// Takes `{name}`.
     #[serde(rename = "sessions.new.title")]
     SessionsNewTitle,
-    #[serde(rename = "sessions.new.close")]
-    SessionsNewClose,
     #[serde(rename = "sessions.new.loading")]
     SessionsNewLoading,
     #[serde(rename = "sessions.new.running_outside")]
@@ -293,6 +291,12 @@ pub enum TextKey {
     StashesUnknown,
     #[serde(rename = "dialog.close")]
     DialogClose,
+    #[serde(rename = "dialog.whole")]
+    DialogWhole,
+    #[serde(rename = "dialog.resize")]
+    DialogResize,
+    #[serde(rename = "dialog.split")]
+    DialogSplit,
     #[serde(rename = "console.history.open")]
     ConsoleHistoryOpen,
     #[serde(rename = "console.history.title")]
@@ -900,6 +904,8 @@ pub enum TextKey {
     SearchProjectWithoutIgnored,
     #[serde(rename = "search.project.preview")]
     SearchProjectPreview,
+    #[serde(rename = "search.project.beside")]
+    SearchProjectBeside,
     #[serde(rename = "search.project.key_choose")]
     SearchProjectKeyChoose,
     #[serde(rename = "search.project.key_open")]
@@ -1650,7 +1656,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 738] = [
+    pub const ALL: [TextKey; 741] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1665,7 +1671,6 @@ impl TextKey {
         TextKey::ToastDismiss,
         TextKey::SessionsNewOpen,
         TextKey::SessionsNewTitle,
-        TextKey::SessionsNewClose,
         TextKey::SessionsNewLoading,
         TextKey::SessionsNewRunningOutside,
         TextKey::SessionsNewFreshTitle,
@@ -1777,6 +1782,9 @@ impl TextKey {
         TextKey::StashesShortened,
         TextKey::StashesUnknown,
         TextKey::DialogClose,
+        TextKey::DialogWhole,
+        TextKey::DialogResize,
+        TextKey::DialogSplit,
         TextKey::ConsoleHistoryOpen,
         TextKey::ConsoleHistoryTitle,
         TextKey::ConsoleHistorySearch,
@@ -2060,6 +2068,7 @@ impl TextKey {
         TextKey::SearchProjectMoreHits,
         TextKey::SearchProjectWithoutIgnored,
         TextKey::SearchProjectPreview,
+        TextKey::SearchProjectBeside,
         TextKey::SearchProjectKeyChoose,
         TextKey::SearchProjectKeyOpen,
         TextKey::SearchProjectKeyTabs,
@@ -2411,7 +2420,6 @@ impl TextKey {
             TextKey::ToastDismiss => "toast.dismiss",
             TextKey::SessionsNewOpen => "sessions.new.open",
             TextKey::SessionsNewTitle => "sessions.new.title",
-            TextKey::SessionsNewClose => "sessions.new.close",
             TextKey::SessionsNewLoading => "sessions.new.loading",
             TextKey::SessionsNewRunningOutside => "sessions.new.running_outside",
             TextKey::SessionsNewFreshTitle => "sessions.new.fresh.title",
@@ -2523,6 +2531,9 @@ impl TextKey {
             TextKey::StashesShortened => "stashes.shortened",
             TextKey::StashesUnknown => "stashes.unknown",
             TextKey::DialogClose => "dialog.close",
+            TextKey::DialogWhole => "dialog.whole",
+            TextKey::DialogResize => "dialog.resize",
+            TextKey::DialogSplit => "dialog.split",
             TextKey::ConsoleHistoryOpen => "console.history.open",
             TextKey::ConsoleHistoryTitle => "console.history.title",
             TextKey::ConsoleHistorySearch => "console.history.search",
@@ -2806,6 +2817,7 @@ impl TextKey {
             TextKey::SearchProjectMoreHits => "search.project.more_hits",
             TextKey::SearchProjectWithoutIgnored => "search.project.without_ignored",
             TextKey::SearchProjectPreview => "search.project.preview",
+            TextKey::SearchProjectBeside => "search.project.beside",
             TextKey::SearchProjectKeyChoose => "search.project.key_choose",
             TextKey::SearchProjectKeyOpen => "search.project.key_open",
             TextKey::SearchProjectKeyTabs => "search.project.key_tabs",

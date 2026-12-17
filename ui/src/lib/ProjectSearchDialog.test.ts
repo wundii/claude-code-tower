@@ -99,6 +99,20 @@ describe('ProjectSearchDialog', () => {
     await waitFor(() => expect(hits()).toHaveLength(1));
   });
 
+  it('puts the preview to the right and back, with the keyboard still in the field', async () => {
+    await show();
+    const room = () =>
+      screen.getByRole('region', { name: t('search.project.preview') }).closest('.room')!;
+    expect(room().classList.contains('stacked')).toBe(true);
+
+    await fireEvent.click(tab(t('search.project.beside')));
+    expect(room().classList.contains('stacked')).toBe(false);
+    expect(document.activeElement).toBe(field());
+
+    await fireEvent.click(tab(t('search.project.beside')));
+    expect(room().classList.contains('stacked')).toBe(true);
+  });
+
   it('closes with Escape', async () => {
     const { search } = await show();
 

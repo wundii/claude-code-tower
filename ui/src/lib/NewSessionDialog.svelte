@@ -1,6 +1,7 @@
 <script lang="ts">
   // The dialog for a new session: start fresh, or take up an earlier session of the project.
   import type { Locale } from './bridge';
+  import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
   import type { NewSessionState } from './newSession.svelte';
   import SelectMenu from './SelectMenu.svelte';
@@ -22,37 +23,17 @@
   $effect(() => {
     if (dialog.project) freshButton?.focus();
   });
-
-  function onKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && dialog.project) dialog.close();
-  }
 </script>
 
-<svelte:window onkeydown={onKeydown} />
-
 {#if dialog.project}
-  <!-- A click on the dimmed window around the dialog closes it, like Escape. -->
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div
-    class="backdrop"
-    onclick={(event) => {
-      if (event.target === event.currentTarget) dialog.close();
-    }}
+  <DialogFrame
+    name="new-session"
+    step="m"
+    title={t('sessions.new.title', { name: dialog.project.name })}
+    {t}
+    onClose={() => dialog.close()}
   >
-    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="new-session-title">
-      <div class="head">
-        <h2 id="new-session-title">{t('sessions.new.title', { name: dialog.project.name })}</h2>
-        <button
-          class="close"
-          type="button"
-          title={t('sessions.new.close')}
-          aria-label={t('sessions.new.close')}
-          onclick={() => dialog.close()}
-        >
-          ×
-        </button>
-      </div>
-
+    <div class="content">
       {#if dialog.accounts.length > 1}
         <div class="account">
           <span>{t('accounts.pick')}</span>
@@ -108,62 +89,16 @@
         </ul>
       {/if}
     </div>
-  </div>
+  </DialogFrame>
 {/if}
 
 <style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    background: rgb(0 0 0 / 55%);
-  }
-
-  .dialog {
+  .content {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    width: min(620px, 100%);
-    /* Against the window, not the backdrop: in its grid a percentage does not hold and the
-       dialog would grow with a long list of earlier sessions, out of sight below the window. */
-    max-height: min(640px, 100dvh - 48px);
-    padding: 18px;
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: 12px;
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),
-      0 24px 60px rgb(0 0 0 / 60%),
-      0 0 30px color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
-    animation: arrive 240ms ease-out both;
-  }
-
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(-6px) scale(0.98);
-    }
-  }
-
-  .head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  h2 {
-    margin: 0;
-    overflow: hidden;
-    font-size: 18px;
-    font-style: italic;
-    font-weight: 800;
-    color: var(--color-text-strong);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-height: 0;
+    padding: 16px 18px 18px 19px;
   }
 
   h3 {
@@ -187,21 +122,6 @@
     font-size: 12px;
     font-weight: 500;
     color: var(--color-text-muted);
-  }
-
-  .close {
-    flex: none;
-    width: 28px;
-    height: 28px;
-    font-size: 18px;
-    line-height: 1;
-    color: var(--color-text-muted);
-    border-radius: 7px;
-  }
-
-  .close:hover {
-    color: var(--color-text-strong);
-    background: var(--color-surface-raised);
   }
 
   ul {
