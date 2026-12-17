@@ -361,6 +361,7 @@
     "file.view_label": "Darstellung der Datei",
     "file.front_matter": "Angaben am Dateianfang",
     "console.activity.working": "Claude arbeitet",
+    "console.activity.background": "Claude arbeitet im Hintergrund",
     "console.activity.elapsed": "seit {time}",
     "console.activity.spoken": "Claude arbeitet seit {time}",
     "console.activity.tokens": "{count} Token",

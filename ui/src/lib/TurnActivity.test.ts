@@ -51,4 +51,16 @@ describe('TurnActivity', () => {
 
     expect(screen.queryByText(/Token/)).toBeNull();
   });
+
+  it('says quietly that work goes on in the background, without time or tokens', () => {
+    const { container } = render(TurnActivity, {
+      props: { conversation, tokens: 2340, background: true, locale: 'de', t, now: () => 1065 },
+    });
+
+    expect(screen.getByRole('status', { name: t('console.activity.background') })).toBeTruthy();
+    expect(screen.queryByText(t('console.activity.working'))).toBeNull();
+    expect(screen.queryByText(t('console.activity.elapsed', { time: '1:05' }))).toBeNull();
+    expect(screen.queryByText(/Token/)).toBeNull();
+    expect(container.querySelector('.activity.background')).toBeTruthy();
+  });
 });

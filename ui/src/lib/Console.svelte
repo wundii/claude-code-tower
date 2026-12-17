@@ -927,6 +927,9 @@
                 {locale}
                 {t}
               />
+            {:else}
+              <!-- The turn is over, the work beside it goes on (spec 0033, HZ6). -->
+              <TurnActivity conversation={sessions.conversation} background {locale} {t} />
             {/if}
             {#if session.background.length > 0}
               <BackgroundCounter

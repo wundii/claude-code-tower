@@ -605,6 +605,19 @@ describe('Console, work beside the turn', () => {
     );
   }
 
+  it('says that Claude works in the background once the turn is over', async () => {
+    const { sessions, t } = await show('beispiel-2');
+    expect(screen.queryByText(t('console.activity.background'))).toBeNull();
+
+    // The turn ends, the shell of the example goes on.
+    sessions.list = sessions.list.map((session) =>
+      session.id === sessions.selectedId ? { ...session, state: 'yourTurn' } : session,
+    );
+
+    expect(await screen.findByText(t('console.activity.background'))).toBeTruthy();
+    expect(screen.queryByText(t('console.activity.working'))).toBeNull();
+  });
+
   it('stops one piece of work in the background and leaves the turn', async () => {
     const { sessions, t } = await show('beispiel-2');
     const description = 'make test im Hintergrund';

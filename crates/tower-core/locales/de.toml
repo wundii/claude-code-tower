@@ -707,6 +707,7 @@ tokens = "{count} Token"
 working = "Claude arbeitet"
 elapsed = "seit {time}"
 spoken = "Claude arbeitet seit {time}"
+background = "Claude arbeitet im Hintergrund"
 
 [views]
 label = "Ansichten der Session"

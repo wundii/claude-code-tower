@@ -2917,6 +2917,8 @@ export type TextKey = "app.name" |
 "stashes.origin" | "timeline.search" | "timeline.no_match" | 
 /**  Takes `{shown}` and `{total}`. */
 "timeline.count" | "timeline.filter_label" | "timeline.filter.all" | "timeline.filter.files" | "timeline.filter.branches" | "timeline.filter.commits" | "timeline.filter.stashes" | "timeline.filter.questions" | "timeline.filter.failed" | "file.preview" | "file.source" | "file.view_label" | "file.front_matter" | "console.activity.working" | 
+/**  The turn is over, but work Claude started goes on beside it (spec 0033, HZ6). */
+"console.activity.background" | 
 /**  Takes `{time}`, e.g. `1:05`. */
 "console.activity.elapsed" | 
 /**  Takes `{time}`. */

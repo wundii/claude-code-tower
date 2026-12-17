@@ -814,6 +814,9 @@ pub enum TextKey {
     FileFrontMatter,
     #[serde(rename = "console.activity.working")]
     ConsoleActivityWorking,
+    /// The turn is over, but work Claude started goes on beside it (spec 0033, HZ6).
+    #[serde(rename = "console.activity.background")]
+    ConsoleActivityBackground,
     /// Takes `{time}`, e.g. `1:05`.
     #[serde(rename = "console.activity.elapsed")]
     ConsoleActivityElapsed,
@@ -1807,7 +1810,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 800] = [
+    pub const ALL: [TextKey; 801] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2166,6 +2169,7 @@ impl TextKey {
         TextKey::FileViewLabel,
         TextKey::FileFrontMatter,
         TextKey::ConsoleActivityWorking,
+        TextKey::ConsoleActivityBackground,
         TextKey::ConsoleActivityElapsed,
         TextKey::ConsoleActivitySpoken,
         TextKey::ConsoleActivityTokens,
@@ -2974,6 +2978,7 @@ impl TextKey {
             TextKey::FileViewLabel => "file.view_label",
             TextKey::FileFrontMatter => "file.front_matter",
             TextKey::ConsoleActivityWorking => "console.activity.working",
+            TextKey::ConsoleActivityBackground => "console.activity.background",
             TextKey::ConsoleActivityElapsed => "console.activity.elapsed",
             TextKey::ConsoleActivitySpoken => "console.activity.spoken",
             TextKey::ConsoleActivityTokens => "console.activity.tokens",

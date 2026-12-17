@@ -1,6 +1,7 @@
 <script lang="ts">
   // Shows that Claude is at work on the turn, from the moment the message is sent until the
   // turn is over: moving bars and how long it runs. What it does stands in the conversation.
+  // Once the turn is over and work goes on beside it, a quiet form says so (spec 0033, HZ6).
   import type { Entry, Locale } from './bridge';
   import type { Translate } from './i18n';
   import { clockText, shortCount, turnStartSeconds } from './turnClock';
@@ -8,6 +9,7 @@
   let {
     conversation,
     tokens = 0,
+    background = false,
     locale,
     t,
     now = () => Date.now() / 1000,
@@ -15,6 +17,8 @@
     conversation: Entry[];
     /** How many tokens Claude has written in this turn. Nothing is shown for none. */
     tokens?: number;
+    /** The turn is over and only work beside it goes on: see-through, slower, no time. */
+    background?: boolean;
     locale: Locale;
     t: Translate;
     /** The time in seconds since 1970. Tests hand in a fixed one. */
@@ -39,11 +43,22 @@
   const count = $derived(shortCount(tokens, locale));
 </script>
 
-<div class="activity" role="status" aria-label={t('console.activity.spoken', { time })}>
+<div
+  class="activity"
+  class:background
+  role="status"
+  aria-label={background
+    ? t('console.activity.background')
+    : t('console.activity.spoken', { time })}
+>
   <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-  <span class="what">{t('console.activity.working')}</span>
-  <span class="time" aria-hidden="true">{t('console.activity.elapsed', { time })}</span>
-  {#if tokens > 0}
+  {#if background}
+    <span class="what">{t('console.activity.background')}</span>
+  {:else}
+    <span class="what">{t('console.activity.working')}</span>
+    <span class="time" aria-hidden="true">{t('console.activity.elapsed', { time })}</span>
+  {/if}
+  {#if !background && tokens > 0}
     <span class="tokens">
       <svg aria-hidden="true" width="9" height="10" viewBox="0 0 9 10" fill="none">
         <path d="M4.5 1v8M1.5 6l3 3 3-3" stroke="currentColor" stroke-width="1.3" />
@@ -112,6 +127,18 @@
     flex: none;
     font-weight: 600;
     color: var(--color-signal-working);
+  }
+
+  .background {
+    opacity: 0.5;
+  }
+
+  .background .bars i {
+    animation-duration: 2.4s;
+  }
+
+  .background .what {
+    font-weight: 500;
   }
 
   .time {
