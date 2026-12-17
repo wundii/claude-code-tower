@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- fix: Der Reiter „Quellen“ bleibt nicht mehr leer und blockiert Tower nicht mehr, wenn Claude Code einen Aufruf mehrfach festhält oder ein Befehl dieselbe Datei zweimal schreibt
+
 ## [0.13.0] - 2026-12-16
 
 - feat: Am Reiter „Dateien“ steht klein, wie viele Dateien nicht committet sind

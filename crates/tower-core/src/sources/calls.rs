@@ -44,10 +44,15 @@ pub(crate) fn calls(transcript: &str, tools: &[&str]) -> Vec<Call> {
             continue;
         };
 
+        // Only Claude's own answers make calls. Other lines repeat them, e.g. a record of what
+        // was sent to the API, and would list a call twice.
+        let from_claude = entry["type"] == "assistant";
         let at_millis = entry["timestamp"].as_str().and_then(millis_since_1970);
         for block in blocks {
-            if block["type"] == "tool_use"
+            if from_claude
+                && block["type"] == "tool_use"
                 && let Some(name) = block["name"].as_str().filter(|name| tools.contains(name))
+                && !found.iter().any(|call| block["id"] == call.id.as_str())
             {
                 found.push(Call {
                     id: block["id"].as_str().unwrap_or_default().to_string(),
@@ -92,6 +97,26 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn takes_each_call_once_and_only_from_claudes_answers() {
+        let call =
+            json!({"type": "tool_use", "id": "t1", "name": "WebSearch", "input": {"query": "law"}});
+        let transcript = [
+            json!({"type": "assistant", "message": {"content": [call.clone()]}}),
+            json!({"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "t1", "content": "found"}]}}),
+            json!({"type": "api-request-blob", "message": {"content": [call.clone()]}}),
+            json!({"type": "assistant", "message": {"content": [call]}}),
+        ]
+        .map(|line| line.to_string())
+        .join("\n");
+
+        let found = calls(&transcript, &["WebSearch"]);
+
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].output, "found");
+    }
 
     #[test]
     fn finds_the_calls_of_the_named_tools_with_their_results() {

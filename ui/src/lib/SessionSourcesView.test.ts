@@ -184,4 +184,24 @@ describe('SessionSourcesView', () => {
     expect(load).toHaveBeenCalled();
     expect(sources.selected?.id).toBe('file /tmp/tarife/preise-2026.pdf');
   });
+
+  it('draws the list even if the core names one entry twice', async () => {
+    const bridge = createExampleBridge();
+    const session = (await bridge.listSessions()).find((one) => one.id === 'beispiel-1')!;
+    const real = (await bridge.loadSessionSources(session.id))!;
+    bridge.loadSessionSources = async () => ({
+      ...real,
+      searches: [...real.searches, ...real.searches],
+    });
+    const sources = new SessionSourcesState(bridge);
+    await sources.open(session);
+
+    const { container } = render(SessionSourcesView, {
+      props: { sources, locale: 'de', t, onOpenFile: vi.fn(), onShowCommand: vi.fn() },
+    });
+
+    const searches = container.querySelectorAll('.view-row').length;
+    expect(searches).toBe(sources.entries.length);
+    expect(new Set(sources.entries.map((entry) => entry.id)).size).toBe(sources.entries.length);
+  });
 });

@@ -309,7 +309,7 @@ impl Reader<'_> {
 
     fn took_step(&mut self, step: &Step, call: &Call, agent: Option<&Subagent>) {
         let is_copy = matches!(step.program.as_str(), "cp" | "mv");
-        let made: Vec<(PathBuf, From)> = step
+        let mut made: Vec<(PathBuf, From)> = step
             .made
             .iter()
             .flat_map(|made| self.files_of(made))
@@ -320,6 +320,16 @@ impl Reader<'_> {
                 !is_copy || matches!(from, From::File(source) if self.is_known(source))
             })
             .collect();
+        // A file the step names twice, like `curl -o a … ; curl -o a …`, is one file: the last
+        // time counts, as between steps.
+        let mut seen: Vec<PathBuf> = Vec::new();
+        made.reverse();
+        made.retain(|(path, _)| {
+            let first = !seen.contains(path);
+            seen.push(path.clone());
+            first
+        });
+        made.reverse();
         if made.is_empty() {
             return;
         }

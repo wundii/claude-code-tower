@@ -308,6 +308,31 @@ fn a_file_made_again_counts_for_its_last_step() {
 }
 
 #[test]
+fn a_file_one_command_names_twice_is_one_file() {
+    let files = MemoryFileSystem::new();
+    let lines = [bash(
+        "b1",
+        "curl -o /tmp/a.xml https://example.org/one.xml; curl -o /tmp/a.xml https://example.org/two.xml",
+        "",
+        1,
+    )];
+
+    let found = read(&[transcript(&lines)], &files);
+
+    let paths: Vec<&str> = found
+        .downloads
+        .iter()
+        .flat_map(|file| &file.files)
+        .map(|state| state.path.as_str())
+        .collect();
+    assert_eq!(paths, ["/tmp/a.xml"]);
+    assert_eq!(
+        found.downloads[0].origin[0].target,
+        "https://example.org/two.xml"
+    );
+}
+
+#[test]
 fn a_file_webfetch_put_aside_belongs_to_the_fetch_before_it() {
     let files = MemoryFileSystem::new();
     let saved_path = "/home/me/.claude/projects/-work-shop/s1/tool-results/webfetch-1-a.pdf";

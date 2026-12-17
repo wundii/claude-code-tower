@@ -31,7 +31,7 @@ function entriesOf(sources: SessionSources): SourceEntry[] {
     file,
   });
 
-  return [
+  const entries: SourceEntry[] = [
     ...sources.searches.map((search) => ({
       id: `search ${search.toolId}`,
       group: 'searches' as const,
@@ -41,6 +41,15 @@ function entriesOf(sources: SessionSources): SourceEntry[] {
     ...sources.downloads.map(fileEntry('downloads')),
     ...sources.derived.map(fileEntry('derived')),
   ];
+
+  // Each line needs its own key, or the list cannot be drawn at all. Should two entries
+  // still share one, the later ones are told apart by their place.
+  const seen: string[] = [];
+  return entries.map((entry) => {
+    const twin = seen.filter((id) => id === entry.id).length;
+    seen.push(entry.id);
+    return twin === 0 ? entry : { ...entry, id: `${entry.id} #${twin + 1}` };
+  });
 }
 
 function passes(entry: SourceEntry, filter: SourceFilter): boolean {
