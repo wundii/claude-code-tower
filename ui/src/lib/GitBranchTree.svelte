@@ -80,11 +80,16 @@
     return !busy && ref.upstream != null;
   }
 
-  function canPush(ref: GitRef): boolean {
+  /** Commits of the branch are missing on the remote, or the branch is not there at all. */
+  function hasToPush(ref: GitRef): boolean {
     // An upstream with another name is not where the branch is pushed to.
     const placed = ref.upstream?.endsWith(`/${ref.name}`) ?? false;
 
-    return !busy && hasRemotes && (ref.ahead > 0 || !placed);
+    return hasRemotes && (ref.ahead > 0 || !placed);
+  }
+
+  function canPush(ref: GitRef): boolean {
+    return !busy && hasToPush(ref);
   }
 
   /** A branch of a remote is checked out as the local one of that name (K1). */
@@ -209,7 +214,8 @@
       >
         {@render star(favorites.has(path, ref.id))}
       </button>
-      {#if ref.kind === 'local'}
+      <!-- In the row only what has something to do; the menu offers both always. -->
+      {#if ref.kind === 'local' && ref.upstream != null && ref.behind > 0}
         <button
           type="button"
           title={t('git_log.remote.pull_branch', { branch: ref.name })}
@@ -219,6 +225,8 @@
         >
           ↓
         </button>
+      {/if}
+      {#if ref.kind === 'local' && hasToPush(ref)}
         <button
           type="button"
           title={t('git_log.remote.push_branch', { branch: ref.name })}

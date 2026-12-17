@@ -152,15 +152,23 @@ describe('GitLog', () => {
   it('pulls a branch from its row and shows that it is level then', async () => {
     const { tree, toast, t } = await show();
     const pull = (branch: string) =>
-      tree.getByRole<HTMLButtonElement>('button', {
+      tree.queryByRole<HTMLButtonElement>('button', {
         name: t('git_log.remote.pull_branch', { branch }),
       });
-    expect(pull('settings/layout').disabled).toBe(true);
+    const push = (branch: string) =>
+      tree.queryByRole('button', { name: t('git_log.remote.push_branch', { branch }) });
+    // Only what has something to pull or to push has its button in the row.
+    expect(pull('settings/layout')).toBeNull();
+    expect(pull('main')).toBeNull();
+    expect(push('main')).not.toBeNull();
+    expect(push('settings/layout')).not.toBeNull();
+    expect(push('fix/scroll')).toBeNull();
     expect(tree.getByText('↓2')).toBeTruthy();
 
-    await fireEvent.click(pull('fix/scroll'));
+    await fireEvent.click(pull('fix/scroll')!);
 
     await waitFor(() => expect(tree.queryByText('↓2')).toBeNull());
+    expect(pull('fix/scroll')).toBeNull();
     expect(toast).toHaveBeenCalledWith('success', 'fix/scroll: neue Commits gepullt: 2');
   });
 
