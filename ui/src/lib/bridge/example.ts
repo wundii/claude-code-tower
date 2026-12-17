@@ -177,6 +177,44 @@ function stoppedWorkflow(entry: Entry, taskId: string): Entry {
   };
 }
 
+/** A message after which Claude starts three subagents at once in the example. */
+export const EXAMPLE_AGENTS_REQUEST = 'Lass drei Agenten suchen';
+
+/** Three subagents started together: one done, one at work, one that failed. */
+function exampleAgentCalls(from: number): Entry[] {
+  const call = (
+    id: string,
+    summary: string,
+    outcome: 'running' | 'succeeded' | 'failed',
+    steps: [string, string][],
+  ): Entry => ({
+    kind: 'tool',
+    id: `agenten-${from}-${id}`,
+    name: 'Agent',
+    summary,
+    outcome,
+    steps: steps.map(([name, text], index) => ({
+      id: `${id}-${index}`,
+      name,
+      summary: text,
+      outcome: outcome === 'running' && index === steps.length - 1 ? 'running' : 'succeeded',
+    })),
+    task: null,
+  });
+
+  return [
+    call('tests', 'Tests der Seitenleiste finden', 'succeeded', [
+      ['Glob', 'ui/src/lib/*.test.ts'],
+      ['Read', 'ui/src/lib/ProjectList.test.ts'],
+    ]),
+    call('texte', 'Texte ohne Übersetzung suchen', 'running', [
+      ['Read', 'crates/tower-core/locales/de.toml'],
+      ['Grep', 'TextKey:: crates/tower-core/src'],
+    ]),
+    call('icons', 'Ungenutzte Icons aufspüren', 'failed', [['Bash', 'rg -l icon- ui/src']]),
+  ];
+}
+
 /** A message after which Claude changes files with a Bash command in the example. */
 export const EXAMPLE_CHANGES_REQUEST = 'Räum die Skripte auf';
 
@@ -576,6 +614,7 @@ export function createExampleBridge(
       ...(text === EXAMPLE_PICTURE_REQUEST ? examplePictureCalls() : []),
       ...(text === EXAMPLE_PDF_REQUEST ? examplePdfCalls() : []),
       ...(text === EXAMPLE_SKILL_REQUEST ? [exampleSkillCall(`skill-${conversation.length}`)] : []),
+      ...(text === EXAMPLE_AGENTS_REQUEST ? exampleAgentCalls(conversation.length) : []),
       ...(text === EXAMPLE_WORKFLOW_REQUEST ? exampleWorkflowEntries(false) : []),
       ...(text === EXAMPLE_WORKFLOW_DONE_REQUEST ? exampleWorkflowEntries(true) : []),
       ...(text === EXAMPLE_CHANGES_REQUEST

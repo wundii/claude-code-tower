@@ -43,3 +43,13 @@ test('an agent of a workflow unfolds its steps in the commands', async ({ page }
   ).toBeVisible();
   await expect(page).toHaveScreenshot('workflow-commands.png');
 });
+
+test('subagents started together stand as one panel', async ({ page }) => {
+  await startWorkflow(page, 'Lass drei Agenten suchen');
+
+  const panel = page.locator('.workflow.conversation');
+  await expect(panel.getByText('2 von 3 fertig')).toBeVisible();
+  await expect(panel.getByText('Texte ohne Übersetzung suchen')).toBeVisible();
+  await panel.scrollIntoViewIfNeeded();
+  await expect(page).toHaveScreenshot('agents-together.png');
+});

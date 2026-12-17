@@ -55,6 +55,7 @@
   import type { LinePlace } from './linePlace';
   import ToolLine from './ToolLine.svelte';
   import WorkflowPanel from './WorkflowPanel.svelte';
+  import { agentGroups } from './agentGroups';
   import ToolPictures from './ToolPictures.svelte';
   import PdfCard from './PdfCard.svelte';
   import { pdfsBelow, picturesBelow } from './picturesBelow';
@@ -658,6 +659,9 @@
     );
   }
 
+  /** Subagents started together stand as one panel (spec 0032, WG1). */
+  const groups = $derived(agentGroups(sessions.conversation));
+
   function key(entry: Entry, index: number): string {
     if (entry.kind === 'tool') return entry.id;
     if (entry.kind === 'permission' || entry.kind === 'question') return entry.requestId;
@@ -741,11 +745,24 @@
                 {/if}
                 <AnswerText text={entry.text} streaming={entry.streaming} {t} />
               </div>
+            {:else if entry.kind === 'tool' && groups.inside.has(entry.id)}
+              <!-- It stands in the panel of the first agent started with it. -->
             {:else if entry.kind === 'tool'}
               {@const shown = below.get(entry.id)}
+              {@const group = groups.byFirst.get(entry.id)}
               {@const pdf = pdfs.get(entry.id)}
               <div class="call">
-                {#if entry.workflow}
+                {#if group}
+                  <WorkflowPanel
+                    name={t('workflow.agents')}
+                    workflow={group.workflow}
+                    mode="conversation"
+                    {locale}
+                    {t}
+                    onOpen={() => sessions.showToolCall(entry.id)}
+                    onAgent={(id) => sessions.showToolCall(id)}
+                  />
+                {:else if entry.workflow}
                   <WorkflowPanel
                     name={entry.name}
                     workflow={entry.workflow}
