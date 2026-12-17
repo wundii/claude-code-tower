@@ -14,6 +14,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat!: Die Schnellantworten über dem Eingabefeld und ihre Tasten Alt+1 bis Alt+3 gibt es nicht mehr
 - feat: Was im Hintergrund läuft, zählt ein Knopf rechts neben „Claude arbeitet“ nach Shells, Agenten und Workflows; ein Klick listet jede Aufgabe mit Stand, Laufzeit und Stoppen
 - fix: Diktieren setzt bei Geräusch ohne Sprache kein erfundenes „Vielen Dank.“ mehr ein; ein Klick oder Atemzug allein gilt als Stille
+- feat: Legt Claude einen Worktree an, zeigt eine Karte an diesem Aufruf die darin geänderten Dateien mit Diff, nach jedem Schritt neu gelesen
 
 ## [0.15.0] - 2026-12-17
 

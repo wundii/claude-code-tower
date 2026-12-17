@@ -4,7 +4,8 @@
 use serde::Serialize;
 use serde_json::Value;
 use specta::Type;
-use std::path::Path;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 use crate::bash_changes::BashChanges;
 use crate::claude_stream::{BackgroundTask, StreamEvent};
@@ -12,8 +13,11 @@ use crate::composer::PastedPart;
 use crate::session_details::PermissionMode;
 use crate::tool_picture::{self, PictureFile};
 use crate::workflow::{self, Workflow, WorkflowReport, WorkflowStatus};
+use crate::worktree::{self, Worktree, WorktreeCall};
 
 const TOOL_SUMMARY_LENGTH: usize = 160;
+/// The tool that runs shell commands.
+const BASH_TOOL: &str = "Bash";
 
 /// One entry of a conversation.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -56,6 +60,9 @@ pub enum Entry {
         /// The workflow this call of `Workflow` started: its phases and agents (spec 0032).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         workflow: Option<Box<Workflow>>,
+        /// The worktree this call of `Bash` made, with what changed in it since (spec 0034).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        worktree: Option<Box<Worktree>>,
     },
     /// Claude Code asks whether it may use a tool (spec 0001, R1 to R3).
     Permission {
@@ -233,9 +240,22 @@ pub enum Notice {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Conversation {
     entries: Vec<Entry>,
+    /// The folder of the session: a relative folder in a command is taken from there.
+    folder: Option<PathBuf>,
+    /// The worktrees that calls still running make, by the id of their call. A worktree
+    /// counts once its call succeeds (spec 0034, E1).
+    making_worktrees: HashMap<String, WorktreeCall>,
 }
 
 impl Conversation {
+    /// An empty conversation of a session that works in `folder`.
+    pub fn in_folder(folder: &Path) -> Self {
+        Self {
+            folder: Some(folder.to_path_buf()),
+            ..Self::default()
+        }
+    }
+
     pub fn entries(&self) -> &[Entry] {
         &self.entries
     }
@@ -315,7 +335,11 @@ impl Conversation {
                     picture: tool_picture::of_call(name, input),
                     changes: None,
                     workflow,
+                    worktree: None,
                 });
+                if let Some(call) = self.worktree_call(name, input) {
+                    self.making_worktrees.insert(id.clone(), call);
+                }
 
                 Some(changed.unwrap_or(added))
             }
@@ -375,13 +399,21 @@ impl Conversation {
             .entries
             .iter()
             .rposition(|entry| matches!(entry, Entry::Tool { id: known, .. } if known == id))?;
+        let made = self.making_worktrees.remove(id).filter(|_| !failed);
+        let moved = made
+            .as_ref()
+            .and_then(|call| self.forget_worktree(&call.folder.to_string_lossy()));
         if let Entry::Tool {
             outcome,
             steps,
             workflow,
+            worktree,
             ..
         } = &mut self.entries[position]
         {
+            if let Some(call) = made {
+                *worktree = Some(Box::new(Worktree::made(&call)));
+            }
             *outcome = if failed {
                 ToolOutcome::Failed
             } else {
@@ -398,6 +430,65 @@ impl Conversation {
                 }
             }
         }
+
+        Some(moved.map_or(position, |moved| moved.min(position)))
+    }
+
+    /// The worktree a call makes, if it is a call of `Bash` whose command does.
+    fn worktree_call(&self, name: &str, input: &Value) -> Option<WorktreeCall> {
+        if name != BASH_TOOL {
+            return None;
+        }
+
+        worktree::of_command(input["command"].as_str()?, self.folder.as_deref())
+    }
+
+    /// Takes the worktree in the folder from the call that made it before: the folder is made
+    /// anew, and its card moves to the new call (E3). Returns the position of that call.
+    fn forget_worktree(&mut self, folder: &str) -> Option<usize> {
+        let position = self.entries.iter().position(|entry| {
+            matches!(entry, Entry::Tool { worktree: Some(known), .. } if known.folder == folder)
+        })?;
+        if let Entry::Tool { worktree, .. } = &mut self.entries[position] {
+            *worktree = None;
+        }
+
+        Some(position)
+    }
+
+    /// The worktrees the session made, each by the id of the call it is shown at.
+    pub fn worktrees(&self) -> Vec<(String, Worktree)> {
+        self.entries
+            .iter()
+            .filter_map(|entry| match entry {
+                Entry::Tool {
+                    id,
+                    worktree: Some(worktree),
+                    ..
+                } => Some((id.clone(), (**worktree).clone())),
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Shows the worktree at the call as it is now. Returns the position of the call, or
+    /// `None` if nothing changed that the card shows (spec 0034, S2) or the call has no
+    /// worktree.
+    pub fn show_worktree(&mut self, call: &str, now: Worktree) -> Option<usize> {
+        let position = self.entries.iter().position(
+            |entry| matches!(entry, Entry::Tool { id, worktree: Some(_), .. } if id == call),
+        )?;
+        let Entry::Tool {
+            worktree: Some(shown),
+            ..
+        } = &mut self.entries[position]
+        else {
+            return None;
+        };
+        if shown.shows_the_same_as(&now) {
+            return None;
+        }
+        **shown = now;
 
         Some(position)
     }
@@ -848,6 +939,90 @@ mod tests {
             Entry::Tool { outcome, .. } => *outcome,
             other => panic!("not a tool: {other:?}"),
         }
+    }
+
+    fn result(id: &str, failed: bool) -> StreamEvent {
+        StreamEvent::ToolResult {
+            id: id.to_string(),
+            failed,
+        }
+    }
+
+    fn worktree_folders(conversation: &Conversation) -> Vec<(String, String)> {
+        conversation
+            .worktrees()
+            .into_iter()
+            .map(|(id, worktree)| (id, worktree.folder))
+            .collect()
+    }
+
+    #[test]
+    fn a_call_that_makes_a_worktree_carries_it_once_it_succeeded() {
+        let mut conversation = Conversation::in_folder(Path::new("/work"));
+        conversation.apply(&tool(
+            "t1",
+            json!({"command": "git worktree add wt origin/x"}),
+        ));
+
+        assert_eq!(conversation.worktrees(), []);
+
+        let position = conversation.apply(&result("t1", false));
+
+        assert_eq!(position, Some(0));
+        let worktrees = conversation.worktrees();
+        assert_eq!(worktrees.len(), 1);
+        assert_eq!(worktrees[0].1.folder, "/work/wt");
+        assert_eq!(worktrees[0].1.start.as_deref(), Some("origin/x"));
+        assert_eq!(worktrees[0].1.read_seconds, None);
+    }
+
+    #[test]
+    fn a_call_that_failed_makes_no_worktree() {
+        let mut conversation = Conversation::default();
+        conversation.apply(&tool("t1", json!({"command": "git worktree add /tmp/wt"})));
+
+        conversation.apply(&result("t1", true));
+
+        assert_eq!(conversation.worktrees(), []);
+    }
+
+    #[test]
+    fn each_worktree_stands_at_its_call_and_the_same_folder_at_the_last_one() {
+        let mut conversation = Conversation::default();
+        for (id, folder) in [("t1", "/tmp/a"), ("t2", "/tmp/b"), ("t3", "/tmp/a/")] {
+            let command = format!("git worktree add {folder}");
+            conversation.apply(&tool(id, json!({ "command": command })));
+            conversation.apply(&result(id, false));
+        }
+
+        assert_eq!(
+            worktree_folders(&conversation),
+            [
+                ("t2".to_string(), "/tmp/b".to_string()),
+                ("t3".to_string(), "/tmp/a".to_string()),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_worktree_is_shown_anew_only_if_the_card_changes() {
+        let mut conversation = Conversation::default();
+        conversation.apply(&tool("t0", json!({"command": "ls"})));
+        conversation.apply(&tool("t1", json!({"command": "git worktree add /tmp/a"})));
+        conversation.apply(&result("t1", false));
+        let (_, made) = conversation.worktrees().remove(0);
+        let read = Worktree {
+            read_seconds: Some(100),
+            ..made
+        };
+
+        assert_eq!(conversation.show_worktree("t1", read.clone()), Some(1));
+        let later = Worktree {
+            read_seconds: Some(200),
+            ..read.clone()
+        };
+        assert_eq!(conversation.show_worktree("t1", later), None);
+        assert_eq!(conversation.show_worktree("t0", read), None);
     }
 
     #[test]

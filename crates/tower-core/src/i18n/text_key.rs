@@ -105,6 +105,21 @@ pub enum TextKey {
     /// Takes `{count}`.
     #[serde(rename = "console.changes.not_named")]
     ConsoleChangesNotNamed,
+    #[serde(rename = "console.worktree.title")]
+    ConsoleWorktreeTitle,
+    /// Takes `{start}`.
+    #[serde(rename = "console.worktree.from")]
+    ConsoleWorktreeFrom,
+    /// Takes `{time}`.
+    #[serde(rename = "console.worktree.read")]
+    ConsoleWorktreeRead,
+    #[serde(rename = "console.worktree.gone")]
+    ConsoleWorktreeGone,
+    /// Takes `{time}`.
+    #[serde(rename = "console.worktree.gone_read")]
+    ConsoleWorktreeGoneRead,
+    #[serde(rename = "console.worktree.no_changes")]
+    ConsoleWorktreeNoChanges,
     #[serde(rename = "console.picture.open")]
     ConsolePictureOpen,
     #[serde(rename = "console.picture.before")]
@@ -1792,7 +1807,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 794] = [
+    pub const ALL: [TextKey; 800] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1837,6 +1852,12 @@ impl TextKey {
         TextKey::ConsoleChangesFewerLines,
         TextKey::ConsoleChangesMoreFiles,
         TextKey::ConsoleChangesNotNamed,
+        TextKey::ConsoleWorktreeTitle,
+        TextKey::ConsoleWorktreeFrom,
+        TextKey::ConsoleWorktreeRead,
+        TextKey::ConsoleWorktreeGone,
+        TextKey::ConsoleWorktreeGoneRead,
+        TextKey::ConsoleWorktreeNoChanges,
         TextKey::ConsolePictureOpen,
         TextKey::ConsolePictureBefore,
         TextKey::ConsolePictureAfter,
@@ -2639,6 +2660,12 @@ impl TextKey {
             TextKey::ConsoleChangesFewerLines => "console.changes.fewer_lines",
             TextKey::ConsoleChangesMoreFiles => "console.changes.more_files",
             TextKey::ConsoleChangesNotNamed => "console.changes.not_named",
+            TextKey::ConsoleWorktreeTitle => "console.worktree.title",
+            TextKey::ConsoleWorktreeFrom => "console.worktree.from",
+            TextKey::ConsoleWorktreeRead => "console.worktree.read",
+            TextKey::ConsoleWorktreeGone => "console.worktree.gone",
+            TextKey::ConsoleWorktreeGoneRead => "console.worktree.gone_read",
+            TextKey::ConsoleWorktreeNoChanges => "console.worktree.no_changes",
             TextKey::ConsolePictureOpen => "console.picture.open",
             TextKey::ConsolePictureBefore => "console.picture.before",
             TextKey::ConsolePictureAfter => "console.picture.after",

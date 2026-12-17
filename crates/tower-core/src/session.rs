@@ -7,7 +7,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -28,6 +28,7 @@ use crate::terminal::{
 use crate::tool_picture::{self, ToolPicture};
 use crate::usage::{AccountUsage, MAIN_ACCOUNT, UsageBook, UsageReport};
 use crate::workflow::{self, AgentState, WorkflowReport, WorkflowStatus};
+use crate::worktree::{Worktree, WorktreeReader};
 
 #[cfg(test)]
 mod account_tests;
@@ -37,6 +38,8 @@ mod edit_tests;
 mod image_tests;
 mod session_file;
 mod waiting;
+#[cfg(test)]
+mod worktree_tests;
 
 pub use waiting::EditedMessage;
 use waiting::Waiting;
@@ -217,6 +220,23 @@ struct Shared {
     /// The commands the process that started last named, for sessions whose own process
     /// has not started yet.
     latest_commands: Mutex<Vec<SlashCommand>>,
+    /// Reads the worktrees the sessions make (spec 0034). Without it they are not read.
+    worktree_reader: OnceLock<WorktreeReader>,
+}
+
+/// A worktree of a session that is to be read, outside of the lock.
+struct DueWorktree {
+    /// The id of the call it is shown at.
+    call: String,
+    shown: Worktree,
+    base: Option<String>,
+}
+
+/// A worktree of a session as it was read.
+struct ReadWorktree {
+    call: String,
+    now: Worktree,
+    base: Option<String>,
 }
 
 /// A session with everything that belongs to it while Tower runs.
@@ -255,6 +275,9 @@ struct Live {
     /// The ids the session had before, while its process still runs: the process's output
     /// is taken in under the id it started with.
     former_ids: Vec<String>,
+    /// The commit each worktree of the session is compared with, by the id of the call that
+    /// made it (spec 0034, S1). Known from its first reading on.
+    worktree_bases: HashMap<String, String>,
 }
 
 impl Sessions {
@@ -345,6 +368,7 @@ impl Sessions {
                 live: Mutex::new(live),
                 usage: Mutex::new(usage),
                 latest_commands: Mutex::new(latest_commands),
+                worktree_reader: OnceLock::new(),
             }),
             terminals: Arc::new(NoTerminals),
         }
@@ -394,7 +418,14 @@ impl Sessions {
     pub fn start_fresh_on(&self, account: &str, project: &Path) -> Session {
         let id = (self.shared.new_id)();
 
-        self.open(account, project, id, None, Conversation::default(), false)
+        self.open(
+            account,
+            project,
+            id,
+            None,
+            Conversation::in_folder(project),
+            false,
+        )
     }
 
     /// Opens an earlier session of the account `main` with its conversation so far. No
@@ -421,7 +452,7 @@ impl Sessions {
             return live.session.clone();
         }
 
-        let mut conversation = Conversation::default();
+        let mut conversation = Conversation::in_folder(project);
         let transcripts = self.shared.transcripts.for_account(account);
         for entry in transcripts.history(project, session_id) {
             conversation.push(entry);
@@ -488,6 +519,7 @@ impl Sessions {
             commands: Vec::new(),
             tasks: Vec::new(),
             refused_modes: Vec::new(),
+            worktree_bases: HashMap::new(),
         });
         self.shared.persist(&all);
         drop(all);
@@ -497,11 +529,21 @@ impl Sessions {
     }
 
     /// The conversation of a session, or `None` if Tower has no such session.
+    /// Its worktrees are read first, as the session comes into view (spec 0034, S2).
     pub fn conversation(&self, session_id: &str) -> Option<Vec<Entry>> {
         let mut all = self.shared.lock();
         let live = find(&mut all, session_id)?;
         self.shared.read_history(live);
+        let due = due_worktrees(live);
+        if !due.is_empty() {
+            drop(all);
+            let read = self.shared.read_worktrees(due);
+            all = self.shared.lock();
+            let live = find(&mut all, session_id)?;
+            show_worktrees(live, read);
+        }
 
+        let live = find(&mut all, session_id)?;
         Some(self.shared.told(live, live.conversation.entries().to_vec()))
     }
 
@@ -717,6 +759,14 @@ impl Sessions {
             .collect();
         drop(all);
         drop(processes);
+    }
+
+    /// Reads the worktrees the sessions make with this (spec 0034). Without it they are
+    /// shown, but never read. Only the first reader counts.
+    #[must_use]
+    pub fn with_worktree_reader(self, reader: WorktreeReader) -> Self {
+        let _ = self.shared.worktree_reader.set(reader);
+        self
     }
 
     /// Starts real terminals with this from now on. Without it none can be started.
@@ -1525,7 +1575,7 @@ impl Shared {
         live.process_number += 1;
         live.session.state = SessionState::Resting;
 
-        live.conversation = Conversation::default();
+        live.conversation = Conversation::in_folder(&live.folder);
         live.requests.clear();
         live.history_pending = true;
         self.read_history(live);
@@ -1555,15 +1605,62 @@ impl Shared {
             return;
         }
 
+        let mut due = Vec::new();
         match output {
             Output::Line(printed) => {
-                for event in claude_stream::parse(printed) {
-                    shared.take_event(live, &event);
+                let events = claude_stream::parse(printed);
+                for event in &events {
+                    shared.take_event(live, event);
+                }
+                // After each tool call that is done, its worktrees may hold more (S2).
+                let tool_done = events
+                    .iter()
+                    .any(|event| matches!(event, StreamEvent::ToolResult { .. }));
+                if tool_done {
+                    due = due_worktrees(live);
                 }
             }
             Output::Ended => shared.process_ended(live),
         }
+        let id = live.session.id.clone();
         shared.persist(&all);
+        if due.is_empty() {
+            return;
+        }
+
+        // Git takes a moment: the other sessions are not held up meanwhile.
+        drop(all);
+        let read = shared.read_worktrees(due);
+        let mut all = shared.lock();
+        let Some(live) = find(&mut all, &id) else {
+            return;
+        };
+        if let Some(from) = show_worktrees(live, read) {
+            shared.announce_from(live, from);
+        }
+    }
+
+    /// Reads the worktrees, without holding the lock.
+    fn read_worktrees(&self, due: Vec<DueWorktree>) -> Vec<ReadWorktree> {
+        let Some(reader) = self.worktree_reader.get() else {
+            return Vec::new();
+        };
+        let now = (self.now)();
+
+        due.into_iter()
+            .map(|worktree| {
+                let reading = reader.read(
+                    Path::new(&worktree.shown.folder),
+                    worktree.shown.start.as_deref(),
+                    worktree.base.as_deref(),
+                );
+                ReadWorktree {
+                    call: worktree.call,
+                    now: worktree.shown.after(&reading, now),
+                    base: reading.base,
+                }
+            })
+            .collect()
     }
 
     /// Takes what an event says about the account or about which conversation the process
@@ -1736,7 +1833,7 @@ impl Shared {
 
         live.session.title = None;
         live.session.suggestion = None;
-        live.conversation = Conversation::default();
+        live.conversation = Conversation::in_folder(&live.folder);
         live.requests.clear();
         live.history_pending = false;
         // Claude Code writes the new transcript at once, so a new process resumes it.
@@ -1835,9 +1932,9 @@ impl Live {
                 muted: stored.muted,
                 suggestion: None,
             },
+            conversation: Conversation::in_folder(&stored.project),
             folder: stored.project,
             account: stored.account,
-            conversation: Conversation::default(),
             waiting: Waiting::default(),
             requests: HashMap::new(),
             process: None,
@@ -1851,6 +1948,7 @@ impl Live {
             commands: Vec::new(),
             tasks: Vec::new(),
             refused_modes: Vec::new(),
+            worktree_bases: HashMap::new(),
         }
     }
 
@@ -1892,6 +1990,38 @@ impl Live {
 
 fn find<'a>(all: &'a mut [Live], session_id: &str) -> Option<&'a mut Live> {
     all.iter_mut().find(|live| live.session.id == session_id)
+}
+
+/// The worktrees of the session, to be read.
+fn due_worktrees(live: &Live) -> Vec<DueWorktree> {
+    live.conversation
+        .worktrees()
+        .into_iter()
+        .map(|(call, shown)| DueWorktree {
+            base: live.worktree_bases.get(&call).cloned(),
+            call,
+            shown,
+        })
+        .collect()
+}
+
+/// Shows the worktrees as they were read and keeps the commit each is compared with. Returns
+/// the position of the first call whose card changed.
+fn show_worktrees(live: &mut Live, read: Vec<ReadWorktree>) -> Option<usize> {
+    let mut first = None;
+    for worktree in read {
+        if let Some(base) = worktree.base {
+            live.worktree_bases.insert(worktree.call.clone(), base);
+        }
+        let changed = live
+            .conversation
+            .show_worktree(&worktree.call, worktree.now);
+        if let Some(position) = changed {
+            first = Some(first.map_or(position, |known: usize| known.min(position)));
+        }
+    }
+
+    first
 }
 
 /// The session a process works for, which may have had this id before (`/clear`).

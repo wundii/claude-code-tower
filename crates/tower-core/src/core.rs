@@ -38,6 +38,7 @@ use crate::tool_picture::ToolPicture;
 use crate::usage::AccountUsage;
 use crate::wall_clock::{NoWallClock, WallClock};
 use crate::window_size::{KeptWindowSize, WindowSize};
+use crate::worktree::WorktreeReader;
 
 mod accounts;
 mod composer;
@@ -165,7 +166,8 @@ impl Core {
             now.clone(),
             store,
         )
-        .with_terminals(terminals);
+        .with_terminals(terminals)
+        .with_worktree_reader(WorktreeReader::new(git.clone(), file_system.clone()));
 
         let window_size = KeptWindowSize::load(file_system.as_ref(), &folder.join(WINDOW_FILE));
         let templates = KeptTemplates::load(file_system.clone(), &folder.join(TEMPLATES_FILE));

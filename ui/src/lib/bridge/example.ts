@@ -365,6 +365,81 @@ function exampleChangesCall(projectPath: string, id: string): Entry {
   };
 }
 
+/** A message after which Claude makes a worktree and changes two files in it (spec 0034). */
+export const EXAMPLE_WORKTREE_REQUEST = 'Korrigier die Stellen in einem Worktree';
+
+/** The call that made the worktree, with its card, and the call that changed the files. */
+function exampleWorktreeCalls(id: string): Entry[] {
+  const folder = '/tmp/wt-kb-fix';
+  const base = `${folder}/docs/knowledge-base`;
+
+  return [
+    {
+      kind: 'tool',
+      id: `${id}-anlegen`,
+      name: 'Bash',
+      summary: 'git worktree add --detach /tmp/wt-kb-fix origin/docs-bmf-schlussrechnung-bt113',
+      outcome: 'succeeded',
+      steps: [],
+      task: null,
+      worktree: {
+        folder,
+        start: 'origin/docs-bmf-schlussrechnung-bt113',
+        changes: {
+          files: [
+            {
+              path: `${base}/100-xrechnung-4.0.md`,
+              change: 'edited',
+              language: 'markdown',
+              diff: [
+                '@@ -48,4 +48,3 @@ ## Abschläge und Schlussrechnung',
+                ' Die Vorversion grenzt BT-113 ein (S. 37):',
+                '-Eigene Ableitung: Abschläge als Position mit negativer Menge per BG-39.',
+                '-Das widerspricht der Übergangslösung des BMF ein zweites Mal.',
+                '+Wie der Betrag abgesetzt wird, regelt die Vorversion nicht.',
+                ' ',
+                '',
+              ].join('\n'),
+              added: 1,
+              removed: 2,
+            },
+            {
+              path: `${base}/bmf-2026-10-15-schlussrechnung-bt113.md`,
+              change: 'edited',
+              language: 'markdown',
+              diff: [
+                '@@ -40,1 +40,4 @@',
+                '-## Was KoSIT/FeRD empfehlen',
+                '+## Zuordnungstabelle von KoSIT und FeRD (Rn. 8–9)',
+                '+',
+                '+Rn. 8 nennt die Tabelle eine „Hilfestellung“; empfohlen wird sie vom BMF.',
+                '+Ihr Inhalt ist nicht gegen die aktuelle Fassung geprüft.',
+                '',
+              ].join('\n'),
+              added: 4,
+              removed: 1,
+            },
+          ],
+          more: 0,
+        },
+        added: 5,
+        removed: 3,
+        readSeconds: Math.floor(Date.now() / 1000),
+        gone: false,
+      },
+    },
+    {
+      kind: 'tool',
+      id: `${id}-korrigieren`,
+      name: 'Bash',
+      summary: 'python3 /tmp/kbfix-scripts/fix.py /tmp/wt-kb-fix',
+      outcome: 'succeeded',
+      steps: [],
+      task: null,
+    },
+  ];
+}
+
 /** A session nothing is known about yet. */
 const NO_DETAILS = {
   model: null,
@@ -680,6 +755,9 @@ export function createExampleBridge(
       ...(work?.entries ?? []),
       ...(text === EXAMPLE_CHANGES_REQUEST
         ? [exampleChangesCall(session.projectPath, `skripte-${conversation.length}`)]
+        : []),
+      ...(text === EXAMPLE_WORKTREE_REQUEST
+        ? exampleWorktreeCalls(`worktree-${conversation.length}`)
         : []),
       {
         kind: 'assistant',

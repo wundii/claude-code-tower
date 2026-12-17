@@ -235,6 +235,14 @@ fewer_lines = "Weniger zeigen"
 more_files = "Weitere Dateien zeigen: {count}"
 not_named = "Außerdem geänderte Dateien: {count}"
 
+[console.worktree]
+title = "Worktree"
+from = "von {start}"
+read = "Stand von {time}"
+gone = "Worktree entfernt"
+gone_read = "Worktree entfernt · Stand von {time}"
+no_changes = "Noch keine Änderungen"
+
 [console.picture]
 open = "Im Betrachter öffnen"
 before = "Vorher"

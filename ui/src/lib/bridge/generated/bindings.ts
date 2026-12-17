@@ -825,7 +825,9 @@ picture?: PictureFile | null;
 /**  The files that changed while this call of `Bash` ran, to be shown below its line. */
 changes?: BashChanges_Deserialize | null; 
 /**  The workflow this call of `Workflow` started: its phases and agents (spec 0032). */
-workflow?: Workflow_Deserialize | null } | 
+workflow?: Workflow_Deserialize | null; 
+/**  The worktree this call of `Bash` made, with what changed in it since (spec 0034). */
+worktree?: Worktree_Deserialize | null } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -865,7 +867,9 @@ picture?: PictureFile;
 /**  The files that changed while this call of `Bash` ran, to be shown below its line. */
 changes?: BashChanges_Serialize; 
 /**  The workflow this call of `Workflow` started: its phases and agents (spec 0032). */
-workflow?: Workflow_Serialize } | 
+workflow?: Workflow_Serialize; 
+/**  The worktree this call of `Bash` made, with what changed in it since (spec 0034). */
+worktree?: Worktree_Serialize } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -2750,7 +2754,13 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "console.changes.more_files" | 
 /**  Takes `{count}`. */
-"console.changes.not_named" | "console.picture.open" | "console.picture.before" | "console.picture.after" | "console.picture.missing" | "console.picture.not_shown" | "console.picture.info" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
+"console.changes.not_named" | "console.worktree.title" | 
+/**  Takes `{start}`. */
+"console.worktree.from" | 
+/**  Takes `{time}`. */
+"console.worktree.read" | "console.worktree.gone" | 
+/**  Takes `{time}`. */
+"console.worktree.gone_read" | "console.worktree.no_changes" | "console.picture.open" | "console.picture.before" | "console.picture.after" | "console.picture.missing" | "console.picture.not_shown" | "console.picture.info" | "console.tool.running" | "console.tool.failed" | "console.tool.browse" | "console.tool.called" | "console.tool.result" | "console.tool.succeeded" | "console.tool.outcome_failed" | "console.tool.outcome_running" | 
 /**  Takes `{count}`. */
 "console.tool.output_lines" | 
 /**  Takes `{code}`. */
@@ -3533,4 +3543,47 @@ export type Workflow_Serialize = {
 	toolCalls: number,
 	tokens: number,
 	durationMs: number,
+};
+
+/**  A worktree the session made, with what changed in it, to be shown at the call that made it. */
+export type Worktree = Worktree_Serialize | Worktree_Deserialize;
+
+/**  A worktree the session made, with what changed in it, to be shown at the call that made it. */
+export type Worktree_Deserialize = {
+	/**  Its folder, from the root on. */
+	folder: string,
+	/**
+	 *  What it was made from, as the command names it (a branch, a tag, a commit). `None` if
+	 *  the command names nothing.
+	 */
+	start?: string | null,
+	/**  The files that differ from where it started, with their whole path in the worktree. */
+	changes: BashChanges_Deserialize,
+	/**  The lines that came and went in all named files. */
+	added: number,
+	removed: number,
+	/**  When Tower read the files last, in seconds since 1970 (UTC). `None` if it never did. */
+	readSeconds?: number | null,
+	/**  The folder is gone. `changes` is what Tower read last. */
+	gone: boolean,
+};
+
+/**  A worktree the session made, with what changed in it, to be shown at the call that made it. */
+export type Worktree_Serialize = {
+	/**  Its folder, from the root on. */
+	folder: string,
+	/**
+	 *  What it was made from, as the command names it (a branch, a tag, a commit). `None` if
+	 *  the command names nothing.
+	 */
+	start: string | null,
+	/**  The files that differ from where it started, with their whole path in the worktree. */
+	changes: BashChanges_Serialize,
+	/**  The lines that came and went in all named files. */
+	added: number,
+	removed: number,
+	/**  When Tower read the files last, in seconds since 1970 (UTC). `None` if it never did. */
+	readSeconds: number | null,
+	/**  The folder is gone. `changes` is what Tower read last. */
+	gone: boolean,
 };

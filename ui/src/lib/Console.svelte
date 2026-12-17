@@ -55,6 +55,7 @@
   import type { LinePlace } from './linePlace';
   import ToolLine from './ToolLine.svelte';
   import WorkflowPanel from './WorkflowPanel.svelte';
+  import WorktreeCard from './WorktreeCard.svelte';
   import { agentGroups } from './agentGroups';
   import ToolPictures from './ToolPictures.svelte';
   import PdfCard from './PdfCard.svelte';
@@ -800,6 +801,15 @@
                   <BashChanges
                     changes={entry.changes}
                     projectPath={session?.projectPath ?? ''}
+                    query={matches[search.position] === index ? search.query : ''}
+                    {t}
+                    {onOpenFile}
+                  />
+                {/if}
+                {#if entry.worktree}
+                  <WorktreeCard
+                    worktree={entry.worktree}
+                    {locale}
                     query={matches[search.position] === index ? search.query : ''}
                     {t}
                     {onOpenFile}

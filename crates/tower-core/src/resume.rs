@@ -285,7 +285,7 @@ impl ResumableSessions {
             return Vec::new();
         };
 
-        let mut conversation = Conversation::default();
+        let mut conversation = Conversation::in_folder(project);
         for line in text.lines() {
             if let Some(text) = transcript_summary::own_message_of_line(line) {
                 let sent_seconds = serde_json::from_str::<serde_json::Value>(line)
@@ -901,6 +901,7 @@ mod tests {
                     picture: None,
                     changes: None,
                     workflow: None,
+                    worktree: None,
                 },
                 Entry::Assistant {
                     text: "It says x.".to_string(),
@@ -917,6 +918,7 @@ mod tests {
                     picture: None,
                     changes: None,
                     workflow: None,
+                    worktree: None,
                 },
             ]
         );

@@ -136,6 +136,7 @@ export type {
   WorkflowAgent,
   WorkflowPhase,
   WorkflowStatus,
+  Worktree,
   AgentState,
   SlashCommand,
   SessionDetails,
