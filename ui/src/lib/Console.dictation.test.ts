@@ -272,4 +272,27 @@ describe('dictation in the console', () => {
     ).toBeNull();
     expect(started).not.toHaveBeenCalled();
   });
+
+  it('shows the recording at the foot of the field, with what the keys do', async () => {
+    const { stopped, t } = await show();
+    let done!: () => void;
+    stopped.mockImplementation(
+      () => new Promise((resolve) => (done = () => resolve({ kind: 'nothing' }))),
+    );
+
+    await fireEvent.keyDown(field(t), KEY);
+    expect(await screen.findByText(t('dictation.listening'))).toBeTruthy();
+    expect(screen.getByText(t('dictation.let_go'), { exact: false })).toBeTruthy();
+    expect(document.querySelector('.card.dictating')).not.toBeNull();
+
+    await fireEvent.keyUp(field(t), KEY);
+    expect(await screen.findByText(t('dictation.recognizing'))).toBeTruthy();
+    expect(screen.getByText(t('dictation.stops'), { exact: false })).toBeTruthy();
+    expect(document.querySelector('.card.dictating')).toBeNull();
+
+    done();
+    expect(await screen.findByText(t('dictation.nothing'))).toBeTruthy();
+    expect(screen.getByText(t('dictation.nothing_hint'))).toBeTruthy();
+    expect(document.querySelector('.wave.missed')).not.toBeNull();
+  });
 });

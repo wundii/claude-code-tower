@@ -30,11 +30,12 @@ function setUp() {
   bridge.onDictationFull = (listener) => (events.full = listener);
   const onError = vi.fn();
   const unseen = vi.fn();
-  const dictation = new DictationState(bridge, onError, unseen);
+  const chime = vi.fn();
+  const dictation = new DictationState(bridge, onError, unseen, undefined, undefined, chime);
   const take = vi.fn();
   dictation.take = take;
 
-  return { bridge, events, onError, unseen, take, dictation };
+  return { bridge, events, onError, unseen, take, dictation, chime };
 }
 
 describe('dictation', () => {
@@ -51,6 +52,27 @@ describe('dictation', () => {
     events.level(0.4);
     expect(dictation.phase).toBe('listening');
     expect(dictation.level).toBe(0.4);
+  });
+
+  it('sounds a tone when it listens and another one when the recording ends', async () => {
+    const { dictation, events, chime } = setUp();
+
+    dictation.press(SESSION);
+    expect(chime.mock.calls).toEqual([['wake']]);
+    events.listening();
+    expect(chime).toHaveBeenLastCalledWith('start');
+    await dictation.release(true);
+
+    expect(chime.mock.calls).toEqual([['wake'], ['start'], ['end']]);
+  });
+
+  it('sounds no tone for a recording that never listened', async () => {
+    const { dictation, chime } = setUp();
+
+    dictation.press(SESSION);
+    await dictation.release(true);
+
+    expect(chime.mock.calls).toEqual([['wake']]);
   });
 
   it('hands over what was understood, with the session the user spoke for', async () => {

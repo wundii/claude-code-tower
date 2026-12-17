@@ -199,6 +199,9 @@ pub enum TextKey {
     ProjectsMenu,
     #[serde(rename = "console.code.copy")]
     ConsoleCodeCopy,
+    /// The button in the margin of an answer that copies it as Markdown.
+    #[serde(rename = "console.answer.copy")]
+    ConsoleAnswerCopy,
     #[serde(rename = "console.code.copied")]
     ConsoleCodeCopied,
     #[serde(rename = "console.loading")]
@@ -525,6 +528,30 @@ pub enum TextKey {
     /// Nobody spoke.
     #[serde(rename = "dictation.nothing")]
     DictationNothing,
+    /// What helps when nothing was understood.
+    #[serde(rename = "dictation.nothing_hint")]
+    DictationNothingHint,
+    /// How to dictate, after a press too short. Takes `{key}`.
+    #[serde(rename = "dictation.hold_hint")]
+    DictationHoldHint,
+    /// Follows the Enter key while a dictated message is about to go out.
+    #[serde(rename = "dictation.sends_now")]
+    DictationSendsNow,
+    /// Follows the Escape key while a dictated message is about to go out.
+    #[serde(rename = "dictation.stops_sending")]
+    DictationStopsSending,
+    /// Letting go puts the text into the message.
+    #[serde(rename = "dictation.let_go")]
+    DictationLetGo,
+    /// Letting go sends the text at once.
+    #[serde(rename = "dictation.let_go_send")]
+    DictationLetGoSend,
+    /// Follows the Escape key: it throws the recording away.
+    #[serde(rename = "dictation.discards")]
+    DictationDiscards,
+    /// Follows the Escape key: it stops the recognition.
+    #[serde(rename = "dictation.stops")]
+    DictationStops,
     /// Said as the last word, it sends the message.
     #[serde(rename = "dictation.setup.language_title")]
     DictationSetupLanguageTitle,
@@ -1658,7 +1685,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 742] = [
+    pub const ALL: [TextKey; 751] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -1745,6 +1772,7 @@ impl TextKey {
         TextKey::ConsoleEmptyHint,
         TextKey::ProjectsMenu,
         TextKey::ConsoleCodeCopy,
+        TextKey::ConsoleAnswerCopy,
         TextKey::ConsoleCodeCopied,
         TextKey::ConsoleLoading,
         TextKey::ConsoleFreshTitle,
@@ -1886,6 +1914,14 @@ impl TextKey {
         TextKey::ConsoleNoticeTurnStopped,
         TextKey::DictationStart,
         TextKey::DictationOpening,
+        TextKey::DictationNothingHint,
+        TextKey::DictationHoldHint,
+        TextKey::DictationSendsNow,
+        TextKey::DictationStopsSending,
+        TextKey::DictationLetGo,
+        TextKey::DictationLetGoSend,
+        TextKey::DictationDiscards,
+        TextKey::DictationStops,
         TextKey::DictationListening,
         TextKey::DictationRecognizing,
         TextKey::DictationHold,
@@ -2495,6 +2531,7 @@ impl TextKey {
             TextKey::ConsoleEmptyHint => "console.empty.hint",
             TextKey::ProjectsMenu => "projects.menu",
             TextKey::ConsoleCodeCopy => "console.code.copy",
+            TextKey::ConsoleAnswerCopy => "console.answer.copy",
             TextKey::ConsoleCodeCopied => "console.code.copied",
             TextKey::ConsoleLoading => "console.loading",
             TextKey::ConsoleFreshTitle => "console.fresh.title",
@@ -2636,6 +2673,14 @@ impl TextKey {
             TextKey::ConsoleNoticeTurnStopped => "console.notice.turn_stopped",
             TextKey::DictationStart => "dictation.start",
             TextKey::DictationOpening => "dictation.opening",
+            TextKey::DictationNothingHint => "dictation.nothing_hint",
+            TextKey::DictationHoldHint => "dictation.hold_hint",
+            TextKey::DictationSendsNow => "dictation.sends_now",
+            TextKey::DictationStopsSending => "dictation.stops_sending",
+            TextKey::DictationLetGo => "dictation.let_go",
+            TextKey::DictationLetGoSend => "dictation.let_go_send",
+            TextKey::DictationDiscards => "dictation.discards",
+            TextKey::DictationStops => "dictation.stops",
             TextKey::DictationListening => "dictation.listening",
             TextKey::DictationRecognizing => "dictation.recognizing",
             TextKey::DictationHold => "dictation.hold",

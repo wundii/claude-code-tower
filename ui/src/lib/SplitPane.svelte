@@ -65,4 +65,11 @@
   .rest {
     flex: 1;
   }
+
+  /* What a part shows fills it and scrolls inside, however long it is. */
+  .part > :global(*) {
+    flex: 1;
+    min-height: 0;
+    max-width: none;
+  }
 </style>

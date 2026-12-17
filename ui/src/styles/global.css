@@ -186,6 +186,8 @@ pre {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* Stacked or in a column, it scrolls inside instead of growing with what it shows. */
+  min-height: 0;
 }
 
 .view-bar {

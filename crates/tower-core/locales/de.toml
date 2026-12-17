@@ -113,8 +113,16 @@ listening = "Ich höre zu"
 recognizing = "Wird erkannt …"
 hold = "Zum Diktieren gedrückt halten"
 nothing = "Nichts verstanden"
+nothing_hint = "Sprich lauter oder näher am Mikrofon"
+hold_hint = "{key} halten und sprechen"
+sends_now = "sendet sofort"
+stops_sending = "stoppt"
+let_go = "Loslassen fügt ein"
+let_go_send = "Loslassen sendet"
+discards = "verwirft"
+stops = "bricht ab"
 send_word = "senden"
-sending = "Wird gesendet … Esc stoppt"
+sending = "Wird gesendet …"
 
 [dictation.error]
 no_recorder = "Zum Aufnehmen fehlt ein Programm. Installiere das Paket pipewire-bin."
@@ -320,6 +328,9 @@ summary_current = "Alle {count} sind aktuell"
 summary_updates = "Updates verfügbar: {count}"
 stale = "Nicht erreichbar: {marketplaces}. Dort ist mit dem zuletzt bekannten Stand verglichen."
 update_hint = "Befehl im Terminal ausführen. Das Update gilt für neue Sessions."
+
+[console.answer]
+copy = "Antwort kopieren"
 
 [console.code]
 copy = "Kopieren"

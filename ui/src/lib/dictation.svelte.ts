@@ -1,6 +1,7 @@
 // Dictation (spec 0022): the user holds a key or the button and speaks; what the core
 // understood goes into the message. This module holds how far a dictation is, for the display.
 import type { Bridge, DictationError, EngineProblem, TextKey } from './bridge';
+import { playChime, type Chime } from './chime';
 import { DictationKeyState } from './dictationKey.svelte';
 import { DictationSendingState } from './dictationSending.svelte';
 import type { Translate } from './i18n';
@@ -56,6 +57,7 @@ export class DictationState {
   readonly #bridge: Bridge;
   readonly #onError: (error: unknown) => void;
   readonly #takeUnseen: TakeText;
+  readonly #chime: (chime: Chime) => void;
   #run: Run | null = null;
   #clock: ReturnType<typeof setInterval> | undefined;
   #hinting: ReturnType<typeof setTimeout> | undefined;
@@ -68,15 +70,21 @@ export class DictationState {
     takeUnseen: TakeText,
     key = new DictationKeyState(),
     sending = new DictationSendingState(),
+    chime: (chime: Chime) => void = playChime,
   ) {
     this.key = key;
     this.sending = sending;
     this.#bridge = bridge;
     this.#onError = onError;
     this.#takeUnseen = takeUnseen;
+    this.#chime = chime;
 
+    // A tone says that the user can speak now, and another one that the recording is over.
     bridge.onDictationListening(() => {
-      if (this.phase === 'opening') this.phase = 'listening';
+      if (this.phase !== 'opening') return;
+
+      this.phase = 'listening';
+      this.#chime('start');
     });
     bridge.onDictationLevel((level) => (this.level = level));
     // The recording is as long as it can get.
@@ -94,6 +102,7 @@ export class DictationState {
 
     this.holdBack();
     this.#showHint(null);
+    this.#chime('wake');
     this.phase = 'opening';
     this.level = 0;
     this.seconds = 0;
@@ -142,6 +151,7 @@ export class DictationState {
     if (run === null || !this.recording) return;
 
     const held = Math.round(performance.now() - run.pressedAt);
+    if (this.phase === 'listening') this.#chime('end');
     this.phase = 'recognizing';
     clearInterval(this.#clock);
     if (!(await run.opened)) return;

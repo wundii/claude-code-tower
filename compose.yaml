@@ -59,6 +59,8 @@ services:
       - ${XDG_RUNTIME_DIR:-/run/user/1000}/bus:/run/user/${UID:-1000}/bus
       # Das Mikrofon, zum Diktieren
       - ${XDG_RUNTIME_DIR:-/run/user/1000}/pipewire-0:/run/user/${UID:-1000}/pipewire-0
+      # Der Lautsprecher: Die Webansicht spielt Töne über PulseAudio (beim Diktieren)
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pulse/native:/run/user/${UID:-1000}/pulse/native
     network_mode: host
     # Sonst blockiert AppArmor die D-Bus-Session (Desktop-Portal, Benachrichtigungen)
     security_opt:

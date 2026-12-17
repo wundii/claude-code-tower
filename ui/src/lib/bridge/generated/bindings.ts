@@ -2734,7 +2734,9 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "app.quit.confirm" | "app.quit.yes" | "dialog.cancel" | "console.empty.title" | "console.empty.hint" | 
 /**  Takes `{name}`. */
-"projects.menu" | "console.code.copy" | "console.code.copied" | "console.loading" | "console.fresh.title" | "console.fresh.flight" | "console.fresh.number" | "console.fresh.destination" | "console.fresh.status" | "console.fresh.boarding" | "console.fresh.departed" | 
+"projects.menu" | "console.code.copy" | 
+/**  The button in the margin of an answer that copies it as Markdown. */
+"console.answer.copy" | "console.code.copied" | "console.loading" | "console.fresh.title" | "console.fresh.flight" | "console.fresh.number" | "console.fresh.destination" | "console.fresh.status" | "console.fresh.boarding" | "console.fresh.departed" | 
 /**  Destinations for the board, at most ten letters each, divided by `|`. */
 "console.fresh.goals" | 
 /**  Things worth knowing, one of them under the board, divided by `|`. */
@@ -2807,6 +2809,22 @@ export type TextKey = "app.name" |
 "dictation.hold" | 
 /**  Nobody spoke. */
 "dictation.nothing" | 
+/**  What helps when nothing was understood. */
+"dictation.nothing_hint" | 
+/**  How to dictate, after a press too short. Takes `{key}`. */
+"dictation.hold_hint" | 
+/**  Follows the Enter key while a dictated message is about to go out. */
+"dictation.sends_now" | 
+/**  Follows the Escape key while a dictated message is about to go out. */
+"dictation.stops_sending" | 
+/**  Letting go puts the text into the message. */
+"dictation.let_go" | 
+/**  Letting go sends the text at once. */
+"dictation.let_go_send" | 
+/**  Follows the Escape key: it throws the recording away. */
+"dictation.discards" | 
+/**  Follows the Escape key: it stops the recognition. */
+"dictation.stops" | 
 /**  Said as the last word, it sends the message. */
 "dictation.setup.language_title" | "dictation.setup.language_hint" | "dictation.setup.language.de" | "dictation.setup.language.en" | "dictation.send_word" | 
 /**  The message goes out in a moment, unless the user stops it. */

@@ -6,6 +6,7 @@
   import CompactedNotice from './CompactedNotice.svelte';
   import LoginNotice from './LoginNotice.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
+  import AnswerCopy from './AnswerCopy.svelte';
   import AnswerText from './AnswerText.svelte';
   import { motionDuration, pop } from './motion';
   import type { Entry, Locale, Notice, PermissionMode, Template } from './bridge';
@@ -16,6 +17,7 @@
   import type { FavoritesState } from './favorites.svelte';
   import { spaced, type DictationState } from './dictation.svelte';
   import DictationControl from './DictationControl.svelte';
+  import DictationWave from './DictationWave.svelte';
   import type { Translate } from './i18n';
   import InputHistoryPopup from './InputHistoryPopup.svelte';
   import {
@@ -711,6 +713,9 @@
                     onToggle={() => void favorites.toggle(session.id, entry.text)}
                   />
                 {/if}
+                {#if !entry.streaming}
+                  <AnswerCopy text={entry.text} {t} />
+                {/if}
                 <AnswerText text={entry.text} streaming={entry.streaming} {t} />
               </div>
             {:else if entry.kind === 'tool'}
@@ -895,7 +900,11 @@
         {#if session?.state === 'yourTurn' && session.suggestion !== null}
           <QuickAnswers {t} onSend={(answer) => void run(answer)} />
         {/if}
-        <div class="card" class:dictating={dictation?.recording}>
+        <div
+          class="card"
+          class:dictating={dictation?.phase === 'listening'}
+          style:--level={dictation?.phase === 'listening' ? dictation.level : 0}
+        >
           {#if session}
             <ComposerAttachments
               composer={sessions.composer}
@@ -925,6 +934,9 @@
             onpaste={onPaste}
             onfocus={() => (writesInEditor = false)}
             onkeydown={onKeydown}></textarea>
+          {#if session && dictation && !aside}
+            <DictationWave {dictation} {t} />
+          {/if}
           <div class="toolbar">
             {#if session}
               <SessionDetailsBar
@@ -1236,9 +1248,21 @@
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-secondary-end) 45%, transparent);
   }
 
+  /* The field records: its frame runs from pink to yellow and glows as loud as the voice. */
   .card.dictating {
-    border-color: var(--color-brand-highlight);
-    box-shadow: 0 0 16px color-mix(in srgb, var(--color-brand-highlight) 30%, transparent);
+    background:
+      linear-gradient(var(--color-surface-panel), var(--color-surface-panel)) padding-box,
+      linear-gradient(
+          90deg,
+          var(--color-brand-primary),
+          var(--color-brand-primary-end),
+          var(--color-brand-highlight)
+        )
+        border-box;
+    border-color: transparent;
+    box-shadow: 0 0 calc(6px + 22px * var(--level)) calc(2px * var(--level))
+      color-mix(in srgb, var(--color-brand-primary) 40%, transparent);
+    transition: box-shadow 90ms linear;
   }
 
   textarea {

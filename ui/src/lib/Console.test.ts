@@ -783,4 +783,12 @@ describe('Console, permission mode', () => {
       expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull(),
     );
   });
+
+  it('offers to copy every answer that is written to the end', async () => {
+    const { t } = await show('beispiel-1');
+
+    const answers = document.querySelectorAll('.entry.assistant:not(.streaming)').length;
+    expect(answers).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: t('console.answer.copy') })).toHaveLength(answers);
+  });
 });

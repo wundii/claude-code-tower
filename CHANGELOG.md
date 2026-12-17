@@ -7,6 +7,10 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - fix: Der Reiter „Quellen“ bleibt nicht mehr leer und blockiert Tower nicht mehr, wenn Claude Code einen Aufruf mehrfach festhält oder ein Befehl dieselbe Datei zweimal schreibt
+- feat: Beim Diktieren sagt ein leiser Ton, dass das Mikrofon zuhört, und ein zweiter, dass die Aufnahme zu Ende ist
+- feat: Beim Diktieren leuchtet das Eingabefeld mit der Stimme, unten läuft sie als Welle durch, mit Dauer und was die Tasten tun; „Nichts verstanden“ und das gleich folgende Senden stehen deutlich in derselben Zeile
+- fix: Ein langer Favorit lässt sich im Favoriten-Dialog scrollen, statt unten abgeschnitten zu sein
+- feat: Unter dem Stern neben einer Antwort kopiert ein Knopf die ganze Antwort als Markdown
 
 ## [0.13.0] - 2026-12-16
 

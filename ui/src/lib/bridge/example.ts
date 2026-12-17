@@ -273,7 +273,13 @@ export const EXAMPLE_DRAG_EVENT = 'tower-example-drag';
 export const EXAMPLE_DICTATED = 'Schau dir bitte noch die Tests an.';
 
 /** How loud the example's microphone is. */
-const EXAMPLE_LEVEL = 0.8;
+/** How loud the example voice is, step by step: words with short pauses between them. */
+const EXAMPLE_LEVELS = [
+  0.05, 0.3, 0.62, 0.85, 0.7, 0.92, 0.55, 0.4, 0.75, 0.6, 0.2, 0.06, 0.05, 0.45, 0.8, 0.95, 0.65,
+  0.5, 0.82, 0.38, 0.12, 0.05, 0.35, 0.7, 0.58, 0.88, 0.47, 0.25, 0.06,
+];
+/** How often the example microphone tells its level, in milliseconds. */
+const EXAMPLE_LEVEL_MS = 70;
 
 /** The templates the example starts with. */
 export const EXAMPLE_TEMPLATES: Template[] = [
@@ -400,6 +406,7 @@ export function createExampleBridge(
   const waitingMessages = new Map<string, Outgoing>();
   const dictationListeners: (() => void)[] = [];
   const levelListeners: ((level: number) => void)[] = [];
+  let speaking: ReturnType<typeof setInterval> | undefined;
   let newSessions = 0;
   // The files of the example sessions and their diffs; discarding a change alters them.
   const sessionFiles = new Map<string, SessionFiles>(
@@ -1091,16 +1098,27 @@ export function createExampleBridge(
     // No microphone: it hears at once, and always the same.
     startDictation: async () => {
       dictationListeners.forEach((listener) => listener());
-      levelListeners.forEach((listener) => listener(EXAMPLE_LEVEL));
+      let step = 0;
+      const tell = () => {
+        const level = EXAMPLE_LEVELS[step % EXAMPLE_LEVELS.length] ?? 0;
+        levelListeners.forEach((listener) => listener(level));
+        step += 1;
+      };
+      tell();
+      clearInterval(speaking);
+      speaking = setInterval(tell, EXAMPLE_LEVEL_MS);
     },
 
-    stopDictation: async () => ({
-      kind: 'text',
-      text: EXAMPLE_DICTATED,
-      sendWord: dictationSetup.sendWord,
-    }),
+    stopDictation: async () => {
+      clearInterval(speaking);
+      return {
+        kind: 'text',
+        text: EXAMPLE_DICTATED,
+        sendWord: dictationSetup.sendWord,
+      };
+    },
 
-    cancelDictation: async () => {},
+    cancelDictation: async () => clearInterval(speaking),
 
     onDictationListening: (listener) => {
       dictationListeners.push(listener);

@@ -552,6 +552,8 @@ test('dictating into the message, as long as the key is held', async ({ page }) 
   await page.keyboard.down('Space');
 
   await expect(page.getByText('Ich höre zu')).toBeVisible();
+  // A few seconds of the example voice run through the wave.
+  await page.clock.runFor(3000);
   await expect(page).toHaveScreenshot('dictation.png');
 
   await page.keyboard.up('Space');
@@ -789,4 +791,24 @@ test('diffs in an answer are drawn like every other diff', async ({ page }) => {
 
   await expect(page.locator('.entry.assistant').last().locator('mark').first()).toBeVisible();
   await expect(page).toHaveScreenshot('answer-diff.png');
+});
+
+test('a long favorite scrolls inside the dialog, also in a low window', async ({ page }) => {
+  await page.setViewportSize({ width: 1180, height: 520 });
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const answer = page.locator('.entry.assistant').last();
+  await answer.hover();
+  await answer.getByRole('button', { name: 'Als Favorit merken' }).click();
+  await page.getByText('Räum die Abhängigkeiten auf').first().click();
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Favoriten' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Favoriten' });
+  await expect(dialog.getByRole('listitem').first()).toBeVisible();
+
+  const text = dialog.locator('.view-scroll');
+  const room = await dialog.boundingBox();
+  const shown = await text.boundingBox();
+  expect(shown!.y + shown!.height).toBeLessThanOrEqual(room!.y + room!.height);
+  expect(await text.evaluate((scroll) => scroll.scrollHeight > scroll.clientHeight)).toBe(true);
 });

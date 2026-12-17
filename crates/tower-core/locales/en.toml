@@ -112,8 +112,16 @@ listening = "Listening"
 recognizing = "Recognizing …"
 hold = "Hold to dictate"
 nothing = "Nothing understood"
+nothing_hint = "Speak louder or closer to the microphone"
+hold_hint = "Hold {key} and speak"
+sends_now = "sends now"
+stops_sending = "stops"
+let_go = "Let go to insert"
+let_go_send = "Let go to send"
+discards = "discards"
+stops = "stops"
 send_word = "send"
-sending = "Sending … Esc stops it"
+sending = "Sending …"
 
 [dictation.error]
 no_recorder = "There is no program to record with. Install the package pipewire-bin."
@@ -319,6 +327,9 @@ summary_current = "All {count} are up to date"
 summary_updates = "Updates available: {count}"
 stale = "Not reachable: {marketplaces}. Compared there with what was known before."
 update_hint = "Run the command in a terminal. The update applies to new sessions."
+
+[console.answer]
+copy = "Copy the answer"
 
 [console.code]
 copy = "Copy"

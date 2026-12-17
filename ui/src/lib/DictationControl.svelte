@@ -1,6 +1,6 @@
 <script lang="ts">
   // The microphone in the composer's toolbar (spec 0022): records as long as the button or
-  // the user's key is held, and shows how far the dictation is.
+  // the user's key is held. How far the dictation is shows the wave at the field.
   import { onDestroy } from 'svelte';
   import type { DictationState } from './dictation.svelte';
   import { isDown, isLetGo, shortcutText } from './dictationKey.svelte';
@@ -29,24 +29,6 @@
     // Nor does anybody hear the Escape that stops a message.
     dictation.holdBack();
   });
-
-  const status = $derived.by(() => {
-    switch (dictation.phase) {
-      case 'opening':
-        return t('dictation.opening');
-      case 'listening':
-        return t('dictation.listening');
-      case 'recognizing':
-        return t('dictation.recognizing');
-      case 'ready':
-        if (dictation.soon) return t('dictation.sending');
-        return dictation.hint === null ? '' : t(dictation.hint);
-    }
-  });
-
-  const time = $derived(
-    `${Math.floor(dictation.seconds / 60)}:${String(dictation.seconds % 60).padStart(2, '0')}`,
-  );
 
   /** Keys typed into a dialog or another part of the window are not meant. */
   function isMeant(target: EventTarget | null): boolean {
@@ -115,20 +97,6 @@
 />
 
 <div class="dictation" bind:this={root}>
-  <!-- Above the toolbar, so nothing in it moves when a recording begins. -->
-  <div
-    class="sign"
-    class:shown={status !== ''}
-    class:quiet={dictation.phase === 'ready' && !dictation.soon}
-  >
-    {#if dictation.recording}
-      <span class="meter" aria-hidden="true" style:--level={dictation.level}>
-        <i></i><i></i><i></i><i></i><i></i>
-      </span>
-      <span class="time" aria-hidden="true">{time}</span>
-    {/if}
-    <span role="status">{status}</span>
-  </div>
   <button
     type="button"
     class:on={dictation.recording}
@@ -166,65 +134,6 @@
     position: relative;
   }
 
-  .sign {
-    position: absolute;
-    right: 0;
-    bottom: calc(100% + 24px);
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    font-size: 12px;
-    color: var(--color-text-normal);
-    white-space: nowrap;
-    pointer-events: none;
-  }
-
-  .sign.shown {
-    height: 26px;
-    padding: 0 11px;
-    background: var(--color-surface-panel);
-    border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 55%, transparent);
-    border-radius: 999px;
-  }
-
-  .sign.quiet {
-    color: var(--color-text-muted);
-    border-color: var(--color-surface-line-strong);
-  }
-
-  .time {
-    font-variant-numeric: tabular-nums;
-    color: var(--color-text-muted);
-  }
-
-  .meter {
-    display: inline-flex;
-    gap: 2px;
-    align-items: center;
-    height: 16px;
-  }
-
-  /* The middle bars move most, like a voice. */
-  .meter i {
-    --most: 0.55;
-
-    width: 3px;
-    height: 100%;
-    background: var(--color-brand-highlight);
-    border-radius: 2px;
-    transform: scaleY(calc(0.15 + 0.85 * var(--level) * var(--most)));
-    transition: transform 100ms linear;
-  }
-
-  .meter i:nth-child(2),
-  .meter i:nth-child(4) {
-    --most: 0.8;
-  }
-
-  .meter i:nth-child(3) {
-    --most: 1;
-  }
-
   button {
     display: grid;
     place-items: center;
@@ -249,8 +158,8 @@
 
   button.on {
     color: var(--color-surface-ink);
-    background: var(--color-brand-highlight);
-    border-color: var(--color-brand-highlight);
+    background: linear-gradient(135deg, var(--color-brand-primary), var(--color-brand-primary-end));
+    border-color: transparent;
   }
 
   button.busy {
