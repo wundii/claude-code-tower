@@ -984,3 +984,38 @@ too_large = "Es ist größer als 50 MB."
 not_there = "Die Datei ist nicht mehr im PDF."
 not_written = "Die Datei ließ sich nicht speichern."
 not_opened = "Für diese Datei hat der Desktop kein Programm."
+
+[workflow]
+starting = "startet …"
+finished = "{done} von {count} fertig"
+phase = "Phase {number} · {title}"
+calls = "Aufrufe: {count}"
+more = "weitere: {count}"
+expand = "Agenten zeigen"
+collapse = "Agenten verbergen"
+stop = "Workflow stoppen"
+agents = "Agenten"
+
+[workflow.status]
+running = "läuft"
+completed = "fertig"
+failed = "fehlgeschlagen"
+stopped = "gestoppt"
+
+[workflow.agent]
+waiting = "wartet"
+done = "fertig"
+failed = "fehlgeschlagen"
+stopped = "gestoppt"
+open = "Schritte von {label} zeigen"
+close = "Schritte von {label} verbergen"
+
+[workflow.stats]
+agents = "Agenten"
+phase = "Phase"
+calls = "Aufrufe"
+duration = "Dauer"
+
+[workflow.steps]
+none = "Noch keine Schritte."
+unknown = "Die Schritte dieses Agenten lassen sich nicht lesen."

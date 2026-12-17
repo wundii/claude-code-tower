@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import { createExampleBridge } from './bridge';
+import { EXAMPLE_WORKFLOW_REQUEST } from './bridge/example';
 import CommandsView from './CommandsView.svelte';
 import { createTranslate } from './i18n';
 import { SessionsState } from './sessions.svelte';
@@ -46,6 +47,27 @@ describe('CommandsView', () => {
     expect(sessions.toolCallId).toBe(sessions.toolCallIds[1]);
     expect(rows[1]?.getAttribute('aria-current')).toBe('true');
     expect(await screen.findByText('Listet die Befehle des Makefiles auf')).toBeTruthy();
+  });
+
+  it('shows a workflow with its agents, and the steps of the one that is unfolded', async () => {
+    const { sessions, t } = await show();
+    await sessions.send(EXAMPLE_WORKFLOW_REQUEST);
+    const row = within(screen.getByRole('list'))
+      .getAllByRole('button')
+      .find((candidate) => candidate.textContent?.includes('spec-umsetzung-nachtragen'));
+    expect(row?.textContent).toContain(t('workflow.status.running'));
+
+    sessions.showToolCall('workflow-laeuft', 'a31');
+
+    expect(await screen.findByRole('button', { name: t('workflow.stop') })).toBeTruthy();
+    expect(
+      await screen.findByText('Drei Anforderungen sind umgesetzt, eine fehlt noch.'),
+    ).toBeTruthy();
+
+    await fireEvent.click(
+      screen.getByTitle(t('workflow.agent.close', { label: 'Berichte abgleichen' })),
+    );
+    expect(sessions.workflowAgent).toBeNull();
   });
 
   it('says that a session has run no command yet', async () => {

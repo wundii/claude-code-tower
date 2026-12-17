@@ -65,6 +65,11 @@ export const commands = {
 	closeTerminal: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<Session_Serialize>("close_terminal", { sessionId }, options),
 	/**  One tool call of a session with all of its input and output, or `None` if it is not known. */
 	loadToolCall: (sessionId: string, toolId: string, options?: InvokeOptions) => __TAURI_INVOKE<ToolCall_Serialize | null>("load_tool_call", { sessionId, toolId }, options),
+	/**
+	 *  What one agent of the workflow a tool call of a session started did, or `None` if that
+	 *  is not known.
+	 */
+	loadWorkflowSteps: (sessionId: string, toolId: string, agentId: string, options?: InvokeOptions) => __TAURI_INVOKE<Step_Serialize[] | null>("load_workflow_steps", { sessionId, toolId, agentId }, options),
 	/**  The picture a tool call of a session read or wrote, or `None` if it is about none. */
 	loadToolPicture: (sessionId: string, toolId: string, options?: InvokeOptions) => __TAURI_INVOKE<ToolPicture | null>("load_tool_picture", { sessionId, toolId }, options),
 	/**  How much of each account's limits is used right now, as far as it is known. */
@@ -380,6 +385,10 @@ export type AccountUsage_Serialize = {
 	fiveHour: Limit | null,
 	sevenDay: Limit | null,
 };
+
+export type AgentState = "waiting" | "running" | "done" | "failed" | 
+/**  The workflow was stopped before the agent was done. */
+"stopped";
 
 /**  What became of a set of questions. */
 export type Answer = 
@@ -814,7 +823,9 @@ page?: string | null;
 /**  The picture this call read or wrote, to be shown below its line. */
 picture?: PictureFile | null; 
 /**  The files that changed while this call of `Bash` ran, to be shown below its line. */
-changes?: BashChanges_Deserialize | null } | 
+changes?: BashChanges_Deserialize | null; 
+/**  The workflow this call of `Workflow` started: its phases and agents (spec 0032). */
+workflow?: Workflow_Deserialize | null } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -852,7 +863,9 @@ page?: string;
 /**  The picture this call read or wrote, to be shown below its line. */
 picture?: PictureFile; 
 /**  The files that changed while this call of `Bash` ran, to be shown below its line. */
-changes?: BashChanges_Serialize } | 
+changes?: BashChanges_Serialize; 
+/**  The workflow this call of `Workflow` started: its phases and agents (spec 0032). */
+workflow?: Workflow_Serialize } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -3073,7 +3086,19 @@ export type TextKey = "app.name" |
 /**  Takes `{branch}`. */
 "git_log.problem.refused" | "git_log.problem.authentication" | "git_log.problem.unreachable" | "git_log.problem.timed_out" | "git_log.problem.cancelled" | "git_log.remote.pull" | "git_log.remote.push" | "git_log.reading" | "sidebar.filter.label" | "sidebar.filter.clear" | "sidebar.filter.none" | "settings.title" | "settings.search" | "settings.none" | "settings.rubrics" | "settings.text_size" | "settings.text_size_hint" | "settings.bash_changes_hint" | "settings.git_diff" | "settings.git_diff_hint" | "settings.links_need_browser" | "settings.rubric.display" | "settings.rubric.links" | "git_log.tree.favorite" | "git_log.tree.no_favorite" | 
 /**  Takes `{path}`. */
-"links.error.file";
+"links.error.file" | "workflow.starting" | 
+/**  Takes `{done}`, `{count}`. */
+"workflow.finished" | 
+/**  Takes `{number}`, `{title}`. */
+"workflow.phase" | 
+/**  Takes `{count}`. */
+"workflow.calls" | 
+/**  Takes `{count}`. */
+"workflow.more" | "workflow.expand" | "workflow.collapse" | "workflow.stop" | "workflow.agents" | "workflow.status.running" | "workflow.status.completed" | "workflow.status.failed" | "workflow.status.stopped" | "workflow.agent.waiting" | "workflow.agent.done" | "workflow.agent.failed" | "workflow.agent.stopped" | 
+/**  Takes `{label}`. */
+"workflow.agent.open" | 
+/**  Takes `{label}`. */
+"workflow.agent.close" | "workflow.stats.agents" | "workflow.stats.phase" | "workflow.stats.calls" | "workflow.stats.duration" | "workflow.steps.none" | "workflow.steps.unknown";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {
@@ -3394,4 +3419,100 @@ export type WebSearch_Serialize = {
 	hits: WebHit[],
 	/**  Why the search failed, if it did. */
 	failed: string | null,
+};
+
+/**  A workflow as a tool call of the conversation shows it. */
+export type Workflow = Workflow_Serialize | Workflow_Deserialize;
+
+/**  One agent of a workflow. */
+export type WorkflowAgent = WorkflowAgent_Serialize | WorkflowAgent_Deserialize;
+
+/**  One agent of a workflow. */
+export type WorkflowAgent_Deserialize = {
+	/**  Counted from 1, in the order the agents started. */
+	index: number,
+	/**  Its name in the script (`label`). */
+	label: string,
+	/**  The index of its phase, if the workflow has phases. */
+	phase?: number | null,
+	/**  The id its transcript is named after. */
+	agentId?: string | null,
+	state: AgentState,
+	toolCalls: number,
+	tokens: number,
+	/**  How long it worked, as far as Claude Code said. */
+	durationMs: number,
+	/**  The tool it called last, and the main thing of that call. */
+	lastTool?: string | null,
+	lastSummary?: string | null,
+};
+
+/**  One agent of a workflow. */
+export type WorkflowAgent_Serialize = {
+	/**  Counted from 1, in the order the agents started. */
+	index: number,
+	/**  Its name in the script (`label`). */
+	label: string,
+	/**  The index of its phase, if the workflow has phases. */
+	phase: number | null,
+	/**  The id its transcript is named after. */
+	agentId: string | null,
+	state: AgentState,
+	toolCalls: number,
+	tokens: number,
+	/**  How long it worked, as far as Claude Code said. */
+	durationMs: number,
+	/**  The tool it called last, and the main thing of that call. */
+	lastTool: string | null,
+	lastSummary: string | null,
+};
+
+export type WorkflowPhase = {
+	/**  Counted from 1. */
+	index: number,
+	title: string,
+};
+
+export type WorkflowStatus = "running" | "completed" | "failed" | "stopped";
+
+/**  A workflow as a tool call of the conversation shows it. */
+export type Workflow_Deserialize = {
+	/**  The id of its task, once Claude Code names it. With it the user can stop the workflow. */
+	taskId?: string | null,
+	name: string,
+	description: string,
+	status: WorkflowStatus,
+	/**  In their order. Empty for a workflow without phases. */
+	phases: WorkflowPhase[],
+	/**  In the order they started. Empty until Claude Code names the first. */
+	agents: WorkflowAgent_Deserialize[],
+	/**  How many agents are over, well or not. */
+	finished: number,
+	/**  The index of the phase that is at work, or of the last one. */
+	phase?: number | null,
+	/**  All tool calls of all agents. */
+	toolCalls: number,
+	tokens: number,
+	durationMs: number,
+};
+
+/**  A workflow as a tool call of the conversation shows it. */
+export type Workflow_Serialize = {
+	/**  The id of its task, once Claude Code names it. With it the user can stop the workflow. */
+	taskId: string | null,
+	name: string,
+	description: string,
+	status: WorkflowStatus,
+	/**  In their order. Empty for a workflow without phases. */
+	phases: WorkflowPhase[],
+	/**  In the order they started. Empty until Claude Code names the first. */
+	agents: WorkflowAgent_Serialize[],
+	/**  How many agents are over, well or not. */
+	finished: number,
+	/**  The index of the phase that is at work, or of the last one. */
+	phase: number | null,
+	/**  All tool calls of all agents. */
+	toolCalls: number,
+	tokens: number,
+	durationMs: number,
 };

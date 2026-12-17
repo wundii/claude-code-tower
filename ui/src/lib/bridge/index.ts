@@ -59,6 +59,7 @@ import type {
   ToolCall,
   ToolPicture,
   SearchResult,
+  Step,
 } from './generated/bindings';
 
 export type {
@@ -131,6 +132,11 @@ export type {
   WebPage,
   WebSearch,
   Step,
+  Workflow,
+  WorkflowAgent,
+  WorkflowPhase,
+  WorkflowStatus,
+  AgentState,
   SlashCommand,
   SessionDetails,
   PermissionMode,
@@ -276,6 +282,11 @@ export interface Bridge {
   loadSlashCommands(sessionId: string): Promise<SlashCommand[]>;
   /** One tool call with all of its input and output, or `null` if it is not known. */
   loadToolCall(sessionId: string, toolId: string): Promise<ToolCall | null>;
+  /**
+   * What one agent of the workflow a tool call started did, or `null` if that is not known
+   * (spec 0032).
+   */
+  loadWorkflowSteps(sessionId: string, toolId: string, agentId: string): Promise<Step[] | null>;
   /** The picture a tool call read or wrote, or `null` if it is about none. */
   loadToolPicture(sessionId: string, toolId: string): Promise<ToolPicture | null>;
   /** How much of each account's limits is used. Empty until Claude Code has said so. */
@@ -653,6 +664,8 @@ const tauriBridge: Bridge = {
   loadConversation: (sessionId) => commands.loadConversation(sessionId),
   loadSlashCommands: (sessionId) => commands.loadSlashCommands(sessionId),
   loadToolCall: (sessionId, toolId) => commands.loadToolCall(sessionId, toolId),
+  loadWorkflowSteps: (sessionId, toolId, agentId) =>
+    commands.loadWorkflowSteps(sessionId, toolId, agentId),
   loadToolPicture: (sessionId, toolId) => commands.loadToolPicture(sessionId, toolId),
   loadUsage: () => commands.loadUsage(),
   refreshUsage: (account) => commands.refreshUsage(account),

@@ -16,7 +16,7 @@ use specta::Type;
 use crate::claude_process::{ClaudeLauncher, ClaudeProcess, Launch, Output};
 use crate::claude_stream::{self, BackgroundTask, StreamEvent};
 use crate::composer::{ImageAttachment, Outgoing};
-use crate::conversation::{Conversation, Entry, Notice, ToolOutcome};
+use crate::conversation::{Conversation, Entry, Notice, Step, ToolOutcome};
 use crate::file_system::FileSystem;
 use crate::resume::{ResumableSessions, TimelineEntry, ToolCall};
 use crate::session::session_file::StoredSession;
@@ -27,6 +27,7 @@ use crate::terminal::{
 };
 use crate::tool_picture::{self, ToolPicture};
 use crate::usage::{AccountUsage, MAIN_ACCOUNT, UsageBook, UsageReport};
+use crate::workflow::{self, AgentState, WorkflowReport, WorkflowStatus};
 
 #[cfg(test)]
 mod account_tests;
@@ -1135,7 +1136,44 @@ impl Sessions {
             ended: true,
         };
         self.shared.show_task_at_its_call(live, &ended);
+        // Claude Code will not say how a workflow ended either.
+        let stopped = StreamEvent::Workflow(WorkflowReport {
+            task: Some(task_id.to_string()),
+            status: Some(WorkflowStatus::Stopped),
+            ..WorkflowReport::default()
+        });
+        self.shared.show_task_at_its_call(live, &stopped);
         Ok(())
+    }
+
+    /// What one agent of the workflow that a tool call of the session started did, read from
+    /// the agent's transcript (spec 0032, WT5 and WB4). `None` if Tower has no such session,
+    /// call or agent, or does not know where the agent's transcript lies.
+    pub fn workflow_steps(
+        &self,
+        file_system: &dyn FileSystem,
+        session_id: &str,
+        tool_id: &str,
+        agent_id: &str,
+    ) -> Option<Vec<Step>> {
+        let (folder, running) = {
+            let mut all = self.shared.lock();
+            let live = find(&mut all, session_id)?;
+            let workflow = live.conversation.workflow_of(tool_id)?;
+            let agent = workflow.agent(agent_id)?;
+            (
+                PathBuf::from(workflow.transcript_dir.as_ref()?),
+                agent.state == AgentState::Running,
+            )
+        };
+
+        // The transcript is read without holding the lock: it can be large.
+        Some(workflow::agent_steps(
+            file_system,
+            &folder,
+            agent_id,
+            running,
+        ))
     }
 
     /// Changes how much the session does without asking. A running process is asked to
@@ -3366,6 +3404,96 @@ mod tests {
         assert_eq!(running.len(), 1);
         assert_eq!(running[0].description, "Run the tests");
         assert_eq!(setup.sessions.list()[0].background.len(), 0);
+    }
+
+    /// A workflow as Claude Code reported it on 2026-12-17, shortened.
+    const WORKFLOW_CALL: &str = r#"{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Workflow","input":{"script":"export const meta = { name: 'probe', phases: [{ title: 'Eins' }] }"}}]}}"#;
+    const WORKFLOW_STARTED: &str = r#"{"type":"system","subtype":"task_started","task_id":"w7","tool_use_id":"t1","description":"Zwei Probe-Agenten","task_type":"local_workflow","workflow_name":"probe"}"#;
+    const WORKFLOW_LAUNCHED: &str = r#"{"type":"user","message":{"content":[{"tool_use_id":"t1","type":"tool_result","content":"Workflow launched in background. Task ID: w7\nTranscript dir: /c/wf_1"}]}}"#;
+    const WORKFLOW_PROGRESS: &str = r#"{"type":"system","subtype":"task_progress","task_id":"w7","tool_use_id":"t1","usage":{"total_tokens":5,"tool_uses":1,"duration_ms":9},"workflow_progress":[{"type":"workflow_phase","index":1,"title":"Eins"},{"type":"workflow_agent","index":1,"label":"erster","phaseIndex":1,"agentId":"a5ade","state":"start"}]}"#;
+
+    fn workflow_at_first_call(setup: &Setup, session_id: &str) -> crate::workflow::Workflow {
+        setup
+            .sessions
+            .conversation(session_id)
+            .unwrap()
+            .iter()
+            .find_map(|entry| match entry {
+                Entry::Tool { workflow, .. } => workflow.as_deref().cloned(),
+                _ => None,
+            })
+            .expect("a workflow")
+    }
+
+    #[test]
+    fn a_workflow_runs_in_the_background_and_shows_its_agents_at_its_call() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "Hello").unwrap();
+
+        setup.claude.print(WORKFLOW_CALL);
+        setup.claude.print(WORKFLOW_STARTED);
+        setup.claude.print(WORKFLOW_LAUNCHED);
+        setup.claude.print(WORKFLOW_PROGRESS);
+        let background = setup.sessions.list()[0].background.clone();
+        let running = workflow_at_first_call(&setup, &session.id);
+        setup.claude.print(r#"{"type":"system","subtype":"task_updated","task_id":"w7","patch":{"status":"completed"}}"#);
+        setup.claude.print(r#"{"type":"system","subtype":"task_notification","task_id":"w7","tool_use_id":"t1","status":"completed","workflow_progress_omitted":0}"#);
+
+        assert_eq!(background.len(), 1);
+        assert_eq!(background[0].kind, "local_workflow");
+        assert_eq!(running.task_id.as_deref(), Some("w7"));
+        assert_eq!(running.agents[0].label, "erster");
+        assert_eq!(running.agents[0].state, AgentState::Running);
+        assert_eq!(setup.sessions.list()[0].background.len(), 0);
+        let ended = workflow_at_first_call(&setup, &session.id);
+        assert_eq!(ended.status, WorkflowStatus::Completed);
+        assert_eq!(ended.agents[0].state, AgentState::Done);
+    }
+
+    #[test]
+    fn a_workflow_claude_code_no_longer_knows_counts_as_stopped_when_taken_off() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "Hello").unwrap();
+        setup.claude.print(WORKFLOW_CALL);
+        setup.claude.print(WORKFLOW_STARTED);
+
+        setup.sessions.forget_task(&session.id, "w7").unwrap();
+
+        assert_eq!(
+            workflow_at_first_call(&setup, &session.id).status,
+            WorkflowStatus::Stopped
+        );
+    }
+
+    #[test]
+    fn the_steps_of_an_agent_of_a_workflow_are_read_from_its_transcript() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "Hello").unwrap();
+        setup.claude.print(WORKFLOW_CALL);
+        setup.claude.print(WORKFLOW_LAUNCHED);
+        setup.claude.print(WORKFLOW_PROGRESS);
+        setup.files.add_file(
+            "/c/wf_1/agent-a5ade.jsonl",
+            r#"{"isSidechain":true,"type":"assistant","message":{"content":[{"type":"tool_use","id":"s1","name":"Bash","input":{"command":"echo zwei"}}]}}"#,
+        );
+
+        let steps = setup
+            .sessions
+            .workflow_steps(setup.files.as_ref(), &session.id, "t1", "a5ade")
+            .expect("the agent is known");
+
+        assert_eq!(steps.len(), 1);
+        assert_eq!(steps[0].summary, "echo zwei");
+        assert_eq!(steps[0].outcome, ToolOutcome::Running);
+        assert_eq!(
+            setup
+                .sessions
+                .workflow_steps(setup.files.as_ref(), &session.id, "t1", "unknown"),
+            None
+        );
     }
 
     const AGENT_CALL: &str = r#"{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Agent","input":{"description":"Look around"}}]}}"#;

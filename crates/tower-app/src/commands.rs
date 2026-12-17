@@ -15,7 +15,7 @@ use tower_core::accounts::{Account, AccountError};
 use tower_core::api::AppShell;
 use tower_core::browser::{LinkSettings, LinkSettingsError, LinkSetup};
 use tower_core::composer::{AttachmentError, Outgoing, SendError};
-use tower_core::conversation::Entry;
+use tower_core::conversation::{Entry, Step};
 use tower_core::dictation::{
     Dictated, DictationError, DictationSetup, ModelError, NotStored, Release, SpeechModel,
 };
@@ -76,6 +76,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             resize_terminal,
             close_terminal,
             load_tool_call,
+            load_workflow_steps,
             load_tool_picture,
             load_usage,
             refresh_usage,
@@ -995,6 +996,20 @@ pub fn load_tool_call(
     tool_id: String,
 ) -> Option<ToolCall> {
     core.tool_call(&session_id, &tool_id)
+}
+
+/// What one agent of the workflow a tool call of a session started did, or `None` if that
+/// is not known.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_workflow_steps(
+    core: State<'_, Core>,
+    session_id: String,
+    tool_id: String,
+    agent_id: String,
+) -> Option<Vec<Step>> {
+    core.workflow_steps(&session_id, &tool_id, &agent_id)
 }
 
 /// The picture a tool call of a session read or wrote, or `None` if it is about none.

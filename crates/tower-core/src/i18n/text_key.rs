@@ -1709,11 +1709,67 @@ pub enum TextKey {
     /// Takes `{path}`.
     #[serde(rename = "links.error.file")]
     LinksErrorFile,
+    #[serde(rename = "workflow.starting")]
+    WorkflowStarting,
+    /// Takes `{done}`, `{count}`.
+    #[serde(rename = "workflow.finished")]
+    WorkflowFinished,
+    /// Takes `{number}`, `{title}`.
+    #[serde(rename = "workflow.phase")]
+    WorkflowPhase,
+    /// Takes `{count}`.
+    #[serde(rename = "workflow.calls")]
+    WorkflowCalls,
+    /// Takes `{count}`.
+    #[serde(rename = "workflow.more")]
+    WorkflowMore,
+    #[serde(rename = "workflow.expand")]
+    WorkflowExpand,
+    #[serde(rename = "workflow.collapse")]
+    WorkflowCollapse,
+    #[serde(rename = "workflow.stop")]
+    WorkflowStop,
+    #[serde(rename = "workflow.agents")]
+    WorkflowAgents,
+    #[serde(rename = "workflow.status.running")]
+    WorkflowStatusRunning,
+    #[serde(rename = "workflow.status.completed")]
+    WorkflowStatusCompleted,
+    #[serde(rename = "workflow.status.failed")]
+    WorkflowStatusFailed,
+    #[serde(rename = "workflow.status.stopped")]
+    WorkflowStatusStopped,
+    #[serde(rename = "workflow.agent.waiting")]
+    WorkflowAgentWaiting,
+    #[serde(rename = "workflow.agent.done")]
+    WorkflowAgentDone,
+    #[serde(rename = "workflow.agent.failed")]
+    WorkflowAgentFailed,
+    #[serde(rename = "workflow.agent.stopped")]
+    WorkflowAgentStopped,
+    /// Takes `{label}`.
+    #[serde(rename = "workflow.agent.open")]
+    WorkflowAgentOpen,
+    /// Takes `{label}`.
+    #[serde(rename = "workflow.agent.close")]
+    WorkflowAgentClose,
+    #[serde(rename = "workflow.stats.agents")]
+    WorkflowStatsAgents,
+    #[serde(rename = "workflow.stats.phase")]
+    WorkflowStatsPhase,
+    #[serde(rename = "workflow.stats.calls")]
+    WorkflowStatsCalls,
+    #[serde(rename = "workflow.stats.duration")]
+    WorkflowStatsDuration,
+    #[serde(rename = "workflow.steps.none")]
+    WorkflowStepsNone,
+    #[serde(rename = "workflow.steps.unknown")]
+    WorkflowStepsUnknown,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 762] = [
+    pub const ALL: [TextKey; 787] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2476,6 +2532,31 @@ impl TextKey {
         TextKey::GitLogTreeFavorite,
         TextKey::GitLogTreeNoFavorite,
         TextKey::LinksErrorFile,
+        TextKey::WorkflowStarting,
+        TextKey::WorkflowFinished,
+        TextKey::WorkflowPhase,
+        TextKey::WorkflowCalls,
+        TextKey::WorkflowMore,
+        TextKey::WorkflowExpand,
+        TextKey::WorkflowCollapse,
+        TextKey::WorkflowStop,
+        TextKey::WorkflowAgents,
+        TextKey::WorkflowStatusRunning,
+        TextKey::WorkflowStatusCompleted,
+        TextKey::WorkflowStatusFailed,
+        TextKey::WorkflowStatusStopped,
+        TextKey::WorkflowAgentWaiting,
+        TextKey::WorkflowAgentDone,
+        TextKey::WorkflowAgentFailed,
+        TextKey::WorkflowAgentStopped,
+        TextKey::WorkflowAgentOpen,
+        TextKey::WorkflowAgentClose,
+        TextKey::WorkflowStatsAgents,
+        TextKey::WorkflowStatsPhase,
+        TextKey::WorkflowStatsCalls,
+        TextKey::WorkflowStatsDuration,
+        TextKey::WorkflowStepsNone,
+        TextKey::WorkflowStepsUnknown,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -3246,6 +3327,31 @@ impl TextKey {
             TextKey::GitLogTreeFavorite => "git_log.tree.favorite",
             TextKey::GitLogTreeNoFavorite => "git_log.tree.no_favorite",
             TextKey::LinksErrorFile => "links.error.file",
+            TextKey::WorkflowStarting => "workflow.starting",
+            TextKey::WorkflowFinished => "workflow.finished",
+            TextKey::WorkflowPhase => "workflow.phase",
+            TextKey::WorkflowCalls => "workflow.calls",
+            TextKey::WorkflowMore => "workflow.more",
+            TextKey::WorkflowExpand => "workflow.expand",
+            TextKey::WorkflowCollapse => "workflow.collapse",
+            TextKey::WorkflowStop => "workflow.stop",
+            TextKey::WorkflowAgents => "workflow.agents",
+            TextKey::WorkflowStatusRunning => "workflow.status.running",
+            TextKey::WorkflowStatusCompleted => "workflow.status.completed",
+            TextKey::WorkflowStatusFailed => "workflow.status.failed",
+            TextKey::WorkflowStatusStopped => "workflow.status.stopped",
+            TextKey::WorkflowAgentWaiting => "workflow.agent.waiting",
+            TextKey::WorkflowAgentDone => "workflow.agent.done",
+            TextKey::WorkflowAgentFailed => "workflow.agent.failed",
+            TextKey::WorkflowAgentStopped => "workflow.agent.stopped",
+            TextKey::WorkflowAgentOpen => "workflow.agent.open",
+            TextKey::WorkflowAgentClose => "workflow.agent.close",
+            TextKey::WorkflowStatsAgents => "workflow.stats.agents",
+            TextKey::WorkflowStatsPhase => "workflow.stats.phase",
+            TextKey::WorkflowStatsCalls => "workflow.stats.calls",
+            TextKey::WorkflowStatsDuration => "workflow.stats.duration",
+            TextKey::WorkflowStepsNone => "workflow.steps.none",
+            TextKey::WorkflowStepsUnknown => "workflow.steps.unknown",
         }
     }
 }

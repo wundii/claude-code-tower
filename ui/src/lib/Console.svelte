@@ -54,6 +54,7 @@
   import BashChanges from './BashChanges.svelte';
   import type { LinePlace } from './linePlace';
   import ToolLine from './ToolLine.svelte';
+  import WorkflowPanel from './WorkflowPanel.svelte';
   import ToolPictures from './ToolPictures.svelte';
   import PdfCard from './PdfCard.svelte';
   import { pdfsBelow, picturesBelow } from './picturesBelow';
@@ -744,15 +745,27 @@
               {@const shown = below.get(entry.id)}
               {@const pdf = pdfs.get(entry.id)}
               <div class="call">
-                <ToolLine
-                  name={entry.name}
-                  summary={entry.summary}
-                  outcome={entry.outcome}
-                  steps={entry.steps}
-                  page={entry.page}
-                  {t}
-                  onOpen={() => sessions.showToolCall(entry.id)}
-                />
+                {#if entry.workflow}
+                  <WorkflowPanel
+                    name={entry.name}
+                    workflow={entry.workflow}
+                    mode="conversation"
+                    {locale}
+                    {t}
+                    onOpen={() => sessions.showToolCall(entry.id)}
+                    onAgent={(agent) => sessions.showToolCall(entry.id, agent)}
+                  />
+                {:else}
+                  <ToolLine
+                    name={entry.name}
+                    summary={entry.summary}
+                    outcome={entry.outcome}
+                    steps={entry.steps}
+                    page={entry.page}
+                    {t}
+                    onOpen={() => sessions.showToolCall(entry.id)}
+                  />
+                {/if}
                 {#if shown}
                   <ToolPictures calls={shown} {pictures} {t} onOpen={(path) => onOpenFile(path)} />
                 {/if}

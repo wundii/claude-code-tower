@@ -1073,6 +1073,14 @@ fn generated_example_git_log_is_up_to_date() {
 }
 
 #[test]
+fn generated_example_workflow_is_up_to_date() {
+    assert_up_to_date(
+        "example-workflow.json",
+        &pretty_json(&crate::example_workflow::example_workflow()),
+    );
+}
+
+#[test]
 fn generated_example_stashes_are_up_to_date() {
     assert_up_to_date("example-stashes.json", &example_stashes());
 }

@@ -558,6 +558,18 @@ impl Core {
         self.sessions.tool_call(session_id, tool_id)
     }
 
+    /// What one agent of a workflow did: the workflow that the tool call of the session
+    /// started. `None` if there is no such call or agent, or its steps cannot be found.
+    pub fn workflow_steps(
+        &self,
+        session_id: &str,
+        tool_id: &str,
+        agent_id: &str,
+    ) -> Option<Vec<crate::conversation::Step>> {
+        self.sessions
+            .workflow_steps(self.file_system.as_ref(), session_id, tool_id, agent_id)
+    }
+
     /// The picture a tool call of a session read or wrote, or `None` if it is about none.
     pub fn tool_picture(&self, session_id: &str, tool_id: &str) -> Option<ToolPicture> {
         self.sessions

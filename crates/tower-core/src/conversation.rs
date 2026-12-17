@@ -11,6 +11,7 @@ use crate::claude_stream::{BackgroundTask, StreamEvent};
 use crate::composer::PastedPart;
 use crate::session_details::PermissionMode;
 use crate::tool_picture::{self, PictureFile};
+use crate::workflow::{self, Workflow, WorkflowReport, WorkflowStatus};
 
 const TOOL_SUMMARY_LENGTH: usize = 160;
 
@@ -52,6 +53,9 @@ pub enum Entry {
         /// The files that changed while this call of `Bash` ran, to be shown below its line.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         changes: Option<BashChanges>,
+        /// The workflow this call of `Workflow` started: its phases and agents (spec 0032).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        workflow: Option<Box<Workflow>>,
     },
     /// Claude Code asks whether it may use a tool (spec 0001, R1 to R3).
     Permission {
@@ -294,41 +298,29 @@ impl Conversation {
             }
             StreamEvent::ToolUse { id, name, input } => {
                 let changed = self.settle(ToolOutcome::Running);
+                let workflow =
+                    (name == workflow::WORKFLOW_TOOL).then(|| Box::new(Workflow::of_call(input)));
+                let summary = match &workflow {
+                    Some(workflow) => workflow.summary(),
+                    None => tool_summary(input),
+                };
                 let added = self.push(Entry::Tool {
                     id: id.clone(),
                     name: name.clone(),
-                    summary: tool_summary(input),
+                    summary,
                     outcome: ToolOutcome::Running,
                     steps: Vec::new(),
                     task: None,
                     page: crate::links::written_page(name, input),
                     picture: tool_picture::of_call(name, input),
                     changes: None,
+                    workflow,
                 });
 
                 Some(changed.unwrap_or(added))
             }
             StreamEvent::Subagent { agent, event } => self.apply_step(agent, event),
-            StreamEvent::ToolResult { id, failed } => {
-                let position = self.entries.iter().rposition(
-                    |entry| matches!(entry, Entry::Tool { id: known, .. } if known == id),
-                )?;
-                if let Entry::Tool { outcome, steps, .. } = &mut self.entries[position] {
-                    *outcome = if *failed {
-                        ToolOutcome::Failed
-                    } else {
-                        ToolOutcome::Succeeded
-                    };
-                    // A subagent that is over has no step that still runs.
-                    for step in steps.iter_mut() {
-                        if step.outcome == ToolOutcome::Running {
-                            step.outcome = *outcome;
-                        }
-                    }
-                }
-
-                Some(position)
-            }
+            StreamEvent::ToolResult { id, failed } => self.tool_result(id, *failed),
             StreamEvent::FilesChanged { id, changes } => self.files_changed(id, changes),
             StreamEvent::Request {
                 request_id,
@@ -363,6 +355,7 @@ impl Conversation {
             | StreamEvent::Started { .. }
             | StreamEvent::ConversationReset => None,
             StreamEvent::TaskStarted(started) => self.task_started(started),
+            StreamEvent::Workflow(report) => self.take_workflow(report),
             StreamEvent::TaskChanged { id, ended, .. } => {
                 ended.then(|| self.task_ended(id)).flatten()
             }
@@ -374,6 +367,39 @@ impl Conversation {
             StreamEvent::TurnStopped => Some(self.turn_stopped()),
             StreamEvent::TurnEnded { error } => self.turn_ended(error.as_deref()),
         }
+    }
+
+    /// Records how a tool call came back. Returns its position, or `None` if it is not known.
+    fn tool_result(&mut self, id: &str, failed: bool) -> Option<usize> {
+        let position = self
+            .entries
+            .iter()
+            .rposition(|entry| matches!(entry, Entry::Tool { id: known, .. } if known == id))?;
+        if let Entry::Tool {
+            outcome,
+            steps,
+            workflow,
+            ..
+        } = &mut self.entries[position]
+        {
+            *outcome = if failed {
+                ToolOutcome::Failed
+            } else {
+                ToolOutcome::Succeeded
+            };
+            // A workflow whose call failed did not start.
+            if failed && let Some(workflow) = workflow {
+                workflow.end(WorkflowStatus::Failed);
+            }
+            // A subagent that is over has no step that still runs.
+            for step in steps.iter_mut() {
+                if step.outcome == ToolOutcome::Running {
+                    step.outcome = *outcome;
+                }
+            }
+        }
+
+        Some(position)
     }
 
     /// Puts the summary into the notice that the conversation was compacted. Returns its
@@ -568,6 +594,16 @@ impl Conversation {
             {
                 first.get_or_insert(position);
             }
+            // A workflow ends with the process that ran it.
+            if let Entry::Tool {
+                workflow: Some(workflow),
+                ..
+            } = entry
+                && workflow.is_running()
+            {
+                workflow.end(WorkflowStatus::Stopped);
+                first.get_or_insert(position);
+            }
         }
 
         first
@@ -594,28 +630,8 @@ impl Conversation {
             return None;
         };
 
-        match event {
-            StreamEvent::ToolUse { id, name, input } => steps.push(Step {
-                id: id.clone(),
-                name: Some(name.clone()),
-                summary: tool_summary(input),
-                outcome: ToolOutcome::Running,
-            }),
-            StreamEvent::Text(text) => steps.push(Step {
-                id: String::new(),
-                name: None,
-                summary: text.trim().chars().take(STEP_TEXT_LENGTH).collect(),
-                outcome: ToolOutcome::Succeeded,
-            }),
-            StreamEvent::ToolResult { id, failed } => {
-                let step = steps.iter_mut().rfind(|step| step.id == *id)?;
-                step.outcome = if *failed {
-                    ToolOutcome::Failed
-                } else {
-                    ToolOutcome::Succeeded
-                };
-            }
-            _ => return None,
+        if !take_step(steps, event) {
+            return None;
         }
         if steps.len() > MOST_STEPS {
             let beyond = steps.len() - MOST_STEPS;
@@ -623,6 +639,41 @@ impl Conversation {
         }
 
         Some(position)
+    }
+
+    /// Takes in what a line says about a workflow, at the call of `Workflow` that started it:
+    /// found by the call's id or by the workflow's task. Returns the position of that call, or `None` if
+    /// the conversation does not have it.
+    fn take_workflow(&mut self, report: &WorkflowReport) -> Option<usize> {
+        let position = self.entries.iter().rposition(|entry| {
+            let Entry::Tool { id, workflow, .. } = entry else {
+                return false;
+            };
+            let Some(workflow) = workflow else {
+                return false;
+            };
+            let by_call = report.call.as_deref() == Some(id.as_str());
+            let by_task = report.task.is_some() && workflow.task_id == report.task;
+            by_call || by_task
+        })?;
+        let Entry::Tool {
+            workflow: Some(workflow),
+            ..
+        } = &mut self.entries[position]
+        else {
+            return None;
+        };
+        workflow.take(report);
+
+        Some(position)
+    }
+
+    /// The workflow a tool call started, if it started one.
+    pub fn workflow_of(&self, tool_id: &str) -> Option<&Workflow> {
+        self.entries.iter().rev().find_map(|entry| match entry {
+            Entry::Tool { id, workflow, .. } if id == tool_id => workflow.as_deref(),
+            _ => None,
+        })
     }
 
     /// Nothing more will come for what is still open: an answer that was being written is as
@@ -658,6 +709,38 @@ impl Conversation {
 
         first
     }
+}
+
+/// Takes in what a subagent did into its steps: a tool it called, a text it wrote, or how a
+/// tool call of it came back. `false` if the event is none of these or names no known step.
+pub(crate) fn take_step(steps: &mut Vec<Step>, event: &StreamEvent) -> bool {
+    match event {
+        StreamEvent::ToolUse { id, name, input } => steps.push(Step {
+            id: id.clone(),
+            name: Some(name.clone()),
+            summary: tool_summary(input),
+            outcome: ToolOutcome::Running,
+        }),
+        StreamEvent::Text(text) => steps.push(Step {
+            id: String::new(),
+            name: None,
+            summary: text.trim().chars().take(STEP_TEXT_LENGTH).collect(),
+            outcome: ToolOutcome::Succeeded,
+        }),
+        StreamEvent::ToolResult { id, failed } => {
+            let Some(step) = steps.iter_mut().rfind(|step| step.id == *id) else {
+                return false;
+            };
+            step.outcome = if *failed {
+                ToolOutcome::Failed
+            } else {
+                ToolOutcome::Succeeded
+            };
+        }
+        _ => return false,
+    }
+
+    true
 }
 
 /// The questions of a request, if it is Claude's tool for asking the user and its input has
@@ -765,6 +848,60 @@ mod tests {
             Entry::Tool { outcome, .. } => *outcome,
             other => panic!("not a tool: {other:?}"),
         }
+    }
+
+    #[test]
+    fn a_call_of_workflow_carries_its_workflow_and_is_named_after_it() {
+        let mut conversation = Conversation::default();
+        conversation.apply(&StreamEvent::ToolUse {
+            id: "t1".to_string(),
+            name: "Workflow".to_string(),
+            input: json!({"script": "export const meta = { name: 'probe', description: 'Zwei' }"}),
+        });
+        conversation.apply(&tool("t2", json!({"command": "ls"})));
+
+        let position = conversation.apply(&StreamEvent::Workflow(WorkflowReport {
+            call: Some("t1".to_string()),
+            task: Some("w7".to_string()),
+            ..WorkflowReport::default()
+        }));
+        let by_task = conversation.apply(&StreamEvent::Workflow(WorkflowReport {
+            task: Some("w7".to_string()),
+            status: Some(WorkflowStatus::Failed),
+            ..WorkflowReport::default()
+        }));
+
+        assert_eq!(position, Some(0));
+        assert_eq!(by_task, Some(0));
+        assert!(
+            matches!(&conversation.entries()[0], Entry::Tool { summary, .. } if summary == "probe")
+        );
+        assert_eq!(
+            conversation
+                .workflow_of("t1")
+                .map(|workflow| workflow.status),
+            Some(WorkflowStatus::Failed)
+        );
+        assert_eq!(conversation.workflow_of("t2"), None);
+    }
+
+    #[test]
+    fn a_workflow_ends_with_the_process_that_ran_it() {
+        let mut conversation = Conversation::default();
+        conversation.apply(&StreamEvent::ToolUse {
+            id: "t1".to_string(),
+            name: "Workflow".to_string(),
+            input: json!({"name": "probe"}),
+        });
+
+        assert_eq!(conversation.forget_tasks(), Some(0));
+        assert_eq!(
+            conversation
+                .workflow_of("t1")
+                .map(|workflow| workflow.status),
+            Some(WorkflowStatus::Stopped)
+        );
+        assert_eq!(conversation.forget_tasks(), None);
     }
 
     #[test]

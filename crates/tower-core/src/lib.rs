@@ -54,6 +54,7 @@ pub mod usage;
 pub mod usage_text;
 pub mod wall_clock;
 pub mod window_size;
+pub mod workflow;
 
 mod core;
 mod storage_location;

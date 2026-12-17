@@ -33,6 +33,7 @@ use crate::sources;
 use crate::timeline::{self, TimelineEvent, time};
 use crate::tool_picture::RecordedCall;
 use crate::usage::MAIN_ACCOUNT;
+use crate::workflow;
 use transcript_summary::TranscriptSummary;
 
 /// How much is read from the start and from the end of a transcript. Transcripts grow to many
@@ -309,9 +310,10 @@ impl ResumableSessions {
             }
         }
         self.read_subagents(project, session_id, &mut conversation);
+        self.read_workflows(project, session_id, &mut conversation);
         // A tool call without a result was cut off when the session stopped.
         conversation.settle(ToolOutcome::Failed);
-        // Nor does a subagent of then still run.
+        // Nor does a subagent or a workflow of then still run.
         conversation.forget_tasks();
 
         conversation.entries().to_vec()
@@ -356,6 +358,17 @@ impl ResumableSessions {
                     conversation.apply(&event);
                 }
             }
+        }
+    }
+
+    /// Puts each workflow of a session as it ended into the call that started it (spec 0032,
+    /// WE3). Claude Code keeps that state in a file per workflow next to the session's
+    /// transcript; the task it names ties it to the call.
+    fn read_workflows(&self, project: &Path, session_id: &str, conversation: &mut Conversation) {
+        let folder = self.transcript_folder(project).join(session_id);
+
+        for report in workflow::ended_runs(self.file_system.as_ref(), &folder) {
+            conversation.apply(&claude_stream::StreamEvent::Workflow(report));
         }
     }
 
@@ -887,6 +900,7 @@ mod tests {
                     page: None,
                     picture: None,
                     changes: None,
+                    workflow: None,
                 },
                 Entry::Assistant {
                     text: "It says x.".to_string(),
@@ -902,6 +916,7 @@ mod tests {
                     page: None,
                     picture: None,
                     changes: None,
+                    workflow: None,
                 },
             ]
         );
@@ -1102,6 +1117,70 @@ mod tests {
         };
         assert_eq!(steps.len(), 1);
         assert_eq!(steps[0].name.as_deref(), Some("Glob"));
+    }
+
+    #[test]
+    fn the_history_of_a_session_has_its_workflows_as_they_ended() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let script = "export const meta = { name: 'probe', phases: [{ title: 'Eins' }] }";
+        files.add_file(
+            format!("{FOLDER}/aaa.jsonl"),
+            &format!(
+                "{}\n{}\n",
+                json!({"type": "assistant", "message": {"content": [
+                    {"type": "tool_use", "id": "t1", "name": "Workflow", "input": {"script": script}}]}}),
+                json!({"type": "user", "message": {"content": [
+                    {"type": "tool_result", "tool_use_id": "t1",
+                        "content": "Workflow launched in background. Task ID: w7\nTranscript dir: /c/wf_1"}]}}),
+            ),
+        );
+        files.add_file(
+            format!("{FOLDER}/aaa/workflows/wf_1.json"),
+            &json!({"taskId": "w7", "status": "completed", "workflowName": "probe",
+                "phases": [{"title": "Eins"}], "totalToolCalls": 1, "workflowProgress": [
+                    {"type": "workflow_phase", "index": 1, "title": "Eins"},
+                    {"type": "workflow_agent", "index": 1, "label": "erster", "phaseIndex": 1,
+                        "agentId": "a1", "state": "done", "toolCalls": 1}]})
+            .to_string(),
+        );
+
+        let history = sessions(&files, &[]).history(Path::new("/work/my_app.v2"), "aaa");
+
+        let Some(Entry::Tool {
+            summary,
+            workflow: Some(workflow),
+            ..
+        }) = history.first()
+        else {
+            panic!("the Workflow call is there: {history:?}");
+        };
+        assert_eq!(summary, "probe");
+        assert_eq!(workflow.status, workflow::WorkflowStatus::Completed);
+        assert_eq!(workflow.agents[0].label, "erster");
+        assert_eq!(workflow.finished, 1);
+    }
+
+    #[test]
+    fn a_workflow_without_a_file_from_its_end_was_stopped_with_its_process() {
+        let files = Arc::new(MemoryFileSystem::new());
+        files.add_file(
+            format!("{FOLDER}/aaa.jsonl"),
+            &format!(
+                "{}\n{}\n",
+                json!({"type": "assistant", "message": {"content": [
+                    {"type": "tool_use", "id": "t1", "name": "Workflow", "input": {"name": "probe"}}]}}),
+                json!({"type": "user", "message": {"content": [
+                    {"type": "tool_result", "tool_use_id": "t1",
+                        "content": "Workflow launched in background. Task ID: w7\nTranscript dir: /c/wf_1"}]}}),
+            ),
+        );
+
+        let history = sessions(&files, &[]).history(Path::new("/work/my_app.v2"), "aaa");
+
+        assert!(
+            matches!(history.first(), Some(Entry::Tool { workflow: Some(workflow), .. })
+            if workflow.status == workflow::WorkflowStatus::Stopped)
+        );
     }
 
     #[test]

@@ -3,9 +3,11 @@
   // handed to the tool and what came back. From here the user steps to the calls before and
   // after; Escape leads back to the conversation.
   import ToolCallFlow from './ToolCallFlow.svelte';
-  import type { Locale, ToolCall } from './bridge';
+  import WorkflowPanel from './WorkflowPanel.svelte';
+  import type { Locale, Step, ToolCall, WorkflowAgent } from './bridge';
   import type { Translate } from './i18n';
   import type { SessionsState } from './sessions.svelte';
+  import { STATUS_TEXT, durationText } from './workflowView';
 
   let {
     sessions,
@@ -34,6 +36,24 @@
   const steps = $derived(entry?.kind === 'tool' ? entry.steps : []);
   /** The subagent this call started, while it runs. It can be stopped alone. */
   const task = $derived(entry?.kind === 'tool' ? entry.task : null);
+  /** The workflow this call started, if it started one (spec 0032). */
+  const workflow = $derived(entry?.kind === 'tool' ? (entry.workflow ?? null) : null);
+
+  /** The steps of the unfolded agent of the workflow, once read; `null` if they are unknown. */
+  let agentSteps = $state<{ agent: string; steps: Step[] | null } | null>(null);
+
+  // Reads the steps of the unfolded agent, and again whenever the workflow moves on.
+  $effect(() => {
+    const id = sessions.toolCallId;
+    const agent = sessions.workflowAgent;
+    void workflow;
+    if (id === null || agent === null || workflow === null) return;
+
+    void sessions.loadWorkflowSteps(id, agent).then((steps) => {
+      if (sessions.toolCallId !== id || sessions.workflowAgent !== agent) return;
+      agentSteps = { agent, steps };
+    });
+  });
 
   let call = $state<ToolCall | null>(null);
   let loaded = $state(false);
@@ -53,13 +73,14 @@
   });
 
   let stepList = $state<HTMLOListElement>();
+  let agentStepList = $state<HTMLOListElement>();
   /** The view stays at the newest step, until the user scrolls away from it. */
   let following = $state(true);
 
   /** Whether the newest step is in sight, give or take a line. */
   function newestInSight(): boolean {
-    const newest = stepList?.lastElementChild;
-    const body = stepList?.closest('.body');
+    const newest = (stepList ?? agentStepList)?.lastElementChild;
+    const body = (stepList ?? agentStepList)?.closest('.body');
     if (!newest || !body) return true;
 
     return newest.getBoundingClientRect().top <= body.getBoundingClientRect().bottom + 40;
@@ -79,12 +100,46 @@
     stepList?.lastElementChild?.scrollIntoView?.({ block: 'nearest' });
   });
 
+  // While the unfolded agent works, what it does last stays in sight, too.
+  $effect(() => {
+    void agentSteps;
+    const agent = workflow?.agents.find((known) => known.agentId === sessions.workflowAgent);
+    if (agent?.state !== 'running' || !following) return;
+
+    agentStepList?.lastElementChild?.scrollIntoView?.({ block: 'nearest' });
+  });
+
   function onKeydown(event: KeyboardEvent) {
     if (event.key === 'Escape') sessions.showToolCall(null);
   }
 </script>
 
 <svelte:window onkeydown={onKeydown} />
+
+{#snippet agentSteps_(agent: WorkflowAgent)}
+  {@const known = agentSteps && agentSteps.agent === agent.agentId ? agentSteps.steps : undefined}
+  {#if known === null}
+    <p class="agent-note">{t('workflow.steps.unknown')}</p>
+  {:else if known?.length === 0}
+    <p class="agent-note">{t('workflow.steps.none')}</p>
+  {:else if known}
+    <ol class="steps" bind:this={agentStepList}>
+      {#each known as step, index (index)}
+        <li class={step.outcome} class:text={!step.name}>
+          {#if step.name}
+            <span class="step-name">{step.name}</span>
+          {/if}
+          <span class="step-summary">{step.summary}</span>
+          {#if step.outcome === 'running'}
+            <span class="step-outcome">{t('console.tool.running')}</span>
+          {:else if step.outcome === 'failed'}
+            <span class="step-outcome">{t('console.tool.failed')}</span>
+          {/if}
+        </li>
+      {/each}
+    </ol>
+  {/if}
+{/snippet}
 
 {#snippet stepList_()}
   <ol class="steps" bind:this={stepList}>
@@ -108,7 +163,21 @@
   <header>
     {#if entry?.kind === 'tool'}
       <h2>{entry.name}</h2>
-      {#if outcome === 'running'}
+      {#if workflow}
+        <span class="workflow-name">{workflow.name}</span>
+        <span class="outcome {workflow.status}">{t(STATUS_TEXT[workflow.status])}</span>
+        {#if workflow.status === 'running' && workflow.taskId}
+          {@const workflowTask = workflow.taskId}
+          <button
+            class="stop-task"
+            type="button"
+            onclick={() => void sessions.stopTask(workflowTask)}
+          >
+            <span class="square" aria-hidden="true"></span>
+            {t('workflow.stop')}
+          </button>
+        {/if}
+      {:else if outcome === 'running'}
         <span class="outcome running">{t('console.tool.running')}</span>
       {:else if outcome === 'failed'}
         <span class="outcome failed">{t('console.tool.failed')}</span>
@@ -149,10 +218,41 @@
       </svg>
     </button>
   </header>
+  {#if workflow}
+    <!-- What the workflow has done so far, in numbers (WB2). -->
+    <div class="stats">
+      <span>
+        {t('workflow.stats.agents')}
+        <b>{workflow.finished}/{workflow.agents.length}</b>
+      </span>
+      {#if workflow.phases.length > 0 && workflow.phase != null}
+        <span>{t('workflow.stats.phase')} <b>{workflow.phase}/{workflow.phases.length}</b></span>
+      {/if}
+      <span>{t('workflow.stats.calls')} <b>{workflow.toolCalls}</b></span>
+      {#if workflow.durationMs > 0}
+        <span>
+          {t('workflow.stats.duration')}
+          <b>{durationText(workflow.durationMs, locale)}</b>
+        </span>
+      {/if}
+    </div>
+  {/if}
 
   <!-- Another call gets a new element, so it fades in. -->
   {#key sessions.toolCallId}
     <div class="body" onscroll={() => (following = newestInSight())}>
+      {#if workflow && entry?.kind === 'tool'}
+        <WorkflowPanel
+          name={entry.name}
+          {workflow}
+          mode="commands"
+          {locale}
+          {t}
+          openAgent={sessions.workflowAgent}
+          onAgent={(agent) => sessions.toggleWorkflowAgent(agent)}
+          steps={agentSteps_}
+        />
+      {/if}
       {#if call}
         <ToolCallFlow
           {call}
@@ -167,7 +267,7 @@
           <h3>{t('console.tool.steps')}</h3>
           {@render stepList_()}
         </div>
-      {:else if loaded}
+      {:else if loaded && !workflow}
         <p>{t('console.tool.unknown')}</p>
       {/if}
     </div>
@@ -284,7 +384,9 @@
   }
 
   .stop-task {
+    flex: none;
     padding: 0 12px;
+    white-space: nowrap;
     font-size: 12.5px;
     color: var(--color-feedback-error);
     border-color: color-mix(in srgb, var(--color-feedback-error) 55%, transparent);
@@ -300,6 +402,44 @@
   .step {
     width: 30px;
     padding: 0;
+  }
+
+  .workflow-name {
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-code);
+    font-size: 12.5px;
+    color: var(--color-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .outcome.completed {
+    color: var(--color-signal-done);
+  }
+
+  .outcome.stopped {
+    color: var(--color-signal-ended);
+  }
+
+  .stats {
+    flex: none;
+    display: flex;
+    gap: 18px;
+    padding: 8px 28px;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-text-muted);
+    border-bottom: 1px solid var(--color-surface-line);
+  }
+
+  .stats b {
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .agent-note {
+    font-size: 12.5px;
   }
 
   h2 {
@@ -325,6 +465,7 @@
 
   .position {
     margin-left: auto;
+    white-space: nowrap;
     font-family: var(--font-code);
     font-size: 12px;
     color: var(--color-text-muted);

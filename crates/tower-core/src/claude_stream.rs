@@ -10,6 +10,7 @@ use crate::bash_changes::{self, BashChanges};
 use crate::session_details::{self, PermissionMode, SessionDetails};
 use crate::slash_commands::{self, NamedCommands};
 use crate::usage::{self, UsageReport};
+use crate::workflow::{self, WorkflowReport};
 
 /// Something that happened in a conversation.
 #[derive(Debug, Clone, PartialEq)]
@@ -50,6 +51,8 @@ pub enum StreamEvent {
         backgrounded: Option<bool>,
         ended: bool,
     },
+    /// What is new about a workflow: its start, its state or its end (spec 0032).
+    Workflow(WorkflowReport),
     /// The commands the process takes, named as it starts.
     Commands(NamedCommands),
     /// What the line says about the session: its model, its context, its cost.
@@ -114,11 +117,16 @@ pub fn parse(line: &str) -> Vec<StreamEvent> {
             .filter_map(tool_result)
             .chain(files_changed(&entry))
             .chain(compact_summary(&entry))
+            .chain(workflow::launched(&entry).map(StreamEvent::Workflow))
             .collect(),
         Some("result") => vec![turn_ended(&entry)],
         Some("prompt_suggestion") => suggestion(&entry).into_iter().collect(),
         Some("system") if entry["subtype"] == "compact_boundary" => vec![StreamEvent::Compacted],
-        Some("system") => task(&entry).into_iter().collect(),
+        Some("system") => workflow::report_of_task_line(&entry)
+            .map(StreamEvent::Workflow)
+            .into_iter()
+            .chain(task(&entry))
+            .collect(),
         Some("control_request") => request(&entry).into_iter().collect(),
         Some("control_response") => mode_refused(&entry["response"]).into_iter().collect(),
         Some("rate_limit_event") => usage::report(&entry)
@@ -171,7 +179,10 @@ fn task(entry: &Value) -> Option<StreamEvent> {
                 .unwrap_or_default()
                 .to_string(),
             kind: entry["task_type"].as_str().unwrap_or_default().to_string(),
-            backgrounded: entry["is_backgrounded"] == true,
+            // A workflow runs in the background, whether the line says so or not (seen
+            // 2026-12-17: it does not).
+            backgrounded: entry["is_backgrounded"] == true
+                || entry["task_type"] == workflow::WORKFLOW_TASK,
             tool_use_id: entry["tool_use_id"].as_str().map(str::to_string),
         })),
         "task_updated" => {
@@ -828,6 +839,39 @@ mod tests {
                 }]
             );
         }
+    }
+
+    #[test]
+    fn a_workflow_runs_in_the_background_and_reports_its_state_until_its_end() {
+        let started = json!({"type": "system", "subtype": "task_started", "task_id": "w7",
+            "tool_use_id": "t1", "description": "Zwei Probe-Agenten", "task_type": "local_workflow",
+            "workflow_name": "probe", "prompt": "export const meta = { name: 'probe' }"});
+        let notified = json!({"type": "system", "subtype": "task_notification", "task_id": "w7",
+            "tool_use_id": "t1", "status": "completed", "workflow_progress": []});
+
+        let start = parse(&started.to_string());
+        let end = parse(&notified.to_string());
+
+        let [
+            StreamEvent::Workflow(report),
+            StreamEvent::TaskStarted(task),
+        ] = start.as_slice()
+        else {
+            panic!("expected the workflow and its task, got {start:?}");
+        };
+        assert_eq!(report.name.as_deref(), Some("probe"));
+        assert!(task.backgrounded);
+        let [
+            StreamEvent::Workflow(report),
+            StreamEvent::TaskChanged { ended: true, .. },
+        ] = end.as_slice()
+        else {
+            panic!("expected the end of the workflow, got {end:?}");
+        };
+        assert_eq!(
+            report.status,
+            Some(crate::workflow::WorkflowStatus::Completed)
+        );
     }
 
     #[test]

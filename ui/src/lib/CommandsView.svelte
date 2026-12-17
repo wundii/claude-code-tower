@@ -7,6 +7,7 @@
   import ToolCallView from './ToolCallView.svelte';
   import Splitter from './Splitter.svelte';
   import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
+  import { STATUS_TEXT } from './workflowView';
 
   let {
     sessions,
@@ -75,7 +76,12 @@
               <span class="number">{index + 1}</span>
               <span class="view-pill">{call.name}</span>
               <span class="grow summary">{call.summary}</span>
-              {#if call.outcome === 'running'}
+              {#if call.workflow}
+                <!-- A workflow says how it stands, not how its call came back (WB1). -->
+                <span class="workflow {call.workflow.status}">
+                  {t(STATUS_TEXT[call.workflow.status])}
+                </span>
+              {:else if call.outcome === 'running'}
                 <span class="running">{t('console.tool.running')}</span>
               {:else if call.outcome === 'failed'}
                 <span class="view-failed">{t('console.tool.failed')}</span>
@@ -152,5 +158,23 @@
     flex: none;
     font-size: 11px;
     color: var(--color-signal-working);
+  }
+
+  .workflow {
+    flex: none;
+    font-size: 11px;
+    color: var(--color-signal-done);
+  }
+
+  .workflow.running {
+    color: var(--color-signal-working);
+  }
+
+  .workflow.failed {
+    color: var(--color-feedback-error);
+  }
+
+  .workflow.stopped {
+    color: var(--color-signal-ended);
   }
 </style>

@@ -12,6 +12,7 @@ import type {
   PermissionMode,
   Session,
   SessionState,
+  Step,
   ToolCall,
   ToolPicture,
 } from './bridge';
@@ -58,6 +59,8 @@ export class SessionsState {
   loadingConversation = $state(false);
   /** The id of the tool call that is shown in full instead of the conversation, or `null`. */
   toolCallId = $state<string | null>(null);
+  /** The agent of a workflow whose steps are unfolded in the shown tool call, or `null`. */
+  workflowAgent = $state<string | null>(null);
   /** The commands and skills the selected session takes after a slash. */
   commands = $state.raw<SlashCommand[]>([]);
   /** What the user wrote to each session and has not sent yet, by session id. */
@@ -145,16 +148,32 @@ export class SessionsState {
     return call !== null && this.toolCallIds.includes(call) ? call : null;
   }
 
-  /** Shows a tool call in full, or the conversation again with `null`. */
-  showToolCall(id: string | null): void {
+  /**
+   * Shows a tool call in full, or the conversation again with `null`. For a call that started a
+   * workflow, `agent` names the agent whose steps are unfolded.
+   */
+  showToolCall(id: string | null, agent: string | null = null): void {
     this.toolCallId = id;
+    this.workflowAgent = agent;
+  }
+
+  /** Unfolds the steps of an agent of the shown workflow, or folds them if they are unfolded. */
+  toggleWorkflowAgent(agent: string): void {
+    this.workflowAgent = this.workflowAgent === agent ? null : agent;
+  }
+
+  /** What an agent of the workflow a tool call of the selected session started did. */
+  async loadWorkflowSteps(toolId: string, agentId: string): Promise<Step[] | null> {
+    if (this.selectedId === null) return null;
+
+    return this.#bridge.loadWorkflowSteps(this.selectedId, toolId, agentId);
   }
 
   /** Goes to the tool call before (`-1`) or after (`1`) the one that is shown, if there is one. */
   stepToolCall(step: -1 | 1): void {
     const ids = this.toolCallIds;
     const next = ids[ids.indexOf(this.toolCallId ?? '') + step];
-    if (this.toolCallId !== null && next !== undefined) this.toolCallId = next;
+    if (this.toolCallId !== null && next !== undefined) this.showToolCall(next);
   }
 
   /** Everything about a tool call of the selected session, or `null` if it is not known. */

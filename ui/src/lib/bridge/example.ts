@@ -23,12 +23,14 @@ import type {
   UpdateState,
   StashContent,
   AppShell,
+  BackgroundTask,
   ConversationChange,
   Entry,
   PastedPart,
   PermissionMode,
   Project,
   ToolCall,
+  Step,
   ProjectError,
   ResumableSession,
   Session,
@@ -49,6 +51,7 @@ import exampleStashes from './generated/example-stashes.json';
 import exampleSearch from './generated/example-search.json';
 import exampleSessionFiles from './generated/example-session-files.json';
 import exampleSessionSources from './generated/example-session-sources.json';
+import exampleWorkflow from './generated/example-workflow.json';
 import { exampleGitLog } from './exampleGitLog';
 import { exampleProjectFiles, exampleProjectView } from './exampleProjectFiles';
 import type { Bridge, FileDrag } from '.';
@@ -144,6 +147,34 @@ function examplePdfCalls(): Entry[] {
     task: null,
     picture: { path, written: false },
   }));
+}
+
+/** A message after which Claude starts a workflow in the example, which keeps running. */
+export const EXAMPLE_WORKFLOW_REQUEST = 'Prüf die Specs mit einem Workflow';
+
+/** A message after which the example shows a workflow that is over. */
+export const EXAMPLE_WORKFLOW_DONE_REQUEST = 'Zeig den fertigen Workflow';
+
+/** What Claude wrote and the call of `Workflow`, while it runs or once it is over. */
+export function exampleWorkflowEntries(over: boolean): Entry[] {
+  return (over ? exampleWorkflow.finished : exampleWorkflow.running) as Entry[];
+}
+
+/** Like the core: a workflow that is stopped ends, and so do its agents that still work. */
+function stoppedWorkflow(entry: Entry, taskId: string): Entry {
+  const workflow = entry.kind === 'tool' ? entry.workflow : null;
+  if (entry.kind !== 'tool' || !workflow || workflow.taskId !== taskId) return entry;
+  if (workflow.status !== 'running') return entry;
+
+  const agents = workflow.agents.map((agent) =>
+    agent.state === 'running' || agent.state === 'waiting'
+      ? { ...agent, state: 'stopped' as const }
+      : agent,
+  );
+  return {
+    ...entry,
+    workflow: { ...workflow, status: 'stopped', agents, finished: agents.length },
+  };
 }
 
 /** A message after which Claude changes files with a Bash command in the example. */
@@ -545,6 +576,8 @@ export function createExampleBridge(
       ...(text === EXAMPLE_PICTURE_REQUEST ? examplePictureCalls() : []),
       ...(text === EXAMPLE_PDF_REQUEST ? examplePdfCalls() : []),
       ...(text === EXAMPLE_SKILL_REQUEST ? [exampleSkillCall(`skill-${conversation.length}`)] : []),
+      ...(text === EXAMPLE_WORKFLOW_REQUEST ? exampleWorkflowEntries(false) : []),
+      ...(text === EXAMPLE_WORKFLOW_DONE_REQUEST ? exampleWorkflowEntries(true) : []),
       ...(text === EXAMPLE_CHANGES_REQUEST
         ? [exampleChangesCall(session.projectPath, `skripte-${conversation.length}`)]
         : []),
@@ -558,7 +591,17 @@ export function createExampleBridge(
     conversations.set(sessionId, [...conversation, ...added]);
     conversationListeners.forEach((listener) => listener({ sessionId, from, entries: added }));
 
-    const changed: Session = { ...session, title: session.title ?? text, state: 'yourTurn' };
+    // The workflow goes on after the turn.
+    const background =
+      text === EXAMPLE_WORKFLOW_REQUEST
+        ? [...session.background, exampleWorkflow.task as BackgroundTask]
+        : session.background;
+    const changed: Session = {
+      ...session,
+      title: session.title ?? text,
+      state: 'yourTurn',
+      background,
+    };
     sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
     sessionListeners.forEach((listener) => listener(changed));
   }
@@ -744,7 +787,12 @@ export function createExampleBridge(
     loadSlashCommands: async () => exampleSessions.slashCommands as SlashCommand[],
 
     loadToolCall: async (_sessionId, toolId) =>
-      (exampleSessions.toolCalls as Record<string, ToolCall>)[toolId] ?? null,
+      (exampleSessions.toolCalls as Record<string, ToolCall>)[toolId] ??
+      (exampleWorkflow.toolCalls as Record<string, ToolCall>)[toolId] ??
+      null,
+
+    loadWorkflowSteps: async (_sessionId, toolId, agentId) =>
+      (exampleWorkflow.steps as Record<string, Step[]>)[`${toolId}/${agentId}`] ?? null,
 
     loadToolPicture: async (sessionId, toolId) => {
       const call = conversations
@@ -942,7 +990,8 @@ export function createExampleBridge(
 
       const conversation = conversations.get(sessionId) ?? [];
       const from = conversation.findIndex(
-        (entry) => entry.kind === 'tool' && entry.task === taskId,
+        (entry) =>
+          entry.kind === 'tool' && (entry.task === taskId || entry.workflow?.taskId === taskId),
       );
       if (from < 0) return;
 
@@ -953,7 +1002,7 @@ export function createExampleBridge(
               task: null,
               outcome: entry.outcome === 'running' ? 'failed' : entry.outcome,
             }
-          : entry,
+          : stoppedWorkflow(entry, taskId),
       );
       conversations.set(sessionId, after);
       conversationListeners.forEach((listener) =>
