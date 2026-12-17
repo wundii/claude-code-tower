@@ -2,6 +2,7 @@
 //! recording stays in memory and on this computer (ADR 0017).
 
 mod engine;
+mod made_up;
 mod model;
 mod recorder;
 mod sound;
@@ -547,7 +548,8 @@ impl Dictation {
             .speech
             .recognize(&sound::wav(samples), self.language())
             .map_err(|problems| DictationError::NotRecognized { problems })?;
-        if text.is_empty() {
+        // Noise without speech can still pass as speech; the model then makes up thanks.
+        if text.is_empty() || made_up::is_made_up(&text) {
             return Ok(Dictated::Nothing);
         }
         Ok(Dictated::Text {

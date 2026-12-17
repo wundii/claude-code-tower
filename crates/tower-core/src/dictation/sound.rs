@@ -12,6 +12,10 @@ const WINDOW: usize = 1_600;
 /// Quiet speech into a headset reaches about -38, a silent room stays below -60.
 const QUIETEST_SPEECH: f64 = -55.0;
 
+/// How many tenths of a second must be louder than [`QUIETEST_SPEECH`] before the user has
+/// spoken: a click, a breath or a crackle alone is shorter (spec 0022, T6).
+const SHORTEST_SPEECH: usize = 3;
+
 /// Where the level shown to the user begins and where it is full, in the same decibels.
 const LEVEL_FROM: f64 = -60.0;
 const LEVEL_FULL: f64 = -25.0;
@@ -35,7 +39,9 @@ pub fn content(samples: &[i16]) -> Content {
 
     let spoken = samples
         .chunks(WINDOW)
-        .any(|window| decibels(window) >= QUIETEST_SPEECH);
+        .filter(|window| decibels(window) >= QUIETEST_SPEECH)
+        .count()
+        >= SHORTEST_SPEECH;
 
     if spoken {
         Content::Speech
@@ -120,8 +126,28 @@ mod tests {
     #[test]
     fn one_quiet_word_in_a_long_silence_is_speech() {
         let mut samples = tone(20, 160_000);
-        samples.extend(tone(400, WINDOW * 2));
+        samples.extend(tone(400, WINDOW * 3));
         samples.extend(tone(20, 160_000));
+
+        assert_eq!(content(&samples), Content::Speech);
+    }
+
+    #[test]
+    fn a_click_in_a_long_silence_is_silence() {
+        let mut samples = tone(20, 160_000);
+        samples.extend(tone(4_000, WINDOW * 2));
+        samples.extend(tone(20, 160_000));
+
+        assert_eq!(content(&samples), Content::Silence);
+    }
+
+    #[test]
+    fn short_sounds_apart_from_each_other_add_up_to_speech() {
+        let mut samples = Vec::new();
+        for _ in 0..3 {
+            samples.extend(tone(20, WINDOW * 5));
+            samples.extend(tone(400, WINDOW));
+        }
 
         assert_eq!(content(&samples), Content::Speech);
     }

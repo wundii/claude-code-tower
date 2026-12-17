@@ -375,6 +375,25 @@ fn an_empty_text_is_nothing() {
 }
 
 #[test]
+fn thanks_made_up_from_noise_is_nothing() {
+    let npu = FakeEngine::new(EngineKind::Npu, &[Ok("Vielen Dank.")]);
+    let started = start_with(&[&npu]);
+
+    assert_eq!(started.dictate(&speech()), Ok(Dictated::Nothing));
+}
+
+#[test]
+fn thanks_within_a_sentence_is_text() {
+    let npu = FakeEngine::new(EngineKind::Npu, &[Ok("Vielen Dank, das passt.")]);
+    let started = start_with(&[&npu]);
+
+    assert_eq!(
+        started.dictate(&speech()),
+        Ok(text("Vielen Dank, das passt."))
+    );
+}
+
+#[test]
 fn only_one_recording_runs_at_a_time() {
     let npu = FakeEngine::new(EngineKind::Npu, &[]);
     let started = start_with(&[&npu]);
