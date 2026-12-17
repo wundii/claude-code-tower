@@ -103,6 +103,35 @@ pub fn refs(git: &dyn GitRunner, folder: &Path) -> Option<GitRefs> {
     })
 }
 
+/// How far what is checked out is from the remotes, as of the last fetch.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RemoteDistance {
+    /// The commits of the upstream the branch lacks: what a pull would bring in.
+    pub to_pull: u32,
+    /// The commits on no remote yet: what a push would take out.
+    pub to_push: u32,
+}
+
+/// How far what is checked out is from the remotes. Nothing to pull without an upstream,
+/// nothing to push without a branch of a remote, since then nothing can be told.
+pub fn distance(git: &dyn GitRunner, folder: &Path) -> RemoteDistance {
+    let number = |arguments: &[&str]| {
+        run(git, folder, arguments)
+            .and_then(|count| count.trim().parse().ok())
+            .unwrap_or_default()
+    };
+    let on_remote = ["for-each-ref", "--count=1", "--format=x", REMOTE];
+    if run(git, folder, &on_remote).is_none_or(|found| found.trim().is_empty()) {
+        return RemoteDistance::default();
+    }
+
+    RemoteDistance {
+        to_pull: number(&["rev-list", "--count", "HEAD..@{upstream}"]),
+        to_push: number(&["rev-list", "--count", "HEAD", "--not", "--remotes"]),
+    }
+}
+
 fn parse(line: &str) -> Option<GitRef> {
     let fields: Vec<&str> = line.split(FIELD).collect();
     let [id, object, marked, checked_out, upstream, track, points_to] = fields[..] else {
@@ -212,6 +241,37 @@ mod tests {
 
         assert_eq!(found.unpushed, [] as [String; 0]);
         assert!(git.runs().iter().all(|run| run[0] != "rev-list"));
+    }
+
+    #[test]
+    fn counts_what_a_pull_brings_in_and_a_push_takes_out() {
+        let mut git = FakeGit::new();
+        git.answer(&["for-each-ref", "--count=1", "--format=x", REMOTE], "x\n");
+        git.answer(&["rev-list", "--count", "HEAD..@{upstream}"], "1\n");
+        git.answer(
+            &["rev-list", "--count", "HEAD", "--not", "--remotes"],
+            "3\n",
+        );
+
+        let found = distance(&git, Path::new("/work/tower"));
+
+        assert_eq!((found.to_pull, found.to_push), (1, 3));
+    }
+
+    #[test]
+    fn without_a_branch_of_a_remote_nothing_is_to_pull_or_push() {
+        let mut git = FakeGit::new();
+        git.answer(&["for-each-ref", "--count=1", "--format=x", REMOTE], "");
+
+        assert_eq!(
+            distance(&git, Path::new("/work/tower")),
+            RemoteDistance::default()
+        );
+        assert!(git.runs().iter().all(|run| run[0] != "rev-list"));
+        assert_eq!(
+            distance(&FakeGit::new(), Path::new("/work")),
+            RemoteDistance::default()
+        );
     }
 
     #[test]

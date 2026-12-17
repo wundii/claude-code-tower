@@ -18,6 +18,7 @@ import type {
   GitLogFilter,
   GitLogPage,
   GitRefs,
+  RemoteDistance,
   Lane,
   Dictated,
   DictationSetup,
@@ -74,6 +75,7 @@ export type {
   GitLogPage,
   GitRef,
   GitRefs,
+  RemoteDistance,
   GraphLine,
   GraphRow,
   Lane,
@@ -390,6 +392,8 @@ export interface Bridge {
   loadStash(projectPath: string, index: number): Promise<StashContent | null>;
   /** The branches and tags of a project. `null` if it is in no repository or Git is missing. */
   gitRefs(projectPath: string): Promise<GitRefs | null>;
+  /** How far what is checked out is from its remotes: what to pull and to push. */
+  gitDistance(projectPath: string): Promise<RemoteDistance>;
   /** Fetches all remotes. Rejects with a `RemoteError`. */
   gitFetch(projectPath: string): Promise<Fetched>;
   /** Moves a local branch forward to its upstream. Rejects with a `RemoteError`. */
@@ -694,6 +698,7 @@ const tauriBridge: Bridge = {
   listStashes: (projectPath) => commands.listStashes(projectPath),
   loadStash: (projectPath, index) => commands.loadStash(projectPath, index),
   gitRefs: (projectPath) => commands.gitRefs(projectPath),
+  gitDistance: (projectPath) => commands.gitDistance(projectPath),
   gitFetch: (projectPath) => commands.gitFetch(projectPath),
   gitPull: (projectPath, branch) => commands.gitPull(projectPath, branch),
   gitPushPreview: (projectPath, branch, remote) =>

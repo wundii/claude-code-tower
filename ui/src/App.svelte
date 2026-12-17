@@ -248,6 +248,12 @@
     projects.list.find((project) => project.path === projects.selectedPath) ?? null,
   );
 
+  // Whether something waits to be pulled or pushed, asked again whenever the core gave the
+  // projects anew: after a session changed, the window got the focus or a pull or push ended.
+  $effect(() => {
+    if (selectedProject?.branch != null) void gitRemote.measure(selectedProject.path);
+  });
+
   // The project follows the shown session, from wherever it was opened. When the session is
   // closed, the overview of its project takes its place.
   $effect(() => {
@@ -502,6 +508,44 @@
           </svg>
           {selectedProject.branch}
         </button>
+        {@const { toPull = 0, toPush = 0 } = gitRemote.distance[selectedProject.path] ?? {}}
+        {@const busy = gitRemote.running[selectedProject.path] !== undefined}
+        {#if toPull > 0}
+          {@const label = t('git_log.to_pull', { count: `${toPull}` })}
+          <button
+            type="button"
+            class="distance"
+            title={label}
+            aria-label={label}
+            disabled={busy}
+            onclick={() =>
+              void gitRemote.pull(selectedProject.path, selectedProject.branch ?? '', true)}
+          >
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M6 1.5v7M3 5.5l3 3 3-3" stroke="currentColor" stroke-linecap="round" />
+              <path d="M2.5 10.5h7" stroke="currentColor" stroke-linecap="round" />
+            </svg>
+            {toPull}
+          </button>
+        {/if}
+        {#if toPush > 0}
+          {@const label = t('git_log.to_push', { count: `${toPush}` })}
+          <button
+            type="button"
+            class="distance"
+            title={label}
+            aria-label={label}
+            disabled={busy}
+            onclick={() =>
+              void gitRemote.preparePush(selectedProject.path, selectedProject.branch ?? '')}
+          >
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M6 9.5v-7M3 5.5l3-3 3 3" stroke="currentColor" stroke-linecap="round" />
+              <path d="M2.5 10.5h7" stroke="currentColor" stroke-linecap="round" />
+            </svg>
+            {toPush}
+          </button>
+        {/if}
       {/if}
     {/if}
     <span class="spacer"></span>
@@ -1058,6 +1102,28 @@
     color: var(--color-brand-secondary-end);
     border-color: var(--color-brand-secondary-end);
     background: color-mix(in srgb, var(--color-brand-secondary-end) 15%, transparent);
+  }
+
+  header .distance {
+    height: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: -4px;
+    padding: 2px 8px;
+    font-family: var(--font-code);
+    font-size: 12px;
+    color: var(--color-brand-highlight);
+    background: color-mix(in srgb, var(--color-brand-highlight) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 45%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  header .distance:hover:not(:disabled) {
+    color: var(--color-brand-highlight);
+    border-color: var(--color-brand-highlight);
+    background: color-mix(in srgb, var(--color-brand-highlight) 20%, transparent);
   }
 
   header button:disabled {

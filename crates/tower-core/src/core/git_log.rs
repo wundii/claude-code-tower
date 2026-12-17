@@ -22,6 +22,11 @@ impl Core {
         Some(refs)
     }
 
+    /// How far what is checked out in the project is from its remotes.
+    pub fn git_distance(&self, project: &Path) -> git_refs::RemoteDistance {
+        git_refs::distance(self.git.as_ref(), project)
+    }
+
     /// When something was fetched last, in Tower or elsewhere: Git writes a file then.
     fn fetched_seconds(&self, project: &Path) -> Option<u32> {
         let arguments = ["rev-parse", "--git-path", "FETCH_HEAD"];

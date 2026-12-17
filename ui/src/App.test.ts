@@ -3,7 +3,7 @@ import { tick } from 'svelte';
 import { describe, expect, it, vi } from 'vitest';
 import App from './App.svelte';
 import { AccountsState } from './lib/accounts.svelte';
-import { createExampleBridge, EXAMPLE_UPDATE } from './lib/bridge';
+import { createExampleBridge, EXAMPLE_UPDATE, type Bridge } from './lib/bridge';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { FileViewState } from './lib/fileView.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
@@ -34,8 +34,10 @@ import { GitRemoteState } from './lib/gitRemote.svelte';
 import { SettingsState } from './lib/settings.svelte';
 import { fakeScreens } from './lib/terminals.testing';
 
-async function props() {
+/** `adjust` may change what the example bridge answers. */
+async function props(adjust: (bridge: Bridge) => void = () => {}) {
   const bridge = createExampleBridge();
+  adjust(bridge);
   const shell = await bridge.loadAppShell();
   const toasts = new ToastsState();
   const projects = new ProjectsState(bridge, () => {});
@@ -181,6 +183,32 @@ describe('App', () => {
     const other = all.sessions.list.find((session) => session.projectPath !== path)!;
     await all.sessions.select(other.id);
     await waitFor(() => expect(all.gitLog.project).toBeNull());
+  });
+
+  it('shows next to the branch first what to pull, then what to push, and starts either', async () => {
+    const all = await props((bridge) => {
+      bridge.gitDistance = async () => ({ toPull: 1, toPush: 2 });
+    });
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    const titleBar = within(document.querySelector('header') as HTMLElement);
+    const toPull = t('git_log.to_pull', { count: '1' });
+    const toPush = t('git_log.to_push', { count: '2' });
+    expect(titleBar.queryByRole('button', { name: toPush })).toBeNull();
+
+    await fireEvent.click(screen.getByText('Welche Befehle hat das Makefile?'));
+
+    const pull = await titleBar.findByRole('button', { name: toPull });
+    const push = titleBar.getByRole('button', { name: toPush });
+    expect(pull.compareDocumentPosition(push) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await fireEvent.click(push);
+    await waitFor(() => expect(all.gitRemote.push?.preview.branch).toBe('main'));
+    await fireEvent.click(pull);
+    await waitFor(() =>
+      expect(all.toasts.list.map((toast) => toast.text)).toContain(
+        t('git_log.remote.pull_current', { branch: 'main' }),
+      ),
+    );
   });
 
   it('names in the title bar the project the right side belongs to, with its branch', async () => {

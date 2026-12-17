@@ -795,6 +795,8 @@ running_outside = "Diese Session läuft gerade außerhalb von Tower."
 [git_log]
 title = "Git-Log"
 open = "Git-Log von {name} öffnen"
+to_pull = "Commits zum Pullen: {count}. Jetzt pullen"
+to_push = "Nicht gepushte Commits: {count}. Push ansehen"
 failed = "Der Verlauf ließ sich nicht lesen. Ist Git installiert und der Ordner ein Repository?"
 empty = "Noch keine Commits."
 none = "Keine Commits passen zu Suche und Filtern."

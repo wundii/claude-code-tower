@@ -25,7 +25,7 @@ use tower_core::git_changes::{DiscardError, FileDiff};
 use tower_core::git_commit::{CommitDetail, CommitFile};
 use tower_core::git_graph::Lane;
 use tower_core::git_log::{GitAuthor, GitLogFilter, GitLogPage};
-use tower_core::git_refs::GitRefs;
+use tower_core::git_refs::{GitRefs, RemoteDistance};
 use tower_core::git_remote::{Fetched, Pulled, PushPreview, Pushed, RemoteError};
 use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
@@ -111,6 +111,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             list_stashes,
             load_stash,
             git_refs,
+            git_distance,
             git_fetch,
             git_pull,
             git_push_preview,
@@ -652,6 +653,14 @@ pub fn load_stash(core: State<'_, Core>, project_path: String, index: u32) -> Op
 #[specta::specta]
 pub fn git_refs(core: State<'_, Core>, project_path: String) -> Option<GitRefs> {
     core.git_refs(Path::new(&project_path))
+}
+
+/// How far what is checked out in a project is from its remotes: what to pull and to push.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn git_distance(core: State<'_, Core>, project_path: String) -> RemoteDistance {
+    core.git_distance(Path::new(&project_path))
 }
 
 /// Fetches all remotes of a project. Takes as long as the net does.

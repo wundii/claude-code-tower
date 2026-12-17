@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: Neben dem Branch im Kopf zeigt Tower, wie viele Commits zu pullen und zu pushen sind; ein Klick pullt oder öffnet den Push
+
 ## [0.14.0] - 2026-12-17
 
 - fix: Der Reiter „Quellen“ bleibt nicht mehr leer und blockiert Tower nicht mehr, wenn Claude Code einen Aufruf mehrfach festhält oder ein Befehl dieselbe Datei zweimal schreibt

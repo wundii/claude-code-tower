@@ -2,7 +2,7 @@
 // project, what the user is asked before, and how it ended. What may be done is the core's
 // to say (ADR 0016).
 
-import type { Bridge, CommitDetail, PushPreview, RemoteError } from './bridge';
+import type { Bridge, CommitDetail, PushPreview, RemoteDistance, RemoteError } from './bridge';
 import type { Translate } from './i18n';
 import type { ToastAction, ToastKind } from './toasts.svelte';
 
@@ -28,6 +28,8 @@ export class GitRemoteState {
   push = $state.raw<{ projectPath: string; preview: PushPreview } | null>(null);
   /** What Git said about a failure, while the user looks at it. */
   output = $state<string | null>(null);
+  /** What to pull and to push for what is checked out, by the path of the project. */
+  distance = $state.raw<Record<string, RemoteDistance | undefined>>({});
 
   readonly #bridge: Bridge;
   readonly #around: RemoteSurroundings;
@@ -37,6 +39,20 @@ export class GitRemoteState {
   constructor(bridge: Bridge, around: RemoteSurroundings) {
     this.#bridge = bridge;
     this.#around = around;
+  }
+
+  /** Asks again what a pull of the project would bring in and a push take out. */
+  async measure(projectPath: string): Promise<void> {
+    let found: RemoteDistance = { toPull: 0, toPush: 0 };
+    try {
+      found = await this.#bridge.gitDistance(projectPath);
+    } catch {
+      // Without Git there is nothing to pull or push.
+    }
+    const known = this.distance[projectPath];
+    if (known?.toPull !== found.toPull || known.toPush !== found.toPush) {
+      this.distance = { ...this.distance, [projectPath]: found };
+    }
   }
 
   /** Gets the new commits of all remotes. */

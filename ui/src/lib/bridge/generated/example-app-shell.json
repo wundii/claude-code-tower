@@ -639,6 +639,8 @@
     "projects.overview.changed_files": "Geänderte Dateien: {count}",
     "git_log.title": "Git-Log",
     "git_log.open": "Git-Log von {name} öffnen",
+    "git_log.to_pull": "Commits zum Pullen: {count}. Jetzt pullen",
+    "git_log.to_push": "Nicht gepushte Commits: {count}. Push ansehen",
     "git_log.failed": "Der Verlauf ließ sich nicht lesen. Ist Git installiert und der Ordner ein Repository?",
     "git_log.empty": "Noch keine Commits.",
     "git_log.none": "Keine Commits passen zu Suche und Filtern.",

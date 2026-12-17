@@ -178,6 +178,8 @@ export const commands = {
 	loadStash: (projectPath: string, index: number, options?: InvokeOptions) => __TAURI_INVOKE<StashContent | null>("load_stash", { projectPath, index }, options),
 	/**  The branches and tags of a project. `None` if it is in no repository or Git is missing. */
 	gitRefs: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<GitRefs_Serialize | null>("git_refs", { projectPath }, options),
+	/**  How far what is checked out in a project is from its remotes: what to pull and to push. */
+	gitDistance: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<RemoteDistance>("git_distance", { projectPath }, options),
 	/**  Fetches all remotes of a project. Takes as long as the net does. */
 	gitFetch: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<Fetched>("git_fetch", { projectPath }, options),
 	/**  Moves a local branch forward to what it follows on its remote, or changes nothing. */
@@ -1929,6 +1931,14 @@ export type ReleaseNote = {
 	text: string,
 };
 
+/**  How far what is checked out is from the remotes, as of the last fetch. */
+export type RemoteDistance = {
+	/**  The commits of the upstream the branch lacks: what a pull would bring in. */
+	toPull: number,
+	/**  The commits on no remote yet: what a push would take out. */
+	toPush: number,
+};
+
 /**  A problem with what Git said about it. */
 export type RemoteError = {
 	problem: RemoteProblem,
@@ -2966,7 +2976,7 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "projects.overview.changed_files" | "git_log.title" | 
 /**  Takes `{name}`. */
-"git_log.open" | "git_log.failed" | "git_log.empty" | "git_log.none" | "git_log.history" | "git_log.not_pushed" | "git_log.resize_tree" | "git_log.resize_detail" | "git_log.copy_id" | "git_log.copy_name" | "git_log.tree.label" | "git_log.tree.search" | "git_log.tree.local" | "git_log.tree.remote" | "git_log.tree.tags" | "git_log.tree.nothing" | "git_log.tree.current" | "git_log.tree.no_upstream" | 
+"git_log.open" | "git_log.to_pull" | "git_log.to_push" | "git_log.failed" | "git_log.empty" | "git_log.none" | "git_log.history" | "git_log.not_pushed" | "git_log.resize_tree" | "git_log.resize_detail" | "git_log.copy_id" | "git_log.copy_name" | "git_log.tree.label" | "git_log.tree.search" | "git_log.tree.local" | "git_log.tree.remote" | "git_log.tree.tags" | "git_log.tree.nothing" | "git_log.tree.current" | "git_log.tree.no_upstream" | 
 /**  Takes `{count}`. */
 "git_log.tree.ahead" | 
 /**  Takes `{count}`. */

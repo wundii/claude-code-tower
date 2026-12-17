@@ -1415,6 +1415,10 @@ pub enum TextKey {
     /// Takes `{name}`.
     #[serde(rename = "git_log.open")]
     GitLogOpen,
+    #[serde(rename = "git_log.to_pull")]
+    GitLogToPull,
+    #[serde(rename = "git_log.to_push")]
+    GitLogToPush,
     #[serde(rename = "git_log.failed")]
     GitLogFailed,
     #[serde(rename = "git_log.empty")]
@@ -1685,7 +1689,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 751] = [
+    pub const ALL: [TextKey; 753] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2322,6 +2326,8 @@ impl TextKey {
         TextKey::ProjectsOverviewChangedFiles,
         TextKey::GitLogTitle,
         TextKey::GitLogOpen,
+        TextKey::GitLogToPull,
+        TextKey::GitLogToPush,
         TextKey::GitLogFailed,
         TextKey::GitLogEmpty,
         TextKey::GitLogNone,
@@ -3081,6 +3087,8 @@ impl TextKey {
             TextKey::ProjectsOverviewChangedFiles => "projects.overview.changed_files",
             TextKey::GitLogTitle => "git_log.title",
             TextKey::GitLogOpen => "git_log.open",
+            TextKey::GitLogToPull => "git_log.to_pull",
+            TextKey::GitLogToPush => "git_log.to_push",
             TextKey::GitLogFailed => "git_log.failed",
             TextKey::GitLogEmpty => "git_log.empty",
             TextKey::GitLogNone => "git_log.none",

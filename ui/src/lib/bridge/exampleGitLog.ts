@@ -38,6 +38,7 @@ function changes(id: string, paths: string[]): boolean {
 export function exampleGitLog(): Pick<
   Bridge,
   | 'gitRefs'
+  | 'gitDistance'
   | 'gitFetch'
   | 'gitPull'
   | 'gitPushPreview'
@@ -73,6 +74,11 @@ export function exampleGitLog(): Pick<
 
   return {
     gitRefs: async () => refs,
+
+    gitDistance: async () => ({
+      toPull: refs.refs.find((ref) => ref.current)?.behind ?? 0,
+      toPush: refs.unpushed.length,
+    }),
 
     gitFetch: async () => ({ commits: 0, remotes: [] }),
 
