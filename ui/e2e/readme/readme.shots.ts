@@ -38,7 +38,7 @@ test('a session where it is the user’s turn', async ({ page }) => {
     .getByRole('button', { name: /Welche Befehle hat das Makefile/ })
     .first()
     .click();
-  await expect(page.getByRole('group', { name: 'Schnellantworten' })).toBeVisible();
+  await expect(page.getByText('make help', { exact: true }).first()).toBeVisible();
 
   await take(page, 'session');
 });

@@ -8,7 +8,6 @@ import ComposerAttachments from './ComposerAttachments.svelte';
 import ComposerDropTarget from './ComposerDropTarget.svelte';
 import { ComposerState, pasteLabel } from './composer.svelte';
 import { createTranslate } from './i18n';
-import QuickAnswers from './QuickAnswers.svelte';
 import TemplatesPopup from './TemplatesPopup.svelte';
 
 const SESSION = 'beispiel-1';
@@ -149,44 +148,6 @@ describe('ComposerDropTarget', () => {
     unmount();
 
     expect(composer.onDropped).toBeNull();
-  });
-});
-
-describe('QuickAnswers', () => {
-  it('sends an answer on a click', async () => {
-    const { t } = await prepare();
-    const onSend = vi.fn();
-    render(QuickAnswers, { props: { t, onSend } });
-
-    await fireEvent.click(screen.getByRole('button', { name: /Nein, stopp/ }));
-
-    expect(onSend).toHaveBeenCalledWith(t('console.quick.stop'));
-  });
-
-  it('sends the answer with the number that is pressed with Alt', async () => {
-    const { t } = await prepare();
-    const onSend = vi.fn();
-    render(QuickAnswers, { props: { t, onSend } });
-
-    await fireEvent.keyDown(window, { code: 'Digit1', key: '1', altKey: true });
-    await fireEvent.keyDown(window, { code: 'Digit3', key: '3', altKey: true });
-
-    expect(onSend.mock.calls).toEqual([
-      [t('console.quick.continue')],
-      [t('console.quick.explain')],
-    ]);
-  });
-
-  it('leaves other keys alone', async () => {
-    const { t } = await prepare();
-    const onSend = vi.fn();
-    render(QuickAnswers, { props: { t, onSend } });
-
-    await fireEvent.keyDown(window, { code: 'Digit1', key: '1' });
-    await fireEvent.keyDown(window, { code: 'Digit1', key: '1', altKey: true, ctrlKey: true });
-    await fireEvent.keyDown(window, { code: 'Digit4', key: '4', altKey: true });
-
-    expect(onSend).not.toHaveBeenCalled();
   });
 });
 

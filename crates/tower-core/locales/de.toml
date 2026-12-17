@@ -494,9 +494,32 @@ back = "Zurück zu Tower"
 at_work = "Claude arbeitet in dieser Session noch. Das Terminal geht erst nach dem Ende der Runde auf."
 not_started = "Das Terminal ließ sich nicht starten: {reason}"
 
-[console.background]
+[background]
 title = "Im Hintergrund"
 stop = "„{description}“ stoppen"
+workflow_done = "{done} von {all}"
+
+[background.shells]
+one = "{count} Shell"
+many = "{count} Shells"
+
+[background.agents]
+one = "{count} Agent"
+many = "{count} Agenten"
+
+[background.workflows]
+one = "{count} Workflow"
+many = "{count} Workflows"
+
+[background.others]
+one = "{count} Sonstige"
+many = "{count} Sonstige"
+
+[background.group]
+shells = "Shells"
+agents = "Agenten"
+workflows = "Workflows"
+others = "Sonstige"
 
 [accounts]
 title = "Accounts"
@@ -664,14 +687,6 @@ name_too_long = "Der Name darf höchstens {most} Zeichen haben."
 blank_text = "Die Vorlage braucht einen Text."
 name_taken = "Eine Vorlage mit diesem Namen gibt es schon."
 storage = "Die Vorlagen ließen sich nicht speichern."
-
-[console.quick]
-title = "Schnellantworten"
-continue = "Ja, mach weiter"
-stop = "Nein, stopp"
-explain = "Erkläre das genauer"
-key = "Alt+{number}"
-send = "„{answer}“ senden (Alt+{number})"
 
 [console.paste]
 placeholder = "[Eingefügter Text #{number} · Zeilen: {lines} · Zeichen: {characters}]"

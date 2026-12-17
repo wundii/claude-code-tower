@@ -11,6 +11,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Knöpfe für Pull und Push an einem Branch im Git-Log erscheinen nur, wenn es etwas zu pullen oder zu pushen gibt
 - feat: Ein Workflow zeigt in der Unterhaltung seine Agenten nach Phase mit ihrem Stand; im Reiter „Befehle“ klappt ein Agent seine Schritte auf, und der Workflow lässt sich stoppen
 - feat: Mehrere Agenten, die Claude zusammen startet, stehen in der Unterhaltung gemeinsam in einer Tafel mit ihrem Stand
+- feat!: Die Schnellantworten über dem Eingabefeld und ihre Tasten Alt+1 bis Alt+3 gibt es nicht mehr
+- feat: Was im Hintergrund läuft, zählt ein Knopf rechts neben „Claude arbeitet“ nach Shells, Agenten und Workflows; ein Klick listet jede Aufgabe mit Stand, Laufzeit und Stoppen
 
 ## [0.15.0] - 2026-12-17
 

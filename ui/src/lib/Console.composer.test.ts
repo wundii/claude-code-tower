@@ -1,4 +1,4 @@
-// The composer inside the console: quick answers, images, pasted texts, dropped files and
+// The composer inside the console: images, pasted texts, dropped files and
 // templates, from the field to the message that goes out.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
@@ -50,41 +50,7 @@ function paste(target: HTMLElement, files: File[], text = '') {
   });
 }
 
-/** Claude Code suggests the next message of the selected session, or nothing with `null`. */
-function suggest(sessions: SessionsState, suggestion: string | null) {
-  sessions.list = sessions.list.map((session) =>
-    session.id === sessions.selectedId ? { ...session, suggestion } : session,
-  );
-}
-
 describe('the composer of the console', () => {
-  it('offers quick answers once Claude Code suggests what to write, and a click sends one at once', async () => {
-    const { t, bridge, sessions } = await show(YOUR_TURN);
-    const sent = vi.spyOn(bridge, 'sendMessage');
-    sessions.draft = 'halb geschrieben';
-    suggest(sessions, 'Nimm Weg 1');
-
-    await fireEvent.click(await screen.findByRole('button', { name: /Ja, mach weiter/ }));
-
-    expect(sent).toHaveBeenCalledWith(YOUR_TURN, t('console.quick.continue'));
-    expect(sessions.draft).toBe('halb geschrieben');
-  });
-
-  it('offers no quick answers as long as Claude Code suggests nothing', async () => {
-    const { sessions, t } = await show(YOUR_TURN);
-    suggest(sessions, null);
-
-    await waitFor(() =>
-      expect(screen.queryByRole('group', { name: t('console.quick.title') })).toBeNull(),
-    );
-  });
-
-  it('offers no quick answers while Claude works', async () => {
-    const { t } = await show(WORKING);
-
-    expect(screen.queryByRole('group', { name: t('console.quick.title') })).toBeNull();
-  });
-
   it('sends a pasted image along and shows a mark for it in the conversation', async () => {
     const { t, bridge, sessions } = await show(YOUR_TURN);
     const sent = vi.spyOn(bridge, 'sendComposedMessage');

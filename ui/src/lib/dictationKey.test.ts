@@ -82,6 +82,7 @@ describe('which keys can be chosen', () => {
     ['a function key alone', shortcut('F8', 'F8')],
     ['a letter with Ctrl', shortcut('KeyD', 'd', { ctrlKey: true })],
     ['the blank with Alt', shortcut('Space', ' ', { altKey: true })],
+    ['a digit with Alt', shortcut('Digit1', '1', { altKey: true })],
   ])('takes %s', (_, chosen) => {
     expect(refusalOf(chosen)).toBeNull();
   });
@@ -98,7 +99,6 @@ describe('which keys can be chosen', () => {
     ['Ctrl+Shift+F', shortcut('KeyF', 'F', { ctrlKey: true, shiftKey: true })],
     // Where a German keyboard has its Z
     ['Ctrl+Z', shortcut('KeyY', 'z', { ctrlKey: true })],
-    ['Alt+1', shortcut('Digit1', '1', { altKey: true })],
     ['Ctrl+Enter', shortcut('Enter', 'Enter', { ctrlKey: true })],
     ['Alt+ArrowUp', shortcut('ArrowUp', 'ArrowUp', { altKey: true })],
   ])('refuses %s, which does something else', (_, chosen) => {

@@ -42,21 +42,6 @@ async function paste(page: Page, what: { text?: string; image?: boolean }) {
   }, what);
 }
 
-test('quick answers stand above the composer when it is the user’s turn', async ({ page }) => {
-  await openSession(page);
-
-  await expect(page.getByRole('group', { name: 'Schnellantworten' })).toBeVisible();
-  await expect(page).toHaveScreenshot('composer-quick-answers.png');
-});
-
-test('a quick answer is sent at once', async ({ page }) => {
-  await openSession(page);
-
-  await page.getByRole('button', { name: /Ja, mach weiter/ }).click();
-
-  await expect(page.locator('.entry.user').last()).toHaveText('Ja, mach weiter');
-});
-
 test('files dragged over the window show where they land', async ({ page }) => {
   await openSession(page);
 

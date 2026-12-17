@@ -59,7 +59,6 @@
     gap: 10px;
     align-items: center;
     min-width: 0;
-    margin: 0 0 8px;
     padding: 0 4px;
     font-size: 12.5px;
     color: var(--color-text-muted);

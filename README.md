@@ -4,7 +4,7 @@
 
 Tower ersetzt Claude Code nicht. Es startet und steuert das Claude Code, das auf deinem Rechner installiert und angemeldet ist.
 
-![Tower mit einer Session, in der du dran bist: links die Projekte mit ihren Sessions, rechts die Unterhaltung mit Schnellantworten und einem Vorschlag im Eingabefeld](assets/readme/session.png)
+![Tower mit einer Session, in der du dran bist: links die Projekte mit ihren Sessions, rechts die Unterhaltung mit einem Vorschlag im Eingabefeld](assets/readme/session.png)
 
 ## Was Tower kann
 
@@ -16,7 +16,7 @@ Tower ersetzt Claude Code nicht. Es startet und steuert das Claude Code, das auf
 - **PDFs samt Inhalt.** Liest Claude ein PDF, steht es mit seinen ersten Seiten in der Unterhaltung. Der Betrachter zeigt alle Seiten mit Zoom und markierbarem Text, dazu die Dateien, die im PDF stecken, etwa die XML einer E-Rechnung: zum Ansehen, Speichern oder Öffnen.
 - **Was Bash geändert hat.** Legt ein Befehl Dateien an, ändert oder löscht er welche, hängt ihr Diff direkt unter seiner Zeile. In den Einstellungen lässt sich das abschalten.
 - **Rückfragen zum Anklicken.** Berechtigungen erlaubst oder lehnst du mit einem Klick ab, Fragen mit Optionen beantwortest du über Knöpfe und Checkboxen.
-- **Ein Eingabefeld, das mitdenkt.** Was Claude Code als nächste Nachricht vorschlägt, steht grau im leeren Feld (Tab übernimmt). Dazu Schnellantworten auf Alt+1 bis Alt+3, frühere Eingaben mit den Pfeiltasten, eigene Vorlagen, Bilder aus der Zwischenablage und Dateien per Drag-and-drop. Was du schreibst, während Claude arbeitet, wartet; die wartenden Nachrichten lassen sich umstellen und samt Bildern und eingefügten Texten bearbeiten.
+- **Ein Eingabefeld, das mitdenkt.** Was Claude Code als nächste Nachricht vorschlägt, steht grau im leeren Feld (Tab übernimmt). Dazu frühere Eingaben mit den Pfeiltasten, eigene Vorlagen, Bilder aus der Zwischenablage und Dateien per Drag-and-drop. Was du schreibst, während Claude arbeitet, wartet; die wartenden Nachrichten lassen sich umstellen und samt Bildern und eingefügten Texten bearbeiten.
 - **Diktieren.** Strg+Leertaste halten und sprechen, der Text steht im Eingabefeld oder geht auf Wunsch gleich an Claude. Ein leiser Ton sagt, wann Tower zuhört, und das Eingabefeld zeigt die Stimme als Welle. Erkannt wird auf deinem Rechner, Aufnahmen verlassen ihn nicht.
 - **Favoriten.** Ein Stern merkt eine Antwort, auch über das Ende der Session hinaus. Wiederzufinden in der Session und für alle Sessions im Menü.
 - **Dateien einer Session.** Was nicht committet ist, was die Session angelegt, bearbeitet, gelöscht oder gelesen hat und was sich seit dem Abzweigen des Branches geändert hat, als Baum, mit Diff und „Änderung verwerfen“.

@@ -588,7 +588,7 @@ describe('Console', () => {
       },
     });
 
-    expect(screen.getByText('make test im Hintergrund')).toBeTruthy();
+    expect(screen.getByText(t('background.shells.one', { count: '1' }))).toBeTruthy();
     await fireEvent.click(screen.getByLabelText(t('console.composer.stop_label')));
 
     expect(await screen.findByText(t('console.notice.turn_stopped'))).toBeTruthy();
@@ -598,11 +598,19 @@ describe('Console', () => {
 });
 
 describe('Console, work beside the turn', () => {
+  /** Opens the list of the work beside the turn. */
+  async function openBackground(t: ReturnType<typeof createTranslate>) {
+    await fireEvent.click(
+      await screen.findByRole('button', { name: new RegExp(t('background.title')) }),
+    );
+  }
+
   it('stops one piece of work in the background and leaves the turn', async () => {
     const { sessions, t } = await show('beispiel-2');
     const description = 'make test im Hintergrund';
 
-    await fireEvent.click(screen.getByLabelText(t('console.background.stop', { description })));
+    await openBackground(t);
+    await fireEvent.click(screen.getByLabelText(t('background.stop', { description })));
 
     await waitFor(() => expect(screen.queryByText(description)).toBeNull());
     expect(sessions.selected?.state).toBe('working');
@@ -641,6 +649,7 @@ describe('Console, work beside the turn', () => {
     const { sessions, t } = await show('beispiel-2');
     sendSubagentToBackground(sessions, 'Sieh dich im Code um');
 
+    await openBackground(t);
     await fireEvent.click(await screen.findByRole('button', { name: 'Sieh dich im Code um' }));
 
     expect(await screen.findByText(t('console.tool.steps'))).toBeTruthy();
@@ -652,7 +661,8 @@ describe('Console, work beside the turn', () => {
   });
 
   it('offers nothing to look at for work in the background that no call is known of', async () => {
-    await show('beispiel-2');
+    const { t } = await show('beispiel-2');
+    await openBackground(t);
 
     expect(screen.getByText('make test im Hintergrund').tagName).toBe('SPAN');
   });

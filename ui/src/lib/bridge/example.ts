@@ -215,6 +215,64 @@ function exampleAgentCalls(from: number): Entry[] {
   ];
 }
 
+/** A message after which much goes on in the background in the example (spec 0033). */
+export const EXAMPLE_BACKGROUND_REQUEST = 'Lass einiges im Hintergrund laufen';
+
+/** Two shells, two subagents and the workflow, all at work beside the turn. */
+function exampleBackgroundWork(from: number): { entries: Entry[]; tasks: BackgroundTask[] } {
+  const id = (name: string) => `hintergrund-${from}-${name}`;
+  const shell = (name: string, command: string): Entry => ({
+    kind: 'tool',
+    id: id(name),
+    name: 'Bash',
+    summary: command,
+    outcome: 'succeeded',
+    steps: [],
+    task: null,
+  });
+  const agent = (name: string, summary: string, steps: [string, string][]): Entry => ({
+    kind: 'tool',
+    id: id(name),
+    name: 'Agent',
+    summary,
+    outcome: 'running',
+    steps: steps.map(([tool, text], index) => ({
+      id: `${id(name)}-${index}`,
+      name: tool,
+      summary: text,
+      outcome: index === steps.length - 1 ? 'running' : 'succeeded',
+    })),
+    task: `${id(name)}-task`,
+  });
+  const task = (name: string, kind: string, description: string): BackgroundTask => ({
+    id: kind === 'local_agent' ? `${id(name)}-task` : `${id(name)}-shell`,
+    description,
+    kind,
+    backgrounded: true,
+    toolUseId: id(name),
+  });
+
+  return {
+    entries: [
+      shell('tests', 'make test'),
+      shell('dev', 'pnpm dev --port 5173'),
+      agent('texte', 'Texte ohne Übersetzung suchen', [
+        ['Read', 'crates/tower-core/locales/de.toml'],
+        ['Grep', 'TextKey:: crates/tower-core/src'],
+      ]),
+      agent('icons', 'Ungenutzte Icons aufspüren', [['Bash', 'rg -l icon- ui/src']]),
+      ...exampleWorkflowEntries(false),
+    ],
+    tasks: [
+      task('tests', 'local_bash', 'make test'),
+      task('dev', 'local_bash', 'pnpm dev --port 5173'),
+      task('texte', 'local_agent', 'Texte ohne Übersetzung suchen'),
+      task('icons', 'local_agent', 'Ungenutzte Icons aufspüren'),
+      exampleWorkflow.task as BackgroundTask,
+    ],
+  };
+}
+
 /** A message after which Claude changes files with a Bash command in the example. */
 export const EXAMPLE_CHANGES_REQUEST = 'Räum die Skripte auf';
 
@@ -604,6 +662,8 @@ export function createExampleBridge(
       return;
     }
 
+    const work =
+      text === EXAMPLE_BACKGROUND_REQUEST ? exampleBackgroundWork(conversation.length) : null;
     const added: Entry[] = [
       {
         kind: 'user',
@@ -617,6 +677,7 @@ export function createExampleBridge(
       ...(text === EXAMPLE_AGENTS_REQUEST ? exampleAgentCalls(conversation.length) : []),
       ...(text === EXAMPLE_WORKFLOW_REQUEST ? exampleWorkflowEntries(false) : []),
       ...(text === EXAMPLE_WORKFLOW_DONE_REQUEST ? exampleWorkflowEntries(true) : []),
+      ...(work?.entries ?? []),
       ...(text === EXAMPLE_CHANGES_REQUEST
         ? [exampleChangesCall(session.projectPath, `skripte-${conversation.length}`)]
         : []),
@@ -630,11 +691,11 @@ export function createExampleBridge(
     conversations.set(sessionId, [...conversation, ...added]);
     conversationListeners.forEach((listener) => listener({ sessionId, from, entries: added }));
 
-    // The workflow goes on after the turn.
+    // The workflow and the work of the background example go on after the turn.
     const background =
       text === EXAMPLE_WORKFLOW_REQUEST
         ? [...session.background, exampleWorkflow.task as BackgroundTask]
-        : session.background;
+        : [...session.background, ...(work?.tasks ?? [])];
     const changed: Session = {
       ...session,
       title: session.title ?? text,

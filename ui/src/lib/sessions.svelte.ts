@@ -3,7 +3,6 @@
 // the window little memory.
 
 import type {
-  BackgroundTask,
   SlashCommand,
   Bridge,
   ConversationChange,
@@ -76,6 +75,13 @@ export class SessionsState {
   /** What the field to write in has besides its text: images, pasted texts, templates. */
   readonly composer: ComposerState;
 
+  /**
+   * When the window first saw each piece of work beside a turn, in seconds since 1970, by
+   * session and task id: its running time counts from there (spec 0033, HL3).
+   */
+  // Not reactive on purpose: it is written while the list is drawn.
+  readonly #tasksSeen: Record<string, number> = {};
+
   readonly #bridge: Bridge;
   readonly #reportError: (error: unknown) => void;
 
@@ -139,16 +145,6 @@ export class SessionsState {
   }
 
   /**
-   * The tool call that started a piece of work beside the turn, if the conversation has it:
-   * there the user sees what a subagent is doing. `null` if there is nothing to show.
-   */
-  callOfTask(task: BackgroundTask): string | null {
-    const call = task.toolUseId ?? null;
-
-    return call !== null && this.toolCallIds.includes(call) ? call : null;
-  }
-
-  /**
    * Shows a tool call in full, or the conversation again with `null`. For a call that started a
    * workflow, `agent` names the agent whose steps are unfolded.
    */
@@ -207,6 +203,7 @@ export class SessionsState {
   /** Reads the sessions from the core. */
   async load(): Promise<void> {
     this.list = await this.#bridge.listSessions();
+    for (const session of this.list) this.#seeTasks(session);
 
     // The window was drawn anew while a message was edited: what it holds is asked for again.
     for (const { id, edited, queued } of this.list) {
@@ -638,11 +635,24 @@ export class SessionsState {
   }
 
   #takeSession(session: Session): void {
+    this.#seeTasks(session);
     const known = this.list.some((candidate) => candidate.id === session.id);
 
     this.list = known
       ? this.list.map((candidate) => (candidate.id === session.id ? session : candidate))
       : [...this.list, session];
+  }
+
+  #seeTasks(session: Session): void {
+    for (const task of session.background) this.taskSince(session.id, task.id);
+  }
+
+  /** Since when the window knows a piece of work of a session, in seconds since 1970. */
+  taskSince(sessionId: string, taskId: string): number {
+    const key = `${sessionId}\n${taskId}`;
+    this.#tasksSeen[key] ??= Date.now() / 1000;
+
+    return this.#tasksSeen[key];
   }
 
   #takeChange(change: ConversationChange): void {

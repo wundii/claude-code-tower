@@ -493,9 +493,32 @@ back = "Back to Tower"
 at_work = "Claude is still working in this session. The terminal opens after the turn has ended."
 not_started = "The terminal could not be started: {reason}"
 
-[console.background]
+[background]
 title = "In the background"
 stop = "Stop “{description}”"
+workflow_done = "{done} of {all}"
+
+[background.shells]
+one = "{count} shell"
+many = "{count} shells"
+
+[background.agents]
+one = "{count} agent"
+many = "{count} agents"
+
+[background.workflows]
+one = "{count} workflow"
+many = "{count} workflows"
+
+[background.others]
+one = "{count} other"
+many = "{count} others"
+
+[background.group]
+shells = "Shells"
+agents = "Agents"
+workflows = "Workflows"
+others = "Other"
 
 [accounts]
 title = "Accounts"
@@ -663,14 +686,6 @@ name_too_long = "The name can have {most} characters at most."
 blank_text = "The template needs a text."
 name_taken = "There already is a template with this name."
 storage = "The templates could not be saved."
-
-[console.quick]
-title = "Quick answers"
-continue = "Yes, go on"
-stop = "No, stop"
-explain = "Explain that in more detail"
-key = "Alt+{number}"
-send = "Send “{answer}” (Alt+{number})"
 
 [console.paste]
 placeholder = "[Pasted text #{number} · lines: {lines} · characters: {characters}]"

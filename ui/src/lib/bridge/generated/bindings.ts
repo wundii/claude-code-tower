@@ -2880,7 +2880,29 @@ export type TextKey = "app.name" |
 /**  Keeps an answer. */
 "favorites.keep" | 
 /**  Lets go of an answer that is kept. */
-"favorites.kept" | "favorites.search" | "favorites.count" | "favorites.this_session" | "favorites.empty" | "favorites.empty_session" | "favorites.no_match" | "favorites.show" | "favorites.remove" | "favorites.confirm" | "favorites.error.storage" | "favorites.error.project_gone" | "favorites.error.conversation_gone" | "favorites.error.running_outside" | "dictation.setup.send_title" | "dictation.setup.send_hint" | "dictation.setup.key_title" | "dictation.setup.key_hint" | "dictation.setup.key_waiting" | "dictation.setup.key_press" | "dictation.setup.key_change" | "dictation.setup.key_reset" | "dictation.setup.key_refused.plain" | "dictation.setup.key_refused.taken" | "dictation.setup.title" | "dictation.setup.intro" | "dictation.setup.install" | "dictation.setup.not_offered" | "dictation.setup.model" | "dictation.setup.model_load_label" | "dictation.setup.model_hint.turbo_q5" | "dictation.setup.model_hint.turbo_q8" | "dictation.setup.model_installed" | "dictation.setup.model_remove_label" | "dictation.setup.model_load" | "dictation.setup.model_loading" | "dictation.setup.model_checking" | "dictation.setup.model_remove" | "dictation.setup.model_ready" | "dictation.setup.device_title" | "dictation.setup.device.npu" | "dictation.setup.device.graphics" | "dictation.setup.device.cpu" | "dictation.setup.device.unknown" | "dictation.setup.npu_unused" | "dictation.setup.release_title" | "dictation.setup.release_hint" | "dictation.setup.release.never" | "dictation.setup.release.one_minute" | "dictation.setup.release.ten_minutes" | "dictation.setup.release.one_hour" | "dictation.setup.error.no_loader" | "dictation.setup.error.damaged" | "dictation.setup.error.model" | "dictation.setup.error.release" | "dictation.setup.error.setup" | "console.composer.stop" | "console.composer.stop_label" | "console.background.title" | "console.background.stop" | "console.tool.stop_task" | "timeline.title.all" | 
+"favorites.kept" | "favorites.search" | "favorites.count" | "favorites.this_session" | "favorites.empty" | "favorites.empty_session" | "favorites.no_match" | "favorites.show" | "favorites.remove" | "favorites.confirm" | "favorites.error.storage" | "favorites.error.project_gone" | "favorites.error.conversation_gone" | "favorites.error.running_outside" | "dictation.setup.send_title" | "dictation.setup.send_hint" | "dictation.setup.key_title" | "dictation.setup.key_hint" | "dictation.setup.key_waiting" | "dictation.setup.key_press" | "dictation.setup.key_change" | "dictation.setup.key_reset" | "dictation.setup.key_refused.plain" | "dictation.setup.key_refused.taken" | "dictation.setup.title" | "dictation.setup.intro" | "dictation.setup.install" | "dictation.setup.not_offered" | "dictation.setup.model" | "dictation.setup.model_load_label" | "dictation.setup.model_hint.turbo_q5" | "dictation.setup.model_hint.turbo_q8" | "dictation.setup.model_installed" | "dictation.setup.model_remove_label" | "dictation.setup.model_load" | "dictation.setup.model_loading" | "dictation.setup.model_checking" | "dictation.setup.model_remove" | "dictation.setup.model_ready" | "dictation.setup.device_title" | "dictation.setup.device.npu" | "dictation.setup.device.graphics" | "dictation.setup.device.cpu" | "dictation.setup.device.unknown" | "dictation.setup.npu_unused" | "dictation.setup.release_title" | "dictation.setup.release_hint" | "dictation.setup.release.never" | "dictation.setup.release.one_minute" | "dictation.setup.release.ten_minutes" | "dictation.setup.release.one_hour" | "dictation.setup.error.no_loader" | "dictation.setup.error.damaged" | "dictation.setup.error.model" | "dictation.setup.error.release" | "dictation.setup.error.setup" | "console.composer.stop" | "console.composer.stop_label" | "background.title" | 
+/**  Takes `{description}`. */
+"background.stop" | 
+/**  Takes `{count}`. The counts stand on the button, one text for one and one for more (spec 0033, HZ2). */
+"background.shells.one" | 
+/**  Takes `{count}`. */
+"background.shells.many" | 
+/**  Takes `{count}`. */
+"background.agents.one" | 
+/**  Takes `{count}`. */
+"background.agents.many" | 
+/**  Takes `{count}`. */
+"background.workflows.one" | 
+/**  Takes `{count}`. */
+"background.workflows.many" | 
+/**  Takes `{count}`. */
+"background.others.one" | 
+/**  Takes `{count}`. */
+"background.others.many" | 
+/**  The heading of a kind in the list (spec 0033, HL2). */
+"background.group.shells" | "background.group.agents" | "background.group.workflows" | "background.group.others" | 
+/**  Takes `{done}` and `{all}`. */
+"background.workflow_done" | "console.tool.stop_task" | "timeline.title.all" | 
 /**  Takes `{title}`. */
 "stashes.origin" | "timeline.search" | "timeline.no_match" | 
 /**  Takes `{shown}` and `{total}`. */
@@ -2974,11 +2996,7 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "console.templates.new_name" | "console.templates.save" | "console.templates.save_hint" | "console.templates.rename_done" | "console.templates.error.blank_name" | 
 /**  Takes `{most}`. */
-"console.templates.error.name_too_long" | "console.templates.error.blank_text" | "console.templates.error.name_taken" | "console.templates.error.storage" | "console.quick.title" | "console.quick.continue" | "console.quick.stop" | "console.quick.explain" | 
-/**  Takes `{number}`. */
-"console.quick.key" | 
-/**  Takes `{answer}` and `{number}`. */
-"console.quick.send" | 
+"console.templates.error.name_too_long" | "console.templates.error.blank_text" | "console.templates.error.name_taken" | "console.templates.error.storage" | 
 /**  Takes `{number}` and `{lines}` and `{characters}`. */
 "console.paste.placeholder" | 
 /**  Takes `{number}`. */

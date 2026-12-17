@@ -37,8 +37,8 @@
   import QuestionRequest from './QuestionRequest.svelte';
   import QueuedEditor from './QueuedEditor.svelte';
   import QueuedMessages from './QueuedMessages.svelte';
-  import QuickAnswers from './QuickAnswers.svelte';
   import TurnActivity from './TurnActivity.svelte';
+  import BackgroundCounter from './BackgroundCounter.svelte';
   import { clearMarks, firstMatchInView, firstPlace, markHits } from './searchMarks';
   import SessionDetailsBar from './SessionDetailsBar.svelte';
   import { findMatches, matchWithExcerpt } from './sessionSearch';
@@ -907,50 +907,28 @@
             </svg>
           </button>
         {/if}
-        {#if session && session.background.length > 0}
-          <ul class="background" aria-label={t('console.background.title')}>
-            <li class="heading" aria-hidden="true">{t('console.background.title')}</li>
-            {#each session.background as task (task.id)}
-              {@const call = sessions.callOfTask(task)}
-              <li class="task">
-                <span class="pulse" aria-hidden="true"></span>
-                {#if call !== null}
-                  <!-- A subagent: a click shows what it is doing. -->
-                  <button
-                    type="button"
-                    class="what open"
-                    title={t('console.tool.open', { name: task.description })}
-                    onclick={() => sessions.showToolCall(call)}
-                  >
-                    {task.description}
-                  </button>
-                {:else}
-                  <span class="what">{task.description}</span>
-                {/if}
-                <button
-                  type="button"
-                  class="stop-task"
-                  aria-label={t('console.background.stop', { description: task.description })}
-                  title={t('console.background.stop', { description: task.description })}
-                  onclick={() => void sessions.stopTask(task.id)}
-                >
-                  <span class="square" aria-hidden="true"></span>
-                </button>
-              </li>
-            {/each}
-          </ul>
-        {/if}
-        {#if session?.state === 'working'}
-          <TurnActivity
-            conversation={sessions.conversation}
-            tokens={session.turnTokens}
-            {locale}
-            {t}
-          />
-        {/if}
-        <!-- Only together with what Claude Code suggests: then the turn is one to answer. -->
-        {#if session?.state === 'yourTurn' && session.suggestion !== null}
-          <QuickAnswers {t} onSend={(answer) => void run(answer)} />
+        {#if session?.state === 'working' || (session && session.background.length > 0)}
+          <!-- Left what Claude does in the turn, right the work beside it (spec 0033). -->
+          <div class="at-work">
+            {#if session.state === 'working'}
+              <TurnActivity
+                conversation={sessions.conversation}
+                tokens={session.turnTokens}
+                {locale}
+                {t}
+              />
+            {/if}
+            {#if session.background.length > 0}
+              <BackgroundCounter
+                tasks={session.background}
+                conversation={sessions.conversation}
+                {t}
+                since={(task) => sessions.taskSince(session.id, task.id)}
+                onShow={(id) => sessions.showToolCall(id)}
+                onStop={(id) => void sessions.stopTask(id)}
+              />
+            {/if}
+          </div>
         {/if}
         <div
           class="card"
@@ -1371,100 +1349,12 @@
     color: var(--color-text-faint);
   }
 
-  .background {
+  .at-work {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px 8px;
+    gap: 12px;
     align-items: center;
+    min-height: 28px;
     margin: 0 0 8px;
-    padding: 0;
-    font-size: 12px;
-    list-style: none;
-  }
-
-  .background .heading {
-    color: var(--color-text-muted);
-  }
-
-  .background .task {
-    display: inline-flex;
-    gap: 7px;
-    align-items: center;
-    max-width: 100%;
-    padding: 3px 4px 3px 10px;
-    overflow: hidden;
-    color: var(--color-text-normal);
-    white-space: nowrap;
-    border: 1px solid color-mix(in srgb, var(--color-signal-background) 55%, transparent);
-    border-radius: 999px;
-  }
-
-  .background .what {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .background .open {
-    padding: 0;
-    font: inherit;
-    color: inherit;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .background .open:hover,
-  .background .open:focus-visible {
-    color: var(--color-text-strong);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  /* Stops this one piece of work; the turn goes on. */
-  .stop-task {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 18px;
-    height: 18px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 0;
-    border-radius: 50%;
-    cursor: pointer;
-    transition:
-      color 150ms,
-      background 150ms;
-  }
-
-  .stop-task:hover,
-  .stop-task:focus-visible {
-    color: var(--color-feedback-error);
-    background: color-mix(in srgb, var(--color-feedback-error) 18%, transparent);
-  }
-
-  .stop-task .square {
-    width: 7px;
-    height: 7px;
-    background: currentColor;
-    border-radius: 1.5px;
-  }
-
-  .pulse {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    background: var(--color-signal-background);
-    border-radius: 50%;
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    50% {
-      opacity: 0.35;
-    }
   }
 
   .stop {
@@ -1480,12 +1370,6 @@
     height: 9px;
     background: currentColor;
     border-radius: 2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pulse {
-      animation: none;
-    }
   }
 
   .toolbar {

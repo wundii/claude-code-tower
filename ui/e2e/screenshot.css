@@ -9,3 +9,8 @@
 .sent-by time {
   visibility: hidden;
 }
+
+/* How long work runs in the background: counted from when the test opened the window. */
+.background .runtime {
+  visibility: hidden;
+}

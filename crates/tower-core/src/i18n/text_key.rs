@@ -718,10 +718,47 @@ pub enum TextKey {
     ConsoleComposerStop,
     #[serde(rename = "console.composer.stop_label")]
     ConsoleComposerStopLabel,
-    #[serde(rename = "console.background.title")]
-    ConsoleBackgroundTitle,
-    #[serde(rename = "console.background.stop")]
-    ConsoleBackgroundStop,
+    #[serde(rename = "background.title")]
+    BackgroundTitle,
+    /// Takes `{description}`.
+    #[serde(rename = "background.stop")]
+    BackgroundStop,
+    /// Takes `{count}`. The counts stand on the button, one text for one and one for more (spec 0033, HZ2).
+    #[serde(rename = "background.shells.one")]
+    BackgroundShellsOne,
+    /// Takes `{count}`.
+    #[serde(rename = "background.shells.many")]
+    BackgroundShellsMany,
+    /// Takes `{count}`.
+    #[serde(rename = "background.agents.one")]
+    BackgroundAgentsOne,
+    /// Takes `{count}`.
+    #[serde(rename = "background.agents.many")]
+    BackgroundAgentsMany,
+    /// Takes `{count}`.
+    #[serde(rename = "background.workflows.one")]
+    BackgroundWorkflowsOne,
+    /// Takes `{count}`.
+    #[serde(rename = "background.workflows.many")]
+    BackgroundWorkflowsMany,
+    /// Takes `{count}`.
+    #[serde(rename = "background.others.one")]
+    BackgroundOthersOne,
+    /// Takes `{count}`.
+    #[serde(rename = "background.others.many")]
+    BackgroundOthersMany,
+    /// The heading of a kind in the list (spec 0033, HL2).
+    #[serde(rename = "background.group.shells")]
+    BackgroundGroupShells,
+    #[serde(rename = "background.group.agents")]
+    BackgroundGroupAgents,
+    #[serde(rename = "background.group.workflows")]
+    BackgroundGroupWorkflows,
+    #[serde(rename = "background.group.others")]
+    BackgroundGroupOthers,
+    /// Takes `{done}` and `{all}`.
+    #[serde(rename = "background.workflow_done")]
+    BackgroundWorkflowDone,
     #[serde(rename = "console.tool.stop_task")]
     ConsoleToolStopTask,
     #[serde(rename = "timeline.title.all")]
@@ -1353,20 +1390,6 @@ pub enum TextKey {
     ConsoleTemplatesErrorNameTaken,
     #[serde(rename = "console.templates.error.storage")]
     ConsoleTemplatesErrorStorage,
-    #[serde(rename = "console.quick.title")]
-    ConsoleQuickTitle,
-    #[serde(rename = "console.quick.continue")]
-    ConsoleQuickContinue,
-    #[serde(rename = "console.quick.stop")]
-    ConsoleQuickStop,
-    #[serde(rename = "console.quick.explain")]
-    ConsoleQuickExplain,
-    /// Takes `{number}`.
-    #[serde(rename = "console.quick.key")]
-    ConsoleQuickKey,
-    /// Takes `{answer}` and `{number}`.
-    #[serde(rename = "console.quick.send")]
-    ConsoleQuickSend,
     /// Takes `{number}` and `{lines}` and `{characters}`.
     #[serde(rename = "console.paste.placeholder")]
     ConsolePastePlaceholder,
@@ -1769,7 +1792,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 787] = [
+    pub const ALL: [TextKey; 794] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2088,8 +2111,21 @@ impl TextKey {
         TextKey::DictationSetupErrorSetup,
         TextKey::ConsoleComposerStop,
         TextKey::ConsoleComposerStopLabel,
-        TextKey::ConsoleBackgroundTitle,
-        TextKey::ConsoleBackgroundStop,
+        TextKey::BackgroundTitle,
+        TextKey::BackgroundStop,
+        TextKey::BackgroundShellsOne,
+        TextKey::BackgroundShellsMany,
+        TextKey::BackgroundAgentsOne,
+        TextKey::BackgroundAgentsMany,
+        TextKey::BackgroundWorkflowsOne,
+        TextKey::BackgroundWorkflowsMany,
+        TextKey::BackgroundOthersOne,
+        TextKey::BackgroundOthersMany,
+        TextKey::BackgroundGroupShells,
+        TextKey::BackgroundGroupAgents,
+        TextKey::BackgroundGroupWorkflows,
+        TextKey::BackgroundGroupOthers,
+        TextKey::BackgroundWorkflowDone,
         TextKey::ConsoleToolStopTask,
         TextKey::TimelineTitleAll,
         TextKey::StashesOrigin,
@@ -2382,12 +2418,6 @@ impl TextKey {
         TextKey::ConsoleTemplatesErrorBlankText,
         TextKey::ConsoleTemplatesErrorNameTaken,
         TextKey::ConsoleTemplatesErrorStorage,
-        TextKey::ConsoleQuickTitle,
-        TextKey::ConsoleQuickContinue,
-        TextKey::ConsoleQuickStop,
-        TextKey::ConsoleQuickExplain,
-        TextKey::ConsoleQuickKey,
-        TextKey::ConsoleQuickSend,
         TextKey::ConsolePastePlaceholder,
         TextKey::ConsolePasteChip,
         TextKey::ConsolePasteShow,
@@ -2883,8 +2913,21 @@ impl TextKey {
             TextKey::DictationSetupErrorSetup => "dictation.setup.error.setup",
             TextKey::ConsoleComposerStop => "console.composer.stop",
             TextKey::ConsoleComposerStopLabel => "console.composer.stop_label",
-            TextKey::ConsoleBackgroundTitle => "console.background.title",
-            TextKey::ConsoleBackgroundStop => "console.background.stop",
+            TextKey::BackgroundTitle => "background.title",
+            TextKey::BackgroundStop => "background.stop",
+            TextKey::BackgroundShellsOne => "background.shells.one",
+            TextKey::BackgroundShellsMany => "background.shells.many",
+            TextKey::BackgroundAgentsOne => "background.agents.one",
+            TextKey::BackgroundAgentsMany => "background.agents.many",
+            TextKey::BackgroundWorkflowsOne => "background.workflows.one",
+            TextKey::BackgroundWorkflowsMany => "background.workflows.many",
+            TextKey::BackgroundOthersOne => "background.others.one",
+            TextKey::BackgroundOthersMany => "background.others.many",
+            TextKey::BackgroundGroupShells => "background.group.shells",
+            TextKey::BackgroundGroupAgents => "background.group.agents",
+            TextKey::BackgroundGroupWorkflows => "background.group.workflows",
+            TextKey::BackgroundGroupOthers => "background.group.others",
+            TextKey::BackgroundWorkflowDone => "background.workflow_done",
             TextKey::ConsoleToolStopTask => "console.tool.stop_task",
             TextKey::TimelineTitleAll => "timeline.title.all",
             TextKey::StashesOrigin => "stashes.origin",
@@ -3177,12 +3220,6 @@ impl TextKey {
             TextKey::ConsoleTemplatesErrorBlankText => "console.templates.error.blank_text",
             TextKey::ConsoleTemplatesErrorNameTaken => "console.templates.error.name_taken",
             TextKey::ConsoleTemplatesErrorStorage => "console.templates.error.storage",
-            TextKey::ConsoleQuickTitle => "console.quick.title",
-            TextKey::ConsoleQuickContinue => "console.quick.continue",
-            TextKey::ConsoleQuickStop => "console.quick.stop",
-            TextKey::ConsoleQuickExplain => "console.quick.explain",
-            TextKey::ConsoleQuickKey => "console.quick.key",
-            TextKey::ConsoleQuickSend => "console.quick.send",
             TextKey::ConsolePastePlaceholder => "console.paste.placeholder",
             TextKey::ConsolePasteChip => "console.paste.chip",
             TextKey::ConsolePasteShow => "console.paste.show",

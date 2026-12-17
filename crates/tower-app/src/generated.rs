@@ -352,7 +352,7 @@ fn example_sessions_play(core: &Core, claude: &FakeClaude) {
         "modelUsage": {"claude-fable-5-2": {"contextWindow": 200_000}}})
         .to_string(),
     );
-    // After the turn Claude Code suggests the next message: with it the quick answers show.
+    // After the turn Claude Code suggests the next message: it stands grey in the empty field.
     claude.print(
         &json!({"type": "prompt_suggestion", "suggestion": "Starte die App mit make dev"})
             .to_string(),

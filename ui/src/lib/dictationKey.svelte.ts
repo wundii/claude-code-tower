@@ -67,8 +67,6 @@ export function refusalOf(shortcut: Shortcut): ShortcutRefusal | null {
   const { code, label, control, alt, meta } = shortcut;
   if (TAKEN_CODES.test(code)) return 'taken';
   if (control && TAKEN_WITH_CONTROL.includes(label)) return 'taken';
-  // The quick answers
-  if (alt && /^Digit\d$/.test(code)) return 'taken';
 
   const writesNothing = /^F\d+$/.test(code);
   return control || alt || meta || writesNothing ? null : 'plain';

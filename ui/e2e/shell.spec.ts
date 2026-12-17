@@ -334,8 +334,34 @@ test('a working session shows its background work and can be stopped', async ({ 
   await page.goto('/');
   await page.getByText('Schreib Tests für die Projektliste').first().click();
 
-  await expect(page.getByText('make test im Hintergrund')).toBeVisible();
+  const counter = page.getByRole('button', { name: /Im Hintergrund/ });
+  await expect(counter).toContainText('1 Shell');
   await expect(page).toHaveScreenshot('background-and-stop.png');
+
+  await counter.click();
+  await page.getByRole('button', { name: '„make test im Hintergrund“ stoppen' }).click();
+  await expect(counter).toHaveCount(0);
+});
+
+test('much work in the background is counted on one button and listed on a click', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Lass einiges im Hintergrund laufen');
+  await field.press('Enter');
+
+  const counter = page.getByRole('button', { name: /Im Hintergrund/ });
+  await expect(counter).toContainText('2 Shells');
+  await expect(counter).toContainText('2 Agenten');
+  await expect(counter).toContainText('1 Workflow');
+  await expect(page).toHaveScreenshot('background-many.png');
+
+  await counter.click();
+  const list = page.getByRole('dialog', { name: 'Im Hintergrund' });
+  await expect(list.getByText('5 von 7 · Phase 2 · Abgleichen')).toBeVisible();
+  await expect(page).toHaveScreenshot('background-list.png');
 });
 
 test('the timeline of all projects names the project of each change', async ({ page }) => {
