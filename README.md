@@ -11,13 +11,13 @@ Tower ersetzt Claude Code nicht. Es startet und steuert das Claude Code, das auf
 - **Projekte und Sessions in einer Seitenleiste.** Ein Projekt ist ein Ordner, darunter stehen seine Sessions mit ihrem Zustand: arbeitet, du bist dran, braucht dich, ruht. Sessions lassen sich umbenennen, anpinnen und stummschalten, ein Suchfeld filtert beides.
 - **Neue Session oder eine frühere fortsetzen.** Der Dialog zeigt die fortsetzbaren Sessions des Ordners mit Titel, letzter Aktivität und letzter Nachricht.
 - **Übersicht je Projekt.** Ein Klick auf den Namen eines Projekts zeigt seine Sessions als Karten, dazu Branch, Stashes, letzte Änderungen und fortsetzbare Sessions.
-- **Die Unterhaltung, sauber gezeichnet.** Antworten laufen sichtbar ein, Markdown und Code stehen als Blöcke mit Kopier-Knopf, Werkzeugaufrufe als eine Zeile, deren Einzelheiten ein Klick zeigt.
+- **Die Unterhaltung, sauber gezeichnet.** Antworten laufen sichtbar ein, Markdown und Code stehen als Blöcke mit Kopier-Knopf, Werkzeugaufrufe als eine Zeile, deren Einzelheiten ein Klick zeigt. Jede Antwort lässt sich als Markdown kopieren.
 - **Bilder direkt in der Unterhaltung.** Liest, schreibt oder ändert Claude ein Bild, steht es unter der Zeile des Aufrufs, ein geändertes SVG vorher und nachher nebeneinander. Ein Klick öffnet es im Betrachter.
 - **PDFs samt Inhalt.** Liest Claude ein PDF, steht es mit seinen ersten Seiten in der Unterhaltung. Der Betrachter zeigt alle Seiten mit Zoom und markierbarem Text, dazu die Dateien, die im PDF stecken, etwa die XML einer E-Rechnung: zum Ansehen, Speichern oder Öffnen.
 - **Was Bash geändert hat.** Legt ein Befehl Dateien an, ändert oder löscht er welche, hängt ihr Diff direkt unter seiner Zeile. In den Einstellungen lässt sich das abschalten.
 - **Rückfragen zum Anklicken.** Berechtigungen erlaubst oder lehnst du mit einem Klick ab, Fragen mit Optionen beantwortest du über Knöpfe und Checkboxen.
 - **Ein Eingabefeld, das mitdenkt.** Was Claude Code als nächste Nachricht vorschlägt, steht grau im leeren Feld (Tab übernimmt). Dazu Schnellantworten auf Alt+1 bis Alt+3, frühere Eingaben mit den Pfeiltasten, eigene Vorlagen, Bilder aus der Zwischenablage und Dateien per Drag-and-drop. Was du schreibst, während Claude arbeitet, wartet; die wartenden Nachrichten lassen sich umstellen und samt Bildern und eingefügten Texten bearbeiten.
-- **Diktieren.** Strg+Leertaste halten und sprechen, der Text steht im Eingabefeld oder geht auf Wunsch gleich an Claude. Erkannt wird auf deinem Rechner, Aufnahmen verlassen ihn nicht.
+- **Diktieren.** Strg+Leertaste halten und sprechen, der Text steht im Eingabefeld oder geht auf Wunsch gleich an Claude. Ein leiser Ton sagt, wann Tower zuhört, und das Eingabefeld zeigt die Stimme als Welle. Erkannt wird auf deinem Rechner, Aufnahmen verlassen ihn nicht.
 - **Favoriten.** Ein Stern merkt eine Antwort, auch über das Ende der Session hinaus. Wiederzufinden in der Session und für alle Sessions im Menü.
 - **Dateien einer Session.** Was nicht committet ist, was die Session angelegt, bearbeitet, gelöscht oder gelesen hat und was sich seit dem Abzweigen des Branches geändert hat, als Baum, mit Diff und „Änderung verwerfen“.
 - **Git-Log.** Branches, Tags und der Verlauf als Graph, jeder Commit mit seinen Dateien und Diffs, dazu Suche und Filter. Holen, pullen und pushen geht auch; Tower pullt nur ohne Merge und zeigt vor jedem Push, was hinausgeht.
@@ -33,7 +33,7 @@ Tower ersetzt Claude Code nicht. Es startet und steuert das Claude Code, das auf
 
 ![Ein PDF im Betrachter: links die Seiten klein, in der Mitte die Rechnung, rechts die eingebetteten Dateien](assets/readme/pdf.png)
 
-![Diktieren: Das Eingabefeld ist hervorgehoben, darüber stehen Pegel und Dauer der Aufnahme](assets/readme/dictation.png)
+![Diktieren: Der Rahmen des Eingabefelds leuchtet, unten im Feld läuft die Stimme als Welle, daneben die Dauer der Aufnahme](assets/readme/dictation.png)
 
 ![Eine Frage von Claude mit Optionen: eine Auswahl mit Knöpfen, eine mit Checkboxen](assets/readme/question.png)
 
