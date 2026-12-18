@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { createExampleBridge, type Bridge } from './bridge';
+import { createExampleBridge, type Bridge, type MergeRequestMark } from './bridge';
+import { EXAMPLE_FORGE_PROJECT } from './bridge/exampleMergeRequests';
 import GitLog from './GitLog.svelte';
 import { GitLogState } from './gitLog.svelte';
 import { commitTime } from './gitTime';
@@ -23,7 +24,7 @@ function remoteOf(
   });
 }
 
-async function show() {
+async function show(requests: MergeRequestMark[] = [], onOpenReview = vi.fn()) {
   const bridge = createExampleBridge();
   const { texts } = await bridge.loadAppShell();
   const t = createTranslate(texts);
@@ -32,7 +33,7 @@ async function show() {
   const onOpenFile = vi.fn();
   const toast = vi.fn();
   const remote = remoteOf(bridge, log, toast, t);
-  render(GitLog, { props: { log, remote, locale: 'de', t, onOpenFile } });
+  render(GitLog, { props: { log, remote, locale: 'de', t, onOpenFile, requests, onOpenReview } });
 
   return {
     bridge,
@@ -298,5 +299,22 @@ describe('commitTime', () => {
 
     expect(commitTime(at.getTime() / 1000, 'de', new Date(2026, 11, 5, 18))).toBe('16:20');
     expect(commitTime(at.getTime() / 1000, 'de', new Date(2026, 11, 6))).toBe('05.12.2026, 16:20');
+  });
+
+  it('marks open merge requests and shows a card at their commit', async () => {
+    const marks = await createExampleBridge().mergeRequestMarks(EXAMPLE_FORGE_PROJECT);
+    const onOpenReview = vi.fn();
+    const { history, detail, log, t } = await show(marks, onOpenReview);
+
+    const pdf = marks.find((mark) => mark.number === 482)!;
+    const row = within(history).getAllByText('!482')[0]!.closest('[role="option"]')!;
+    expect(row.querySelector('.mark.request.reviewer')).toBeTruthy();
+
+    log.pick(pdf.head, 'alone');
+    const card = await detail.findByRole('group', {
+      name: t('mr.card.label', { reference: '!482' }),
+    });
+    await fireEvent.click(within(card).getByRole('button', { name: t('mr.card.open') }));
+    expect(onOpenReview).toHaveBeenCalledWith(482);
   });
 });

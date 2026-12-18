@@ -1073,6 +1073,22 @@ fn generated_example_git_log_is_up_to_date() {
 }
 
 #[test]
+fn generated_example_merge_requests_are_up_to_date() {
+    assert_up_to_date(
+        "example-merge-requests.json",
+        &pretty_json(&crate::example_merge_requests::example_merge_requests()),
+    );
+}
+
+#[test]
+fn generated_example_merge_request_review_is_up_to_date() {
+    assert_up_to_date(
+        "example-merge-request-review.json",
+        &pretty_json(&crate::example_merge_requests::example_merge_request_review()),
+    );
+}
+
+#[test]
 fn generated_example_workflow_is_up_to_date() {
     assert_up_to_date(
         "example-workflow.json",

@@ -29,6 +29,65 @@ export const commands = {
 	/**  Takes the account out of Tower. Its folder is not touched. */
 	removeAccount: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("remove_account", { name }, options),
 	/**
+	 *  Every GitLab and GitHub of the projects, with whom Tower is signed in as there. Asks the
+	 *  hosts it does not know yet.
+	 */
+	listForgeLogins: (options?: InvokeOptions) => __TAURI_INVOKE<ForgeLogin_Serialize[]>("list_forge_logins", undefined, options),
+	/**  Signs in at the instance anew, over ssh or with `gh`. */
+	forgeSignIn: (host: string, options?: InvokeOptions) => __TAURI_INVOKE<ForgeLogin_Serialize>("forge_sign_in", { host }, options),
+	/**  Signs in at the instance with a token the user pasted. */
+	forgeSignInWithToken: (host: string, token: string, options?: InvokeOptions) => __TAURI_INVOKE<ForgeLogin_Serialize>("forge_sign_in_with_token", { host, token }, options),
+	/**  Forgets the token of the instance. */
+	forgeSignOut: (host: string, options?: InvokeOptions) => __TAURI_INVOKE<ForgeLogin_Serialize>("forge_sign_out", { host }, options),
+	/**  Opens the page of the instance where a token is made, in the browser. */
+	openForgeTokenPage: (host: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_forge_token_page", { host }, options),
+	/**
+	 *  What the button for merge requests in the title bar shows; `None` if the project lives on
+	 *  neither GitLab nor GitHub.
+	 */
+	mergeRequestBadge: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestBadge | null>("merge_request_badge", { projectPath }, options),
+	/**  The merge requests of the project, filtered and searched. Fetches them the first time. */
+	mergeRequests: (projectPath: string, filter: MergeRequestFilter_Deserialize | null, text: string, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestList_Serialize>("merge_requests", { projectPath, filter, text }, options),
+	/**  Fetches the merge requests of the project anew, after "fetch all" with their commits. */
+	fetchMergeRequests: (projectPath: string, withCommits: boolean, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestList_Serialize>("fetch_merge_requests", { projectPath, withCommits }, options),
+	/**  The review of one merge request: overview, files and commits. */
+	mergeRequestReview: (projectPath: string, number: number, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("merge_request_review", { projectPath, number }, options),
+	/**
+	 *  The diff of one file of a review over the whole file, with the lines that came since
+	 *  the head the user last reviewed.
+	 */
+	mergeRequestDiff: (projectPath: string, base: string, head: string, path: string, oldPath: string | null, ignoreBlanks: boolean, reviewed: string | null, options?: InvokeOptions) => __TAURI_INVOKE<ReviewDiff_Serialize | null>("merge_request_diff", { projectPath, base, head, path, oldPath, ignoreBlanks, reviewed }, options),
+	/**  The changes of one commit of a merge request. */
+	mergeRequestCommit: (projectPath: string, id: string, options?: InvokeOptions) => __TAURI_INVOKE<CommitChanges_Serialize | null>("merge_request_commit", { projectPath, id }, options),
+	/**  The open merge requests as the Git log marks them, from what was fetched last. */
+	mergeRequestMarks: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestMark_Serialize[]>("merge_request_marks", { projectPath }, options),
+	/**  Marks a file of a review as seen or not; returns the review as it is then. */
+	setReviewFileSeen: (projectPath: string, number: number, path: string, seen: boolean, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("set_review_file_seen", { projectPath, number, path, seen }, options),
+	/**  Puts a comment into the draft of a review or changes it; without text it is taken out. */
+	saveDraftComment: (projectPath: string, number: number, comment: DraftComment_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("save_draft_comment", { projectPath, number, comment }, options),
+	/**  Takes a comment out of the draft of a review. */
+	deleteDraftComment: (projectPath: string, number: number, id: string, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("delete_draft_comment", { projectPath, number, id }, options),
+	/**  Sends the draft of a review to GitLab or GitHub, all comments at once. */
+	sendDraft: (projectPath: string, number: number, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("send_draft", { projectPath, number }, options),
+	/**  Sends one comment at once, from the draft or new. */
+	sendComment: (projectPath: string, number: number, comment: DraftComment_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("send_comment", { projectPath, number, comment }, options),
+	/**  Answers in a discussion of a merge request. */
+	replyToDiscussion: (projectPath: string, number: number, discussion: string, body: string, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("reply_to_discussion", { projectPath, number, discussion, body }, options),
+	/**  Marks a discussion of a merge request as done or opens it again. */
+	resolveDiscussion: (projectPath: string, number: number, discussion: string, resolved: boolean, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("resolve_discussion", { projectPath, number, discussion, resolved }, options),
+	/**  The members of the project whose name holds the search, to pick reviewers. */
+	mergeRequestMembers: (projectPath: string, search: string, options?: InvokeOptions) => __TAURI_INVOKE<ForgeUser_Serialize[]>("merge_request_members", { projectPath, search }, options),
+	/**  Makes these users the reviewers of a merge request. */
+	setMergeRequestReviewers: (projectPath: string, number: number, reviewers: string[], options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("set_merge_request_reviewers", { projectPath, number, reviewers }, options),
+	/**  Approves a merge request with a comment and, if wanted, the draft. */
+	approveMergeRequest: (projectPath: string, number: number, comment: string, resolve: boolean, withDraft: boolean, options?: InvokeOptions) => __TAURI_INVOKE<ApproveResult_Serialize>("approve_merge_request", { projectPath, number, comment, resolve, withDraft }, options),
+	/**  Takes the user's approve of a merge request back. */
+	unapproveMergeRequest: (projectPath: string, number: number, options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestReview_Serialize>("unapprove_merge_request", { projectPath, number }, options),
+	/**  Where Jira is, to link tickets. */
+	jiraAddress: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("jira_address", undefined, options),
+	/**  Sets where Jira is; an empty text forgets it. */
+	setJiraAddress: (address: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("set_jira_address", { address }, options),
+	/**
 	 *  The earlier sessions of the project folder that can be taken up again, the most recent
 	 *  first.
 	 */
@@ -36,10 +95,11 @@ export const commands = {
 	/**  All sessions, in the order they were opened. */
 	listSessions: (options?: InvokeOptions) => __TAURI_INVOKE<Session_Serialize[]>("list_sessions", undefined, options),
 	/**
-	 *  Opens a session that begins empty in the project folder, on the given account. Without
-	 *  one it runs on the account of Claude Code's own folder.
+	 *  Opens a session that begins empty in the project folder, on the given account and with the
+	 *  chosen model. Without an account it runs on the account of Claude Code's own folder,
+	 *  without a model Claude Code's settings decide.
 	 */
-	startFreshSession: (projectPath: string, account: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Session_Serialize>("start_fresh_session", { projectPath, account }, options),
+	startFreshSession: (projectPath: string, account: string | null, model: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Session_Serialize>("start_fresh_session", { projectPath, account, model }, options),
 	/**
 	 *  Opens an earlier session of the project folder on the given account, with its
 	 *  conversation so far.
@@ -416,6 +476,38 @@ export type AppShell = {
 	permissionModes: PermissionMode[],
 };
 
+/**  A part of an approve that failed (A6); the others stay done. */
+export type ApproveFailure = {
+	step: ApproveStep,
+	error: ForgeError,
+};
+
+/**  How an approve went (A6): the review as it is then, and the parts that failed. */
+export type ApproveResult = ApproveResult_Serialize | ApproveResult_Deserialize;
+
+/**  How an approve went (A6): the review as it is then, and the parts that failed. */
+export type ApproveResult_Deserialize = {
+	review: MergeRequestReview_Deserialize,
+	failures: ApproveFailure[],
+};
+
+/**  How an approve went (A6): the review as it is then, and the parts that failed. */
+export type ApproveResult_Serialize = {
+	review: MergeRequestReview_Serialize,
+	failures: ApproveFailure[],
+};
+
+/**  The parts of an approve, in the order they are done (A4). */
+export type ApproveStep = 
+/**  Sending the comments of the draft. */
+"draft" | 
+/**  Writing the comment of the approve. */
+"comment" | 
+/**  Marking that comment as done. */
+"resolve" | 
+/**  The approve itself. */
+"approve";
+
 /**  Why an image cannot go along with a message. */
 export type AttachmentError = 
 /**  Claude Code takes no images of this kind. */
@@ -505,6 +597,13 @@ export type BrowserProfile = {
 	name: string,
 };
 
+/**  How large the changes of a merge request are (L1). */
+export type ChangeSize = {
+	added: number,
+	removed: number,
+	files: number,
+};
+
 export type ChangedFile = ChangedFile_Serialize | ChangedFile_Deserialize;
 
 export type ChangedFile_Deserialize = {
@@ -546,6 +645,56 @@ export type CheckedOut = {
 
 /**  An opaque colour, written `#rrggbb` in lower case. A value of this type is always valid. */
 export type Color = string;
+
+/**  Where a new comment stands: one line, or several from `start` to `line` (K1). */
+export type CommentPlace = CommentPlace_Serialize | CommentPlace_Deserialize;
+
+/**  Where a new comment stands: one line, or several from `start` to `line` (K1). */
+export type CommentPlace_Deserialize = {
+	/**  The file as it is in the new state. */
+	path: string,
+	/**  The file as it was, if it was renamed. */
+	oldPath: string,
+	/**  The last line the comment is about. */
+	line: LineRef_Deserialize,
+	/**  The first line, if the comment is about several. */
+	start?: LineRef_Deserialize | null,
+	/**  The states the lines count in: the start of the comparison and the head. */
+	base: string,
+	head: string,
+};
+
+/**  Where a new comment stands: one line, or several from `start` to `line` (K1). */
+export type CommentPlace_Serialize = {
+	/**  The file as it is in the new state. */
+	path: string,
+	/**  The file as it was, if it was renamed. */
+	oldPath: string,
+	/**  The last line the comment is about. */
+	line: LineRef_Serialize,
+	/**  The first line, if the comment is about several. */
+	start: LineRef_Serialize | null,
+	/**  The states the lines count in: the start of the comparison and the head. */
+	base: string,
+	head: string,
+};
+
+/**  The changes of one commit of a merge request (C2). */
+export type CommitChanges = CommitChanges_Serialize | CommitChanges_Deserialize;
+
+/**  The changes of one commit of a merge request (C2). */
+export type CommitChanges_Deserialize = {
+	/**  The commit before it, which its changes are compared against. */
+	parent: string,
+	files: ReviewFile_Deserialize[],
+};
+
+/**  The changes of one commit of a merge request (C2). */
+export type CommitChanges_Serialize = {
+	/**  The commit before it, which its changes are compared against. */
+	parent: string,
+	files: ReviewFile_Serialize[],
+};
 
 export type CommitDetail = CommitDetail_Serialize | CommitDetail_Deserialize;
 
@@ -730,10 +879,75 @@ export type DiscardError =
 /**  Git did not put the file back. */
 { kind: "gitFailed" };
 
+/**  A comment with its answers (I1 to I5). */
+export type Discussion = Discussion_Serialize | Discussion_Deserialize;
+
+/**  A comment with its answers (I1 to I5). */
+export type Discussion_Deserialize = {
+	id: string,
+	/**  It can be marked as done. */
+	resolvable: boolean,
+	resolved: boolean,
+	/**  `None` for a discussion about the merge request as a whole. */
+	position?: LinePosition_Deserialize | null,
+	notes: Note_Deserialize[],
+};
+
+/**  A comment with its answers (I1 to I5). */
+export type Discussion_Serialize = {
+	id: string,
+	/**  It can be marked as done. */
+	resolvable: boolean,
+	resolved: boolean,
+	/**  `None` for a discussion about the merge request as a whole. */
+	position: LinePosition_Serialize | null,
+	notes: Note_Serialize[],
+};
+
 /**  A domain whose links open in a profile of their own. It stands for its subdomains, too. */
 export type DomainProfile = {
 	domain: string,
 	profile: string,
+};
+
+/**  A comment in the user's draft (K3, K4), not yet sent. */
+export type DraftComment = DraftComment_Serialize | DraftComment_Deserialize;
+
+/**  A comment in the user's draft (K3, K4), not yet sent. */
+export type DraftComment_Deserialize = {
+	/**  Given by Tower; empty for a comment that is new. */
+	id: string,
+	/**  Markdown. */
+	body: string,
+	/**  `None` for a comment about the merge request as a whole. */
+	place?: CommentPlace_Deserialize | null,
+};
+
+/**  A comment in the user's draft (K3, K4), not yet sent. */
+export type DraftComment_Serialize = {
+	/**  Given by Tower; empty for a comment that is new. */
+	id: string,
+	/**  Markdown. */
+	body: string,
+	/**  `None` for a comment about the merge request as a whole. */
+	place: CommentPlace_Serialize | null,
+};
+
+/**  A comment of the draft, at the lines it has now (K5). */
+export type DraftInReview = DraftInReview_Serialize | DraftInReview_Deserialize;
+
+/**  A comment of the draft, at the lines it has now (K5). */
+export type DraftInReview_Deserialize = {
+	comment: DraftComment_Deserialize,
+	/**  Its lines are gone since it was written; its place is where it was written. */
+	gone: boolean,
+};
+
+/**  A comment of the draft, at the lines it has now (K5). */
+export type DraftInReview_Serialize = {
+	comment: DraftComment_Serialize,
+	/**  Its lines are gone since it was written; its place is where it was written. */
+	gone: boolean,
 };
 
 /**  The waiting message the user is writing anew. */
@@ -1106,6 +1320,69 @@ files: PdfFile[] } |
 /**  The file is no text, or it cannot be read. */
 { kind: "notText" };
 
+/**  Why something with GitLab or GitHub did not work (M1, M2). */
+export type ForgeError = 
+/**  The server did not answer. */
+{ kind: "offline"; host: string; details: string } | 
+/**
+ *  Tower is not signed in and cannot sign in by itself (Z3): the user pastes a token made
+ *  on this page.
+ */
+{ kind: "needsToken"; host: string; page: string } | 
+/**  The server did not take the token. */
+{ kind: "rejected"; host: string } | 
+/**  The server answered something Tower did not expect. */
+{ kind: "server"; host: string; status: number; details: string } | 
+/**  Tower knows no GitLab or GitHub by this name. */
+{ kind: "unknown"; host: string } | 
+/**  Tower's own file about the instances could not be written. */
+{ kind: "storage"; reason: string };
+
+/**  One server of GitLab or GitHub, like `gitlab.com` or a GitLab of one's own. */
+export type ForgeInstance = {
+	kind: ForgeKind,
+	host: string,
+};
+
+/**  The platform a project lives on. */
+export type ForgeKind = "gitLab" | "gitHub";
+
+/**  An instance with what Tower is there. */
+export type ForgeLogin = ForgeLogin_Serialize | ForgeLogin_Deserialize;
+
+/**  An instance with what Tower is there. */
+export type ForgeLogin_Deserialize = {
+	instance: ForgeInstance,
+	/**  `None` while Tower is not signed in there. */
+	signedIn?: SignedIn_Deserialize | null,
+};
+
+/**  An instance with what Tower is there. */
+export type ForgeLogin_Serialize = {
+	instance: ForgeInstance,
+	/**  `None` while Tower is not signed in there. */
+	signedIn: SignedIn_Serialize | null,
+};
+
+/**  Someone on GitLab or GitHub. */
+export type ForgeUser = ForgeUser_Serialize | ForgeUser_Deserialize;
+
+/**  Someone on GitLab or GitHub. */
+export type ForgeUser_Deserialize = {
+	/**  The user name, without `@`. */
+	user: string,
+	/**  The full name, if it is known. */
+	name?: string | null,
+};
+
+/**  Someone on GitLab or GitHub. */
+export type ForgeUser_Serialize = {
+	/**  The user name, without `@`. */
+	user: string,
+	/**  The full name, if it is known. */
+	name: string | null,
+};
+
 export type FoundFile = {
 	/**  From the project folder on. */
 	path: string,
@@ -1417,6 +1694,60 @@ export type Limit = {
 	resetsAtSeconds: number,
 };
 
+/**  Where in the changes a discussion stands. Lines count from 1. */
+export type LinePosition = LinePosition_Serialize | LinePosition_Deserialize;
+
+/**  Where in the changes a discussion stands. Lines count from 1. */
+export type LinePosition_Deserialize = {
+	/**  The file as it is in the new state. */
+	path: string,
+	/**  The file as it was, if it was renamed. */
+	oldPath: string,
+	/**  The line in the new state; `None` for a line that was removed. */
+	newLine?: number | null,
+	/**  The line in the old state; `None` for a line that was added. */
+	oldLine?: number | null,
+	/**  The first line of a comment on several lines, as `(old, new)`. */
+	start?: LineRef_Deserialize | null,
+	/**  The commit the comment was written on. */
+	head?: string | null,
+	/**  The commit its old lines count in, if the server says. */
+	base?: string | null,
+};
+
+/**  Where in the changes a discussion stands. Lines count from 1. */
+export type LinePosition_Serialize = {
+	/**  The file as it is in the new state. */
+	path: string,
+	/**  The file as it was, if it was renamed. */
+	oldPath: string,
+	/**  The line in the new state; `None` for a line that was removed. */
+	newLine: number | null,
+	/**  The line in the old state; `None` for a line that was added. */
+	oldLine: number | null,
+	/**  The first line of a comment on several lines, as `(old, new)`. */
+	start: LineRef_Serialize | null,
+	/**  The commit the comment was written on. */
+	head: string | null,
+	/**  The commit its old lines count in, if the server says. */
+	base: string | null,
+};
+
+/**  One line, by its number before and after. */
+export type LineRef = LineRef_Serialize | LineRef_Deserialize;
+
+/**  One line, by its number before and after. */
+export type LineRef_Deserialize = {
+	oldLine?: number | null,
+	newLine?: number | null,
+};
+
+/**  One line, by its number before and after. */
+export type LineRef_Serialize = {
+	oldLine: number | null,
+	newLine: number | null,
+};
+
 /**  What the user set for links, as it lies in its file. */
 export type LinkSettings = LinkSettings_Serialize | LinkSettings_Deserialize;
 
@@ -1463,6 +1794,298 @@ export type LinkSetup_Serialize = {
 /**  A language Tower has a catalog for. For the UI it is the two-letter language code. */
 export type Locale = "de" | "en";
 
+/**  How Tower got its token (Z6). */
+export type LoginWay = 
+/**  Over the ssh access the project has anyway (Z2). */
+"ssh" | 
+/**  From the GitHub command line `gh` (Z4). */
+"gh" | 
+/**  Pasted by the user (Z3). */
+"manual";
+
+/**  What the button in the title bar shows (O1). */
+export type MergeRequestBadge = {
+	kind: ForgeKind,
+	/**  How many merge requests wait for the user (L4), as of the last fetch. */
+	waiting: number,
+};
+
+/**  What the list is narrowed to (L3). Kept per project across a restart. */
+export type MergeRequestFilter = MergeRequestFilter_Serialize | MergeRequestFilter_Deserialize;
+
+/**  What the list is narrowed to (L3). Kept per project across a restart. */
+export type MergeRequestFilter_Deserialize = {
+	scope?: MergeRequestScope,
+	/**  Only those whose pipeline failed. */
+	failedPipeline?: boolean,
+	hideDrafts?: boolean,
+	/**  Only those of this author, by user name. */
+	author?: string | null,
+	label?: string | null,
+};
+
+/**  What the list is narrowed to (L3). Kept per project across a restart. */
+export type MergeRequestFilter_Serialize = {
+	scope: MergeRequestScope,
+	/**  Only those whose pipeline failed. */
+	failedPipeline: boolean,
+	hideDrafts: boolean,
+	/**  Only those of this author, by user name. */
+	author: string | null,
+	label: string | null,
+};
+
+/**  The list of a project (L1 to L5). */
+export type MergeRequestList = MergeRequestList_Serialize | MergeRequestList_Deserialize;
+
+/**  The list of a project (L1 to L5). */
+export type MergeRequestList_Deserialize = {
+	instance: ForgeInstance,
+	/**  Who the user is there; `None` while Tower is not signed in. */
+	me?: string | null,
+	/**  When the list was fetched, in seconds since 1970 (N3). `None` if never. */
+	fetchedSeconds?: number | null,
+	/**  The last fetch found no network; the list is the one fetched before (M3). */
+	offline: boolean,
+	filter: MergeRequestFilter_Deserialize,
+	/**  Those that wait for the user (L4), first. */
+	waiting: MergeRequestRow_Deserialize[],
+	others: MergeRequestRow_Deserialize[],
+	/**  How many there are without filter and search. */
+	total: number,
+	/**  Everyone who has an open merge request, to filter by. */
+	authors: ForgeUser_Deserialize[],
+	labels: string[],
+	/**
+	 *  What the fetch that made this list brought that is new for the user (N4). Empty if
+	 *  the list was not fetched just now.
+	 */
+	news: MergeRequestNews[],
+};
+
+/**  The list of a project (L1 to L5). */
+export type MergeRequestList_Serialize = {
+	instance: ForgeInstance,
+	/**  Who the user is there; `None` while Tower is not signed in. */
+	me: string | null,
+	/**  When the list was fetched, in seconds since 1970 (N3). `None` if never. */
+	fetchedSeconds: number | null,
+	/**  The last fetch found no network; the list is the one fetched before (M3). */
+	offline: boolean,
+	filter: MergeRequestFilter_Serialize,
+	/**  Those that wait for the user (L4), first. */
+	waiting: MergeRequestRow_Serialize[],
+	others: MergeRequestRow_Serialize[],
+	/**  How many there are without filter and search. */
+	total: number,
+	/**  Everyone who has an open merge request, to filter by. */
+	authors: ForgeUser_Serialize[],
+	labels: string[],
+	/**
+	 *  What the fetch that made this list brought that is new for the user (N4). Empty if
+	 *  the list was not fetched just now.
+	 */
+	news: MergeRequestNews[],
+};
+
+/**
+ *  An open merge request as the Git log marks it (O3, O4): at its source branch on the
+ *  remote and at its head commit, with a card in the detail.
+ */
+export type MergeRequestMark = MergeRequestMark_Serialize | MergeRequestMark_Deserialize;
+
+/**
+ *  An open merge request as the Git log marks it (O3, O4): at its source branch on the
+ *  remote and at its head commit, with a card in the detail.
+ */
+export type MergeRequestMark_Deserialize = {
+	number: number,
+	/**  `!482` on GitLab, `#482` on GitHub. */
+	reference: string,
+	title: string,
+	sourceBranch: string,
+	head: string,
+	pipeline?: Pipeline_Deserialize | null,
+	ticket?: Ticket_Deserialize | null,
+	review: MyReview,
+	/**  The user is a reviewer of it: its mark is yellow (O3). */
+	reviewer: boolean,
+};
+
+/**
+ *  An open merge request as the Git log marks it (O3, O4): at its source branch on the
+ *  remote and at its head commit, with a card in the detail.
+ */
+export type MergeRequestMark_Serialize = {
+	number: number,
+	/**  `!482` on GitLab, `#482` on GitHub. */
+	reference: string,
+	title: string,
+	sourceBranch: string,
+	head: string,
+	pipeline: Pipeline_Serialize | null,
+	ticket: Ticket_Serialize | null,
+	review: MyReview,
+	/**  The user is a reviewer of it: its mark is yellow (O3). */
+	reviewer: boolean,
+};
+
+/**  One piece of news of a fetch, about one merge request (N4). */
+export type MergeRequestNews = {
+	number: number,
+	/**  `!482` on GitLab, `#482` on GitHub. */
+	reference: string,
+	title: string,
+	what: NewsKind,
+};
+
+/**  One merge request as its review shows it (R1, R2, D1). */
+export type MergeRequestReview = MergeRequestReview_Serialize | MergeRequestReview_Deserialize;
+
+/**  One merge request as its review shows it (R1, R2, D1). */
+export type MergeRequestReview_Deserialize = {
+	instance: ForgeInstance,
+	number: number,
+	/**  `!482` on GitLab, `#482` on GitHub. */
+	reference: string,
+	title: string,
+	/**  In Markdown. */
+	description: string,
+	author: ForgeUser_Deserialize,
+	sourceBranch: string,
+	targetBranch: string,
+	draft: boolean,
+	labels: string[],
+	pipeline?: Pipeline_Deserialize | null,
+	ticket?: Ticket_Deserialize | null,
+	size?: ChangeSize | null,
+	reviewers: Reviewer_Deserialize[],
+	me?: string | null,
+	review: MyReview,
+	webUrl: string,
+	/**  When it was fetched, in seconds since 1970 (N3). */
+	fetchedSeconds?: number | null,
+	/**  The last fetch found no network; this is what was fetched before (M3). */
+	offline: boolean,
+	/**
+	 *  What the changes are compared against: the merge base with the target branch (D2).
+	 *  `None` if the commits are not on this machine; then files and commits are empty.
+	 */
+	base?: string | null,
+	head: string,
+	/**
+	 *  The head the user last reviewed (R4), if its commit is on this machine and differs
+	 *  from `head`: then "since my review" compares against it (D5).
+	 */
+	reviewedHead?: string | null,
+	files: ReviewFile_Deserialize[],
+	commits: ReviewCommit[],
+	discussions: ReviewDiscussion_Deserialize[],
+	/**  How many discussions are still to be settled (I5). */
+	openDiscussions: number,
+	/**  The user's comments not yet sent (K3, K4). */
+	draftComments: DraftInReview_Deserialize[],
+	/**  The user approved it (A5). */
+	approved: boolean,
+};
+
+/**  One merge request as its review shows it (R1, R2, D1). */
+export type MergeRequestReview_Serialize = {
+	instance: ForgeInstance,
+	number: number,
+	/**  `!482` on GitLab, `#482` on GitHub. */
+	reference: string,
+	title: string,
+	/**  In Markdown. */
+	description: string,
+	author: ForgeUser_Serialize,
+	sourceBranch: string,
+	targetBranch: string,
+	draft: boolean,
+	labels: string[],
+	pipeline: Pipeline_Serialize | null,
+	ticket: Ticket_Serialize | null,
+	size: ChangeSize | null,
+	reviewers: Reviewer_Serialize[],
+	me: string | null,
+	review: MyReview,
+	webUrl: string,
+	/**  When it was fetched, in seconds since 1970 (N3). */
+	fetchedSeconds: number | null,
+	/**  The last fetch found no network; this is what was fetched before (M3). */
+	offline: boolean,
+	/**
+	 *  What the changes are compared against: the merge base with the target branch (D2).
+	 *  `None` if the commits are not on this machine; then files and commits are empty.
+	 */
+	base: string | null,
+	head: string,
+	/**
+	 *  The head the user last reviewed (R4), if its commit is on this machine and differs
+	 *  from `head`: then "since my review" compares against it (D5).
+	 */
+	reviewedHead: string | null,
+	files: ReviewFile_Serialize[],
+	commits: ReviewCommit[],
+	discussions: ReviewDiscussion_Serialize[],
+	/**  How many discussions are still to be settled (I5). */
+	openDiscussions: number,
+	/**  The user's comments not yet sent (K3, K4). */
+	draftComments: DraftInReview_Serialize[],
+	/**  The user approved it (A5). */
+	approved: boolean,
+};
+
+/**  One line of the list (L1), with what the search found marked (L2). */
+export type MergeRequestRow = MergeRequestRow_Serialize | MergeRequestRow_Deserialize;
+
+/**  One line of the list (L1), with what the search found marked (L2). */
+export type MergeRequestRow_Deserialize = {
+	number: number,
+	/**  `!482` on GitLab, `#482` on GitHub. */
+	reference: TextPart[],
+	title: TextPart[],
+	sourceBranch: TextPart[],
+	targetBranch: TextPart[],
+	author: TextPart[],
+	draft: boolean,
+	labels: string[],
+	pipeline?: PipelineState | null,
+	ticket?: Ticket_Deserialize | null,
+	size?: ChangeSize | null,
+	review: MyReview,
+	openDiscussions: number,
+	updatedSeconds: number,
+	webUrl: string,
+};
+
+/**  One line of the list (L1), with what the search found marked (L2). */
+export type MergeRequestRow_Serialize = {
+	number: number,
+	/**  `!482` on GitLab, `#482` on GitHub. */
+	reference: TextPart[],
+	title: TextPart[],
+	sourceBranch: TextPart[],
+	targetBranch: TextPart[],
+	author: TextPart[],
+	draft: boolean,
+	labels: string[],
+	pipeline: PipelineState | null,
+	ticket: Ticket_Serialize | null,
+	size: ChangeSize | null,
+	review: MyReview,
+	openDiscussions: number,
+	updatedSeconds: number,
+	webUrl: string,
+};
+
+/**  Which merge requests the list shows (L3). One of them applies. */
+export type MergeRequestScope = 
+/**  Those the user is a reviewer of. */
+"reviewer" | 
+/**  The user's own. */
+"mine" | "all";
+
 /**  A speech model as the dialog shows it. */
 export type ModelChoice = {
 	model: SpeechModel,
@@ -1487,8 +2110,33 @@ export type ModelError =
 /**  The net, the disk or something else did not go along. */
 { kind: "failed"; reason: string };
 
+/**  Where the user's own review of a merge request stands (L1, R4). */
+export type MyReview = 
+/**  The user is no reviewer and has not approved. */
+{ kind: "none" } | 
+/**  The user's own merge request. */
+{ kind: "author" } | 
+/**  A reviewer who has not approved yet. */
+{ kind: "toReview" } | { kind: "approved" } | 
+/**  There are commits since the user's review. */
+{ kind: "newCommits"; count: number } | 
+/**  The user's own merge request has answers the user has not opened yet (E2). */
+{ kind: "newReplies"; count: number };
+
+/**  What a fetch brought that is new for the user (N4). */
+export type NewsKind = 
+/**  New commits in a merge request the user reviews. */
+{ kind: "newCommits" } | 
+/**  New answers in the user's discussions or own merge request. */
+{ kind: "newReplies"; count: number } | 
+/**  The pipeline failed after the user approved. */
+{ kind: "pipelineFailed" };
+
 /**  The settings could not be written. Nothing has changed. */
 export type NotStored = null;
+
+/**  One comment in a discussion. */
+export type Note = Note_Serialize | Note_Deserialize;
 
 /**  What kind of change a note tells. */
 export type NoteKind = 
@@ -1500,6 +2148,26 @@ export type NoteKind =
 "chore" | 
 /**  A note that names no kind. */
 "other";
+
+/**  One comment in a discussion. */
+export type Note_Deserialize = {
+	id: string,
+	author: ForgeUser_Deserialize,
+	/**  Markdown. */
+	body: string,
+	/**  When it was written, in seconds since 1970. */
+	createdSeconds: number,
+};
+
+/**  One comment in a discussion. */
+export type Note_Serialize = {
+	id: string,
+	author: ForgeUser_Serialize,
+	/**  Markdown. */
+	body: string,
+	/**  When it was written, in seconds since 1970. */
+	createdSeconds: number,
+};
 
 export type Notice = Notice_Serialize | Notice_Deserialize;
 
@@ -1728,6 +2396,29 @@ export type PictureFile = {
 	path: string,
 	/**  The call wrote the picture. Otherwise it only read it. */
 	written: boolean,
+};
+
+export type Pipeline = Pipeline_Serialize | Pipeline_Deserialize;
+
+/**  How the newest pipeline of a merge request stands. */
+export type PipelineState = "pending" | "running" | "success" | "failed" | "canceled" | "skipped" | 
+/**  Waits for someone to start a job by hand. */
+"manual";
+
+export type Pipeline_Deserialize = {
+	state: PipelineState,
+	/**  Where it is shown in the browser. */
+	webUrl?: string | null,
+	/**  How long it ran, in seconds, once it is done. */
+	durationSeconds?: number | null,
+};
+
+export type Pipeline_Serialize = {
+	state: PipelineState,
+	/**  Where it is shown in the browser. */
+	webUrl: string | null,
+	/**  How long it ran, in seconds, once it is done. */
+	durationSeconds: number | null,
 };
 
 /**  What the check found about all installed plugins. */
@@ -2029,6 +2720,127 @@ export type ResumableSession_Serialize = {
 	lastPrompt: string | null,
 	/**  The session is running outside Tower right now and cannot be taken up. */
 	runningOutside: boolean,
+};
+
+/**  How a file changed. */
+export type ReviewChange = "added" | "removed" | "renamed" | "changed";
+
+/**  A commit of a merge request (C1). */
+export type ReviewCommit = {
+	id: string,
+	subject: string,
+	author: string,
+	/**  When it was written, in seconds since 1970. */
+	atSeconds: number,
+	/**  It came after the user's last review (C1). */
+	newSinceReview: boolean,
+};
+
+/**  A diff of a review with the lines that are new since the user's last review (D5). */
+export type ReviewDiff = ReviewDiff_Serialize | ReviewDiff_Deserialize;
+
+/**  A diff of a review with the lines that are new since the user's last review (D5). */
+export type ReviewDiff_Deserialize = {
+	diff: FileDiff_Deserialize,
+	/**  Numbers of lines in the new state that came after the last review. */
+	newLines: number[],
+};
+
+/**  A diff of a review with the lines that are new since the user's last review (D5). */
+export type ReviewDiff_Serialize = {
+	diff: FileDiff_Serialize,
+	/**  Numbers of lines in the new state that came after the last review. */
+	newLines: number[],
+};
+
+/**
+ *  A discussion as the review shows it: at the lines it has in the states shown (I1), or
+ *  outdated if they are gone there (I4).
+ */
+export type ReviewDiscussion = ReviewDiscussion_Serialize | ReviewDiscussion_Deserialize;
+
+/**
+ *  A discussion as the review shows it: at the lines it has in the states shown (I1), or
+ *  outdated if they are gone there (I4).
+ */
+export type ReviewDiscussion_Deserialize = {
+	discussion: Discussion_Deserialize,
+	/**
+	 *  Its last line in the states shown; `None` for a discussion about the whole and for
+	 *  one whose lines are gone.
+	 */
+	line?: LineRef_Deserialize | null,
+	/**  Its first line, if it is about several. */
+	start?: LineRef_Deserialize | null,
+	outdated: boolean,
+};
+
+/**
+ *  A discussion as the review shows it: at the lines it has in the states shown (I1), or
+ *  outdated if they are gone there (I4).
+ */
+export type ReviewDiscussion_Serialize = {
+	discussion: Discussion_Serialize,
+	/**
+	 *  Its last line in the states shown; `None` for a discussion about the whole and for
+	 *  one whose lines are gone.
+	 */
+	line: LineRef_Serialize | null,
+	/**  Its first line, if it is about several. */
+	start: LineRef_Serialize | null,
+	outdated: boolean,
+};
+
+/**  A file a merge request changes (D1). */
+export type ReviewFile = ReviewFile_Serialize | ReviewFile_Deserialize;
+
+/**  A file a merge request changes (D1). */
+export type ReviewFile_Deserialize = {
+	path: string,
+	/**  Where it was before, if it was renamed. */
+	oldPath?: string | null,
+	change: ReviewChange,
+	/**  Lines added and removed; `None` for a file that is no text. */
+	added?: number | null,
+	removed?: number | null,
+	/**  A lockfile or a file marked `linguist-generated`. */
+	generated: boolean,
+	/**  The user marked it as seen, and it has not changed since (D6). */
+	seen: boolean,
+	/**  It changed since the user's last review (D5, D6). */
+	newSinceReview: boolean,
+};
+
+/**  A file a merge request changes (D1). */
+export type ReviewFile_Serialize = {
+	path: string,
+	/**  Where it was before, if it was renamed. */
+	oldPath: string | null,
+	change: ReviewChange,
+	/**  Lines added and removed; `None` for a file that is no text. */
+	added: number | null,
+	removed: number | null,
+	/**  A lockfile or a file marked `linguist-generated`. */
+	generated: boolean,
+	/**  The user marked it as seen, and it has not changed since (D6). */
+	seen: boolean,
+	/**  It changed since the user's last review (D5, D6). */
+	newSinceReview: boolean,
+};
+
+/**  Someone asked to review, and whether they approved. */
+export type Reviewer = Reviewer_Serialize | Reviewer_Deserialize;
+
+/**  Someone asked to review, and whether they approved. */
+export type Reviewer_Deserialize = {
+	user: ForgeUser_Deserialize,
+	approved: boolean,
+};
+
+/**  Someone asked to review, and whether they approved. */
+export type Reviewer_Serialize = {
+	user: ForgeUser_Serialize,
+	approved: boolean,
 };
 
 /**  One place the text was found, with some of the text around it. */
@@ -2469,6 +3281,31 @@ export type Signature = {
 	email: string,
 	/**  In seconds since 1970. */
 	atSeconds: number,
+};
+
+/**  Who Tower is on an instance. */
+export type SignedIn = SignedIn_Serialize | SignedIn_Deserialize;
+
+/**  Who Tower is on an instance. */
+export type SignedIn_Deserialize = {
+	/**  The user name on the instance. */
+	user: string,
+	/**  The full name, if the user gave one. */
+	name?: string | null,
+	way: LoginWay,
+	/**  The token is kept in the keyring. Without a keyring it lasts only until Tower ends. */
+	kept: boolean,
+};
+
+/**  Who Tower is on an instance. */
+export type SignedIn_Serialize = {
+	/**  The user name on the instance. */
+	user: string,
+	/**  The full name, if the user gave one. */
+	name: string | null,
+	way: LoginWay,
+	/**  The token is kept in the keyring. Without a keyring it lasts only until Tower ends. */
+	kept: boolean,
 };
 
 /**  One command, as the UI offers it. */
@@ -2966,7 +3803,17 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "accounts.remove" | "accounts.name" | "accounts.add" | "accounts.pick" | "accounts.error.blank_name" | "accounts.error.name_taken" | 
 /**  Takes `{path}`. */
-"accounts.error.not_a_folder" | "accounts.error.folder_taken" | "accounts.error.in_use" | "accounts.error.storage" | "search.session.open" | "search.session.field" | 
+"accounts.error.not_a_folder" | "accounts.error.folder_taken" | "accounts.error.in_use" | "accounts.error.storage" | "forges.hint" | "forges.searching" | "forges.none" | 
+/**  Takes `{user}`. */
+"forges.signed_in" | "forges.signed_out" | "forges.not_kept" | "forges.sign_in" | "forges.sign_in_again" | "forges.sign_out" | "forges.needs_token" | "forges.open_page" | "forges.token" | "forges.details" | "forges.kind.gitlab" | "forges.kind.github" | "forges.way.ssh" | "forges.way.gh" | "forges.way.manual" | 
+/**  Takes `{host}`. */
+"forges.error.offline" | 
+/**  Takes `{host}`. */
+"forges.error.rejected" | 
+/**  Takes `{host}` and `{status}`. */
+"forges.error.server" | 
+/**  Takes `{host}`. */
+"forges.error.unknown" | "forges.error.storage" | "search.session.open" | "search.session.field" | 
 /**  Takes `{current}` and `{total}`. */
 "search.session.count" | "search.session.none" | "search.session.previous" | "search.session.next" | "search.session.lens_label" | "search.session.lens.all" | "search.session.lens.prompts" | "search.session.lens.questions" | "search.all.title" | "search.all.field" | "search.all.hint" | "search.all.searching" | "search.all.no_match" | "search.all.error" | 
 /**  Takes `{hits}` and `{sessions}`. */
@@ -3114,7 +3961,7 @@ export type TextKey = "app.name" |
 /**  Takes `{target}`. */
 "git_log.problem.behind" | 
 /**  Takes `{branch}`. */
-"git_log.problem.refused" | "git_log.problem.authentication" | "git_log.problem.unreachable" | "git_log.problem.timed_out" | "git_log.problem.cancelled" | "git_log.remote.pull" | "git_log.remote.push" | "git_log.reading" | "sidebar.filter.label" | "sidebar.filter.clear" | "sidebar.filter.none" | "settings.title" | "settings.search" | "settings.none" | "settings.rubrics" | "settings.text_size" | "settings.text_size_hint" | "settings.bash_changes_hint" | "settings.git_diff" | "settings.git_diff_hint" | "settings.links_need_browser" | "settings.rubric.display" | "settings.rubric.links" | "git_log.tree.favorite" | "git_log.tree.no_favorite" | 
+"git_log.problem.refused" | "git_log.problem.authentication" | "git_log.problem.unreachable" | "git_log.problem.timed_out" | "git_log.problem.cancelled" | "git_log.remote.pull" | "git_log.remote.push" | "git_log.reading" | "sidebar.filter.label" | "sidebar.filter.clear" | "sidebar.filter.none" | "settings.title" | "settings.search" | "settings.none" | "settings.rubrics" | "settings.text_size" | "settings.text_size_hint" | "settings.bash_changes_hint" | "settings.git_diff" | "settings.git_diff_hint" | "settings.links_need_browser" | "settings.rubric.display" | "settings.rubric.links" | "settings.rubric.merge_requests" | "git_log.tree.favorite" | "git_log.tree.no_favorite" | 
 /**  Takes `{path}`. */
 "links.error.file" | "workflow.starting" | 
 /**  Takes `{done}`, `{count}`. */
@@ -3128,7 +3975,75 @@ export type TextKey = "app.name" |
 /**  Takes `{label}`. */
 "workflow.agent.open" | 
 /**  Takes `{label}`. */
-"workflow.agent.close" | "workflow.stats.agents" | "workflow.stats.phase" | "workflow.stats.calls" | "workflow.stats.duration" | "workflow.steps.none" | "workflow.steps.unknown";
+"workflow.agent.close" | "workflow.stats.agents" | "workflow.stats.phase" | "workflow.stats.calls" | "workflow.stats.duration" | "workflow.steps.none" | "workflow.steps.unknown" | "mr.button" | 
+/**  Takes `name`. */
+"mr.open" | 
+/**  Takes `count`. */
+"mr.waiting" | "mr.title" | "mr.search" | "mr.fetching" | 
+/**  Takes `time`. */
+"mr.fetched" | "mr.reload" | 
+/**  Takes `time`. */
+"mr.offline" | "mr.none" | "mr.none_found" | 
+/**  Takes `host`. */
+"mr.signed_out" | "mr.sign_in" | "mr.draft" | 
+/**  Takes `count`. */
+"mr.files" | 
+/**  Takes `count`. */
+"mr.discussions" | "mr.group.waiting" | "mr.group.others" | "mr.scope.label" | "mr.scope.reviewer" | "mr.scope.mine" | "mr.scope.all" | "mr.filter.label" | "mr.filter.failed" | "mr.filter.hide_drafts" | "mr.filter.author" | "mr.filter.tag" | "mr.filter.nothing" | "mr.review.to_review" | "mr.review.approved" | "mr.review.author" | 
+/**  Takes `count`. */
+"mr.review.new_commits" | "mr.pipeline.pending" | "mr.pipeline.running" | "mr.pipeline.success" | "mr.pipeline.failed" | "mr.pipeline.canceled" | "mr.pipeline.skipped" | "mr.pipeline.manual" | "mr.jira" | "mr.jira_hint" | 
+/**  Takes `count`. */
+"diff.folded" | "mr.tab.label" | "mr.tab.overview" | "mr.tab.changes" | "mr.tab.commits" | "mr.fetching_one" | "mr.fact.author" | "mr.fact.branches" | "mr.fact.pipeline" | "mr.fact.ticket" | "mr.fact.size" | "mr.fact.reviewers" | "mr.fact.labels" | 
+/**  Takes `state` and `minutes`. */
+"mr.pipeline.took" | "mr.no_description" | "mr.reviewer.approved" | "mr.no_reviewers" | "mr.open_in_browser" | "mr.not_here" | "mr.changes.files" | 
+/**  Takes `count`. */
+"mr.changes.generated" | "mr.changes.none" | "mr.change.added" | "mr.change.removed" | 
+/**  Takes `path`. */
+"mr.change.renamed" | "mr.change.binary" | "mr.diff.label" | "mr.diff.split" | "mr.diff.unified" | "mr.diff.blanks" | "mr.diff.fold" | "mr.diff.keys" | "mr.diff.loading" | "mr.diff.empty" | "mr.diff.missing" | "mr.diff.pick" | "mr.commits.none" | "mr.seen" | 
+/**  Takes `path`. */
+"mr.seen_file" | 
+/**  Takes `seen` and `total`. */
+"mr.seen_progress" | "mr.new_since_review" | "mr.diff.compare" | "mr.diff.all" | "mr.diff.since" | "mr.diff.none_since" | 
+/**  Takes `id` and `subject`. */
+"mr.commit.showing" | "mr.commit.all" | "mr.commits.new" | "mr.overview.files" | 
+/**  Takes `reference`. */
+"mr.card.label" | "mr.card.open" | 
+/**  Takes `count`. */
+"mr.review.new_replies" | 
+/**  Takes `reference` and `title` and `what`. */
+"mr.news.one" | 
+/**  Takes `count` and `references`. */
+"mr.news.several" | "mr.news.new_commits" | 
+/**  Takes `count`. */
+"mr.news.new_replies" | "mr.news.pipeline_failed" | "mr.news.show" | 
+/**  Takes `line`. */
+"diff.comment_line" | "mr.comment.field" | "mr.comment.reply_field" | "mr.comment.placeholder" | "mr.comment.reply_placeholder" | "mr.comment.suggestion" | "mr.comment.markdown" | "mr.comment.cancel" | "mr.comment.send_now" | "mr.comment.to_draft" | "mr.comment.reply" | "mr.comment.write" | 
+/**  Takes `name`. */
+"mr.discussion.label" | "mr.discussion.resolved" | 
+/**  Takes `count`. */
+"mr.discussion.answers" | "mr.discussion.outdated" | "mr.discussion.resolve" | "mr.discussion.reopen" | "mr.discussion.fold" | "mr.talk.title" | "mr.unsent.label" | "mr.unsent.pill" | "mr.unsent.gone" | "mr.unsent.edit" | "mr.unsent.delete" | "mr.unsent.move" | "mr.unsent.general" | "mr.unsent.moving" | 
+/**  Takes `count`. */
+"mr.unsent.count" | "mr.unsent.send" | "mr.unsent.count_one" | "mr.discussion.open_one" | "mr.approve_open" | "mr.unapprove" | 
+/**  Takes `reference`. */
+"mr.approve_dialog.title" | "mr.approve_dialog.comment" | "mr.approve_dialog.placeholder" | "mr.approve_dialog.resolve" | 
+/**  Takes `count`. */
+"mr.approve_dialog.draft" | "mr.approve_dialog.confirm" | 
+/**  Takes `reason`. */
+"mr.approve_failed.draft" | 
+/**  Takes `reason`. */
+"mr.approve_failed.comment" | 
+/**  Takes `reason`. */
+"mr.approve_failed.resolve" | 
+/**  Takes `reason`. */
+"mr.approve_failed.approve" | "mr.reviewers.edit" | "mr.reviewers.add_me" | 
+/**  Takes `reference`. */
+"mr.reviewers.title" | "mr.reviewers.search" | "mr.reviewers.current" | "mr.reviewers.found" | 
+/**  Takes `name`. */
+"mr.reviewers.add" | 
+/**  Takes `name`. */
+"mr.reviewers.remove" | "mr.reviewers.none_found" | "mr.reviewers.done" | "mr.reviewers.you" | 
+/**  Takes `command`. */
+"emoji.pick" | "emoji.search" | "emoji.list" | "emoji.none" | "sessions.new.model.pick" | "sessions.new.model.default" | "sessions.new.name.field" | "sessions.new.name.placeholder";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {
@@ -3160,6 +4075,23 @@ export type ThemeColors = {
 	editor: EditorColors,
 	diff: DiffColors,
 	lanes: LaneColors,
+};
+
+/**  A Jira ticket named in a title or branch (L1). */
+export type Ticket = Ticket_Serialize | Ticket_Deserialize;
+
+/**  A Jira ticket named in a title or branch (L1). */
+export type Ticket_Deserialize = {
+	key: TextPart[],
+	/**  The ticket in Jira, if Tower knows where Jira is. */
+	url?: string | null,
+};
+
+/**  A Jira ticket named in a title or branch (L1). */
+export type Ticket_Serialize = {
+	key: TextPart[],
+	/**  The ticket in Jira, if Tower knows where Jira is. */
+	url: string | null,
 };
 
 /**  One change in a timeline, with the session that made it. */

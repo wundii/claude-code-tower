@@ -544,6 +544,37 @@ folder_taken = "This folder belongs to another account already."
 in_use = "Sessions still run on the account. Close them first."
 storage = "The accounts could not be stored."
 
+[forges]
+hint = "Tower signs in at GitLab and GitHub to show merge requests. Where it can, all by itself: over the project's SSH access or through gh. The tokens are kept in the system's keyring."
+searching = "Tower is looking for the GitLab and GitHub of the projects …"
+none = "None of the projects lives on GitLab or GitHub."
+signed_in = "Signed in as {user}"
+signed_out = "Not signed in"
+not_kept = "Without a keyring the sign-in lasts only until Tower ends."
+sign_in = "Sign in"
+sign_in_again = "Sign in again"
+sign_out = "Sign out"
+needs_token = "Tower cannot sign in here by itself. Create a token on the page and paste it here."
+open_page = "Open the page"
+token = "Paste the token"
+details = "Details"
+
+[forges.kind]
+gitlab = "GitLab"
+github = "GitHub"
+
+[forges.way]
+ssh = "over SSH"
+gh = "through gh"
+manual = "with a pasted token"
+
+[forges.error]
+offline = "{host} cannot be reached."
+rejected = "{host} does not take the token."
+server = "{host} gave an unexpected answer ({status})."
+unknown = "Tower does not know {host}."
+storage = "The sign-in could not be stored."
+
 [timeline.filter]
 all = "All"
 files = "Files"
@@ -797,6 +828,8 @@ line = "Line {line}"
 lines = "Lines {from}–{to}"
 new_file = "New file, lines: {count}"
 gone_file = "Deleted file, lines: {count}"
+folded = "{count} unchanged lines"
+comment_line = "Comment on line {line}"
 
 [favorites]
 title = "Favorites"
@@ -965,6 +998,7 @@ links_need_browser = "Choose a browser with profiles to set a profile and domain
 [settings.rubric]
 display = "Display"
 links = "Links"
+merge_requests = "Merge Requests"
 
 [pdf]
 one_page = "1 page"
@@ -1042,3 +1076,217 @@ duration = "Duration"
 [workflow.steps]
 none = "No steps yet."
 unknown = "The steps of this agent cannot be read."
+
+[mr]
+button = "MRs"
+open = "Merge requests of {name}"
+waiting = "{count} waiting for you"
+title = "Merge requests"
+search = "Number, title, branch, author, ticket"
+fetching = "Tower is fetching the merge requests …"
+fetched = "Fetched {time}"
+reload = "Reload"
+offline = "Offline, as of {time}"
+none = "No open merge requests."
+none_found = "No merge request fits."
+signed_out = "Tower is not signed in at {host}."
+sign_in = "Sign in"
+draft = "Draft"
+files = "{count} files"
+discussions = "{count} open discussions"
+jira = "Jira address"
+jira_hint = "So that tickets in titles and branches become links, e.g. https://company.atlassian.net."
+fetching_one = "Tower is fetching the merge request …"
+no_description = "No description."
+no_reviewers = "Nobody"
+open_in_browser = "Open in browser"
+not_here = "The commits of this merge request are not on this machine. “Fetch all” in the Git log fetches them."
+seen = "Seen"
+seen_file = "{path} seen"
+seen_progress = "{seen} of {total} seen"
+new_since_review = "New since your review"
+approve_open = "Approve …"
+unapprove = "Withdraw approval"
+
+[mr.group]
+waiting = "Waiting for you"
+others = "Others"
+
+[mr.scope]
+label = "Which"
+reviewer = "I review"
+mine = "Mine"
+all = "All"
+
+[mr.filter]
+label = "Filter"
+failed = "Pipeline failed"
+hide_drafts = "Hide drafts"
+author = "Author"
+tag = "Label"
+nothing = "Nothing found"
+
+[mr.review]
+to_review = "To review"
+approved = "Approved"
+author = "Yours"
+new_commits = "{count} new commits since your review"
+new_replies = "{count} new answers"
+
+[mr.pipeline]
+pending = "Pipeline pending"
+running = "Pipeline running"
+success = "Pipeline passed"
+failed = "Pipeline failed"
+canceled = "Pipeline canceled"
+skipped = "Pipeline skipped"
+manual = "Pipeline waits for a manual start"
+took = "{state}, {minutes} min"
+
+[mr.tab]
+label = "Views of the merge request"
+overview = "Overview"
+changes = "Changes"
+commits = "Commits"
+
+[mr.fact]
+author = "Author"
+branches = "Branches"
+pipeline = "Pipeline"
+ticket = "Ticket"
+size = "Size"
+reviewers = "Reviewers"
+labels = "Labels"
+
+[mr.reviewer]
+approved = "approved"
+
+[mr.changes]
+files = "Changed files"
+generated = "Generated files ({count})"
+none = "No changes."
+
+[mr.change]
+added = "New"
+removed = "Deleted"
+renamed = "Renamed from {path}"
+binary = "Not a text file"
+
+[mr.diff]
+label = "How the diff is shown"
+split = "Side by side"
+unified = "Inline"
+blanks = "Hide whitespace"
+fold = "Fold"
+keys = "N / Shift+N next / previous change · J / K next / previous file · G seen"
+loading = "Loading the diff …"
+empty = "Nothing shown changes in this file."
+missing = "Git cannot show this file."
+pick = "Pick a file on the left."
+compare = "Compare"
+all = "Everything"
+since = "Since my review"
+none_since = "No file changed since your review."
+
+[mr.commits]
+none = "No commits."
+new = "New"
+
+[mr.commit]
+showing = "Commit {id}: {subject}"
+all = "All changes"
+
+[mr.overview]
+files = "Files"
+
+[mr.card]
+label = "Merge request {reference}"
+open = "Open review"
+
+[mr.news]
+one = "{reference} {title}: {what}"
+several = "News in {count} merge requests: {references}"
+new_commits = "new commits"
+new_replies = "{count} new answers"
+pipeline_failed = "pipeline failed after your approval"
+show = "Show"
+
+[mr.comment]
+field = "Comment"
+reply_field = "Reply"
+placeholder = "Comment in Markdown …"
+reply_placeholder = "Reply …"
+suggestion = "Suggestion"
+markdown = "Markdown · Ctrl+Enter"
+cancel = "Cancel"
+send_now = "Send now"
+to_draft = "Add to draft"
+reply = "Reply"
+write = "Write a comment"
+
+[mr.discussion]
+label = "Discussion by {name}"
+resolved = "Resolved"
+answers = "{count} replies"
+outdated = "Outdated"
+resolve = "Mark as resolved"
+reopen = "Reopen"
+fold = "Fold"
+open_one = "1 open discussion"
+
+[mr.talk]
+title = "Discussions"
+
+[mr.unsent]
+label = "Comment in the draft"
+pill = "Draft"
+gone = "The line is gone"
+edit = "Edit"
+delete = "Delete"
+move = "Place again"
+general = "As a general comment"
+moving = "Click a line number to put the comment there."
+count = "{count} comments in the draft"
+send = "Send draft"
+count_one = "1 comment in the draft"
+
+[mr.approve_dialog]
+title = "Approve {reference}"
+comment = "Comment"
+placeholder = "A comment is optional. Markdown …"
+resolve = "Mark the comment as resolved right away"
+draft = "Send the comments of the draft along ({count})"
+confirm = "Approve"
+
+[mr.approve_failed]
+draft = "The draft was not sent: {reason}"
+comment = "The comment of the approval was not sent: {reason}"
+resolve = "The comment could not be marked as resolved: {reason}"
+approve = "Approval failed: {reason}"
+
+[mr.reviewers]
+edit = "Edit"
+add_me = "Add me as reviewer"
+title = "Reviewers of {reference}"
+search = "Search a name"
+current = "Reviewers"
+found = "Members of the project"
+add = "Add {name}"
+remove = "Remove {name}"
+none_found = "Nobody found"
+done = "Done"
+you = "you"
+
+[emoji]
+pick = "Insert emoji"
+search = "Search emoji"
+list = "Emoji"
+none = "No emoji found"
+
+[sessions.new.model]
+pick = "Model"
+default = "Default"
+
+[sessions.new.name]
+field = "Name of the session"
+placeholder = "Name (optional, otherwise Claude gives one)"

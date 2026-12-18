@@ -21,6 +21,7 @@ use tower_core::dictation::{
 };
 use tower_core::favorites::{Favorite, FavoriteError};
 use tower_core::file_view::FileView;
+use tower_core::forge::{DraftComment, ForgeError, ForgeLogin, ForgeUser};
 use tower_core::git_changes::{DiscardError, FileDiff};
 use tower_core::git_commit::{CommitDetail, CommitFile};
 use tower_core::git_graph::Lane;
@@ -29,6 +30,11 @@ use tower_core::git_refs::{GitRefs, RemoteDistance};
 use tower_core::git_remote::{CheckedOut, Fetched, Pulled, PushPreview, Pushed, RemoteError};
 use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
+use tower_core::merge_requests::{
+    ApproveResult, MergeRequestBadge, MergeRequestFilter, MergeRequestList, MergeRequestMark,
+    MergeRequestReview,
+};
+use tower_core::mr_diff::{CommitChanges, ReviewDiff};
 use tower_core::pdf::{Existing, PdfError};
 use tower_core::project::{Project, ProjectError};
 use tower_core::project_files::{FoundFiles, FoundLines, ProjectTree};
@@ -62,6 +68,31 @@ pub fn bridge() -> Builder<tauri::Wry> {
             list_accounts,
             add_account,
             remove_account,
+            list_forge_logins,
+            forge_sign_in,
+            forge_sign_in_with_token,
+            forge_sign_out,
+            open_forge_token_page,
+            merge_request_badge,
+            merge_requests,
+            fetch_merge_requests,
+            merge_request_review,
+            merge_request_diff,
+            merge_request_commit,
+            merge_request_marks,
+            set_review_file_seen,
+            save_draft_comment,
+            delete_draft_comment,
+            send_draft,
+            send_comment,
+            reply_to_discussion,
+            resolve_discussion,
+            merge_request_members,
+            set_merge_request_reviewers,
+            approve_merge_request,
+            unapprove_merge_request,
+            jira_address,
+            set_jira_address,
             list_resumable_sessions,
             list_sessions,
             start_fresh_session,
@@ -331,6 +362,311 @@ pub fn remove_project(core: State<'_, Core>, path: String) -> Result<(), Project
     core.remove_project(Path::new(&path))
 }
 
+/// Every GitLab and GitHub of the projects, with whom Tower is signed in as there. Asks the
+/// hosts it does not know yet.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn list_forge_logins(core: State<'_, Core>) -> Vec<ForgeLogin> {
+    core.forge_logins()
+}
+
+/// Signs in at the instance anew, over ssh or with `gh`.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn forge_sign_in(core: State<'_, Core>, host: String) -> Result<ForgeLogin, ForgeError> {
+    core.forge_sign_in(&host)
+}
+
+/// Signs in at the instance with a token the user pasted.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn forge_sign_in_with_token(
+    core: State<'_, Core>,
+    host: String,
+    token: String,
+) -> Result<ForgeLogin, ForgeError> {
+    core.forge_sign_in_with_token(&host, &token)
+}
+
+/// Forgets the token of the instance.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn forge_sign_out(core: State<'_, Core>, host: String) -> Result<ForgeLogin, ForgeError> {
+    core.forge_sign_out(&host)
+}
+
+/// Opens the page of the instance where a token is made, in the browser.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn open_forge_token_page(core: State<'_, Core>, host: String) -> Result<(), ForgeError> {
+    core.open_forge_token_page(&host)
+}
+
+/// What the button for merge requests in the title bar shows; `None` if the project lives on
+/// neither GitLab nor GitHub.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn merge_request_badge(
+    core: State<'_, Core>,
+    project_path: String,
+) -> Option<MergeRequestBadge> {
+    core.merge_request_badge(Path::new(&project_path))
+}
+
+/// The merge requests of the project, filtered and searched. Fetches them the first time.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn merge_requests(
+    core: State<'_, Core>,
+    project_path: String,
+    filter: Option<MergeRequestFilter>,
+    text: String,
+) -> Result<MergeRequestList, ForgeError> {
+    core.merge_requests(Path::new(&project_path), filter, &text)
+}
+
+/// Fetches the merge requests of the project anew, after "fetch all" with their commits.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn fetch_merge_requests(
+    core: State<'_, Core>,
+    project_path: String,
+    with_commits: bool,
+) -> Result<MergeRequestList, ForgeError> {
+    core.fetch_merge_requests(Path::new(&project_path), with_commits)
+}
+
+/// The review of one merge request: overview, files and commits.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn merge_request_review(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.merge_request_review(Path::new(&project_path), number)
+}
+
+/// The diff of one file of a review over the whole file, with the lines that came since
+/// the head the user last reviewed.
+#[allow(clippy::needless_pass_by_value, clippy::too_many_arguments)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn merge_request_diff(
+    core: State<'_, Core>,
+    project_path: String,
+    base: String,
+    head: String,
+    path: String,
+    old_path: Option<String>,
+    ignore_blanks: bool,
+    reviewed: Option<String>,
+) -> Option<ReviewDiff> {
+    core.merge_request_diff(
+        Path::new(&project_path),
+        (&base, &head),
+        (&path, old_path.as_deref()),
+        ignore_blanks,
+        reviewed.as_deref(),
+    )
+}
+
+/// The open merge requests as the Git log marks them, from what was fetched last.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn merge_request_marks(core: State<'_, Core>, project_path: String) -> Vec<MergeRequestMark> {
+    core.merge_request_marks(Path::new(&project_path))
+}
+
+/// The changes of one commit of a merge request.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn merge_request_commit(
+    core: State<'_, Core>,
+    project_path: String,
+    id: String,
+) -> Option<CommitChanges> {
+    core.merge_request_commit(Path::new(&project_path), &id)
+}
+
+/// Marks a file of a review as seen or not; returns the review as it is then.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn set_review_file_seen(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+    path: String,
+    seen: bool,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.set_review_file_seen(Path::new(&project_path), number, &path, seen)
+}
+
+/// Puts a comment into the draft of a review or changes it; without text it is taken out.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn save_draft_comment(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+    comment: DraftComment,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.save_draft_comment(Path::new(&project_path), number, comment)
+}
+
+/// Takes a comment out of the draft of a review.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn delete_draft_comment(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+    id: String,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.delete_draft_comment(Path::new(&project_path), number, &id)
+}
+
+/// Sends the draft of a review to GitLab or GitHub, all comments at once.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn send_draft(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.send_draft(Path::new(&project_path), number)
+}
+
+/// Sends one comment at once, from the draft or new.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn send_comment(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+    comment: DraftComment,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.send_comment(Path::new(&project_path), number, &comment)
+}
+
+/// Answers in a discussion of a merge request.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn reply_to_discussion(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+    discussion: String,
+    body: String,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.reply_to_discussion(Path::new(&project_path), number, &discussion, &body)
+}
+
+/// Marks a discussion of a merge request as done or opens it again.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn resolve_discussion(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+    discussion: String,
+    resolved: bool,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.resolve_discussion(Path::new(&project_path), number, &discussion, resolved)
+}
+
+/// The members of the project whose name holds the search, to pick reviewers.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn merge_request_members(
+    core: State<'_, Core>,
+    project_path: String,
+    search: String,
+) -> Result<Vec<ForgeUser>, ForgeError> {
+    core.merge_request_members(Path::new(&project_path), &search)
+}
+
+/// Makes these users the reviewers of a merge request.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn set_merge_request_reviewers(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+    reviewers: Vec<String>,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.set_merge_request_reviewers(Path::new(&project_path), number, &reviewers)
+}
+
+/// Approves a merge request with a comment and, if wanted, the draft.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn approve_merge_request(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+    comment: String,
+    resolve: bool,
+    with_draft: bool,
+) -> Result<ApproveResult, ForgeError> {
+    core.approve_merge_request(
+        Path::new(&project_path),
+        number,
+        &comment,
+        resolve,
+        with_draft,
+    )
+}
+
+/// Takes the user's approve of a merge request back.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn unapprove_merge_request(
+    core: State<'_, Core>,
+    project_path: String,
+    number: u32,
+) -> Result<MergeRequestReview, ForgeError> {
+    core.unapprove_merge_request(Path::new(&project_path), number)
+}
+
+/// Where Jira is, to link tickets.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn jira_address(core: State<'_, Core>) -> Option<String> {
+    core.jira_address()
+}
+
+/// Sets where Jira is; an empty text forgets it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn set_jira_address(core: State<'_, Core>, address: String) {
+    core.set_jira_address(&address);
+}
+
 /// The earlier sessions of the project folder that can be taken up again, the most recent
 /// first.
 #[allow(clippy::needless_pass_by_value)]
@@ -380,8 +716,9 @@ pub fn list_sessions(core: State<'_, Core>) -> Vec<Session> {
     core.sessions()
 }
 
-/// Opens a session that begins empty in the project folder, on the given account. Without
-/// one it runs on the account of Claude Code's own folder.
+/// Opens a session that begins empty in the project folder, on the given account and with the
+/// chosen model. Without an account it runs on the account of Claude Code's own folder,
+/// without a model Claude Code's settings decide.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
@@ -389,8 +726,13 @@ pub fn start_fresh_session(
     core: State<'_, Core>,
     project_path: String,
     account: Option<String>,
+    model: Option<String>,
 ) -> Session {
-    core.start_fresh_session_on(account.as_deref(), Path::new(&project_path))
+    core.start_fresh_session_on(
+        account.as_deref(),
+        Path::new(&project_path),
+        model.as_deref(),
+    )
 }
 
 /// Opens an earlier session of the project folder on the given account, with its

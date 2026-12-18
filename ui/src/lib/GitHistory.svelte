@@ -2,15 +2,26 @@
   // The history of a project, the newest commit on top, with the graph beside it (spec 0021,
   // L1 to L8). Only the rows in sight are drawn, so it stays quick however long it is.
   import { untrack } from 'svelte';
-  import type { GitLogCommit, Locale } from './bridge';
+  import type { GitLogCommit, Locale, MergeRequestMark } from './bridge';
   import { graphWidth, ROW_HEIGHT } from './gitGraph';
   import GitGraphCell from './GitGraphCell.svelte';
   import { isFiltered, type GitLogState } from './gitLog.svelte';
-  import { marksOf } from './gitMarks';
+  import { marksOf, requestsByCommit } from './gitMarks';
   import { commitTime } from './gitTime';
   import type { Translate } from './i18n';
 
-  let { log, locale, t }: { log: GitLogState; locale: Locale; t: Translate } = $props();
+  let {
+    log,
+    requests = [],
+    locale,
+    t,
+  }: {
+    log: GitLogState;
+    /** The open merge requests, marked at their branch and head (spec 0027, O3). */
+    requests?: MergeRequestMark[];
+    locale: Locale;
+    t: Translate;
+  } = $props();
 
   /** How many rows are drawn above and below those in sight. */
   const SPARE = 10;
@@ -30,6 +41,7 @@
   const shown = $derived(commits.slice(first, last));
 
   const marks = $derived(marksOf(log.refs?.refs ?? []));
+  const requestMarks = $derived(requestsByCommit(requests, log.refs?.refs ?? []));
   const unpushed = $derived(new Set(log.refs?.unpushed ?? []));
   const remoteOnly = $derived(new Set(log.refs?.remoteOnly ?? []));
   const selected = $derived(new Set(log.selected));
@@ -165,6 +177,15 @@
         {#each marks.get(commit.id) ?? [] as mark (mark.text)}
           <span class="mark {mark.kind}" title={mark.text}>{mark.text}</span>
         {/each}
+        {#each requestMarks.get(commit.id) ?? [] as request (request.number)}
+          <span
+            class="mark request"
+            class:reviewer={request.reviewer}
+            title="{request.reference} {request.title}"
+          >
+            {request.reference}
+          </span>
+        {/each}
         {#if unpushed.has(commit.id)}
           <span class="mark unpushed" title={t('git_log.not_pushed')}>
             <span class="words">{t('git_log.not_pushed')}</span>
@@ -294,6 +315,22 @@
 
   .mark.tag {
     --tone: var(--color-signal-your-turn);
+  }
+
+  /* An open merge request (spec 0027, O3); yellow if the user reviews it. */
+  .mark.request {
+    --tone: var(--color-text-normal);
+
+    flex: none;
+    min-width: 0;
+    border-style: dotted;
+  }
+
+  .mark.request.reviewer {
+    --tone: var(--color-signal-your-turn);
+
+    font-weight: 600;
+    border-style: solid;
   }
 
   .mark.unpushed {

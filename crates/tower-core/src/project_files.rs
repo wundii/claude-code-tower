@@ -6,7 +6,7 @@
 //! each file differs and what is ignored. There is no index; every search reads anew and
 //! gives up as soon as another one starts.
 
-mod marks;
+pub(crate) mod marks;
 mod text_search;
 
 use std::cmp::Ordering;

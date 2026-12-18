@@ -3,6 +3,7 @@
 
 import type { AccountsState } from './accounts.svelte';
 import type { DictationSetupState } from './dictationSetup.svelte';
+import type { ForgeLoginsState } from './forgeLogins.svelte';
 import type { LinkSetupState } from './linkSetup.svelte';
 import { RUBRICS, type Rubric } from './settingsIndex';
 
@@ -11,6 +12,8 @@ export interface SettingsParts {
   /** Not there where nothing can be recorded. */
   dictation?: DictationSetupState;
   links?: LinkSetupState;
+  /** Where Tower is signed in at GitLab and GitHub (spec 0027). */
+  forges?: ForgeLoginsState;
 }
 
 export class SettingsState {
@@ -30,7 +33,8 @@ export class SettingsState {
     return RUBRICS.filter(
       ({ rubric }) =>
         (rubric !== 'dictation' || this.parts.dictation !== undefined) &&
-        (rubric !== 'links' || this.parts.links !== undefined),
+        (rubric !== 'links' || this.parts.links !== undefined) &&
+        (rubric !== 'mergeRequests' || this.parts.forges !== undefined),
     );
   }
 
@@ -39,6 +43,7 @@ export class SettingsState {
     this.shown = true;
     void this.parts.accounts.show();
     void this.parts.links?.show();
+    void this.parts.forges?.show();
     void this.parts.dictation?.check();
     this.go(rubric);
   }

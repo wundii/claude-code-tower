@@ -62,6 +62,23 @@ pub(crate) fn run(
     run_command(command, limit, stop)
 }
 
+/// Runs another program that asks nothing, like `ssh` or `gh`, until it ends or `limit` is
+/// over.
+pub(crate) fn run_program(
+    program: &str,
+    arguments: &[String],
+    limit: Duration,
+) -> io::Result<GitChange> {
+    let mut command = Command::new(program);
+    command
+        .args(arguments)
+        .env("SSH_ASKPASS_REQUIRE", "never")
+        .env("GH_PROMPT_DISABLED", "1")
+        .env("LC_ALL", "C.UTF-8");
+
+    run_command(command, limit, &AtomicBool::new(false))
+}
+
 fn run_command(mut command: Command, limit: Duration, stop: &AtomicBool) -> io::Result<GitChange> {
     let mut child = command
         .stdin(Stdio::null())

@@ -100,6 +100,14 @@ describe('SessionsState', () => {
     expect(sessions.conversation).toEqual([]);
   });
 
+  it('opens a fresh session under the name the user gave it before', async () => {
+    const sessions = await loaded();
+
+    await sessions.open({ kind: 'fresh', project, name: 'Release vorbereiten' });
+
+    expect(sessions.selected?.title).toBe('Release vorbereiten');
+  });
+
   it('opens an earlier session under its title', async () => {
     const bridge = createExampleBridge();
     const sessions = await loaded(bridge);

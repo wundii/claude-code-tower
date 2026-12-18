@@ -1,5 +1,6 @@
 <script lang="ts">
   // The blocks of an answer: paragraphs, headings, lists, quotes, tables and code.
+  import Checkbox from './Checkbox.svelte';
   import CodeBlock from './CodeBlock.svelte';
   import DiffBlock from './DiffBlock.svelte';
   import type { Translate } from './i18n';
@@ -49,7 +50,7 @@
       {#each block.items as item, position (position)}
         <li class:task={item.checked !== null}>
           {#if item.checked !== null}
-            <input type="checkbox" checked={item.checked} disabled />
+            <Checkbox checked={item.checked} disabled />
           {/if}
           <div class="item">
             <MarkdownBlocks
@@ -157,10 +158,8 @@
     list-style: none;
   }
 
-  li.task input {
-    flex: none;
-    margin: 6px 0 0;
-    accent-color: var(--color-brand-secondary);
+  li.task > :global(.checkbox) {
+    margin-top: 4px;
   }
 
   /* The blocks of an entry, or of a quote, stand as close as the lines of a list. */

@@ -130,7 +130,7 @@ describe('the account of a new session', () => {
     await sessions.open({ kind: 'fresh', project, account: 'arbeit' });
     await sessions.open({ kind: 'resume', project, session: earlier!, account: 'arbeit' });
 
-    expect(startFresh).toHaveBeenCalledWith(project.path, 'arbeit');
+    expect(startFresh).toHaveBeenCalledWith(project.path, 'arbeit', undefined);
     expect(resume).toHaveBeenCalledWith(project.path, earlier!.sessionId, earlier!.title, 'arbeit');
   });
 });

@@ -95,7 +95,9 @@ fn setup() -> Setup {
 #[test]
 fn the_process_of_a_session_is_pointed_to_the_folder_of_its_account() {
     let setup = setup();
-    let session = setup.sessions.start_fresh_on("work", Path::new(PROJECT));
+    let session = setup
+        .sessions
+        .start_fresh_on("work", Path::new(PROJECT), None);
 
     setup.sessions.send(&session.id, "Hello").unwrap();
 
@@ -118,7 +120,9 @@ fn the_process_of_a_session_on_main_is_pointed_nowhere() {
 #[test]
 fn the_terminal_of_a_session_is_pointed_to_the_folder_of_its_account() {
     let setup = setup();
-    let session = setup.sessions.start_fresh_on("work", Path::new(PROJECT));
+    let session = setup
+        .sessions
+        .start_fresh_on("work", Path::new(PROJECT), None);
     let screen = TerminalSize {
         rows: 24,
         columns: 80,
@@ -139,7 +143,9 @@ fn the_terminal_of_a_session_is_pointed_to_the_folder_of_its_account() {
 fn a_session_stays_on_its_account_across_a_restart() {
     let files = files();
     let before = started_with(&files);
-    let session = before.sessions.start_fresh_on("work", Path::new(PROJECT));
+    let session = before
+        .sessions
+        .start_fresh_on("work", Path::new(PROJECT), None);
     before.sessions.send(&session.id, "Hello").unwrap();
     before.sessions.end_processes();
 
@@ -179,7 +185,9 @@ fn an_earlier_session_is_read_from_the_folder_of_its_account() {
 fn a_session_that_is_logged_out_names_the_login_for_its_account() {
     const LOGGED_OUT: &str = r#"{"type":"result","is_error":true,"result":"Failed to authenticate: this login reached its time limit"}"#;
     let setup = setup();
-    let on_work = setup.sessions.start_fresh_on("work", Path::new(PROJECT));
+    let on_work = setup
+        .sessions
+        .start_fresh_on("work", Path::new(PROJECT), None);
     setup.sessions.send(&on_work.id, "Hello").unwrap();
     setup.claude.print(LOGGED_OUT);
     let on_main = setup.sessions.start_fresh(Path::new(PROJECT));
@@ -213,7 +221,9 @@ fn a_session_that_is_logged_out_names_the_login_for_its_account() {
 #[test]
 fn the_title_of_a_session_comes_from_the_folder_of_its_account() {
     let setup = setup();
-    let session = setup.sessions.start_fresh_on("work", Path::new(PROJECT));
+    let session = setup
+        .sessions
+        .start_fresh_on("work", Path::new(PROJECT), None);
     setup.sessions.send(&session.id, "Hello").unwrap();
     setup.files.add_file(
         format!("{WORK_FOLDER}/projects/-work-tower/{}.jsonl", session.id),
@@ -231,7 +241,9 @@ fn a_report_of_the_limits_is_booked_on_the_account_of_its_session() {
     let on_main = setup.sessions.start_fresh(Path::new(PROJECT));
     setup.sessions.send(&on_main.id, "Hello").unwrap();
     setup.claude.print(&usage_line("0.3"));
-    let on_work = setup.sessions.start_fresh_on("work", Path::new(PROJECT));
+    let on_work = setup
+        .sessions
+        .start_fresh_on("work", Path::new(PROJECT), None);
     setup.sessions.send(&on_work.id, "Hello").unwrap();
 
     setup.claude.print(&usage_line("0.7"));
@@ -265,7 +277,9 @@ fn a_report_of_the_limits_is_booked_on_the_account_of_its_session() {
 fn the_usage_of_every_account_is_known_again_after_a_restart() {
     let files = files();
     let before = started_with(&files);
-    let session = before.sessions.start_fresh_on("work", Path::new(PROJECT));
+    let session = before
+        .sessions
+        .start_fresh_on("work", Path::new(PROJECT), None);
     before.sessions.send(&session.id, "Hello").unwrap();
     before.claude.print(&usage_line("0.7"));
 
@@ -279,7 +293,9 @@ fn the_usage_of_every_account_is_known_again_after_a_restart() {
 fn the_usage_of_a_forgotten_account_is_gone_also_after_a_restart() {
     let files = files();
     let before = started_with(&files);
-    let session = before.sessions.start_fresh_on("work", Path::new(PROJECT));
+    let session = before
+        .sessions
+        .start_fresh_on("work", Path::new(PROJECT), None);
     before.sessions.send(&session.id, "Hello").unwrap();
     before.claude.print(&usage_line("0.7"));
 
@@ -292,7 +308,9 @@ fn the_usage_of_a_forgotten_account_is_gone_also_after_a_restart() {
 #[test]
 fn an_account_is_in_use_as_long_as_a_session_runs_on_it() {
     let setup = setup();
-    let session = setup.sessions.start_fresh_on("work", Path::new(PROJECT));
+    let session = setup
+        .sessions
+        .start_fresh_on("work", Path::new(PROJECT), None);
 
     assert!(setup.sessions.uses_account("work"));
     assert!(!setup.sessions.uses_account("main"));

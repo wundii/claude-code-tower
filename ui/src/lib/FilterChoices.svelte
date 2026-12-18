@@ -1,5 +1,6 @@
 <script lang="ts">
   // Many things to choose from, several at once, with a field to find them by.
+  import Checkbox from './Checkbox.svelte';
   import type { Translate } from './i18n';
 
   let {
@@ -36,11 +37,7 @@
   {#each choices as choice (choice.value)}
     <li>
       <label title={choice.hint ?? choice.label}>
-        <input
-          type="checkbox"
-          checked={chosen.includes(choice.value)}
-          onchange={() => onToggle(choice.value)}
-        />
+        <Checkbox checked={chosen.includes(choice.value)} onChange={() => onToggle(choice.value)} />
         <span>{choice.label}</span>
       </label>
     </li>
@@ -93,12 +90,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  input[type='checkbox'] {
-    flex: none;
-    margin: 0;
-    accent-color: var(--color-brand-primary);
   }
 
   .nothing {

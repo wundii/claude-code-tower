@@ -2,21 +2,61 @@
   // What is picked in the history (spec 0021, C1 to C6): a commit with its message and files,
   // or the files that differ over several commits. A picked file shows
   // how it differs there, over the whole log.
-  import type { Locale } from './bridge';
+  import type { Locale, MergeRequestMark, PipelineState } from './bridge';
   import GitCommitFiles from './GitCommitFiles.svelte';
   import type { GitLogState } from './gitLog.svelte';
+  import { requestsByCommit } from './gitMarks';
+  import { openLink } from './links';
   import { commitTime } from './gitTime';
   import type { Translate } from './i18n';
 
   let {
     log,
+    requests = [],
     locale,
     t,
+    onOpenReview,
   }: {
     log: GitLogState;
+    /** The open merge requests; one at the picked commit gets a card (spec 0027, O4). */
+    requests?: MergeRequestMark[];
     locale: Locale;
     t: Translate;
+    /** Opens the review of a merge request over the log (O5). */
+    onOpenReview?: (number: number) => void;
   } = $props();
+
+  const PIPELINES: Record<PipelineState, Parameters<Translate>[0]> = {
+    pending: 'mr.pipeline.pending',
+    running: 'mr.pipeline.running',
+    success: 'mr.pipeline.success',
+    failed: 'mr.pipeline.failed',
+    canceled: 'mr.pipeline.canceled',
+    skipped: 'mr.pipeline.skipped',
+    manual: 'mr.pipeline.manual',
+  };
+
+  const cards = $derived.by(() => {
+    const id = log.detail?.id;
+    return id ? (requestsByCommit(requests, log.refs?.refs ?? []).get(id) ?? []) : [];
+  });
+
+  function reviewText(request: MergeRequestMark): string | null {
+    switch (request.review.kind) {
+      case 'toReview':
+        return t('mr.review.to_review');
+      case 'approved':
+        return t('mr.review.approved');
+      case 'author':
+        return t('mr.review.author');
+      case 'newCommits':
+        return t('mr.review.new_commits', { count: `${request.review.count}` });
+      case 'newReplies':
+        return t('mr.review.new_replies', { count: `${request.review.count}` });
+      case 'none':
+        return null;
+    }
+  }
 
   /** So many branches are named; the others are counted. */
   const NAMED = 2;
@@ -69,6 +109,49 @@
       {#if several}
         <h3>{t('git_log.detail.several', { count: `${log.selected.length}` })}</h3>
       {:else if detail}
+        {#each cards as request (request.number)}
+          {@const review = reviewText(request)}
+          {@const ticketKey = request.ticket?.key.map((part) => part.text).join('') ?? ''}
+          <div
+            class="card"
+            class:reviewer={request.reviewer}
+            role="group"
+            aria-label={t('mr.card.label', { reference: request.reference })}
+          >
+            <p class="card-title">
+              <span class="reference">{request.reference}</span>
+              {request.title}
+            </p>
+            <p class="card-facts">
+              {#if request.pipeline}
+                <span class="pipeline {request.pipeline.state}">
+                  {t(PIPELINES[request.pipeline.state])}
+                </span>
+              {/if}
+              {#if request.ticket?.url}
+                <button
+                  type="button"
+                  class="link"
+                  onclick={() => void openLink(request.ticket!.url!)}
+                >
+                  {ticketKey}
+                </button>
+              {:else if ticketKey}
+                <span>{ticketKey}</span>
+              {/if}
+              {#if review}<span class="card-review {request.review.kind}">{review}</span>{/if}
+            </p>
+            {#if onOpenReview}
+              <button
+                type="button"
+                class="view-button"
+                onclick={() => onOpenReview(request.number)}
+              >
+                {t('mr.card.open')}
+              </button>
+            {/if}
+          </div>
+        {/each}
         <h3>{message.subject}</h3>
         {#if message.body !== ''}<p class="body">{message.body}</p>{/if}
         <p class="who">
@@ -123,6 +206,61 @@
 
   .content {
     padding: 14px 14px 20px;
+  }
+
+  /* An open merge request at the picked commit (spec 0027, O4). */
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--color-surface-panel) 70%, transparent);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 8px;
+  }
+
+  .card.reviewer {
+    border-color: color-mix(in srgb, var(--color-signal-your-turn) 60%, transparent);
+  }
+
+  .card p {
+    margin: 0;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .reference {
+    font-family: var(--font-code);
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+
+  .card-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .pipeline.success {
+    color: var(--color-feedback-success);
+  }
+
+  .pipeline.failed {
+    color: var(--color-feedback-error);
+  }
+
+  .card-review.toReview,
+  .card-review.newCommits,
+  .card-review.newReplies {
+    color: var(--color-signal-your-turn);
   }
 
   h3 {

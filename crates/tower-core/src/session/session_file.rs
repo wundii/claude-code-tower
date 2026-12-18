@@ -44,6 +44,10 @@ pub struct StoredSession {
     /// The name of the account the session runs on. Left out of the file for `main`.
     #[serde(default = "main_account", skip_serializing_if = "is_main_account")]
     pub account: String,
+    /// The model the user chose when the session started. Left out where Claude Code's
+    /// settings decide.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
 }
 
 fn main_account() -> String {
@@ -83,6 +87,7 @@ mod tests {
             pinned: false,
             muted: false,
             account: MAIN_ACCOUNT.to_string(),
+            model: None,
         }
     }
 

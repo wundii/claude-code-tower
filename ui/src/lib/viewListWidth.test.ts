@@ -42,4 +42,15 @@ describe('ViewListWidthState', () => {
     width.resize(5000);
     expect(width.width).toBe(900);
   });
+
+  it('keeps the width of another list under its own name, from its own start', () => {
+    const kept = keptWith({ 'view-list-width': '500' });
+    const tree = new ViewListWidthState(kept, 'mr-tree-width', 300);
+    expect(tree.width).toBe(300);
+
+    tree.resize(320);
+
+    expect(kept.all['mr-tree-width']).toBe('320');
+    expect(kept.all['view-list-width']).toBe('500');
+  });
 });

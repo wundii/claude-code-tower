@@ -1123,6 +1123,57 @@ pub enum TextKey {
     AccountsErrorInUse,
     #[serde(rename = "accounts.error.storage")]
     AccountsErrorStorage,
+    #[serde(rename = "forges.hint")]
+    ForgesHint,
+    #[serde(rename = "forges.searching")]
+    ForgesSearching,
+    #[serde(rename = "forges.none")]
+    ForgesNone,
+    /// Takes `{user}`.
+    #[serde(rename = "forges.signed_in")]
+    ForgesSignedIn,
+    #[serde(rename = "forges.signed_out")]
+    ForgesSignedOut,
+    #[serde(rename = "forges.not_kept")]
+    ForgesNotKept,
+    #[serde(rename = "forges.sign_in")]
+    ForgesSignIn,
+    #[serde(rename = "forges.sign_in_again")]
+    ForgesSignInAgain,
+    #[serde(rename = "forges.sign_out")]
+    ForgesSignOut,
+    #[serde(rename = "forges.needs_token")]
+    ForgesNeedsToken,
+    #[serde(rename = "forges.open_page")]
+    ForgesOpenPage,
+    #[serde(rename = "forges.token")]
+    ForgesToken,
+    #[serde(rename = "forges.details")]
+    ForgesDetails,
+    #[serde(rename = "forges.kind.gitlab")]
+    ForgesKindGitlab,
+    #[serde(rename = "forges.kind.github")]
+    ForgesKindGithub,
+    #[serde(rename = "forges.way.ssh")]
+    ForgesWaySsh,
+    #[serde(rename = "forges.way.gh")]
+    ForgesWayGh,
+    #[serde(rename = "forges.way.manual")]
+    ForgesWayManual,
+    /// Takes `{host}`.
+    #[serde(rename = "forges.error.offline")]
+    ForgesErrorOffline,
+    /// Takes `{host}`.
+    #[serde(rename = "forges.error.rejected")]
+    ForgesErrorRejected,
+    /// Takes `{host}` and `{status}`.
+    #[serde(rename = "forges.error.server")]
+    ForgesErrorServer,
+    /// Takes `{host}`.
+    #[serde(rename = "forges.error.unknown")]
+    ForgesErrorUnknown,
+    #[serde(rename = "forges.error.storage")]
+    ForgesErrorStorage,
     #[serde(rename = "search.session.open")]
     SearchSessionOpen,
     #[serde(rename = "search.session.field")]
@@ -1743,6 +1794,8 @@ pub enum TextKey {
     SettingsRubricDisplay,
     #[serde(rename = "settings.rubric.links")]
     SettingsRubricLinks,
+    #[serde(rename = "settings.rubric.merge_requests")]
+    SettingsRubricMergeRequests,
     #[serde(rename = "git_log.tree.favorite")]
     GitLogTreeFavorite,
     #[serde(rename = "git_log.tree.no_favorite")]
@@ -1806,11 +1859,369 @@ pub enum TextKey {
     WorkflowStepsNone,
     #[serde(rename = "workflow.steps.unknown")]
     WorkflowStepsUnknown,
+    #[serde(rename = "mr.button")]
+    MrButton,
+    /// Takes `name`.
+    #[serde(rename = "mr.open")]
+    MrOpen,
+    /// Takes `count`.
+    #[serde(rename = "mr.waiting")]
+    MrWaiting,
+    #[serde(rename = "mr.title")]
+    MrTitle,
+    #[serde(rename = "mr.search")]
+    MrSearch,
+    #[serde(rename = "mr.fetching")]
+    MrFetching,
+    /// Takes `time`.
+    #[serde(rename = "mr.fetched")]
+    MrFetched,
+    #[serde(rename = "mr.reload")]
+    MrReload,
+    /// Takes `time`.
+    #[serde(rename = "mr.offline")]
+    MrOffline,
+    #[serde(rename = "mr.none")]
+    MrNone,
+    #[serde(rename = "mr.none_found")]
+    MrNoneFound,
+    /// Takes `host`.
+    #[serde(rename = "mr.signed_out")]
+    MrSignedOut,
+    #[serde(rename = "mr.sign_in")]
+    MrSignIn,
+    #[serde(rename = "mr.draft")]
+    MrDraft,
+    /// Takes `count`.
+    #[serde(rename = "mr.files")]
+    MrFiles,
+    /// Takes `count`.
+    #[serde(rename = "mr.discussions")]
+    MrDiscussions,
+    #[serde(rename = "mr.group.waiting")]
+    MrGroupWaiting,
+    #[serde(rename = "mr.group.others")]
+    MrGroupOthers,
+    #[serde(rename = "mr.scope.label")]
+    MrScopeLabel,
+    #[serde(rename = "mr.scope.reviewer")]
+    MrScopeReviewer,
+    #[serde(rename = "mr.scope.mine")]
+    MrScopeMine,
+    #[serde(rename = "mr.scope.all")]
+    MrScopeAll,
+    #[serde(rename = "mr.filter.label")]
+    MrFilterLabel,
+    #[serde(rename = "mr.filter.failed")]
+    MrFilterFailed,
+    #[serde(rename = "mr.filter.hide_drafts")]
+    MrFilterHideDrafts,
+    #[serde(rename = "mr.filter.author")]
+    MrFilterAuthor,
+    #[serde(rename = "mr.filter.tag")]
+    MrFilterTag,
+    #[serde(rename = "mr.filter.nothing")]
+    MrFilterNothing,
+    #[serde(rename = "mr.review.to_review")]
+    MrReviewToReview,
+    #[serde(rename = "mr.review.approved")]
+    MrReviewApproved,
+    #[serde(rename = "mr.review.author")]
+    MrReviewAuthor,
+    /// Takes `count`.
+    #[serde(rename = "mr.review.new_commits")]
+    MrReviewNewCommits,
+    #[serde(rename = "mr.pipeline.pending")]
+    MrPipelinePending,
+    #[serde(rename = "mr.pipeline.running")]
+    MrPipelineRunning,
+    #[serde(rename = "mr.pipeline.success")]
+    MrPipelineSuccess,
+    #[serde(rename = "mr.pipeline.failed")]
+    MrPipelineFailed,
+    #[serde(rename = "mr.pipeline.canceled")]
+    MrPipelineCanceled,
+    #[serde(rename = "mr.pipeline.skipped")]
+    MrPipelineSkipped,
+    #[serde(rename = "mr.pipeline.manual")]
+    MrPipelineManual,
+    #[serde(rename = "mr.jira")]
+    MrJira,
+    #[serde(rename = "mr.jira_hint")]
+    MrJiraHint,
+    /// Takes `count`.
+    #[serde(rename = "diff.folded")]
+    DiffFolded,
+    #[serde(rename = "mr.tab.label")]
+    MrTabLabel,
+    #[serde(rename = "mr.tab.overview")]
+    MrTabOverview,
+    #[serde(rename = "mr.tab.changes")]
+    MrTabChanges,
+    #[serde(rename = "mr.tab.commits")]
+    MrTabCommits,
+    #[serde(rename = "mr.fetching_one")]
+    MrFetchingOne,
+    #[serde(rename = "mr.fact.author")]
+    MrFactAuthor,
+    #[serde(rename = "mr.fact.branches")]
+    MrFactBranches,
+    #[serde(rename = "mr.fact.pipeline")]
+    MrFactPipeline,
+    #[serde(rename = "mr.fact.ticket")]
+    MrFactTicket,
+    #[serde(rename = "mr.fact.size")]
+    MrFactSize,
+    #[serde(rename = "mr.fact.reviewers")]
+    MrFactReviewers,
+    #[serde(rename = "mr.fact.labels")]
+    MrFactLabels,
+    /// Takes `state` and `minutes`.
+    #[serde(rename = "mr.pipeline.took")]
+    MrPipelineTook,
+    #[serde(rename = "mr.no_description")]
+    MrNoDescription,
+    #[serde(rename = "mr.reviewer.approved")]
+    MrReviewerApproved,
+    #[serde(rename = "mr.no_reviewers")]
+    MrNoReviewers,
+    #[serde(rename = "mr.open_in_browser")]
+    MrOpenInBrowser,
+    #[serde(rename = "mr.not_here")]
+    MrNotHere,
+    #[serde(rename = "mr.changes.files")]
+    MrChangesFiles,
+    /// Takes `count`.
+    #[serde(rename = "mr.changes.generated")]
+    MrChangesGenerated,
+    #[serde(rename = "mr.changes.none")]
+    MrChangesNone,
+    #[serde(rename = "mr.change.added")]
+    MrChangeAdded,
+    #[serde(rename = "mr.change.removed")]
+    MrChangeRemoved,
+    /// Takes `path`.
+    #[serde(rename = "mr.change.renamed")]
+    MrChangeRenamed,
+    #[serde(rename = "mr.change.binary")]
+    MrChangeBinary,
+    #[serde(rename = "mr.diff.label")]
+    MrDiffLabel,
+    #[serde(rename = "mr.diff.split")]
+    MrDiffSplit,
+    #[serde(rename = "mr.diff.unified")]
+    MrDiffUnified,
+    #[serde(rename = "mr.diff.blanks")]
+    MrDiffBlanks,
+    #[serde(rename = "mr.diff.fold")]
+    MrDiffFold,
+    #[serde(rename = "mr.diff.keys")]
+    MrDiffKeys,
+    #[serde(rename = "mr.diff.loading")]
+    MrDiffLoading,
+    #[serde(rename = "mr.diff.empty")]
+    MrDiffEmpty,
+    #[serde(rename = "mr.diff.missing")]
+    MrDiffMissing,
+    #[serde(rename = "mr.diff.pick")]
+    MrDiffPick,
+    #[serde(rename = "mr.commits.none")]
+    MrCommitsNone,
+    #[serde(rename = "mr.seen")]
+    MrSeen,
+    /// Takes `path`.
+    #[serde(rename = "mr.seen_file")]
+    MrSeenFile,
+    /// Takes `seen` and `total`.
+    #[serde(rename = "mr.seen_progress")]
+    MrSeenProgress,
+    #[serde(rename = "mr.new_since_review")]
+    MrNewSinceReview,
+    #[serde(rename = "mr.diff.compare")]
+    MrDiffCompare,
+    #[serde(rename = "mr.diff.all")]
+    MrDiffAll,
+    #[serde(rename = "mr.diff.since")]
+    MrDiffSince,
+    #[serde(rename = "mr.diff.none_since")]
+    MrDiffNoneSince,
+    /// Takes `id` and `subject`.
+    #[serde(rename = "mr.commit.showing")]
+    MrCommitShowing,
+    #[serde(rename = "mr.commit.all")]
+    MrCommitAll,
+    #[serde(rename = "mr.commits.new")]
+    MrCommitsNew,
+    #[serde(rename = "mr.overview.files")]
+    MrOverviewFiles,
+    /// Takes `reference`.
+    #[serde(rename = "mr.card.label")]
+    MrCardLabel,
+    #[serde(rename = "mr.card.open")]
+    MrCardOpen,
+    /// Takes `count`.
+    #[serde(rename = "mr.review.new_replies")]
+    MrReviewNewReplies,
+    /// Takes `reference` and `title` and `what`.
+    #[serde(rename = "mr.news.one")]
+    MrNewsOne,
+    /// Takes `count` and `references`.
+    #[serde(rename = "mr.news.several")]
+    MrNewsSeveral,
+    #[serde(rename = "mr.news.new_commits")]
+    MrNewsNewCommits,
+    /// Takes `count`.
+    #[serde(rename = "mr.news.new_replies")]
+    MrNewsNewReplies,
+    #[serde(rename = "mr.news.pipeline_failed")]
+    MrNewsPipelineFailed,
+    #[serde(rename = "mr.news.show")]
+    MrNewsShow,
+    /// Takes `line`.
+    #[serde(rename = "diff.comment_line")]
+    DiffCommentLine,
+    #[serde(rename = "mr.comment.field")]
+    MrCommentField,
+    #[serde(rename = "mr.comment.reply_field")]
+    MrCommentReplyField,
+    #[serde(rename = "mr.comment.placeholder")]
+    MrCommentPlaceholder,
+    #[serde(rename = "mr.comment.reply_placeholder")]
+    MrCommentReplyPlaceholder,
+    #[serde(rename = "mr.comment.suggestion")]
+    MrCommentSuggestion,
+    #[serde(rename = "mr.comment.markdown")]
+    MrCommentMarkdown,
+    #[serde(rename = "mr.comment.cancel")]
+    MrCommentCancel,
+    #[serde(rename = "mr.comment.send_now")]
+    MrCommentSendNow,
+    #[serde(rename = "mr.comment.to_draft")]
+    MrCommentToDraft,
+    #[serde(rename = "mr.comment.reply")]
+    MrCommentReply,
+    #[serde(rename = "mr.comment.write")]
+    MrCommentWrite,
+    /// Takes `name`.
+    #[serde(rename = "mr.discussion.label")]
+    MrDiscussionLabel,
+    #[serde(rename = "mr.discussion.resolved")]
+    MrDiscussionResolved,
+    /// Takes `count`.
+    #[serde(rename = "mr.discussion.answers")]
+    MrDiscussionAnswers,
+    #[serde(rename = "mr.discussion.outdated")]
+    MrDiscussionOutdated,
+    #[serde(rename = "mr.discussion.resolve")]
+    MrDiscussionResolve,
+    #[serde(rename = "mr.discussion.reopen")]
+    MrDiscussionReopen,
+    #[serde(rename = "mr.discussion.fold")]
+    MrDiscussionFold,
+    #[serde(rename = "mr.talk.title")]
+    MrTalkTitle,
+    #[serde(rename = "mr.unsent.label")]
+    MrUnsentLabel,
+    #[serde(rename = "mr.unsent.pill")]
+    MrUnsentPill,
+    #[serde(rename = "mr.unsent.gone")]
+    MrUnsentGone,
+    #[serde(rename = "mr.unsent.edit")]
+    MrUnsentEdit,
+    #[serde(rename = "mr.unsent.delete")]
+    MrUnsentDelete,
+    #[serde(rename = "mr.unsent.move")]
+    MrUnsentMove,
+    #[serde(rename = "mr.unsent.general")]
+    MrUnsentGeneral,
+    #[serde(rename = "mr.unsent.moving")]
+    MrUnsentMoving,
+    /// Takes `count`.
+    #[serde(rename = "mr.unsent.count")]
+    MrUnsentCount,
+    #[serde(rename = "mr.unsent.send")]
+    MrUnsentSend,
+    #[serde(rename = "mr.unsent.count_one")]
+    MrUnsentCountOne,
+    #[serde(rename = "mr.discussion.open_one")]
+    MrDiscussionOpenOne,
+    #[serde(rename = "mr.approve_open")]
+    MrApproveOpen,
+    #[serde(rename = "mr.unapprove")]
+    MrUnapprove,
+    /// Takes `reference`.
+    #[serde(rename = "mr.approve_dialog.title")]
+    MrApproveDialogTitle,
+    #[serde(rename = "mr.approve_dialog.comment")]
+    MrApproveDialogComment,
+    #[serde(rename = "mr.approve_dialog.placeholder")]
+    MrApproveDialogPlaceholder,
+    #[serde(rename = "mr.approve_dialog.resolve")]
+    MrApproveDialogResolve,
+    /// Takes `count`.
+    #[serde(rename = "mr.approve_dialog.draft")]
+    MrApproveDialogDraft,
+    #[serde(rename = "mr.approve_dialog.confirm")]
+    MrApproveDialogConfirm,
+    /// Takes `reason`.
+    #[serde(rename = "mr.approve_failed.draft")]
+    MrApproveFailedDraft,
+    /// Takes `reason`.
+    #[serde(rename = "mr.approve_failed.comment")]
+    MrApproveFailedComment,
+    /// Takes `reason`.
+    #[serde(rename = "mr.approve_failed.resolve")]
+    MrApproveFailedResolve,
+    /// Takes `reason`.
+    #[serde(rename = "mr.approve_failed.approve")]
+    MrApproveFailedApprove,
+    #[serde(rename = "mr.reviewers.edit")]
+    MrReviewersEdit,
+    #[serde(rename = "mr.reviewers.add_me")]
+    MrReviewersAddMe,
+    /// Takes `reference`.
+    #[serde(rename = "mr.reviewers.title")]
+    MrReviewersTitle,
+    #[serde(rename = "mr.reviewers.search")]
+    MrReviewersSearch,
+    #[serde(rename = "mr.reviewers.current")]
+    MrReviewersCurrent,
+    #[serde(rename = "mr.reviewers.found")]
+    MrReviewersFound,
+    /// Takes `name`.
+    #[serde(rename = "mr.reviewers.add")]
+    MrReviewersAdd,
+    /// Takes `name`.
+    #[serde(rename = "mr.reviewers.remove")]
+    MrReviewersRemove,
+    #[serde(rename = "mr.reviewers.none_found")]
+    MrReviewersNoneFound,
+    #[serde(rename = "mr.reviewers.done")]
+    MrReviewersDone,
+    #[serde(rename = "mr.reviewers.you")]
+    MrReviewersYou,
+    /// Takes `command`.
+    #[serde(rename = "emoji.pick")]
+    EmojiPick,
+    #[serde(rename = "emoji.search")]
+    EmojiSearch,
+    #[serde(rename = "emoji.list")]
+    EmojiList,
+    #[serde(rename = "emoji.none")]
+    EmojiNone,
+    #[serde(rename = "sessions.new.model.pick")]
+    SessionsNewModelPick,
+    #[serde(rename = "sessions.new.model.default")]
+    SessionsNewModelDefault,
+    #[serde(rename = "sessions.new.name.field")]
+    SessionsNewNameField,
+    #[serde(rename = "sessions.new.name.placeholder")]
+    SessionsNewNamePlaceholder,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 801] = [
+    pub const ALL: [TextKey; 987] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2311,6 +2722,29 @@ impl TextKey {
         TextKey::AccountsErrorFolderTaken,
         TextKey::AccountsErrorInUse,
         TextKey::AccountsErrorStorage,
+        TextKey::ForgesHint,
+        TextKey::ForgesSearching,
+        TextKey::ForgesNone,
+        TextKey::ForgesSignedIn,
+        TextKey::ForgesSignedOut,
+        TextKey::ForgesNotKept,
+        TextKey::ForgesSignIn,
+        TextKey::ForgesSignInAgain,
+        TextKey::ForgesSignOut,
+        TextKey::ForgesNeedsToken,
+        TextKey::ForgesOpenPage,
+        TextKey::ForgesToken,
+        TextKey::ForgesDetails,
+        TextKey::ForgesKindGitlab,
+        TextKey::ForgesKindGithub,
+        TextKey::ForgesWaySsh,
+        TextKey::ForgesWayGh,
+        TextKey::ForgesWayManual,
+        TextKey::ForgesErrorOffline,
+        TextKey::ForgesErrorRejected,
+        TextKey::ForgesErrorServer,
+        TextKey::ForgesErrorUnknown,
+        TextKey::ForgesErrorStorage,
         TextKey::SearchSessionOpen,
         TextKey::SearchSessionField,
         TextKey::SearchSessionCount,
@@ -2584,6 +3018,7 @@ impl TextKey {
         TextKey::SettingsLinksNeedBrowser,
         TextKey::SettingsRubricDisplay,
         TextKey::SettingsRubricLinks,
+        TextKey::SettingsRubricMergeRequests,
         TextKey::GitLogTreeFavorite,
         TextKey::GitLogTreeNoFavorite,
         TextKey::LinksErrorFile,
@@ -2612,6 +3047,168 @@ impl TextKey {
         TextKey::WorkflowStatsDuration,
         TextKey::WorkflowStepsNone,
         TextKey::WorkflowStepsUnknown,
+        TextKey::MrButton,
+        TextKey::MrOpen,
+        TextKey::MrWaiting,
+        TextKey::MrTitle,
+        TextKey::MrSearch,
+        TextKey::MrFetching,
+        TextKey::MrFetched,
+        TextKey::MrReload,
+        TextKey::MrOffline,
+        TextKey::MrNone,
+        TextKey::MrNoneFound,
+        TextKey::MrSignedOut,
+        TextKey::MrSignIn,
+        TextKey::MrDraft,
+        TextKey::MrFiles,
+        TextKey::MrDiscussions,
+        TextKey::MrGroupWaiting,
+        TextKey::MrGroupOthers,
+        TextKey::MrScopeLabel,
+        TextKey::MrScopeReviewer,
+        TextKey::MrScopeMine,
+        TextKey::MrScopeAll,
+        TextKey::MrFilterLabel,
+        TextKey::MrFilterFailed,
+        TextKey::MrFilterHideDrafts,
+        TextKey::MrFilterAuthor,
+        TextKey::MrFilterTag,
+        TextKey::MrFilterNothing,
+        TextKey::MrReviewToReview,
+        TextKey::MrReviewApproved,
+        TextKey::MrReviewAuthor,
+        TextKey::MrReviewNewCommits,
+        TextKey::MrPipelinePending,
+        TextKey::MrPipelineRunning,
+        TextKey::MrPipelineSuccess,
+        TextKey::MrPipelineFailed,
+        TextKey::MrPipelineCanceled,
+        TextKey::MrPipelineSkipped,
+        TextKey::MrPipelineManual,
+        TextKey::MrJira,
+        TextKey::MrJiraHint,
+        TextKey::DiffFolded,
+        TextKey::MrTabLabel,
+        TextKey::MrTabOverview,
+        TextKey::MrTabChanges,
+        TextKey::MrTabCommits,
+        TextKey::MrFetchingOne,
+        TextKey::MrFactAuthor,
+        TextKey::MrFactBranches,
+        TextKey::MrFactPipeline,
+        TextKey::MrFactTicket,
+        TextKey::MrFactSize,
+        TextKey::MrFactReviewers,
+        TextKey::MrFactLabels,
+        TextKey::MrPipelineTook,
+        TextKey::MrNoDescription,
+        TextKey::MrReviewerApproved,
+        TextKey::MrNoReviewers,
+        TextKey::MrOpenInBrowser,
+        TextKey::MrNotHere,
+        TextKey::MrChangesFiles,
+        TextKey::MrChangesGenerated,
+        TextKey::MrChangesNone,
+        TextKey::MrChangeAdded,
+        TextKey::MrChangeRemoved,
+        TextKey::MrChangeRenamed,
+        TextKey::MrChangeBinary,
+        TextKey::MrDiffLabel,
+        TextKey::MrDiffSplit,
+        TextKey::MrDiffUnified,
+        TextKey::MrDiffBlanks,
+        TextKey::MrDiffFold,
+        TextKey::MrDiffKeys,
+        TextKey::MrDiffLoading,
+        TextKey::MrDiffEmpty,
+        TextKey::MrDiffMissing,
+        TextKey::MrDiffPick,
+        TextKey::MrCommitsNone,
+        TextKey::MrSeen,
+        TextKey::MrSeenFile,
+        TextKey::MrSeenProgress,
+        TextKey::MrNewSinceReview,
+        TextKey::MrDiffCompare,
+        TextKey::MrDiffAll,
+        TextKey::MrDiffSince,
+        TextKey::MrDiffNoneSince,
+        TextKey::MrCommitShowing,
+        TextKey::MrCommitAll,
+        TextKey::MrCommitsNew,
+        TextKey::MrOverviewFiles,
+        TextKey::MrCardLabel,
+        TextKey::MrCardOpen,
+        TextKey::MrReviewNewReplies,
+        TextKey::MrNewsOne,
+        TextKey::MrNewsSeveral,
+        TextKey::MrNewsNewCommits,
+        TextKey::MrNewsNewReplies,
+        TextKey::MrNewsPipelineFailed,
+        TextKey::MrNewsShow,
+        TextKey::DiffCommentLine,
+        TextKey::MrCommentField,
+        TextKey::MrCommentReplyField,
+        TextKey::MrCommentPlaceholder,
+        TextKey::MrCommentReplyPlaceholder,
+        TextKey::MrCommentSuggestion,
+        TextKey::MrCommentMarkdown,
+        TextKey::MrCommentCancel,
+        TextKey::MrCommentSendNow,
+        TextKey::MrCommentToDraft,
+        TextKey::MrCommentReply,
+        TextKey::MrCommentWrite,
+        TextKey::MrDiscussionLabel,
+        TextKey::MrDiscussionResolved,
+        TextKey::MrDiscussionAnswers,
+        TextKey::MrDiscussionOutdated,
+        TextKey::MrDiscussionResolve,
+        TextKey::MrDiscussionReopen,
+        TextKey::MrDiscussionFold,
+        TextKey::MrTalkTitle,
+        TextKey::MrUnsentLabel,
+        TextKey::MrUnsentPill,
+        TextKey::MrUnsentGone,
+        TextKey::MrUnsentEdit,
+        TextKey::MrUnsentDelete,
+        TextKey::MrUnsentMove,
+        TextKey::MrUnsentGeneral,
+        TextKey::MrUnsentMoving,
+        TextKey::MrUnsentCount,
+        TextKey::MrUnsentSend,
+        TextKey::MrUnsentCountOne,
+        TextKey::MrDiscussionOpenOne,
+        TextKey::MrApproveOpen,
+        TextKey::MrUnapprove,
+        TextKey::MrApproveDialogTitle,
+        TextKey::MrApproveDialogComment,
+        TextKey::MrApproveDialogPlaceholder,
+        TextKey::MrApproveDialogResolve,
+        TextKey::MrApproveDialogDraft,
+        TextKey::MrApproveDialogConfirm,
+        TextKey::MrApproveFailedDraft,
+        TextKey::MrApproveFailedComment,
+        TextKey::MrApproveFailedResolve,
+        TextKey::MrApproveFailedApprove,
+        TextKey::MrReviewersEdit,
+        TextKey::MrReviewersAddMe,
+        TextKey::MrReviewersTitle,
+        TextKey::MrReviewersSearch,
+        TextKey::MrReviewersCurrent,
+        TextKey::MrReviewersFound,
+        TextKey::MrReviewersAdd,
+        TextKey::MrReviewersRemove,
+        TextKey::MrReviewersNoneFound,
+        TextKey::MrReviewersDone,
+        TextKey::MrReviewersYou,
+        TextKey::EmojiPick,
+        TextKey::EmojiSearch,
+        TextKey::EmojiList,
+        TextKey::EmojiNone,
+        TextKey::SessionsNewModelPick,
+        TextKey::SessionsNewModelDefault,
+        TextKey::SessionsNewNameField,
+        TextKey::SessionsNewNamePlaceholder,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -3120,6 +3717,29 @@ impl TextKey {
             TextKey::AccountsErrorFolderTaken => "accounts.error.folder_taken",
             TextKey::AccountsErrorInUse => "accounts.error.in_use",
             TextKey::AccountsErrorStorage => "accounts.error.storage",
+            TextKey::ForgesHint => "forges.hint",
+            TextKey::ForgesSearching => "forges.searching",
+            TextKey::ForgesNone => "forges.none",
+            TextKey::ForgesSignedIn => "forges.signed_in",
+            TextKey::ForgesSignedOut => "forges.signed_out",
+            TextKey::ForgesNotKept => "forges.not_kept",
+            TextKey::ForgesSignIn => "forges.sign_in",
+            TextKey::ForgesSignInAgain => "forges.sign_in_again",
+            TextKey::ForgesSignOut => "forges.sign_out",
+            TextKey::ForgesNeedsToken => "forges.needs_token",
+            TextKey::ForgesOpenPage => "forges.open_page",
+            TextKey::ForgesToken => "forges.token",
+            TextKey::ForgesDetails => "forges.details",
+            TextKey::ForgesKindGitlab => "forges.kind.gitlab",
+            TextKey::ForgesKindGithub => "forges.kind.github",
+            TextKey::ForgesWaySsh => "forges.way.ssh",
+            TextKey::ForgesWayGh => "forges.way.gh",
+            TextKey::ForgesWayManual => "forges.way.manual",
+            TextKey::ForgesErrorOffline => "forges.error.offline",
+            TextKey::ForgesErrorRejected => "forges.error.rejected",
+            TextKey::ForgesErrorServer => "forges.error.server",
+            TextKey::ForgesErrorUnknown => "forges.error.unknown",
+            TextKey::ForgesErrorStorage => "forges.error.storage",
             TextKey::SearchSessionOpen => "search.session.open",
             TextKey::SearchSessionField => "search.session.field",
             TextKey::SearchSessionCount => "search.session.count",
@@ -3393,6 +4013,7 @@ impl TextKey {
             TextKey::SettingsLinksNeedBrowser => "settings.links_need_browser",
             TextKey::SettingsRubricDisplay => "settings.rubric.display",
             TextKey::SettingsRubricLinks => "settings.rubric.links",
+            TextKey::SettingsRubricMergeRequests => "settings.rubric.merge_requests",
             TextKey::GitLogTreeFavorite => "git_log.tree.favorite",
             TextKey::GitLogTreeNoFavorite => "git_log.tree.no_favorite",
             TextKey::LinksErrorFile => "links.error.file",
@@ -3421,6 +4042,168 @@ impl TextKey {
             TextKey::WorkflowStatsDuration => "workflow.stats.duration",
             TextKey::WorkflowStepsNone => "workflow.steps.none",
             TextKey::WorkflowStepsUnknown => "workflow.steps.unknown",
+            TextKey::MrButton => "mr.button",
+            TextKey::MrOpen => "mr.open",
+            TextKey::MrWaiting => "mr.waiting",
+            TextKey::MrTitle => "mr.title",
+            TextKey::MrSearch => "mr.search",
+            TextKey::MrFetching => "mr.fetching",
+            TextKey::MrFetched => "mr.fetched",
+            TextKey::MrReload => "mr.reload",
+            TextKey::MrOffline => "mr.offline",
+            TextKey::MrNone => "mr.none",
+            TextKey::MrNoneFound => "mr.none_found",
+            TextKey::MrSignedOut => "mr.signed_out",
+            TextKey::MrSignIn => "mr.sign_in",
+            TextKey::MrDraft => "mr.draft",
+            TextKey::MrFiles => "mr.files",
+            TextKey::MrDiscussions => "mr.discussions",
+            TextKey::MrGroupWaiting => "mr.group.waiting",
+            TextKey::MrGroupOthers => "mr.group.others",
+            TextKey::MrScopeLabel => "mr.scope.label",
+            TextKey::MrScopeReviewer => "mr.scope.reviewer",
+            TextKey::MrScopeMine => "mr.scope.mine",
+            TextKey::MrScopeAll => "mr.scope.all",
+            TextKey::MrFilterLabel => "mr.filter.label",
+            TextKey::MrFilterFailed => "mr.filter.failed",
+            TextKey::MrFilterHideDrafts => "mr.filter.hide_drafts",
+            TextKey::MrFilterAuthor => "mr.filter.author",
+            TextKey::MrFilterTag => "mr.filter.tag",
+            TextKey::MrFilterNothing => "mr.filter.nothing",
+            TextKey::MrReviewToReview => "mr.review.to_review",
+            TextKey::MrReviewApproved => "mr.review.approved",
+            TextKey::MrReviewAuthor => "mr.review.author",
+            TextKey::MrReviewNewCommits => "mr.review.new_commits",
+            TextKey::MrPipelinePending => "mr.pipeline.pending",
+            TextKey::MrPipelineRunning => "mr.pipeline.running",
+            TextKey::MrPipelineSuccess => "mr.pipeline.success",
+            TextKey::MrPipelineFailed => "mr.pipeline.failed",
+            TextKey::MrPipelineCanceled => "mr.pipeline.canceled",
+            TextKey::MrPipelineSkipped => "mr.pipeline.skipped",
+            TextKey::MrPipelineManual => "mr.pipeline.manual",
+            TextKey::MrJira => "mr.jira",
+            TextKey::MrJiraHint => "mr.jira_hint",
+            TextKey::DiffFolded => "diff.folded",
+            TextKey::MrTabLabel => "mr.tab.label",
+            TextKey::MrTabOverview => "mr.tab.overview",
+            TextKey::MrTabChanges => "mr.tab.changes",
+            TextKey::MrTabCommits => "mr.tab.commits",
+            TextKey::MrFetchingOne => "mr.fetching_one",
+            TextKey::MrFactAuthor => "mr.fact.author",
+            TextKey::MrFactBranches => "mr.fact.branches",
+            TextKey::MrFactPipeline => "mr.fact.pipeline",
+            TextKey::MrFactTicket => "mr.fact.ticket",
+            TextKey::MrFactSize => "mr.fact.size",
+            TextKey::MrFactReviewers => "mr.fact.reviewers",
+            TextKey::MrFactLabels => "mr.fact.labels",
+            TextKey::MrPipelineTook => "mr.pipeline.took",
+            TextKey::MrNoDescription => "mr.no_description",
+            TextKey::MrReviewerApproved => "mr.reviewer.approved",
+            TextKey::MrNoReviewers => "mr.no_reviewers",
+            TextKey::MrOpenInBrowser => "mr.open_in_browser",
+            TextKey::MrNotHere => "mr.not_here",
+            TextKey::MrChangesFiles => "mr.changes.files",
+            TextKey::MrChangesGenerated => "mr.changes.generated",
+            TextKey::MrChangesNone => "mr.changes.none",
+            TextKey::MrChangeAdded => "mr.change.added",
+            TextKey::MrChangeRemoved => "mr.change.removed",
+            TextKey::MrChangeRenamed => "mr.change.renamed",
+            TextKey::MrChangeBinary => "mr.change.binary",
+            TextKey::MrDiffLabel => "mr.diff.label",
+            TextKey::MrDiffSplit => "mr.diff.split",
+            TextKey::MrDiffUnified => "mr.diff.unified",
+            TextKey::MrDiffBlanks => "mr.diff.blanks",
+            TextKey::MrDiffFold => "mr.diff.fold",
+            TextKey::MrDiffKeys => "mr.diff.keys",
+            TextKey::MrDiffLoading => "mr.diff.loading",
+            TextKey::MrDiffEmpty => "mr.diff.empty",
+            TextKey::MrDiffMissing => "mr.diff.missing",
+            TextKey::MrDiffPick => "mr.diff.pick",
+            TextKey::MrCommitsNone => "mr.commits.none",
+            TextKey::MrSeen => "mr.seen",
+            TextKey::MrSeenFile => "mr.seen_file",
+            TextKey::MrSeenProgress => "mr.seen_progress",
+            TextKey::MrNewSinceReview => "mr.new_since_review",
+            TextKey::MrDiffCompare => "mr.diff.compare",
+            TextKey::MrDiffAll => "mr.diff.all",
+            TextKey::MrDiffSince => "mr.diff.since",
+            TextKey::MrDiffNoneSince => "mr.diff.none_since",
+            TextKey::MrCommitShowing => "mr.commit.showing",
+            TextKey::MrCommitAll => "mr.commit.all",
+            TextKey::MrCommitsNew => "mr.commits.new",
+            TextKey::MrOverviewFiles => "mr.overview.files",
+            TextKey::MrCardLabel => "mr.card.label",
+            TextKey::MrCardOpen => "mr.card.open",
+            TextKey::MrReviewNewReplies => "mr.review.new_replies",
+            TextKey::MrNewsOne => "mr.news.one",
+            TextKey::MrNewsSeveral => "mr.news.several",
+            TextKey::MrNewsNewCommits => "mr.news.new_commits",
+            TextKey::MrNewsNewReplies => "mr.news.new_replies",
+            TextKey::MrNewsPipelineFailed => "mr.news.pipeline_failed",
+            TextKey::MrNewsShow => "mr.news.show",
+            TextKey::DiffCommentLine => "diff.comment_line",
+            TextKey::MrCommentField => "mr.comment.field",
+            TextKey::MrCommentReplyField => "mr.comment.reply_field",
+            TextKey::MrCommentPlaceholder => "mr.comment.placeholder",
+            TextKey::MrCommentReplyPlaceholder => "mr.comment.reply_placeholder",
+            TextKey::MrCommentSuggestion => "mr.comment.suggestion",
+            TextKey::MrCommentMarkdown => "mr.comment.markdown",
+            TextKey::MrCommentCancel => "mr.comment.cancel",
+            TextKey::MrCommentSendNow => "mr.comment.send_now",
+            TextKey::MrCommentToDraft => "mr.comment.to_draft",
+            TextKey::MrCommentReply => "mr.comment.reply",
+            TextKey::MrCommentWrite => "mr.comment.write",
+            TextKey::MrDiscussionLabel => "mr.discussion.label",
+            TextKey::MrDiscussionResolved => "mr.discussion.resolved",
+            TextKey::MrDiscussionAnswers => "mr.discussion.answers",
+            TextKey::MrDiscussionOutdated => "mr.discussion.outdated",
+            TextKey::MrDiscussionResolve => "mr.discussion.resolve",
+            TextKey::MrDiscussionReopen => "mr.discussion.reopen",
+            TextKey::MrDiscussionFold => "mr.discussion.fold",
+            TextKey::MrTalkTitle => "mr.talk.title",
+            TextKey::MrUnsentLabel => "mr.unsent.label",
+            TextKey::MrUnsentPill => "mr.unsent.pill",
+            TextKey::MrUnsentGone => "mr.unsent.gone",
+            TextKey::MrUnsentEdit => "mr.unsent.edit",
+            TextKey::MrUnsentDelete => "mr.unsent.delete",
+            TextKey::MrUnsentMove => "mr.unsent.move",
+            TextKey::MrUnsentGeneral => "mr.unsent.general",
+            TextKey::MrUnsentMoving => "mr.unsent.moving",
+            TextKey::MrUnsentCount => "mr.unsent.count",
+            TextKey::MrUnsentSend => "mr.unsent.send",
+            TextKey::MrUnsentCountOne => "mr.unsent.count_one",
+            TextKey::MrDiscussionOpenOne => "mr.discussion.open_one",
+            TextKey::MrApproveOpen => "mr.approve_open",
+            TextKey::MrUnapprove => "mr.unapprove",
+            TextKey::MrApproveDialogTitle => "mr.approve_dialog.title",
+            TextKey::MrApproveDialogComment => "mr.approve_dialog.comment",
+            TextKey::MrApproveDialogPlaceholder => "mr.approve_dialog.placeholder",
+            TextKey::MrApproveDialogResolve => "mr.approve_dialog.resolve",
+            TextKey::MrApproveDialogDraft => "mr.approve_dialog.draft",
+            TextKey::MrApproveDialogConfirm => "mr.approve_dialog.confirm",
+            TextKey::MrApproveFailedDraft => "mr.approve_failed.draft",
+            TextKey::MrApproveFailedComment => "mr.approve_failed.comment",
+            TextKey::MrApproveFailedResolve => "mr.approve_failed.resolve",
+            TextKey::MrApproveFailedApprove => "mr.approve_failed.approve",
+            TextKey::MrReviewersEdit => "mr.reviewers.edit",
+            TextKey::MrReviewersAddMe => "mr.reviewers.add_me",
+            TextKey::MrReviewersTitle => "mr.reviewers.title",
+            TextKey::MrReviewersSearch => "mr.reviewers.search",
+            TextKey::MrReviewersCurrent => "mr.reviewers.current",
+            TextKey::MrReviewersFound => "mr.reviewers.found",
+            TextKey::MrReviewersAdd => "mr.reviewers.add",
+            TextKey::MrReviewersRemove => "mr.reviewers.remove",
+            TextKey::MrReviewersNoneFound => "mr.reviewers.none_found",
+            TextKey::MrReviewersDone => "mr.reviewers.done",
+            TextKey::MrReviewersYou => "mr.reviewers.you",
+            TextKey::EmojiPick => "emoji.pick",
+            TextKey::EmojiSearch => "emoji.search",
+            TextKey::EmojiList => "emoji.list",
+            TextKey::EmojiNone => "emoji.none",
+            TextKey::SessionsNewModelPick => "sessions.new.model.pick",
+            TextKey::SessionsNewModelDefault => "sessions.new.model.default",
+            TextKey::SessionsNewNameField => "sessions.new.name.field",
+            TextKey::SessionsNewNamePlaceholder => "sessions.new.name.placeholder",
         }
     }
 }

@@ -21,6 +21,9 @@ pub struct Launch {
     pub config_folder: Option<PathBuf>,
     /// The permission mode the process starts in. `None` leaves it to Claude Code's settings.
     pub permission_mode: Option<PermissionMode>,
+    /// The model the process starts with, as `--model` takes it (`opus`, `claude-opus-5-5`).
+    /// `None` leaves it to Claude Code's settings.
+    pub model: Option<String>,
 }
 
 /// What comes from a process.
@@ -118,6 +121,12 @@ impl ClaudeLauncher for ClaudeCommand {
             .arg(SUGGESTIONS_ARGUMENT)
             .args([session, &launch.session_id])
             .args(mode_arguments(launch.permission_mode))
+            .args(
+                launch
+                    .model
+                    .iter()
+                    .flat_map(|model| ["--model", model.as_str()]),
+            )
             .current_dir(&launch.folder)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())

@@ -2,6 +2,7 @@
   // Questions Claude asks the user (spec 0001, R5 to R8). A question with one answer has
   // buttons, one with several has checkboxes; each also takes the user's own words. Which
   // options are picked is display state until the user answers.
+  import Checkbox from './Checkbox.svelte';
   import type { Answer, Question } from './bridge';
   import type { Translate } from './i18n';
 
@@ -78,10 +79,9 @@
           {#each question.options as option (option.label)}
             {#if question.multiSelect}
               <label class="option">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={(picked[index] ?? []).includes(option.label)}
-                  onchange={() => toggle(index, option.label)}
+                  onChange={() => toggle(index, option.label)}
                 />
                 <span class="label">{option.label}</span>
                 <span class="description">{option.description}</span>
@@ -233,41 +233,8 @@
     color: var(--color-text-muted);
   }
 
-  /* Drawn by Tower, not by the system: the system's empty box is dark on the dark ground in
-     some web views and then cannot be told from no box at all. */
-  input[type='checkbox'] {
-    flex: none;
+  .option > :global(.checkbox) {
     align-self: center;
-    display: grid;
-    place-content: center;
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    appearance: none;
-    background: var(--color-surface-ink);
-    border: 1.5px solid var(--color-text-muted);
-    border-radius: 4px;
-    cursor: pointer;
-  }
-
-  .option:hover input[type='checkbox'] {
-    border-color: var(--color-text-strong);
-  }
-
-  input[type='checkbox']:checked {
-    background: var(--color-feedback-info);
-    border-color: var(--color-feedback-info);
-  }
-
-  /* The tick: two sides of a small box, turned. */
-  input[type='checkbox']:checked::after {
-    width: 5px;
-    height: 9px;
-    margin-top: -2px;
-    content: '';
-    border: solid var(--color-surface-ink);
-    border-width: 0 2px 2px 0;
-    rotate: 45deg;
   }
 
   .own {

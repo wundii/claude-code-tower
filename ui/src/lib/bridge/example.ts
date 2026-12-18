@@ -12,6 +12,8 @@ import type {
   SessionSources,
   Account,
   AccountError,
+  ForgeError,
+  ForgeLogin,
   FileView,
   Outgoing,
   PdfError,
@@ -53,6 +55,7 @@ import exampleSessionFiles from './generated/example-session-files.json';
 import exampleSessionSources from './generated/example-session-sources.json';
 import exampleWorkflow from './generated/example-workflow.json';
 import { exampleGitLog } from './exampleGitLog';
+import { exampleMergeRequests } from './exampleMergeRequests';
 import { exampleProjectFiles, exampleProjectView } from './exampleProjectFiles';
 import type { Bridge, FileDrag } from '.';
 
@@ -620,6 +623,25 @@ export function createExampleBridge(
     Object.entries(exampleSessionFiles.diffs as Record<string, FileDiff>),
   );
   let accounts: Account[] = [EXAMPLE_MAIN_ACCOUNT];
+  // A GitLab of one's own where Tower signed in over SSH, and GitHub without a sign-in, where
+  // `gh` is missing and a token has to be pasted (spec 0027, Z1 to Z6).
+  let forgeLogins: ForgeLogin[] = [
+    {
+      instance: { kind: 'gitLab', host: 'gitlab.beispiel.de' },
+      signedIn: { user: 'beispiel', name: 'Erika Beispiel', way: 'ssh', kept: true },
+    },
+    { instance: { kind: 'gitHub', host: 'github.com' }, signedIn: null },
+  ];
+  const forgeLogin = (host: string): ForgeLogin => {
+    const login = forgeLogins.find((known) => known.instance.host === host);
+    if (!login) throw { kind: 'unknown', host } satisfies ForgeError;
+    return login;
+  };
+  const changeForgeLogin = (host: string, signedIn: ForgeLogin['signedIn']): ForgeLogin => {
+    const changed = { ...forgeLogin(host), signedIn };
+    forgeLogins = forgeLogins.map((known) => (known.instance.host === host ? changed : known));
+    return changed;
+  };
   /** The account of each session that does not run on the main one, by session id. */
   const sessionAccounts = new Map<string, string>();
 
@@ -871,6 +893,40 @@ export function createExampleBridge(
       if (error) throw error;
 
       accounts = accounts.filter((candidate) => candidate.name !== name);
+    },
+
+    listForgeLogins: async () => [...forgeLogins],
+
+    forgeSignIn: async (host) => {
+      const login = forgeLogin(host);
+      if (login.instance.kind === 'gitLab') {
+        return changeForgeLogin(host, {
+          user: 'beispiel',
+          name: 'Erika Beispiel',
+          way: 'ssh',
+          kept: true,
+        });
+      }
+      throw {
+        kind: 'needsToken',
+        host,
+        page: 'https://github.com/settings/tokens/new?description=Tower&scopes=repo,read:org',
+      } satisfies ForgeError;
+    },
+
+    // Every token but `falsch` is taken.
+    forgeSignInWithToken: async (host, token) => {
+      forgeLogin(host);
+      if (token.trim() === '' || token.trim() === 'falsch') {
+        throw { kind: 'rejected', host } satisfies ForgeError;
+      }
+      return changeForgeLogin(host, { user: 'beispiel', name: null, way: 'manual', kept: true });
+    },
+
+    forgeSignOut: async (host) => changeForgeLogin(host, null),
+
+    openForgeTokenPage: async (host) => {
+      forgeLogin(host);
     },
 
     startFreshSession: async (projectPath, account) =>
@@ -1216,6 +1272,7 @@ export function createExampleBridge(
       (exampleStashes.contents as Record<string, StashContent>)[`${index}`] ?? null,
 
     ...exampleGitLog(),
+    ...exampleMergeRequests(),
 
     // A session without example files has touched none.
     loadSessionFiles: async (sessionId) => {

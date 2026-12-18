@@ -1,9 +1,11 @@
 <script lang="ts">
   // The dialog for a new session: start fresh, or take up an earlier session of the project.
+  // Above it the account and the model a fresh session starts with, and its name.
   import type { Locale } from './bridge';
   import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
-  import type { NewSessionState } from './newSession.svelte';
+  import { modelName } from './modelName';
+  import { START_MODELS, type NewSessionState } from './newSession.svelte';
   import SelectMenu from './SelectMenu.svelte';
 
   let { dialog, t, locale }: { dialog: NewSessionState; t: Translate; locale: Locale } = $props();
@@ -12,16 +14,17 @@
     new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }),
   );
 
-  let freshButton = $state<HTMLButtonElement>();
+  let nameField = $state<HTMLInputElement>();
 
   /** The account the choice shows as picked: the user's, or else Claude Code's own. */
   const pickedAccount = $derived(
     dialog.account ?? dialog.accounts.find((account) => account.main)?.name ?? '',
   );
 
-  // The keyboard starts on "start fresh" whenever the dialog opens.
+  // The keyboard starts in the name of a fresh session whenever the dialog opens: Enter
+  // starts it, with the name or without one.
   $effect(() => {
-    if (dialog.project) freshButton?.focus();
+    if (dialog.project) nameField?.focus();
   });
 </script>
 
@@ -34,24 +37,48 @@
     onClose={() => dialog.close()}
   >
     <div class="content">
-      {#if dialog.accounts.length > 1}
-        <div class="account">
-          <span>{t('accounts.pick')}</span>
+      <div class="picks">
+        {#if dialog.accounts.length > 1}
+          <div class="pick">
+            <span>{t('accounts.pick')}</span>
+            <SelectMenu
+              label={t('accounts.pick')}
+              options={dialog.accounts.map(({ name }) => ({ value: name, label: name }))}
+              value={pickedAccount}
+              onPick={(name) => void dialog.pickAccount(name)}
+            />
+          </div>
+        {/if}
+        <div class="pick">
+          <span>{t('sessions.new.model.pick')}</span>
           <SelectMenu
-            label={t('accounts.pick')}
-            options={dialog.accounts.map(({ name }) => ({ value: name, label: name }))}
-            value={pickedAccount}
-            onPick={(name) => void dialog.pickAccount(name)}
+            label={t('sessions.new.model.pick')}
+            options={[
+              { value: '', label: t('sessions.new.model.default') },
+              ...START_MODELS.map((model) => ({ value: model, label: modelName(model) })),
+            ]}
+            value={dialog.model}
+            onPick={(model) => dialog.pickModel(model)}
           />
         </div>
-      {/if}
+      </div>
 
-      <button
-        class="choice fresh"
-        type="button"
-        bind:this={freshButton}
-        onclick={() => dialog.startFresh()}
-      >
+      <input
+        class="name"
+        type="text"
+        aria-label={t('sessions.new.name.field')}
+        placeholder={t('sessions.new.name.placeholder')}
+        bind:this={nameField}
+        bind:value={dialog.name}
+        onkeydown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            dialog.startFresh();
+          }
+        }}
+      />
+
+      <button class="choice fresh" type="button" onclick={() => dialog.startFresh()}>
         <span class="title">{t('sessions.new.fresh.title')}</span>
         <span class="detail">{t('sessions.new.fresh.hint')}</span>
       </button>
@@ -115,7 +142,14 @@
     cursor: pointer;
   }
 
-  .account {
+  /* Account and model side by side, above "start fresh". */
+  .picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+
+  .pick {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -159,6 +193,23 @@
 
   .fresh {
     border-color: var(--color-surface-line-strong);
+  }
+
+  .name {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 11px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--color-text-strong);
+    background: var(--color-surface-ink);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 7px;
+  }
+
+  .name:focus {
+    border-color: var(--color-brand-primary);
+    outline: none;
   }
 
   .row {

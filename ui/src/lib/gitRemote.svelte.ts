@@ -29,6 +29,8 @@ export interface RemoteSurroundings {
   isAtWork: (projectPath: string) => boolean;
   /** Branches or files of the project may have changed. */
   onChanged: (projectPath: string) => void;
+  /** "Fetch all" ended well; merge requests may want to follow (spec 0027, N1). */
+  onFetched?: (projectPath: string) => void;
   openLink: (address: string) => void;
 }
 
@@ -74,6 +76,7 @@ export class GitRemoteState {
 
     await this.#run(projectPath, { kind: 'fetch' }, async () => {
       const { commits, remotes } = await this.#bridge.gitFetch(projectPath);
+      this.#around.onFetched?.(projectPath);
       if (commits === 0) toast('success', t('git_log.remote.up_to_date'));
       else {
         const values = { remotes: remotes.join(', '), count: `${commits}` };

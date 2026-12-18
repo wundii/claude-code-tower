@@ -1,0 +1,324 @@
+{
+  "instance": {
+    "kind": "gitLab",
+    "host": "gitlab.beispiel.de"
+  },
+  "me": "beispiel",
+  "fetchedSeconds": 1796487600,
+  "offline": false,
+  "filter": {
+    "scope": "all",
+    "failedPipeline": false,
+    "hideDrafts": false,
+    "author": null,
+    "label": null
+  },
+  "waiting": [
+    {
+      "number": 482,
+      "reference": [
+        {
+          "text": "!482",
+          "found": false
+        }
+      ],
+      "title": [
+        {
+          "text": "FB-1234: Rechnungen als PDF exportieren",
+          "found": false
+        }
+      ],
+      "sourceBranch": [
+        {
+          "text": "feature/FB-1234-pdf",
+          "found": false
+        }
+      ],
+      "targetBranch": [
+        {
+          "text": "main",
+          "found": false
+        }
+      ],
+      "author": [
+        {
+          "text": "Kai Kollege (@kai)",
+          "found": false
+        }
+      ],
+      "draft": false,
+      "labels": [
+        "backend"
+      ],
+      "pipeline": "success",
+      "ticket": {
+        "key": [
+          {
+            "text": "FB-1234",
+            "found": false
+          }
+        ],
+        "url": "https://jira.beispiel.de/browse/FB-1234"
+      },
+      "size": {
+        "added": 312,
+        "removed": 45,
+        "files": 9
+      },
+      "review": {
+        "kind": "toReview"
+      },
+      "openDiscussions": 2,
+      "updatedSeconds": 1796480400,
+      "webUrl": "https://gitlab.beispiel.de/beispiel/claude-code-tower/-/merge_requests/482"
+    },
+    {
+      "number": 468,
+      "reference": [
+        {
+          "text": "!468",
+          "found": false
+        }
+      ],
+      "title": [
+        {
+          "text": "Abhängigkeiten aktualisieren",
+          "found": false
+        }
+      ],
+      "sourceBranch": [
+        {
+          "text": "renovate/all",
+          "found": false
+        }
+      ],
+      "targetBranch": [
+        {
+          "text": "main",
+          "found": false
+        }
+      ],
+      "author": [
+        {
+          "text": "@renovate-bot",
+          "found": false
+        }
+      ],
+      "draft": false,
+      "labels": [
+        "dependencies"
+      ],
+      "pipeline": "success",
+      "ticket": null,
+      "size": {
+        "added": 410,
+        "removed": 388,
+        "files": 1
+      },
+      "review": {
+        "kind": "toReview"
+      },
+      "openDiscussions": 0,
+      "updatedSeconds": 1796379600,
+      "webUrl": "https://gitlab.beispiel.de/beispiel/claude-code-tower/-/merge_requests/468"
+    }
+  ],
+  "others": [
+    {
+      "number": 479,
+      "reference": [
+        {
+          "text": "!479",
+          "found": false
+        }
+      ],
+      "title": [
+        {
+          "text": "FB-1198: Suche über alle Sessions",
+          "found": false
+        }
+      ],
+      "sourceBranch": [
+        {
+          "text": "feature/FB-1198-search",
+          "found": false
+        }
+      ],
+      "targetBranch": [
+        {
+          "text": "main",
+          "found": false
+        }
+      ],
+      "author": [
+        {
+          "text": "Grace Muster (@grace)",
+          "found": false
+        }
+      ],
+      "draft": false,
+      "labels": [
+        "backend",
+        "ui"
+      ],
+      "pipeline": "failed",
+      "ticket": {
+        "key": [
+          {
+            "text": "FB-1198",
+            "found": false
+          }
+        ],
+        "url": "https://jira.beispiel.de/browse/FB-1198"
+      },
+      "size": {
+        "added": 128,
+        "removed": 30,
+        "files": 6
+      },
+      "review": {
+        "kind": "approved"
+      },
+      "openDiscussions": 0,
+      "updatedSeconds": 1796469600,
+      "webUrl": "https://gitlab.beispiel.de/beispiel/claude-code-tower/-/merge_requests/479"
+    },
+    {
+      "number": 477,
+      "reference": [
+        {
+          "text": "!477",
+          "found": false
+        }
+      ],
+      "title": [
+        {
+          "text": "Draft: Neues Theme für die Projektübersicht",
+          "found": false
+        }
+      ],
+      "sourceBranch": [
+        {
+          "text": "theme/overview",
+          "found": false
+        }
+      ],
+      "targetBranch": [
+        {
+          "text": "main",
+          "found": false
+        }
+      ],
+      "author": [
+        {
+          "text": "Ada Beispiel (@ada)",
+          "found": false
+        }
+      ],
+      "draft": true,
+      "labels": [
+        "ui"
+      ],
+      "pipeline": "running",
+      "ticket": null,
+      "size": {
+        "added": 84,
+        "removed": 61,
+        "files": 4
+      },
+      "review": {
+        "kind": "none"
+      },
+      "openDiscussions": 0,
+      "updatedSeconds": 1796455200,
+      "webUrl": "https://gitlab.beispiel.de/beispiel/claude-code-tower/-/merge_requests/477"
+    },
+    {
+      "number": 470,
+      "reference": [
+        {
+          "text": "!470",
+          "found": false
+        }
+      ],
+      "title": [
+        {
+          "text": "FB-1150: Usage-Balken färbt sich ab 80 Prozent",
+          "found": false
+        }
+      ],
+      "sourceBranch": [
+        {
+          "text": "feature/FB-1150-usage",
+          "found": false
+        }
+      ],
+      "targetBranch": [
+        {
+          "text": "main",
+          "found": false
+        }
+      ],
+      "author": [
+        {
+          "text": "Erika Beispiel (@beispiel)",
+          "found": false
+        }
+      ],
+      "draft": false,
+      "labels": [
+        "ui"
+      ],
+      "pipeline": "success",
+      "ticket": {
+        "key": [
+          {
+            "text": "FB-1150",
+            "found": false
+          }
+        ],
+        "url": "https://jira.beispiel.de/browse/FB-1150"
+      },
+      "size": {
+        "added": 22,
+        "removed": 5,
+        "files": 2
+      },
+      "review": {
+        "kind": "author"
+      },
+      "openDiscussions": 1,
+      "updatedSeconds": 1796394000,
+      "webUrl": "https://gitlab.beispiel.de/beispiel/claude-code-tower/-/merge_requests/470"
+    }
+  ],
+  "total": 5,
+  "authors": [
+    {
+      "user": "renovate-bot",
+      "name": null
+    },
+    {
+      "user": "ada",
+      "name": "Ada Beispiel"
+    },
+    {
+      "user": "beispiel",
+      "name": "Erika Beispiel"
+    },
+    {
+      "user": "grace",
+      "name": "Grace Muster"
+    },
+    {
+      "user": "kai",
+      "name": "Kai Kollege"
+    }
+  ],
+  "labels": [
+    "backend",
+    "dependencies",
+    "ui"
+  ],
+  "news": []
+}

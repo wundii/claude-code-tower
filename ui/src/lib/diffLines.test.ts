@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffLines } from './diffLines';
+import { diffLines, foldUnchanged } from './diffLines';
 
 const CHANGED = `diff --git a/README.md b/README.md
 index 7c1d2e3..a4b5c6d 100644
@@ -76,5 +76,30 @@ describe('diffLines', () => {
   it('gives nothing for what has no section', () => {
     expect(diffLines('')).toBeNull();
     expect(diffLines('Binary files a/bild.png and b/bild.png differ\n')).toBeNull();
+  });
+});
+
+describe('foldUnchanged', () => {
+  const same = (item: string) => item === '=';
+  const items = (text: string) => text.split('');
+  const drawn = (text: string, opened: number[] = []) =>
+    foldUnchanged(items(text), same, opened)
+      .map((shown) => (shown.kind === 'fold' ? `[${shown.count}]` : shown.item))
+      .join('');
+
+  it('folds long unchanged stretches and keeps three lines next to each change', () => {
+    expect(drawn('+' + '='.repeat(20) + '-')).toBe('+===[14]===-');
+  });
+
+  it('keeps nothing above the first change and below the last one', () => {
+    expect(drawn('='.repeat(12) + '+' + '='.repeat(12))).toBe('[9]===+===[9]');
+  });
+
+  it('leaves short stretches alone', () => {
+    expect(drawn('+' + '='.repeat(13) + '-')).toBe('+' + '='.repeat(13) + '-');
+  });
+
+  it('opens a fold the user opened', () => {
+    expect(drawn('+' + '='.repeat(20) + '-', [4])).toBe('+' + '='.repeat(20) + '-');
   });
 });

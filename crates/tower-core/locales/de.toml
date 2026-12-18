@@ -545,6 +545,37 @@ folder_taken = "Dieser Ordner gehört schon zu einem anderen Account."
 in_use = "Auf dem Account laufen noch Sessions. Schließe sie zuerst."
 storage = "Die Accounts konnten nicht gespeichert werden."
 
+[forges]
+hint = "Tower meldet sich bei GitLab und GitHub an, um Merge Requests zu zeigen. Wenn es geht, ganz von selbst: über den SSH-Zugang des Projekts oder über gh. Die Tokens liegen im Schlüsselbund des Systems."
+searching = "Tower sucht GitLab und GitHub der Projekte …"
+none = "Keins der Projekte liegt auf GitLab oder GitHub."
+signed_in = "Angemeldet als {user}"
+signed_out = "Nicht angemeldet"
+not_kept = "Ohne Schlüsselbund gilt die Anmeldung nur, bis Tower endet."
+sign_in = "Anmelden"
+sign_in_again = "Neu anmelden"
+sign_out = "Abmelden"
+needs_token = "Tower kann sich hier nicht selbst anmelden. Lege auf der Seite ein Token an und füge es hier ein."
+open_page = "Seite öffnen"
+token = "Token einfügen"
+details = "Details"
+
+[forges.kind]
+gitlab = "GitLab"
+github = "GitHub"
+
+[forges.way]
+ssh = "über SSH"
+gh = "über gh"
+manual = "mit eingefügtem Token"
+
+[forges.error]
+offline = "{host} ist nicht erreichbar."
+rejected = "{host} nimmt das Token nicht an."
+server = "{host} hat unerwartet geantwortet ({status})."
+unknown = "Tower kennt {host} nicht."
+storage = "Die Anmeldung konnte nicht gespeichert werden."
+
 [timeline.filter]
 all = "Alle"
 files = "Dateien"
@@ -798,6 +829,8 @@ line = "Zeile {line}"
 lines = "Zeilen {from}–{to}"
 new_file = "Neue Datei, Zeilen: {count}"
 gone_file = "Gelöschte Datei, Zeilen: {count}"
+folded = "{count} unveränderte Zeilen"
+comment_line = "Zeile {line} kommentieren"
 
 [favorites]
 title = "Favoriten"
@@ -966,6 +999,7 @@ links_need_browser = "Wähle einen Browser mit Profilen, dann lassen sich Profil
 [settings.rubric]
 display = "Anzeige"
 links = "Links"
+merge_requests = "Merge Requests"
 
 [pdf]
 one_page = "1 Seite"
@@ -1043,3 +1077,217 @@ duration = "Dauer"
 [workflow.steps]
 none = "Noch keine Schritte."
 unknown = "Die Schritte dieses Agenten lassen sich nicht lesen."
+
+[mr]
+button = "MRs"
+open = "Merge Requests von {name}"
+waiting = "{count} warten auf dich"
+title = "Merge Requests"
+search = "Nummer, Titel, Branch, Autor, Ticket"
+fetching = "Tower holt die Merge Requests …"
+fetched = "Geholt {time}"
+reload = "Neu laden"
+offline = "Offline, Stand von {time}"
+none = "Keine offenen Merge Requests."
+none_found = "Kein Merge Request passt dazu."
+signed_out = "Tower ist bei {host} nicht angemeldet."
+sign_in = "Anmelden"
+draft = "Entwurf"
+files = "{count} Dateien"
+discussions = "{count} offene Diskussionen"
+jira = "Jira-Adresse"
+jira_hint = "Damit Tickets in Titeln und Branches zu Links werden, z. B. https://firma.atlassian.net."
+fetching_one = "Tower holt den Merge Request …"
+no_description = "Keine Beschreibung."
+no_reviewers = "Niemand"
+open_in_browser = "Im Browser öffnen"
+not_here = "Die Commits dieses Merge Requests sind nicht auf diesem Rechner. „Alle holen“ im Git-Log holt sie."
+seen = "Gesehen"
+seen_file = "{path} gesehen"
+seen_progress = "{seen} von {total} gesehen"
+new_since_review = "Neu seit deinem Review"
+approve_open = "Approve …"
+unapprove = "Approve zurücknehmen"
+
+[mr.group]
+waiting = "Wartet auf dich"
+others = "Weitere"
+
+[mr.scope]
+label = "Welche"
+reviewer = "Ich bin Reviewer"
+mine = "Meine"
+all = "Alle"
+
+[mr.filter]
+label = "Filter"
+failed = "Pipeline fehlgeschlagen"
+hide_drafts = "Entwürfe ausblenden"
+author = "Autor"
+tag = "Label"
+nothing = "Nichts gefunden"
+
+[mr.review]
+to_review = "Zu reviewen"
+approved = "Approved"
+author = "Dein MR"
+new_commits = "{count} neue Commits seit deinem Review"
+new_replies = "{count} neue Antworten"
+
+[mr.pipeline]
+pending = "Pipeline wartet"
+running = "Pipeline läuft"
+success = "Pipeline erfolgreich"
+failed = "Pipeline fehlgeschlagen"
+canceled = "Pipeline abgebrochen"
+skipped = "Pipeline übersprungen"
+manual = "Pipeline wartet auf einen Start von Hand"
+took = "{state}, {minutes} min"
+
+[mr.tab]
+label = "Ansichten des Merge Requests"
+overview = "Übersicht"
+changes = "Änderungen"
+commits = "Commits"
+
+[mr.fact]
+author = "Autor"
+branches = "Branches"
+pipeline = "Pipeline"
+ticket = "Ticket"
+size = "Größe"
+reviewers = "Reviewer"
+labels = "Labels"
+
+[mr.reviewer]
+approved = "hat approved"
+
+[mr.changes]
+files = "Geänderte Dateien"
+generated = "Erzeugte Dateien ({count})"
+none = "Keine Änderungen."
+
+[mr.change]
+added = "Neu"
+removed = "Gelöscht"
+renamed = "Umbenannt von {path}"
+binary = "Keine Textdatei"
+
+[mr.diff]
+label = "Darstellung des Diffs"
+split = "Nebeneinander"
+unified = "Untereinander"
+blanks = "Leerzeichen ausblenden"
+fold = "Einklappen"
+keys = "N / Umschalt+N nächste / vorige Änderung · J / K nächste / vorige Datei · G gesehen"
+loading = "Der Diff lädt …"
+empty = "In dieser Datei ändert sich nichts, was gezeigt wird."
+missing = "Git kann diese Datei nicht zeigen."
+pick = "Links eine Datei wählen."
+compare = "Vergleich"
+all = "Alles"
+since = "Seit meinem Review"
+none_since = "Seit deinem Review hat sich keine Datei geändert."
+
+[mr.commits]
+none = "Keine Commits."
+new = "Neu"
+
+[mr.commit]
+showing = "Commit {id}: {subject}"
+all = "Alle Änderungen"
+
+[mr.overview]
+files = "Dateien"
+
+[mr.card]
+label = "Merge Request {reference}"
+open = "Review öffnen"
+
+[mr.news]
+one = "{reference} {title}: {what}"
+several = "Neues in {count} Merge Requests: {references}"
+new_commits = "neue Commits"
+new_replies = "{count} neue Antworten"
+pipeline_failed = "Pipeline nach deinem Approve fehlgeschlagen"
+show = "Ansehen"
+
+[mr.comment]
+field = "Kommentar"
+reply_field = "Antwort"
+placeholder = "Kommentar in Markdown …"
+reply_placeholder = "Antworten …"
+suggestion = "Vorschlag"
+markdown = "Markdown · Strg+Enter"
+cancel = "Abbrechen"
+send_now = "Sofort senden"
+to_draft = "In den Entwurf"
+reply = "Antworten"
+write = "Kommentar schreiben"
+
+[mr.discussion]
+label = "Diskussion von {name}"
+resolved = "Erledigt"
+answers = "{count} Antworten"
+outdated = "Veraltet"
+resolve = "Als erledigt markieren"
+reopen = "Wieder öffnen"
+fold = "Einklappen"
+open_one = "1 offene Diskussion"
+
+[mr.talk]
+title = "Diskussionen"
+
+[mr.unsent]
+label = "Kommentar im Entwurf"
+pill = "Entwurf"
+gone = "Die Zeile gibt es nicht mehr"
+edit = "Bearbeiten"
+delete = "Löschen"
+move = "Neu setzen"
+general = "Als allgemeinen Kommentar"
+moving = "Ein Klick auf eine Zeilennummer setzt den Kommentar dorthin."
+count = "{count} Kommentare im Entwurf"
+send = "Entwurf abschicken"
+count_one = "1 Kommentar im Entwurf"
+
+[mr.approve_dialog]
+title = "{reference} approven"
+comment = "Kommentar"
+placeholder = "Ohne Kommentar geht es auch. Markdown …"
+resolve = "Kommentar gleich als erledigt markieren"
+draft = "Kommentare aus dem Entwurf mit abschicken ({count})"
+confirm = "Approven"
+
+[mr.approve_failed]
+draft = "Der Entwurf ging nicht ab: {reason}"
+comment = "Der Kommentar zum Approve ging nicht ab: {reason}"
+resolve = "Der Kommentar ließ sich nicht als erledigt markieren: {reason}"
+approve = "Approve ging nicht: {reason}"
+
+[mr.reviewers]
+edit = "Bearbeiten"
+add_me = "Mich als Reviewer eintragen"
+title = "Reviewer von {reference}"
+search = "Name suchen"
+current = "Reviewer"
+found = "Mitglieder des Projekts"
+add = "{name} hinzufügen"
+remove = "{name} entfernen"
+none_found = "Niemand gefunden"
+done = "Fertig"
+you = "du"
+
+[emoji]
+pick = "Emoji einfügen"
+search = "Emoji suchen"
+list = "Emoji"
+none = "Kein Emoji gefunden"
+
+[sessions.new.model]
+pick = "Modell"
+default = "Standard"
+
+[sessions.new.name]
+field = "Name der Session"
+placeholder = "Name (optional, sonst vergibt Claude einen)"

@@ -33,6 +33,17 @@ import type {
   Template,
   SlashCommand,
   Account,
+  ForgeLogin,
+  MergeRequestBadge,
+  MergeRequestFilter,
+  MergeRequestList,
+  MergeRequestReview,
+  MergeRequestMark,
+  ReviewDiff,
+  CommitChanges,
+  DraftComment,
+  ApproveResult,
+  ForgeUser,
   AccountUsage,
   AppShell,
   ConversationChange,
@@ -155,6 +166,39 @@ export type {
   TimelineEvent,
   TimelineKind,
   Account,
+  ForgeError,
+  MergeRequestBadge,
+  MergeRequestFilter,
+  MergeRequestList,
+  MergeRequestRow,
+  MergeRequestReview,
+  MergeRequestMark,
+  MergeRequestNews,
+  NewsKind,
+  CommentPlace,
+  Discussion,
+  DraftComment,
+  DraftInReview,
+  LineRef,
+  Note,
+  ReviewDiscussion,
+  ApproveFailure,
+  ApproveResult,
+  ApproveStep,
+  ForgeUser,
+  MergeRequestScope,
+  ReviewChange,
+  ReviewCommit,
+  ReviewDiff,
+  ReviewFile,
+  CommitChanges,
+  MyReview,
+  PipelineState,
+  Ticket,
+  ChangeSize,
+  ForgeKind,
+  ForgeLogin,
+  LoginWay,
   AccountError,
   AccountUsage,
   UsageError,
@@ -232,6 +276,118 @@ export interface Bridge {
    */
   removeAccount(name: string): Promise<void>;
   /**
+   * Every GitLab and GitHub of the projects, with whom Tower is signed in as there (spec 0027,
+   * Z6). Asks the hosts it does not know yet, so it takes a moment the first time.
+   */
+  listForgeLogins(): Promise<ForgeLogin[]>;
+  /**
+   * Signs in at the instance anew, over SSH or with `gh`. Rejects with a `ForgeError`, with
+   * `needsToken` if the user has to paste a token.
+   */
+  forgeSignIn(host: string): Promise<ForgeLogin>;
+  /** Signs in with a token the user pasted. Rejects with a `ForgeError`. */
+  forgeSignInWithToken(host: string, token: string): Promise<ForgeLogin>;
+  /** Forgets the token of the instance. Rejects with a `ForgeError`. */
+  forgeSignOut(host: string): Promise<ForgeLogin>;
+  /** Opens the page where a token is made, in the browser. Rejects with a `ForgeError`. */
+  openForgeTokenPage(host: string): Promise<void>;
+  /**
+   * What the button for merge requests in the title bar shows (spec 0027, O1); `null` if the
+   * project lives on neither GitLab nor GitHub.
+   */
+  mergeRequestBadge(projectPath: string): Promise<MergeRequestBadge | null>;
+  /**
+   * The merge requests of the project, filtered and searched for `text`. The first time they
+   * are fetched from the server. Without `filter` the one kept for the project counts.
+   * Rejects with a `ForgeError`; no network is no error but `offline` in the list.
+   */
+  mergeRequests(
+    projectPath: string,
+    filter: MergeRequestFilter | null,
+    text: string,
+  ): Promise<MergeRequestList>;
+  /** Fetches the merge requests anew; after "fetch all" with their commits. */
+  fetchMergeRequests(projectPath: string, withCommits: boolean): Promise<MergeRequestList>;
+  /**
+   * The review of a merge request: overview, files and commits (spec 0027, R1). The first
+   * time it is fetched anew. Rejects with a `ForgeError`.
+   */
+  mergeRequestReview(projectPath: string, number: number): Promise<MergeRequestReview>;
+  /**
+   * The diff of one file of a review from `base` to `head` over the whole file (D2, D3),
+   * with the lines that came since `reviewed`, the head the user last reviewed (D5).
+   */
+  mergeRequestDiff(
+    projectPath: string,
+    base: string,
+    head: string,
+    path: string,
+    oldPath: string | null,
+    ignoreBlanks: boolean,
+    reviewed: string | null,
+  ): Promise<ReviewDiff | null>;
+  /** The open merge requests as the Git log marks them (O3, O4); asks no server. */
+  mergeRequestMarks(projectPath: string): Promise<MergeRequestMark[]>;
+  /** The changes of one commit of a merge request (C2); `null` for the first commit. */
+  mergeRequestCommit(projectPath: string, id: string): Promise<CommitChanges | null>;
+  /** Marks a file of a review as seen or not (D6) and gives the review as it is then. */
+  setReviewFileSeen(
+    projectPath: string,
+    number: number,
+    path: string,
+    seen: boolean,
+  ): Promise<MergeRequestReview>;
+  /** Puts a comment into the draft of a review or changes it; without text it goes (K3, K4). */
+  saveDraftComment(
+    projectPath: string,
+    number: number,
+    comment: DraftComment,
+  ): Promise<MergeRequestReview>;
+  deleteDraftComment(projectPath: string, number: number, id: string): Promise<MergeRequestReview>;
+  /** Sends the comments of the draft together (K3). */
+  sendDraft(projectPath: string, number: number): Promise<MergeRequestReview>;
+  /** Sends one comment at once (K3). */
+  sendComment(
+    projectPath: string,
+    number: number,
+    comment: DraftComment,
+  ): Promise<MergeRequestReview>;
+  /** Answers in a discussion (I2). */
+  replyToDiscussion(
+    projectPath: string,
+    number: number,
+    discussion: string,
+    body: string,
+  ): Promise<MergeRequestReview>;
+  /** Marks a discussion as done or opens it again (I2). */
+  resolveDiscussion(
+    projectPath: string,
+    number: number,
+    discussion: string,
+    resolved: boolean,
+  ): Promise<MergeRequestReview>;
+  /** The members of the project whose name holds the search, to pick reviewers (A1). */
+  mergeRequestMembers(projectPath: string, search: string): Promise<ForgeUser[]>;
+  /** Makes these users, by user name, the reviewers (A1). */
+  setMergeRequestReviewers(
+    projectPath: string,
+    number: number,
+    reviewers: string[],
+  ): Promise<MergeRequestReview>;
+  /** Approves with a comment and, if wanted, the draft (A4); tells the parts that failed. */
+  approveMergeRequest(
+    projectPath: string,
+    number: number,
+    comment: string,
+    resolve: boolean,
+    withDraft: boolean,
+  ): Promise<ApproveResult>;
+  /** Takes the user's approve back (A5). */
+  unapproveMergeRequest(projectPath: string, number: number): Promise<MergeRequestReview>;
+  /** Where Jira is, to link tickets. */
+  jiraAddress(): Promise<string | null>;
+  setJiraAddress(address: string): Promise<void>;
+  /**
    * The earlier sessions of the project folder on the account that can be taken up, the most
    * recent first. Without an account those of Claude Code's own folder.
    */
@@ -242,7 +398,13 @@ export interface Bridge {
    * Opens a session that begins empty in the project folder, on the account. Without an
    * account it runs on that of Claude Code's own folder.
    */
-  startFreshSession(projectPath: string, account?: string | null): Promise<Session>;
+  /** Without `account` the session runs on Claude Code's own; without `model` its settings
+   * choose the model. */
+  startFreshSession(
+    projectPath: string,
+    account?: string | null,
+    model?: string | null,
+  ): Promise<Session>;
   /**
    * Opens an earlier session of the project folder with its conversation so far. `account`
    * is the one it was listed for.
@@ -638,11 +800,50 @@ const tauriBridge: Bridge = {
   removeAccount: async (name) => {
     await commands.removeAccount(name);
   },
+  listForgeLogins: () => commands.listForgeLogins(),
+  forgeSignIn: (host) => commands.forgeSignIn(host),
+  forgeSignInWithToken: (host, token) => commands.forgeSignInWithToken(host, token),
+  forgeSignOut: (host) => commands.forgeSignOut(host),
+  openForgeTokenPage: async (host) => {
+    await commands.openForgeTokenPage(host);
+  },
+  mergeRequestBadge: (projectPath) => commands.mergeRequestBadge(projectPath),
+  mergeRequests: (projectPath, filter, text) => commands.mergeRequests(projectPath, filter, text),
+  fetchMergeRequests: (projectPath, withCommits) =>
+    commands.fetchMergeRequests(projectPath, withCommits),
+  mergeRequestReview: (projectPath, number) => commands.mergeRequestReview(projectPath, number),
+  mergeRequestDiff: (projectPath, base, head, path, oldPath, ignoreBlanks, reviewed) =>
+    commands.mergeRequestDiff(projectPath, base, head, path, oldPath, ignoreBlanks, reviewed),
+  mergeRequestCommit: (projectPath, id) => commands.mergeRequestCommit(projectPath, id),
+  mergeRequestMarks: (projectPath) => commands.mergeRequestMarks(projectPath),
+  setReviewFileSeen: (projectPath, number, path, seen) =>
+    commands.setReviewFileSeen(projectPath, number, path, seen),
+  saveDraftComment: (projectPath, number, comment) =>
+    commands.saveDraftComment(projectPath, number, comment),
+  deleteDraftComment: (projectPath, number, id) =>
+    commands.deleteDraftComment(projectPath, number, id),
+  sendDraft: (projectPath, number) => commands.sendDraft(projectPath, number),
+  sendComment: (projectPath, number, comment) => commands.sendComment(projectPath, number, comment),
+  replyToDiscussion: (projectPath, number, discussion, body) =>
+    commands.replyToDiscussion(projectPath, number, discussion, body),
+  resolveDiscussion: (projectPath, number, discussion, resolved) =>
+    commands.resolveDiscussion(projectPath, number, discussion, resolved),
+  mergeRequestMembers: (projectPath, search) => commands.mergeRequestMembers(projectPath, search),
+  setMergeRequestReviewers: (projectPath, number, reviewers) =>
+    commands.setMergeRequestReviewers(projectPath, number, reviewers),
+  approveMergeRequest: (projectPath, number, comment, resolve, withDraft) =>
+    commands.approveMergeRequest(projectPath, number, comment, resolve, withDraft),
+  unapproveMergeRequest: (projectPath, number) =>
+    commands.unapproveMergeRequest(projectPath, number),
+  jiraAddress: () => commands.jiraAddress(),
+  setJiraAddress: async (address) => {
+    await commands.setJiraAddress(address);
+  },
   listResumableSessions: (projectPath, account) =>
     commands.listResumableSessions(projectPath, account ?? null),
   listSessions: () => commands.listSessions(),
-  startFreshSession: (projectPath, account) =>
-    commands.startFreshSession(projectPath, account ?? null),
+  startFreshSession: (projectPath, account, model) =>
+    commands.startFreshSession(projectPath, account ?? null, model ?? null),
   resumeSession: (projectPath, sessionId, title, account) =>
     commands.resumeSession(projectPath, account ?? null, sessionId, title),
   renameSession: (sessionId, name) => commands.renameSession(sessionId, name),

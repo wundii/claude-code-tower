@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AccountsState } from './accounts.svelte';
 import { createExampleBridge } from './bridge';
 import { DictationSetupState } from './dictationSetup.svelte';
+import { ForgeLoginsState } from './forgeLogins.svelte';
 import { createTranslate } from './i18n';
 import { KeptSwitch } from './keptSwitch.svelte';
 import { LinkSetupState } from './linkSetup.svelte';
@@ -20,6 +21,7 @@ async function show(rubric?: Rubric) {
     accounts: new AccountsState(bridge),
     dictation,
     links: new LinkSetupState(bridge),
+    forges: new ForgeLoginsState(bridge),
   });
   const apply = vi.fn();
   const bashChanges = new KeptSwitch('bash', true);
@@ -109,5 +111,53 @@ describe('SettingsDialog', () => {
     settings.go('display');
     await dictation.loadModel('turboQ8');
     expect(told).toHaveBeenCalledWith(null);
+  });
+
+  it('shows where Tower is signed in at GitLab and GitHub, and signs in and out', async () => {
+    const { t } = await show('mergeRequests');
+
+    expect(await screen.findByText('gitlab.beispiel.de · GitLab')).toBeTruthy();
+    expect(
+      screen.getByText(
+        `${t('forges.signed_in', { user: 'beispiel (Erika Beispiel)' })}, ${t('forges.way.ssh')}`,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText(t('forges.signed_out'))).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole('button', { name: t('forges.sign_out') }));
+    await vi.waitFor(() => expect(screen.getAllByText(t('forges.signed_out'))).toHaveLength(2));
+  });
+
+  it('asks for a token where Tower cannot sign in by itself', async () => {
+    const { t } = await show('mergeRequests');
+    await screen.findByText('github.com · GitHub');
+    const signIn = screen.getAllByRole('button', { name: t('forges.sign_in') });
+
+    await fireEvent.click(signIn.at(-1)!);
+    const field = await screen.findByLabelText(t('forges.token'));
+    expect(screen.getByText(t('forges.needs_token'))).toBeTruthy();
+
+    await fireEvent.input(field, { target: { value: 'falsch' } });
+    await fireEvent.submit(field.closest('form')!);
+    expect(
+      await screen.findByText(t('forges.error.rejected', { host: 'github.com' })),
+    ).toBeTruthy();
+
+    await fireEvent.input(field, { target: { value: 'ghp_richtig' } });
+    await fireEvent.submit(field.closest('form')!);
+    expect(
+      await screen.findByText(
+        `${t('forges.signed_in', { user: 'beispiel' })}, ${t('forges.way.manual')}`,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByLabelText(t('forges.token'))).toBeNull();
+  });
+
+  it('finds the sign-in at GitLab under the word token', async () => {
+    const { t, search, headings } = await show();
+
+    await search('token');
+
+    expect(headings(3)).toContain(t('settings.rubric.merge_requests'));
   });
 });

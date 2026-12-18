@@ -55,11 +55,17 @@ impl Core {
             .list(project, &self.sessions.ids())
     }
 
-    /// Opens a session that begins empty in the project folder, on the given account.
-    /// Without an account it runs on `main`.
-    pub fn start_fresh_session_on(&self, account: Option<&str>, project: &Path) -> Session {
+    /// Opens a session that begins empty in the project folder, on the given account and
+    /// with the chosen model. Without an account it runs on `main`, without a model Claude
+    /// Code's settings decide.
+    pub fn start_fresh_session_on(
+        &self,
+        account: Option<&str>,
+        project: &Path,
+        model: Option<&str>,
+    ) -> Session {
         self.sessions
-            .start_fresh_on(self.known_account(account), project)
+            .start_fresh_on(self.known_account(account), project, model)
     }
 
     /// Opens an earlier session of the project folder on the given account, with its
@@ -192,7 +198,7 @@ mod tests {
         let started = start(&files());
         let core = &started.core;
         core.add_account("work", Path::new(WORK_FOLDER)).unwrap();
-        let session = core.start_fresh_session_on(Some("work"), Path::new(PROJECT));
+        let session = core.start_fresh_session_on(Some("work"), Path::new(PROJECT), None);
 
         let refused = core.remove_account("work");
 
@@ -217,7 +223,7 @@ mod tests {
         let started = start(&files());
         let core = &started.core;
         core.add_account("work", Path::new(WORK_FOLDER)).unwrap();
-        let session = core.start_fresh_session_on(Some("work"), Path::new(PROJECT));
+        let session = core.start_fresh_session_on(Some("work"), Path::new(PROJECT), None);
 
         core.send_message(&session.id, "Hello").unwrap();
 
@@ -231,7 +237,7 @@ mod tests {
     fn a_session_on_an_account_tower_does_not_know_runs_on_main() {
         let started = start(&files());
         let core = &started.core;
-        let session = core.start_fresh_session_on(Some("gone"), Path::new(PROJECT));
+        let session = core.start_fresh_session_on(Some("gone"), Path::new(PROJECT), None);
 
         core.send_message(&session.id, "Hello").unwrap();
 
@@ -303,7 +309,7 @@ mod tests {
         let started = start(&files());
         let core = &started.core;
         core.add_account("work", Path::new(WORK_FOLDER)).unwrap();
-        let on_work = core.start_fresh_session_on(Some("work"), Path::new(PROJECT));
+        let on_work = core.start_fresh_session_on(Some("work"), Path::new(PROJECT), None);
         core.send_message(&on_work.id, "Hello").unwrap();
         started.claude.print(USAGE);
         let on_main = core.start_fresh_session(Path::new(PROJECT));

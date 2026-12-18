@@ -3,7 +3,7 @@
 import type { TextKey } from './bridge';
 import type { Translate } from './i18n';
 
-export type Rubric = 'display' | 'dictation' | 'links' | 'accounts';
+export type Rubric = 'display' | 'dictation' | 'links' | 'accounts' | 'mergeRequests';
 
 /** The rubrics in their order, with their names. */
 export const RUBRICS: { rubric: Rubric; title: TextKey }[] = [
@@ -11,6 +11,7 @@ export const RUBRICS: { rubric: Rubric; title: TextKey }[] = [
   { rubric: 'dictation', title: 'dictation.setup.title' },
   { rubric: 'links', title: 'settings.rubric.links' },
   { rubric: 'accounts', title: 'accounts.title' },
+  { rubric: 'mergeRequests', title: 'settings.rubric.merge_requests' },
 ];
 
 export type SettingId =
@@ -26,7 +27,8 @@ export type SettingId =
   | 'browser'
   | 'profile'
   | 'domains'
-  | 'accounts';
+  | 'accounts'
+  | 'forges';
 
 /** Each setting with the texts it shows, and words a user might look for instead. */
 const SETTINGS: { id: SettingId; rubric: Rubric; texts: TextKey[]; words: string }[] = [
@@ -107,6 +109,12 @@ const SETTINGS: { id: SettingId; rubric: Rubric; texts: TextKey[]; words: string
     rubric: 'accounts',
     texts: ['accounts.title', 'accounts.hint', 'accounts.name'],
     words: 'login anmeldung ordner folder',
+  },
+  {
+    id: 'forges',
+    rubric: 'mergeRequests',
+    texts: ['forges.hint', 'forges.sign_in', 'forges.sign_out', 'mr.jira', 'mr.jira_hint'],
+    words: 'gitlab github token pull request mr pr login schlüsselbund keyring ssh jira ticket',
   },
 ];
 

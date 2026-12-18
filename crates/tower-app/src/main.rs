@@ -12,6 +12,8 @@ mod events;
 #[cfg(test)]
 mod example_git_log;
 #[cfg(test)]
+mod example_merge_requests;
+#[cfg(test)]
 mod example_workflow;
 #[cfg(test)]
 mod generated;
@@ -27,6 +29,10 @@ use tower_core::dictation::{
 };
 use tower_core::environment::ProcessEnvironment;
 use tower_core::file_system::LocalFileSystem;
+use tower_core::forge_auth::ForgeOutside;
+use tower_core::forge_http::NetworkHttp;
+use tower_core::forge_secrets::Keyring;
+use tower_core::forge_tools::LocalTools;
 use tower_core::git_stash::LocalGit;
 use tower_core::programs::LocalPrograms;
 use tower_core::running_sessions::ClaudeAgentsCommand;
@@ -117,7 +123,12 @@ fn main() -> ExitCode {
             };
             let core = Core::start(&ProcessEnvironment, outside, env!("CARGO_PKG_VERSION"))?
                 .with_wall_clock(Arc::new(local_clock()))
-                .with_dictation(dictation(app.handle()));
+                .with_dictation(dictation(app.handle()))
+                .with_forges(ForgeOutside {
+                    http: Arc::new(NetworkHttp::default()),
+                    secrets: Arc::new(Keyring),
+                    tools: Arc::new(LocalTools),
+                });
             // A Tower started with `make dev` says so at its name.
             let core = if cfg!(debug_assertions) {
                 core.in_development()

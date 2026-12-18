@@ -59,6 +59,14 @@
 
   returnFocus();
 
+  // Every dialog lies over the whole window, wherever it is used: hung into the panel it
+  // comes from, it would stay inside the panel's layer and be cut off at its edges.
+  // Svelte would no longer find it there, so it goes again by itself, after its way out.
+  function toBody(node: HTMLElement) {
+    document.body.append(node);
+    return () => node.remove();
+  }
+
   // A dialog without a place to start from has the keyboard itself.
   $effect(() => {
     if (!dialog?.contains(document.activeElement)) dialog?.focus({ preventScroll: true });
@@ -92,7 +100,7 @@
   onkeydown={onKeydown}
 />
 
-<div class="beside">
+<div class="beside" {@attach toBody}>
   <!-- A click on the window beside the dialog closes it, like Escape. -->
   <div
     class="veil dialog-behind"

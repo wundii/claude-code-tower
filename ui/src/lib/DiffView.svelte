@@ -3,13 +3,18 @@
   // line with its numbers in the old and the new state, a row per section with its place.
   // What cannot be taken apart into rows stands there as text. Like a code block it has the
   // editor's colours ("One Dark"), each line coloured by the language of the file.
+  import type { Snippet } from 'svelte';
   import CodeBlock from './CodeBlock.svelte';
   import {
     diffLines,
     firstLines,
+    foldUnchanged,
+    indexOfLine,
+    lineAt,
     splitRows,
     type DiffLines,
     type DiffRow,
+    type LineAt,
     type SectionPlace,
   } from './diffLines';
   import { highlight } from './highlight';
@@ -25,6 +30,12 @@
     most,
     onPlace,
     split = false,
+    fold = false,
+    fresh = [],
+    onPick,
+    picked = null,
+    below,
+    hasBelow,
     t,
   }: {
     diff?: string;
@@ -40,11 +51,105 @@
     onPlace?: (place: LinePlace) => void;
     /** The old state on the left and the new one on the right, instead of line below line. */
     split?: boolean;
+    /** Long stretches of unchanged lines are folded into a row that opens them (spec 0027, D3). */
+    fold?: boolean;
+    /** Lines of the new state that get a yellow edge: new since the user's review (spec 0027, D5). */
+    fresh?: number[];
+    /**
+     * The numbers of the lines can be clicked: one line, or several by dragging over them or
+     * with Shift (spec 0027, K1). Gives the first and the last line in the order of the diff.
+     */
+    onPick?: (from: LineAt, to: LineAt) => void;
+    /** The lines picked, from the first to the last; they are marked. */
+    picked?: { from: LineAt; to: LineAt } | null;
+    /** What stands below a line, for instance its comments (spec 0027, I1). */
+    below?: Snippet<[LineAt]>;
+    /** Which lines have something below them; they are never folded. */
+    hasBelow?: (line: LineAt) => boolean;
     t: Translate;
   } = $props();
 
   const lines = $derived(given ?? diffLines(diff));
+  const freshLines = $derived(new Set(fresh));
+
+  function isFresh(row: DiffRow): boolean {
+    return (row.kind === 'added' || row.kind === 'same') && freshLines.has(row.newLine);
+  }
   const rows = $derived(lines === null ? [] : firstLines(lines.rows, most));
+
+  type LineRow = Exclude<DiffRow, { kind: 'section' }>;
+
+  const pickedRows = $derived.by(() => {
+    if (!picked) return new Set<DiffRow>();
+    const ends = [indexOfLine(rows, picked.from), indexOfLine(rows, picked.to)];
+    if (ends.some((end) => end < 0)) return new Set<DiffRow>();
+    const [first, last] = ends.sort((one, other) => one - other) as [number, number];
+    return new Set<DiffRow>(rows.slice(first, last + 1));
+  });
+
+  function standsBelow(row: DiffRow | null): row is LineRow {
+    return row !== null && row.kind !== 'section' && (hasBelow?.(lineAt(row)) ?? false);
+  }
+
+  /** Where a drag over the numbers started; Shift starts it at the line picked last. */
+  let pickFrom: LineAt | null = null;
+  let pickedLast: LineAt | null = null;
+
+  function pickDown(row: LineRow, event: PointerEvent) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    pickFrom = event.shiftKey && pickedLast ? pickedLast : lineAt(row);
+  }
+
+  function pickUp(row: LineRow) {
+    if (!pickFrom || !onPick) return;
+    pick(pickFrom, lineAt(row));
+  }
+
+  /** The keyboard picks one line. */
+  function pickKey(row: LineRow, event: MouseEvent) {
+    if (event.detail === 0) pick(lineAt(row), lineAt(row));
+  }
+
+  function pick(from: LineAt, to: LineAt) {
+    pickFrom = null;
+    const [first, last] =
+      indexOfLine(rows, from) <= indexOfLine(rows, to) ? [from, to] : [to, from];
+    pickedLast = to;
+    onPick?.(first, last);
+  }
+
+  /** The folds the user opened, by their place; a new diff starts with all closed. */
+  let opened = $state.raw<number[]>([]);
+  $effect.pre(() => {
+    void lines;
+    opened = [];
+  });
+
+  const shownRows = $derived(
+    foldUnchanged(
+      rows,
+      (row) => fold && row.kind === 'same' && !standsBelow(row) && !pickedRows.has(row),
+      opened,
+      (row) => row.kind === 'section',
+    ),
+  );
+  const shownPairs = $derived(
+    split
+      ? foldUnchanged(
+          splitRows(rows),
+          ({ row }) =>
+            fold &&
+            row.kind === 'pair' &&
+            row.left !== null &&
+            row.left === row.right &&
+            !standsBelow(row.left) &&
+            !pickedRows.has(row.left),
+          opened,
+          ({ row }) => row.kind === 'section',
+        )
+      : [],
+  );
 
   /** What differs within the changed lines. */
   const parts = $derived(changedParts(lines?.rows ?? []));
@@ -97,51 +202,97 @@
   {/if}
 {/snippet}
 
+{#snippet number(row: LineRow, shown: number | '', own: boolean)}
+  {#if onPick && own}
+    <button
+      type="button"
+      class="number pick"
+      aria-label={t('diff.comment_line', {
+        line: `${row.kind === 'removed' ? row.oldLine : row.newLine}`,
+      })}
+      onpointerdown={(event) => pickDown(row, event)}
+      onpointerup={() => pickUp(row)}
+      onclick={(event) => pickKey(row, event)}
+    >
+      {shown}
+    </button>
+  {:else}
+    <span class="number">{shown}</span>
+  {/if}
+{/snippet}
+
+{#snippet belowLine(row: DiffRow | null)}
+  {#if below && standsBelow(row)}
+    <div class="below">{@render below(lineAt(row))}</div>
+  {/if}
+{/snippet}
+
 {#snippet half(row: DiffRow | null, side: 'old' | 'new')}
   {#if row === null || row.kind === 'section'}
     <div class="line nothing"></div>
   {:else}
-    <div class="line {row.kind}">
-      <span class="number">
-        {side === 'old' && row.kind !== 'added'
+    <div
+      class="line {row.kind}"
+      class:fresh={side === 'new' && isFresh(row)}
+      class:picked={pickedRows.has(row)}
+    >
+      {@render number(
+        row,
+        side === 'old' && row.kind !== 'added'
           ? row.oldLine
-          : row.kind !== 'removed'
+          : side === 'new' && row.kind !== 'removed'
             ? row.newLine
-            : ''}
-      </span>
+            : '',
+        side === 'old' ? row.kind === 'removed' : row.kind !== 'removed',
+      )}
       {@render content(row)}
     </div>
   {/if}
+{/snippet}
+
+{#snippet folded(at: number, count: number)}
+  <button type="button" class="fold" onclick={() => (opened = [...opened, at])}>
+    {t('diff.folded', { count: `${count}` })}
+  </button>
 {/snippet}
 
 {#if lines === null}
   <div class="raw"><CodeBlock code={diff} language="diff" {t} /></div>
 {:else if split}
   <div class="diff split syntax {language.toLowerCase()}">
-    {#each splitRows(rows) as { row, index }, at (at)}
-      {#if row.kind === 'section'}
-        {@render section(row, index)}
+    {#each shownPairs as shown (shown.at)}
+      {#if shown.kind === 'fold'}
+        {@render folded(shown.at, shown.count)}
+      {:else if shown.item.row.kind === 'section'}
+        {@render section(shown.item.row, shown.item.index)}
       {:else}
+        {@const pair = shown.item.row}
         <div class="pair">
-          {@render half(row.left, 'old')}
-          {@render half(row.right, 'new')}
+          {@render half(pair.left, 'old')}
+          {@render half(pair.right, 'new')}
         </div>
+        {@render belowLine(pair.left)}
+        {#if pair.right !== pair.left}{@render belowLine(pair.right)}{/if}
       {/if}
     {/each}
   </div>
 {:else}
   <div class="diff syntax {language.toLowerCase()}">
-    {#each rows as row, index (index)}
-      {#if row.kind === 'section'}
-        {@render section(row, index)}
+    {#each shownRows as shown (shown.at)}
+      {#if shown.kind === 'fold'}
+        {@render folded(shown.at, shown.count)}
+      {:else if shown.item.kind === 'section'}
+        {@render section(shown.item, shown.at)}
       {:else}
-        <div class="line {row.kind}">
+        {@const row = shown.item}
+        <div class="line {row.kind}" class:fresh={isFresh(row)} class:picked={pickedRows.has(row)}>
           {#if numbered}
-            <span class="number">{row.kind === 'added' ? '' : row.oldLine}</span>
-            <span class="number">{row.kind === 'removed' ? '' : row.newLine}</span>
+            {@render number(row, row.kind === 'added' ? '' : row.oldLine, row.kind === 'removed')}
+            {@render number(row, row.kind === 'removed' ? '' : row.newLine, row.kind !== 'removed')}
           {/if}
           {@render content(row)}
         </div>
+        {@render belowLine(row)}
       {/if}
     {/each}
   </div>
@@ -240,6 +391,11 @@
     color: var(--color-editor-variable);
   }
 
+  /* New since the user's last review (spec 0027, D5): a yellow edge on the left. */
+  .line.fresh {
+    box-shadow: inset 3px 0 var(--color-signal-your-turn);
+  }
+
   /* What changed within the line stands out from the rest of it. The colours of the language
      would be lost on these backgrounds, red on red above all, so the text is white. */
   .text :global(mark),
@@ -294,5 +450,64 @@
 
   button.place:hover {
     text-decoration: underline;
+  }
+
+  /* A number that can be clicked to comment on its line (spec 0027, K1). */
+  .number.pick {
+    padding-block: 0;
+    padding-left: 0;
+    font: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .number.pick:hover {
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+  }
+
+  /* Lines picked for a comment. */
+  .line.picked {
+    box-shadow: inset 3px 0 var(--color-brand-primary);
+    background-image: linear-gradient(
+      color-mix(in srgb, var(--color-brand-primary) 14%, transparent),
+      color-mix(in srgb, var(--color-brand-primary) 14%, transparent)
+    );
+  }
+
+  /* What stands below a line keeps to the visible width, also when the diff scrolls. */
+  .below {
+    position: sticky;
+    left: 0;
+    box-sizing: border-box;
+    /* The scroller around the diff is the container: the box keeps to what is visible. */
+    width: min(100cqw, 860px);
+    padding: 6px 16px 8px 64px;
+    font-family: var(--font-text, inherit);
+    font-size: 13px;
+    line-height: 1.45;
+    white-space: normal;
+    background: var(--color-surface-panel);
+    border-block: 1px solid var(--color-editor-line);
+  }
+
+  /* Unchanged lines folded into one row (spec 0027, D3). */
+  .fold {
+    display: block;
+    width: 100%;
+    padding: 2px 16px 2px 64px;
+    font: inherit;
+    font-size: 11.5px;
+    color: var(--color-editor-comment);
+    text-align: left;
+    cursor: pointer;
+    background: var(--color-editor-gutter);
+    border: 0;
+    border-block: 1px dashed var(--color-editor-line);
+  }
+
+  .fold:hover {
+    color: var(--color-editor-function);
   }
 </style>

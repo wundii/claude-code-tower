@@ -191,3 +191,46 @@ function blocks(tokens: Token[]): Block[] {
 export function parseMarkdown(source: string): Block[] {
   return blocks(lexer(source));
 }
+
+/** The inline parts with `change` done to every plain text in them, code left as it is. */
+function mapInline(parts: Inline[], change: (text: string) => string): Inline[] {
+  return parts.map((part): Inline => {
+    switch (part.kind) {
+      case 'text':
+        return { kind: 'text', text: change(part.text) };
+      case 'strong':
+      case 'emphasis':
+      case 'strike':
+      case 'link':
+        return { ...part, inline: mapInline(part.inline, change) };
+      default:
+        return part;
+    }
+  });
+}
+
+/** The blocks with `change` done to every plain text in them; code blocks stay as they are. */
+export function mapText(source: Block[], change: (text: string) => string): Block[] {
+  return source.map((block): Block => {
+    switch (block.kind) {
+      case 'paragraph':
+      case 'heading':
+        return { ...block, inline: mapInline(block.inline, change) };
+      case 'list':
+        return {
+          ...block,
+          items: block.items.map((item) => ({ ...item, blocks: mapText(item.blocks, change) })),
+        };
+      case 'quote':
+        return { ...block, blocks: mapText(block.blocks, change) };
+      case 'table':
+        return {
+          ...block,
+          header: block.header.map((cell) => mapInline(cell, change)),
+          rows: block.rows.map((row) => row.map((cell) => mapInline(cell, change))),
+        };
+      default:
+        return block;
+    }
+  });
+}

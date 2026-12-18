@@ -18,6 +18,10 @@ import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { keptIn } from './lib/kept';
+import { ForgeLoginsState } from './lib/forgeLogins.svelte';
+import { approveFailuresText, forgeErrorText } from './lib/forgeErrors';
+import { mergeRequestNewsText } from './lib/mrNews';
+import { MergeRequestsState } from './lib/mergeRequests.svelte';
 import { LinkSetupState } from './lib/linkSetup.svelte';
 import { SettingsState } from './lib/settings.svelte';
 import { setLinkOpener, setPageOpener, watchLinkKey } from './lib/links';
@@ -122,6 +126,7 @@ const settings = new SettingsState({
   accounts,
   dictation: dictationSetup,
   links: new LinkSetupState(bridge),
+  forges: new ForgeLoginsState(bridge),
 });
 const stashes = new StashesState(bridge);
 const timeline = new TimelineState(bridge);
@@ -147,6 +152,20 @@ const tellOfPdf = (news: PdfNews) => {
 };
 const file = new FileViewState(bridge, tellOfPdf);
 const gitLog = new GitLogState(bridge);
+const mergeRequests = new MergeRequestsState(
+  bridge,
+  {
+    onFailure: (error) => toasts.show('error', forgeErrorText(t, error)),
+    onNeedsToken: () => settings.open('mergeRequests'),
+    onApproveFailed: (failures) => toasts.show('error', approveFailuresText(t, failures)),
+    onNews: (projectPath, news) =>
+      toasts.show('info', mergeRequestNewsText(t, news), {
+        label: t('mr.news.show'),
+        run: () => void mergeRequests.showNews(projectPath, news),
+      }),
+  },
+  kept,
+);
 const memory = new MemoryState(bridge);
 const update = new UpdateState(bridge);
 const plugins = new PluginUpdatesState(bridge);
@@ -189,6 +208,7 @@ const gitRemote = new GitRemoteState(bridge, {
   toast: (kind, text, action) => toasts.show(kind, text, action),
   isAtWork: (path) =>
     sessions.list.some((session) => session.projectPath === path && session.state === 'working'),
+  onFetched: (path) => void mergeRequests.fetched(path),
   onChanged: (path) => {
     void projects.load();
     if (gitLog.project?.path === path) void gitLog.refresh();
@@ -213,10 +233,14 @@ await Promise.all([
 ]);
 conflicts.remember(sessions.list);
 
-const newSession = new NewSessionState(bridge, (choice) => {
-  projects.select(choice.project.path);
-  void sessions.open(choice);
-});
+const newSession = new NewSessionState(
+  bridge,
+  (choice) => {
+    projects.select(choice.project.path);
+    void sessions.open(choice);
+  },
+  kept,
+);
 
 export default mount(App, {
   target,
@@ -239,6 +263,7 @@ export default mount(App, {
     conflicts,
     file,
     gitLog,
+    mergeRequests,
     gitRemote,
     branchFavorites: new BranchFavoritesState(kept),
     gitLogWidths: new GitLogWidths(kept),

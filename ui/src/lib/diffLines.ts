@@ -170,3 +170,77 @@ function placeOf(
   const [from, count] = newCount > 0 ? [newStart, newCount] : [oldStart, oldCount];
   return { kind: 'lines', from, to: from + Math.max(count, 1) - 1 };
 }
+
+/** An item of a diff as it is drawn, or a stretch of unchanged lines folded into one row. */
+export type Folded<Item> =
+  { kind: 'item'; item: Item; at: number } | { kind: 'fold'; at: number; count: number };
+
+/** So many unchanged lines stay in sight next to a change. */
+const AROUND = 3;
+/** Fewer unchanged lines than this are not worth a fold. */
+const LEAST = 8;
+
+/**
+ * The items with long stretches of unchanged ones folded (spec 0027, D3): a stretch keeps
+ * `AROUND` lines next to each change. `opened` are the places of folds the user opened.
+ */
+export function foldUnchanged<Item>(
+  items: Item[],
+  unchanged: (item: Item) => boolean,
+  opened: readonly number[],
+  /** A row that starts a section: lines right after it need nothing above them. */
+  section: (item: Item) => boolean = () => false,
+): Folded<Item>[] {
+  const result: Folded<Item>[] = [];
+  let at = 0;
+  while (at < items.length) {
+    if (!unchanged(items[at]!)) {
+      result.push({ kind: 'item', item: items[at]!, at });
+      at += 1;
+      continue;
+    }
+    let end = at;
+    while (end < items.length && unchanged(items[end]!)) end += 1;
+    const keepAbove = at === 0 || section(items[at - 1]!) ? 0 : AROUND;
+    const keepBelow = end === items.length || section(items[end]!) ? 0 : AROUND;
+    const from = at + keepAbove;
+    const to = end - keepBelow;
+    for (let index = at; index < end; index += 1) {
+      if (index === from && to - from >= LEAST && !opened.includes(from)) {
+        result.push({ kind: 'fold', at: from, count: to - from });
+        index = to - 1;
+      } else {
+        result.push({ kind: 'item', item: items[index]!, at: index });
+      }
+    }
+    at = end;
+  }
+  return result;
+}
+
+/** A line by its numbers in the old and the new state; one of them is `null` if it is not there. */
+export interface LineAt {
+  oldLine: number | null;
+  newLine: number | null;
+}
+
+/** The numbers of a row of a line. */
+export function lineAt(row: Exclude<DiffRow, { kind: 'section' }>): LineAt {
+  return {
+    oldLine: row.kind === 'added' ? null : row.oldLine,
+    newLine: row.kind === 'removed' ? null : row.newLine,
+  };
+}
+
+/**
+ * Whether two numbers name the same line: by the new number if there is one, else by the
+ * old one. Each number stands only once in a diff, so one of them is enough.
+ */
+export function sameLine(one: LineAt, other: LineAt): boolean {
+  return one.newLine !== null ? other.newLine === one.newLine : other.oldLine === one.oldLine;
+}
+
+/** Where a line stands among the rows; -1 if it is not among them. */
+export function indexOfLine(rows: DiffRow[], line: LineAt): number {
+  return rows.findIndex((row) => row.kind !== 'section' && sameLine(line, lineAt(row)));
+}

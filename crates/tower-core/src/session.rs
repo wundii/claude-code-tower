@@ -278,6 +278,9 @@ struct Live {
     /// The commit each worktree of the session is compared with, by the id of the call that
     /// made it (spec 0034, S1). Known from its first reading on.
     worktree_bases: HashMap<String, String>,
+    /// The model the user chose when the session started; `None` where Claude Code's
+    /// settings decide.
+    model: Option<String>,
 }
 
 impl Sessions {
@@ -411,21 +414,30 @@ impl Sessions {
 
     /// Opens a session that begins empty, on the account `main`. No process starts yet.
     pub fn start_fresh(&self, project: &Path) -> Session {
-        self.start_fresh_on(MAIN_ACCOUNT, project)
+        self.start_fresh_on(MAIN_ACCOUNT, project, None)
     }
 
-    /// Opens a session that begins empty, on the given account. No process starts yet.
-    pub fn start_fresh_on(&self, account: &str, project: &Path) -> Session {
+    /// Opens a session that begins empty, on the given account, with the model the user
+    /// chose (`None`: Claude Code's settings decide). No process starts yet.
+    pub fn start_fresh_on(&self, account: &str, project: &Path, model: Option<&str>) -> Session {
         let id = (self.shared.new_id)();
 
-        self.open(
+        let session = self.open(
             account,
             project,
             id,
             None,
             Conversation::in_folder(project),
             false,
-        )
+        );
+        if let Some(model) = model {
+            let mut all = self.shared.lock();
+            if let Some(live) = find(&mut all, &session.id) {
+                live.model = Some(model.to_string());
+            }
+            self.shared.persist(&all);
+        }
+        session
     }
 
     /// Opens an earlier session of the account `main` with its conversation so far. No
@@ -520,6 +532,7 @@ impl Sessions {
             tasks: Vec::new(),
             refused_modes: Vec::new(),
             worktree_bases: HashMap::new(),
+            model: None,
         });
         self.shared.persist(&all);
         drop(all);
@@ -1519,6 +1532,7 @@ impl Shared {
                 resume: live.has_transcript,
                 config_folder: self.config_folder(live),
                 permission_mode: live.wanted_mode(),
+                model: live.wanted_model(),
             };
             let shared = Arc::downgrade(self);
             let session_id = live.session.id.clone();
@@ -1949,6 +1963,7 @@ impl Live {
             tasks: Vec::new(),
             refused_modes: Vec::new(),
             worktree_bases: HashMap::new(),
+            model: stored.model,
         }
     }
 
@@ -1967,6 +1982,7 @@ impl Live {
             pinned: self.session.pinned,
             muted: self.session.muted,
             account: self.account.clone(),
+            model: self.model.clone(),
         }
     }
 
@@ -1977,6 +1993,20 @@ impl Live {
             .details
             .permission_mode
             .filter(|mode| PermissionMode::OFFERED.contains(mode))
+    }
+
+    /// The model a new process of the session starts with: the one the session shows, as it
+    /// may have changed since, or else the one the user chose at the start. Only for a
+    /// session started with a chosen model; otherwise Claude Code's settings decide.
+    fn wanted_model(&self) -> Option<String> {
+        let chosen = self.model.as_ref()?;
+        let shown = self
+            .session
+            .details
+            .model
+            .clone()
+            .filter(|model| model.starts_with("claude-"));
+        Some(shown.unwrap_or_else(|| chosen.clone()))
     }
 
     /// Claude is working, or waits for the user in the middle of a turn.
@@ -2323,6 +2353,7 @@ mod tests {
                 resume: false,
                 config_folder: None,
                 permission_mode: None,
+                model: None,
             }]
         );
         assert_eq!(
@@ -3833,6 +3864,41 @@ mod tests {
         setup.claude.print(r#"{"type":"system","subtype":"task_updated","task_id":"a2","patch":{"is_backgrounded":true}}"#);
 
         assert_eq!(setup.sessions.list()[0].background[0].id, "a2");
+    }
+
+    #[test]
+    fn a_session_starts_with_the_model_the_user_chose() {
+        let setup = setup();
+        let session =
+            setup
+                .sessions
+                .start_fresh_on(MAIN_ACCOUNT, Path::new("/work/tower"), Some("opus"));
+
+        setup.sessions.send(&session.id, "Hello").unwrap();
+
+        assert_eq!(setup.claude.launches()[0].model.as_deref(), Some("opus"));
+    }
+
+    #[test]
+    fn after_a_restart_a_session_goes_on_with_the_model_it_had() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let claude = Arc::new(FakeClaude::new());
+        let before = started_with(&files, &claude);
+        let session = before.start_fresh_on(MAIN_ACCOUNT, Path::new("/work/tower"), Some("opus"));
+        before.send(&session.id, "Hi").unwrap();
+        // Since then the session was switched to another model.
+        files.add_file(
+            format!("/home/me/.claude/projects/-work-tower/{}.jsonl", session.id),
+            ANSWER_WITH_USAGE,
+        );
+        drop(before);
+
+        let after = started_with(&files, &claude);
+        after.send(&session.id, "Weiter").unwrap();
+
+        let launches = claude.launches();
+        assert_eq!(launches.len(), 2);
+        assert_eq!(launches[1].model.as_deref(), Some("claude-fable-5-2"));
     }
 
     #[test]

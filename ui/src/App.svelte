@@ -8,6 +8,8 @@
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
   import FileViewer from './lib/FileViewer.svelte';
   import GitLog from './lib/GitLog.svelte';
+  import MergeRequests from './lib/MergeRequests.svelte';
+  import type { MergeRequestsState } from './lib/mergeRequests.svelte';
   import GitOutputDialog from './lib/GitOutputDialog.svelte';
   import GitPushDialog from './lib/GitPushDialog.svelte';
   import type { BranchFavoritesState } from './lib/branchFavorites.svelte';
@@ -91,6 +93,7 @@
     conflicts,
     file,
     gitLog,
+    mergeRequests,
     gitRemote,
     branchFavorites,
     gitLogWidths,
@@ -134,6 +137,8 @@
     file: FileViewState;
     /** The branches and the history of a project. */
     gitLog: GitLogState;
+    /** The merge requests of a project on GitLab or GitHub (spec 0027). */
+    mergeRequests?: MergeRequestsState;
     /** Fetches, pulls and pushes in the log. */
     gitRemote: GitRemoteState;
     /** The branches marked as favorites. */
@@ -404,8 +409,30 @@
 
   /** The log takes the place of a file that is shown. */
   async function openGitLog({ path, name }: Project) {
+    mergeRequests?.close();
     await gitLog.show({ path, name });
   }
+
+  /** The merge requests take the place of the log or a file (spec 0027, O2). */
+  async function openMergeRequests({ path, name }: Project) {
+    gitLog.close();
+    file.close();
+    await mergeRequests?.show({ path, name });
+  }
+
+  // Whether the project lives on GitLab or GitHub, and what waits there (O1).
+  $effect(() => {
+    const path = selectedProject?.path;
+    if (path !== undefined) untrack(() => void mergeRequests?.loadBadge(path));
+  });
+
+  // The list belongs to its project, like the log.
+  $effect(() => {
+    const path = selectedProject?.path;
+    untrack(() => {
+      if (mergeRequests?.project && mergeRequests.project.path !== path) mergeRequests.close();
+    });
+  });
 
   $effect(() => {
     if (gitLog.project !== null) untrack(() => file.close());
@@ -550,6 +577,32 @@
             {toPush}
           </button>
         {/if}
+      {/if}
+      {@const badge = mergeRequests?.badges[selectedProject.path]}
+      {#if badge}
+        {@const label =
+          badge.waiting > 0
+            ? `${t('mr.open', { name: selectedProject.name })} · ${t('mr.waiting', { count: `${badge.waiting}` })}`
+            : t('mr.open', { name: selectedProject.name })}
+        <button
+          type="button"
+          class="requests"
+          title={label}
+          aria-label={label}
+          onclick={() => void openMergeRequests(selectedProject)}
+        >
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none">
+            <circle cx="4.5" cy="3.5" r="1.8" stroke="currentColor" />
+            <circle cx="4.5" cy="12.5" r="1.8" stroke="currentColor" />
+            <circle cx="11.5" cy="12.5" r="1.8" stroke="currentColor" />
+            <path
+              d="M4.5 5.3v5.4M11.5 10.7V7a2.5 2.5 0 0 0-2.5-2.5H7M8.5 3l-1.5 1.5L8.5 6"
+              stroke="currentColor"
+            />
+          </svg>
+          {t('mr.button')}
+          {#if badge.waiting > 0}<span class="waiting">{badge.waiting}</span>{/if}
+        </button>
       {/if}
     {/if}
     <span class="spacer"></span>
@@ -825,7 +878,20 @@
             locale={shell.locale}
             {t}
             onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
+            requests={mergeRequests?.marks[gitLog.project.path] ?? []}
+            onOpenReview={mergeRequests
+              ? (number) => {
+                  const project = gitLog.project;
+                  if (project) void mergeRequests.openFromLog(project, number);
+                }
+              : undefined}
+            covered={mergeRequests?.project != null}
           />
+        </div>
+      {/if}
+      {#if mergeRequests && mergeRequests.project !== null}
+        <div class="file" transition:slideFromRight={{ duration: 320 }}>
+          <MergeRequests requests={mergeRequests} locale={shell.locale} {t} />
         </div>
       {/if}
       {#if file.path !== null}
@@ -1087,13 +1153,14 @@
     border-color: var(--color-brand-primary);
   }
 
+  /* Branch and merge requests are pills of the same height, side by side. */
   header .branch {
-    height: auto;
+    height: 22px;
     display: flex;
     align-items: center;
     gap: 6px;
     margin-left: -4px;
-    padding: 2px 9px;
+    padding: 0 9px;
     font-family: var(--font-code);
     font-size: 12px;
     color: var(--color-brand-secondary-end);
@@ -1101,6 +1168,37 @@
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
     border-radius: 999px;
     cursor: pointer;
+  }
+
+  header .requests {
+    height: 22px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 9px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    background: none;
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  header .requests:hover {
+    color: var(--color-text-strong);
+    border-color: var(--color-text-muted);
+  }
+
+  header .requests .waiting {
+    min-width: 16px;
+    padding: 0 5px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--color-surface-ink);
+    text-align: center;
+    background: var(--color-signal-needs-you);
+    border-radius: 999px;
   }
 
   header .branch:hover:not(:disabled) {

@@ -281,15 +281,19 @@ export class SessionsState {
 
   /** Opens what the user picked in the "new session" dialog and shows it. */
   async open(choice: NewSessionChoice): Promise<void> {
-    const session =
+    let session =
       choice.kind === 'fresh'
-        ? await this.#bridge.startFreshSession(choice.project.path, choice.account)
+        ? await this.#bridge.startFreshSession(choice.project.path, choice.account, choice.model)
         : await this.#bridge.resumeSession(
             choice.project.path,
             choice.session.sessionId,
             choice.session.title,
             choice.account,
           );
+    // The name typed in the dialog is the user's from the start, as if renamed at once.
+    if (choice.kind === 'fresh' && choice.name) {
+      session = await this.#bridge.renameSession(session.id, choice.name);
+    }
 
     this.#takeSession(session);
     await this.select(session.id);

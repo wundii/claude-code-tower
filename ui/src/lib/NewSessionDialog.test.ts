@@ -90,6 +90,37 @@ describe('NewSessionDialog', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
+  it('starts fresh with the model picked above', async () => {
+    const { dialog, t, onChoose } = await show();
+    await dialog.open(withSessions);
+
+    await fireEvent.click(
+      await screen.findByRole('button', {
+        name: `${t('sessions.new.model.pick')}: ${t('sessions.new.model.default')}`,
+      }),
+    );
+    await fireEvent.click(screen.getByRole('option', { name: 'Opus' }));
+    await fireEvent.click(screen.getByText(t('sessions.new.fresh.title')));
+
+    expect(onChoose).toHaveBeenCalledWith({ kind: 'fresh', project: withSessions, model: 'opus' });
+  });
+
+  it('starts fresh with the name typed first, with Enter', async () => {
+    const { dialog, t, onChoose } = await show();
+    await dialog.open(withSessions);
+    const field = await screen.findByRole('textbox', { name: t('sessions.new.name.field') });
+    expect(document.activeElement).toBe(field);
+
+    await fireEvent.input(field, { target: { value: '  Release vorbereiten ' } });
+    await fireEvent.keyDown(field, { key: 'Enter' });
+
+    expect(onChoose).toHaveBeenCalledWith({
+      kind: 'fresh',
+      project: withSessions,
+      name: 'Release vorbereiten',
+    });
+  });
+
   it('reports the session that was picked', async () => {
     const { dialog, onChoose } = await show();
     await dialog.open(withSessions);

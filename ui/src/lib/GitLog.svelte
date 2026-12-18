@@ -1,7 +1,7 @@
 <script lang="ts">
   // The Git log of a project, in place of the console (spec 0021): its branches on the left,
   // the history in the middle, what is picked in it on the right.
-  import type { Locale } from './bridge';
+  import type { Locale, MergeRequestMark } from './bridge';
   import GitBranchTree from './GitBranchTree.svelte';
   import GitCommitDetail from './GitCommitDetail.svelte';
   import GitDiff from './GitDiff.svelte';
@@ -26,6 +26,9 @@
     locale,
     t,
     onOpenFile,
+    requests = [],
+    onOpenReview,
+    covered = false,
   }: {
     log: GitLogState;
     /** Fetches, pulls and pushes. */
@@ -38,6 +41,12 @@
     locale: Locale;
     t: Translate;
     onOpenFile: (path: string, projectPath: string | null) => void;
+    /** The open merge requests of the project, marked in the history (spec 0027, O3, O4). */
+    requests?: MergeRequestMark[];
+    /** Opens the review of a merge request over the log (O5). */
+    onOpenReview?: (number: number) => void;
+    /** Something lies over the log and has Escape for itself. */
+    covered?: boolean;
   } = $props();
 
   /** Below this width the branches stand aside (A3). */
@@ -59,7 +68,7 @@
   $effect(() => backButton?.focus({ preventScroll: true }));
 
   function onKeydown(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || event.defaultPrevented) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || covered) return;
     // A dialog above the log has Escape for itself.
     if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
 
@@ -124,7 +133,7 @@
         bind:clientWidth={middleWidth}
       >
         <GitFilterBar {log} {locale} {t} />
-        <GitHistory {log} {locale} {t} />
+        <GitHistory {log} {requests} {locale} {t} />
       </div>
       <!-- The line changes the history, whose room is what the details leave. -->
       <Splitter
@@ -136,7 +145,7 @@
         onResize={(to) => widths.detail.resize(middleWidth + widths.detail.width - to)}
       />
       <div class="right" style:width="{widths.detail.width}px">
-        <GitCommitDetail {log} {locale} {t} />
+        <GitCommitDetail {log} {requests} {locale} {t} {onOpenReview} />
       </div>
     </div>
   {/if}

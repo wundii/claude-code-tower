@@ -1,6 +1,6 @@
 // The names of branches and tags, and the marks they give the commits they point to.
 
-import type { GitRef } from './bridge';
+import type { GitRef, MergeRequestMark } from './bridge';
 
 /** A mark before the subject of a commit: the branches or the tag that point to it. */
 export interface RefMark {
@@ -33,4 +33,28 @@ export function marksOf(refs: GitRef[]): Map<string, RefMark[]> {
   }
 
   return marks;
+}
+
+/**
+ * The open merge requests at each commit (spec 0027, O3): at the head of each, and where its
+ * source branch stands on a remote.
+ */
+export function requestsByCommit(
+  requests: MergeRequestMark[],
+  refs: GitRef[],
+): Map<string, MergeRequestMark[]> {
+  const found = new Map<string, MergeRequestMark[]>();
+  const add = (commit: string, request: MergeRequestMark) => {
+    const all = found.get(commit) ?? [];
+    if (!all.some((known) => known.number === request.number)) {
+      found.set(commit, [...all, request]);
+    }
+  };
+  for (const request of requests) {
+    add(request.head, request);
+    for (const ref of refs) {
+      if (ref.kind === 'remote' && ref.name === request.sourceBranch) add(ref.commit, request);
+    }
+  }
+  return found;
 }

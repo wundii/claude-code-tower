@@ -1,0 +1,307 @@
+{
+  "instance": {
+    "kind": "gitLab",
+    "host": "gitlab.beispiel.de"
+  },
+  "number": 482,
+  "reference": "!482",
+  "title": "FB-1234: Rechnungen als PDF exportieren",
+  "description": "Rechnungen lassen sich jetzt als PDF herunterladen.\n\n## Was sich ändert\n\n- Neuer Knopf **PDF** in der Rechnungsansicht\n- `InvoicePdf` setzt die Seite mit der Hausschrift\n- Tests für Umlaute und lange Positionen\n\nOffen: Seitenumbruch bei mehr als 40 Positionen.",
+  "author": {
+    "user": "kai",
+    "name": "Kai Kollege"
+  },
+  "sourceBranch": "feature/FB-1234-pdf",
+  "targetBranch": "main",
+  "draft": false,
+  "labels": [
+    "backend"
+  ],
+  "pipeline": {
+    "state": "success",
+    "webUrl": "https://gitlab.beispiel.de/beispiel/claude-code-tower/-/pipelines/1",
+    "durationSeconds": 420
+  },
+  "ticket": {
+    "key": [
+      {
+        "text": "FB-1234",
+        "found": false
+      }
+    ],
+    "url": "https://jira.beispiel.de/browse/FB-1234"
+  },
+  "size": {
+    "added": 312,
+    "removed": 45,
+    "files": 9
+  },
+  "reviewers": [
+    {
+      "user": {
+        "user": "beispiel",
+        "name": "Erika Beispiel"
+      },
+      "approved": false
+    },
+    {
+      "user": {
+        "user": "grace",
+        "name": "Grace Muster"
+      },
+      "approved": true
+    }
+  ],
+  "me": "beispiel",
+  "review": {
+    "kind": "toReview"
+  },
+  "webUrl": "https://gitlab.beispiel.de/beispiel/claude-code-tower/-/merge_requests/482",
+  "fetchedSeconds": 1796487600,
+  "offline": false,
+  "base": "base",
+  "head": "head482",
+  "reviewedHead": null,
+  "files": [
+    {
+      "path": "src/invoice/pdf.rs",
+      "oldPath": null,
+      "change": "added",
+      "added": 148,
+      "removed": 0,
+      "generated": false,
+      "seen": true,
+      "newSinceReview": false
+    },
+    {
+      "path": "src/invoice/render.rs",
+      "oldPath": "src/invoice/print.rs",
+      "change": "renamed",
+      "added": 12,
+      "removed": 4,
+      "generated": false,
+      "seen": false,
+      "newSinceReview": false
+    },
+    {
+      "path": "src/invoice/mod.rs",
+      "oldPath": null,
+      "change": "changed",
+      "added": 6,
+      "removed": 2,
+      "generated": false,
+      "seen": true,
+      "newSinceReview": false
+    },
+    {
+      "path": "src/invoice/fonts.rs",
+      "oldPath": null,
+      "change": "changed",
+      "added": 31,
+      "removed": 9,
+      "generated": false,
+      "seen": false,
+      "newSinceReview": false
+    },
+    {
+      "path": "ui/src/lib/InvoiceView.svelte",
+      "oldPath": null,
+      "change": "changed",
+      "added": 18,
+      "removed": 3,
+      "generated": false,
+      "seen": false,
+      "newSinceReview": false
+    },
+    {
+      "path": "ui/src/lib/invoice.test.ts",
+      "oldPath": null,
+      "change": "changed",
+      "added": 40,
+      "removed": 0,
+      "generated": false,
+      "seen": false,
+      "newSinceReview": false
+    },
+    {
+      "path": "tests/pdf_umlauts.rs",
+      "oldPath": null,
+      "change": "added",
+      "added": 52,
+      "removed": 0,
+      "generated": false,
+      "seen": false,
+      "newSinceReview": false
+    },
+    {
+      "path": "docs/old-print.md",
+      "oldPath": null,
+      "change": "removed",
+      "added": 0,
+      "removed": 27,
+      "generated": false,
+      "seen": false,
+      "newSinceReview": false
+    },
+    {
+      "path": "Cargo.lock",
+      "oldPath": null,
+      "change": "changed",
+      "added": 5,
+      "removed": 0,
+      "generated": true,
+      "seen": false,
+      "newSinceReview": false
+    }
+  ],
+  "commits": [
+    {
+      "id": "c3a1f0e",
+      "subject": "Tests für Umlaute im PDF",
+      "author": "Kai Kollege",
+      "atSeconds": 1796480400,
+      "newSinceReview": false
+    },
+    {
+      "id": "b72e9d4",
+      "subject": "PDF-Knopf in der Rechnungsansicht",
+      "author": "Kai Kollege",
+      "atSeconds": 1796473200,
+      "newSinceReview": false
+    },
+    {
+      "id": "a19c2b7",
+      "subject": "InvoicePdf setzt die Seite",
+      "author": "Kai Kollege",
+      "atSeconds": 1796466000,
+      "newSinceReview": false
+    }
+  ],
+  "discussions": [
+    {
+      "discussion": {
+        "id": "d1",
+        "resolvable": true,
+        "resolved": false,
+        "position": {
+          "path": "src/invoice/render.rs",
+          "oldPath": "src/invoice/print.rs",
+          "newLine": 7,
+          "oldLine": null,
+          "start": {
+            "oldLine": null,
+            "newLine": 6
+          },
+          "head": "head482",
+          "base": null
+        },
+        "notes": [
+          {
+            "id": "d1-1",
+            "author": {
+              "user": "grace",
+              "name": null
+            },
+            "body": "Brauchen wir hier wirklich eine eigene Schrift?",
+            "createdSeconds": 1796484000
+          },
+          {
+            "id": "d1-2",
+            "author": {
+              "user": "kai",
+              "name": "Kai Kollege"
+            },
+            "body": "Die Hausschrift hat Umlaute, die Standardschrift im PDF nicht.",
+            "createdSeconds": 1796485800
+          }
+        ]
+      },
+      "line": {
+        "oldLine": null,
+        "newLine": 7
+      },
+      "start": {
+        "oldLine": null,
+        "newLine": 6
+      },
+      "outdated": false
+    },
+    {
+      "discussion": {
+        "id": "d4",
+        "resolvable": true,
+        "resolved": true,
+        "position": {
+          "path": "src/invoice/render.rs",
+          "oldPath": "src/invoice/print.rs",
+          "newLine": null,
+          "oldLine": 2,
+          "start": null,
+          "head": "head482",
+          "base": null
+        },
+        "notes": [
+          {
+            "id": "d4-1",
+            "author": {
+              "user": "grace",
+              "name": null
+            },
+            "body": "Der `Printer` fehlt dann ganz, oder?",
+            "createdSeconds": 1796484000
+          }
+        ]
+      },
+      "line": {
+        "oldLine": 2,
+        "newLine": null
+      },
+      "start": null,
+      "outdated": false
+    },
+    {
+      "discussion": {
+        "id": "d2",
+        "resolvable": true,
+        "resolved": false,
+        "position": null,
+        "notes": [
+          {
+            "id": "d2-1",
+            "author": {
+              "user": "grace",
+              "name": null
+            },
+            "body": "Der Name passt nicht mehr.",
+            "createdSeconds": 1796484000
+          }
+        ]
+      },
+      "line": null,
+      "start": null,
+      "outdated": false
+    }
+  ],
+  "openDiscussions": 2,
+  "draftComments": [
+    {
+      "comment": {
+        "id": "d1",
+        "body": "Hier reicht `fonts::HOUSE_FONT`, ohne eigenen Import.",
+        "place": {
+          "path": "src/invoice/render.rs",
+          "oldPath": "src/invoice/print.rs",
+          "line": {
+            "oldLine": null,
+            "newLine": 3
+          },
+          "start": null,
+          "base": "base",
+          "head": "head482"
+        }
+      },
+      "gone": false
+    }
+  ],
+  "approved": false
+}

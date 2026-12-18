@@ -30,7 +30,7 @@ use crate::session::{
 use crate::session_details::PermissionMode;
 use crate::slash_commands::SlashCommand;
 use crate::stash_origin;
-use crate::storage_location::config_folder;
+use crate::storage_location::{config_folder, data_folder};
 use crate::templates::KeptTemplates;
 use crate::terminal::{TerminalLauncher, TerminalSize};
 use crate::theme::{Theme, ThemeError, default_theme};
@@ -45,8 +45,13 @@ mod composer;
 mod dictation;
 mod favorites;
 mod files;
+mod forges;
 mod git_log;
 mod links;
+mod merge_request_approve;
+mod merge_request_comments;
+mod merge_request_worktree;
+mod merge_requests;
 mod pdf;
 mod project_files;
 use project_files::SearchedStatus;
@@ -60,6 +65,8 @@ pub struct Core {
     claude: Arc<dyn ClaudeLauncher>,
     /// Tower's own folder.
     data_folder: PathBuf,
+    /// Where Tower keeps worktrees of merge requests (spec 0027, W1).
+    review_worktrees: PathBuf,
     wall_clock: Arc<dyn WallClock>,
     version: String,
     development: bool,
@@ -91,6 +98,8 @@ pub struct Core {
     now: Now,
     /// Not there where nothing can be recorded, e.g. in tests.
     dictation: Option<Dictation>,
+    /// Not there where nothing may reach GitLab or GitHub, e.g. in tests.
+    forges: Option<forges::Forges>,
 }
 
 /// Everything outside of Tower the core reaches for. The bridge hands in the real things,
@@ -183,6 +192,9 @@ impl Core {
 
         Ok(Core {
             claude,
+            review_worktrees: data_folder(environment)
+                .unwrap_or_else(|| folder.clone())
+                .join("worktrees"),
             data_folder: folder.clone(),
             wall_clock: Arc::new(NoWallClock),
             window_size,
@@ -208,6 +220,7 @@ impl Core {
             home,
             temporary,
             dictation: None,
+            forges: None,
         })
     }
 
@@ -714,7 +727,7 @@ mod tests {
     use crate::running_sessions::FixedRunningSessions;
     use crate::session::testing::{FakeClaude, RecordedEvents};
 
-    fn outside(files: &Arc<MemoryFileSystem>) -> Outside {
+    pub(super) fn outside(files: &Arc<MemoryFileSystem>) -> Outside {
         Outside {
             file_system: files.clone(),
             running_sessions: Arc::new(FixedRunningSessions::default()),

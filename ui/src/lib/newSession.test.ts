@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
 import type { Bridge, Project, ResumableSession } from './bridge';
 import { EXAMPLE_PROJECT_WITH_SESSIONS } from './bridge/example';
+import type { Kept } from './kept';
 import { NewSessionState } from './newSession.svelte';
 
 const project: Project = {
@@ -107,5 +108,42 @@ describe('NewSessionState', () => {
 
     expect(dialog.project).toEqual(project);
     expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it('starts a fresh session with the chosen model and keeps the choice', async () => {
+    const all: Record<string, string> = {};
+    const kept: Kept = {
+      read: (name) => all[name] ?? null,
+      write: (name, value) => {
+        all[name] = value;
+      },
+    };
+    const onChoose = vi.fn();
+    const dialog = new NewSessionState(createExampleBridge(), onChoose, kept);
+    expect(dialog.model).toBe('');
+
+    await dialog.open(project);
+    dialog.pickModel('opus');
+    dialog.startFresh();
+
+    expect(onChoose).toHaveBeenCalledWith({
+      kind: 'fresh',
+      project,
+      account: undefined,
+      model: 'opus',
+    });
+    expect(new NewSessionState(createExampleBridge(), vi.fn(), kept).model).toBe('opus');
+  });
+
+  it('leaves the model to Claude Code by default and forgets one it does not know', async () => {
+    const onChoose = vi.fn();
+    const kept: Kept = { read: () => 'gpt', write: () => {} };
+    const dialog = new NewSessionState(createExampleBridge(), onChoose, kept);
+    expect(dialog.model).toBe('');
+
+    await dialog.open(project);
+    dialog.startFresh();
+
+    expect(onChoose).toHaveBeenCalledWith(expect.objectContaining({ model: undefined }));
   });
 });
