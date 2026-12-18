@@ -348,6 +348,10 @@ copied = "Copied"
 more_lines = "Show more lines: {count}"
 show_all = "Show all"
 fewer_lines = "Show fewer"
+code = "Code"
+diagram = "Diagram"
+drawing = "Drawing the diagram …"
+diagram_failed = "Mermaid cannot draw this diagram:"
 
 [usage]
 ring = "{limit}: {percent} % used"
@@ -1302,16 +1306,16 @@ skip = "Later"
 
 [code.php]
 title = "Understand PHP"
-hint = "Classes, methods and variables in colour, Ctrl+click jumps to the definition. Uses PHPantom, which Tower downloads when you switch this on."
+hint = "Colours and Ctrl+click to the definition, with PHPantom"
 
 [code]
-loading = "Loading {name} … {percent} %"
-checking = "Checking {name} …"
-installed = "{name} {version} is installed"
-not_installed = "{name} {version} is downloaded when you switch this on ({size} MB)"
+loading = "Downloading … {percent} %"
+checking = "Checking …"
+installed = "Version {version}"
+not_installed = "Downloads {size} MB when switched on"
 remove = "Remove"
 remove_label = "Remove {name}"
-not_running = "{name} is not running. Tower starts it again when a file is opened."
+not_running = "Not running, Tower starts it again when a file is opened"
 
 [code.failed]
 damaged = "The program did not arrive as Tower knows it. It has been deleted again."
@@ -1320,14 +1324,34 @@ busy = "A program is being downloaded already."
 other = "Downloading failed: {reason}"
 
 [code.jump]
-choose = "Choose a definition"
+choose = "Choose a place"
 places = "Places of Ctrl+click"
 back = "Back to the previous place (Alt+←)"
 forward = "Forward to the next place (Alt+→)"
 
 [code.rust]
 title = "Understand Rust"
-hint = "Structs, functions and variables in colour, Ctrl+click jumps to the definition. Uses rust-analyzer, which Tower downloads when you switch it on. Tower runs no code of the project for it (build.rs, proc macros)."
+hint = "Colours and Ctrl+click to the definition, with rust-analyzer. Runs no code of the project"
 
 [code.missing]
-program = "Needs {program} on this computer, e.g. from rustup.rs. Without it, it understands single files only."
+program = "Needs {program}, e.g. from rustup.rs"
+
+[file.search]
+label = "Search in the file"
+field = "Search in the file …"
+
+[diagram]
+open = "View the diagram large"
+zoom = "Zoom"
+smaller = "Smaller (−)"
+larger = "Larger (+)"
+fit = "Fit"
+key_wheel = "Wheel"
+key_zoom = "zooms"
+key_drag = "Drag"
+key_move = "moves"
+copy = "Copy SVG"
+copied = "SVG copied"
+save = "Save SVG …"
+save_failed = "The SVG could not be saved."
+

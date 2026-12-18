@@ -7,6 +7,8 @@ import {
   HIT_ATTRIBUTE,
   markHits,
   markText,
+  markTextRanges,
+  textRanges,
 } from './searchMarks';
 
 /** A conversation as the console draws it: one element per entry. */
@@ -181,5 +183,19 @@ describe('markText', () => {
     markText(code!, 'LIMIT');
 
     expect(texts(painted, 'tower-file-search')).toEqual(['limit']);
+  });
+
+  it('lets the current place of a search in the file stand out', () => {
+    const [code] = conversation('<i>let</i> a = 1;\nlet b = a;\nLET c').children;
+    const painted = fakeHighlights();
+
+    const ranges = textRanges(code!, 'let');
+    markTextRanges(ranges, 1);
+
+    expect(ranges).toHaveLength(3);
+    expect(texts(painted, 'tower-file-search')).toEqual(['let', 'LET']);
+    expect(texts(painted, 'tower-file-search-current')).toEqual(['let']);
+    clearTextMarks();
+    expect(painted.has('tower-file-search-current')).toBe(false);
   });
 });

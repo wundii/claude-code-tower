@@ -7,7 +7,9 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - feat: Nach /clear fragt ein Popup nach dem Namen der Session; „Später“ oder Escape überlässt ihn Claude
-- feat: In den Einstellungen unter „Code“ lassen sich „PHP verstehen“ und „Rust verstehen“ einschalten: Tower lädt PHPantom bzw. rust-analyzer herunter, färbt Klassen, Methoden und Variablen in PHP- und Rust-Dateien eines Projekts genauer, und Strg+Klick auf einen Namen öffnet seine Definition, mit Alt+Pfeil zurück und vor
+- feat: In den Einstellungen unter „Code“ lassen sich „PHP verstehen“ und „Rust verstehen“ einschalten: Tower lädt PHPantom bzw. rust-analyzer herunter, färbt Klassen, Methoden und Variablen in PHP- und Rust-Dateien eines Projekts genauer, und Strg+Klick auf einen Namen öffnet seine Definition, auf einer Definition die Stellen, an denen sie verwendet wird, mit Alt+Pfeil zurück und vor
+- feat: Strg+F sucht in der Datei, die der Betrachter zeigt; Enter und Umschalt+Enter springen zwischen den Treffern
+- feat: Mermaid-Diagramme in der Unterhaltung erscheinen gezeichnet in den Farben von Tower, ein Schalter am Block zeigt ihren Code, ein Klick öffnet sie groß zum Zoomen und Verschieben, als SVG lassen sie sich kopieren und speichern
 
 ## [0.17.0] - 2026-12-18
 

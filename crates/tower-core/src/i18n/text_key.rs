@@ -2233,16 +2233,15 @@ pub enum TextKey {
     CodePhpTitle,
     #[serde(rename = "code.php.hint")]
     CodePhpHint,
-    /// Takes `name` and `percent`.
+    /// Takes `percent`.
     #[serde(rename = "code.loading")]
     CodeLoading,
-    /// Takes `name`.
     #[serde(rename = "code.checking")]
     CodeChecking,
-    /// Takes `name` and `version`.
+    /// Takes `version`.
     #[serde(rename = "code.installed")]
     CodeInstalled,
-    /// Takes `name` and `version` and `size`.
+    /// Takes `size`.
     #[serde(rename = "code.not_installed")]
     CodeNotInstalled,
     #[serde(rename = "code.remove")]
@@ -2267,7 +2266,6 @@ pub enum TextKey {
     CodeJumpBack,
     #[serde(rename = "code.jump.forward")]
     CodeJumpForward,
-    /// Takes `name`.
     #[serde(rename = "code.not_running")]
     CodeNotRunning,
     #[serde(rename = "code.rust.title")]
@@ -2277,11 +2275,49 @@ pub enum TextKey {
     /// Takes `program`.
     #[serde(rename = "code.missing.program")]
     CodeMissingProgram,
+    #[serde(rename = "file.search.label")]
+    FileSearchLabel,
+    #[serde(rename = "file.search.field")]
+    FileSearchField,
+    #[serde(rename = "console.code.code")]
+    ConsoleCodeCode,
+    #[serde(rename = "console.code.diagram")]
+    ConsoleCodeDiagram,
+    #[serde(rename = "console.code.drawing")]
+    ConsoleCodeDrawing,
+    #[serde(rename = "console.code.diagram_failed")]
+    ConsoleCodeDiagramFailed,
+    #[serde(rename = "diagram.open")]
+    DiagramOpen,
+    #[serde(rename = "diagram.zoom")]
+    DiagramZoom,
+    #[serde(rename = "diagram.smaller")]
+    DiagramSmaller,
+    #[serde(rename = "diagram.larger")]
+    DiagramLarger,
+    #[serde(rename = "diagram.fit")]
+    DiagramFit,
+    #[serde(rename = "diagram.key_wheel")]
+    DiagramKeyWheel,
+    #[serde(rename = "diagram.key_zoom")]
+    DiagramKeyZoom,
+    #[serde(rename = "diagram.key_drag")]
+    DiagramKeyDrag,
+    #[serde(rename = "diagram.key_move")]
+    DiagramKeyMove,
+    #[serde(rename = "diagram.copy")]
+    DiagramCopy,
+    #[serde(rename = "diagram.copied")]
+    DiagramCopied,
+    #[serde(rename = "diagram.save")]
+    DiagramSave,
+    #[serde(rename = "diagram.save_failed")]
+    DiagramSaveFailed,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1012] = [
+    pub const ALL: [TextKey; 1031] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3294,6 +3330,25 @@ impl TextKey {
         TextKey::CodeRustTitle,
         TextKey::CodeRustHint,
         TextKey::CodeMissingProgram,
+        TextKey::FileSearchLabel,
+        TextKey::FileSearchField,
+        TextKey::ConsoleCodeCode,
+        TextKey::ConsoleCodeDiagram,
+        TextKey::ConsoleCodeDrawing,
+        TextKey::ConsoleCodeDiagramFailed,
+        TextKey::DiagramOpen,
+        TextKey::DiagramZoom,
+        TextKey::DiagramSmaller,
+        TextKey::DiagramLarger,
+        TextKey::DiagramFit,
+        TextKey::DiagramKeyWheel,
+        TextKey::DiagramKeyZoom,
+        TextKey::DiagramKeyDrag,
+        TextKey::DiagramKeyMove,
+        TextKey::DiagramCopy,
+        TextKey::DiagramCopied,
+        TextKey::DiagramSave,
+        TextKey::DiagramSaveFailed,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -4314,6 +4369,25 @@ impl TextKey {
             TextKey::CodeRustTitle => "code.rust.title",
             TextKey::CodeRustHint => "code.rust.hint",
             TextKey::CodeMissingProgram => "code.missing.program",
+            TextKey::FileSearchLabel => "file.search.label",
+            TextKey::FileSearchField => "file.search.field",
+            TextKey::ConsoleCodeCode => "console.code.code",
+            TextKey::ConsoleCodeDiagram => "console.code.diagram",
+            TextKey::ConsoleCodeDrawing => "console.code.drawing",
+            TextKey::ConsoleCodeDiagramFailed => "console.code.diagram_failed",
+            TextKey::DiagramOpen => "diagram.open",
+            TextKey::DiagramZoom => "diagram.zoom",
+            TextKey::DiagramSmaller => "diagram.smaller",
+            TextKey::DiagramLarger => "diagram.larger",
+            TextKey::DiagramFit => "diagram.fit",
+            TextKey::DiagramKeyWheel => "diagram.key_wheel",
+            TextKey::DiagramKeyZoom => "diagram.key_zoom",
+            TextKey::DiagramKeyDrag => "diagram.key_drag",
+            TextKey::DiagramKeyMove => "diagram.key_move",
+            TextKey::DiagramCopy => "diagram.copy",
+            TextKey::DiagramCopied => "diagram.copied",
+            TextKey::DiagramSave => "diagram.save",
+            TextKey::DiagramSaveFailed => "diagram.save_failed",
         }
     }
 }

@@ -6,6 +6,7 @@
   import type { Translate } from './i18n';
   import MarkdownBlocks from './MarkdownBlocks.svelte';
   import MarkdownInline from './MarkdownInline.svelte';
+  import MermaidDiagram from './MermaidDiagram.svelte';
   import type { Block } from './markdown';
 
   let {
@@ -37,6 +38,16 @@
     {#if block.document}
       <CodeBlock code={block.code} language={block.language} {t}>
         <MarkdownBlocks blocks={block.document} {t} streaming={writing} />
+      </CodeBlock>
+    {:else if block.language.toLowerCase() === 'mermaid' && block.code.trim() !== '' && !writing}
+      <CodeBlock
+        code={block.code}
+        language={block.language}
+        drawn={t('console.code.diagram')}
+        flush
+        {t}
+      >
+        <MermaidDiagram code={block.code} {t} />
       </CodeBlock>
     {:else if ['diff', 'patch'].includes(block.language.toLowerCase()) && block.code !== ''}
       <CodeBlock code={block.code} language={block.language} flush {t}>

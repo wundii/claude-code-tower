@@ -4,6 +4,7 @@
   // source is one click away. Tower only shows files; it never changes them.
   import type { Locale } from './bridge';
   import FileContent from './FileContent.svelte';
+  import { FileSearchState } from './fileSearch.svelte';
   import type { FileViewState } from './fileView.svelte';
   import type { Translate } from './i18n';
 
@@ -23,6 +24,15 @@
 
   const isMarkdown = $derived(view?.kind === 'text' && view.language === 'markdown');
 
+  /** Strg+F searches in the file. */
+  const search = new FileSearchState();
+
+  /** What is selected in one line, to search for it. */
+  function selectedText(): string {
+    const selected = window.getSelection()?.toString() ?? '';
+    return selected.includes('\n') ? '' : selected;
+  }
+
   let backButton = $state<HTMLButtonElement>();
 
   // Without `preventScroll` the browser would scroll the place the viewer slides into to
@@ -41,10 +51,20 @@
       void (event.key === 'ArrowLeft' ? file.goBack() : file.goForward());
       return;
     }
+    const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
+    if (onlyControl && event.key.toLowerCase() === 'f' && view?.kind === 'text') {
+      event.preventDefault();
+      event.stopPropagation();
+      search.show(selectedText());
+      return;
+    }
     if (event.key !== 'Escape') return;
+    // A dialog over the viewer, like a diagram shown large, closes first.
+    if (document.querySelector('[aria-modal="true"]') !== null) return;
 
     event.stopPropagation();
-    file.close();
+    if (search.shown) search.close();
+    else file.close();
   }}
 />
 
@@ -118,7 +138,13 @@
     {/if}
   </header>
 
-  <FileContent {file} {locale} {t} onShow={(shown) => void file.open(shown, file.projectPath)} />
+  <FileContent
+    {file}
+    {locale}
+    {t}
+    {search}
+    onShow={(shown) => void file.open(shown, file.projectPath)}
+  />
 </section>
 
 <style>

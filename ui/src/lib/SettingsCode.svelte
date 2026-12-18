@@ -50,80 +50,88 @@
     {@const loading = servers.loading === server.kind}
     {@const failed = servers.failed?.kind === server.kind ? servers.failed.error : null}
     <SettingRow title={t(TITLES[server.kind])} hint={t(HINTS[server.kind])} {query}>
+      {#snippet below()}
+        <p class="program" role={loading ? 'status' : undefined}>
+          {#if loading}
+            <span>
+              {servers.percent < 100
+                ? t('code.loading', { percent: String(servers.percent) })
+                : t('code.checking')}
+            </span>
+            <button class="link" type="button" onclick={() => void servers.cancel()}>
+              {t('dialog.cancel')}
+            </button>
+          {:else if server.installed}
+            <span>{t('code.installed', { version: server.version })}</span>
+            <button
+              class="link"
+              type="button"
+              aria-label={t('code.remove_label', { name: server.name })}
+              onclick={() => void servers.remove(server.kind)}
+            >
+              {t('code.remove')}
+            </button>
+          {:else}
+            <span>{t('code.not_installed', { size: String(server.megabytes) })}</span>
+          {/if}
+        </p>
+        {#if loading}
+          <progress max="100" value={servers.percent} aria-label={server.name}></progress>
+        {/if}
+        {#if server.missing}
+          <p class="program">{t('code.missing.program', { program: server.missing })}</p>
+        {/if}
+        {#if failed}
+          <p class="failed" role="alert">{problem(failed)}</p>
+        {/if}
+        {#if server.enabled && server.problem !== null}
+          <details class="failed">
+            <summary>{t('code.not_running')}</summary>
+            <pre>{server.problem}</pre>
+          </details>
+        {/if}
+      {/snippet}
       <Switch
         label={t(TITLES[server.kind])}
         on={server.enabled || loading}
         onToggle={() => void servers.toggle(server.kind)}
       />
     </SettingRow>
-    <div class="program">
-      <span class="state" role={loading ? 'status' : undefined}>
-        {#if loading}
-          {servers.percent < 100
-            ? t('code.loading', { name: server.name, percent: String(servers.percent) })
-            : t('code.checking', { name: server.name })}
-        {:else if server.installed}
-          {t('code.installed', { name: server.name, version: server.version })}
-        {:else}
-          {t('code.not_installed', {
-            name: server.name,
-            version: server.version,
-            size: String(server.megabytes),
-          })}
-        {/if}
-      </span>
-      {#if loading}
-        <button class="view-button" type="button" onclick={() => void servers.cancel()}>
-          {t('dialog.cancel')}
-        </button>
-      {:else if server.installed}
-        <button
-          class="view-button"
-          type="button"
-          aria-label={t('code.remove_label', { name: server.name })}
-          onclick={() => void servers.remove(server.kind)}
-        >
-          {t('code.remove')}
-        </button>
-      {/if}
-    </div>
-    {#if server.missing}
-      <p class="missing">{t('code.missing.program', { program: server.missing })}</p>
-    {/if}
-    {#if loading}
-      <progress max="100" value={servers.percent} aria-label={server.name}></progress>
-    {/if}
-    {#if failed}
-      <p class="failed" role="alert">{problem(failed)}</p>
-    {/if}
-    {#if server.enabled && server.problem !== null}
-      <details class="failed">
-        <summary>{t('code.not_running', { name: server.name })}</summary>
-        <pre>{server.problem}</pre>
-      </details>
-    {/if}
   {/each}
 {/if}
 
 <style>
   .program {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-    margin: -4px 0 8px;
+    margin: 6px 0 0;
     font-size: 12px;
     color: var(--color-text-muted);
   }
 
+  .link {
+    padding: 0;
+    margin-left: 8px;
+    font: inherit;
+    color: var(--color-text-muted);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: 0;
+  }
+
+  .link:hover {
+    color: var(--color-text-strong);
+  }
+
   progress {
+    display: block;
     width: 100%;
-    height: 6px;
+    height: 4px;
+    margin-top: 6px;
     overflow: hidden;
     appearance: none;
     background: var(--color-surface-raised);
     border: none;
-    border-radius: 3px;
+    border-radius: 2px;
   }
 
   progress::-webkit-progress-bar {
@@ -134,14 +142,8 @@
     background: var(--color-brand-primary);
   }
 
-  .missing {
-    margin: -4px 0 8px;
-    font-size: 12px;
-    color: var(--color-text-muted);
-  }
-
   .failed {
-    margin: 4px 0 0;
+    margin: 6px 0 0;
     font-size: 12px;
     color: var(--color-feedback-error);
   }

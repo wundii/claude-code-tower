@@ -9,6 +9,7 @@
   import FileViewer from './lib/FileViewer.svelte';
   import { findMergeRequest, provideMergeRequestLinks } from './lib/mergeRequestLinks';
   import { provideCodeJump } from './lib/codeJump';
+  import { provideDiagramSave, type SaveDiagram } from './lib/diagramSave';
   import GitLog from './lib/GitLog.svelte';
   import MergeRequests from './lib/MergeRequests.svelte';
   import type { MergeRequestsState } from './lib/mergeRequests.svelte';
@@ -115,6 +116,7 @@
     settings,
     bashChanges = bashChangesSwitch(),
     kept = KEEPS_NOTHING,
+    saveDiagram,
   }: {
     shell: AppShell;
     projects: ProjectsState;
@@ -172,6 +174,8 @@
     bashChanges?: KeptSwitch;
     /** Where the UI keeps things of the display across restarts. */
     kept?: Kept;
+    /** Saves a diagram of an answer as SVG; without it, diagrams can only be copied. */
+    saveDiagram?: SaveDiagram;
   } = $props();
 
   /** The header is the window's title bar: the mouse moves the window, unless it is on
@@ -215,6 +219,11 @@
       void mergeRequests?.openFromLog({ path: home.projectPath, name: home.projectName }, number);
     },
     label: ({ number }) => t('mr.link.open', { number: `${number}` }),
+  });
+
+  // A diagram of an answer is saved where the user says.
+  untrack(() => {
+    if (saveDiagram) provideDiagramSave(saveDiagram);
   });
 
   // Strg+Klick on a name in a file shows its definition in the viewer (spec 0035).

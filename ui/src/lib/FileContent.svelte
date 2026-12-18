@@ -2,6 +2,7 @@
   // What a file holds: its text with line numbers, coloured like in an editor, the document a
   // Markdown file describes, a picture or the pages of a PDF. The viewer, the files of a
   // session and the preview of the search show it.
+  import { untrack } from 'svelte';
   import AnswerText from './AnswerText.svelte';
   import type { Locale } from './bridge';
   import CodeBlock from './CodeBlock.svelte';
@@ -13,7 +14,9 @@
   import { findPlace } from './linePlace';
   import { provideImages } from './markdownImages';
   import PdfView from './PdfView.svelte';
-  import { clearTextMarks, markText } from './searchMarks';
+  import type { FileSearchState } from './fileSearch.svelte';
+  import FileSearchBar from './FileSearchBar.svelte';
+  import { clearTextMarks, markTextRanges, textRanges } from './searchMarks';
 
   let {
     file,
@@ -23,6 +26,7 @@
     asSource = file.asSource,
     above = 0.25,
     found = '',
+    search,
   }: {
     file: FileViewState;
     locale: Locale;
@@ -35,6 +39,8 @@
     above?: number;
     /** The text to mark wherever it stands in the source. */
     found?: string;
+    /** The search in the file, where whoever shows it offers one. */
+    search?: FileSearchState;
   } = $props();
 
   /** Strg+Klick on a name, where whoever shows files provides it (spec 0035). */
@@ -67,14 +73,45 @@
     body.scrollTop += top - body.clientHeight * above;
   });
 
-  $effect(() => {
-    const code = body?.querySelector('pre:not(.numbers)');
-    if (found === '' || view?.kind !== 'text' || asDocument || !code) return;
+  /** What is searched in the file: the open search, else the text found from outside. */
+  const wanted = $derived(search?.shown ? search.query : found);
+  /** The places of it, found anew when the text is drawn anew, e.g. with its colours. */
+  let places = $state.raw<Range[]>([]);
 
-    markText(code, found);
+  $effect(() => {
+    void file.tokens;
+    const text = asDocument
+      ? body?.querySelector('.document')
+      : body?.querySelector('pre:not(.numbers)');
+    const hits = view?.kind === 'text' && text ? textRanges(text, wanted) : [];
+    places = hits;
+    untrack(() => search?.found(hits.length));
+  });
+
+  $effect(() => {
+    const current = search?.shown ? search.position : -1;
+    markTextRanges(places, current);
+    if (current >= 0 && places[current]) bringIntoView(places[current]);
     return clearTextMarks;
   });
+
+  /** Scrolls the place into sight, if it is not, with some of what stands before it. */
+  function bringIntoView(place: Range) {
+    if (!body) return;
+    const at = place.getBoundingClientRect();
+    const room = body.getBoundingClientRect();
+    if (at.top < room.top || at.bottom > room.bottom) {
+      body.scrollTop += at.top - room.top - body.clientHeight / 3;
+    }
+    if (at.left < room.left || at.right > room.right) {
+      body.scrollLeft += at.left - room.left - body.clientWidth / 3;
+    }
+  }
 </script>
+
+{#if search?.shown}
+  <FileSearchBar {search} {t} />
+{/if}
 
 <div
   bind:this={body}
@@ -187,5 +224,10 @@
   :global(::highlight(tower-file-search)) {
     color: var(--color-text-strong);
     background-color: color-mix(in srgb, var(--color-brand-highlight) 38%, transparent);
+  }
+
+  :global(::highlight(tower-file-search-current)) {
+    color: var(--color-surface-ink);
+    background-color: var(--color-brand-highlight);
   }
 </style>

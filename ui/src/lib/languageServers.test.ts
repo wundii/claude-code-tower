@@ -18,15 +18,11 @@ async function shown(bridge = createExampleBridge()) {
 describe('LanguageServersState', () => {
   it('switches PHP on, which loads PHPantom, and off again', async () => {
     const servers = await shown();
-    expect(
-      screen.getByText(t('code.not_installed', { name: 'PHPantom', version: '1.1.0', size: '23' })),
-    ).toBeTruthy();
+    expect(screen.getByText(t('code.not_installed', { size: '23' }))).toBeTruthy();
 
     await fireEvent.click(screen.getByRole('switch', { name: t('code.php.title') }));
     await expect.poll(() => servers.list[0]?.enabled).toBe(true);
-    expect(
-      await screen.findByText(t('code.installed', { name: 'PHPantom', version: '1.1.0' })),
-    ).toBeTruthy();
+    expect(await screen.findByText(t('code.installed', { version: '1.1.0' }))).toBeTruthy();
 
     await servers.toggle('php');
     expect(servers.list[0]).toMatchObject({ enabled: false, installed: true });

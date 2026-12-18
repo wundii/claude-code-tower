@@ -4,11 +4,14 @@
 import { getContext, setContext } from 'svelte';
 import type { CodePlace } from './bridge';
 
+/** A place in a file, without the text of its line. */
+export type CodeSpot = Pick<CodePlace, 'path' | 'line' | 'column'>;
+
 export interface CodeJump {
   /** Where the name at a place of a file is defined; lines and columns count from 0. */
   definitions(path: string, line: number, column: number): Promise<CodePlace[]>;
   /** Shows the definition, coming from a place of a file of a project. */
-  jump(from: CodePlace, to: CodePlace, projectPath: string | null): void;
+  jump(from: CodeSpot, to: CodeSpot, projectPath: string | null): void;
 }
 
 export const CODE_JUMP = Symbol('code jump');

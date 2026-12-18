@@ -384,6 +384,11 @@ export const commands = {
 	 *  (spec 0035, S1 to S5).
 	 */
 	codeDefinitions: (path: string, line: number, column: number, options?: InvokeOptions) => __TAURI_INVOKE<CodePlace[]>("code_definitions", { path, line, column }, options),
+	/**
+	 *  Asks with the system's dialog where to save a diagram as SVG, and writes it there.
+	 *  `Some(false)` if the user cancels, `None` if it could not be written.
+	 */
+	saveDiagram: (svg: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean | null>("save_diagram", { svg }, options),
 	/**  The answers the user kept, the one kept last first. */
 	listFavorites: (options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("list_favorites", undefined, options),
 	/**  Keeps an answer of a session and returns all favorites. */
@@ -675,11 +680,13 @@ export type CheckedOut = {
 	created: boolean,
 };
 
-/**  Where a name is defined. Lines and columns count from 0, columns in UTF-16 units. */
+/**  Where a name is defined or used. Lines and columns count from 0, columns in UTF-16 units. */
 export type CodePlace = {
 	path: string,
 	line: number,
 	column: number,
+	/**  The text of that line, without the spaces around it; empty until it is read. */
+	lineText: string,
 };
 
 /**
@@ -4194,22 +4201,18 @@ export type TextKey = "app.name" |
 "sessions.new.model.used_up" | 
 /**  Takes `number`. */
 "mr.link.open" | "sessions.cleared.title" | "sessions.cleared.keep" | "sessions.cleared.skip" | "settings.rubric.code" | "code.php.title" | "code.php.hint" | 
-/**  Takes `name` and `percent`. */
-"code.loading" | 
-/**  Takes `name`. */
-"code.checking" | 
-/**  Takes `name` and `version`. */
+/**  Takes `percent`. */
+"code.loading" | "code.checking" | 
+/**  Takes `version`. */
 "code.installed" | 
-/**  Takes `name` and `version` and `size`. */
+/**  Takes `size`. */
 "code.not_installed" | "code.remove" | 
 /**  Takes `name`. */
 "code.remove_label" | "code.failed.damaged" | "code.failed.no_loader" | "code.failed.busy" | 
 /**  Takes `reason`. */
-"code.failed.other" | "code.jump.choose" | "code.jump.places" | "code.jump.back" | "code.jump.forward" | 
-/**  Takes `name`. */
-"code.not_running" | "code.rust.title" | "code.rust.hint" | 
+"code.failed.other" | "code.jump.choose" | "code.jump.places" | "code.jump.back" | "code.jump.forward" | "code.not_running" | "code.rust.title" | "code.rust.hint" | 
 /**  Takes `program`. */
-"code.missing.program";
+"code.missing.program" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.save" | "diagram.save_failed";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {

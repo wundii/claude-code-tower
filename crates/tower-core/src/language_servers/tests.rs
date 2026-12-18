@@ -308,6 +308,24 @@ fn a_new_version_takes_the_place_of_an_older_one() {
 }
 
 #[test]
+fn reads_the_line_of_a_place_without_its_indent() {
+    let folder = Folder::new("line");
+    let file = folder.0.join("Reader.php");
+    fs::write(
+        &file,
+        "<?php\n    return self::moveToRootElement($reader);\n",
+    )
+    .unwrap();
+    let path = file.to_string_lossy();
+
+    assert_eq!(
+        line_of(&path, 1),
+        "return self::moveToRootElement($reader);"
+    );
+    assert_eq!(line_of(&path, 9), "");
+}
+
+#[test]
 fn knows_the_language_server_of_a_file_by_its_ending() {
     assert_eq!(
         LanguageServers::for_file(Path::new("src/Invoice.PHP")),
@@ -370,6 +388,15 @@ mod talking {
                         json!({ "data": [3, 6, 7, 1, 1, 1, 4, 3, 2, 0, 0, 14, 3, 3, 2, 1, 2, 2, 4, 0] })
                     }
                     "textDocument/definition" => definition.clone(),
+                    "textDocument/references" => {
+                        assert_eq!(message["params"]["context"]["includeDeclaration"], false);
+                        json!([
+                            { "uri": "file:///work/shop/src/Reader.php",
+                              "range": { "start": { "line": 13, "character": 21 }, "end": { "line": 13, "character": 38 } } },
+                            { "uri": "file:///work/shop/src/Reader.php",
+                              "range": { "start": { "line": 18, "character": 23 }, "end": { "line": 18, "character": 40 } } },
+                        ])
+                    }
                     _ => Value::Null,
                 };
                 let body = json!({ "jsonrpc": "2.0", "id": id, "result": result }).to_string();
@@ -445,9 +472,40 @@ mod talking {
             [CodePlace {
                 path: "/work/shop/src/My Line.php".into(),
                 line: 3,
-                column: 6
+                column: 6,
+                line_text: String::new(),
             }]
         );
+    }
+
+    #[test]
+    fn on_its_own_definition_a_name_leads_to_where_it_is_used() {
+        let client = connect(json!({
+            "uri": "file:///work/shop/src/Reader.php",
+            "range": { "start": { "line": 6, "character": 28 }, "end": { "line": 6, "character": 45 } },
+        }));
+
+        let places = client
+            .definitions(Path::new("/work/shop/src/Reader.php"), "<?php", 6, 30)
+            .unwrap();
+
+        let lines: Vec<u32> = places.iter().map(|place| place.line).collect();
+        assert_eq!(lines, [13, 18]);
+    }
+
+    #[test]
+    fn a_definition_elsewhere_in_the_same_file_is_jumped_to() {
+        let client = connect(json!({
+            "uri": "file:///work/shop/src/Reader.php",
+            "range": { "start": { "line": 6, "character": 28 }, "end": { "line": 6, "character": 45 } },
+        }));
+
+        let places = client
+            .definitions(Path::new("/work/shop/src/Reader.php"), "<?php", 13, 30)
+            .unwrap();
+
+        assert_eq!(places.len(), 1);
+        assert_eq!(places[0].line, 6);
     }
 
     #[test]
@@ -723,4 +781,26 @@ fn the_real_rust_analyzer_colours_and_finds_definitions() {
     println!("{tokens:#?}\n{places:#?}\n{}", client.said());
     assert!(tokens.len() > 3);
     assert!(places[0].path.ends_with("src/invoice.rs"));
+}
+
+/// With the real `PHPantom`: `TOWER_PHPANTOM` names the program, `TOWER_PHP_USES_PROJECT` a
+/// project whose `src/Reader.php` declares `moveToRootElement` in line 7 and uses it three
+/// times. Run by hand.
+#[test]
+#[ignore = "needs the real PHPantom"]
+fn the_real_phpantom_leads_from_a_declaration_to_its_uses() {
+    let program = PathBuf::from(std::env::var("TOWER_PHPANTOM").unwrap());
+    let root = PathBuf::from(std::env::var("TOWER_PHP_USES_PROJECT").unwrap());
+    let starter = pool::ProgramStarter {
+        program: Box::new(move |_| Some(program.clone())),
+        config_home: std::env::temp_dir().join("tower-phpantom-settings"),
+    };
+    let running = starter.start(PHP, &root).map_err(|_| ()).unwrap();
+    let file = root.join("src/Reader.php");
+    let text = fs::read_to_string(&file).unwrap();
+
+    let places = running.client.definitions(&file, &text, 6, 30).unwrap();
+
+    let lines: Vec<u32> = places.iter().map(|place| place.line).collect();
+    assert_eq!(lines, [13, 18, 18]);
 }

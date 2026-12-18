@@ -678,6 +678,8 @@ export interface Bridge {
    * user cancels, `null` if it could not be written.
    */
   saveSourceCopy(sessionId: string, path: string): Promise<boolean | null>;
+  /** Asks where to save a diagram as SVG and writes it. `false` if cancelled, `null` if it failed. */
+  saveDiagram(svg: string): Promise<boolean | null>;
   /**
    * What each open session of a project folder has been doing: when it was last active and
    * how many files it changed.
@@ -990,6 +992,7 @@ const tauriBridge: Bridge = {
   loadReceivedFromWeb: (sessionId, toolId) => commands.loadReceivedFromWeb(sessionId, toolId),
   openSourceFolder: (sessionId, path) => commands.openSourceFolder(sessionId, path),
   saveSourceCopy: (sessionId, path) => commands.saveSourceCopy(sessionId, path),
+  saveDiagram: (svg) => commands.saveDiagram(svg),
   loadFileDiff: (sessionId, path, sinceBranch) =>
     commands.loadFileDiff(sessionId, path, sinceBranch),
   loadSessionActivity: (projectPath) => commands.loadSessionActivity(projectPath),

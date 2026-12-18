@@ -61,6 +61,7 @@
   import PdfCard from './PdfCard.svelte';
   import { pdfsBelow, picturesBelow } from './picturesBelow';
   import { UndoHistory } from './undoHistory';
+  import { DRAWN_EVENT } from './mermaid';
   import { ToolPicturesState } from './toolPicturesState.svelte';
   import type { SessionsState } from './sessions.svelte';
 
@@ -162,6 +163,17 @@
         if (arrived === null) scroller?.scrollTo({ top: scroller.scrollHeight });
       });
     }
+  });
+
+  // A diagram is drawn after its answer is there, and makes it higher: the end stays in sight.
+  $effect(() => {
+    const view = scroller;
+    if (!view) return;
+    const follow = () => {
+      if (following && arrived === null) view.scrollTo({ top: view.scrollHeight });
+    };
+    view.addEventListener(DRAWN_EVENT, follow);
+    return () => view.removeEventListener(DRAWN_EVENT, follow);
   });
 
   // What Bash commands changed comes or goes all over the conversation at once. What was in

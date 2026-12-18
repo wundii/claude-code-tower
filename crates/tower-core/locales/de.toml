@@ -349,6 +349,10 @@ copied = "Kopiert"
 more_lines = "Weitere Zeilen zeigen: {count}"
 show_all = "Alles zeigen"
 fewer_lines = "Weniger zeigen"
+code = "Code"
+diagram = "Diagramm"
+drawing = "Diagramm wird gezeichnet …"
+diagram_failed = "Mermaid kann dieses Diagramm nicht zeichnen:"
 
 [usage]
 ring = "{limit}: {percent} % verbraucht"
@@ -1303,16 +1307,16 @@ skip = "Später"
 
 [code.php]
 title = "PHP verstehen"
-hint = "Klassen, Methoden und Variablen in Farbe, Strg+Klick springt zur Definition. Nutzt PHPantom, das Tower beim Einschalten herunterlädt."
+hint = "Farben und Strg+Klick zur Definition, mit PHPantom"
 
 [code]
-loading = "{name} wird geladen … {percent} %"
-checking = "{name} wird geprüft …"
-installed = "{name} {version} ist installiert"
-not_installed = "{name} {version} wird beim Einschalten geladen ({size} MB)"
+loading = "Wird geladen … {percent} %"
+checking = "Wird geprüft …"
+installed = "Version {version}"
+not_installed = "Lädt beim Einschalten {size} MB"
 remove = "Entfernen"
 remove_label = "{name} entfernen"
-not_running = "{name} läuft nicht. Tower startet es wieder, wenn eine Datei geöffnet wird."
+not_running = "Läuft nicht, Tower startet es beim nächsten Öffnen einer Datei neu"
 
 [code.failed]
 damaged = "Das Programm kam nicht so an, wie Tower es kennt. Es ist wieder gelöscht."
@@ -1321,14 +1325,34 @@ busy = "Es wird schon ein Programm geladen."
 other = "Herunterladen ging nicht: {reason}"
 
 [code.jump]
-choose = "Definition wählen"
+choose = "Stelle wählen"
 places = "Stellen von Strg+Klick"
 back = "Zur vorigen Stelle (Alt+←)"
 forward = "Zur nächsten Stelle (Alt+→)"
 
 [code.rust]
 title = "Rust verstehen"
-hint = "Structs, Funktionen und Variablen in Farbe, Strg+Klick springt zur Definition. Nutzt rust-analyzer, das Tower beim Einschalten herunterlädt. Code des Projekts (build.rs, Proc-Macros) führt Tower dabei nicht aus."
+hint = "Farben und Strg+Klick zur Definition, mit rust-analyzer. Führt keinen Code des Projekts aus"
 
 [code.missing]
-program = "Braucht {program} auf diesem Rechner, etwa über rustup.rs. Ohne erkennt es nur einzelne Dateien."
+program = "Braucht {program}, etwa über rustup.rs"
+
+[file.search]
+label = "Suche in der Datei"
+field = "In der Datei suchen …"
+
+[diagram]
+open = "Diagramm groß ansehen"
+zoom = "Zoom"
+smaller = "Kleiner (−)"
+larger = "Größer (+)"
+fit = "Einpassen"
+key_wheel = "Mausrad"
+key_zoom = "zoomt"
+key_drag = "Ziehen"
+key_move = "verschiebt"
+copy = "SVG kopieren"
+copied = "SVG kopiert"
+save = "SVG speichern …"
+save_failed = "Das SVG ließ sich nicht speichern."
+

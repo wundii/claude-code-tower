@@ -287,5 +287,6 @@ export default mount(App, {
     settings,
     bashChanges: bashChangesSwitch(kept),
     kept,
+    saveDiagram: (svg: string) => bridge.saveDiagram(svg),
   },
 });

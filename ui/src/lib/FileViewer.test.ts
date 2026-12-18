@@ -95,4 +95,42 @@ describe('FileViewer', () => {
     await waitFor(() => expect(document.querySelector('.marked')?.textContent).toBe('3\n4'));
     expect(document.querySelector('.numbers')?.textContent).toBe('1\n23\n45');
   });
+
+  it('searches in the file with Strg+F, steps through the places and closes with Escape', async () => {
+    const file = await show();
+    const text = file.view?.kind === 'text' ? file.view.text.toLowerCase() : '';
+    const total = text.split('limit').length - 1;
+    expect(total).toBeGreaterThan(1);
+
+    await fireEvent.keyDown(window, { key: 'f', ctrlKey: true });
+    const field = screen.getByRole('textbox', { name: t('file.search.field') });
+    expect(document.activeElement).toBe(field);
+    await fireEvent.input(field, { target: { value: 'Limit' } });
+    const count = (current: number) =>
+      t('search.session.count', { current: `${current}`, total: `${total}` });
+    await waitFor(() => expect(screen.getByRole('status').textContent?.trim()).toBe(count(1)));
+
+    await fireEvent.keyDown(field, { key: 'Enter' });
+    expect(screen.getByRole('status').textContent?.trim()).toBe(count(2));
+    await fireEvent.keyDown(field, { key: 'Enter', shiftKey: true });
+    await fireEvent.keyDown(field, { key: 'Enter', shiftKey: true });
+    expect(screen.getByRole('status').textContent?.trim()).toBe(count(total));
+
+    await fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('search')).toBeNull();
+    expect(file.path).not.toBeNull();
+  });
+
+  it('says when the text stands nowhere in the file', async () => {
+    await show();
+
+    await fireEvent.keyDown(window, { key: 'f', ctrlKey: true });
+    await fireEvent.input(screen.getByRole('textbox', { name: t('file.search.field') }), {
+      target: { value: 'gibt es nicht' },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent?.trim()).toBe(t('search.session.none')),
+    );
+  });
 });

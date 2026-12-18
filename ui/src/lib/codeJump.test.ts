@@ -18,7 +18,9 @@ const TOKENS: CodeToken[] = [
   { line: 3, column: 15, length: 7, kind: 'type', deprecated: true },
 ];
 
-async function show(definitions: CodePlace[] = [{ path: INVOICE, line: 2, column: 6 }]) {
+async function show(
+  definitions: CodePlace[] = [{ path: INVOICE, line: 2, column: 6, lineText: 'class Invoice' }],
+) {
   const bridge = createExampleBridge();
   const t = createTranslate((await bridge.loadAppShell()).texts);
   bridge.loadFile = async (path) =>
@@ -78,8 +80,8 @@ describe('Strg+Klick', () => {
 
   it('offers a list for a name with several definitions', async () => {
     const { file, t } = await show([
-      { path: INVOICE, line: 2, column: 6 },
-      { path: '/work/shop/vendor/acme/Invoice.php', line: 9, column: 6 },
+      { path: INVOICE, line: 2, column: 6, lineText: 'class Invoice' },
+      { path: '/work/shop/vendor/acme/Invoice.php', line: 9, column: 6, lineText: '' },
     ]);
     const [name] = names();
     await fireEvent.mouseMove(name!, { ctrlKey: true });
@@ -87,6 +89,8 @@ describe('Strg+Klick', () => {
 
     await fireEvent.click(name!, { ctrlKey: true });
     const list = screen.getByRole('listbox', { name: t('code.jump.choose') });
+    expect(list.textContent).toContain('class Invoice');
+    expect(list.textContent).toContain('/work/shop/vendor/acme/');
     await fireEvent.keyDown(list, { key: 'ArrowDown' });
     await fireEvent.keyDown(list, { key: 'Enter' });
 

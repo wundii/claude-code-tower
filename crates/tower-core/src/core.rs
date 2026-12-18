@@ -43,6 +43,7 @@ use crate::worktree::WorktreeReader;
 
 mod accounts;
 mod composer;
+mod diagrams;
 mod dictation;
 mod favorites;
 mod files;

@@ -262,6 +262,28 @@ test('a file to look at, in the colours of an editor', async ({ page }) => {
   await expect(page).toHaveScreenshot('file-viewer.png');
 });
 
+test('Strg+F searches in the file the viewer shows', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
+  const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^README\.md/ }).click();
+  await files.getByRole('button', { name: 'Ansehen' }).click();
+  await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
+
+  await page.keyboard.press('Control+f');
+  const field = page.getByRole('textbox', { name: 'In der Datei suchen …' });
+  await expect(field).toBeFocused();
+  await field.fill('limit');
+  await field.press('Enter');
+
+  await expect(page.getByRole('search').getByRole('status')).toHaveText(/^2 von \d+$/);
+  await expect(page).toHaveScreenshot('file-search.png');
+  await field.press('Escape');
+  await expect(page.getByRole('search')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
+});
+
 test('a picture to look at, with the pictures of its folder below', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
@@ -835,6 +857,34 @@ test('diffs in an answer are drawn like every other diff', async ({ page }) => {
   await expect(page).toHaveScreenshot('answer-diff.png');
 });
 
+test('a Mermaid diagram in an answer is drawn, and its code is a click away', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Zeichne den Ablauf');
+  await field.press('Enter');
+
+  const answer = page.locator('.entry.assistant').last();
+  const diagram = answer.getByRole('img', { name: 'Diagramm' });
+  await expect(diagram.locator('svg')).toBeVisible();
+  await expect(diagram).toContainText('Datenbank');
+  await expect(page).toHaveScreenshot('answer-mermaid.png');
+
+  await answer.getByRole('button', { name: 'Code', exact: true }).click();
+  await expect(answer.getByText('flowchart LR')).toBeVisible();
+  await expect(diagram).toBeHidden();
+  await answer.getByRole('button', { name: 'Diagramm', exact: true }).click();
+  await expect(answer.getByRole('img', { name: 'Diagramm' })).toBeVisible();
+
+  await answer.getByRole('img', { name: 'Diagramm' }).click();
+  const large = page.getByRole('dialog', { name: 'Diagramm' });
+  await expect(large.locator('svg').first()).toBeVisible();
+  await large.getByRole('button', { name: 'Größer (+)' }).click();
+  await expect(page).toHaveScreenshot('diagram-viewer.png');
+  await page.keyboard.press('Escape');
+  await expect(large).toBeHidden();
+});
+
 test('a long favorite scrolls inside the dialog, also in a low window', async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 520 });
   await page.goto('/');
@@ -884,6 +934,6 @@ test('the settings switch PHP on, which loads PHPantom, and offer Rust', async (
     .click();
 
   await page.getByRole('switch', { name: 'PHP verstehen' }).click();
-  await expect(page.getByText('PHPantom 1.1.0 ist installiert')).toBeVisible();
+  await expect(page.getByText('Version 1.1.0')).toBeVisible();
   await expect(page).toHaveScreenshot('settings-code.png');
 });

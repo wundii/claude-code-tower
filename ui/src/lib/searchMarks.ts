@@ -11,6 +11,8 @@ const ALL_HITS = 'tower-search';
 const CURRENT_HIT = 'tower-search-current';
 /** The places of a text in a file that is shown beside the hits. */
 const IN_FILE = 'tower-file-search';
+/** The place among them the search in the file stands at. */
+const IN_FILE_CURRENT = 'tower-file-search-current';
 
 /** What this module uses of the browser's highlights. Not every browser has them. */
 type Highlights = {
@@ -104,13 +106,13 @@ function lowerInPlace(text: string): string {
 }
 
 /**
- * Marks every place the text stands at in the element, whose texts are read as one: the colours
- * of code cut it into many pieces.
+ * Every place the text stands at in the element, whose texts are read as one: the colours of
+ * code cut it into many pieces. Case does not matter; the text is taken without the spaces
+ * around it.
  */
-export function markText(element: Element, query: string): void {
-  const painted = highlights();
+export function textRanges(element: Element, query: string): Range[] {
   const wanted = query.trim().toLowerCase();
-  if (!painted || wanted === '') return;
+  if (wanted === '') return [];
 
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const nodes: { node: Text; from: number }[] = [];
@@ -136,12 +138,28 @@ export function markText(element: Element, query: string): void {
     range.setEnd(last.node, at + wanted.length - last.from);
     ranges.push(range);
   }
-  painted.registry.set(IN_FILE, painted.make(ranges));
+  return ranges;
+}
+
+/** Marks places in a file; the one at `current` stands out. `-1` for none. */
+export function markTextRanges(ranges: Range[], current: number): void {
+  const painted = highlights();
+  if (!painted) return;
+
+  painted.registry.set(IN_FILE, painted.make(ranges.filter((_, index) => index !== current)));
+  painted.registry.set(IN_FILE_CURRENT, painted.make(ranges[current] ? [ranges[current]] : []));
+}
+
+/** Marks every place the text stands at in the element. */
+export function markText(element: Element, query: string): void {
+  if (!highlights()) return;
+  markTextRanges(textRanges(element, query), -1);
 }
 
 /** Takes the marks in a file away again. */
 export function clearTextMarks(): void {
   highlights()?.registry.delete(IN_FILE);
+  highlights()?.registry.delete(IN_FILE_CURRENT);
 }
 
 /** The element in which the text stands first. `null` if it stands nowhere. */

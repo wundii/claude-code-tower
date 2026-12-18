@@ -5,6 +5,7 @@ import type { Bridge, CodePlace, CodeToken, Existing, FileView, PdfError } from 
 import type { Translate } from './i18n';
 import type { LinePlace } from './linePlace';
 import { fileAddress } from './links';
+import type { CodeSpot } from './codeJump';
 
 /** The PDF a shown file lies in, and which of its files it is. */
 export interface PdfOrigin {
@@ -96,7 +97,7 @@ export class FileViewState {
    * Shows the definition of a name (spec 0035, S2). Coming from the file shown here, the
    * place is kept to go back to.
    */
-  async jumpTo(from: CodePlace, to: CodePlace, projectPath: string | null): Promise<void> {
+  async jumpTo(from: CodeSpot, to: CodeSpot, projectPath: string | null): Promise<void> {
     if (this.path === from.path) {
       this.backs = [
         ...this.backs,

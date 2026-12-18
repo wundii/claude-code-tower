@@ -208,6 +208,10 @@ impl LanguageServers {
             .unwrap_or_default()
             .into_iter()
             .filter(|place| Path::new(&place.path).is_file())
+            .map(|mut place| {
+                place.line_text = line_of(&place.path, place.line);
+                place
+            })
             .collect()
     }
 
@@ -222,6 +226,18 @@ impl LanguageServers {
 
 #[cfg(test)]
 mod tests;
+
+/// The text of a line of a file, without the spaces around it; empty if it cannot be read.
+fn line_of(path: &str, line: u32) -> String {
+    fs::read_to_string(path)
+        .ok()
+        .and_then(|text| {
+            text.lines()
+                .nth(usize::try_from(line).ok()?)
+                .map(|found| found.trim().to_string())
+        })
+        .unwrap_or_default()
+}
 
 /// Whether a program is where the language servers look for it: on the `PATH` or among
 /// the programs of rustup (`$CARGO_HOME/bin`, `~/.cargo/bin`).

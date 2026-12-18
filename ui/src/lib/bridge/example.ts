@@ -301,6 +301,19 @@ const EXAMPLE_DIFF_ANSWER = [
   '```',
 ].join('\n');
 
+/** A message Claude answers with a Mermaid diagram in the example. */
+export const EXAMPLE_DIAGRAM_REQUEST = 'Zeichne den Ablauf';
+const EXAMPLE_DIAGRAM_ANSWER = [
+  'So läuft eine Rechnung durch:',
+  '```mermaid',
+  'flowchart LR',
+  '  A[XML lesen] --> B{Gültig?}',
+  '  B -- ja --> C[Rechnung anlegen]',
+  '  B -- nein --> D[Fehler melden]',
+  '  C --> E[(Datenbank)]',
+  '```',
+].join('\n');
+
 /** A message that runs a skill, after which Claude uses another one in the example. */
 export const EXAMPLE_SKILL_REQUEST = '/release-notes 0.7.0';
 
@@ -806,7 +819,12 @@ export function createExampleBridge(
         : []),
       {
         kind: 'assistant',
-        text: text === EXAMPLE_DIFF_REQUEST ? EXAMPLE_DIFF_ANSWER : EXAMPLE_ANSWER,
+        text:
+          text === EXAMPLE_DIFF_REQUEST
+            ? EXAMPLE_DIFF_ANSWER
+            : text === EXAMPLE_DIAGRAM_REQUEST
+              ? EXAMPLE_DIAGRAM_ANSWER
+              : EXAMPLE_ANSWER,
         streaming: false,
       },
     ];
@@ -1327,6 +1345,7 @@ export function createExampleBridge(
       '# Limits und Tarife\nJeder Tarif hat ein Fenster von fünf Stunden und ein Wochenlimit.',
     openSourceFolder: async () => true,
     saveSourceCopy: async () => true,
+    saveDiagram: async () => true,
 
     loadFileDiff: async (_sessionId, path, sinceBranch) => {
       const diffs = exampleSessionFiles.branchDiffs as Record<string, FileDiff>;

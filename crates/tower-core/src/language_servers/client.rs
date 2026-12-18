@@ -52,13 +52,15 @@ pub struct CodeToken {
     pub deprecated: bool,
 }
 
-/// Where a name is defined. Lines and columns count from 0, columns in UTF-16 units.
+/// Where a name is defined or used. Lines and columns count from 0, columns in UTF-16 units.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct CodePlace {
     pub path: String,
     pub line: u32,
     pub column: u32,
+    /// The text of that line, without the spaces around it; empty until it is read.
+    pub line_text: String,
 }
 
 /// Why the server gave no answer.
@@ -168,6 +170,7 @@ impl LspClient {
                             "formats": ["relative"],
                         },
                         "definition": { "linkSupport": true },
+                        "references": {},
                     },
                 },
             }),
@@ -224,7 +227,8 @@ impl LspClient {
         Ok(self.decode(&answer["data"]))
     }
 
-    /// Where the name at a place of a file is defined: only places in files.
+    /// Where the name at a place of a file is defined: only places in files. Is the place
+    /// its definition already, where it is used instead (spec 0035, S6).
     ///
     /// # Errors
     ///
@@ -238,14 +242,23 @@ impl LspClient {
     ) -> Result<Vec<CodePlace>, ClientError> {
         self.wait_until_read();
         let uri = self.open(path, text)?;
+        let position = json!({ "line": line, "character": column });
         let answer = self.request(
             "textDocument/definition",
+            &json!({ "textDocument": { "uri": uri }, "position": position }),
+        )?;
+        if !is_itself(&answer, &uri, line, column) {
+            return Ok(places(&answer));
+        }
+        let uses = self.request(
+            "textDocument/references",
             &json!({
                 "textDocument": { "uri": uri },
-                "position": { "line": line, "character": column },
+                "position": position,
+                "context": { "includeDeclaration": false },
             }),
         )?;
-        Ok(places(&answer))
+        Ok(places(&uses))
     }
 
     /// Waits, up to a limit, until the server has read the project. Asked before, it would
@@ -431,9 +444,9 @@ fn strings(value: &Value) -> Vec<String> {
     })
 }
 
-/// The places of an answer to `textDocument/definition`: one location, a list of them, or
-/// a list of links. Only places in files.
-fn places(answer: &Value) -> Vec<CodePlace> {
+/// The items of an answer to `textDocument/definition` or `textDocument/references`: one
+/// location, a list of them, or a list of links; each with its address and range.
+fn items(answer: &Value) -> Vec<(&Value, &Value)> {
     let items: Vec<&Value> = match answer {
         Value::Array(items) => items.iter().collect(),
         Value::Null => Vec::new(),
@@ -441,17 +454,43 @@ fn places(answer: &Value) -> Vec<CodePlace> {
     };
     items
         .into_iter()
-        .filter_map(|item| {
-            let (uri, range) = match item.get("targetUri") {
-                Some(uri) => (uri, &item["targetSelectionRange"]),
-                None => (&item["uri"], &item["range"]),
-            };
+        .map(|item| match item.get("targetUri") {
+            Some(uri) => (uri, &item["targetSelectionRange"]),
+            None => (&item["uri"], &item["range"]),
+        })
+        .collect()
+}
+
+/// Whether the answer names only the place that was asked about: the name is its own
+/// definition, as on `function moveToRootElement(…)`.
+fn is_itself(answer: &Value, uri: &str, line: u32, column: u32) -> bool {
+    let point = |at: &Value| {
+        Some((
+            u32::try_from(at["line"].as_u64()?).ok()?,
+            u32::try_from(at["character"].as_u64()?).ok()?,
+        ))
+    };
+    let found = items(answer);
+    !found.is_empty()
+        && found.iter().all(|(address, range)| {
+            address.as_str() == Some(uri)
+                && point(&range["start"]).is_some_and(|start| start <= (line, column))
+                && point(&range["end"]).is_some_and(|end| (line, column) <= end)
+        })
+}
+
+/// The places of an answer: only places in files.
+fn places(answer: &Value) -> Vec<CodePlace> {
+    items(answer)
+        .into_iter()
+        .filter_map(|(uri, range)| {
             let path = path_of(uri.as_str()?)?;
             let start = &range["start"];
             Some(CodePlace {
                 path: path.to_string_lossy().into_owned(),
                 line: u32::try_from(start["line"].as_u64()?).ok()?,
                 column: u32::try_from(start["character"].as_u64()?).ok()?,
+                line_text: String::new(),
             })
         })
         .collect()

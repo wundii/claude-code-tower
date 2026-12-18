@@ -1,5 +1,6 @@
 <script lang="ts">
-  // The definitions of a name that has several, to pick one (spec 0035, S3). Arrows and Enter
+  // The definitions of a name that has several, or the places it is used at, to pick one
+  // (spec 0035, S3 and S6). Arrows and Enter
   // pick, Escape or a click beside it close the list.
   import type { CodePlace } from './bridge';
   import type { Translate } from './i18n';
@@ -68,7 +69,13 @@
       onclick={() => onChoose(place)}
     >
       <span class="name">{name(place.path)}:{place.line + 1}</span>
-      <span class="folder">{place.path.slice(0, place.path.length - name(place.path).length)}</span>
+      {#if place.lineText !== ''}
+        <span class="text">{place.lineText}</span>
+      {:else}
+        <span class="text folder">
+          {place.path.slice(0, place.path.length - name(place.path).length)}
+        </span>
+      {/if}
     </button>
   {/each}
 </div>
@@ -116,10 +123,15 @@
     font-family: var(--font-code);
   }
 
-  .folder {
+  .text {
     overflow: hidden;
+    font-family: var(--font-code);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .folder {
+    font-family: inherit;
   }
 </style>

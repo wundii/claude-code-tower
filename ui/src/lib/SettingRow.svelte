@@ -7,6 +7,7 @@
     hint,
     query = '',
     tall = false,
+    below,
     children,
   }: {
     title: string;
@@ -15,6 +16,8 @@
     query?: string;
     /** The control needs the whole width and stands below the name. */
     tall?: boolean;
+    /** More about the setting, under its hint, e.g. what state it is in. */
+    below?: Snippet;
     children: Snippet;
   } = $props();
 
@@ -34,6 +37,7 @@
         )}{:else}{title}{/if}
     </h4>
     {#if hint}<p>{hint}</p>{/if}
+    {#if below}{@render below()}{/if}
   </div>
   <div class="control">{@render children()}</div>
 </section>
