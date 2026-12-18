@@ -999,6 +999,7 @@ links_need_browser = "Choose a browser with profiles to set a profile and domain
 display = "Display"
 links = "Links"
 merge_requests = "Merge Requests"
+code = "Code"
 
 [pdf]
 one_page = "1 page"
@@ -1293,3 +1294,40 @@ placeholder = "Name (optional, otherwise Claude gives one)"
 
 [mr.link]
 open = "Open !{number} in Tower"
+
+[sessions.cleared]
+title = "New conversation after /clear: what should the session be called?"
+keep = "Keep"
+skip = "Later"
+
+[code.php]
+title = "Understand PHP"
+hint = "Classes, methods and variables in colour, Ctrl+click jumps to the definition. Uses PHPantom, which Tower downloads when you switch this on."
+
+[code]
+loading = "Loading {name} … {percent} %"
+checking = "Checking {name} …"
+installed = "{name} {version} is installed"
+not_installed = "{name} {version} is downloaded when you switch this on ({size} MB)"
+remove = "Remove"
+remove_label = "Remove {name}"
+not_running = "{name} is not running. Tower starts it again when a file is opened."
+
+[code.failed]
+damaged = "The program did not arrive as Tower knows it. It has been deleted again."
+no_loader = "Tower needs curl to download."
+busy = "A program is being downloaded already."
+other = "Downloading failed: {reason}"
+
+[code.jump]
+choose = "Choose a definition"
+places = "Places of Ctrl+click"
+back = "Back to the previous place (Alt+←)"
+forward = "Forward to the next place (Alt+→)"
+
+[code.rust]
+title = "Understand Rust"
+hint = "Structs, functions and variables in colour, Ctrl+click jumps to the definition. Uses rust-analyzer, which Tower downloads when you switch it on. Tower runs no code of the project for it (build.rs, proc macros)."
+
+[code.missing]
+program = "Needs {program} on this computer, e.g. from rustup.rs. Without it, it understands single files only."

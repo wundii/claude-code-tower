@@ -2,6 +2,7 @@
 // changes in memory. For the browser, tests and screenshots (ADR 0008).
 
 import type {
+  LanguageServerState,
   DictationSetup,
   LinkSetup,
   DiscardError,
@@ -569,6 +570,28 @@ export function createExampleBridge(
   const renewedListeners: ((formerId: string, session: Session) => void)[] = [];
   const conversationListeners: ((change: ConversationChange) => void)[] = [];
   const terminalListeners: ((sessionId: string, bytes: Uint8Array) => void)[] = [];
+  let languageServers: LanguageServerState[] = [
+    {
+      kind: 'php',
+      name: 'PHPantom',
+      version: '1.1.0',
+      megabytes: 23,
+      enabled: false,
+      installed: false,
+      problem: null,
+      missing: null,
+    },
+    {
+      kind: 'rust',
+      name: 'rust-analyzer',
+      version: '2026-12-14',
+      megabytes: 16,
+      enabled: false,
+      installed: false,
+      problem: null,
+      missing: 'cargo',
+    },
+  ];
   let dictationSetup: DictationSetup = {
     install: null,
     notOffered: [],
@@ -1461,6 +1484,37 @@ export function createExampleBridge(
     },
 
     onSpeechModelProgress: () => {},
+
+    languageServers: async () => [...languageServers],
+
+    enableLanguageServer: async (kind) => {
+      languageServers = languageServers.map((server) =>
+        server.kind === kind ? { ...server, enabled: true, installed: true } : server,
+      );
+      return [...languageServers];
+    },
+
+    disableLanguageServer: async (kind) => {
+      languageServers = languageServers.map((server) =>
+        server.kind === kind ? { ...server, enabled: false } : server,
+      );
+      return [...languageServers];
+    },
+
+    cancelLanguageServer: async () => {},
+
+    removeLanguageServer: async (kind) => {
+      languageServers = languageServers.map((server) =>
+        server.kind === kind ? { ...server, enabled: false, installed: false } : server,
+      );
+      return [...languageServers];
+    },
+
+    onLanguageServerProgress: () => {},
+
+    codeTokens: async () => null,
+
+    codeDefinitions: async () => [],
 
     setDictationLanguage: async (language) => {
       const sendWord = language === 'de' ? 'senden' : 'send';

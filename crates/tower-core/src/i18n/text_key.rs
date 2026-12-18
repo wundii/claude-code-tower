@@ -2221,11 +2221,67 @@ pub enum TextKey {
     /// Takes `number`.
     #[serde(rename = "mr.link.open")]
     MrLinkOpen,
+    #[serde(rename = "sessions.cleared.title")]
+    SessionsClearedTitle,
+    #[serde(rename = "sessions.cleared.keep")]
+    SessionsClearedKeep,
+    #[serde(rename = "sessions.cleared.skip")]
+    SessionsClearedSkip,
+    #[serde(rename = "settings.rubric.code")]
+    SettingsRubricCode,
+    #[serde(rename = "code.php.title")]
+    CodePhpTitle,
+    #[serde(rename = "code.php.hint")]
+    CodePhpHint,
+    /// Takes `name` and `percent`.
+    #[serde(rename = "code.loading")]
+    CodeLoading,
+    /// Takes `name`.
+    #[serde(rename = "code.checking")]
+    CodeChecking,
+    /// Takes `name` and `version`.
+    #[serde(rename = "code.installed")]
+    CodeInstalled,
+    /// Takes `name` and `version` and `size`.
+    #[serde(rename = "code.not_installed")]
+    CodeNotInstalled,
+    #[serde(rename = "code.remove")]
+    CodeRemove,
+    /// Takes `name`.
+    #[serde(rename = "code.remove_label")]
+    CodeRemoveLabel,
+    #[serde(rename = "code.failed.damaged")]
+    CodeFailedDamaged,
+    #[serde(rename = "code.failed.no_loader")]
+    CodeFailedNoLoader,
+    #[serde(rename = "code.failed.busy")]
+    CodeFailedBusy,
+    /// Takes `reason`.
+    #[serde(rename = "code.failed.other")]
+    CodeFailedOther,
+    #[serde(rename = "code.jump.choose")]
+    CodeJumpChoose,
+    #[serde(rename = "code.jump.places")]
+    CodeJumpPlaces,
+    #[serde(rename = "code.jump.back")]
+    CodeJumpBack,
+    #[serde(rename = "code.jump.forward")]
+    CodeJumpForward,
+    /// Takes `name`.
+    #[serde(rename = "code.not_running")]
+    CodeNotRunning,
+    #[serde(rename = "code.rust.title")]
+    CodeRustTitle,
+    #[serde(rename = "code.rust.hint")]
+    CodeRustHint,
+    /// Takes `program`.
+    #[serde(rename = "code.missing.program")]
+    CodeMissingProgram,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 988] = [
+    pub const ALL: [TextKey; 1012] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3214,6 +3270,30 @@ impl TextKey {
         TextKey::SessionsNewNamePlaceholder,
         TextKey::SessionsNewModelUsedUp,
         TextKey::MrLinkOpen,
+        TextKey::SessionsClearedTitle,
+        TextKey::SessionsClearedKeep,
+        TextKey::SessionsClearedSkip,
+        TextKey::SettingsRubricCode,
+        TextKey::CodePhpTitle,
+        TextKey::CodePhpHint,
+        TextKey::CodeLoading,
+        TextKey::CodeChecking,
+        TextKey::CodeInstalled,
+        TextKey::CodeNotInstalled,
+        TextKey::CodeRemove,
+        TextKey::CodeRemoveLabel,
+        TextKey::CodeFailedDamaged,
+        TextKey::CodeFailedNoLoader,
+        TextKey::CodeFailedBusy,
+        TextKey::CodeFailedOther,
+        TextKey::CodeJumpChoose,
+        TextKey::CodeJumpPlaces,
+        TextKey::CodeJumpBack,
+        TextKey::CodeJumpForward,
+        TextKey::CodeNotRunning,
+        TextKey::CodeRustTitle,
+        TextKey::CodeRustHint,
+        TextKey::CodeMissingProgram,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -4210,6 +4290,30 @@ impl TextKey {
             TextKey::SessionsNewNamePlaceholder => "sessions.new.name.placeholder",
             TextKey::SessionsNewModelUsedUp => "sessions.new.model.used_up",
             TextKey::MrLinkOpen => "mr.link.open",
+            TextKey::SessionsClearedTitle => "sessions.cleared.title",
+            TextKey::SessionsClearedKeep => "sessions.cleared.keep",
+            TextKey::SessionsClearedSkip => "sessions.cleared.skip",
+            TextKey::SettingsRubricCode => "settings.rubric.code",
+            TextKey::CodePhpTitle => "code.php.title",
+            TextKey::CodePhpHint => "code.php.hint",
+            TextKey::CodeLoading => "code.loading",
+            TextKey::CodeChecking => "code.checking",
+            TextKey::CodeInstalled => "code.installed",
+            TextKey::CodeNotInstalled => "code.not_installed",
+            TextKey::CodeRemove => "code.remove",
+            TextKey::CodeRemoveLabel => "code.remove_label",
+            TextKey::CodeFailedDamaged => "code.failed.damaged",
+            TextKey::CodeFailedNoLoader => "code.failed.no_loader",
+            TextKey::CodeFailedBusy => "code.failed.busy",
+            TextKey::CodeFailedOther => "code.failed.other",
+            TextKey::CodeJumpChoose => "code.jump.choose",
+            TextKey::CodeJumpPlaces => "code.jump.places",
+            TextKey::CodeJumpBack => "code.jump.back",
+            TextKey::CodeJumpForward => "code.jump.forward",
+            TextKey::CodeNotRunning => "code.not_running",
+            TextKey::CodeRustTitle => "code.rust.title",
+            TextKey::CodeRustHint => "code.rust.hint",
+            TextKey::CodeMissingProgram => "code.missing.program",
         }
     }
 }

@@ -249,6 +249,26 @@ describe('SessionsState', () => {
     expect(sessions.draft).toBe('Danach weiter');
   });
 
+  it('asks for the name of the session /clear began anew and gives it that name', async () => {
+    const bridge = createExampleBridge();
+    const renamed: [string, string][] = [];
+    const rename = bridge.renameSession.bind(bridge);
+    bridge.renameSession = async (id, name) => {
+      renamed.push([id, name]);
+      return rename(id, name);
+    };
+    const sessions = new SessionsState(bridge, () => {});
+    await sessions.load();
+    await sessions.select('beispiel-1');
+
+    await sessions.send('/clear');
+    expect(sessions.namingId).toBe('beispiel-1-neu');
+
+    await sessions.nameCleared('Neuer Anlauf');
+    expect(sessions.namingId).toBeNull();
+    expect(renamed).toEqual([['beispiel-1-neu', 'Neuer Anlauf']]);
+  });
+
   it('closes a session that is not at work right away', async () => {
     const sessions = await loaded();
     await sessions.select('beispiel-1');

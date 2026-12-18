@@ -6,6 +6,9 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: Nach /clear fragt ein Popup nach dem Namen der Session; „Später“ oder Escape überlässt ihn Claude
+- feat: In den Einstellungen unter „Code“ lassen sich „PHP verstehen“ und „Rust verstehen“ einschalten: Tower lädt PHPantom bzw. rust-analyzer herunter, färbt Klassen, Methoden und Variablen in PHP- und Rust-Dateien eines Projekts genauer, und Strg+Klick auf einen Namen öffnet seine Definition, mit Alt+Pfeil zurück und vor
+
 ## [0.17.0] - 2026-12-18
 
 - feat: In den Einstellungen unter „Merge Requests“ meldet sich Tower bei GitLab und GitHub der Projekte an, von selbst über SSH oder gh, sonst mit einem eingefügten Token

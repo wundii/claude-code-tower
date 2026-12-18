@@ -18,6 +18,7 @@ import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { keptIn } from './lib/kept';
+import { LanguageServersState } from './lib/languageServers.svelte';
 import { ForgeLoginsState } from './lib/forgeLogins.svelte';
 import { approveFailuresText, forgeErrorText } from './lib/forgeErrors';
 import { mergeRequestNewsText } from './lib/mrNews';
@@ -127,6 +128,7 @@ const settings = new SettingsState({
   dictation: dictationSetup,
   links: new LinkSetupState(bridge),
   forges: new ForgeLoginsState(bridge),
+  code: new LanguageServersState(bridge),
 });
 const stashes = new StashesState(bridge);
 const timeline = new TimelineState(bridge);

@@ -28,6 +28,10 @@ import type {
   Locale,
   Release,
   SpeechModel,
+  LanguageServerKind,
+  LanguageServerState,
+  CodePlace,
+  CodeToken,
   Outgoing,
   Favorite,
   Template,
@@ -105,6 +109,11 @@ export type {
   ModelError,
   Release,
   SpeechModel,
+  InstallError,
+  LanguageServerKind,
+  LanguageServerState,
+  CodePlace,
+  CodeToken,
   EngineProblem,
   AttachmentError,
   ImageAttachment,
@@ -731,6 +740,28 @@ export interface Bridge {
   removeSpeechModel(model: SpeechModel): Promise<void>;
   /** Calls `listener` with how far the model is loaded, in percent. At 100 it is checked. */
   onSpeechModelProgress(listener: (percent: number) => void): void;
+  /** Every language server Tower knows, with what the user set (spec 0035). */
+  languageServers(): Promise<LanguageServerState[]>;
+  /**
+   * Switches a language server on, loading its program first if it is not there. Rejects
+   * with an `InstallError`.
+   */
+  enableLanguageServer(kind: LanguageServerKind): Promise<LanguageServerState[]>;
+  /** Switches a language server off; its program stays. Rejects with an `InstallError`. */
+  disableLanguageServer(kind: LanguageServerKind): Promise<LanguageServerState[]>;
+  /** Stops loading the program of a language server, if it is under way. */
+  cancelLanguageServer(): Promise<void>;
+  /** Removes the program of a language server and switches it off. */
+  removeLanguageServer(kind: LanguageServerKind): Promise<LanguageServerState[]>;
+  /** Calls `listener` with how far a program is loaded, in percent. At 100 it is checked. */
+  onLanguageServerProgress(listener: (percent: number) => void): void;
+  /**
+   * The colours of the names in a file of a project from its language server, or `null`
+   * where highlight.js colours alone (spec 0035, F1).
+   */
+  codeTokens(path: string): Promise<CodeToken[] | null>;
+  /** Where the name at a place of a file is defined; lines and columns count from 0. */
+  codeDefinitions(path: string, line: number, column: number): Promise<CodePlace[]>;
   /** Sets how long after the last dictation the model leaves the memory. Rejects if it cannot
    * be stored. */
   setDictationRelease(release: Release): Promise<void>;
@@ -1007,6 +1038,16 @@ const tauriBridge: Bridge = {
   setDictationLanguage: async (language) => {
     await commands.setDictationLanguage(language);
   },
+  languageServers: () => commands.languageServers(),
+  enableLanguageServer: (kind) => commands.enableLanguageServer(kind),
+  disableLanguageServer: (kind) => commands.disableLanguageServer(kind),
+  cancelLanguageServer: () => commands.cancelLanguageServer(),
+  removeLanguageServer: (kind) => commands.removeLanguageServer(kind),
+  onLanguageServerProgress: (listener) => {
+    void listen<number>('language-server-progress', (event) => listener(event.payload));
+  },
+  codeTokens: (path) => commands.codeTokens(path),
+  codeDefinitions: (path, line, column) => commands.codeDefinitions(path, line, column),
   setDictationRelease: async (release) => {
     await commands.setDictationRelease(release);
   },

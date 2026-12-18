@@ -8,6 +8,7 @@
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
   import FileViewer from './lib/FileViewer.svelte';
   import { findMergeRequest, provideMergeRequestLinks } from './lib/mergeRequestLinks';
+  import { provideCodeJump } from './lib/codeJump';
   import GitLog from './lib/GitLog.svelte';
   import MergeRequests from './lib/MergeRequests.svelte';
   import type { MergeRequestsState } from './lib/mergeRequests.svelte';
@@ -34,6 +35,7 @@
   import { slideFromRight, slideSideways } from './lib/motion';
   import { createTranslate } from './lib/i18n';
   import ConfirmDialog from './lib/ConfirmDialog.svelte';
+  import NameSessionDialog from './lib/NameSessionDialog.svelte';
   import NewSessionDialog from './lib/NewSessionDialog.svelte';
   import type { NewSessionState } from './lib/newSession.svelte';
   import PopupMenu from './lib/PopupMenu.svelte';
@@ -213,6 +215,12 @@
       void mergeRequests?.openFromLog({ path: home.projectPath, name: home.projectName }, number);
     },
     label: ({ number }) => t('mr.link.open', { number: `${number}` }),
+  });
+
+  // Strg+Klick on a name in a file shows its definition in the viewer (spec 0035).
+  provideCodeJump({
+    definitions: (path, line, column) => file.definitions(path, line, column),
+    jump: (from, to, projectPath) => void file.jumpTo(from, to, projectPath),
   });
 
   const SIDEBAR_MIN = 200;
@@ -988,6 +996,13 @@
 {/if}
 {#if settings.shown}
   <SettingsDialog {settings} {textSize} {bashChanges} {gitLogSplit} {t} />
+{/if}
+{#if sessions.namingId !== null}
+  <NameSessionDialog
+    {t}
+    onName={(name) => void sessions.nameCleared(name)}
+    onSkip={() => (sessions.namingId = null)}
+  />
 {/if}
 {#if sessions.closingId !== null}
   <ConfirmDialog

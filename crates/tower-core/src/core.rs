@@ -18,6 +18,7 @@ use crate::file_view::{self, FileView};
 use crate::git_remote::RunningChanges;
 use crate::git_stash::{self, GitRunner, Stash, StashContent};
 use crate::i18n::{CatalogError, Locale, Texts, locale_from_environment};
+use crate::language_servers::LanguageServers;
 use crate::memory;
 use crate::programs::Programs;
 use crate::project::{Project, ProjectError, Projects};
@@ -47,6 +48,7 @@ mod favorites;
 mod files;
 mod forges;
 mod git_log;
+mod language_servers;
 mod links;
 mod merge_request_approve;
 mod merge_request_comments;
@@ -100,6 +102,8 @@ pub struct Core {
     dictation: Option<Dictation>,
     /// Not there where nothing may reach GitLab or GitHub, e.g. in tests.
     forges: Option<forges::Forges>,
+    /// The language servers the user can switch on (spec 0035).
+    language_servers: LanguageServers,
 }
 
 /// Everything outside of Tower the core reaches for. The bridge hands in the real things,
@@ -190,8 +194,16 @@ impl Core {
         );
         let favorites = KeptFavorites::load(file_system.clone(), &folder.join(FAVORITES_FILE));
 
+        let language_servers = LanguageServers::new(
+            data_folder(environment)
+                .unwrap_or_else(|| folder.clone())
+                .join("language-servers"),
+            folder.join(LANGUAGE_SERVERS_FILE),
+        );
+
         Ok(Core {
             claude,
+            language_servers,
             review_worktrees: data_folder(environment)
                 .unwrap_or_else(|| folder.clone())
                 .join("worktrees"),
@@ -682,6 +694,8 @@ const PROJECTS_FILE: &str = "projects.toml";
 /// Tower's own file with the open sessions, inside its config folder.
 const SESSIONS_FILE: &str = "sessions.toml";
 const USAGE_FILE: &str = "usage.json";
+/// Which language servers the user switched on (spec 0035).
+const LANGUAGE_SERVERS_FILE: &str = "language-servers.json";
 /// The accounts the user added, next to `main`.
 const ACCOUNTS_FILE: &str = "accounts.json";
 const WINDOW_FILE: &str = "window.json";

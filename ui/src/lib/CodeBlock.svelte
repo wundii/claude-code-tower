@@ -2,7 +2,10 @@
   // A block of source code from an answer, coloured by its language, with a button that
   // copies it.
   import type { Snippet } from 'svelte';
+  import type { CodePlace, CodeToken } from './bridge';
   import { fold, highlightedLines, plainLines } from './codeLines';
+  import { withTokens } from './codeTokens';
+  import JumpTargets from './JumpTargets.svelte';
   import { highlight } from './highlight';
   import type { Translate } from './i18n';
 
@@ -15,6 +18,9 @@
     foldAt,
     wrapped = false,
     flush = false,
+    tokens = null,
+    jumpFrom,
+    onJump,
     children,
   }: {
     code: string;
@@ -33,6 +39,12 @@
     wrapped?: boolean;
     /** The children reach to the edges of the block. */
     flush?: boolean;
+    /** The colours a language server gives the names (spec 0035, F1). */
+    tokens?: CodeToken[] | null;
+    /** Where the name at a place is defined; lines and columns count from 0 (spec 0035, S1). */
+    jumpFrom?: (line: number, column: number) => Promise<CodePlace[]>;
+    /** Strg+Klick on the name at a place goes to this definition of it (S2, S3). */
+    onJump?: (line: number, column: number, place: CodePlace) => void;
     /** Drawn instead of the code, for a block whose code is a document. Copying takes the code. */
     children?: Snippet;
   } = $props();
@@ -50,7 +62,10 @@
   const folded = $derived(start.shortened && !unfolded);
   const shownCode = $derived(folded ? start.code : code);
 
-  const html = $derived(highlight(shownCode, language));
+  const html = $derived.by(() => {
+    const coloured = highlight(shownCode, language);
+    return coloured !== null && tokens ? withTokens(coloured, shownCode, tokens) : coloured;
+  });
   let copied = $state(false);
 
   const lineCount = $derived(shownCode.replace(/\n$/, '').split('\n').length);
@@ -62,6 +77,61 @@
     return Array.from({ length: Math.max(0, to - from + 1) }, (_, line) => from + line).join('\n');
   }
 
+  /** The name under the pointer, of those a language server coloured. */
+  let hovered: HTMLElement | null = null;
+  /** The name that Strg+Klick jumps from, with where to. */
+  let ready: { name: HTMLElement; line: number; column: number; places: CodePlace[] } | null = null;
+  /** Several definitions to choose from (S3). */
+  let choosing = $state<{
+    line: number;
+    column: number;
+    places: CodePlace[];
+    x: number;
+    y: number;
+  } | null>(null);
+  let asking = 0;
+
+  function nameAt(target: EventTarget | null): HTMLElement | null {
+    return target instanceof Element ? target.closest<HTMLElement>('.token[data-at]') : null;
+  }
+
+  /** With Strg held, a name with a definition is underlined (S1). */
+  async function look(name: HTMLElement | null, control: boolean) {
+    if (ready && (ready.name !== name || !control)) {
+      ready.name.classList.remove('jump');
+      ready = null;
+    }
+    if (!control || !name || !jumpFrom || ready) return;
+
+    const [line = 0, column = 0] = (name.dataset.at ?? '').split(':').map(Number);
+    const asked = ++asking;
+    const places = await jumpFrom(line, column);
+    if (asked !== asking || hovered !== name || places.length === 0) return;
+    name.classList.add('jump');
+    ready = { name, line, column, places };
+  }
+
+  function onPointer(event: MouseEvent) {
+    hovered = nameAt(event.target);
+    void look(hovered, event.ctrlKey);
+  }
+
+  function onClick(event: MouseEvent) {
+    if (!event.ctrlKey || !ready || nameAt(event.target) !== ready.name || !onJump) return;
+    event.preventDefault();
+    const { line, column, places } = ready;
+    const [only] = places;
+    if (places.length === 1 && only) onJump(line, column, only);
+    else choosing = { line, column, places, x: event.clientX, y: event.clientY };
+  }
+
+  function choose(place: CodePlace) {
+    if (!choosing) return;
+    const { line, column } = choosing;
+    choosing = null;
+    onJump?.(line, column, place);
+  }
+
   async function copy() {
     await navigator.clipboard.writeText(code);
 
@@ -69,6 +139,15 @@
     setTimeout(() => (copied = false), COPIED_MS);
   }
 </script>
+
+<svelte:window
+  onkeydown={(event) => {
+    if (event.key === 'Control') void look(hovered, true);
+  }}
+  onkeyup={(event) => {
+    if (event.key === 'Control') void look(hovered, false);
+  }}
+/>
 
 <div class="block">
   <div class="head">
@@ -93,7 +172,19 @@
   {#if children}
     <div class="document" class:flush>{@render children()}</div>
   {:else}
-    <div class="code">
+    <!-- Strg+Klick on a name is for the mouse; the keyboard has the search to find it. -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div
+      class="code"
+      onmousemove={jumpFrom ? onPointer : undefined}
+      onmouseleave={jumpFrom
+        ? () => {
+            hovered = null;
+            void look(null, false);
+          }
+        : undefined}
+      onclick={jumpFrom ? onClick : undefined}
+    >
       {#if numbered}
         <!-- Without a break between the elements: in a <pre> it would be seen. -->
         <pre class="numbers" class:marking={marked !== null} aria-hidden="true">{numbers(
@@ -134,6 +225,17 @@
     {/if}
   {/if}
 </div>
+
+{#if choosing}
+  <JumpTargets
+    places={choosing.places}
+    x={choosing.x}
+    y={choosing.y}
+    {t}
+    onChoose={choose}
+    onClose={() => (choosing = null)}
+  />
+{/if}
 
 <style>
   /* Every code block has the editor's colours ("One Dark"), as code reads in an editor;
@@ -210,6 +312,13 @@
   .code {
     display: flex;
     min-width: 0;
+  }
+
+  /* With Strg held, a name with a definition reads as a link (spec 0035, S1). */
+  .code :global(.token.jump) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
   }
 
   pre {

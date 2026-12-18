@@ -26,6 +26,9 @@ pub const DICTATION_LEVEL: &str = "dictation-level";
 pub const DICTATION_FULL: &str = "dictation-full";
 /// How far the speech model is loaded, in percent. At 100 it is being checked.
 pub const DICTATION_MODEL_PROGRESS: &str = "dictation-model-progress";
+/// How far the program of a language server is loaded, in percent. At 100 it is being
+/// checked.
+pub const LANGUAGE_SERVER_PROGRESS: &str = "language-server-progress";
 
 /// What a terminal wrote, as the UI gets it. The bytes are text with control sequences,
 /// cut anywhere, so they go as they are.

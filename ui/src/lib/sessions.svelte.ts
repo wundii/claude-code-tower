@@ -67,6 +67,8 @@ export class SessionsState {
   /** The changed text of the waiting message that is being edited, by session id. */
   #edits = $state<Record<string, string>>({});
   #kept: Kept;
+  /** The session `/clear` began anew, while Tower asks for its name. */
+  namingId = $state<string | null>(null);
   /** The id of the session the user wants to close although Claude is working in it. */
   closingId = $state<string | null>(null);
   /** How many sessions are at work while the user wants to quit, or `null`. */
@@ -635,7 +637,15 @@ export class SessionsState {
       this.selectedId = session.id;
       this.conversation = [];
       this.toolCallId = null;
+      this.namingId = session.id;
     }
+  }
+
+  /** Gives the session that `/clear` began anew the name the user typed. */
+  async nameCleared(name: string): Promise<void> {
+    const id = this.namingId;
+    this.namingId = null;
+    if (id !== null) await this.rename(id, name);
   }
 
   #takeSession(session: Session): void {

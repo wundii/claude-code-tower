@@ -1000,6 +1000,7 @@ links_need_browser = "Wähle einen Browser mit Profilen, dann lassen sich Profil
 display = "Anzeige"
 links = "Links"
 merge_requests = "Merge Requests"
+code = "Code"
 
 [pdf]
 one_page = "1 Seite"
@@ -1294,3 +1295,40 @@ placeholder = "Name (optional, sonst vergibt Claude einen)"
 
 [mr.link]
 open = "!{number} in Tower öffnen"
+
+[sessions.cleared]
+title = "Neue Unterhaltung nach /clear: Wie soll die Session heißen?"
+keep = "Übernehmen"
+skip = "Später"
+
+[code.php]
+title = "PHP verstehen"
+hint = "Klassen, Methoden und Variablen in Farbe, Strg+Klick springt zur Definition. Nutzt PHPantom, das Tower beim Einschalten herunterlädt."
+
+[code]
+loading = "{name} wird geladen … {percent} %"
+checking = "{name} wird geprüft …"
+installed = "{name} {version} ist installiert"
+not_installed = "{name} {version} wird beim Einschalten geladen ({size} MB)"
+remove = "Entfernen"
+remove_label = "{name} entfernen"
+not_running = "{name} läuft nicht. Tower startet es wieder, wenn eine Datei geöffnet wird."
+
+[code.failed]
+damaged = "Das Programm kam nicht so an, wie Tower es kennt. Es ist wieder gelöscht."
+no_loader = "Zum Herunterladen braucht Tower curl."
+busy = "Es wird schon ein Programm geladen."
+other = "Herunterladen ging nicht: {reason}"
+
+[code.jump]
+choose = "Definition wählen"
+places = "Stellen von Strg+Klick"
+back = "Zur vorigen Stelle (Alt+←)"
+forward = "Zur nächsten Stelle (Alt+→)"
+
+[code.rust]
+title = "Rust verstehen"
+hint = "Structs, Funktionen und Variablen in Farbe, Strg+Klick springt zur Definition. Nutzt rust-analyzer, das Tower beim Einschalten herunterlädt. Code des Projekts (build.rs, Proc-Macros) führt Tower dabei nicht aus."
+
+[code.missing]
+program = "Braucht {program} auf diesem Rechner, etwa über rustup.rs. Ohne erkennt es nur einzelne Dateien."

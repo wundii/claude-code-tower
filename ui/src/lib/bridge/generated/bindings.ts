@@ -358,6 +358,32 @@ export const commands = {
 	setDictationRelease: (release: Release, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_dictation_release", { release }, options),
 	/**  Sets the language the user speaks when dictating. */
 	setDictationLanguage: (language: Locale, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_dictation_language", { language }, options),
+	/**
+	 *  Every language server Tower knows, with what the user set and what is on the disk
+	 *  (spec 0035).
+	 */
+	languageServers: (options?: InvokeOptions) => __TAURI_INVOKE<LanguageServerState_Serialize[]>("language_servers", undefined, options),
+	/**
+	 *  Switches a language server on, loading its program first if it is not there, and
+	 *  answers then. The progress comes as the event `language-server-progress`.
+	 */
+	enableLanguageServer: (kind: LanguageServerKind, options?: InvokeOptions) => __TAURI_INVOKE<LanguageServerState_Serialize[]>("enable_language_server", { kind }, options),
+	/**  Switches a language server off. Its program stays on the disk. */
+	disableLanguageServer: (kind: LanguageServerKind, options?: InvokeOptions) => __TAURI_INVOKE<LanguageServerState_Serialize[]>("disable_language_server", { kind }, options),
+	/**  Stops loading the program of a language server, if it is under way. */
+	cancelLanguageServer: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_language_server", undefined, options),
+	/**  Removes the program of a language server and switches it off. */
+	removeLanguageServer: (kind: LanguageServerKind, options?: InvokeOptions) => __TAURI_INVOKE<LanguageServerState_Serialize[]>("remove_language_server", { kind }, options),
+	/**
+	 *  The colours of the names in a file of a project from its language server, or `null`
+	 *  where highlight.js colours alone (spec 0035, F1).
+	 */
+	codeTokens: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<CodeToken[] | null>("code_tokens", { path }, options),
+	/**
+	 *  Where the name at a place of a file is defined; lines and columns count from 0
+	 *  (spec 0035, S1 to S5).
+	 */
+	codeDefinitions: (path: string, line: number, column: number, options?: InvokeOptions) => __TAURI_INVOKE<CodePlace[]>("code_definitions", { path, line, column }, options),
 	/**  The answers the user kept, the one kept last first. */
 	listFavorites: (options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("list_favorites", undefined, options),
 	/**  Keeps an answer of a session and returns all favorites. */
@@ -648,6 +674,37 @@ export type CheckedOut = {
 	/**  It was made just now, to follow the remote branch that was chosen. */
 	created: boolean,
 };
+
+/**  Where a name is defined. Lines and columns count from 0, columns in UTF-16 units. */
+export type CodePlace = {
+	path: string,
+	line: number,
+	column: number,
+};
+
+/**
+ *  A name in a file with what it is. Lines and columns count from 0, columns in UTF-16
+ *  units like in the protocol.
+ */
+export type CodeToken = {
+	line: number,
+	column: number,
+	length: number,
+	kind: CodeTokenKind,
+	/**  Marked as deprecated. */
+	deprecated: boolean,
+};
+
+/**  What a name in the code is, as far as the colours go (spec 0035, F1). */
+export type CodeTokenKind = 
+/**  A class, interface, enum, trait or other type. */
+"type" | 
+/**  A method or function. */
+"function" | 
+/**  A property, parameter or variable. */
+"variable" | 
+/**  A constant or a case of an enum. */
+"constant";
 
 /**  An opaque colour, written `#rrggbb` in lower case. A value of this type is always valid. */
 export type Color = string;
@@ -1645,6 +1702,19 @@ export type ImageAttachment = {
  */
 export type Install = Install_Serialize | Install_Deserialize;
 
+/**  Why a program could not be loaded, switched or removed. */
+export type InstallError = 
+/**  One is being loaded already. */
+{ kind: "busy" } | 
+/**  The user gave it up. */
+{ kind: "cancelled" } | 
+/**  The system has no program to load it with. */
+{ kind: "noLoader" } | 
+/**  What came is not the program Tower knows. */
+{ kind: "damaged" } | 
+/**  The net, the disk or something else did not go along. */
+{ kind: "failed"; reason: string };
+
 /**
  *  How a release gets onto a system. Each kind of system Tower is built for has its own way;
  *  the UI has a text for each.
@@ -1690,6 +1760,52 @@ export type LaneColors = {
 	six: Color,
 	seven: Color,
 	eight: Color,
+};
+
+/**  A language server Tower can load and start. */
+export type LanguageServerKind = 
+/**  `PHPantom` for PHP. */
+"php" | 
+/**  `rust-analyzer` for Rust. */
+"rust";
+
+/**  What the settings show of a language server. */
+export type LanguageServerState = LanguageServerState_Serialize | LanguageServerState_Deserialize;
+
+/**  What the settings show of a language server. */
+export type LanguageServerState_Deserialize = {
+	kind: LanguageServerKind,
+	/**  The program, e.g. `PHPantom`. */
+	name: string,
+	version: string,
+	/**  How large the download is, in megabytes. */
+	megabytes: number,
+	/**  The user wants it. */
+	enabled: boolean,
+	/**  Its program is on the disk. */
+	installed: boolean,
+	/**  What it said when it stopped working, until it works again (spec 0035, L5). */
+	problem?: string | null,
+	/**  A program it needs that this computer lacks, e.g. `cargo` (spec 0035, R2). */
+	missing?: string | null,
+};
+
+/**  What the settings show of a language server. */
+export type LanguageServerState_Serialize = {
+	kind: LanguageServerKind,
+	/**  The program, e.g. `PHPantom`. */
+	name: string,
+	version: string,
+	/**  How large the download is, in megabytes. */
+	megabytes: number,
+	/**  The user wants it. */
+	enabled: boolean,
+	/**  Its program is on the disk. */
+	installed: boolean,
+	/**  What it said when it stopped working, until it works again (spec 0035, L5). */
+	problem: string | null,
+	/**  A program it needs that this computer lacks, e.g. `cargo` (spec 0035, R2). */
+	missing: string | null,
 };
 
 /**  One limit of an account. */
@@ -4077,7 +4193,23 @@ export type TextKey = "app.name" |
 /**  Takes `when`. */
 "sessions.new.model.used_up" | 
 /**  Takes `number`. */
-"mr.link.open";
+"mr.link.open" | "sessions.cleared.title" | "sessions.cleared.keep" | "sessions.cleared.skip" | "settings.rubric.code" | "code.php.title" | "code.php.hint" | 
+/**  Takes `name` and `percent`. */
+"code.loading" | 
+/**  Takes `name`. */
+"code.checking" | 
+/**  Takes `name` and `version`. */
+"code.installed" | 
+/**  Takes `name` and `version` and `size`. */
+"code.not_installed" | "code.remove" | 
+/**  Takes `name`. */
+"code.remove_label" | "code.failed.damaged" | "code.failed.no_loader" | "code.failed.busy" | 
+/**  Takes `reason`. */
+"code.failed.other" | "code.jump.choose" | "code.jump.places" | "code.jump.back" | "code.jump.forward" | 
+/**  Takes `name`. */
+"code.not_running" | "code.rust.title" | "code.rust.hint" | 
+/**  Takes `program`. */
+"code.missing.program";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {

@@ -34,6 +34,13 @@
 <!-- In the capture phase, so that Escape closes only this view and not what lies under it. -->
 <svelte:window
   onkeydowncapture={(event) => {
+    // Alt and the arrows go back and forth between the places of Strg+Klick (spec 0035, S4).
+    if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+      event.stopPropagation();
+      void (event.key === 'ArrowLeft' ? file.goBack() : file.goForward());
+      return;
+    }
     if (event.key !== 'Escape') return;
 
     event.stopPropagation();
@@ -49,6 +56,32 @@
       </svg>
       {t('console.tool.back')}
     </button>
+    {#if file.backs.length > 0 || file.forwards.length > 0}
+      <div class="places" role="group" aria-label={t('code.jump.places')}>
+        <button
+          type="button"
+          title={t('code.jump.back')}
+          aria-label={t('code.jump.back')}
+          disabled={file.backs.length === 0}
+          onclick={() => void file.goBack()}
+        >
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M12 7H2M6 3L2 7l4 4" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          title={t('code.jump.forward')}
+          aria-label={t('code.jump.forward')}
+          disabled={file.forwards.length === 0}
+          onclick={() => void file.goForward()}
+        >
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </button>
+      </div>
+    {/if}
     <h2>{name}</h2>
     {#if origin}
       <span class="from">{t('pdf.from', { name: origin.path.split('/').pop() ?? '' })}</span>
@@ -108,6 +141,28 @@
     padding: 0 16px;
     background: var(--color-editor-gutter);
     border-bottom: 1px solid var(--color-editor-line);
+  }
+
+  .places {
+    display: flex;
+    gap: 2px;
+  }
+
+  .places button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    color: var(--color-editor-text);
+    background: none;
+    border: 1px solid var(--color-editor-line);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .places button:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
 
   .back {

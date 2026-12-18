@@ -854,3 +854,36 @@ test('a long favorite scrolls inside the dialog, also in a low window', async ({
   expect(shown!.y + shown!.height).toBeLessThanOrEqual(room!.y + room!.height);
   expect(await text.evaluate((scroll) => scroll.scrollHeight > scroll.clientHeight)).toBe(true);
 });
+
+test('after /clear Tower asks for the name of the session', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+
+  const composer = page.getByRole('textbox', { name: 'Nachricht an Claude' });
+  await composer.fill('/clear');
+  await composer.press('Enter');
+
+  const field = page.getByRole('textbox', { name: 'Name der Session' });
+  await expect(field).toBeFocused();
+  await field.fill('Neuer Anlauf');
+  // Only the popup: the board of the empty conversation behind it keeps rolling, and the
+  // few pixels of it that shine through the popup's edge may differ.
+  await expect(page.getByRole('dialog')).toHaveScreenshot('clear-name.png', { maxDiffPixels: 20 });
+
+  await field.press('Enter');
+  await expect(field).toBeHidden();
+  await expect(page.getByText('Neuer Anlauf').first()).toBeVisible();
+});
+
+test('the settings switch PHP on, which loads PHPantom, and offer Rust', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Control+,');
+  await page
+    .getByRole('navigation', { name: 'Rubriken' })
+    .getByRole('button', { name: 'Code' })
+    .click();
+
+  await page.getByRole('switch', { name: 'PHP verstehen' }).click();
+  await expect(page.getByText('PHPantom 1.1.0 ist installiert')).toBeVisible();
+  await expect(page).toHaveScreenshot('settings-code.png');
+});

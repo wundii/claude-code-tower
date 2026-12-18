@@ -38,6 +38,7 @@ pub mod git_stash;
 pub mod github;
 pub mod gitlab;
 pub mod i18n;
+pub mod language_servers;
 pub mod links;
 pub mod memory;
 pub mod merge_requests;

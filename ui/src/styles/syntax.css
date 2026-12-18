@@ -57,3 +57,25 @@
 .syntax .hljs-function > .hljs-title ~ .hljs-title {
   color: var(--color-editor-keyword);
 }
+
+/* What a language server says a name is (spec 0035, F1): the same colours of the theme,
+   only more exact than highlight.js can guess them. */
+.syntax .token.type {
+  color: var(--color-editor-type);
+}
+
+.syntax .token.function {
+  color: var(--color-editor-function);
+}
+
+.syntax .token.variable {
+  color: var(--color-editor-variable);
+}
+
+.syntax .token.constant {
+  color: var(--color-editor-number);
+}
+
+.syntax .token.deprecated {
+  text-decoration: line-through;
+}

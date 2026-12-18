@@ -1,0 +1,726 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::Mutex;
+
+use super::install::ServerFiles;
+use super::*;
+
+const PHP: LanguageServerKind = LanguageServerKind::Php;
+const RUST: LanguageServerKind = LanguageServerKind::Rust;
+
+/// Starts nothing; for the tests of loading and switching.
+struct NoStarter;
+
+impl Starter for NoStarter {
+    fn start(&self, _kind: LanguageServerKind, _root: &Path) -> Result<pool::Running, String> {
+        Err("not in tests".into())
+    }
+}
+
+/// A folder of its own for a test, gone with it.
+struct Folder(PathBuf);
+
+impl Folder {
+    fn new(name: &str) -> Self {
+        let folder = std::env::temp_dir().join(format!(
+            "tower-language-servers-{name}-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&folder);
+        fs::create_dir_all(&folder).unwrap();
+        Self(folder)
+    }
+
+    /// An archive with a program of this name in it, and its SHA-256.
+    fn archive(&self, program: &str) -> (PathBuf, String) {
+        let inside = self.0.join("inside");
+        fs::create_dir_all(&inside).unwrap();
+        fs::write(inside.join(program), "#!/bin/sh\n").unwrap();
+        let archive = self.0.join("origin.tar.gz");
+        let made = Command::new("tar")
+            .arg("-czf")
+            .arg(&archive)
+            .arg("-C")
+            .arg(&inside)
+            .arg(program)
+            .status()
+            .unwrap();
+        assert!(made.success());
+        let sum = Command::new("sha256sum").arg(&archive).output().unwrap();
+        let sum = String::from_utf8_lossy(&sum.stdout)
+            .split_whitespace()
+            .next()
+            .unwrap()
+            .to_string();
+        (archive, sum)
+    }
+
+    fn programs(&self) -> PathBuf {
+        self.0.join("language-servers")
+    }
+
+    /// The program alone, compressed with gzip like `rust-analyzer`, and its SHA-256.
+    fn gzipped(&self) -> (PathBuf, String) {
+        let program = self.0.join("rust-analyzer");
+        fs::write(&program, "#!/bin/sh\n").unwrap();
+        let made = Command::new("gzip")
+            .arg("-f")
+            .arg(&program)
+            .status()
+            .unwrap();
+        assert!(made.success());
+        let archive = self.0.join("rust-analyzer.gz");
+        let sum = Command::new("sha256sum").arg(&archive).output().unwrap();
+        let sum = String::from_utf8_lossy(&sum.stdout)
+            .split_whitespace()
+            .next()
+            .unwrap()
+            .to_string();
+        (archive, sum)
+    }
+
+    /// Language servers that load from a file of this folder instead of from the net.
+    fn servers(&self, origin: &Path, checksum: &str) -> LanguageServers {
+        self.servers_packed(origin, checksum, catalog::Packing::TarGz)
+    }
+
+    fn servers_packed(
+        &self,
+        origin: &Path,
+        checksum: &str,
+        packing: catalog::Packing,
+    ) -> LanguageServers {
+        let origin = origin.to_path_buf();
+        let checksum = checksum.to_string();
+        let bytes = fs::metadata(&origin).map_or(1, |file| file.len());
+        LanguageServers::with_files(
+            ServerFiles::from_source(
+                self.programs(),
+                Box::new(move |_| test_source(&origin, &checksum, bytes, packing)),
+            ),
+            self.0.join("language-servers.json"),
+            Box::new(NoStarter),
+        )
+    }
+
+    fn entries(&self) -> Vec<String> {
+        let mut names: Vec<_> = fs::read_dir(self.programs()).map_or_else(
+            |_| Vec::new(),
+            |entries| {
+                entries
+                    .flatten()
+                    .map(|entry| entry.file_name().to_string_lossy().into_owned())
+                    .collect()
+            },
+        );
+        names.sort();
+        names
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+#[test]
+fn switching_php_on_loads_phpantom_and_keeps_the_choice() {
+    let folder = Folder::new("on");
+    let (archive, sum) = folder.archive("phpantom_lsp");
+    let servers = folder.servers(&archive, &sum);
+    let told = Mutex::new(Vec::new());
+
+    servers
+        .enable(PHP, &|percent| told.lock().unwrap().push(percent))
+        .unwrap();
+
+    assert_eq!(told.lock().unwrap().last(), Some(&100));
+    assert_eq!(folder.entries(), ["phpantom-1.1.0"]);
+    assert!(servers.is_ready(PHP));
+    let program = servers.program(PHP).unwrap();
+    assert!(program.ends_with("phpantom-1.1.0/phpantom_lsp"));
+
+    let again = folder.servers(&archive, &sum);
+    assert_eq!(
+        again.list()[0],
+        LanguageServerState {
+            kind: PHP,
+            name: "PHPantom".into(),
+            version: "1.1.0".into(),
+            megabytes: 23,
+            enabled: true,
+            installed: true,
+            problem: None,
+            missing: None,
+        }
+    );
+}
+
+#[test]
+fn switching_rust_on_unpacks_the_gzipped_rust_analyzer() {
+    let folder = Folder::new("rust");
+    let (archive, sum) = folder.gzipped();
+    let servers = folder.servers_packed(&archive, &sum, catalog::Packing::Gzip);
+
+    servers.enable(RUST, &|_| {}).unwrap();
+
+    assert_eq!(folder.entries(), ["rust-analyzer-2026-12-14"]);
+    let program = servers.program(RUST).unwrap();
+    assert!(program.ends_with("rust-analyzer-2026-12-14/rust-analyzer"));
+    assert_eq!(fs::read_to_string(&program).unwrap(), "#!/bin/sh\n");
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(
+            fs::metadata(&program).unwrap().permissions().mode() & 0o111,
+            0o111
+        );
+    }
+}
+
+#[test]
+fn a_gzipped_download_that_is_no_gzip_counts_as_failed() {
+    let folder = Folder::new("nogzip");
+    let (archive, sum) = folder.archive("rust-analyzer");
+    fs::write(&archive, "plain").unwrap();
+    let sum_of_plain = Command::new("sha256sum").arg(&archive).output().unwrap();
+    let sum_of_plain = String::from_utf8_lossy(&sum_of_plain.stdout)
+        .split_whitespace()
+        .next()
+        .unwrap()
+        .to_string();
+    assert_ne!(sum, sum_of_plain);
+    let servers = folder.servers_packed(&archive, &sum_of_plain, catalog::Packing::Gzip);
+
+    assert!(matches!(
+        servers.enable(RUST, &|_| {}),
+        Err(InstallError::Failed { .. })
+    ));
+    assert_eq!(folder.entries(), Vec::<String>::new());
+}
+
+#[test]
+fn only_rust_analyzer_needs_cargo() {
+    assert_eq!(PHP.needs(), None);
+    assert_eq!(RUST.needs(), Some("cargo"));
+    assert!(is_on_computer("sh"));
+    assert!(!is_on_computer("tower-no-such-program"));
+}
+
+#[test]
+fn rust_analyzer_runs_no_code_of_the_project() {
+    let settings = RUST.settings();
+
+    assert_eq!(settings["cargo"]["buildScripts"]["enable"], false);
+    assert_eq!(settings["procMacro"]["enable"], false);
+    assert_eq!(settings["checkOnSave"], false);
+}
+
+#[test]
+fn a_program_that_is_there_is_not_loaded_again() {
+    let folder = Folder::new("there");
+    let (archive, sum) = folder.archive("phpantom_lsp");
+    let servers = folder.servers(&archive, &sum);
+    servers.enable(PHP, &|_| {}).unwrap();
+    servers.disable(PHP).unwrap();
+    fs::remove_file(&archive).unwrap();
+
+    servers.enable(PHP, &|_| {}).unwrap();
+
+    assert!(servers.is_ready(PHP));
+}
+
+#[test]
+fn a_damaged_archive_is_not_left_behind_and_php_stays_off() {
+    let folder = Folder::new("damaged");
+    let (archive, _) = folder.archive("phpantom_lsp");
+    let servers = folder.servers(&archive, "another checksum");
+
+    assert_eq!(servers.enable(PHP, &|_| {}), Err(InstallError::Damaged));
+    assert_eq!(folder.entries(), Vec::<String>::new());
+    assert!(!servers.list()[0].enabled);
+}
+
+#[test]
+fn an_archive_without_the_program_counts_as_damaged() {
+    let folder = Folder::new("without");
+    let (archive, sum) = folder.archive("something_else");
+    let servers = folder.servers(&archive, &sum);
+
+    assert_eq!(servers.enable(PHP, &|_| {}), Err(InstallError::Damaged));
+    assert_eq!(folder.entries(), Vec::<String>::new());
+}
+
+#[test]
+fn a_program_that_cannot_be_reached_says_why() {
+    let folder = Folder::new("unreachable");
+    let (archive, sum) = folder.archive("phpantom_lsp");
+    let servers = folder.servers(&archive, &sum);
+    fs::remove_file(&archive).unwrap();
+
+    let loaded = servers.enable(PHP, &|_| {});
+
+    assert!(matches!(loaded, Err(InstallError::Failed { reason }) if !reason.is_empty()));
+    assert!(!servers.list()[0].installed);
+}
+
+#[test]
+fn a_cancelled_load_leaves_nothing_and_can_be_done_again() {
+    let folder = Folder::new("cancelled");
+    let (archive, sum) = folder.archive("phpantom_lsp");
+    let servers = folder.servers(&archive, &sum);
+
+    assert_eq!(
+        servers.enable(PHP, &|_| servers.cancel()),
+        Err(InstallError::Cancelled)
+    );
+    assert_eq!(folder.entries(), Vec::<String>::new());
+    assert_eq!(servers.enable(PHP, &|_| {}), Ok(()));
+}
+
+#[test]
+fn removing_deletes_the_program_and_switches_off() {
+    let folder = Folder::new("removes");
+    let (archive, sum) = folder.archive("phpantom_lsp");
+    let servers = folder.servers(&archive, &sum);
+    servers.enable(PHP, &|_| {}).unwrap();
+
+    servers.remove(PHP).unwrap();
+
+    assert_eq!(folder.entries(), Vec::<String>::new());
+    assert!(!servers.is_ready(PHP));
+    assert!(!servers.list()[0].enabled);
+    assert_eq!(servers.remove(PHP), Ok(()));
+}
+
+#[test]
+fn a_new_version_takes_the_place_of_an_older_one() {
+    let folder = Folder::new("older");
+    let (archive, sum) = folder.archive("phpantom_lsp");
+    let servers = folder.servers(&archive, &sum);
+    fs::create_dir_all(folder.programs().join("phpantom-1.0.0")).unwrap();
+
+    servers.enable(PHP, &|_| {}).unwrap();
+
+    assert_eq!(folder.entries(), ["phpantom-1.1.0"]);
+}
+
+#[test]
+fn knows_the_language_server_of_a_file_by_its_ending() {
+    assert_eq!(
+        LanguageServers::for_file(Path::new("src/Invoice.PHP")),
+        Some(PHP)
+    );
+    assert_eq!(
+        LanguageServers::for_file(Path::new("src/main.rs")),
+        Some(RUST)
+    );
+    assert_eq!(LanguageServers::for_file(Path::new("Makefile")), None);
+}
+
+#[test]
+fn the_real_programs_come_over_a_safe_connection_with_a_checksum() {
+    for kind in LanguageServerKind::ALL {
+        let source = kind.source();
+
+        assert!(source.address.starts_with("https://"));
+        assert!(source.address.contains(kind.version()));
+        assert_eq!(source.checksum.len(), 64);
+    }
+}
+
+mod talking {
+    use std::io::{BufReader, PipeReader, PipeWriter, Write};
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::time::{Duration, Instant};
+
+    use serde_json::{Value, json};
+
+    use super::super::client::{LspClient, Talk, path_of, uri_of};
+    use super::super::pool::{IDLE_TIME, MOST_RUNNING, MOST_STARTS, Pool, Running, Starter};
+    use super::*;
+
+    /// A language server in a thread that answers like `PHPantom`: the legend, two tokens,
+    /// one place for a definition. It ends when `ends_after` requests are answered.
+    fn fake_server(definition: Value, ends_after: Option<usize>) -> (PipeReader, PipeWriter) {
+        let (to_tower, from_server) = std::io::pipe().unwrap();
+        let (to_server, from_tower) = std::io::pipe().unwrap();
+        std::thread::spawn(move || {
+            let mut reader = BufReader::new(to_server);
+            let mut writer = from_server;
+            let mut answered = 0;
+            while let Some(message) = super::super::client::tests_read(&mut reader) {
+                let Some(id) = message.get("id").cloned() else {
+                    continue;
+                };
+                let result = match message["method"].as_str().unwrap_or_default() {
+                    "initialize" => json!({ "capabilities": { "semanticTokensProvider": {
+                        "legend": {
+                            "tokenTypes": ["namespace", "class", "keyword", "method", "variable"],
+                            "tokenModifiers": ["declaration", "deprecated"],
+                        },
+                        "full": true,
+                    }}}),
+                    "textDocument/semanticTokens/full" => {
+                        // `Invoice` at 3:6 (class), `new` at 4:4 (keyword), `old` at 4:18
+                        // (method, deprecated), `$x` at 5:2 (variable)
+                        json!({ "data": [3, 6, 7, 1, 1, 1, 4, 3, 2, 0, 0, 14, 3, 3, 2, 1, 2, 2, 4, 0] })
+                    }
+                    "textDocument/definition" => definition.clone(),
+                    _ => Value::Null,
+                };
+                let body = json!({ "jsonrpc": "2.0", "id": id, "result": result }).to_string();
+                let sent = write!(writer, "Content-Length: {}\r\n\r\n{body}", body.len());
+                if sent.is_err() {
+                    return;
+                }
+                answered += 1;
+                if ends_after.is_some_and(|most| answered >= most) {
+                    return;
+                }
+            }
+        });
+        (to_tower, from_tower)
+    }
+
+    fn connect(definition: Value) -> LspClient {
+        let (reader, writer) = fake_server(definition, None);
+        LspClient::connect(reader, writer, Path::new("/work/shop"), &Talk::default()).unwrap()
+    }
+
+    #[test]
+    fn colours_names_after_their_kind_and_leaves_keywords_alone() {
+        let client = connect(Value::Null);
+
+        let tokens = client
+            .tokens(Path::new("/work/shop/src/Invoice.php"), "<?php")
+            .unwrap();
+
+        assert_eq!(
+            tokens,
+            [
+                CodeToken {
+                    line: 3,
+                    column: 6,
+                    length: 7,
+                    kind: CodeTokenKind::Type,
+                    deprecated: false
+                },
+                CodeToken {
+                    line: 4,
+                    column: 18,
+                    length: 3,
+                    kind: CodeTokenKind::Function,
+                    deprecated: true
+                },
+                CodeToken {
+                    line: 5,
+                    column: 2,
+                    length: 2,
+                    kind: CodeTokenKind::Variable,
+                    deprecated: false
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn finds_definitions_in_locations_and_links() {
+        let link = json!([{
+            "targetUri": "file:///work/shop/src/My%20Line.php",
+            "targetRange": { "start": { "line": 1, "character": 0 }, "end": { "line": 9, "character": 1 } },
+            "targetSelectionRange": { "start": { "line": 3, "character": 6 }, "end": { "line": 3, "character": 10 } },
+        }]);
+        let client = connect(link);
+
+        let places = client
+            .definitions(Path::new("/work/shop/src/Invoice.php"), "<?php", 4, 20)
+            .unwrap();
+
+        assert_eq!(
+            places,
+            [CodePlace {
+                path: "/work/shop/src/My Line.php".into(),
+                line: 3,
+                column: 6
+            }]
+        );
+    }
+
+    #[test]
+    fn a_place_outside_of_files_is_no_definition() {
+        let client = connect(json!({
+            "uri": "phpantom://stubs/PDO.php",
+            "range": { "start": { "line": 0, "character": 0 }, "end": { "line": 0, "character": 0 } },
+        }));
+
+        let places = client
+            .definitions(Path::new("/work/shop/a.php"), "<?php", 0, 0)
+            .unwrap();
+
+        assert_eq!(places, []);
+    }
+
+    #[test]
+    fn a_server_that_ends_answers_no_more() {
+        let (reader, writer) = fake_server(Value::Null, Some(2));
+        let client =
+            LspClient::connect(reader, writer, Path::new("/work/shop"), &Talk::default()).unwrap();
+        let file = Path::new("/work/shop/a.php");
+        assert!(client.tokens(file, "<?php").is_ok());
+
+        let asked = client.tokens(file, "<?php echo 1;");
+
+        assert!(asked.is_err());
+        let until = Instant::now() + Duration::from_secs(5);
+        while client.is_alive() && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(!client.is_alive());
+    }
+
+    #[test]
+    fn paths_go_into_addresses_and_back() {
+        let path = Path::new("/home/me/Projekte/Mein Shop/src/Ä.php");
+
+        let uri = uri_of(path);
+
+        assert_eq!(uri, "file:///home/me/Projekte/Mein%20Shop/src/%C3%84.php");
+        assert_eq!(path_of(&uri).as_deref(), Some(path));
+        assert_eq!(path_of("https://example.com/a.php"), None);
+    }
+
+    /// Starts fake servers and counts them.
+    struct FakeStarter {
+        started: Arc<AtomicUsize>,
+        /// How many requests each server answers before it ends.
+        ends_after: Option<usize>,
+    }
+
+    impl Starter for FakeStarter {
+        fn start(&self, _kind: LanguageServerKind, root: &Path) -> Result<Running, String> {
+            self.started.fetch_add(1, Ordering::SeqCst);
+            let (reader, writer) = fake_server(Value::Null, self.ends_after);
+            let client = LspClient::connect(reader, writer, root, &Talk::default())
+                .map_err(|error| format!("{error:?}"))?;
+            Ok(Running {
+                client: Arc::new(client),
+                process: None,
+            })
+        }
+    }
+
+    fn pool(ends_after: Option<usize>) -> (Pool, Arc<AtomicUsize>) {
+        let started = Arc::new(AtomicUsize::new(0));
+        let fake = FakeStarter {
+            started: started.clone(),
+            ends_after,
+        };
+        (Pool::new(Box::new(fake)), started)
+    }
+
+    #[test]
+    fn one_server_runs_per_project_and_language() {
+        let (pool, started) = pool(None);
+
+        pool.client(PHP, Path::new("/work/shop")).unwrap();
+        pool.client(PHP, Path::new("/work/shop")).unwrap();
+        pool.client(PHP, Path::new("/work/blog")).unwrap();
+
+        assert_eq!(started.load(Ordering::SeqCst), 2);
+        assert_eq!(pool.running(), 2);
+    }
+
+    #[test]
+    fn a_server_not_needed_for_a_while_ends() {
+        let (pool, _) = pool(None);
+        pool.client(PHP, Path::new("/work/shop")).unwrap();
+
+        pool.sweep_at(Instant::now() + IDLE_TIME.checked_sub(Duration::from_secs(5)).unwrap());
+        assert_eq!(pool.running(), 1);
+        pool.sweep_at(Instant::now() + IDLE_TIME + Duration::from_secs(1));
+        assert_eq!(pool.running(), 0);
+    }
+
+    #[test]
+    fn the_server_needed_longest_ago_makes_room() {
+        let (pool, _) = pool(None);
+        for project in 0..=MOST_RUNNING {
+            pool.client(PHP, &PathBuf::from(format!("/work/{project}")))
+                .unwrap();
+        }
+
+        assert_eq!(pool.running(), MOST_RUNNING);
+    }
+
+    #[test]
+    fn a_server_that_keeps_ending_is_started_only_a_few_times() {
+        let (pool, started) = pool(Some(1));
+        for _ in 0..MOST_STARTS + 2 {
+            if let Some(client) = pool.client(PHP, Path::new("/work/shop")) {
+                let _ = client.tokens(Path::new("/work/shop/a.php"), "<?php");
+            }
+        }
+
+        assert_eq!(started.load(Ordering::SeqCst), MOST_STARTS as usize);
+        assert!(pool.client(PHP, Path::new("/work/shop")).is_none());
+    }
+
+    /// A server like `rust-analyzer`: it asks for Tower's settings, says it is reading the
+    /// project and, a while later, that it is done. It colours only if it got the settings.
+    fn reading_server(reading: Duration) -> (PipeReader, PipeWriter) {
+        let (to_tower, from_server) = std::io::pipe().unwrap();
+        let (to_server, from_tower) = std::io::pipe().unwrap();
+        std::thread::spawn(move || {
+            let mut reader = BufReader::new(to_server);
+            let writer = Arc::new(std::sync::Mutex::new(from_server));
+            let send = |writer: &std::sync::Mutex<PipeWriter>, message: Value| {
+                let body = message.to_string();
+                let mut writer = writer.lock().unwrap();
+                write!(writer, "Content-Length: {}\r\n\r\n{body}", body.len()).is_ok()
+            };
+            let mut options = Value::Null;
+            let mut asked = Value::Null;
+            while let Some(message) = super::super::client::tests_read(&mut reader) {
+                let Some(id) = message.get("id").cloned() else {
+                    continue;
+                };
+                if message.get("method").is_none() {
+                    asked = message["result"].clone();
+                    continue;
+                }
+                let result = match message["method"].as_str().unwrap_or_default() {
+                    "initialize" => {
+                        options = message["params"]["initializationOptions"].clone();
+                        json!({ "capabilities": { "semanticTokensProvider": {
+                            "legend": { "tokenTypes": ["struct", "macro"], "tokenModifiers": [] },
+                        }}})
+                    }
+                    "textDocument/semanticTokens/full" => {
+                        // `Invoice` at 0:7 (struct), only if the settings came both ways
+                        let got = options["procMacro"]["enable"] == false
+                            && asked[0]["procMacro"]["enable"] == false;
+                        json!({ "data": if got { vec![0, 7, 7, 0, 0] } else { vec![] } })
+                    }
+                    _ => Value::Null,
+                };
+                let initialize = message["method"] == "initialize";
+                if !send(
+                    &writer,
+                    json!({ "jsonrpc": "2.0", "id": id, "result": result }),
+                ) {
+                    return;
+                }
+                if initialize {
+                    send(
+                        &writer,
+                        json!({ "jsonrpc": "2.0", "id": "c1",
+                        "method": "workspace/configuration",
+                        "params": { "items": [{ "section": "rust-analyzer" }] } }),
+                    );
+                    send(
+                        &writer,
+                        json!({ "jsonrpc": "2.0",
+                        "method": "experimental/serverStatus",
+                        "params": { "health": "ok", "quiescent": false } }),
+                    );
+                    let writer = writer.clone();
+                    std::thread::spawn(move || {
+                        std::thread::sleep(reading);
+                        send(
+                            &writer,
+                            json!({ "jsonrpc": "2.0",
+                            "method": "experimental/serverStatus",
+                            "params": { "health": "ok", "quiescent": true } }),
+                        );
+                    });
+                }
+            }
+        });
+        (to_tower, from_tower)
+    }
+
+    #[test]
+    fn a_server_that_reads_the_project_gets_the_settings_and_is_asked_when_done() {
+        let reading = Duration::from_millis(300);
+        let (reader, writer) = reading_server(reading);
+        let talk = Talk {
+            settings: json!({ "procMacro": { "enable": false } }),
+            reports_status: true,
+        };
+        let started = Instant::now();
+        let client = LspClient::connect(reader, writer, Path::new("/work/tower"), &talk).unwrap();
+
+        let tokens = client
+            .tokens(Path::new("/work/tower/src/lib.rs"), "struct Invoice;")
+            .unwrap();
+
+        assert!(started.elapsed() >= reading);
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(tokens[0].kind, super::super::client::CodeTokenKind::Type);
+    }
+
+    #[test]
+    fn switching_off_ends_the_servers_of_that_language() {
+        let (pool, _) = pool(None);
+        pool.client(PHP, Path::new("/work/shop")).unwrap();
+
+        pool.stop(PHP);
+
+        assert_eq!(pool.running(), 0);
+    }
+}
+
+/// With the real `PHPantom`: `TOWER_PHPANTOM` names the program, `TOWER_PHP_PROJECT` a
+/// project with `src/Line.php` from the probe of spec 0035. Run by hand.
+#[test]
+#[ignore = "needs the real PHPantom"]
+fn the_real_phpantom_colours_and_finds_definitions() {
+    let program = PathBuf::from(std::env::var("TOWER_PHPANTOM").unwrap());
+    let root = PathBuf::from(std::env::var("TOWER_PHP_PROJECT").unwrap());
+    let config = std::env::temp_dir().join("tower-phpantom-settings");
+    let starter = pool::ProgramStarter {
+        program: Box::new(move |_| Some(program.clone())),
+        config_home: config,
+    };
+    let running = starter.start(PHP, &root).map_err(|_| ()).unwrap();
+    let client = &running.client;
+    let file = root.join("src/Line.php");
+    let text = fs::read_to_string(&file).unwrap();
+
+    let tokens = client.tokens(&file, &text).unwrap();
+    let places = client.definitions(&file, &text, 11, 15).unwrap();
+
+    println!("{tokens:#?}\n{places:#?}");
+    assert!(tokens.len() > 5);
+    assert!(places[0].path.ends_with("src/Invoice.php"));
+}
+
+/// With the real `rust-analyzer`: `TOWER_RUST_ANALYZER` names the program,
+/// `TOWER_RUST_PROJECT` a cargo project whose `src/main.rs` uses `Invoice` of
+/// `src/invoice.rs` in its third line. Needs cargo. Run by hand.
+#[test]
+#[ignore = "needs the real rust-analyzer and cargo"]
+fn the_real_rust_analyzer_colours_and_finds_definitions() {
+    let program = PathBuf::from(std::env::var("TOWER_RUST_ANALYZER").unwrap());
+    let root = PathBuf::from(std::env::var("TOWER_RUST_PROJECT").unwrap());
+    let starter = pool::ProgramStarter {
+        program: Box::new(move |_| Some(program.clone())),
+        config_home: std::env::temp_dir().join("tower-rust-analyzer-settings"),
+    };
+    let running = starter.start(RUST, &root).map_err(|_| ()).unwrap();
+    let client = &running.client;
+    let file = root.join("src/main.rs");
+    let text = fs::read_to_string(&file).unwrap();
+    let column = u32::try_from(text.lines().nth(2).unwrap().find("Invoice").unwrap()).unwrap();
+
+    let tokens = client.tokens(&file, &text).unwrap();
+    let places = client.definitions(&file, &text, 2, column).unwrap();
+
+    println!("{tokens:#?}\n{places:#?}\n{}", client.said());
+    assert!(tokens.len() > 3);
+    assert!(places[0].path.ends_with("src/invoice.rs"));
+}

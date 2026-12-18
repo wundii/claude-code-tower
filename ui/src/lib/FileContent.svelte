@@ -5,6 +5,7 @@
   import AnswerText from './AnswerText.svelte';
   import type { Locale } from './bridge';
   import CodeBlock from './CodeBlock.svelte';
+  import { codeJump } from './codeJump';
   import type { FileViewState } from './fileView.svelte';
   import { splitFrontMatter } from './frontMatter';
   import type { Translate } from './i18n';
@@ -35,6 +36,9 @@
     /** The text to mark wherever it stands in the source. */
     found?: string;
   } = $props();
+
+  /** Strg+Klick on a name, where whoever shows files provides it (spec 0035). */
+  const jump = codeJump();
 
   // A document shows the pictures it names.
   provideImages((source) => file.loadImage(source));
@@ -104,7 +108,19 @@
       <p>{t('file.shortened')}</p>
     {/if}
   {:else if view?.kind === 'text'}
-    <CodeBlock code={view.text} language={view.language} numbered {marked} {t} />
+    <CodeBlock
+      code={view.text}
+      language={view.language}
+      numbered
+      {marked}
+      tokens={file.tokens}
+      jumpFrom={jump && file.tokens
+        ? (line, column) => jump.definitions(view.path, line, column)
+        : undefined}
+      onJump={(line, column, place) =>
+        jump?.jump({ path: view.path, line, column }, place, file.projectPath)}
+      {t}
+    />
     {#if view.shortened}
       <p>{t('file.shortened')}</p>
     {/if}

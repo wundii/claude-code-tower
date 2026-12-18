@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Emitter, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_specta::{Builder, collect_commands};
 use tower_core::Core;
@@ -30,6 +30,9 @@ use tower_core::git_refs::{GitRefs, RemoteDistance};
 use tower_core::git_remote::{CheckedOut, Fetched, Pulled, PushPreview, Pushed, RemoteError};
 use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
+use tower_core::language_servers::{
+    CodePlace, CodeToken, InstallError, LanguageServerKind, LanguageServerState,
+};
 use tower_core::merge_requests::{
     ApproveResult, MergeRequestBadge, MergeRequestFilter, MergeRequestList, MergeRequestMark,
     MergeRequestReview,
@@ -184,6 +187,13 @@ pub fn bridge() -> Builder<tauri::Wry> {
             remove_speech_model,
             set_dictation_release,
             set_dictation_language,
+            language_servers,
+            enable_language_server,
+            disable_language_server,
+            cancel_language_server,
+            remove_language_server,
+            code_tokens,
+            code_definitions,
             list_favorites,
             add_favorite,
             remove_favorite,
@@ -1686,6 +1696,83 @@ pub fn load_dictation_setup(core: State<'_, Core>) -> Result<DictationSetup, Dic
 #[specta::specta]
 pub fn load_speech_model(core: State<'_, Core>, model: SpeechModel) -> Result<(), ModelError> {
     core.load_speech_model(model)
+}
+
+/// Every language server Tower knows, with what the user set and what is on the disk
+/// (spec 0035).
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn language_servers(core: State<'_, Core>) -> Vec<LanguageServerState> {
+    core.language_servers()
+}
+
+/// Switches a language server on, loading its program first if it is not there, and
+/// answers then. The progress comes as the event `language-server-progress`.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn enable_language_server(
+    app: AppHandle,
+    core: State<'_, Core>,
+    kind: LanguageServerKind,
+) -> Result<Vec<LanguageServerState>, InstallError> {
+    core.enable_language_server(kind, &|percent| {
+        let _ = app.emit(crate::events::LANGUAGE_SERVER_PROGRESS, percent);
+    })
+}
+
+/// Switches a language server off. Its program stays on the disk.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn disable_language_server(
+    core: State<'_, Core>,
+    kind: LanguageServerKind,
+) -> Result<Vec<LanguageServerState>, InstallError> {
+    core.disable_language_server(kind)
+}
+
+/// Stops loading the program of a language server, if it is under way.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn cancel_language_server(core: State<'_, Core>) {
+    core.cancel_language_server();
+}
+
+/// Removes the program of a language server and switches it off.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn remove_language_server(
+    core: State<'_, Core>,
+    kind: LanguageServerKind,
+) -> Result<Vec<LanguageServerState>, InstallError> {
+    core.remove_language_server(kind)
+}
+
+/// The colours of the names in a file of a project from its language server, or `null`
+/// where highlight.js colours alone (spec 0035, F1).
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn code_tokens(core: State<'_, Core>, path: String) -> Option<Vec<CodeToken>> {
+    core.code_tokens(&path)
+}
+
+/// Where the name at a place of a file is defined; lines and columns count from 0
+/// (spec 0035, S1 to S5).
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn code_definitions(
+    core: State<'_, Core>,
+    path: String,
+    line: u32,
+    column: u32,
+) -> Vec<CodePlace> {
+    core.code_definitions(&path, line, column)
 }
 
 /// Stops loading the speech model, if it is under way.

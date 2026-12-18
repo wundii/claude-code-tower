@@ -4,6 +4,7 @@
 import type { AccountsState } from './accounts.svelte';
 import type { DictationSetupState } from './dictationSetup.svelte';
 import type { ForgeLoginsState } from './forgeLogins.svelte';
+import type { LanguageServersState } from './languageServers.svelte';
 import type { LinkSetupState } from './linkSetup.svelte';
 import { RUBRICS, type Rubric } from './settingsIndex';
 
@@ -14,6 +15,8 @@ export interface SettingsParts {
   links?: LinkSetupState;
   /** Where Tower is signed in at GitLab and GitHub (spec 0027). */
   forges?: ForgeLoginsState;
+  /** The language servers the user can switch on (spec 0035). */
+  code?: LanguageServersState;
 }
 
 export class SettingsState {
@@ -34,7 +37,8 @@ export class SettingsState {
       ({ rubric }) =>
         (rubric !== 'dictation' || this.parts.dictation !== undefined) &&
         (rubric !== 'links' || this.parts.links !== undefined) &&
-        (rubric !== 'mergeRequests' || this.parts.forges !== undefined),
+        (rubric !== 'mergeRequests' || this.parts.forges !== undefined) &&
+        (rubric !== 'code' || this.parts.code !== undefined),
     );
   }
 
@@ -44,6 +48,7 @@ export class SettingsState {
     void this.parts.accounts.show();
     void this.parts.links?.show();
     void this.parts.forges?.show();
+    void this.parts.code?.show();
     void this.parts.dictation?.check();
     this.go(rubric);
   }

@@ -1,7 +1,7 @@
 // The file the user is looking at. Its text, picture or pages come from the core; Tower only
 // shows files. A file that lies in a PDF is shown in the PDF's place and leads back to it.
 
-import type { Bridge, Existing, FileView, PdfError } from './bridge';
+import type { Bridge, CodePlace, CodeToken, Existing, FileView, PdfError } from './bridge';
 import type { Translate } from './i18n';
 import type { LinePlace } from './linePlace';
 import { fileAddress } from './links';
@@ -21,6 +21,13 @@ export interface PdfOrigin {
 /** What is said about a file of a PDF: it was saved, or why something did not work. */
 export type PdfNews = { saved: true } | { saved: false; error: unknown };
 
+/** A place in a file, to go back or forward to; the line counts from 0. */
+export interface JumpPlace {
+  path: string;
+  projectPath: string | null;
+  line: number;
+}
+
 export class FileViewState {
   /** The path that was asked for, or `null` if no file is shown. */
   path = $state<string | null>(null);
@@ -38,6 +45,12 @@ export class FileViewState {
   picked = $state<number | null>(null);
   /** The PDFs the shown file lies in, the innermost last. */
   origins = $state.raw<PdfOrigin[]>([]);
+  /** The places Strg+Klick came from, to go back to (spec 0035, S4); the last one last. */
+  backs = $state.raw<JumpPlace[]>([]);
+  /** The places gone back from, to go forward to again. */
+  forwards = $state.raw<JumpPlace[]>([]);
+  /** The colours of the names from a language server, for the text shown (spec 0035). */
+  tokens = $state.raw<CodeToken[] | null>(null);
 
   readonly #bridge: Bridge;
   readonly #tell: (news: PdfNews) => void;
@@ -79,6 +92,62 @@ export class FileViewState {
     this.asSource = place !== null;
   }
 
+  /**
+   * Shows the definition of a name (spec 0035, S2). Coming from the file shown here, the
+   * place is kept to go back to.
+   */
+  async jumpTo(from: CodePlace, to: CodePlace, projectPath: string | null): Promise<void> {
+    if (this.path === from.path) {
+      this.backs = [
+        ...this.backs,
+        { path: from.path, projectPath: this.projectPath, line: from.line },
+      ];
+    } else {
+      this.backs = [];
+    }
+    this.forwards = [];
+    await this.#goToLine({
+      path: to.path,
+      projectPath: projectPath ?? this.projectPath,
+      line: to.line,
+    });
+  }
+
+  /** Where the name at a place of a file is defined (spec 0035, S1). */
+  definitions(path: string, line: number, column: number): Promise<CodePlace[]> {
+    return this.#bridge.codeDefinitions(path, line, column);
+  }
+
+  /** Goes back to where the last Strg+Klick came from (S4). */
+  async goBack(): Promise<void> {
+    const last = this.backs.at(-1);
+    if (!last) return;
+    this.backs = this.backs.slice(0, -1);
+    const here = this.#here();
+    if (here) this.forwards = [...this.forwards, here];
+    await this.#goToLine(last);
+  }
+
+  /** Goes forward again to where going back came from (S4). */
+  async goForward(): Promise<void> {
+    const next = this.forwards.at(-1);
+    if (!next) return;
+    this.forwards = this.forwards.slice(0, -1);
+    const here = this.#here();
+    if (here) this.backs = [...this.backs, here];
+    await this.#goToLine(next);
+  }
+
+  #here(): JumpPlace | null {
+    return this.path === null
+      ? null
+      : { path: this.path, projectPath: this.projectPath, line: (this.place?.from ?? 1) - 1 };
+  }
+
+  async #goToLine(place: JumpPlace): Promise<void> {
+    await this.goTo(place.path, place.projectPath, { from: place.line + 1, lines: [] });
+  }
+
   /** Reads the shown file again, as it may have changed. It stays in sight meanwhile. */
   async reload(): Promise<void> {
     const path = this.path;
@@ -87,7 +156,21 @@ export class FileViewState {
     const view = await this.#bridge.loadFile(path, this.projectPath);
     if (this.path !== path || this.#asked !== path || this.origin !== null) return;
     // The same content is not drawn anew: a PDF would begin at its first page.
-    if (JSON.stringify(view) !== JSON.stringify(this.view)) this.view = view;
+    if (JSON.stringify(view) !== JSON.stringify(this.view)) {
+      this.view = view;
+      void this.#loadTokens(view);
+    }
+  }
+
+  /** Asks the language server for the colours of the names, if the file has one. */
+  async #loadTokens(view: FileView): Promise<void> {
+    if (view.kind !== 'text') return;
+    const tokens = await this.#bridge.codeTokens(view.path);
+    // Another file or another text may be shown by now.
+    const shown = this.view;
+    if (shown?.kind === 'text' && shown.path === view.path && shown.text === view.text) {
+      this.tokens = tokens;
+    }
   }
 
   /** Shows no file any more, also not the PDF the last one lay in. */
@@ -95,6 +178,9 @@ export class FileViewState {
     this.origins = [];
     this.path = null;
     this.view = undefined;
+    this.tokens = null;
+    this.backs = [];
+    this.forwards = [];
     this.#asked = null;
   }
 
@@ -133,7 +219,9 @@ export class FileViewState {
     this.origins = pdf.origins;
     this.page = pdf.page;
     this.picked = pdf.picked;
+    this.tokens = null;
     this.view = view;
+    void this.#loadTokens(view);
   }
 
   /**
@@ -245,6 +333,8 @@ export class FileViewState {
     }
 
     this.path = null;
+    this.backs = [];
+    this.forwards = [];
     this.#asked = null;
   }
 }
