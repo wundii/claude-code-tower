@@ -1,6 +1,6 @@
 // Subagents Claude starts together, as one panel like a workflow (spec 0032, WG1 to WG5):
 // calls of `Agent` or `Task` that follow each other in the conversation with nothing between
-// them. A single one stays a line of its own.
+// them. A single one gets a panel of its own.
 
 import type { Entry, Workflow, WorkflowAgent } from './bridge';
 
@@ -87,7 +87,7 @@ export function agentGroups(conversation: Entry[]): AgentGroups {
   let run: ToolEntry[] = [];
 
   const close = () => {
-    if (run.length >= 2) {
+    if (run.length > 0) {
       const group = groupOf(run);
       byFirst.set(group.ids[0]!, group);
       for (const id of group.ids.slice(1)) inside.add(id);

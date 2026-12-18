@@ -33,6 +33,8 @@ export const commands = {
 	 *  hosts it does not know yet.
 	 */
 	listForgeLogins: (options?: InvokeOptions) => __TAURI_INVOKE<ForgeLogin_Serialize[]>("list_forge_logins", undefined, options),
+	/**  The projects whose merge requests can be reviewed in Tower, for links in the conversation. */
+	mergeRequestHomes: (options?: InvokeOptions) => __TAURI_INVOKE<MergeRequestHome[]>("merge_request_homes", undefined, options),
 	/**  Signs in at the instance anew, over ssh or with `gh`. */
 	forgeSignIn: (host: string, options?: InvokeOptions) => __TAURI_INVOKE<ForgeLogin_Serialize>("forge_sign_in", { host }, options),
 	/**  Signs in at the instance with a token the user pasted. */
@@ -436,6 +438,8 @@ export type AccountUsage_Deserialize = {
 	account: string,
 	fiveHour?: Limit | null,
 	sevenDay?: Limit | null,
+	/**  The weekly limits of single models, as the last answer to `/usage` named them. */
+	models?: ModelLimit[],
 };
 
 /**  The limits of one account, as far as they are known. */
@@ -444,6 +448,8 @@ export type AccountUsage_Serialize = {
 	account: string,
 	fiveHour: Limit | null,
 	sevenDay: Limit | null,
+	/**  The weekly limits of single models, as the last answer to `/usage` named them. */
+	models: ModelLimit[],
 };
 
 export type AgentState = "waiting" | "running" | "done" | "failed" | 
@@ -1835,6 +1841,20 @@ export type MergeRequestFilter_Serialize = {
 	label: string | null,
 };
 
+/**
+ *  A project of Tower that lives on GitLab or GitHub where Tower is signed in: a link to one of
+ *  its merge requests can open the review in Tower.
+ */
+export type MergeRequestHome = {
+	projectPath: string,
+	projectName: string,
+	kind: ForgeKind,
+	/**  The host in lower case, as in the address of a link. */
+	host: string,
+	/**  The project on the host, without slashes at the ends: `fastbill/document-service`. */
+	path: string,
+};
+
 /**  The list of a project (L1 to L5). */
 export type MergeRequestList = MergeRequestList_Serialize | MergeRequestList_Deserialize;
 
@@ -2109,6 +2129,16 @@ export type ModelError =
 { kind: "damaged" } | 
 /**  The net, the disk or something else did not go along. */
 { kind: "failed"; reason: string };
+
+/**
+ *  The weekly limit of a single model, which `/usage` names on a line of its own
+ *  (`Current week (Fable): 100% used · …`).
+ */
+export type ModelLimit = {
+	/**  The model in lower case, as `--model` takes it: `fable`. */
+	model: string,
+	limit: Limit,
+};
 
 /**  Where the user's own review of a merge request stands (L1, R4). */
 export type MyReview = 
@@ -4043,7 +4073,11 @@ export type TextKey = "app.name" |
 /**  Takes `name`. */
 "mr.reviewers.remove" | "mr.reviewers.none_found" | "mr.reviewers.done" | "mr.reviewers.you" | 
 /**  Takes `command`. */
-"emoji.pick" | "emoji.search" | "emoji.list" | "emoji.none" | "sessions.new.model.pick" | "sessions.new.model.default" | "sessions.new.name.field" | "sessions.new.name.placeholder";
+"emoji.pick" | "emoji.search" | "emoji.list" | "emoji.none" | "sessions.new.model.pick" | "sessions.new.name.field" | "sessions.new.name.placeholder" | 
+/**  Takes `when`. */
+"sessions.new.model.used_up" | 
+/**  Takes `number`. */
+"mr.link.open";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {

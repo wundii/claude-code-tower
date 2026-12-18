@@ -11,13 +11,17 @@
 //! a year. Claude Code writes it in these shapes: `8:09pm`, `8pm` (no minutes on the full
 //! hour), `Dec 6, 8:09pm` and, if the year is not the current one, `Jan 3, 2027, 4am`.
 
-use crate::usage::{Limit, UsageReport};
+use crate::usage::{Limit, ModelLimit, UsageReport};
 use crate::wall_clock::{Day, WallClock, WallTime};
 
 /// The line of the five-hour limit begins with this.
 const FIVE_HOUR_LABEL: &str = "Current session:";
 /// The line of the weekly limit over all models begins with this.
 const SEVEN_DAY_LABEL: &str = "Current week (all models):";
+/// The line of the weekly limit of a single model begins with this, the model in brackets:
+/// `Current week (Fable): 100% used · resets Dec 20, 4am (Europe/Berlin)` (seen with Claude
+/// Code 2.1.349).
+const MODEL_WEEK_START: &str = "Current week (";
 /// Follows the used share.
 const USED_MARK: &str = "% used";
 /// Stands before the time the limit starts anew.
@@ -40,9 +44,24 @@ pub fn report(text: &str, now_seconds: u32, clock: &dyn WallClock) -> Option<Usa
             .find_map(|line| line.trim().strip_prefix(label))
             .and_then(|after_label| limit(after_label, now_seconds, clock))
     };
+    let models = text
+        .lines()
+        .filter_map(|line| {
+            let rest = line.trim().strip_prefix(MODEL_WEEK_START)?;
+            let (model, after_label) = rest.split_once("):")?;
+            if model == "all models" {
+                return None;
+            }
+            Some(ModelLimit {
+                model: model.trim().to_lowercase(),
+                limit: limit(after_label, now_seconds, clock)?,
+            })
+        })
+        .collect();
     let report = UsageReport {
         five_hour: limit_after(FIVE_HOUR_LABEL),
         seven_day: limit_after(SEVEN_DAY_LABEL),
+        models: Some(models),
     };
 
     (report.five_hour.is_some() || report.seven_day.is_some()).then_some(report)
@@ -240,6 +259,25 @@ mod tests {
         let report = read("Current week (Fable): 12% used · resets Dec 13, 4am");
 
         assert_eq!(report, None);
+    }
+
+    #[test]
+    fn reads_the_weekly_limits_of_single_models() {
+        let report = read(
+            "Current session: 35% used · 2h 44m of 5h · resets Dec 6, 8:09pm (Europe/Berlin)\n\
+             Current week (all models): 77% used · day 6 of 7 · resets Dec 13, 4am (Europe/Berlin)\n\
+             Current week (Fable): 100% used · resets Dec 13, 4am (Europe/Berlin)\n",
+        )
+        .unwrap();
+
+        assert_eq!(report.seven_day.map(|limit| limit.used_percent), Some(77));
+        assert_eq!(
+            report.models,
+            Some(vec![ModelLimit {
+                model: "fable".to_string(),
+                limit: limit_of(100, "2026-12-13T04:00:00+01:00"),
+            }])
+        );
     }
 
     #[test]

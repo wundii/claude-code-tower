@@ -77,7 +77,12 @@ describe('the account of a new session', () => {
     await dialog.pickAccount('arbeit');
     dialog.startFresh();
 
-    expect(onChoose).toHaveBeenLastCalledWith({ kind: 'fresh', project, account: 'arbeit' });
+    expect(onChoose).toHaveBeenLastCalledWith({
+      kind: 'fresh',
+      project,
+      account: 'arbeit',
+      model: 'fable',
+    });
 
     await dialog.open(project);
     const session = dialog.sessions.find((candidate) => !candidate.runningOutside)!;

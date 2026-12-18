@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 
 use super::Core;
-use crate::forge::{ForgeError, ForgeInstance, ForgeLogin};
+use crate::forge::{ForgeError, ForgeInstance, ForgeLogin, MergeRequestHome};
 use crate::forge_auth::{ForgeLogins, ForgeOutside};
 use crate::forge_http::Http;
 use crate::forge_remote::{RemoteAddress, parse_remote};
@@ -112,6 +112,29 @@ impl Core {
             self.project_forge(Path::new(&project.path)).ok();
         }
         forges.logins.logins()
+    }
+
+    /// The projects whose merge requests can be reviewed in Tower: they live on a GitLab or
+    /// GitHub where Tower is signed in. A link to one of their merge requests gets a way into
+    /// the review. Hosts that do not answer right now are left out.
+    pub fn merge_request_homes(&self) -> Vec<MergeRequestHome> {
+        let Some(forges) = &self.forges else {
+            return Vec::new();
+        };
+        self.projects()
+            .into_iter()
+            .filter_map(|project| {
+                let found = self.forge_project(Path::new(&project.path)).ok()??;
+                forges.logins.me(&found.instance.host)?;
+                Some(MergeRequestHome {
+                    project_path: project.path,
+                    project_name: project.name,
+                    kind: found.instance.kind,
+                    host: found.instance.host,
+                    path: found.path,
+                })
+            })
+            .collect()
     }
 
     /// Signs in at the instance anew without the user doing anything (Z2, Z4).
@@ -232,6 +255,16 @@ mod tests {
             git.answer(&["remote", "get-url", name], url);
         }
         git
+    }
+
+    #[test]
+    fn without_a_sign_in_no_project_is_a_home_of_merge_requests() {
+        let core = core(git_with(
+            "origin\n",
+            &[("origin", "git@gitlab.com:team/tower.git\n")],
+        ));
+
+        assert_eq!(core.merge_request_homes(), Vec::new());
     }
 
     #[test]

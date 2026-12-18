@@ -27,7 +27,7 @@ use tower_core::session::testing::{FakeClaude, RecordedEvents};
 use tower_core::session_files::{SessionActivity, SessionConflict, SessionFiles};
 use tower_core::slash_commands::SlashCommand;
 use tower_core::sources::SessionSources;
-use tower_core::usage::AccountUsage;
+use tower_core::usage::{AccountUsage, Limit, ModelLimit};
 use tower_core::{Core, Outside};
 
 use crate::commands;
@@ -509,7 +509,22 @@ fn example_sessions() -> String {
         sessions,
         conversations,
         tool_calls,
-        usage: core.usage(0),
+        // A rate_limit_event names no models; `/usage` would say Fable's week is used up.
+        usage: core
+            .usage(0)
+            .into_iter()
+            .map(|mut usage| {
+                usage.models = vec![ModelLimit {
+                    model: "fable".to_string(),
+                    // 2026-12-10 09:00 UTC
+                    limit: Limit {
+                        used_percent: 100,
+                        resets_at_seconds: 1_796_893_200,
+                    },
+                }];
+                usage
+            })
+            .collect(),
         timeline: core.session_timeline("beispiel-1"),
         slash_commands: core.slash_commands("beispiel-1"),
     })

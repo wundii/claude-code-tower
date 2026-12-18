@@ -86,7 +86,7 @@ describe('NewSessionDialog', () => {
 
     await fireEvent.click(await screen.findByText(t('sessions.new.fresh.title')));
 
-    expect(onChoose).toHaveBeenCalledWith({ kind: 'fresh', project: withSessions });
+    expect(onChoose).toHaveBeenCalledWith({ kind: 'fresh', project: withSessions, model: 'fable' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
@@ -96,7 +96,7 @@ describe('NewSessionDialog', () => {
 
     await fireEvent.click(
       await screen.findByRole('button', {
-        name: `${t('sessions.new.model.pick')}: ${t('sessions.new.model.default')}`,
+        name: `${t('sessions.new.model.pick')}: Fable`,
       }),
     );
     await fireEvent.click(screen.getByRole('option', { name: 'Opus' }));
@@ -117,6 +117,7 @@ describe('NewSessionDialog', () => {
     expect(onChoose).toHaveBeenCalledWith({
       kind: 'fresh',
       project: withSessions,
+      model: 'fable',
       name: 'Release vorbereiten',
     });
   });

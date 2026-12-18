@@ -4,6 +4,7 @@
   // picked file differs from the last commit or from where the branch began (D12), or what the
   // session wrote to it (D7). From here a file can be looked at or put back to the last
   // commit. One more filter lists all files of the project with what they hold (spec 0028).
+  import { tick } from 'svelte';
   import type { FileAction, GitState, Locale, SessionFile, TextKey } from './bridge';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
@@ -232,6 +233,22 @@
           .filter((row) => !hidden(row))
           .map(sessionRow),
   );
+  /** Arrow up or down on the marked file marks the file above or below it in the tree. */
+  async function onListKeydown(event: KeyboardEvent) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (!(event.target instanceof Element) || !event.target.closest('[aria-current="true"]'))
+      return;
+    const fileRows = rows.filter((row) => row.kind === 'file');
+    const at = fileRows.findIndex((row) => row.path === files.selectedPath);
+    event.preventDefault();
+    const next = fileRows[at + (event.key === 'ArrowDown' ? 1 : -1)];
+    if (at < 0 || !next) return;
+    next.pick();
+    await tick();
+    list?.querySelector<HTMLElement>('[aria-current="true"]')?.focus({ preventScroll: true });
+  }
+
   const listLoaded = $derived(ofProject ? files.tree.loaded : files.loaded);
 
   let list = $state<HTMLUListElement>();
@@ -324,7 +341,13 @@
   </div>
 
   <div class="view-columns" bind:this={columns}>
-    <ul class="view-list" style:width="{listWidth.width}px" bind:this={list}>
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <ul
+      class="view-list"
+      style:width="{listWidth.width}px"
+      bind:this={list}
+      onkeydown={(event) => void onListKeydown(event)}
+    >
       {#if files.projectPath}
         <li class="view-row root" class:head={ofProject} title={files.projectPath}>
           {@render folderIcon()}

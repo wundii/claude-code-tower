@@ -109,6 +109,26 @@ describe('MergeRequests', () => {
     expect(files.getByText('Cargo.lock')).toBeTruthy();
   });
 
+  it('walks the marked file of the tree with the arrow keys', async () => {
+    const { t, requests } = await show();
+    await requests.openReview(482);
+    await fireEvent.click(screen.getByRole('button', { name: new RegExp(t('mr.tab.changes')) }));
+    await waitFor(() => expect(requests.review.file?.path).toBe('docs/old-print.md'));
+
+    const marked = () =>
+      screen
+        .getByRole('list', { name: t('mr.changes.files') })
+        .querySelector<HTMLElement>('[aria-current="true"]')!;
+    marked().focus();
+
+    await fireEvent.keyDown(marked(), { key: 'ArrowDown' });
+    await waitFor(() => expect(requests.review.file?.path).toBe('src/invoice/fonts.rs'));
+    await waitFor(() => expect(document.activeElement).toBe(marked()));
+
+    await fireEvent.keyDown(marked(), { key: 'ArrowUp' });
+    await waitFor(() => expect(requests.review.file?.path).toBe('docs/old-print.md'));
+  });
+
   it('says where Tower is not signed in and offers to sign in', async () => {
     const bridge = createExampleBridge();
     bridge.mergeRequests = async () => {

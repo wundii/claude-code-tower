@@ -1494,6 +1494,28 @@ mod tests {
     }
 
     #[test]
+    fn a_project_on_a_signed_in_gitlab_is_a_home_of_merge_requests() {
+        let world = world();
+        world
+            .core
+            .merge_request_review(Path::new(PROJECT), 482)
+            .unwrap();
+
+        let homes = world.core.merge_request_homes();
+
+        assert_eq!(
+            homes,
+            vec![crate::forge::MergeRequestHome {
+                project_path: PROJECT.to_string(),
+                project_name: "tower".to_string(),
+                kind: crate::forge::ForgeKind::GitLab,
+                host: "git.example.com".to_string(),
+                path: "team/tower".to_string(),
+            }]
+        );
+    }
+
+    #[test]
     fn lays_out_the_worktree_of_a_merge_request_without_a_branch() {
         let world = world();
         let project = Path::new(PROJECT);

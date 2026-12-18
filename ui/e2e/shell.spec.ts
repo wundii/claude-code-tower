@@ -75,6 +75,21 @@ test('the dialog for a new session with earlier sessions', async ({ page }) => {
   await expect(page).toHaveScreenshot('new-session.png');
 });
 
+test('a model whose weekly limit is used up cannot be picked for a new session', async ({
+  page,
+}) => {
+  // Before the example's weekly limit of Fable starts anew.
+  await page.clock.install({ time: new Date('2026-12-06T12:00:00') });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Aktionen für claude-code-tower' }).click();
+  await page.getByRole('menuitem', { name: 'Neue Session: claude-code-tower' }).click();
+  await page.getByRole('button', { name: 'Modell: Opus' }).click();
+
+  await expect(page.getByRole('option', { name: /Fable/ })).toBeDisabled();
+  await expect(page).toHaveScreenshot('new-session-models.png');
+});
+
 test('the dialog for a new session stays inside a window too low for its list', async ({
   page,
 }) => {
@@ -309,7 +324,7 @@ test('a subagent at work shows its progress, and its steps on a click', async ({
   await page.goto('/');
   await page.getByText('Schreib Tests für die Projektliste').first().click();
 
-  await expect(page.getByText('Schritte: 3')).toBeVisible();
+  await expect(page.getByText('0 von 1 fertig')).toBeVisible();
   await page.getByText('Bestehende Tests der Seitenleiste sichten').click();
 
   await expect(page.getByRole('heading', { name: 'Schritte des Subagents' })).toBeVisible();

@@ -1285,8 +1285,11 @@ none = "No emoji found"
 
 [sessions.new.model]
 pick = "Model"
-default = "Default"
+used_up = "Limit reached · until {when}"
 
 [sessions.new.name]
 field = "Name of the session"
 placeholder = "Name (optional, otherwise Claude gives one)"
+
+[mr.link]
+open = "Open !{number} in Tower"

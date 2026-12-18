@@ -67,6 +67,21 @@ describe('SessionFilesView', () => {
     expect(row('Makefile').textContent).toContain(t('files.action.read'));
   });
 
+  it('walks the marked file of the tree with the arrow keys', async () => {
+    const { files } = await show();
+    const marked = () => document.querySelector<HTMLElement>('.file[aria-current="true"]')!;
+    const names = listed();
+    const first = files.selectedPath;
+    const start = names.findIndex((name) => marked().textContent?.includes(name ?? ''));
+
+    await fireEvent.keyDown(marked(), { key: 'ArrowUp' });
+    await waitFor(() => expect(marked().textContent).toContain(names[start - 1]!));
+    expect(document.activeElement).toBe(marked());
+
+    await fireEvent.keyDown(marked(), { key: 'ArrowDown' });
+    await waitFor(() => expect(files.selectedPath).toBe(first));
+  });
+
   it('names the other session that wrote to a file', async () => {
     await show();
     await filterBy(t('files.filter.changed'), 4);

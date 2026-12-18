@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
 import type { Bridge, Project, ResumableSession } from './bridge';
 import { EXAMPLE_PROJECT_WITH_SESSIONS } from './bridge/example';
-import type { Kept } from './kept';
+import { KEEPS_NOTHING, type Kept } from './kept';
 import { NewSessionState } from './newSession.svelte';
+import { UsageState } from './usage.svelte';
 
 const project: Project = {
   path: EXAMPLE_PROJECT_WITH_SESSIONS,
@@ -83,7 +84,7 @@ describe('NewSessionState', () => {
     dialog.startFresh();
 
     expect(dialog.project).toBeNull();
-    expect(onChoose).toHaveBeenCalledWith({ kind: 'fresh', project });
+    expect(onChoose).toHaveBeenCalledWith({ kind: 'fresh', project, model: 'fable' });
   });
 
   it('closes and reports the session to take up', async () => {
@@ -120,30 +121,45 @@ describe('NewSessionState', () => {
     };
     const onChoose = vi.fn();
     const dialog = new NewSessionState(createExampleBridge(), onChoose, kept);
-    expect(dialog.model).toBe('');
+    expect(dialog.model).toBe('fable');
 
     await dialog.open(project);
     dialog.pickModel('opus');
     dialog.startFresh();
 
-    expect(onChoose).toHaveBeenCalledWith({
-      kind: 'fresh',
-      project,
-      account: undefined,
-      model: 'opus',
-    });
+    expect(onChoose).toHaveBeenCalledWith(expect.objectContaining({ model: 'opus' }));
     expect(new NewSessionState(createExampleBridge(), vi.fn(), kept).model).toBe('opus');
   });
 
-  it('leaves the model to Claude Code by default and forgets one it does not know', async () => {
+  it('does not offer a model whose weekly limit is used up and starts with the next', async () => {
+    const bridge = createExampleBridge();
+    const usage = new UsageState(bridge);
     const onChoose = vi.fn();
-    const kept: Kept = { read: () => 'gpt', write: () => {} };
-    const dialog = new NewSessionState(createExampleBridge(), onChoose, kept);
-    expect(dialog.model).toBe('');
-
+    const dialog = new NewSessionState(bridge, onChoose, KEEPS_NOTHING, usage);
     await dialog.open(project);
+    // The dialog asked for the usage when it opened; its answer is in before ours.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    const now = Date.now() / 1000;
+    const until = Math.round(now + 3600);
+    usage.accounts = [
+      {
+        account: dialog.accountName,
+        fiveHour: null,
+        sevenDay: null,
+        models: [
+          { model: 'fable', limit: { usedPercent: 100, resetsAtSeconds: until } },
+          { model: 'opus', limit: { usedPercent: 100, resetsAtSeconds: Math.round(now - 60) } },
+        ],
+      },
+    ];
+
+    expect(dialog.blockedUntil('fable')).toBe(until);
+    expect(dialog.blockedUntil('opus')).toBeNull();
+    expect(dialog.startModel).toBe('opus');
+    dialog.pickModel('fable');
+    expect(dialog.model).toBe('fable');
     dialog.startFresh();
 
-    expect(onChoose).toHaveBeenCalledWith(expect.objectContaining({ model: undefined }));
+    expect(onChoose).toHaveBeenCalledWith(expect.objectContaining({ model: 'opus' }));
   });
 });

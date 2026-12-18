@@ -13,7 +13,8 @@
   }: {
     /** What is chosen here, for a screen reader. */
     label: string;
-    options: { value: string; label: string }[];
+    /** `disabled` cannot be picked; `note` says why, beside the label. */
+    options: { value: string; label: string; disabled?: boolean; note?: string }[];
     value: string;
     onPick: (value: string) => void;
     /** Where the list opens. Up where there is no room below, e.g. at the end of a dialog. */
@@ -27,7 +28,7 @@
   const chosen = $derived(options.find((option) => option.value === value)?.label ?? '');
 
   function entries(): HTMLButtonElement[] {
-    return [...(list?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    return [...(list?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
   }
 
   // The keyboard starts on what is chosen now.
@@ -122,9 +123,13 @@
           type="button"
           role="option"
           aria-selected={option.value === value}
+          disabled={option.disabled}
           onclick={() => pick(option.value)}
         >
-          {option.label}
+          <span class="label">{option.label}</span>
+          {#if option.note}
+            <span class="note">{option.note}</span>
+          {/if}
           {#if option.value === value}
             <svg class="check" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
               <path
@@ -190,6 +195,21 @@
     color: var(--color-text-muted);
   }
 
+  button:disabled {
+    color: var(--color-text-faint);
+    cursor: not-allowed;
+  }
+
+  .label {
+    flex: 1;
+  }
+
+  .note {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
   .backdrop {
     position: fixed;
     inset: 0;
@@ -228,7 +248,7 @@
     padding: 0 10px;
   }
 
-  .list button:hover,
+  .list button:hover:not(:disabled),
   .list button:focus-visible {
     background: var(--color-surface-hover);
   }

@@ -232,6 +232,8 @@ await Promise.all([
   favorites.load(),
 ]);
 conflicts.remember(sessions.list);
+// Which links to merge requests can open in Tower; asks hosts, so not in the way of the start.
+void mergeRequests.loadHomes();
 
 const newSession = new NewSessionState(
   bridge,
@@ -240,6 +242,7 @@ const newSession = new NewSessionState(
     void sessions.open(choice);
   },
   kept,
+  usage,
 );
 
 export default mount(App, {

@@ -35,6 +35,7 @@ import type {
   Account,
   ForgeLogin,
   MergeRequestBadge,
+  MergeRequestHome,
   MergeRequestFilter,
   MergeRequestList,
   MergeRequestReview,
@@ -168,6 +169,7 @@ export type {
   Account,
   ForgeError,
   MergeRequestBadge,
+  MergeRequestHome,
   MergeRequestFilter,
   MergeRequestList,
   MergeRequestRow,
@@ -279,6 +281,8 @@ export interface Bridge {
    * Every GitLab and GitHub of the projects, with whom Tower is signed in as there (spec 0027,
    * Z6). Asks the hosts it does not know yet, so it takes a moment the first time.
    */
+  /** The projects whose merge requests can be reviewed in Tower, for links. */
+  mergeRequestHomes(): Promise<MergeRequestHome[]>;
   listForgeLogins(): Promise<ForgeLogin[]>;
   /**
    * Signs in at the instance anew, over SSH or with `gh`. Rejects with a `ForgeError`, with
@@ -801,6 +805,7 @@ const tauriBridge: Bridge = {
     await commands.removeAccount(name);
   },
   listForgeLogins: () => commands.listForgeLogins(),
+  mergeRequestHomes: () => commands.mergeRequestHomes(),
   forgeSignIn: (host) => commands.forgeSignIn(host),
   forgeSignInWithToken: (host, token) => commands.forgeSignInWithToken(host, token),
   forgeSignOut: (host) => commands.forgeSignOut(host),

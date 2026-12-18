@@ -53,11 +53,21 @@
           <span>{t('sessions.new.model.pick')}</span>
           <SelectMenu
             label={t('sessions.new.model.pick')}
-            options={[
-              { value: '', label: t('sessions.new.model.default') },
-              ...START_MODELS.map((model) => ({ value: model, label: modelName(model) })),
-            ]}
-            value={dialog.model}
+            options={START_MODELS.map((model) => {
+              const until = dialog.blockedUntil(model);
+              return {
+                value: model,
+                label: modelName(model),
+                disabled: until !== null,
+                note:
+                  until === null
+                    ? undefined
+                    : t('sessions.new.model.used_up', {
+                        when: dateTime.format(new Date(until * 1000)),
+                      }),
+              };
+            })}
+            value={dialog.startModel}
             onPick={(model) => dialog.pickModel(model)}
           />
         </div>

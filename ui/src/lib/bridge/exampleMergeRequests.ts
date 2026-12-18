@@ -108,6 +108,7 @@ export function exampleMergeRequests(): Pick<
   | 'approveMergeRequest'
   | 'unapproveMergeRequest'
   | 'mergeRequestMarks'
+  | 'mergeRequestHomes'
   | 'jiraAddress'
   | 'setJiraAddress'
 > {
@@ -161,6 +162,16 @@ export function exampleMergeRequests(): Pick<
   const narrowed = (): MergeRequestList => ({ ...list, filter });
 
   return {
+    // Signed in at the example's GitLab, where its project lives.
+    mergeRequestHomes: async () => [
+      {
+        projectPath: EXAMPLE_FORGE_PROJECT,
+        projectName: 'claude-code-tower',
+        kind: 'gitLab',
+        host: list.instance.host,
+        path: 'beispiel/claude-code-tower',
+      },
+    ],
     mergeRequestBadge: async (projectPath) =>
       projectPath === EXAMPLE_FORGE_PROJECT
         ? { kind: 'gitLab', waiting: list.waiting.length }

@@ -3,6 +3,7 @@
   import { openOnCtrlClick } from './links';
   import MarkdownImage from './MarkdownImage.svelte';
   import MarkdownInline from './MarkdownInline.svelte';
+  import { mergeRequestLinks } from './mergeRequestLinks';
   import StreamingText from './StreamingText.svelte';
   import type { Inline } from './markdown';
 
@@ -14,6 +15,9 @@
     /** The text is still being written: its words fade in. */
     streaming?: boolean;
   } = $props();
+
+  // A link to a merge request Tower can review gets a button into the review beside it.
+  const reviews = mergeRequestLinks();
 </script>
 
 {#each inline as part, index (index)}{#if part.kind === 'text'}{#if streaming}<StreamingText
@@ -32,7 +36,29 @@
       onclick={(event) => openOnCtrlClick(event, part.href)}
     >
       <MarkdownInline inline={part.inline} {streaming} />
-    </span>{:else if part.kind === 'image'}<MarkdownImage
+    </span>{@const linked = reviews?.find(part.href)}{#if linked && reviews}<button
+        type="button"
+        class="review"
+        title={reviews.label(linked)}
+        aria-label={reviews.label(linked)}
+        onclick={() => reviews.open(linked)}
+      >
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <circle cx="4" cy="3.5" r="1.8" stroke="currentColor" stroke-width="1.4" /><circle
+            cx="4"
+            cy="12.5"
+            r="1.8"
+            stroke="currentColor"
+            stroke-width="1.4"
+          /><circle cx="12" cy="12.5" r="1.8" stroke="currentColor" stroke-width="1.4" /><path
+            d="M4 5.3v5.4M12 10.7V7a2 2 0 0 0-2-2H7.5m0 0 1.6-1.6M7.5 5l1.6 1.6"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>{/if}{:else if part.kind === 'image'}<MarkdownImage
       source={part.source}
       description={part.description}
     />{:else}<br />{/if}{/each}
@@ -68,5 +94,28 @@
   /* With Ctrl held, a click opens the link: the pointer says so. */
   :global([data-link-key]) .link {
     cursor: pointer;
+  }
+
+  /* The way into the review in Tower, beside a link to a merge request. */
+  .review {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin: 0 2px 0 4px;
+    padding: 0;
+    color: var(--color-brand-secondary);
+    vertical-align: -4px;
+    cursor: pointer;
+    background: color-mix(in srgb, var(--color-brand-secondary) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 40%, transparent);
+    border-radius: 5px;
+  }
+
+  .review:hover,
+  .review:focus-visible {
+    color: var(--color-text-strong);
+    border-color: var(--color-brand-secondary);
+    outline: none;
   }
 </style>

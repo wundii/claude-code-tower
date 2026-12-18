@@ -32,6 +32,20 @@ pub struct ForgeInstance {
     pub host: String,
 }
 
+/// A project of Tower that lives on GitLab or GitHub where Tower is signed in: a link to one of
+/// its merge requests can open the review in Tower.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct MergeRequestHome {
+    pub project_path: String,
+    pub project_name: String,
+    pub kind: ForgeKind,
+    /// The host in lower case, as in the address of a link.
+    pub host: String,
+    /// The project on the host, without slashes at the ends: `fastbill/document-service`.
+    pub path: String,
+}
+
 /// How Tower got its token (Z6).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]

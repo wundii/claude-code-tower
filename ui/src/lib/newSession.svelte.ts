@@ -1,9 +1,11 @@
 // The "new session" dialog (spec 0001, N1 to N5): which project it is open for, the account
 // the session is to run on and the earlier sessions of that project on that account, and the
-// name and model a fresh session starts with.
+// name and model a fresh session starts with. A model whose weekly limit the account has used
+// up cannot be picked: the dialog asks Claude Code for the usage when it opens.
 
 import type { Account, Bridge, Project, ResumableSession } from './bridge';
 import { KEEPS_NOTHING, type Kept } from './kept';
+import type { UsageState } from './usage.svelte';
 
 /** The models a fresh session can start with, as `--model` takes them. */
 export const START_MODELS = ['fable', 'opus', 'sonnet', 'haiku'];
@@ -12,8 +14,7 @@ const KEPT_MODEL = 'new-session-model';
 
 /**
  * What the user picked in the dialog. Without an `account` the session runs on the account of
- * Claude Code's own folder; without a `model` Claude Code's settings decide, without a `name`
- * Claude Code gives the title.
+ * Claude Code's own folder; without a `name` Claude Code gives the title.
  */
 export type NewSessionChoice =
   | { kind: 'fresh'; project: Project; account?: string; model?: string; name?: string }
@@ -30,33 +31,62 @@ export class NewSessionState {
   accounts = $state<Account[]>([]);
   /** The name of the account the user picked, or `undefined` for Claude Code's own. */
   account = $state<string | undefined>(undefined);
-  /** The model a fresh session starts with, `''` for Claude Code's settings. Kept for the
-   * next time, also over a restart. */
-  model = $state('');
+  /** The model the user picked last; kept for the next time, also over a restart. A fresh
+   * session starts with it unless its limit is used up (see `startModel`). */
+  model = $state(START_MODELS[0]!);
   /** The name a fresh session gets, typed before it starts; empty for Claude Code's title. */
   name = $state('');
 
   readonly #bridge: Bridge;
   readonly #onChoose: (choice: NewSessionChoice) => void;
   readonly #kept: Kept;
+  readonly #usage: UsageState | null;
 
-  /** `onChoose` is told what the user picked, after the dialog has closed. */
+  /**
+   * `onChoose` is told what the user picked, after the dialog has closed. `usage` knows the
+   * limits of the models; without it every model can be picked.
+   */
   constructor(
     bridge: Bridge,
     onChoose: (choice: NewSessionChoice) => void,
     kept: Kept = KEEPS_NOTHING,
+    usage: UsageState | null = null,
   ) {
     this.#bridge = bridge;
     this.#onChoose = onChoose;
     this.#kept = kept;
+    this.#usage = usage;
     const model = kept.read(KEPT_MODEL) ?? '';
     if (START_MODELS.includes(model)) this.model = model;
   }
 
-  /** Picks the model a fresh session starts with; `''` leaves it to Claude Code. */
+  /** Picks the model a fresh session starts with. */
   pickModel(model: string): void {
-    this.model = START_MODELS.includes(model) ? model : '';
-    this.#kept.write(KEPT_MODEL, this.model);
+    if (!START_MODELS.includes(model) || this.blockedUntil(model) !== null) return;
+    this.model = model;
+    this.#kept.write(KEPT_MODEL, model);
+  }
+
+  /** The name of the account a fresh session runs on. */
+  get accountName(): string {
+    return this.account ?? this.accounts.find((account) => account.main)?.name ?? 'main';
+  }
+
+  /**
+   * When the weekly limit of the model starts anew on the picked account, in seconds since
+   * 1970, if it is used up; `null` if the model can be used.
+   */
+  blockedUntil(model: string, nowSeconds = Date.now() / 1000): number | null {
+    const usage = this.#usage?.accounts.find((known) => known.account === this.accountName);
+    const limit = usage?.models?.find((known) => known.model === model)?.limit;
+    if (!limit || limit.usedPercent < 100 || limit.resetsAtSeconds <= nowSeconds) return null;
+    return limit.resetsAtSeconds;
+  }
+
+  /** The model a fresh session starts with: the picked one, or else the first that is free. */
+  get startModel(): string {
+    if (this.blockedUntil(this.model) === null) return this.model;
+    return START_MODELS.find((model) => this.blockedUntil(model) === null) ?? this.model;
   }
 
   /** Opens the dialog at once and fills in the earlier sessions when they are found. */
@@ -64,7 +94,7 @@ export class NewSessionState {
     this.project = project;
     this.account = undefined;
     this.name = '';
-    void this.#loadAccounts();
+    void this.#loadAccounts().then(() => this.#usage?.refresh(this.accountName));
 
     await this.#loadSessions(project);
   }
@@ -75,6 +105,7 @@ export class NewSessionState {
     if (!project) return;
 
     this.account = name;
+    void this.#usage?.refresh(name);
     await this.#loadSessions(project);
   }
 
@@ -89,7 +120,7 @@ export class NewSessionState {
     if (!project) return;
 
     const account = this.account;
-    const model = this.model === '' ? undefined : this.model;
+    const model = this.startModel;
     const name = this.name.trim() === '' ? undefined : this.name.trim();
     this.close();
     this.#onChoose({ kind: 'fresh', project, account, model, name });

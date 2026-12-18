@@ -8,6 +8,7 @@ import type {
   ForgeError,
   MergeRequestBadge,
   MergeRequestFilter,
+  MergeRequestHome,
   MergeRequestList,
   MergeRequestMark,
   MergeRequestNews,
@@ -48,6 +49,8 @@ export class MergeRequestsState {
   badges = $state<Record<string, MergeRequestBadge | null>>({});
   /** The open merge requests as the Git log marks them, by project (O3, O4). */
   marks = $state<Record<string, MergeRequestMark[]>>({});
+  /** The projects whose merge requests a link in the conversation can open in Tower. */
+  homes = $state<MergeRequestHome[]>([]);
   /** The review was opened from the Git log: "Back" leads there, not to the list (O5). */
   fromLog = $state(false);
 
@@ -165,7 +168,18 @@ export class MergeRequestsState {
   }
 
   /** What the button in the title bar and the Git log show for the project (O1, O3). */
+  /** Finds out again which projects' merge requests links in the conversation can open. */
+  async loadHomes(): Promise<void> {
+    try {
+      const homes = await this.#bridge.mergeRequestHomes();
+      if (JSON.stringify(homes) !== JSON.stringify(this.homes)) this.homes = homes;
+    } catch {
+      // Without them links stay plain links.
+    }
+  }
+
   async loadBadge(projectPath: string): Promise<void> {
+    void this.loadHomes();
     const [badge, marks] = await Promise.all([
       this.#bridge.mergeRequestBadge(projectPath),
       this.#bridge.mergeRequestMarks(projectPath),

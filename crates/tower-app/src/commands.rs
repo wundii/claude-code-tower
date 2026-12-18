@@ -21,7 +21,7 @@ use tower_core::dictation::{
 };
 use tower_core::favorites::{Favorite, FavoriteError};
 use tower_core::file_view::FileView;
-use tower_core::forge::{DraftComment, ForgeError, ForgeLogin, ForgeUser};
+use tower_core::forge::{DraftComment, ForgeError, ForgeLogin, ForgeUser, MergeRequestHome};
 use tower_core::git_changes::{DiscardError, FileDiff};
 use tower_core::git_commit::{CommitDetail, CommitFile};
 use tower_core::git_graph::Lane;
@@ -69,6 +69,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             add_account,
             remove_account,
             list_forge_logins,
+            merge_request_homes,
             forge_sign_in,
             forge_sign_in_with_token,
             forge_sign_out,
@@ -369,6 +370,14 @@ pub fn remove_project(core: State<'_, Core>, path: String) -> Result<(), Project
 #[specta::specta]
 pub fn list_forge_logins(core: State<'_, Core>) -> Vec<ForgeLogin> {
     core.forge_logins()
+}
+
+/// The projects whose merge requests can be reviewed in Tower, for links in the conversation.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn merge_request_homes(core: State<'_, Core>) -> Vec<MergeRequestHome> {
+    core.merge_request_homes()
 }
 
 /// Signs in at the instance anew, over ssh or with `gh`.

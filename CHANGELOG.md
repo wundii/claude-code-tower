@@ -8,14 +8,17 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 - feat: In den Einstellungen unter „Merge Requests“ meldet sich Tower bei GitLab und GitHub der Projekte an, von selbst über SSH oder gh, sonst mit einem eingefügten Token
 - feat: Knopf „MRs“ in der Titelleiste öffnet die Merge Requests des Projekts mit Suche und Filtern; was auf dich wartet, steht oben und zählt am Knopf
-- feat: Ein Merge Request öffnet sich zum Review mit Übersicht, Commits und Änderungen als ganze Datei, nebeneinander oder untereinander, mit Einklappen, ohne Leerzeichen-Änderungen und mit Tasten N, J und K
+- feat: Ein Merge Request öffnet sich zum Review mit Übersicht, Commits und Änderungen als ganze Datei, nebeneinander oder untereinander, mit Einklappen, ohne Leerzeichen-Änderungen und mit Tasten N, J und K sowie Pfeil hoch und runter im Dateibaum; die Spalte mit Dateien und Commits neben der Übersicht lässt sich breiter ziehen
 - feat: Im Review lassen sich Dateien als gesehen abhaken (auch mit G); kommen neue Commits, zeigt Tower „seit meinem Review“, markiert neue Zeilen gelb und öffnet einzelne Commits
 - feat: Im Git-Log tragen Branches und Commits offener Merge Requests deren Nummer, gelb, wenn du Reviewer bist; eine Karte im Detail öffnet das Review
 - feat: Nach „Alle holen“ sagt ein Toast, was es in Merge Requests Neues für dich gibt (neue Commits, Antworten, fehlgeschlagene Pipeline nach deinem Approve), mit „Ansehen“; neue Antworten in eigenen MRs warten auf dich, bis du sie öffnest
 - feat: Im Review lassen sich Zeilen und Zeilenbereiche kommentieren, mit Vorschlag, gesammelt im Entwurf, der einen Neustart übersteht und auf einmal abgeht; Diskussionen stehen an ihren Zeilen und in der Übersicht, mit Antworten und „erledigt“
 - feat: Im Review lassen sich Reviewer suchen, hinzufügen und entfernen, auch du selbst; „Approve …“ fragt nach einem Kommentar, schickt den Entwurf mit und lässt sich zurücknehmen
 - feat: In Kommentaren eines Merge Requests schlägt Tower beim Tippen von „:“ Emoji vor, ein Knopf am Feld öffnet alle mit Suche, und Kurznamen wie :tada: erscheinen als Emoji
-- feat: Im Dialog „Neue Session“ lassen sich für eine frische Session der Name und das Modell festlegen; die Wahl des Modells bleibt für das nächste Mal
+- feat: Im Dialog „Neue Session“ lassen sich für eine frische Session der Name und das Modell festlegen; ein Modell, dessen Wochenlimit aufgebraucht ist, ist ausgegraut, und die Wahl bleibt für das nächste Mal
+- feat: Neben einem Link auf einen Merge Request eines Projekts, bei dessen GitLab oder GitHub Tower angemeldet ist, öffnet ein Knopf das Review in Tower
+- feat: Auch ein einzelner Agent steht in der Unterhaltung als Tafel mit Status und aktuellem Schritt statt als einfache Zeile
+- feat: Im Reiter „Dateien“ wandert die Markierung im Dateibaum mit Pfeil hoch und runter zur Datei darüber oder darunter
 
 ## [0.16.0] - 2026-12-17
 

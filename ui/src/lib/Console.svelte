@@ -755,7 +755,7 @@
               <div class="call">
                 {#if group}
                   <WorkflowPanel
-                    name={t('workflow.agents')}
+                    name={group.ids.length === 1 ? entry.name : t('workflow.agents')}
                     workflow={group.workflow}
                     mode="conversation"
                     {locale}

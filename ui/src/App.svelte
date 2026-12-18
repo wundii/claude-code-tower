@@ -7,6 +7,7 @@
   import EmptyState from './lib/EmptyState.svelte';
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
   import FileViewer from './lib/FileViewer.svelte';
+  import { findMergeRequest, provideMergeRequestLinks } from './lib/mergeRequestLinks';
   import GitLog from './lib/GitLog.svelte';
   import MergeRequests from './lib/MergeRequests.svelte';
   import type { MergeRequestsState } from './lib/mergeRequests.svelte';
@@ -201,6 +202,18 @@
   $effect(() => void plugins.check());
 
   const t = $derived(createTranslate(shell.texts));
+
+  // A link in the conversation to a merge request Tower can review opens it, too (over the
+  // place the log or a file takes, like a card of the log).
+  provideMergeRequestLinks({
+    find: (href) => (mergeRequests ? findMergeRequest(href, mergeRequests.homes) : null),
+    open: ({ home, number }) => {
+      gitLog.close();
+      file.close();
+      void mergeRequests?.openFromLog({ path: home.projectPath, name: home.projectName }, number);
+    },
+    label: ({ number }) => t('mr.link.open', { number: `${number}` }),
+  });
 
   const SIDEBAR_MIN = 200;
   const SIDEBAR_MAX = 620;

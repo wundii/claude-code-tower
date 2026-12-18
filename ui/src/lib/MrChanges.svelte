@@ -180,6 +180,22 @@
     event.preventDefault();
   }
 
+  /** Arrow up or down on a marked file of the tree marks the file above or below it. */
+  async function onTreeKeydown(event: KeyboardEvent) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (!(event.target instanceof Element) || !event.target.closest('[data-review-file]')) return;
+    event.preventDefault();
+    await review.step(event.key === 'ArrowDown' ? 1 : -1);
+    const path = review.file?.path;
+    if (path == null || !columns) return;
+    const row = [...columns.querySelectorAll<HTMLElement>('[data-review-file]')].find(
+      (button) => button.dataset.reviewFile === path,
+    );
+    row?.focus();
+    row?.scrollIntoView?.({ block: 'nearest' });
+  }
+
   function facts(file: ReviewFile): string {
     if (file.change === 'renamed' && file.oldPath) {
       return t('mr.change.renamed', { path: file.oldPath });
@@ -259,7 +275,13 @@
 {/snippet}
 
 <div class="view-columns changes" bind:this={columns}>
-  <ul class="view-list files" style:width="{treeWidth.width}px" aria-label={t('mr.changes.files')}>
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <ul
+    class="view-list files"
+    style:width="{treeWidth.width}px"
+    aria-label={t('mr.changes.files')}
+    onkeydown={(event) => void onTreeKeydown(event)}
+  >
     {#if review.commit}
       <li class="commit">
         <span>

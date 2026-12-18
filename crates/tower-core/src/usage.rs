@@ -1,5 +1,5 @@
-//! How much of the limits of a Claude account is used: the five-hour limit and the weekly
-//! limit, each with the time it starts anew.
+//! How much of the limits of a Claude account is used: the five-hour limit, the weekly limit
+//! and the weekly limits of single models, each with the time it starts anew.
 //!
 //! Claude Code reports this after every turn of a session Tower runs (`rate_limit_event`),
 //! and prints it when asked with the command `/usage` (see `usage_text`). Tower keeps the
@@ -25,6 +25,16 @@ pub struct Limit {
     pub resets_at_seconds: u32,
 }
 
+/// The weekly limit of a single model, which `/usage` names on a line of its own
+/// (`Current week (Fable): 100% used · …`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ModelLimit {
+    /// The model in lower case, as `--model` takes it: `fable`.
+    pub model: String,
+    pub limit: Limit,
+}
+
 /// The limits of one account, as far as they are known.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -33,6 +43,9 @@ pub struct AccountUsage {
     pub account: String,
     pub five_hour: Option<Limit>,
     pub seven_day: Option<Limit>,
+    /// The weekly limits of single models, as the last answer to `/usage` named them.
+    #[serde(default)]
+    pub models: Vec<ModelLimit>,
 }
 
 impl AccountUsage {
@@ -42,13 +55,18 @@ impl AccountUsage {
             account: account.to_string(),
             five_hour: None,
             seven_day: None,
+            models: Vec::new(),
         }
     }
 
-    /// Takes in a newer report. A limit the report does not mention stays as it was.
+    /// Takes in a newer report. A limit the report does not mention stays as it was; the
+    /// limits of models are replaced by those of a report that speaks of them.
     pub fn update(&mut self, report: &UsageReport) {
         self.five_hour = report.five_hour.or(self.five_hour);
         self.seven_day = report.seven_day.or(self.seven_day);
+        if let Some(models) = &report.models {
+            self.models.clone_from(models);
+        }
     }
 
     /// The usage as it holds at the given time: a limit whose window is over has started
@@ -61,6 +79,12 @@ impl AccountUsage {
             account: self.account.clone(),
             five_hour: self.five_hour.filter(still_runs),
             seven_day: self.seven_day.filter(still_runs),
+            models: self
+                .models
+                .iter()
+                .filter(|model| still_runs(&model.limit))
+                .cloned()
+                .collect(),
         }
     }
 
@@ -165,10 +189,13 @@ impl std::error::Error for UsageError {}
 
 /// What Claude Code says about the limits at one time: in a `rate_limit_event` after a turn,
 /// or in its answer to `/usage`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UsageReport {
     pub five_hour: Option<Limit>,
     pub seven_day: Option<Limit>,
+    /// The weekly limits of single models; `None` where the report does not speak of them,
+    /// as a `rate_limit_event` does not.
+    pub models: Option<Vec<ModelLimit>>,
 }
 
 /// Reads a `rate_limit_event`. `None` if it names no limit Tower knows.
@@ -177,6 +204,7 @@ pub fn report(event: &Value) -> Option<UsageReport> {
     let report = UsageReport {
         five_hour: limit(&windows["five_hour"]),
         seven_day: limit(&windows["seven_day"]),
+        models: None,
     };
 
     (report.five_hour.is_some() || report.seven_day.is_some()).then_some(report)
@@ -248,11 +276,13 @@ mod tests {
         usage.update(&UsageReport {
             five_hour: Some(limit_of(30, 100)),
             seven_day: Some(limit_of(5, 900)),
+            models: None,
         });
 
         usage.update(&UsageReport {
             five_hour: Some(limit_of(40, 100)),
             seven_day: None,
+            models: None,
         });
 
         assert_eq!(usage.five_hour, Some(limit_of(40, 100)));
@@ -265,6 +295,7 @@ mod tests {
         let report = |percent| UsageReport {
             five_hour: Some(limit_of(percent, 500)),
             seven_day: None,
+            models: None,
         };
 
         book.take(MAIN_ACCOUNT, &report(30));
@@ -295,6 +326,7 @@ mod tests {
             &UsageReport {
                 five_hour: Some(limit_of(30, 100)),
                 seven_day: None,
+                models: None,
             },
         );
 
@@ -307,6 +339,7 @@ mod tests {
         let report = UsageReport {
             five_hour: Some(limit_of(30, 500)),
             seven_day: Some(limit_of(5, 900)),
+            models: None,
         };
         book.take(MAIN_ACCOUNT, &report);
         book.take("work", &report);
@@ -337,6 +370,7 @@ mod tests {
         let report = UsageReport {
             five_hour: Some(limit_of(30, 500)),
             seven_day: None,
+            models: None,
         };
         book.take(MAIN_ACCOUNT, &report);
         book.take("work", &report);
@@ -348,11 +382,41 @@ mod tests {
     }
 
     #[test]
+    fn the_limits_of_models_are_replaced_only_by_a_report_that_names_them() {
+        let fable = |used_percent| ModelLimit {
+            model: "fable".to_string(),
+            limit: limit_of(used_percent, 900),
+        };
+        let mut usage = AccountUsage::unknown(MAIN_ACCOUNT);
+        usage.update(&UsageReport {
+            five_hour: None,
+            seven_day: Some(limit_of(77, 900)),
+            models: Some(vec![fable(100)]),
+        });
+
+        usage.update(&UsageReport {
+            five_hour: Some(limit_of(40, 100)),
+            seven_day: None,
+            models: None,
+        });
+        assert_eq!(usage.models, vec![fable(100)]);
+        assert_eq!(usage.at(900).models, Vec::new());
+
+        usage.update(&UsageReport {
+            five_hour: None,
+            seven_day: None,
+            models: Some(Vec::new()),
+        });
+        assert_eq!(usage.models, Vec::new());
+    }
+
+    #[test]
     fn a_limit_whose_window_is_over_is_not_known_any_more() {
         let mut usage = AccountUsage::unknown(MAIN_ACCOUNT);
         usage.update(&UsageReport {
             five_hour: Some(limit_of(30, 100)),
             seven_day: Some(limit_of(5, 900)),
+            models: None,
         });
 
         let later = usage.at(100);

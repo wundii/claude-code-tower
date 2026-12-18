@@ -36,7 +36,7 @@ describe('agentGroups', () => {
     expect(workflow.status).toBe('completed');
   });
 
-  it('leaves a single agent and agents with something between them alone', () => {
+  it('gives a single agent and agents with something between them a panel each', () => {
     const { byFirst, inside } = agentGroups([
       tool('a'),
       text,
@@ -45,7 +45,8 @@ describe('agentGroups', () => {
       tool('c'),
     ]);
 
-    expect(byFirst.size).toBe(0);
+    expect([...byFirst.keys()]).toEqual(['a', 'b', 'c']);
+    expect(byFirst.get('a')!.workflow.agents).toHaveLength(1);
     expect(inside.size).toBe(0);
   });
 

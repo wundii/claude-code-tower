@@ -987,9 +987,10 @@
     "emoji.list": "Emoji",
     "emoji.none": "Kein Emoji gefunden",
     "sessions.new.model.pick": "Modell",
-    "sessions.new.model.default": "Standard",
     "sessions.new.name.field": "Name der Session",
-    "sessions.new.name.placeholder": "Name (optional, sonst vergibt Claude einen)"
+    "sessions.new.name.placeholder": "Name (optional, sonst vergibt Claude einen)",
+    "sessions.new.model.used_up": "Limit erreicht · bis {when}",
+    "mr.link.open": "!{number} in Tower öffnen"
   },
   "theme": {
     "id": "default",

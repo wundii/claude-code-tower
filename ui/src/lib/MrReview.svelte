@@ -10,6 +10,9 @@
   import MrChanges from './MrChanges.svelte';
   import MrApproveDialog from './MrApproveDialog.svelte';
   import MrOverview from './MrOverview.svelte';
+  import { keptDialogLayout } from './dialogLayout.svelte';
+  import Splitter from './Splitter.svelte';
+  import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
   import { inTreeOrder, type MrReviewState, type ReviewTab } from './mrReview.svelte';
 
   let {
@@ -28,6 +31,10 @@
   let backButton = $state<HTMLButtonElement>();
   /** The dialog "Approve …" is open (A3). */
   let approving = $state(false);
+  /** The width of the files and commits beside the overview; the line before them moves it. */
+  const sideWidth = new ViewListWidthState(keptDialogLayout(), 'mr-side-width', 420);
+  let overviewWidth = $state(0);
+  let overviewBox = $state<HTMLDivElement>();
   const nowSeconds = $derived(Math.floor(Date.now() / 1000));
   const shown = $derived(review.review);
 
@@ -141,10 +148,23 @@
     {#if shown.base == null && review.tab !== 'overview'}
       <p class="view-note">{t('mr.not_here')}</p>
     {:else if review.tab === 'overview'}
-      <div class="overview">
+      <div class="overview" bind:clientWidth={overviewWidth} bind:this={overviewBox}>
         <MrOverview review={shown} state={review} {locale} {t} />
         {#if shown.base != null}
-          <aside class="side view-scroll" aria-label={t('mr.overview.files')}>
+          <!-- The splitter moves the width of the overview; the side gets the rest. -->
+          <Splitter
+            width={overviewWidth - sideWidth.width}
+            min={overviewWidth - VIEW_LIST_MAX}
+            max={overviewWidth - VIEW_LIST_MIN}
+            label={t('views.resize')}
+            origin={() => overviewBox?.getBoundingClientRect().left ?? 0}
+            onResize={(left) => sideWidth.resize(overviewWidth - left)}
+          />
+          <aside
+            class="side view-scroll"
+            style:width="{sideWidth.width}px"
+            aria-label={t('mr.overview.files')}
+          >
             <h3>
               {t('mr.overview.files')}
               {#if shown.review.kind !== 'author'}<span class="progress">
@@ -409,9 +429,8 @@
 
   .side {
     flex: none;
-    width: 300px;
+    max-width: 60%;
     padding: 16px;
-    border-left: 1px solid var(--color-surface-line);
   }
 
   .side h3 {

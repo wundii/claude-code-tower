@@ -2211,17 +2211,21 @@ pub enum TextKey {
     EmojiNone,
     #[serde(rename = "sessions.new.model.pick")]
     SessionsNewModelPick,
-    #[serde(rename = "sessions.new.model.default")]
-    SessionsNewModelDefault,
     #[serde(rename = "sessions.new.name.field")]
     SessionsNewNameField,
     #[serde(rename = "sessions.new.name.placeholder")]
     SessionsNewNamePlaceholder,
+    /// Takes `when`.
+    #[serde(rename = "sessions.new.model.used_up")]
+    SessionsNewModelUsedUp,
+    /// Takes `number`.
+    #[serde(rename = "mr.link.open")]
+    MrLinkOpen,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 987] = [
+    pub const ALL: [TextKey; 988] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3206,9 +3210,10 @@ impl TextKey {
         TextKey::EmojiList,
         TextKey::EmojiNone,
         TextKey::SessionsNewModelPick,
-        TextKey::SessionsNewModelDefault,
         TextKey::SessionsNewNameField,
         TextKey::SessionsNewNamePlaceholder,
+        TextKey::SessionsNewModelUsedUp,
+        TextKey::MrLinkOpen,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -4201,9 +4206,10 @@ impl TextKey {
             TextKey::EmojiList => "emoji.list",
             TextKey::EmojiNone => "emoji.none",
             TextKey::SessionsNewModelPick => "sessions.new.model.pick",
-            TextKey::SessionsNewModelDefault => "sessions.new.model.default",
             TextKey::SessionsNewNameField => "sessions.new.name.field",
             TextKey::SessionsNewNamePlaceholder => "sessions.new.name.placeholder",
+            TextKey::SessionsNewModelUsedUp => "sessions.new.model.used_up",
+            TextKey::MrLinkOpen => "mr.link.open",
         }
     }
 }

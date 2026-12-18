@@ -632,7 +632,16 @@
       "sevenDay": {
         "usedPercent": 41,
         "resetsAtSeconds": 1796893200
-      }
+      },
+      "models": [
+        {
+          "model": "fable",
+          "limit": {
+            "usedPercent": 100,
+            "resetsAtSeconds": 1796893200
+          }
+        }
+      ]
     }
   ]
 }
