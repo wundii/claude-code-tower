@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-18
+
 - feat: In den Einstellungen unter „Merge Requests“ meldet sich Tower bei GitLab und GitHub der Projekte an, von selbst über SSH oder gh, sonst mit einem eingefügten Token
 - feat: Knopf „MRs“ in der Titelleiste öffnet die Merge Requests des Projekts mit Suche und Filtern; was auf dich wartet, steht oben und zählt am Knopf
 - feat: Ein Merge Request öffnet sich zum Review mit Übersicht, Commits und Änderungen als ganze Datei, nebeneinander oder untereinander, mit Einklappen, ohne Leerzeichen-Änderungen und mit Tasten N, J und K sowie Pfeil hoch und runter im Dateibaum; die Spalte mit Dateien und Commits neben der Übersicht lässt sich breiter ziehen
