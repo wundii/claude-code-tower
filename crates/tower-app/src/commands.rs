@@ -170,6 +170,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_session_sources,
             load_received_from_web,
             open_source_folder,
+            open_project_terminal,
             save_source_copy,
             load_file_diff,
             load_session_activity,
@@ -1264,6 +1265,14 @@ pub fn load_received_from_web(
 }
 
 /// Opens the folder a file of the session's sources lies in. `false` if that did not work.
+/// Opens a terminal of the desktop in the folder of a project. `false` if it cannot.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn open_project_terminal(core: State<'_, Core>, path: String) -> bool {
+    core.open_project_terminal(Path::new(&path)).is_ok()
+}
+
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]

@@ -313,8 +313,12 @@ export const commands = {
 	 *  there is no such call.
 	 */
 	loadReceivedFromWeb: (sessionId: string, toolId: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("load_received_from_web", { sessionId, toolId }, options),
-	/**  Opens the folder a file of the session's sources lies in. `false` if that did not work. */
 	openSourceFolder: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("open_source_folder", { sessionId, path }, options),
+	/**
+	 *  Opens the folder a file of the session's sources lies in. `false` if that did not work.
+	 *  Opens a terminal of the desktop in the folder of a project. `false` if it cannot.
+	 */
+	openProjectTerminal: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("open_project_terminal", { path }, options),
 	/**
 	 *  Asks with the system's dialog where to save a copy of a file of the session's sources,
 	 *  beginning in the folder of the session, and writes it there. `Some(false)` if the user cancels, `None` if it could not be written.
@@ -4051,7 +4055,7 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "projects.collapse" | 
 /**  Takes `{name}`. */
-"projects.expand" | "projects.collapse_all" | "projects.expand_all" | 
+"projects.expand" | "projects.collapse_all" | "projects.expand_all" | "projects.open_folder" | "projects.open_terminal" | 
 /**  Takes `{name}`. */
 "projects.new_session" | 
 /**  Takes `{name}`. */

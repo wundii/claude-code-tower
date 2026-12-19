@@ -2,7 +2,7 @@
 //! others for the domains the user names (spec 0024). Without a choice the desktop decides.
 
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use serde::{Deserialize, Serialize};
@@ -14,6 +14,15 @@ use crate::programs::Programs;
 
 /// The program of the desktop that opens an address with the user's browser.
 const DESKTOP: &str = "xdg-open";
+
+/// The terminals of KDE and GNOME, the first one there counts, each with the option that
+/// tells it which folder to begin in.
+const TERMINALS: [(&str, &str); 4] = [
+    ("konsole", "--workdir"),
+    ("ptyxis", "--working-directory"),
+    ("gnome-terminal", "--working-directory"),
+    ("kgx", "--working-directory"),
+];
 
 /// How a browser names its profiles and is told which one to take.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -228,6 +237,23 @@ impl LinkOpener {
     /// Fails if the desktop cannot be asked.
     pub fn open_with_desktop(&self, target: &str) -> io::Result<()> {
         self.programs.start(DESKTOP, &[target.to_string()])
+    }
+
+    /// Opens a terminal of the desktop in the folder.
+    ///
+    /// # Errors
+    ///
+    /// Fails if none of the known terminals is there or it cannot be started.
+    pub fn open_terminal_in(&self, folder: &Path) -> io::Result<()> {
+        let (name, option) = TERMINALS
+            .iter()
+            .find(|(name, _)| self.programs.has(name))
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no known terminal"))?;
+
+        self.programs.start(
+            name,
+            &[(*option).to_string(), folder.to_string_lossy().into_owned()],
+        )
     }
 
     fn open_as_set(&self, target: &str) -> bool {
@@ -451,6 +477,28 @@ mod tests {
                 ("firefox", vec!["privat", "arbeit"]),
             ]
         );
+    }
+
+    #[test]
+    fn opens_the_first_known_terminal_in_the_folder() {
+        let setup = setup(&["gnome-terminal", "konsole"]);
+
+        setup
+            .links
+            .open_terminal_in(Path::new("/work/tower"))
+            .unwrap();
+
+        assert_eq!(setup.programs.started(), ["konsole --workdir /work/tower"]);
+    }
+
+    #[test]
+    fn says_so_when_there_is_no_terminal_it_knows() {
+        let setup = setup(&[DESKTOP]);
+
+        let opened = setup.links.open_terminal_in(Path::new("/work/tower"));
+
+        assert_eq!(opened.unwrap_err().kind(), io::ErrorKind::NotFound);
+        assert_eq!(setup.programs.started(), Vec::<String>::new());
     }
 
     #[test]

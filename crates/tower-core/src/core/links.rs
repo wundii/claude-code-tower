@@ -2,6 +2,7 @@
 //! the user set.
 
 use std::io;
+use std::path::Path;
 
 use super::Core;
 use crate::browser::{LinkSettings, LinkSettingsError, LinkSetup};
@@ -37,6 +38,23 @@ impl Core {
 
         links::check_link(address)?;
         self.links.open(address)
+    }
+
+    /// Opens a terminal of the desktop in the folder of a project.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the folder is no project or is gone, or if no terminal can be started.
+    pub fn open_project_terminal(&self, folder: &Path) -> io::Result<()> {
+        let known = self
+            .projects()
+            .iter()
+            .any(|project| Path::new(&project.path) == folder && !project.folder_missing);
+        if !known {
+            return Err(io::Error::from(io::ErrorKind::NotFound));
+        }
+
+        self.links.open_terminal_in(folder)
     }
 
     /// Opens a page a session wrote in the user's browser.

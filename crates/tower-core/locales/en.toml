@@ -21,6 +21,8 @@ collapse = "Collapse {name}"
 expand = "Expand {name}"
 collapse_all = "Collapse the projects"
 expand_all = "Expand the projects"
+open_folder = "Open in the file manager"
+open_terminal = "Open in a terminal"
 new_session = "New session in {name}"
 
 [projects.overview]

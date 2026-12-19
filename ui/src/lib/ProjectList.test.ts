@@ -276,6 +276,28 @@ describe('ProjectList', () => {
     expect(onNewSession.mock.calls[0]![0].name).toBe('fb-dashboard');
   });
 
+  it('opens the folder of a project in the file manager', async () => {
+    const bridge = createExampleBridge();
+    const opened = vi.spyOn(bridge, 'openLink').mockResolvedValue(true);
+    const { t } = await show(bridge);
+
+    await fireEvent.click(screen.getByLabelText(t('projects.menu', { name: 'fb-dashboard' })));
+    await fireEvent.click(screen.getByLabelText(`${t('projects.open_folder')}: fb-dashboard`));
+
+    expect(opened).toHaveBeenCalledWith('file:///home/beispiel/Projekte/fb-dashboard');
+  });
+
+  it('opens a terminal in the folder of a project', async () => {
+    const bridge = createExampleBridge();
+    const opened = vi.spyOn(bridge, 'openProjectTerminal').mockResolvedValue(true);
+    const { t } = await show(bridge);
+
+    await fireEvent.click(screen.getByLabelText(t('projects.menu', { name: 'fb-dashboard' })));
+    await fireEvent.click(screen.getByLabelText(`${t('projects.open_terminal')}: fb-dashboard`));
+
+    expect(opened).toHaveBeenCalledWith('/home/beispiel/Projekte/fb-dashboard');
+  });
+
   it('offers no new session in a project whose folder is missing', async () => {
     const { t } = await show(createExampleBridge());
 

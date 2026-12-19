@@ -673,6 +673,8 @@ export interface Bridge {
   loadReceivedFromWeb(sessionId: string, toolId: string): Promise<string | null>;
   /** Opens the folder a file of the sources lies in. Says whether that worked. */
   openSourceFolder(sessionId: string, path: string): Promise<boolean>;
+  /** Opens a terminal of the desktop in the folder of a project. `false` if it cannot. */
+  openProjectTerminal(path: string): Promise<boolean>;
   /**
    * Asks where to save a copy of a file of the sources and writes it there. `false` if the
    * user cancels, `null` if it could not be written.
@@ -991,6 +993,7 @@ const tauriBridge: Bridge = {
   loadSessionSources: (sessionId) => commands.loadSessionSources(sessionId),
   loadReceivedFromWeb: (sessionId, toolId) => commands.loadReceivedFromWeb(sessionId, toolId),
   openSourceFolder: (sessionId, path) => commands.openSourceFolder(sessionId, path),
+  openProjectTerminal: (path) => commands.openProjectTerminal(path),
   saveSourceCopy: (sessionId, path) => commands.saveSourceCopy(sessionId, path),
   saveDiagram: (svg) => commands.saveDiagram(svg),
   loadFileDiff: (sessionId, path, sinceBranch) =>

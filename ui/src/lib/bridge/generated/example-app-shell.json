@@ -666,6 +666,8 @@
     "projects.expand": "{name} aufklappen",
     "projects.collapse_all": "Projekte einklappen",
     "projects.expand_all": "Projekte aufklappen",
+    "projects.open_folder": "Im Dateimanager öffnen",
+    "projects.open_terminal": "Im Terminal öffnen",
     "projects.new_session": "Neue Session in {name}",
     "projects.overview.label": "Übersicht von {name}",
     "projects.overview.sessions": "Sessions",

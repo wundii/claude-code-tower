@@ -1344,6 +1344,7 @@ export function createExampleBridge(
     loadReceivedFromWeb: async () =>
       '# Limits und Tarife\nJeder Tarif hat ein Fenster von fünf Stunden und ein Wochenlimit.',
     openSourceFolder: async () => true,
+    openProjectTerminal: async () => true,
     saveSourceCopy: async () => true,
     saveDiagram: async () => true,
 

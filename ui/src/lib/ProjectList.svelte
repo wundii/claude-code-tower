@@ -224,6 +224,18 @@
         disabled: project.folderMissing,
         run: () => onNewSession(project),
       },
+      {
+        label: t('projects.open_folder'),
+        ariaLabel: `${t('projects.open_folder')}: ${project.name}`,
+        disabled: project.folderMissing,
+        run: () => void projects.openFolder(project.path),
+      },
+      {
+        label: t('projects.open_terminal'),
+        ariaLabel: `${t('projects.open_terminal')}: ${project.name}`,
+        disabled: project.folderMissing,
+        run: () => void projects.openTerminal(project.path),
+      },
       { label: t('timeline.open'), run: () => onTimeline(project) },
       // A project without stashes has nothing to look at.
       ...(project.stashes > 0

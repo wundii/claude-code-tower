@@ -12,6 +12,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Suche in der Seitenleiste sieht aus wie die Eingabefelder der neuen Dialoge
 - fix: Der Knopf nach unten in der Unterhaltung gleitet kurz ans Ende, statt dorthin zu springen
 - feat: Die Scrollleiste der Unterhaltung zeigt im Hintergrund, wo die eigenen Nachrichten stehen: leise immer, hell, solange man sie gedrückt hält
+- feat: Das Menü eines Projekts öffnet seinen Ordner im Dateimanager oder in einem Terminal
 
 ## [0.18.0] - 2026-12-19
 

@@ -54,6 +54,18 @@ export class ProjectsState {
     await this.#change(() => this.#bridge.removeProject(path));
   }
 
+  /** Opens the folder of a project in the program the desktop has for folders. */
+  async openFolder(path: string): Promise<boolean> {
+    // `#` and `?` would end the path of the address, so each part is written escaped.
+    const address = `file://${path.split('/').map(encodeURIComponent).join('/')}`;
+    return this.#bridge.openLink(address);
+  }
+
+  /** Opens a terminal of the desktop in the folder of a project. */
+  async openTerminal(path: string): Promise<boolean> {
+    return this.#bridge.openProjectTerminal(path);
+  }
+
   select(path: string): void {
     this.selectedPath = path;
   }
