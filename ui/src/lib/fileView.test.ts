@@ -84,6 +84,30 @@ describe('FileViewState', () => {
     expect(file.path).toBeNull();
   });
 
+  it('leads back to where it was opened from, if the opening asked for it (spec 0040, KF3)', async () => {
+    const file = new FileViewState(createExampleBridge());
+    const onBack = vi.fn();
+    await file.open('/work/src/usage.rs', null, null, { onBack });
+
+    file.back();
+
+    expect(file.path).toBeNull();
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
+  it('leads nowhere when it is closed otherwise or opened without the wish', async () => {
+    const file = new FileViewState(createExampleBridge());
+    const onBack = vi.fn();
+    await file.open('/work/src/usage.rs', null, null, { onBack });
+    file.close();
+    await file.open('/work/src/usage.rs', null, null, { onBack });
+    await file.open('/work/README.md', null);
+    file.back();
+
+    expect(file.path).toBeNull();
+    expect(onBack).not.toHaveBeenCalled();
+  });
+
   it('loads a picture from where the shown document lies', async () => {
     const loadFileImage = vi.fn(async () => 'data:image/png;base64,TWFu');
     const file = new FileViewState({ ...createExampleBridge(), loadFileImage });

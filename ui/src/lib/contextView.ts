@@ -1,7 +1,7 @@
 // What the dialog of the context shows (spec 0040): the names of Claude Code's categories and
 // sections in the language of Tower, and a colour for each category.
 
-import type { ContextCategory, ContextSection, Locale, TextKey } from './bridge';
+import type { ContextCategory, ContextSection, ContextUsage, Locale, TextKey } from './bridge';
 import { tokenText } from './workflowView';
 
 /** The categories Claude Code names, by their name there. */
@@ -44,7 +44,9 @@ const COLOURS = [
   'var(--color-brand-secondary)',
   'var(--color-feedback-success)',
   'var(--color-feedback-error)',
-  'var(--color-brand-secondary-end)',
+  // Mixed, so that no hue comes twice: the theme has fewer than there are categories.
+  'color-mix(in srgb, var(--color-brand-highlight) 50%, var(--color-feedback-success))',
+  'color-mix(in srgb, var(--color-brand-secondary) 50%, var(--color-brand-primary))',
 ];
 
 /** The colour of each category, by its place among them. */
@@ -73,6 +75,45 @@ export function shareText(permille: number, locale: Locale): string {
   return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(permille / 10)} %`;
 }
 
+/** The section Tower adds with the session's own tools, under the name of their category. */
+export const TOOLS_SECTION = 'System tools';
+
+/** The tools of MCP servers, which have their own section with tokens. */
+const MCP_TOOL = /^mcp__/;
+
+/**
+ * The sections of the answer, and after them the session's own tools by name (KI12): the
+ * start line of the session names them, `/context` only counts them.
+ */
+export function sectionsOf(usage: ContextUsage): ContextSection[] {
+  const own = usage.tools.filter((name) => !MCP_TOOL.test(name));
+  if (own.length === 0) return usage.sections;
+
+  return [
+    ...usage.sections,
+    { title: TOOLS_SECTION, columns: ['Tool'], rows: own.map((name) => [name]) },
+  ];
+}
+
+/** A category that also stands for the section of another, e.g. the deferred MCP tools. */
+const SAME_SECTION: Partial<Record<TextKey, TextKey>> = {
+  'context.category.mcp_tools_deferred': 'context.category.mcp_tools',
+  'context.category.system_tools_deferred': 'context.category.system_tools',
+};
+
+/** The tokens of the first category with the key, or 0 if there is none. */
+export function categoryTokens(categories: ContextCategory[], key: TextKey): number {
+  return categories.find((category) => textOf(category.name) === key)?.tokens ?? 0;
+}
+
+/** Whether Claude Code loads the tools of a section only when they are needed (KI12). */
+export function onDemand(section: ContextSection, categories: ContextCategory[]): boolean {
+  return (
+    textOf(section.title) === 'context.category.mcp_tools' &&
+    categoryTokens(categories, 'context.category.mcp_tools_deferred') > 0
+  );
+}
+
 /** The section that lists what a category holds, e.g. the MCP tools; `null` for none. */
 export function sectionOf(
   category: ContextCategory,
@@ -80,7 +121,7 @@ export function sectionOf(
 ): ContextSection | null {
   const key = textOf(category.name);
   if (key === null) return null;
-  const wanted = key === 'context.category.mcp_tools_deferred' ? 'context.category.mcp_tools' : key;
+  const wanted = SAME_SECTION[key] ?? key;
 
   return sections.find((section) => textOf(section.title) === wanted) ?? null;
 }

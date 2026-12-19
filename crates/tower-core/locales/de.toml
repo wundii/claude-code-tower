@@ -1386,6 +1386,9 @@ no_conversation = "Noch kein Kontext: Die Session hat noch keine Nachricht."
 failed = "Den Kontext konnte Claude Code nicht nennen."
 show_section = "{name} zeigen"
 open_file = "{path} ansehen"
+on_demand = "bei Bedarf"
+tools_deferred = "Einen Teil davon ({tokens} Tokens) lädt Claude Code erst bei Bedarf; welche, nennt es nicht."
+system_prompt = "Die Anweisungen von Claude Code selbst: wie es arbeitet und seine Werkzeuge nutzt, dazu die Umgebung wie Ordner, Plattform und Datum. Den Wortlaut gibt Claude Code nicht heraus, darum kann Tower ihn nicht zeigen."
 
 [context.category]
 system_prompt = "Systemprompt"

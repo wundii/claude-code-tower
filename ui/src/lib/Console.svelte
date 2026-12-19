@@ -44,6 +44,7 @@
   import { clearMarks, firstMatchInView, firstPlace, markHits } from './searchMarks';
   import SessionDetailsBar from './SessionDetailsBar.svelte';
   import ContextDialog from './ContextDialog.svelte';
+  import { ContextKept } from './contextKept.svelte';
   import { findMatches, matchWithExcerpt } from './sessionSearch';
   import { SessionSearchState } from './sessionSearch.svelte';
   import SessionSearchBar from './SessionSearchBar.svelte';
@@ -56,6 +57,7 @@
   import TerminalView from './TerminalView.svelte';
   import BashChanges from './BashChanges.svelte';
   import type { LinePlace } from './linePlace';
+  import type { OpenOptions } from './fileView.svelte';
   import ToolLine from './ToolLine.svelte';
   import WorkflowPanel from './WorkflowPanel.svelte';
   import WorktreeCard from './WorktreeCard.svelte';
@@ -99,7 +101,12 @@
     bashChanges?: boolean;
     /** Shows a file of the session in the viewer. */
     /** `pdfFile` picks one of the files that lie in a PDF. */
-    onOpenFile?: (path: string, place?: LinePlace | null, pdfFile?: number) => void;
+    onOpenFile?: (
+      path: string,
+      place?: LinePlace | null,
+      pdfFile?: number,
+      options?: OpenOptions,
+    ) => void;
   } = $props();
 
   let scroller = $state<HTMLDivElement>();
@@ -118,6 +125,8 @@
 
   /** The dialog of what fills the context (spec 0040). Another session closes it. */
   let contextOpen = $state(false);
+  /** What it shows and how it was left, so it comes back so from a file opened in it. */
+  let contextKept = $state(new ContextKept());
   $effect(() => {
     void sessions.selectedId;
     contextOpen = false;
@@ -723,9 +732,14 @@
     {locale}
     {t}
     onClose={() => (contextOpen = false)}
+    kept={contextKept}
     onOpenFile={(path) => {
       contextOpen = false;
-      onOpenFile(path);
+      // "Zurück" in the viewer brings the dialog back as it was (KF3).
+      const sessionId = session.id;
+      onOpenFile(path, null, undefined, {
+        onBack: () => (contextOpen = sessions.selectedId === sessionId),
+      });
     }}
     skillFile={(name) => sessions.commands.find((command) => command.name === name)?.file ?? null}
   />
@@ -1064,6 +1078,7 @@
                 onCommand={(command) => void run(command)}
                 onMode={(mode) => void sessions.setPermissionMode(mode)}
                 onContext={() => {
+                  contextKept = new ContextKept();
                   contextOpen = true;
                   // The files of the skills come with the session's commands.
                   void sessions.loadCommands();

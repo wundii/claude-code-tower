@@ -22,7 +22,8 @@ pub struct Question {
     pub command: String,
     /// The session the command is about, e.g. for `/context` (spec 0040). Claude Code then
     /// loads it as it is, with the user's plugins and MCP servers, so that the answer is the
-    /// session's; it writes nothing to its transcript.
+    /// session's; it writes nothing to its transcript. The answer then comes as lines of
+    /// JSON: the session's start line, which names its tools, and at the end the result.
     pub resume: Option<String>,
 }
 
@@ -39,7 +40,13 @@ fn arguments<'a>(command: &'a str, resume: Option<&'a str>) -> Vec<&'a str> {
         "--no-session-persistence",
     ];
     match resume {
-        Some(session) => arguments.extend(["--resume", session]),
+        Some(session) => arguments.extend([
+            "--resume",
+            session,
+            "--output-format",
+            "stream-json",
+            "--verbose",
+        ]),
         // Without the user's hooks, plugins and MCP servers: they have nothing to do with
         // the question and would only make it slow. The sign-in works as always.
         None => arguments.push("--safe-mode"),
@@ -124,7 +131,10 @@ mod tests {
                 "/context",
                 "--no-session-persistence",
                 "--resume",
-                "s1"
+                "s1",
+                "--output-format",
+                "stream-json",
+                "--verbose"
             ]
         );
     }

@@ -5,6 +5,7 @@
 use std::fmt;
 
 use serde::Serialize;
+use serde_json::Value;
 use specta::Type;
 
 /// The command of Claude Code that tells what fills the context. It answers without its
@@ -26,6 +27,9 @@ pub struct ContextUsage {
     pub categories: Vec<ContextCategory>,
     /// The sections after the categories, e.g. „MCP Tools“, each with its table.
     pub sections: Vec<ContextSection>,
+    /// The names of the tools the session has, as its start line lists them, e.g. `Bash` or
+    /// `mcp__atlassian__search`; empty if the answer named none.
+    pub tools: Vec<String>,
 }
 
 /// One category of the context, e.g. the system prompt or the messages.
@@ -128,7 +132,33 @@ pub fn of_answer(answer: &str) -> Option<ContextUsage> {
         limit,
         categories,
         sections,
+        tools: Vec::new(),
     })
+}
+
+/// Reads the answer about a session, which comes as lines of JSON: the result holds the
+/// answer of `/context`, the start line the names of the session's tools.
+#[must_use]
+pub fn of_stream(answer: &str) -> Option<ContextUsage> {
+    let lines: Vec<Value> = answer
+        .lines()
+        .filter_map(|line| serde_json::from_str(line).ok())
+        .collect();
+    let result = lines.iter().find(|line| line["type"] == "result")?;
+    let mut usage = of_answer(result["result"].as_str()?)?;
+    if let Some(init) = lines
+        .iter()
+        .find(|line| line["type"] == "system" && line["subtype"] == "init")
+    {
+        usage.tools = init["tools"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|name| name.as_str().map(str::to_string))
+            .collect();
+    }
+
+    Some(usage)
 }
 
 /// `78.3k / 400k (20%)`.
@@ -302,6 +332,18 @@ mod tests {
             ["mcp__atlassian__editJiraIssue", "atlassian", "2900"]
         );
         assert_eq!(usage.sections[2].rows[0], ["pdf", "claude.ai sync", "~150"]);
+    }
+
+    #[test]
+    fn reads_the_answer_about_a_session_with_the_names_of_its_tools() {
+        let init = serde_json::json!({"type": "system", "subtype": "init",
+            "tools": ["Bash", "Read", "mcp__atlassian__search"]});
+        let result = serde_json::json!({"type": "result", "subtype": "success", "result": ANSWER});
+        let usage = of_stream(&format!("{init}\n{result}\n")).unwrap();
+
+        assert_eq!(usage.tokens, of_answer(ANSWER).unwrap().tokens);
+        assert_eq!(usage.tools, ["Bash", "Read", "mcp__atlassian__search"]);
+        assert_eq!(of_stream(ANSWER), None);
     }
 
     #[test]

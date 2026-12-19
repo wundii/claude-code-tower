@@ -64,13 +64,13 @@
 
     event.stopPropagation();
     if (search.shown) search.close();
-    else file.close();
+    else file.back();
   }}
 />
 
 <section class="viewer" aria-label={t('file.open', { path })}>
   <header>
-    <button type="button" class="back" bind:this={backButton} onclick={() => file.close()}>
+    <button type="button" class="back" bind:this={backButton} onclick={() => file.back()}>
       <svg aria-hidden="true" width="7" height="12" viewBox="0 0 7 12" fill="none">
         <path d="M6 1L1 6l5 5" stroke="currentColor" stroke-width="1.6" />
       </svg>

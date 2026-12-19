@@ -885,6 +885,11 @@ export type ContextUsage_Deserialize = {
 	categories: ContextCategory[],
 	/**  The sections after the categories, e.g. „MCP Tools“, each with its table. */
 	sections: ContextSection[],
+	/**
+	 *  The names of the tools the session has, as its start line lists them, e.g. `Bash` or
+	 *  `mcp__atlassian__search`; empty if the answer named none.
+	 */
+	tools: string[],
 };
 
 /**  What fills the context of a session. */
@@ -902,6 +907,11 @@ export type ContextUsage_Serialize = {
 	categories: ContextCategory[],
 	/**  The sections after the categories, e.g. „MCP Tools“, each with its table. */
 	sections: ContextSection[],
+	/**
+	 *  The names of the tools the session has, as its start line lists them, e.g. `Bash` or
+	 *  `mcp__atlassian__search`; empty if the answer named none.
+	 */
+	tools: string[],
 };
 
 /**  A part of a conversation that changed: the entries from `from` on are now these. */
@@ -4250,7 +4260,7 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "context.show_section" | 
 /**  Takes `{path}`. */
-"context.open_file" | "context.column.tool" | "context.column.server" | "context.column.type" | "context.column.path" | "context.column.skill" | "context.column.source" | "context.column.tokens" | "context.no_conversation" | "context.failed" | "context.category.system_prompt" | "context.category.system_tools" | "context.category.system_tools_deferred" | "context.category.mcp_tools" | "context.category.mcp_tools_deferred" | "context.category.mcp_instructions" | "context.category.custom_agents" | "context.category.memory_files" | "context.category.skills" | "context.category.messages" | "context.category.free_space" | "context.category.autocompact_buffer" | 
+"context.open_file" | "context.on_demand" | "context.tools_deferred" | "context.system_prompt" | "context.column.tool" | "context.column.server" | "context.column.type" | "context.column.path" | "context.column.skill" | "context.column.source" | "context.column.tokens" | "context.no_conversation" | "context.failed" | "context.category.system_prompt" | "context.category.system_tools" | "context.category.system_tools_deferred" | "context.category.mcp_tools" | "context.category.mcp_tools_deferred" | "context.category.mcp_instructions" | "context.category.custom_agents" | "context.category.memory_files" | "context.category.skills" | "context.category.messages" | "context.category.free_space" | "context.category.autocompact_buffer" | 
 /**  Takes `{count}`. */
 "workflow.more" | "workflow.expand" | "workflow.collapse" | "workflow.stop" | "workflow.agents" | "workflow.status.running" | "workflow.status.completed" | "workflow.status.failed" | "workflow.status.stopped" | "workflow.agent.waiting" | "workflow.agent.done" | "workflow.agent.failed" | "workflow.agent.stopped" | 
 /**  Takes `{label}`. */

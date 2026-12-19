@@ -455,10 +455,21 @@ test('a click on the context shows what fills it (spec 0040)', async ({ page }) 
   await expect(dialog.getByText('/home/beispiel/.claude/CLAUDE.md')).toBeVisible();
   await expect(page).toHaveScreenshot('context-dialog.png');
 
+  // The tools by name, and what the system prompt holds (KI12, KI13).
+  await dialog.getByRole('button', { name: 'Systemprompt' }).click();
+  await dialog.getByRole('button', { name: 'Werkzeuge (bei Bedarf)', exact: true }).click();
+  await expect(dialog.getByText('ToolSearch')).toBeVisible();
+  await expect(page).toHaveScreenshot('context-tools.png');
+
   // A skill opens its file in the viewer, and the dialog gives way.
   await dialog.getByRole('button', { name: 'Skills' }).click();
   await dialog.getByRole('button', { name: 'review-pr' }).click();
   await expect(page.getByRole('dialog', { name: 'Kontext' })).toBeHidden();
+
+  // "Zurück" brings it back as it was left (KF3).
+  await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'review-pr' })).toBeVisible();
+  await expect(dialog.getByText('/home/beispiel/.claude/CLAUDE.md')).toBeVisible();
 });
 
 test('a click on the model offers the models and sends the choice', async ({ page }) => {

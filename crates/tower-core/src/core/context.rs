@@ -28,7 +28,7 @@ impl Core {
             return Err(ContextError::NoConversation);
         }
 
-        context_usage::of_answer(&answer).ok_or(ContextError::NotUnderstood)
+        context_usage::of_stream(&answer).ok_or(ContextError::NotUnderstood)
     }
 }
 
@@ -80,13 +80,18 @@ mod tests {
     #[test]
     fn asks_about_the_session_in_its_folder_and_reads_the_answer() {
         let (core, claude) = start();
-        claude.answer_with(ANSWER);
+        claude.answer_with(&format!(
+            "{}\n{}\n",
+            serde_json::json!({"type": "system", "subtype": "init", "tools": ["Bash"]}),
+            serde_json::json!({"type": "result", "result": ANSWER})
+        ));
         core.resume_session(Path::new(PROJECT), "s1", "Alt");
 
         let usage = core.session_context("s1").unwrap();
 
         assert_eq!(usage.tokens, 78_300);
         assert_eq!(usage.categories[0].name, "Messages");
+        assert_eq!(usage.tools, ["Bash"]);
         assert_eq!(
             claude.asked(),
             [Question {

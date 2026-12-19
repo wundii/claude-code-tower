@@ -15,7 +15,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Das Menü eines Projekts öffnet seinen Ordner im Dateimanager oder in einem Terminal
 - fix: Die Linie unter Workflows und Agenten zeigt bei 1 von 4 fertigen Agenten nur das erste Viertel ihres Farbverlaufs, statt den ganzen Verlauf zusammenzudrücken
 - feat: Agenten und Workflows zeigen in der Unterhaltung, unter „Befehle“ und in der Liste „Im Hintergrund“, wie viele Tokens sie verbraucht haben, statt wie lange sie liefen
-- feat: Ein Klick auf die Kontextanzeige unter dem Eingabefeld zeigt, was den Kontext füllt: Kategorien als Balken, MCP-Werkzeuge nach Server, Memory-Dateien und Skills zum Öffnen, Tabellen zum Sortieren
+- feat: Ein Klick auf die Kontextanzeige unter dem Eingabefeld zeigt, was den Kontext füllt: Kategorien als Balken, MCP-Werkzeuge nach Server, Memory-Dateien und Skills zum Öffnen, Tabellen zum Sortieren, die Werkzeuge der Session mit Namen und was im Systemprompt steckt; „Zurück“ aus einer geöffneten Datei führt in den Dialog zurück; „Werkzeuge“ listet die Werkzeuge der Session, „Systemprompt“ sagt, was darin steckt
 
 ## [0.18.0] - 2026-12-19
 

@@ -243,13 +243,19 @@ const EXAMPLE_CONTEXT: ContextUsage = {
   categories: [
     { name: 'System prompt', tokens: 2_700, permille: 7 },
     { name: 'System tools', tokens: 11_200, permille: 28 },
-    { name: 'MCP tools', tokens: 684, permille: 2 },
+    { name: 'System tools (deferred)', tokens: 13_800, permille: 34 },
+    { name: 'MCP tools (deferred)', tokens: 684, permille: 2 },
     { name: 'MCP server instructions', tokens: 2_200, permille: 5 },
     { name: 'Memory files', tokens: 2_100, permille: 5 },
     { name: 'Skills', tokens: 10_000, permille: 25 },
     { name: 'Messages', tokens: 49_400, permille: 124 },
-    { name: 'Free space', tokens: 288_700, permille: 722 },
+    { name: 'Free space', tokens: 274_900, permille: 688 },
     { name: 'Autocompact buffer', tokens: 33_000, permille: 83 },
+  ],
+  tools: [
+    ...['Agent', 'Bash', 'Edit', 'Glob', 'Grep', 'Read', 'Skill', 'ToolSearch', 'WebFetch'],
+    ...['WebSearch', 'Write', 'CronCreate', 'Monitor', 'NotebookEdit', 'TaskStop'],
+    ...['mcp__atlassian__search', 'mcp__atlassian__getJiraIssue'],
   ],
   sections: [
     {

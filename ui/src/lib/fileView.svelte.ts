@@ -29,6 +29,12 @@ export interface JumpPlace {
   line: number;
 }
 
+/** How a file is opened; left out, it opens as it always did. */
+export interface OpenOptions {
+  /** Called when the user goes back from the file with "Zurück" or Escape. */
+  onBack?: () => void;
+}
+
 export class FileViewState {
   /** The path that was asked for, or `null` if no file is shown. */
   path = $state<string | null>(null);
@@ -64,6 +70,9 @@ export class FileViewState {
   /** The file last asked for, so an answer that comes too late is dropped. */
   #asked: string | null = null;
 
+  /** What "Zurück" leads back to, as the opening asked for, or `null` for the view below. */
+  #onBack: (() => void) | null = null;
+
   /** The PDF the shown file was taken from, or `null` if it is a file of its own. */
   get origin(): PdfOrigin | null {
     return this.origins.at(-1) ?? null;
@@ -78,7 +87,9 @@ export class FileViewState {
     path: string,
     projectPath: string | null,
     place: LinePlace | null = null,
+    options: OpenOptions = {},
   ): Promise<void> {
+    this.#onBack = options.onBack ?? null;
     await this.#show(path, projectPath, place, { origins: [], page: 1, picked: null });
   }
 
@@ -337,6 +348,18 @@ export class FileViewState {
     this.backs = [];
     this.forwards = [];
     this.#asked = null;
+    this.#onBack = null;
+  }
+
+  /**
+   * "Zurück" in the viewer: closes the file like `close`, then leads back to where it was
+   * opened from, if the opening asked for it (a dialog that comes again, spec 0040, KF3).
+   * Closed for any other reason, the file leads nowhere.
+   */
+  back(): void {
+    const onBack = this.origin === null ? this.#onBack : null;
+    this.close();
+    onBack?.();
   }
 }
 

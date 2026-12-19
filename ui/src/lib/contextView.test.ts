@@ -6,7 +6,9 @@ import {
   fileOf,
   kindOf,
   nextSort,
+  onDemand,
   sectionOf,
+  sectionsOf,
   shareText,
   sortedRows,
   textOf,
@@ -69,6 +71,30 @@ describe('contextView, the tables', () => {
     expect(sectionOf(category('MCP tools (deferred)'), [memory, mcp])).toBe(mcp);
     expect(sectionOf(category('Memory files'), [memory, mcp])).toBe(memory);
     expect(sectionOf(category('Messages'), [memory, mcp])).toBeNull();
+  });
+
+  it("adds the session's own tools as a section, without those of MCP servers (KI12)", () => {
+    const category = (name: string) => ({ name, tokens: 1, permille: 1 });
+    const usage = {
+      model: null,
+      tokens: 1,
+      limit: 2,
+      categories: [category('System tools (deferred)'), category('MCP tools (deferred)')],
+      sections: [mcp],
+      tools: ['Bash', 'mcp__eins__a', 'Read'],
+    };
+
+    const sections = sectionsOf(usage);
+
+    expect(sections[1]).toEqual({
+      title: 'System tools',
+      columns: ['Tool'],
+      rows: [['Bash'], ['Read']],
+    });
+    expect(sectionOf(category('System tools (deferred)'), sections)).toBe(sections[1]);
+    expect(onDemand(mcp, usage.categories)).toBe(true);
+    expect(onDemand(mcp, [category('MCP tools')])).toBe(false);
+    expect(sectionsOf({ ...usage, tools: [] })).toEqual([mcp]);
   });
 
   it('sorts by tokens, the most first, then the other way, then as Claude Code had it', () => {

@@ -857,9 +857,9 @@
               aside={views.view !== 'conversation'}
               {dictation}
               bashChanges={bashChanges.on}
-              onOpenFile={(path, place, pdfFile) =>
+              onOpenFile={(path, place, pdfFile, options) =>
                 void (pdfFile === undefined
-                  ? file.open(path, session.projectPath, place)
+                  ? file.open(path, session.projectPath, place, options)
                   : file.openWithFile(path, session.projectPath, pdfFile))}
             />
             {#if views.view !== 'conversation'}

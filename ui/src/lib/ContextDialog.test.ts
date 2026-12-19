@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ContextError, ContextUsage } from './bridge';
 import { createExampleBridge } from './bridge';
 import ContextDialog from './ContextDialog.svelte';
+import { ContextKept } from './contextKept.svelte';
 import { createTranslate } from './i18n';
 
 const shell = await createExampleBridge().loadAppShell();
@@ -16,6 +17,7 @@ const USAGE: ContextUsage = {
     { name: 'Messages', tokens: 49_400, permille: 124 },
     { name: 'Free space', tokens: 288_700, permille: 722 },
   ],
+  tools: ['Bash', 'Read', 'mcp__atlassian__search'],
   sections: [
     {
       title: 'Memory Files',
@@ -68,6 +70,26 @@ describe('ContextDialog', () => {
     expect(onOpenFile).toHaveBeenCalledWith('/home/me/.claude/CLAUDE.md');
   });
 
+  it('comes again as it was left, without asking anew (KF3)', async () => {
+    const kept = new ContextKept();
+    const load = vi.fn(async () => ({
+      ...USAGE,
+      categories: [{ name: 'Memory files', tokens: 1200, permille: 3 }],
+    }));
+    const props = { load, locale: 'de' as const, t, onClose: vi.fn(), kept };
+    const first = render(ContextDialog, { props });
+    await fireEvent.click(
+      await screen.findByRole('button', { name: t('context.category.memory_files') }),
+    );
+    first.unmount();
+
+    render(ContextDialog, { props });
+
+    expect(screen.getByText('/home/me/.claude/CLAUDE.md')).toBeTruthy();
+    expect(kept.opened.has('Memory Files')).toBe(true);
+    expect(load).toHaveBeenCalledOnce();
+  });
+
   it('says that a session without a message has no context yet', async () => {
     const none: ContextError = { kind: 'noConversation' };
     show(async () => {
@@ -75,6 +97,28 @@ describe('ContextDialog', () => {
     });
 
     expect(await screen.findByText(t('context.no_conversation'))).toBeTruthy();
+  });
+
+  it('lists the tools by name and says what the system prompt holds (KI12, KI13)', async () => {
+    show(async () => ({
+      ...USAGE,
+      categories: [
+        { name: 'System prompt', tokens: 2700, permille: 7 },
+        { name: 'System tools (deferred)', tokens: 13_800, permille: 34 },
+      ],
+    }));
+
+    await fireEvent.click(
+      await screen.findByRole('button', { name: t('context.category.system_prompt') }),
+    );
+    expect(screen.getByText(t('context.system_prompt'))).toBeTruthy();
+
+    await fireEvent.click(
+      screen.getByRole('button', { name: t('context.category.system_tools_deferred') }),
+    );
+    expect(screen.getByText('Bash')).toBeTruthy();
+    expect(screen.queryByText('mcp__atlassian__search')).toBeNull();
+    expect(screen.getByText(t('context.tools_deferred', { tokens: '13,8k' }))).toBeTruthy();
   });
 
   it('names why Claude Code could not be asked, and asks again on request', async () => {

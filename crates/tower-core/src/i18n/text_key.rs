@@ -1842,6 +1842,12 @@ pub enum TextKey {
     /// Takes `{path}`.
     #[serde(rename = "context.open_file")]
     ContextOpenFile,
+    #[serde(rename = "context.on_demand")]
+    ContextOnDemand,
+    #[serde(rename = "context.tools_deferred")]
+    ContextToolsDeferred,
+    #[serde(rename = "context.system_prompt")]
+    ContextSystemPrompt,
     #[serde(rename = "context.column.tool")]
     ContextColumnTool,
     #[serde(rename = "context.column.server")]
@@ -2413,7 +2419,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1077] = [
+    pub const ALL: [TextKey; 1080] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3230,6 +3236,9 @@ impl TextKey {
         TextKey::ContextLoading,
         TextKey::ContextShowSection,
         TextKey::ContextOpenFile,
+        TextKey::ContextOnDemand,
+        TextKey::ContextToolsDeferred,
+        TextKey::ContextSystemPrompt,
         TextKey::ContextColumnTool,
         TextKey::ContextColumnServer,
         TextKey::ContextColumnType,
@@ -4315,6 +4324,9 @@ impl TextKey {
             TextKey::ContextLoading => "context.loading",
             TextKey::ContextShowSection => "context.show_section",
             TextKey::ContextOpenFile => "context.open_file",
+            TextKey::ContextOnDemand => "context.on_demand",
+            TextKey::ContextToolsDeferred => "context.tools_deferred",
+            TextKey::ContextSystemPrompt => "context.system_prompt",
             TextKey::ContextColumnTool => "context.column.tool",
             TextKey::ContextColumnServer => "context.column.server",
             TextKey::ContextColumnType => "context.column.type",

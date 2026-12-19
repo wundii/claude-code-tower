@@ -1,18 +1,22 @@
 <script lang="ts">
   // What fills the context of a session (spec 0040), as Claude Code tells it with `/context`:
   // a bar by category, the categories with their tokens, and the tables of what lies in them.
-  // Every opening asks anew; "Neu laden" asks again.
+  // A new opening asks anew, one with what was kept shows that; "Neu laden" asks again.
   import { tick } from 'svelte';
-  import { SvelteSet } from 'svelte/reactivity';
   import type { ContextError, ContextSection, ContextUsage, Locale } from './bridge';
+  import { ContextKept } from './contextKept.svelte';
   import {
     byServer,
+    categoryTokens,
     cellText,
     coloursOf,
     fileOf,
     kindOf,
     nextSort,
+    onDemand,
     sectionOf,
+    sectionsOf,
+    TOOLS_SECTION,
     shareText,
     sortedRows,
     textOf,
@@ -30,6 +34,7 @@
     onClose,
     onOpenFile = () => {},
     skillFile = () => null,
+    kept = new ContextKept(),
   }: {
     /** Asks Claude Code; rejects with a `ContextError`. */
     load: () => Promise<ContextUsage>;
@@ -40,14 +45,13 @@
     onOpenFile?: (path: string) => void;
     /** The file of a skill by its name, as the session's commands know it. */
     skillFile?: (name: string) => string | null;
+    /** What is shown and how the user left it; one already answered is not asked again. */
+    kept?: ContextKept;
   } = $props();
 
-  /** The sections the user opened, by their title; they stay open over "Neu laden". */
-  const opened = new SvelteSet<string>();
-  /** The groups of a table that are unfolded, as `section/group`. */
-  const unfolded = new SvelteSet<string>();
-  /** How each table is sorted, by the title of its section. */
-  let sorts = $state<Record<string, TableSort | null>>({});
+  // The kept state belongs to one opening of the dialog and does not change within it.
+  // svelte-ignore state_referenced_locally
+  const { opened, unfolded } = kept;
 
   function toggled(title: string, open: boolean) {
     if (open) opened.add(title);
@@ -86,28 +90,35 @@
   const columnName = (column: string) =>
     column in COLUMN_TEXT ? t(COLUMN_TEXT[column as keyof typeof COLUMN_TEXT]) : column;
 
-  type State =
-    | { kind: 'loading' }
-    | { kind: 'shown'; usage: ContextUsage }
-    | { kind: 'failed'; error: ContextError | null };
-
-  let shown = $state<State>({ kind: 'loading' });
+  const shown = $derived(kept.shown);
   let asked = 0;
 
   async function ask() {
     const mine = ++asked;
-    shown = { kind: 'loading' };
+    kept.shown = { kind: 'loading' };
     try {
-      const usage = await load();
-      if (mine === asked) shown = { kind: 'shown', usage };
+      const usage: ContextUsage = await load();
+      if (mine === asked) kept.shown = { kind: 'shown', usage };
     } catch (error) {
       if (mine !== asked) return;
       const known = typeof error === 'object' && error !== null && 'kind' in error;
-      shown = { kind: 'failed', error: known ? (error as ContextError) : null };
+      kept.shown = { kind: 'failed', error: known ? (error as ContextError) : null };
     }
   }
 
-  void ask();
+  // svelte-ignore state_referenced_locally
+  if (kept.shown.kind !== 'shown') void ask();
+
+  /** Back from a file, the content stands where the user left it. */
+  function keepScroll(node: HTMLElement) {
+    node.scrollTop = kept.scrollTop;
+    const onScroll = () => (kept.scrollTop = node.scrollTop);
+    node.addEventListener('scroll', onScroll);
+    return () => node.removeEventListener('scroll', onScroll);
+  }
+
+  /** The section Tower adds about the system prompt, under the name of its category. */
+  const SYSTEM_PROMPT = 'System prompt';
 
   const name = (raw: string) => {
     const key = textOf(raw);
@@ -154,7 +165,7 @@
     </button>
   {/snippet}
 
-  <div class="context">
+  <div class="context" {@attach keepScroll}>
     {#if shown.kind === 'loading'}
       <!-- Stand-ins in the shape of what comes: the line, the bar, the categories and the
            sections, with the light that runs over every placeholder in Tower. -->
@@ -218,12 +229,27 @@
         {/each}
       </div>
 
+      {@const sections = sectionsOf(usage)}
+      {@const deferredTools = categoryTokens(
+        usage.categories,
+        'context.category.system_tools_deferred',
+      )}
       <ul class="categories">
         {#each usage.categories as category, index (category.name)}
-          {@const section = sectionOf(category, usage.sections)}
+          {@const section = sectionOf(category, sections)}
           <li class={kindOf(category)}>
             <span class="dot" style:background={colours[index]} aria-hidden="true"></span>
-            {#if section}
+            {#if textOf(category.name) === 'context.category.system_prompt'}
+              <!-- What the system prompt holds, since its words are not to be had (KI13). -->
+              <button
+                type="button"
+                class="name link"
+                title={t('context.show_section', { name: name(category.name) })}
+                onclick={() => reveal(SYSTEM_PROMPT)}
+              >
+                {name(category.name)}
+              </button>
+            {:else if section}
               <!-- A category whose content is listed below opens its table (KI6). -->
               <button
                 type="button"
@@ -242,8 +268,20 @@
         {/each}
       </ul>
 
-      {#each usage.sections as section (section.title)}
-        {@const sort = sorts[section.title] ?? null}
+      {#if usage.categories.some((category) => textOf(category.name) === 'context.category.system_prompt')}
+        <details
+          class="section"
+          data-section={SYSTEM_PROMPT}
+          open={opened.has(SYSTEM_PROMPT)}
+          ontoggle={(event) => toggled(SYSTEM_PROMPT, event.currentTarget.open)}
+        >
+          <summary>{name(SYSTEM_PROMPT)}</summary>
+          <p class="note">{t('context.system_prompt')}</p>
+        </details>
+      {/if}
+
+      {#each sections as section (section.title)}
+        {@const sort = kept.sorts[section.title] ?? null}
         {@const rows = sortedRows(section, sort)}
         {@const groups = byServer(section, rows)}
         <!-- Grouped by server, the column of the server says nothing new. -->
@@ -257,7 +295,16 @@
           <summary>
             {name(section.title)}
             <span class="count">· {section.rows.length}</span>
+            {#if onDemand(section, usage.categories)}
+              <span class="badge">{t('context.on_demand')}</span>
+            {/if}
           </summary>
+          {#if section.title === TOOLS_SECTION && deferredTools > 0}
+            <!-- Which of them wait for their use, Claude Code does not say (KI12). -->
+            <p class="note">
+              {t('context.tools_deferred', { tokens: tokenText(deferredTools, locale) })}
+            </p>
+          {/if}
           <table>
             <thead>
               <tr>
@@ -267,7 +314,7 @@
                       <!-- A click sorts by the column, a second turns it, a third goes back (KI7). -->
                       <button
                         type="button"
-                        onclick={() => (sorts[section.title] = nextSort(sort, index, column))}
+                        onclick={() => (kept.sorts[section.title] = nextSort(sort, index, column))}
                       >
                         {columnName(column)}
                         {#if sort?.column === index}<span aria-hidden="true">
@@ -453,6 +500,23 @@
   .section .count {
     font-weight: 400;
     color: var(--color-text-faint);
+  }
+
+  .section .badge {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 0.85em;
+    font-weight: 400;
+    color: var(--color-text-muted);
+    background: color-mix(in srgb, var(--color-brand-secondary) 18%, transparent);
+  }
+
+  .note {
+    margin: 6px 0 8px;
+    font-size: 0.92em;
+    line-height: 1.45;
+    color: var(--color-text-muted);
   }
 
   table {
