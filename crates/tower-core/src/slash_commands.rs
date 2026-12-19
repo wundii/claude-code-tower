@@ -55,6 +55,10 @@ pub struct SlashCommand {
     /// levels of `effort`.
     #[serde(default)]
     pub arguments: Vec<String>,
+    /// The file that defines it, e.g. a skill's `SKILL.md`, so that it can be looked at
+    /// (spec 0040). `None` for Claude Code's own commands.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
 }
 
 /// What the start of a process says about its commands.
@@ -128,12 +132,19 @@ pub fn described(
         .chain(&unnamed)
         // Claude Code lists a few commands that are only for itself.
         .filter(|name| !name.starts_with("__"))
-        .map(|name| SlashCommand {
+        .map(|name| {
+            let found = files_of(file_system, claude_folder, project, named, name)
+                .into_iter()
+                .find_map(|file| {
+                    let head = file_system.read_start(&file, HEAD_BYTES).ok()?;
+                    Some((file, head))
+                });
+            (name, found)
+        })
+        .map(|(name, found)| SlashCommand {
             name: name.clone(),
-            description: files_of(claude_folder, project, named, name)
-                .iter()
-                .find_map(|file| file_system.read_start(file, HEAD_BYTES).ok())
-                .and_then(|head| description(&head)),
+            description: found.as_ref().and_then(|(_, head)| description(head)),
+            file: found.map(|(file, _)| file.to_string_lossy().into_owned()),
             skill: named.skills.contains(name),
             terminal: named.terminal_only.contains(name)
                 || NEED_A_TERMINAL.contains(&name.as_str()),
@@ -156,6 +167,7 @@ fn arguments_of(name: &str) -> Vec<String> {
 
 /// Where the file of a command can lie, the most specific place first.
 fn files_of(
+    file_system: &dyn FileSystem,
     claude_folder: &Path,
     project: &Path,
     named: &NamedCommands,
@@ -179,6 +191,15 @@ fn files_of(
 
     let mut files = in_folder(&project.join(".claude"), name).to_vec();
     files.extend(in_folder(claude_folder, name));
+    // Skills of claude.ai lie in a folder per sync (seen 2026-12-19: `skills/synced/<id>/`).
+    let synced = claude_folder.join("skills").join("synced");
+    if let Ok(entries) = file_system.list_folder(&synced) {
+        files.extend(
+            entries
+                .into_iter()
+                .map(|entry| synced.join(entry.name).join(name).join("SKILL.md")),
+        );
+    }
     files
 }
 
@@ -365,6 +386,31 @@ mod tests {
             find(&commands, "review").description.as_deref(),
             Some("Reviews a change")
         );
+    }
+
+    #[test]
+    fn knows_the_file_of_a_skill_also_of_one_synced_from_claude_ai() {
+        let files = MemoryFileSystem::new();
+        files.add_file(
+            "/plugins/esdb/1.0.0/skills/ping/SKILL.md",
+            &skill("Pings the store"),
+        );
+        files.add_file(
+            "/home/me/.claude/skills/synced/abc/review/SKILL.md",
+            &skill("Reviews"),
+        );
+
+        let commands = all(&files);
+
+        assert_eq!(
+            find(&commands, "esdb:ping").file.as_deref(),
+            Some("/plugins/esdb/1.0.0/skills/ping/SKILL.md")
+        );
+        assert_eq!(
+            find(&commands, "review").file.as_deref(),
+            Some("/home/me/.claude/skills/synced/abc/review/SKILL.md")
+        );
+        assert_eq!(find(&commands, "compact").file, None);
     }
 
     #[test]

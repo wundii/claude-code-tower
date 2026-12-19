@@ -151,6 +151,8 @@ export const commands = {
 	 *  known about the account after that.
 	 */
 	refreshUsage: (account: string, options?: InvokeOptions) => __TAURI_INVOKE<AccountUsage_Serialize>("refresh_usage", { account }, options),
+	/**  What fills the context of a session, as Claude Code tells it with `/context` (spec 0040). */
+	sessionContext: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<ContextUsage_Serialize>("session_context", { sessionId }, options),
 	/**  How much memory Tower uses right now, in megabytes. `None` if the system does not say. */
 	loadMemory: (options?: InvokeOptions) => __TAURI_INVOKE<number | null>("load_memory", undefined, options),
 	/**  A file's text for looking at it. A relative path is taken from the project folder. */
@@ -831,6 +833,75 @@ export type CommitFile_Serialize = {
 	/**  How many lines came and went; `None` if the file is no text. */
 	added: number | null,
 	removed: number | null,
+};
+
+/**  One category of the context, e.g. the system prompt or the messages. */
+export type ContextCategory = {
+	/**  As Claude Code names it, e.g. `System prompt`. */
+	name: string,
+	tokens: number,
+	/**  Its share of the whole context, in tenths of a percent. */
+	permille: number,
+};
+
+/**  Why the context of a session could not be told. */
+export type ContextError = 
+/**  Tower has no such session. */
+{ kind: "unknownSession" } | 
+/**  The session has no transcript yet: Claude Code does not know it. */
+{ kind: "noConversation" } | 
+/**  Claude Code could not be started or did not answer in time. */
+{ kind: "notAsked"; reason: string } | 
+/**  The answer of Claude Code is not one Tower can read. */
+{ kind: "notUnderstood" };
+
+/**  A section of the answer with its table. */
+export type ContextSection = {
+	/**  As Claude Code names it, e.g. `Memory Files`. */
+	title: string,
+	columns: string[],
+	/**
+	 *  The cells of each row. A column named `Tokens` holds whole numbers (`1200`), with `~`
+	 *  in front where Claude Code only guesses.
+	 */
+	rows: string[][],
+};
+
+/**  What fills the context of a session. */
+export type ContextUsage = ContextUsage_Serialize | ContextUsage_Deserialize;
+
+/**  What fills the context of a session. */
+export type ContextUsage_Deserialize = {
+	/**  The model as Claude Code names it, e.g. `claude-opus-5-5`. */
+	model?: string | null,
+	/**  The tokens in use. */
+	tokens: number,
+	/**  The tokens the context holds at most. */
+	limit: number,
+	/**
+	 *  The categories in Claude Code's order, free space and the buffer for compacting among
+	 *  them.
+	 */
+	categories: ContextCategory[],
+	/**  The sections after the categories, e.g. „MCP Tools“, each with its table. */
+	sections: ContextSection[],
+};
+
+/**  What fills the context of a session. */
+export type ContextUsage_Serialize = {
+	/**  The model as Claude Code names it, e.g. `claude-opus-5-5`. */
+	model: string | null,
+	/**  The tokens in use. */
+	tokens: number,
+	/**  The tokens the context holds at most. */
+	limit: number,
+	/**
+	 *  The categories in Claude Code's order, free space and the buffer for compacting among
+	 *  them.
+	 */
+	categories: ContextCategory[],
+	/**  The sections after the categories, e.g. „MCP Tools“, each with its table. */
+	sections: ContextSection[],
 };
 
 /**  A part of a conversation that changed: the entries from `from` on are now these. */
@@ -3518,6 +3589,11 @@ export type SlashCommand_Deserialize = {
 	 *  levels of `effort`.
 	 */
 	arguments?: string[],
+	/**
+	 *  The file that defines it, e.g. a skill's `SKILL.md`, so that it can be looked at
+	 *  (spec 0040). `None` for Claude Code's own commands.
+	 */
+	file?: string | null,
 };
 
 /**  One command, as the UI offers it. */
@@ -3535,6 +3611,11 @@ export type SlashCommand_Serialize = {
 	 *  levels of `effort`.
 	 */
 	arguments: string[],
+	/**
+	 *  The file that defines it, e.g. a skill's `SKILL.md`, so that it can be looked at
+	 *  (spec 0040). `None` for Claude Code's own commands.
+	 */
+	file?: string,
 };
 
 /**  A file that was downloaded or made, or several alike that one step made (QD5). */
@@ -4163,7 +4244,13 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "workflow.calls" | 
 /**  Takes `{count}`, already written short (`12,4k`). */
-"workflow.tokens" | 
+"workflow.tokens" | "context.title" | "context.open" | 
+/**  Takes `{used}`, `{limit}` and `{percent}`. */
+"context.tokens" | "context.reload" | "context.loading" | 
+/**  Takes `{name}`. */
+"context.show_section" | 
+/**  Takes `{path}`. */
+"context.open_file" | "context.column.tool" | "context.column.server" | "context.column.type" | "context.column.path" | "context.column.skill" | "context.column.source" | "context.column.tokens" | "context.no_conversation" | "context.failed" | "context.category.system_prompt" | "context.category.system_tools" | "context.category.system_tools_deferred" | "context.category.mcp_tools" | "context.category.mcp_tools_deferred" | "context.category.mcp_instructions" | "context.category.custom_agents" | "context.category.memory_files" | "context.category.skills" | "context.category.messages" | "context.category.free_space" | "context.category.autocompact_buffer" | 
 /**  Takes `{count}`. */
 "workflow.more" | "workflow.expand" | "workflow.collapse" | "workflow.stop" | "workflow.agents" | "workflow.status.running" | "workflow.status.completed" | "workflow.status.failed" | "workflow.status.stopped" | "workflow.agent.waiting" | "workflow.agent.done" | "workflow.agent.failed" | "workflow.agent.stopped" | 
 /**  Takes `{label}`. */

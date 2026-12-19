@@ -45,6 +45,7 @@ impl Core {
             folder: self.data_folder.clone(),
             config_folder: self.accounts.config_folder(account),
             command: USAGE_COMMAND.to_string(),
+            resume: None,
         };
         let answer = self
             .claude
@@ -168,6 +169,7 @@ mod tests {
                 folder: PathBuf::from("/home/me/.config/tower"),
                 config_folder: None,
                 command: "/usage".to_string(),
+                resume: None,
             }]
         );
         assert_eq!(started.claude.launches(), []);

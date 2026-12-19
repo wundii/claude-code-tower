@@ -291,6 +291,7 @@ fn the_real_claude_code_answers_the_usage_command_with_limits_tower_can_read() {
         folder: project.folder.clone(),
         config_folder: None,
         command: "/usage".to_string(),
+        resume: None,
     };
     let since_1970 = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)

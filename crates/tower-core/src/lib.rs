@@ -12,6 +12,7 @@ pub mod claude_process;
 pub mod claude_question;
 pub mod claude_stream;
 pub mod composer;
+pub mod context_usage;
 pub mod conversation;
 pub mod dictation;
 pub mod environment;

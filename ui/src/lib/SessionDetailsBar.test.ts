@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/svelte';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge, type SessionDetails } from './bridge';
 import { createTranslate } from './i18n';
 import SessionDetailsBar from './SessionDetailsBar.svelte';
@@ -32,6 +32,22 @@ describe('SessionDetailsBar', () => {
     show({ contextTokens: 50_000, contextWindow: 200_000 });
 
     expect(screen.getByText(t('console.details.context', { percent: '25' }))).toBeTruthy();
+  });
+
+  it('opens what fills the context on a click, if it can', async () => {
+    const onContext = vi.fn();
+    render(SessionDetailsBar, {
+      props: {
+        details: { ...unknown, contextTokens: 50_000, contextWindow: 200_000 },
+        locale: shell.locale,
+        t,
+        onContext,
+      },
+    });
+
+    await fireEvent.click(screen.getByRole('button', { name: /25/ }));
+
+    expect(onContext).toHaveBeenCalledOnce();
   });
 
   it('warns when the context is nearly full', () => {

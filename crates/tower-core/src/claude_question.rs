@@ -20,6 +20,10 @@ pub struct Question {
     pub config_folder: Option<PathBuf>,
     /// A command Claude Code answers by itself, without its model, e.g. `/usage`.
     pub command: String,
+    /// The session the command is about, e.g. for `/context` (spec 0040). Claude Code then
+    /// loads it as it is, with the user's plugins and MCP servers, so that the answer is the
+    /// session's; it writes nothing to its transcript.
+    pub resume: Option<String>,
 }
 
 /// Longer than this no answer takes; `/usage` comes within a few seconds. A process that
@@ -27,16 +31,20 @@ pub struct Question {
 const ANSWER_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// The arguments that make Claude Code answer one command and end.
-fn arguments(command: &str) -> [&str; 4] {
-    [
+fn arguments<'a>(command: &'a str, resume: Option<&'a str>) -> Vec<&'a str> {
+    let mut arguments = vec![
         "-p",
         command,
         // No transcript is written, so the question is no session that could be taken up.
         "--no-session-persistence",
+    ];
+    match resume {
+        Some(session) => arguments.extend(["--resume", session]),
         // Without the user's hooks, plugins and MCP servers: they have nothing to do with
         // the question and would only make it slow. The sign-in works as always.
-        "--safe-mode",
-    ]
+        None => arguments.push("--safe-mode"),
+    }
+    arguments
 }
 
 /// Starts `claude` from the `PATH` with the question and waits for what it prints.
@@ -54,7 +62,7 @@ pub fn ask(question: &Question) -> io::Result<String> {
     }
 
     let mut child = command
-        .args(arguments(&question.command))
+        .args(arguments(&question.command, question.resume.as_deref()))
         .current_dir(&question.folder)
         // Claude Code waits some seconds for input that is still open.
         .stdin(Stdio::null())
@@ -102,8 +110,22 @@ mod tests {
     #[test]
     fn the_command_is_asked_in_print_mode_without_a_session_and_without_customizations() {
         assert_eq!(
-            arguments("/usage"),
+            arguments("/usage", None),
             ["-p", "/usage", "--no-session-persistence", "--safe-mode"]
+        );
+    }
+
+    #[test]
+    fn a_command_about_a_session_loads_it_with_everything_it_has() {
+        assert_eq!(
+            arguments("/context", Some("s1")),
+            [
+                "-p",
+                "/context",
+                "--no-session-persistence",
+                "--resume",
+                "s1"
+            ]
         );
     }
 }

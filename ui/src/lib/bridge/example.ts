@@ -21,6 +21,8 @@ import type {
   TimelineEntry,
   AccountUsage,
   UsageError,
+  ContextError,
+  ContextUsage,
   Stash,
   PluginCheck,
   UpdateState,
@@ -232,6 +234,54 @@ function exampleAgentCalls(from: number): Entry[] {
     call('icons', 'Ungenutzte Icons aufspüren', 'failed', [['Bash', 'rg -l icon- ui/src']], 3_150),
   ];
 }
+
+/** What fills the context of a session in the example (spec 0040), shortened from a real one. */
+const EXAMPLE_CONTEXT: ContextUsage = {
+  model: 'claude-opus-5-5',
+  tokens: 78_300,
+  limit: 400_000,
+  categories: [
+    { name: 'System prompt', tokens: 2_700, permille: 7 },
+    { name: 'System tools', tokens: 11_200, permille: 28 },
+    { name: 'MCP tools', tokens: 684, permille: 2 },
+    { name: 'MCP server instructions', tokens: 2_200, permille: 5 },
+    { name: 'Memory files', tokens: 2_100, permille: 5 },
+    { name: 'Skills', tokens: 10_000, permille: 25 },
+    { name: 'Messages', tokens: 49_400, permille: 124 },
+    { name: 'Free space', tokens: 288_700, permille: 722 },
+    { name: 'Autocompact buffer', tokens: 33_000, permille: 83 },
+  ],
+  sections: [
+    {
+      title: 'MCP Tools',
+      columns: ['Tool', 'Server', 'Tokens'],
+      rows: [
+        ['mcp__atlassian__search', 'atlassian', '507'],
+        ['mcp__atlassian__getJiraIssue', 'atlassian', '2300'],
+        ['mcp__claude_ai_Google_Drive__search_files', 'claude_ai_Google_Drive', '2300'],
+        ['mcp__claude_ai_Google_Drive__read_file_content', 'claude_ai_Google_Drive', '993'],
+        ['mcp__atlassian__editJiraIssue', 'atlassian', '2900'],
+      ],
+    },
+    {
+      title: 'Memory Files',
+      columns: ['Type', 'Path', 'Tokens'],
+      rows: [
+        ['User', '/home/beispiel/.claude/CLAUDE.md', '280'],
+        ['Project', '/home/beispiel/Projekte/claude-code-tower/CLAUDE.md', '1200'],
+      ],
+    },
+    {
+      title: 'Skills',
+      columns: ['Skill', 'Source', 'Tokens'],
+      rows: [
+        ['review-pr', 'User', '~90'],
+        ['esdb:ping', 'Plugin (esdb)', '~50'],
+        ['pdf', 'claude.ai sync', '~150'],
+      ],
+    },
+  ],
+};
 
 /** A message after which much goes on in the background in the example (spec 0033). */
 export const EXAMPLE_BACKGROUND_REQUEST = 'Lass einiges im Hintergrund laufen';
@@ -1122,6 +1172,17 @@ export function createExampleBridge(
       const usage = exampleSessions.usage as AccountUsage[];
       const own = usage.find((known) => known.account === account);
       return own ?? { ...usage[0]!, account };
+    },
+
+    // The example asks nobody: a moment later a fixed answer is there. A session without a
+    // message has none.
+    sessionContext: async (sessionId) => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const session = sessions.find((known) => known.id === sessionId);
+      if (!session) throw { kind: 'unknownSession' } satisfies ContextError;
+      if (sessionId.startsWith('beispiel-neu-'))
+        throw { kind: 'noConversation' } satisfies ContextError;
+      return EXAMPLE_CONTEXT;
     },
 
     // The example is no Tower: a fixed number stands in.

@@ -522,21 +522,24 @@
       "description": "Prüft einen Pull Request auf Fehler und Stil",
       "skill": true,
       "terminal": false,
-      "arguments": []
+      "arguments": [],
+      "file": "/home/beispiel/.claude/skills/review-pr/SKILL.md"
     },
     {
       "name": "release-notes",
       "description": "Schreibt die Release Notes aus den Commits seit dem letzten Tag",
       "skill": true,
       "terminal": false,
-      "arguments": []
+      "arguments": [],
+      "file": "/home/beispiel/Projekte/claude-code-tower/.claude/skills/release-notes/SKILL.md"
     },
     {
       "name": "esdb:ping",
       "description": "Prüft, ob die EventSourcingDB erreichbar ist",
       "skill": true,
       "terminal": false,
-      "arguments": []
+      "arguments": [],
+      "file": "/home/beispiel/.claude/plugins/esdb/skills/ping/SKILL.md"
     },
     {
       "name": "agents",

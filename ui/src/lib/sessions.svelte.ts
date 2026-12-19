@@ -5,6 +5,7 @@
 import type {
   SlashCommand,
   Bridge,
+  ContextUsage,
   ConversationChange,
   Entry,
   FileView,
@@ -172,6 +173,16 @@ export class SessionsState {
     const ids = this.toolCallIds;
     const next = ids[ids.indexOf(this.toolCallId ?? '') + step];
     if (this.toolCallId !== null && next !== undefined) this.showToolCall(next);
+  }
+
+  /**
+   * What fills the context of the selected session (spec 0040). Rejects with a
+   * `ContextError` if Claude Code cannot tell it.
+   */
+  async loadContext(): Promise<ContextUsage> {
+    if (this.selectedId === null) throw { kind: 'unknownSession' };
+
+    return this.#bridge.sessionContext(this.selectedId);
   }
 
   /** Everything about a tool call of the selected session, or `null` if it is not known. */

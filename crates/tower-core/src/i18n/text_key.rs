@@ -1825,6 +1825,65 @@ pub enum TextKey {
     /// Takes `{count}`, already written short (`12,4k`).
     #[serde(rename = "workflow.tokens")]
     WorkflowTokens,
+    #[serde(rename = "context.title")]
+    ContextTitle,
+    #[serde(rename = "context.open")]
+    ContextOpen,
+    /// Takes `{used}`, `{limit}` and `{percent}`.
+    #[serde(rename = "context.tokens")]
+    ContextTokens,
+    #[serde(rename = "context.reload")]
+    ContextReload,
+    #[serde(rename = "context.loading")]
+    ContextLoading,
+    /// Takes `{name}`.
+    #[serde(rename = "context.show_section")]
+    ContextShowSection,
+    /// Takes `{path}`.
+    #[serde(rename = "context.open_file")]
+    ContextOpenFile,
+    #[serde(rename = "context.column.tool")]
+    ContextColumnTool,
+    #[serde(rename = "context.column.server")]
+    ContextColumnServer,
+    #[serde(rename = "context.column.type")]
+    ContextColumnType,
+    #[serde(rename = "context.column.path")]
+    ContextColumnPath,
+    #[serde(rename = "context.column.skill")]
+    ContextColumnSkill,
+    #[serde(rename = "context.column.source")]
+    ContextColumnSource,
+    #[serde(rename = "context.column.tokens")]
+    ContextColumnTokens,
+    #[serde(rename = "context.no_conversation")]
+    ContextNoConversation,
+    #[serde(rename = "context.failed")]
+    ContextFailed,
+    #[serde(rename = "context.category.system_prompt")]
+    ContextCategorySystemPrompt,
+    #[serde(rename = "context.category.system_tools")]
+    ContextCategorySystemTools,
+    #[serde(rename = "context.category.system_tools_deferred")]
+    ContextCategorySystemToolsDeferred,
+    #[serde(rename = "context.category.mcp_tools")]
+    ContextCategoryMcpTools,
+    #[serde(rename = "context.category.mcp_tools_deferred")]
+    ContextCategoryMcpToolsDeferred,
+    #[serde(rename = "context.category.mcp_instructions")]
+    ContextCategoryMcpInstructions,
+    #[serde(rename = "context.category.custom_agents")]
+    ContextCategoryCustomAgents,
+    #[serde(rename = "context.category.memory_files")]
+    ContextCategoryMemoryFiles,
+    #[serde(rename = "context.category.skills")]
+    ContextCategorySkills,
+    #[serde(rename = "context.category.messages")]
+    ContextCategoryMessages,
+    #[serde(rename = "context.category.free_space")]
+    ContextCategoryFreeSpace,
+    #[serde(rename = "context.category.autocompact_buffer")]
+    ContextCategoryAutocompactBuffer,
     /// Takes `{count}`.
     #[serde(rename = "workflow.more")]
     WorkflowMore,
@@ -2354,7 +2413,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1049] = [
+    pub const ALL: [TextKey; 1077] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3164,6 +3223,34 @@ impl TextKey {
         TextKey::WorkflowPhase,
         TextKey::WorkflowCalls,
         TextKey::WorkflowTokens,
+        TextKey::ContextTitle,
+        TextKey::ContextOpen,
+        TextKey::ContextTokens,
+        TextKey::ContextReload,
+        TextKey::ContextLoading,
+        TextKey::ContextShowSection,
+        TextKey::ContextOpenFile,
+        TextKey::ContextColumnTool,
+        TextKey::ContextColumnServer,
+        TextKey::ContextColumnType,
+        TextKey::ContextColumnPath,
+        TextKey::ContextColumnSkill,
+        TextKey::ContextColumnSource,
+        TextKey::ContextColumnTokens,
+        TextKey::ContextNoConversation,
+        TextKey::ContextFailed,
+        TextKey::ContextCategorySystemPrompt,
+        TextKey::ContextCategorySystemTools,
+        TextKey::ContextCategorySystemToolsDeferred,
+        TextKey::ContextCategoryMcpTools,
+        TextKey::ContextCategoryMcpToolsDeferred,
+        TextKey::ContextCategoryMcpInstructions,
+        TextKey::ContextCategoryCustomAgents,
+        TextKey::ContextCategoryMemoryFiles,
+        TextKey::ContextCategorySkills,
+        TextKey::ContextCategoryMessages,
+        TextKey::ContextCategoryFreeSpace,
+        TextKey::ContextCategoryAutocompactBuffer,
         TextKey::WorkflowMore,
         TextKey::WorkflowExpand,
         TextKey::WorkflowCollapse,
@@ -4221,6 +4308,34 @@ impl TextKey {
             TextKey::WorkflowPhase => "workflow.phase",
             TextKey::WorkflowCalls => "workflow.calls",
             TextKey::WorkflowTokens => "workflow.tokens",
+            TextKey::ContextTitle => "context.title",
+            TextKey::ContextOpen => "context.open",
+            TextKey::ContextTokens => "context.tokens",
+            TextKey::ContextReload => "context.reload",
+            TextKey::ContextLoading => "context.loading",
+            TextKey::ContextShowSection => "context.show_section",
+            TextKey::ContextOpenFile => "context.open_file",
+            TextKey::ContextColumnTool => "context.column.tool",
+            TextKey::ContextColumnServer => "context.column.server",
+            TextKey::ContextColumnType => "context.column.type",
+            TextKey::ContextColumnPath => "context.column.path",
+            TextKey::ContextColumnSkill => "context.column.skill",
+            TextKey::ContextColumnSource => "context.column.source",
+            TextKey::ContextColumnTokens => "context.column.tokens",
+            TextKey::ContextNoConversation => "context.no_conversation",
+            TextKey::ContextFailed => "context.failed",
+            TextKey::ContextCategorySystemPrompt => "context.category.system_prompt",
+            TextKey::ContextCategorySystemTools => "context.category.system_tools",
+            TextKey::ContextCategorySystemToolsDeferred => "context.category.system_tools_deferred",
+            TextKey::ContextCategoryMcpTools => "context.category.mcp_tools",
+            TextKey::ContextCategoryMcpToolsDeferred => "context.category.mcp_tools_deferred",
+            TextKey::ContextCategoryMcpInstructions => "context.category.mcp_instructions",
+            TextKey::ContextCategoryCustomAgents => "context.category.custom_agents",
+            TextKey::ContextCategoryMemoryFiles => "context.category.memory_files",
+            TextKey::ContextCategorySkills => "context.category.skills",
+            TextKey::ContextCategoryMessages => "context.category.messages",
+            TextKey::ContextCategoryFreeSpace => "context.category.free_space",
+            TextKey::ContextCategoryAutocompactBuffer => "context.category.autocompact_buffer",
             TextKey::WorkflowMore => "workflow.more",
             TextKey::WorkflowExpand => "workflow.expand",
             TextKey::WorkflowCollapse => "workflow.collapse",

@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use specta::Type;
 
 use crate::claude_process::{ClaudeLauncher, ClaudeProcess, Launch, Output};
+use crate::claude_question::Question;
 use crate::claude_stream::{self, BackgroundTask, StreamEvent};
 use crate::composer::{ImageAttachment, MessageImage, Outgoing};
 use crate::conversation::{Conversation, Entry, Notice, Step, ToolOutcome};
@@ -640,6 +641,24 @@ impl Sessions {
         self.shared.persist(&all);
 
         Ok(session)
+    }
+
+    /// How to ask Claude Code about the session as it lies in its transcript, e.g. with
+    /// `/context` (spec 0040): in its folder, with its account. `None` if Tower has no such
+    /// session; `Some(None)` if the session has no transcript yet.
+    pub fn question_about(&self, session_id: &str, command: &str) -> Option<Option<Question>> {
+        let mut all = self.shared.lock();
+        let live = find(&mut all, session_id)?;
+        if !live.has_transcript {
+            return Some(None);
+        }
+
+        Some(Some(Question {
+            folder: live.folder.clone(),
+            config_folder: self.shared.config_folder(live),
+            command: command.to_string(),
+            resume: Some(live.session.id.clone()),
+        }))
     }
 
     /// The commands the session takes when a message starts with `/`. Until its own

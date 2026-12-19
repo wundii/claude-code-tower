@@ -15,6 +15,7 @@ use tower_core::accounts::{Account, AccountError};
 use tower_core::api::AppShell;
 use tower_core::browser::{LinkSettings, LinkSettingsError, LinkSetup};
 use tower_core::composer::{AttachmentError, Outgoing, SendError};
+use tower_core::context_usage::{ContextError, ContextUsage};
 use tower_core::conversation::{Entry, Step};
 use tower_core::dictation::{
     Dictated, DictationError, DictationSetup, ModelError, NotStored, Release, SpeechModel,
@@ -117,6 +118,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             message_image_file,
             load_usage,
             refresh_usage,
+            session_context,
             load_memory,
             load_file,
             load_file_image,
@@ -1360,6 +1362,17 @@ pub fn load_usage(core: State<'_, Core>) -> Vec<AccountUsage> {
 #[specta::specta]
 pub fn refresh_usage(core: State<'_, Core>, account: String) -> Result<AccountUsage, UsageError> {
     core.refresh_usage(&account, now_seconds())
+}
+
+/// What fills the context of a session, as Claude Code tells it with `/context` (spec 0040).
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn session_context(
+    core: State<'_, Core>,
+    session_id: String,
+) -> Result<ContextUsage, ContextError> {
+    core.session_context(&session_id)
 }
 
 /// What time it is, in seconds since 1970 (UTC). A clock that is set before 1970 or after

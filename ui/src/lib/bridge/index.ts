@@ -50,6 +50,7 @@ import type {
   ApproveResult,
   ForgeUser,
   AccountUsage,
+  ContextUsage,
   AppShell,
   ConversationChange,
   Entry,
@@ -213,6 +214,10 @@ export type {
   AccountError,
   AccountUsage,
   UsageError,
+  ContextCategory,
+  ContextError,
+  ContextSection,
+  ContextUsage,
   Limit,
   Stash,
   StashContent,
@@ -472,6 +477,11 @@ export interface Bridge {
    * known about the account after that. Rejects with a `UsageError` if that fails.
    */
   refreshUsage(account: string): Promise<AccountUsage>;
+  /**
+   * What fills the context of a session, as Claude Code tells it with `/context` (spec 0040).
+   * Rejects with a `ContextError` if that fails.
+   */
+  sessionContext(sessionId: string): Promise<ContextUsage>;
   /** How much memory Tower uses right now, in megabytes. `null` if the system does not say. */
   loadMemory(): Promise<number | null>;
   /** A file's text for looking at it. A relative path is taken from the project folder. */
@@ -911,6 +921,7 @@ const tauriBridge: Bridge = {
   loadToolPicture: (sessionId, toolId) => commands.loadToolPicture(sessionId, toolId),
   loadUsage: () => commands.loadUsage(),
   refreshUsage: (account) => commands.refreshUsage(account),
+  sessionContext: (sessionId) => commands.sessionContext(sessionId),
   loadMemory: () => commands.loadMemory(),
   loadFile: (path, projectPath) => commands.loadFile(path, projectPath),
   loadFileImage: (path, documentPath) => commands.loadFileImage(path, documentPath),

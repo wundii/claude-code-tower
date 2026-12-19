@@ -17,6 +17,7 @@
     modes = [],
     onCommand = () => {},
     onMode = () => {},
+    onContext,
   }: {
     details: SessionDetails;
     locale: Locale;
@@ -31,6 +32,8 @@
     onMode?: (mode: PermissionMode) => void;
     /** Sends a command to the session, e.g. `/model opus`. */
     onCommand?: (command: string) => void;
+    /** Shows what fills the context (spec 0040). Without it the figure is only text. */
+    onContext?: () => void;
   } = $props();
 
   const percent = $derived(contextPercent(details));
@@ -92,12 +95,27 @@
     <span class="mode">{modeName(details.permissionMode, t)}</span>
   {/if}
   {#if percent !== null}
-    <span class="context" class:high={percent >= CONTEXT_HIGH_PERCENT}>
-      <span class="track" aria-hidden="true">
-        <span class="fill" style:width="{percent}%"></span>
+    {#if onContext}
+      <button
+        type="button"
+        class="context opens"
+        class:high={percent >= CONTEXT_HIGH_PERCENT}
+        title={t('context.open')}
+        onclick={onContext}
+      >
+        <span class="track" aria-hidden="true">
+          <span class="fill" style:width="{percent}%"></span>
+        </span>
+        {t('console.details.context', { percent: `${percent}` })}
+      </button>
+    {:else}
+      <span class="context" class:high={percent >= CONTEXT_HIGH_PERCENT}>
+        <span class="track" aria-hidden="true">
+          <span class="fill" style:width="{percent}%"></span>
+        </span>
+        {t('console.details.context', { percent: `${percent}` })}
       </span>
-      {t('console.details.context', { percent: `${percent}` })}
-    </span>
+    {/if}
     {#if percent >= CONTEXT_HIGH_PERCENT}
       <button
         type="button"
@@ -110,7 +128,15 @@
       </button>
     {/if}
   {:else if tokens !== null}
-    <span class="context">{t('console.details.tokens', { tokens })}</span>
+    {#if onContext}
+      <button type="button" class="context opens" title={t('context.open')} onclick={onContext}>
+        {t('console.details.tokens', { tokens })}
+      </button>
+    {:else}
+      <span class="context">
+        {t('console.details.tokens', { tokens })}
+      </span>
+    {/if}
   {/if}
   {#if cost !== null}
     <!-- Only the amount: the bar has to fit beside the buttons. -->
@@ -155,6 +181,24 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+
+  /* A button that looks like the figure it is: only the pointer and a light behind it say
+     that it opens the context (spec 0040, KO1). */
+  .context.opens {
+    margin: -2px -6px;
+    padding: 2px 6px;
+    border: none;
+    border-radius: 5px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .context.opens:hover,
+  .context.opens:focus-visible {
+    background: var(--color-surface-line);
   }
 
   .track {

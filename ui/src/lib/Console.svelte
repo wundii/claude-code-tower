@@ -43,6 +43,7 @@
   import BackgroundCounter from './BackgroundCounter.svelte';
   import { clearMarks, firstMatchInView, firstPlace, markHits } from './searchMarks';
   import SessionDetailsBar from './SessionDetailsBar.svelte';
+  import ContextDialog from './ContextDialog.svelte';
   import { findMatches, matchWithExcerpt } from './sessionSearch';
   import { SessionSearchState } from './sessionSearch.svelte';
   import SessionSearchBar from './SessionSearchBar.svelte';
@@ -114,6 +115,13 @@
 
   /** The conversation is on its way; a skeleton stands in for it. */
   const awaited = $derived(sessions.conversation.length === 0 && sessions.loadingConversation);
+
+  /** The dialog of what fills the context (spec 0040). Another session closes it. */
+  let contextOpen = $state(false);
+  $effect(() => {
+    void sessions.selectedId;
+    contextOpen = false;
+  });
 
   // The pictures Claude read or wrote. Another session has its own.
   const pictures = $derived.by(() => {
@@ -709,6 +717,20 @@
 
 <svelte:window onkeydown={onWindowKeydown} />
 
+{#if contextOpen && session}
+  <ContextDialog
+    load={() => sessions.loadContext()}
+    {locale}
+    {t}
+    onClose={() => (contextOpen = false)}
+    onOpenFile={(path) => {
+      contextOpen = false;
+      onOpenFile(path);
+    }}
+    skillFile={(name) => sessions.commands.find((command) => command.name === name)?.file ?? null}
+  />
+{/if}
+
 <div class="console">
   {#if session?.state === 'inTerminal'}
     <TerminalView {terminals} sessionId={session.id} {t} />
@@ -1041,6 +1063,11 @@
                 {modes}
                 onCommand={(command) => void run(command)}
                 onMode={(mode) => void sessions.setPermissionMode(mode)}
+                onContext={() => {
+                  contextOpen = true;
+                  // The files of the skills come with the session's commands.
+                  void sessions.loadCommands();
+                }}
               />
             {/if}
             <div class="actions">

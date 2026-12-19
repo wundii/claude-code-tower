@@ -442,6 +442,25 @@ test('the permission mode of a session, with the modes to change to', async ({ p
   );
 });
 
+test('a click on the context shows what fills it (spec 0040)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+
+  await page.getByRole('button', { name: /Kontext 82/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Kontext' });
+  await expect(dialog.getByText('Nachrichten')).toBeVisible();
+  await dialog.getByRole('button', { name: 'MCP-Werkzeuge' }).click();
+  await dialog.getByRole('button', { name: /atlassian/ }).click();
+  await dialog.getByRole('button', { name: 'Memory-Dateien' }).click();
+  await expect(dialog.getByText('/home/beispiel/.claude/CLAUDE.md')).toBeVisible();
+  await expect(page).toHaveScreenshot('context-dialog.png');
+
+  // A skill opens its file in the viewer, and the dialog gives way.
+  await dialog.getByRole('button', { name: 'Skills' }).click();
+  await dialog.getByRole('button', { name: 'review-pr' }).click();
+  await expect(page.getByRole('dialog', { name: 'Kontext' })).toBeHidden();
+});
+
 test('a click on the model offers the models and sends the choice', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
