@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 
 use super::testing::{FakeClaude, RecordedEvents};
 use super::{SessionError, SessionState, Sessions};
-use crate::composer::ImageAttachment;
+use crate::composer::{ImageAttachment, MessageImage};
 use crate::conversation::Entry;
 use crate::file_system::MemoryFileSystem;
 use crate::resume::ResumableSessions;
@@ -149,5 +149,72 @@ fn a_waiting_message_keeps_its_image_until_the_turn_is_over() {
     assert_eq!(
         user_texts(&setup, &session.id),
         ["One", "And this\n[Image #1]"]
+    );
+}
+
+/// The ids of the images of the user's messages, one list per message.
+fn sent_image_ids(setup: &Setup, session_id: &str) -> Vec<Vec<String>> {
+    setup
+        .sessions
+        .conversation(session_id)
+        .unwrap()
+        .into_iter()
+        .filter_map(|entry| match entry {
+            Entry::User { images, .. } => Some(images.into_iter().map(|image| image.id).collect()),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn a_sent_message_keeps_its_images_to_be_looked_at_again() {
+    let setup = setup();
+    let session = setup.sessions.start_fresh(Path::new(PROJECT));
+    let kept = MessageImage::of(&image());
+
+    setup
+        .sessions
+        .send_with_images(&session.id, "Which colour?", vec![image()])
+        .unwrap();
+
+    assert_eq!(sent_image_ids(&setup, &session.id), [[kept.id.clone()]]);
+    assert_eq!(
+        setup.sessions.message_image(&session.id, &kept.id),
+        Some(kept)
+    );
+    assert_eq!(setup.sessions.message_image(&session.id, "other"), None);
+}
+
+#[test]
+fn a_waiting_message_shows_its_images_and_keeps_them_once_it_is_sent() {
+    let setup = setup();
+    let session = setup.sessions.start_fresh(Path::new(PROJECT));
+    let kept = MessageImage::of(&image());
+    setup.sessions.send(&session.id, "One").unwrap();
+
+    setup
+        .sessions
+        .send_with_images(&session.id, "And this", vec![image()])
+        .unwrap();
+
+    assert_eq!(setup.sessions.list()[0].queued_images, [[kept.id.clone()]]);
+    assert_eq!(
+        setup.sessions.message_image(&session.id, &kept.id),
+        Some(kept.clone())
+    );
+
+    setup.claude.print(DONE);
+
+    assert_eq!(
+        setup.sessions.list()[0].queued_images,
+        Vec::<Vec<String>>::new()
+    );
+    assert_eq!(
+        sent_image_ids(&setup, &session.id),
+        [Vec::new(), vec![kept.id.clone()]]
+    );
+    assert_eq!(
+        setup.sessions.message_image(&session.id, &kept.id),
+        Some(kept)
     );
 }

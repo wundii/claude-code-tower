@@ -458,6 +458,18 @@
     await mergeRequests?.show({ path, name });
   }
 
+  /** The branch in the header opens the log of its project, and a second click closes it. */
+  function toggleGitLog(project: Project) {
+    if (gitLog.project?.path === project.path) gitLog.close();
+    else void openGitLog(project);
+  }
+
+  /** The badge of the merge requests opens their list, and a second click closes it. */
+  function toggleMergeRequests(project: Project) {
+    if (mergeRequests?.project?.path === project.path) mergeRequests.close();
+    else void openMergeRequests(project);
+  }
+
   // Whether the project lives on GitLab or GitHub, and what waits there (O1).
   $effect(() => {
     const path = selectedProject?.path;
@@ -563,7 +575,8 @@
           class="branch"
           title={t('git_log.open', { name: selectedProject.name })}
           aria-label={t('git_log.open', { name: selectedProject.name })}
-          onclick={() => void openGitLog(selectedProject)}
+          aria-pressed={gitLog.project?.path === selectedProject.path}
+          onclick={() => toggleGitLog(selectedProject)}
         >
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
             <circle cx="3" cy="2.5" r="1.5" stroke="currentColor" />
@@ -627,7 +640,8 @@
           class="requests"
           title={label}
           aria-label={label}
-          onclick={() => void openMergeRequests(selectedProject)}
+          aria-pressed={mergeRequests?.project?.path === selectedProject.path}
+          onclick={() => toggleMergeRequests(selectedProject)}
         >
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none">
             <circle cx="4.5" cy="3.5" r="1.8" stroke="currentColor" />
@@ -709,8 +723,40 @@
           />
         </div>
         {#if projects.list.length > 0}
+          {@const foldable = [...new Set(sessions.list.map((session) => session.projectPath))]}
+          {@const active = selectedProject?.path ?? null}
+          {@const anyOpen = collapsedProjects.anyOpen(foldable, active)}
+          {@const foldAll = t(anyOpen ? 'projects.collapse_all' : 'projects.expand_all')}
           <div class="sidebar-filter">
-            <SidebarFilterField bind:query={sidebarQuery} {t} onEnter={openFirstHit} />
+            <button
+              type="button"
+              class="fold-all"
+              title={foldAll}
+              aria-label={foldAll}
+              onclick={() =>
+                anyOpen
+                  ? collapsedProjects.collapseAll(foldable, active)
+                  : collapsedProjects.expandAll()}
+            >
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                {#if anyOpen}
+                  <path
+                    d="M4 2.5 7 5.5l3-3M4 11.5l3-3 3 3"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                  />
+                {:else}
+                  <path
+                    d="M4 5.5 7 2.5l3 3M4 8.5l3 3 3-3"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                  />
+                {/if}
+              </svg>
+            </button>
+            <div class="filter">
+              <SidebarFilterField bind:query={sidebarQuery} {t} onEnter={openFirstHit} />
+            </div>
           </div>
         {/if}
         <UsagePanel
@@ -1360,8 +1406,35 @@
   }
 
   .sidebar-filter {
+    display: flex;
     flex: none;
+    gap: 6px;
     padding: 8px 10px;
+  }
+
+  .sidebar-filter .filter {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Collapses all projects but the active one, or opens them all again. */
+  .fold-all {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: var(--color-surface-ink);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .fold-all:hover {
+    color: var(--color-text-strong);
+    border-color: var(--color-text-muted);
   }
 
   main {

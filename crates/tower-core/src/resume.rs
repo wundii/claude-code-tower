@@ -288,13 +288,15 @@ impl ResumableSessions {
         let mut conversation = Conversation::in_folder(project);
         for line in text.lines() {
             if let Some(text) = transcript_summary::own_message_of_line(line) {
-                let sent_seconds = serde_json::from_str::<serde_json::Value>(line)
-                    .ok()
-                    .and_then(|entry| time::seconds_since_1970(entry["timestamp"].as_str()?));
+                let entry = serde_json::from_str::<serde_json::Value>(line).unwrap_or_default();
+                let sent_seconds = entry["timestamp"]
+                    .as_str()
+                    .and_then(time::seconds_since_1970);
                 conversation.push(Entry::User {
                     text,
                     sent_seconds,
                     pastes: Vec::new(),
+                    images: transcript_summary::images_of(&entry),
                 });
             }
             // What Claude Code wrote in place of an answer that failed is shown as the failure
@@ -889,6 +891,7 @@ mod tests {
                     text: "Read the file".to_string(),
                     sent_seconds: None,
                     pastes: Vec::new(),
+                    images: Vec::new(),
                 },
                 Entry::Tool {
                     id: "t1".to_string(),
@@ -987,7 +990,35 @@ mod tests {
                 text: "Hi".to_string(),
                 sent_seconds: Some(1_796_562_000),
                 pastes: Vec::new(),
+                images: Vec::new(),
             }]
+        );
+    }
+
+    #[test]
+    fn a_message_of_the_history_keeps_the_images_that_went_along() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let line = r#"{"type":"user","message":{"content":[
+            {"type":"text","text":"Which colour?"},
+            {"type":"image","source":{"type":"base64","media_type":"image/png","data":"iVBORw0KGgo="}}
+        ]}}"#
+            .replace('\n', "");
+        files.add_file(format!("{FOLDER}/aaa.jsonl"), &line);
+
+        let history = sessions(&files, &[]).history(Path::new("/work/my_app.v2"), "aaa");
+
+        let [Entry::User { text, images, .. }] = history.as_slice() else {
+            panic!("one message of the user: {history:?}");
+        };
+        assert_eq!(text, "Which colour?\n[Image #1]");
+        assert_eq!(
+            images,
+            &[crate::composer::MessageImage::of(
+                &crate::composer::ImageAttachment {
+                    media_type: "image/png".to_string(),
+                    data: "iVBORw0KGgo=".to_string(),
+                }
+            )]
         );
     }
 

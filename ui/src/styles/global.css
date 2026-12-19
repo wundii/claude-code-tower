@@ -20,6 +20,8 @@ html,
 body {
   height: 100%;
   margin: 0;
+  /* Two fingers on a touch screen move, but do not enlarge the whole window. */
+  touch-action: pan-x pan-y;
 }
 
 body {

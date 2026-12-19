@@ -11,6 +11,8 @@
   import { commitTime } from './gitTime';
   import AnswerText from './AnswerText.svelte';
   import { motionDuration, pop } from './motion';
+  import { cubicOut } from 'svelte/easing';
+  import ConversationScrollbar from './ConversationScrollbar.svelte';
   import type { Entry, Locale, Notice, PermissionMode, Template } from './bridge';
   import { editOf, insertedAt, pasteLabel, withTemplate } from './composer.svelte';
   import ComposerAttachments from './ComposerAttachments.svelte';
@@ -133,21 +135,43 @@
     following = jumping || distance < 40;
   }
 
-  /** Brings the user back to the end, from where the view follows new text again. */
+  /** How long the glide to the end takes. */
+  const GLIDE_MILLISECONDS = 320;
+  /** The frame of the glide that comes next. */
+  let glide = 0;
+
+  /** Brings the user back to the end, from where the view follows new text again. It glides
+   *  there frame by frame: the engine of the window may jump even when asked to scroll
+   *  smoothly. The end is measured anew in each frame, so text that comes meanwhile counts. */
   function toEnd() {
     if (!scroller) return;
+    const view = scroller;
     following = true;
     arrived = null;
     jumping = true;
-    scroller.scrollTo({
-      top: scroller.scrollHeight,
-      behavior: motionDuration(1) === 0 ? 'instant' : 'smooth',
-    });
+
+    const duration = motionDuration(GLIDE_MILLISECONDS);
+    const from = view.scrollTop;
+    const started = performance.now();
+    const step = (now: number) => {
+      const progress = duration === 0 ? 1 : Math.min(1, (now - started) / duration);
+      const end = view.scrollHeight - view.clientHeight;
+      view.scrollTop = from + (end - from) * cubicOut(progress);
+      if (progress < 1) {
+        glide = requestAnimationFrame(step);
+        return;
+      }
+      jumping = false;
+      onScroll();
+    };
+    cancelAnimationFrame(glide);
+    glide = requestAnimationFrame(step);
   }
 
-  /** The glide is over, or the user took the wheel: from here the view is where it is. */
+  /** The user took the wheel: the glide stops, and the view is where it is. */
   function stopJumping() {
     if (!jumping) return;
+    cancelAnimationFrame(glide);
     jumping = false;
     onScroll();
   }
@@ -157,7 +181,8 @@
     void sessions.conversation;
     void session?.queued;
 
-    if (following) {
+    // While the view glides to the end, the glide takes it there.
+    if (following && !jumping) {
       void tick().then(() => {
         // Meanwhile the view may have gone to a favorite.
         if (arrived === null) scroller?.scrollTo({ top: scroller.scrollHeight });
@@ -170,7 +195,7 @@
     const view = scroller;
     if (!view) return;
     const follow = () => {
-      if (following && arrived === null) view.scrollTo({ top: view.scrollHeight });
+      if (following && !jumping && arrived === null) view.scrollTo({ top: view.scrollHeight });
     };
     view.addEventListener(DRAWN_EVENT, follow);
     return () => view.removeEventListener(DRAWN_EVENT, follow);
@@ -690,208 +715,220 @@
   {:else}
     <!-- The conversation steps aside while another view of the session is shown. -->
     <div class="talk" class:aside inert={aside}>
-      <!-- Another session gets a new element, so its conversation fades in. -->
-      {#key sessions.selectedId}
-        <div
-          class="conversation"
-          class:searching={search.shown}
-          bind:this={scroller}
-          onscroll={onScroll}
-          onscrollend={stopJumping}
-          onwheel={stopJumping}
-        >
-          {#if awaited}
-            <ConversationSkeleton {t} />
-          {/if}
-          <!-- A block of its own: the board leaves with a transition when the first message
+      <!-- The scroll bar lies over the conversation's right edge. -->
+      <div class="scroll-room">
+        <!-- Another session gets a new element, so its conversation fades in. -->
+        {#key sessions.selectedId}
+          <div
+            class="conversation"
+            class:searching={search.shown}
+            bind:this={scroller}
+            onscroll={onScroll}
+            onwheel={stopJumping}
+          >
+            {#if awaited}
+              <ConversationSkeleton {t} />
+            {/if}
+            <!-- A block of its own: the board leaves with a transition when the first message
                comes, and that plays only if its own block goes. -->
-          {#if sessions.conversation.length === 0 && !sessions.loadingConversation}
-            <EmptyConversation {t} />
-          {/if}
-          {#each sessions.conversation as entry, index (key(entry, index))}
-            {#if entry.kind === 'user'}
-              {@const command = splitCommand(entry.text)}
-              <div class="sent">
-                {#if command}
-                  {@const known = commandOf(entry.text, sessions.commands)}
-                  <!-- Without a blank between them, so the text stays as it was typed. -->
-                  <div class="entry user">
-                    <SkillName
-                      name={command.name}
-                      skill={known?.skill ?? false}
-                      slash
-                      title={known?.description ?? undefined}
-                    />{command.rest}
+            {#if sessions.conversation.length === 0 && !sessions.loadingConversation}
+              <EmptyConversation {t} />
+            {/if}
+            {#each sessions.conversation as entry, index (key(entry, index))}
+              {#if entry.kind === 'user'}
+                {@const command = splitCommand(entry.text)}
+                <div class="sent">
+                  {#if command}
+                    {@const known = commandOf(entry.text, sessions.commands)}
+                    <!-- Without a blank between them, so the text stays as it was typed. -->
+                    <div class="entry user">
+                      <SkillName
+                        name={command.name}
+                        skill={known?.skill ?? false}
+                        slash
+                        title={known?.description ?? undefined}
+                      />{command.rest}
+                    </div>
+                  {:else}
+                    <!-- Without blanks around the text, so it stays as it was typed. -->
+                    <!-- prettier-ignore -->
+                    <div class="entry user">{#if entry.pastes?.length}<SentPastes text={entry.text} pastes={entry.pastes} {t} />{:else}{entry.text}{/if}</div>
+                  {/if}
+                  <div class="sent-by">
+                    <AnswerCopy text={sentText(entry)} {t} label={t('console.user.copy')} inline />
+                    {#if entry.sentSeconds != null}
+                      <time datetime={new Date(entry.sentSeconds * 1000).toISOString()}>
+                        {commitTime(entry.sentSeconds, locale)}
+                      </time>
+                    {/if}
                   </div>
-                {:else}
-                  <!-- Without blanks around the text, so it stays as it was typed. -->
-                  <!-- prettier-ignore -->
-                  <div class="entry user">{#if entry.pastes?.length}<SentPastes text={entry.text} pastes={entry.pastes} {t} />{:else}{entry.text}{/if}</div>
-                {/if}
-                <div class="sent-by">
-                  <AnswerCopy text={sentText(entry)} {t} label={t('console.user.copy')} inline />
-                  {#if entry.sentSeconds != null}
-                    <time datetime={new Date(entry.sentSeconds * 1000).toISOString()}>
-                      {commitTime(entry.sentSeconds, locale)}
-                    </time>
+                </div>
+              {:else if entry.kind === 'assistant'}
+                <div
+                  class="entry assistant"
+                  class:streaming={entry.streaming}
+                  class:arrived={index === arrived}
+                  onanimationend={(event) => {
+                    if (event.target === event.currentTarget) arrived = null;
+                  }}
+                >
+                  {#if favorites && session && !entry.streaming}
+                    <FavoriteStar
+                      kept={favorites.has(session.id, entry.text)}
+                      {t}
+                      onToggle={() => void favorites.toggle(session.id, entry.text)}
+                    />
+                  {/if}
+                  {#if !entry.streaming}
+                    <AnswerCopy text={entry.text} {t} />
+                  {/if}
+                  <AnswerText text={entry.text} streaming={entry.streaming} {t} />
+                </div>
+              {:else if entry.kind === 'tool' && groups.inside.has(entry.id)}
+                <!-- It stands in the panel of the first agent started with it. -->
+              {:else if entry.kind === 'tool'}
+                {@const shown = below.get(entry.id)}
+                {@const group = groups.byFirst.get(entry.id)}
+                {@const pdf = pdfs.get(entry.id)}
+                <div class="call">
+                  {#if group}
+                    <WorkflowPanel
+                      name={group.ids.length === 1 ? entry.name : t('workflow.agents')}
+                      workflow={group.workflow}
+                      mode="conversation"
+                      {locale}
+                      {t}
+                      onOpen={() => sessions.showToolCall(entry.id)}
+                      onAgent={(id) => sessions.showToolCall(id)}
+                    />
+                  {:else if entry.workflow}
+                    <WorkflowPanel
+                      name={entry.name}
+                      workflow={entry.workflow}
+                      mode="conversation"
+                      {locale}
+                      {t}
+                      onOpen={() => sessions.showToolCall(entry.id)}
+                      onAgent={(agent) => sessions.showToolCall(entry.id, agent)}
+                    />
+                  {:else}
+                    <ToolLine
+                      name={entry.name}
+                      summary={entry.summary}
+                      outcome={entry.outcome}
+                      steps={entry.steps}
+                      page={entry.page}
+                      {t}
+                      onOpen={() => sessions.showToolCall(entry.id)}
+                    />
+                  {/if}
+                  {#if shown}
+                    <ToolPictures
+                      calls={shown}
+                      {pictures}
+                      {t}
+                      onOpen={(path) => onOpenFile(path)}
+                    />
+                  {/if}
+                  {#if pdf}
+                    <PdfCard
+                      path={pdf}
+                      loadFacts={(path) => sessions.loadPdfFacts(path)}
+                      loadData={(path) => sessions.loadPdf(path)}
+                      {locale}
+                      {t}
+                      onOpen={(path, file) => onOpenFile(path, null, file)}
+                    />
+                  {/if}
+                  {#if bashChanges && entry.changes}
+                    <BashChanges
+                      changes={entry.changes}
+                      projectPath={session?.projectPath ?? ''}
+                      query={matches[search.position] === index ? search.query : ''}
+                      {t}
+                      {onOpenFile}
+                    />
+                  {/if}
+                  {#if entry.worktree}
+                    <WorktreeCard
+                      worktree={entry.worktree}
+                      {locale}
+                      query={matches[search.position] === index ? search.query : ''}
+                      {t}
+                      {onOpenFile}
+                    />
                   {/if}
                 </div>
-              </div>
-            {:else if entry.kind === 'assistant'}
-              <div
-                class="entry assistant"
-                class:streaming={entry.streaming}
-                class:arrived={index === arrived}
-                onanimationend={(event) => {
-                  if (event.target === event.currentTarget) arrived = null;
-                }}
-              >
-                {#if favorites && session && !entry.streaming}
-                  <FavoriteStar
-                    kept={favorites.has(session.id, entry.text)}
-                    {t}
-                    onToggle={() => void favorites.toggle(session.id, entry.text)}
-                  />
-                {/if}
-                {#if !entry.streaming}
-                  <AnswerCopy text={entry.text} {t} />
-                {/if}
-                <AnswerText text={entry.text} streaming={entry.streaming} {t} />
-              </div>
-            {:else if entry.kind === 'tool' && groups.inside.has(entry.id)}
-              <!-- It stands in the panel of the first agent started with it. -->
-            {:else if entry.kind === 'tool'}
-              {@const shown = below.get(entry.id)}
-              {@const group = groups.byFirst.get(entry.id)}
-              {@const pdf = pdfs.get(entry.id)}
-              <div class="call">
-                {#if group}
-                  <WorkflowPanel
-                    name={group.ids.length === 1 ? entry.name : t('workflow.agents')}
-                    workflow={group.workflow}
-                    mode="conversation"
-                    {locale}
-                    {t}
-                    onOpen={() => sessions.showToolCall(entry.id)}
-                    onAgent={(id) => sessions.showToolCall(id)}
-                  />
-                {:else if entry.workflow}
-                  <WorkflowPanel
-                    name={entry.name}
-                    workflow={entry.workflow}
-                    mode="conversation"
-                    {locale}
-                    {t}
-                    onOpen={() => sessions.showToolCall(entry.id)}
-                    onAgent={(agent) => sessions.showToolCall(entry.id, agent)}
-                  />
-                {:else}
-                  <ToolLine
-                    name={entry.name}
-                    summary={entry.summary}
-                    outcome={entry.outcome}
-                    steps={entry.steps}
-                    page={entry.page}
-                    {t}
-                    onOpen={() => sessions.showToolCall(entry.id)}
-                  />
-                {/if}
-                {#if shown}
-                  <ToolPictures calls={shown} {pictures} {t} onOpen={(path) => onOpenFile(path)} />
-                {/if}
-                {#if pdf}
-                  <PdfCard
-                    path={pdf}
-                    loadFacts={(path) => sessions.loadPdfFacts(path)}
-                    loadData={(path) => sessions.loadPdf(path)}
-                    {locale}
-                    {t}
-                    onOpen={(path, file) => onOpenFile(path, null, file)}
-                  />
-                {/if}
-                {#if bashChanges && entry.changes}
-                  <BashChanges
-                    changes={entry.changes}
-                    projectPath={session?.projectPath ?? ''}
-                    query={matches[search.position] === index ? search.query : ''}
-                    {t}
-                    {onOpenFile}
-                  />
-                {/if}
-                {#if entry.worktree}
-                  <WorktreeCard
-                    worktree={entry.worktree}
-                    {locale}
-                    query={matches[search.position] === index ? search.query : ''}
-                    {t}
-                    {onOpenFile}
-                  />
-                {/if}
-              </div>
-            {:else if entry.kind === 'permission'}
-              <PermissionRequest
-                tool={entry.tool}
-                summary={entry.summary}
-                decision={entry.decision}
-                {t}
-                onDecide={(allow) => void sessions.decidePermission(entry.requestId, allow)}
-              />
-            {:else if entry.kind === 'question'}
-              <QuestionRequest
-                questions={entry.questions}
-                answer={entry.answer}
-                {t}
-                onAnswer={(picked) => void sessions.answerQuestions(entry.requestId, picked)}
-              />
-            {:else if entry.notice.kind === 'loginNeeded'}
-              <div class="entry">
-                <LoginNotice reason={entry.notice.reason} command={entry.notice.command} {t} />
-              </div>
-            {:else if entry.notice.kind === 'compacted'}
-              <div class="entry">
-                <CompactedNotice summary={entry.notice.summary} {t} />
-              </div>
-            {:else}
-              <div class="entry notice" role="status">{noticeText(entry.notice)}</div>
-            {/if}
-          {/each}
-
-          <!-- They come with the conversation they belong to, not before it. -->
-          {#if session && session.queued.length > 0 && !awaited}
-            <QueuedMessages
-              messages={session.queued}
-              {t}
-              onWithdraw={(index, text) => void sessions.withdrawQueued(index, text)}
-              onMove={(index, text, to) => sessions.moveQueued(index, text, to)}
-              edited={sessions.editedIndex}
-              onEdit={(index, text) => void sessions.editQueued(index, text)}
-            >
-              {#snippet editor()}
-                <QueuedEditor
-                  bind:this={queuedEditor}
-                  composer={sessions.composer}
-                  id={editOf(session.id)}
-                  bind:text={sessions.editedText}
-                  commands={sessions.commands}
-                  onCommands={() => void sessions.loadCommands()}
-                  {history}
-                  {locale}
+              {:else if entry.kind === 'permission'}
+                <PermissionRequest
+                  tool={entry.tool}
+                  summary={entry.summary}
+                  decision={entry.decision}
                   {t}
-                  onSave={() => {
-                    field?.focus();
-                    void sessions.saveQueued();
-                  }}
-                  onLeave={() => {
-                    field?.focus();
-                    void sessions.leaveQueued();
-                  }}
-                  onFocus={() => (writesInEditor = true)}
+                  onDecide={(allow) => void sessions.decidePermission(entry.requestId, allow)}
                 />
-              {/snippet}
-            </QueuedMessages>
-          {/if}
-        </div>
-      {/key}
+              {:else if entry.kind === 'question'}
+                <QuestionRequest
+                  questions={entry.questions}
+                  answer={entry.answer}
+                  {t}
+                  onAnswer={(picked) => void sessions.answerQuestions(entry.requestId, picked)}
+                />
+              {:else if entry.notice.kind === 'loginNeeded'}
+                <div class="entry">
+                  <LoginNotice reason={entry.notice.reason} command={entry.notice.command} {t} />
+                </div>
+              {:else if entry.notice.kind === 'compacted'}
+                <div class="entry">
+                  <CompactedNotice summary={entry.notice.summary} {t} />
+                </div>
+              {:else}
+                <div class="entry notice" role="status">{noticeText(entry.notice)}</div>
+              {/if}
+            {/each}
+
+            <!-- They come with the conversation they belong to, not before it. -->
+            {#if session && session.queued.length > 0 && !awaited}
+              <QueuedMessages
+                messages={session.queued}
+                {t}
+                onWithdraw={(index, text) => void sessions.withdrawQueued(index, text)}
+                onMove={(index, text, to) => sessions.moveQueued(index, text, to)}
+                edited={sessions.editedIndex}
+                onEdit={(index, text) => void sessions.editQueued(index, text)}
+              >
+                {#snippet editor()}
+                  <QueuedEditor
+                    bind:this={queuedEditor}
+                    composer={sessions.composer}
+                    id={editOf(session.id)}
+                    bind:text={sessions.editedText}
+                    commands={sessions.commands}
+                    onCommands={() => void sessions.loadCommands()}
+                    {history}
+                    {locale}
+                    {t}
+                    onSave={() => {
+                      field?.focus();
+                      void sessions.saveQueued();
+                    }}
+                    onLeave={() => {
+                      field?.focus();
+                      void sessions.leaveQueued();
+                    }}
+                    onFocus={() => (writesInEditor = true)}
+                  />
+                {/snippet}
+              </QueuedMessages>
+            {/if}
+          </div>
+        {/key}
+        <ConversationScrollbar
+          view={scroller}
+          changes={sessions.conversation}
+          onGrab={stopJumping}
+        />
+      </div>
 
       {#if search.shown}
         <div class="search">
@@ -1124,6 +1161,14 @@
     transform: translateX(-100%);
   }
 
+  .scroll-room {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
   .conversation {
     /* The board of an empty conversation lies behind it. */
     position: relative;
@@ -1139,6 +1184,12 @@
     /* Text can be marked and copied (K4). */
     user-select: text;
     animation: swap 240ms ease-out both;
+    /* Tower draws the bar itself, with the user's messages marked in it. */
+    scrollbar-width: none;
+  }
+
+  .conversation::-webkit-scrollbar {
+    display: none;
   }
 
   @keyframes swap {

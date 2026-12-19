@@ -185,6 +185,25 @@ describe('App', () => {
     await waitFor(() => expect(all.gitLog.project).toBeNull());
   });
 
+  it('closes the Git log again with a second click on the branch in the title bar', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(screen.getByText('Räum die Abhängigkeiten auf'));
+    const { name } = all.projects.list.find(
+      (project) => project.path === all.sessions.selected?.projectPath,
+    )!;
+    const branch = await screen.findByRole('button', { name: t('git_log.open', { name }) });
+
+    await fireEvent.click(branch);
+    await waitFor(() => expect(all.gitLog.project).not.toBeNull());
+    expect(branch.getAttribute('aria-pressed')).toBe('true');
+
+    await fireEvent.click(branch);
+    await waitFor(() => expect(all.gitLog.project).toBeNull());
+    expect(branch.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('shows next to the branch first what to pull, then what to push, and starts either', async () => {
     const all = await props((bridge) => {
       bridge.gitDistance = async () => ({ toPull: 1, toPush: 2 });

@@ -80,13 +80,13 @@
     height: 30px;
     padding: 0 4px 0 9px;
     color: var(--color-text-faint);
-    background: var(--color-surface-panel);
+    background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: 7px;
   }
 
   .field:focus-within {
-    border-color: var(--color-brand-secondary);
+    border-color: var(--color-brand-primary);
   }
 
   svg {

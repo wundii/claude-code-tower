@@ -15,7 +15,7 @@ use specta::Type;
 
 use crate::claude_process::{ClaudeLauncher, ClaudeProcess, Launch, Output};
 use crate::claude_stream::{self, BackgroundTask, StreamEvent};
-use crate::composer::{ImageAttachment, Outgoing};
+use crate::composer::{ImageAttachment, MessageImage, Outgoing};
 use crate::conversation::{Conversation, Entry, Notice, Step, ToolOutcome};
 use crate::file_system::FileSystem;
 use crate::resume::{ResumableSessions, TimelineEntry, ToolCall};
@@ -64,6 +64,8 @@ pub struct Session {
     /// Messages the user wrote while Claude was working. They are sent one by one, each when
     /// the turn before it is over.
     pub queued: Vec<String>,
+    /// The ids of the images that go along with each of them (see [`Sessions::message_image`]).
+    pub queued_images: Vec<Vec<String>>,
     /// The one of them the user is editing. It is not sent meanwhile, nor are those behind it.
     pub edited: Option<EditedMessage>,
     /// Its model, how full its context is and what it has cost, as far as that is known.
@@ -503,6 +505,7 @@ impl Sessions {
             title,
             state: SessionState::Resting,
             queued: Vec::new(),
+            queued_images: Vec::new(),
             edited: None,
             details,
             background: Vec::new(),
@@ -716,6 +719,25 @@ impl Sessions {
         Some(tool_picture::load(file_system, &file, || {
             transcripts.recorded_call(&folder, session_id, tool_id)
         }))
+    }
+
+    /// An image the user sent along with a message of the session, or one that waits to go.
+    pub fn message_image(&self, session_id: &str, image_id: &str) -> Option<MessageImage> {
+        let mut all = self.shared.lock();
+        let live = find(&mut all, session_id)?;
+        let sent = live
+            .conversation
+            .entries()
+            .iter()
+            .filter_map(|entry| match entry {
+                Entry::User { images, .. } => Some(images),
+                _ => None,
+            })
+            .flatten()
+            .find(|image| image.id == image_id)
+            .cloned();
+
+        sent.or_else(|| live.waiting.image(image_id))
     }
 
     /// Closes the session: its process ends and it is gone from Tower. Its transcript stays,
@@ -1489,6 +1511,7 @@ impl Shared {
             text: shown.clone(),
             sent_seconds: Some((self.now)()),
             pastes: message.pastes.clone(),
+            images: message.kept_images(),
         });
         if live.session.title.is_none() {
             live.session.title = Some(shorten(&shown, TITLE_LENGTH));
@@ -1938,6 +1961,7 @@ impl Live {
                 title: stored.title,
                 state: SessionState::Resting,
                 queued: Vec::new(),
+                queued_images: Vec::new(),
                 edited: None,
                 details: SessionDetails::default(),
                 background: Vec::new(),
@@ -1970,6 +1994,7 @@ impl Live {
     /// The session shows its waiting messages as they are now.
     fn show_waiting(&mut self) {
         self.session.queued = self.waiting.shown();
+        self.session.queued_images = self.waiting.image_ids();
         self.session.edited = self.waiting.edited();
     }
 
@@ -2396,6 +2421,7 @@ mod tests {
                     text: "Hello".to_string(),
                     sent_seconds: Some(NOW),
                     pastes: Vec::new(),
+                    images: Vec::new(),
                 },
                 Entry::Assistant {
                     text: "Hi.".to_string(),
@@ -4161,6 +4187,7 @@ mod tests {
                 text: "Hello".to_string(),
                 sent_seconds: None,
                 pastes: Vec::new(),
+                images: Vec::new(),
             }
         );
         assert_eq!(after.conversation(&session.id).unwrap().len(), 3);

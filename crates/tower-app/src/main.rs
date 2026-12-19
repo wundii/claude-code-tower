@@ -99,6 +99,25 @@ const fn desktop_name() -> &'static str {
     }
 }
 
+/// A pinch on the touchpad would let the web view enlarge the whole window until only a corner
+/// of it shows, without a way back but pinching out. Tower has its own zoom (the text size in
+/// the settings, and in pictures, PDFs and diagrams), so the gesture ends here unseen.
+#[cfg(target_os = "linux")]
+fn no_pinch_zoom(window: &tauri::WebviewWindow) {
+    use gtk::glib::Propagation;
+    use gtk::prelude::WidgetExt;
+
+    let _ = window.with_webview(|webview| {
+        webview.inner().connect_event(|_, event| {
+            if event.event_type() == gtk::gdk::EventType::TouchpadPinch {
+                Propagation::Stop
+            } else {
+                Propagation::Proceed
+            }
+        });
+    });
+}
+
 fn main() -> ExitCode {
     // Before anything of GTK starts: it reads the name once.
     #[cfg(target_os = "linux")]
@@ -141,6 +160,11 @@ fn main() -> ExitCode {
                 && let Some(window) = app.get_webview_window("main")
             {
                 let _ = window.set_size(LogicalSize::new(size.width, size.height));
+            }
+
+            #[cfg(target_os = "linux")]
+            if let Some(window) = app.get_webview_window("main") {
+                no_pinch_zoom(&window);
             }
 
             core.clear_unpacked();

@@ -30,6 +30,8 @@ specta-typescript = "=0.0.15"
 [target.'cfg(target_os = "linux")'.dependencies]
 # Die Kennung des Fensters, über die der Desktop Name und Icon findet; kommt mit Tauri
 glib = "0.22"
+# Die Pinch-Geste des Touchpads abfangen, bevor WebKit die ganze Seite vergrößert; kommt mit Tauri
+gtk = "0.19"
 
 [lints]
 workspace = true

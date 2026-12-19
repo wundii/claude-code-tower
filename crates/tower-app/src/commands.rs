@@ -113,6 +113,8 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_tool_call,
             load_workflow_steps,
             load_tool_picture,
+            load_message_image,
+            message_image_file,
             load_usage,
             refresh_usage,
             load_memory,
@@ -1397,6 +1399,33 @@ pub fn load_tool_picture(
     tool_id: String,
 ) -> Option<ToolPicture> {
     core.tool_picture(&session_id, &tool_id)
+}
+
+/// An image the user sent along with a message of the session, or one that waits to go, as
+/// a `data:` URL. `None` if the session has no image with this id.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_message_image(
+    core: State<'_, Core>,
+    session_id: String,
+    image_id: String,
+) -> Option<String> {
+    core.message_image(&session_id, &image_id)
+}
+
+/// The path of a file that holds an image of a message, to look at it in the viewer. `None`
+/// if the session has no image with this id or it cannot be written.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn message_image_file(
+    core: State<'_, Core>,
+    session_id: String,
+    image_id: String,
+) -> Option<String> {
+    core.message_image_file(&session_id, &image_id)
+        .map(|file| file.to_string_lossy().into_owned())
 }
 
 /// Sends a message to the session.

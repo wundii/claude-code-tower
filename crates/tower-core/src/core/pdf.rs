@@ -7,8 +7,9 @@ use super::Core;
 use crate::file_view;
 use crate::pdf::{self, Existing, PdfError};
 
-/// Where embedded files lie while the user looks at them, below Tower's own folder.
-const UNPACKED_FOLDER: &str = "unpacked";
+/// Where embedded files and the images of messages lie while the user looks at them, below
+/// Tower's own folder.
+pub(super) const UNPACKED_FOLDER: &str = "unpacked";
 
 impl Core {
     /// What a PDF holds, as base64. `None` if it is gone, too large or no PDF.

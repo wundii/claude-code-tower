@@ -20,6 +20,8 @@ menu = "Aktionen für {name}"
 folder_missing = "Ordner fehlt"
 collapse = "{name} einklappen"
 expand = "{name} aufklappen"
+collapse_all = "Projekte einklappen"
+expand_all = "Projekte aufklappen"
 new_session = "Neue Session in {name}"
 
 [projects.overview]

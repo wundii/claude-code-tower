@@ -32,10 +32,31 @@ export class CollapsedProjectsState {
 
   /** Collapses an open project and opens a collapsed one. */
   toggle(projectPath: string): void {
-    this.#paths = this.has(projectPath)
-      ? this.#paths.filter((path) => path !== projectPath)
-      : [...this.#paths, projectPath];
+    this.#keep(
+      this.has(projectPath)
+        ? this.#paths.filter((path) => path !== projectPath)
+        : [...this.#paths, projectPath],
+    );
+  }
 
+  /** Whether any of `projectPaths` is open, apart from the one that is active. */
+  anyOpen(projectPaths: string[], active: string | null): boolean {
+    return projectPaths.some((path) => path !== active && !this.has(path));
+  }
+
+  /** Collapses all of `projectPaths` but the active one: that one stays as it is. */
+  collapseAll(projectPaths: string[], active: string | null): void {
+    const more = projectPaths.filter((path) => path !== active && !this.has(path));
+    this.#keep([...this.#paths, ...more]);
+  }
+
+  /** Opens all projects. */
+  expandAll(): void {
+    this.#keep([]);
+  }
+
+  #keep(paths: string[]): void {
+    this.#paths = paths;
     this.#kept.write(KEPT_NAME, JSON.stringify(this.#paths));
   }
 }

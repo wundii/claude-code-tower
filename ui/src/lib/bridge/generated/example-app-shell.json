@@ -664,6 +664,8 @@
     "console.paste.remove": "Eingefügten Text {number} entfernen",
     "projects.collapse": "{name} einklappen",
     "projects.expand": "{name} aufklappen",
+    "projects.collapse_all": "Projekte einklappen",
+    "projects.expand_all": "Projekte aufklappen",
     "projects.new_session": "Neue Session in {name}",
     "projects.overview.label": "Übersicht von {name}",
     "projects.overview.sessions": "Sessions",

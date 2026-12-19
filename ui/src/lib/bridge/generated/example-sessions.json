@@ -8,6 +8,9 @@
       "queued": [
         "und für den Dialog bitte auch"
       ],
+      "queuedImages": [
+        []
+      ],
       "edited": null,
       "details": {
         "model": null,
@@ -36,6 +39,7 @@
       "title": "Welche Befehle hat das Makefile?",
       "state": "yourTurn",
       "queued": [],
+      "queuedImages": [],
       "edited": null,
       "details": {
         "model": "claude-fable-5-2",
@@ -56,6 +60,7 @@
       "title": "Grundgerüst für Tauri und Svelte",
       "state": "resting",
       "queued": [],
+      "queuedImages": [],
       "edited": null,
       "details": {
         "model": null,
@@ -76,6 +81,7 @@
       "title": "Räum die Abhängigkeiten auf",
       "state": "resting",
       "queued": [],
+      "queuedImages": [],
       "edited": null,
       "details": {
         "model": null,
@@ -96,6 +102,7 @@
       "title": "Aktualisiere die Abhängigkeiten",
       "state": "needsYou",
       "queued": [],
+      "queuedImages": [],
       "edited": null,
       "details": {
         "model": null,
@@ -116,6 +123,7 @@
       "title": "Richte das Linting ein",
       "state": "needsYou",
       "queued": [],
+      "queuedImages": [],
       "edited": null,
       "details": {
         "model": null,

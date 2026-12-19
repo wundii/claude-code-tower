@@ -5,7 +5,7 @@ use std::collections::VecDeque;
 use serde::Serialize;
 use specta::Type;
 
-use crate::composer::Outgoing;
+use crate::composer::{MessageImage, Outgoing};
 
 /// The waiting message the user is writing anew.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -96,6 +96,28 @@ impl Waiting {
     /// The messages as the conversation shows them.
     pub fn shown(&self) -> Vec<String> {
         self.messages.iter().map(Outgoing::shown).collect()
+    }
+
+    /// The ids of the images of each message, in the order of the line.
+    pub fn image_ids(&self) -> Vec<Vec<String>> {
+        self.messages
+            .iter()
+            .map(|message| {
+                message
+                    .kept_images()
+                    .into_iter()
+                    .map(|image| image.id)
+                    .collect()
+            })
+            .collect()
+    }
+
+    /// The image with this id among those of the waiting messages.
+    pub fn image(&self, id: &str) -> Option<MessageImage> {
+        self.messages
+            .iter()
+            .flat_map(Outgoing::kept_images)
+            .find(|image| image.id == id)
     }
 
     pub fn edited(&self) -> Option<EditedMessage> {

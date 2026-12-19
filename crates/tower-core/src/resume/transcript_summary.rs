@@ -11,7 +11,7 @@
 
 use serde_json::Value;
 
-use crate::composer::shown_with_images;
+use crate::composer::{ImageAttachment, MessageImage, shown_with_images};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TranscriptSummary {
@@ -53,6 +53,24 @@ pub fn own_message_of_line(line: &str) -> Option<String> {
     (entry["type"] == "user")
         .then(|| own_text(&entry, true))
         .flatten()
+}
+
+/// The images the user sent along with a message of the transcript, in their order.
+pub fn images_of(entry: &Value) -> Vec<MessageImage> {
+    let Some(blocks) = entry["message"]["content"].as_array() else {
+        return Vec::new();
+    };
+
+    blocks
+        .iter()
+        .filter(|block| block["type"] == "image" && block["source"]["type"] == "base64")
+        .filter_map(|block| {
+            Some(MessageImage::of(&ImageAttachment {
+                media_type: block["source"]["media_type"].as_str()?.to_string(),
+                data: block["source"]["data"].as_str()?.to_string(),
+            }))
+        })
+        .collect()
 }
 
 /// Takes the text if there is one that is not blank.

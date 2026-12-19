@@ -1,10 +1,12 @@
 //! What a message can carry besides the text the user typed: images from the clipboard, and
 //! mentions of files that were dragged onto the console.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sha1::{Digest, Sha1};
 use specta::Type;
 
 use crate::session::SessionError;
@@ -25,6 +27,58 @@ pub struct ImageAttachment {
     pub media_type: String,
     /// The bytes of the image as base64.
     pub data: String,
+}
+
+/// An image that went along with a message, kept so the user can look at it again. The UI
+/// gets only its `id` and asks for the picture when it shows it: a conversation with many
+/// images stays light.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct MessageImage {
+    /// The same for the same picture, so a message that is sent keeps the id it had while it
+    /// waited.
+    pub id: String,
+    /// Only the core holds the picture itself.
+    #[serde(skip)]
+    pub image: ImageAttachment,
+}
+
+impl MessageImage {
+    pub fn of(image: &ImageAttachment) -> Self {
+        let digest = Sha1::new()
+            .chain_update(image.media_type.as_bytes())
+            .chain_update(image.data.as_bytes())
+            .finalize();
+        let id = digest.iter().take(8).fold(String::new(), |mut id, byte| {
+            let _ = write!(id, "{byte:02x}");
+            id
+        });
+
+        Self {
+            id,
+            image: image.clone(),
+        }
+    }
+
+    /// The picture as a `data:` URL the UI can draw.
+    pub fn data_url(&self) -> String {
+        format!("data:{};base64,{}", self.image.media_type, self.image.data)
+    }
+
+    /// The name of a file that holds the picture: its id and the ending of its kind.
+    pub fn file_name(&self) -> String {
+        let ending = match self.image.media_type.as_str() {
+            "image/jpeg" => "jpg",
+            "image/gif" => "gif",
+            "image/webp" => "webp",
+            _ => "png",
+        };
+        format!("{}.{ending}", self.id)
+    }
+
+    /// The bytes of the picture, or `None` if its data is no base64.
+    pub fn bytes(&self) -> Option<Vec<u8>> {
+        decoded(&self.image.data)
+    }
 }
 
 /// Why an image cannot go along with a message.
@@ -109,6 +163,38 @@ fn decoded_bytes(data: &str) -> Option<u32> {
     u32::try_from(data.len() / 4 * 3 - padding).ok()
 }
 
+/// The bytes the base64 text stands for, or `None` if it is no base64.
+fn decoded(data: &str) -> Option<Vec<u8>> {
+    decoded_bytes(data)?;
+
+    let value = |byte: u8| -> u32 {
+        match byte {
+            b'A'..=b'Z' => u32::from(byte - b'A'),
+            b'a'..=b'z' => u32::from(byte - b'a') + 26,
+            b'0'..=b'9' => u32::from(byte - b'0') + 52,
+            b'+' => 62,
+            _ => 63,
+        }
+    };
+    let unpadded = data.trim_end_matches('=').as_bytes();
+    let mut bytes = Vec::with_capacity(unpadded.len() / 4 * 3 + 2);
+    for chunk in unpadded.chunks(4) {
+        let joined = chunk
+            .iter()
+            .enumerate()
+            .fold(0, |joined, (position, &byte)| {
+                joined | value(byte) << (18 - 6 * position)
+            });
+        // Two characters hold one byte, three two, four three.
+        let held = chunk.len() - 1;
+        for position in 0..held {
+            bytes.push(joined.to_be_bytes()[1 + position]);
+        }
+    }
+
+    Some(bytes)
+}
+
 /// A large text that was pasted into a message. Claude Code gets it in full; the placeholder
 /// stands for it where the user writes and reads.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -157,6 +243,11 @@ impl Outgoing {
         self.text.trim().is_empty() && self.images.is_empty()
     }
 
+    /// The images, kept to be looked at again.
+    pub fn kept_images(&self) -> Vec<MessageImage> {
+        self.images.iter().map(MessageImage::of).collect()
+    }
+
     /// The message as the conversation shows it: the text and a mark for each image.
     pub fn shown(&self) -> String {
         let text = self
@@ -194,8 +285,8 @@ fn image_block(image: &ImageAttachment) -> Value {
 }
 
 /// A message with images as the conversation shows it: the text, then a mark for each image
-/// the way Claude Code's own terminal writes it (`[Image #1]`). The images themselves are
-/// not kept. Without images the text stays as it is.
+/// the way Claude Code's own terminal writes it (`[Image #1]`). The images themselves go
+/// along as [`MessageImage`]s. Without images the text stays as it is.
 pub fn shown_with_images(text: &str, images: usize) -> String {
     let marks: Vec<String> = (1..=images)
         .map(|number| format!("[Image #{number}]"))
@@ -452,5 +543,31 @@ mod tests {
             "@a.rs @/tmp/b.png "
         );
         assert_eq!(mentions(Path::new("/work/tower"), &[]), "");
+    }
+
+    #[test]
+    fn a_kept_image_gives_back_its_bytes() {
+        let kept = MessageImage::of(&image("image/png", PIXEL));
+        let two = MessageImage::of(&image("image/png", "AAE="));
+        let one = MessageImage::of(&image("image/png", "/w=="));
+
+        assert_eq!(
+            kept.bytes(),
+            Some(vec![0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a])
+        );
+        assert_eq!(two.bytes(), Some(vec![0, 1]));
+        assert_eq!(one.bytes(), Some(vec![0xff]));
+        assert_eq!(MessageImage::of(&image("image/png", "no!")).bytes(), None);
+    }
+
+    #[test]
+    fn the_same_picture_keeps_its_id_and_its_file_ends_after_its_kind() {
+        let kept = MessageImage::of(&image("image/jpeg", PIXEL));
+
+        assert_eq!(kept.id, MessageImage::of(&image("image/jpeg", PIXEL)).id);
+        assert_ne!(kept.id, MessageImage::of(&image("image/png", PIXEL)).id);
+        assert_eq!(kept.id.len(), 16);
+        assert_eq!(kept.file_name(), format!("{}.jpg", kept.id));
+        assert_eq!(kept.data_url(), format!("data:image/jpeg;base64,{PIXEL}"));
     }
 }

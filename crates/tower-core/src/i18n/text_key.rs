@@ -1477,6 +1477,10 @@ pub enum TextKey {
     /// Takes `{name}`.
     #[serde(rename = "projects.expand")]
     ProjectsExpand,
+    #[serde(rename = "projects.collapse_all")]
+    ProjectsCollapseAll,
+    #[serde(rename = "projects.expand_all")]
+    ProjectsExpandAll,
     /// Takes `{name}`.
     #[serde(rename = "projects.new_session")]
     ProjectsNewSession,
@@ -2343,7 +2347,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1044] = [
+    pub const ALL: [TextKey; 1046] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3005,6 +3009,8 @@ impl TextKey {
         TextKey::ConsolePasteRemove,
         TextKey::ProjectsCollapse,
         TextKey::ProjectsExpand,
+        TextKey::ProjectsCollapseAll,
+        TextKey::ProjectsExpandAll,
         TextKey::ProjectsNewSession,
         TextKey::ProjectsOverviewLabel,
         TextKey::ProjectsOverviewSessions,
@@ -4057,6 +4063,8 @@ impl TextKey {
             TextKey::ConsolePasteRemove => "console.paste.remove",
             TextKey::ProjectsCollapse => "projects.collapse",
             TextKey::ProjectsExpand => "projects.expand",
+            TextKey::ProjectsCollapseAll => "projects.collapse_all",
+            TextKey::ProjectsExpandAll => "projects.expand_all",
             TextKey::ProjectsNewSession => "projects.new_session",
             TextKey::ProjectsOverviewLabel => "projects.overview.label",
             TextKey::ProjectsOverviewSessions => "projects.overview.sessions",

@@ -6,6 +6,13 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- fix: Zwei Finger auf Touchpad oder Touchscreen vergrößern nicht mehr das ganze Fenster, bis nur noch ein Ausschnitt zu sehen ist
+- feat: Ein zweiter Klick auf Branch oder Merge Requests im Kopf schiebt Git-Log bzw. Merge Requests wieder hinaus
+- feat: Ein Knopf links neben der Suche in der Seitenleiste klappt alle Projekte bis auf das aktive ein und wieder auf
+- feat: Die Suche in der Seitenleiste sieht aus wie die Eingabefelder der neuen Dialoge
+- fix: Der Knopf nach unten in der Unterhaltung gleitet kurz ans Ende, statt dorthin zu springen
+- feat: Die Scrollleiste der Unterhaltung zeigt im Hintergrund, wo die eigenen Nachrichten stehen: leise immer, hell, solange man sie gedrückt hält
+
 ## [0.18.0] - 2026-12-19
 
 - feat: Nach /clear fragt ein Popup nach dem Namen der Session; „Später“ oder Escape überlässt ihn Claude

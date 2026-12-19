@@ -19,6 +19,8 @@ menu = "Actions for {name}"
 folder_missing = "Folder missing"
 collapse = "Collapse {name}"
 expand = "Expand {name}"
+collapse_all = "Collapse the projects"
+expand_all = "Expand the projects"
 new_session = "New session in {name}"
 
 [projects.overview]

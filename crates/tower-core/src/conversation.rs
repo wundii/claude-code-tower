@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use crate::bash_changes::BashChanges;
 use crate::claude_stream::{BackgroundTask, StreamEvent};
-use crate::composer::PastedPart;
+use crate::composer::{MessageImage, PastedPart};
 use crate::session_details::PermissionMode;
 use crate::tool_picture::{self, PictureFile};
 use crate::workflow::{self, Workflow, WorkflowReport, WorkflowStatus};
@@ -32,6 +32,9 @@ pub enum Entry {
         /// The large texts pasted into it. `text` shows each by its placeholder.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pastes: Vec<PastedPart>,
+        /// The images that went along, in the order of their marks in `text`.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        images: Vec<MessageImage>,
     },
     /// A piece of Claude's answer. While `streaming`, more text is still coming.
     Assistant { text: String, streaming: bool },

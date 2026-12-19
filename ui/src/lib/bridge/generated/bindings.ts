@@ -134,6 +134,16 @@ export const commands = {
 	loadWorkflowSteps: (sessionId: string, toolId: string, agentId: string, options?: InvokeOptions) => __TAURI_INVOKE<Step_Serialize[] | null>("load_workflow_steps", { sessionId, toolId, agentId }, options),
 	/**  The picture a tool call of a session read or wrote, or `None` if it is about none. */
 	loadToolPicture: (sessionId: string, toolId: string, options?: InvokeOptions) => __TAURI_INVOKE<ToolPicture | null>("load_tool_picture", { sessionId, toolId }, options),
+	/**
+	 *  An image the user sent along with a message of the session, or one that waits to go, as
+	 *  a `data:` URL. `None` if the session has no image with this id.
+	 */
+	loadMessageImage: (sessionId: string, imageId: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("load_message_image", { sessionId, imageId }, options),
+	/**
+	 *  The path of a file that holds an image of a message, to look at it in the viewer. `None`
+	 *  if the session has no image with this id or it cannot be written.
+	 */
+	messageImageFile: (sessionId: string, imageId: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("message_image_file", { sessionId, imageId }, options),
 	/**  How much of each account's limits is used right now, as far as it is known. */
 	loadUsage: (options?: InvokeOptions) => __TAURI_INVOKE<AccountUsage_Serialize[]>("load_usage", undefined, options),
 	/**
@@ -1084,7 +1094,9 @@ export type Entry_Deserialize =
 /**  When it was sent, in seconds since 1970 (UTC), if that is known. */
 sentSeconds?: number | null; 
 /**  The large texts pasted into it. `text` shows each by its placeholder. */
-pastes?: PastedPart[] } | 
+pastes?: PastedPart[]; 
+/**  The images that went along, in the order of their marks in `text`. */
+images?: MessageImage[] } | 
 /**  A piece of Claude's answer. While `streaming`, more text is still coming. */
 { kind: "assistant"; text: string; streaming: boolean } | 
 /**  A tool call, as one line: the tool's name and the main thing of its input. */
@@ -1126,7 +1138,9 @@ export type Entry_Serialize =
 /**  When it was sent, in seconds since 1970 (UTC), if that is known. */
 sentSeconds: number | null; 
 /**  The large texts pasted into it. `text` shows each by its placeholder. */
-pastes?: PastedPart[] } | 
+pastes?: PastedPart[]; 
+/**  The images that went along, in the order of their marks in `text`. */
+images?: MessageImage[] } | 
 /**  A piece of Claude's answer. While `streaming`, more text is still coming. */
 { kind: "assistant"; text: string; streaming: boolean } | 
 /**  A tool call, as one line: the tool's name and the main thing of its input. */
@@ -2228,6 +2242,19 @@ export type MergeRequestScope =
 "reviewer" | 
 /**  The user's own. */
 "mine" | "all";
+
+/**
+ *  An image that went along with a message, kept so the user can look at it again. The UI
+ *  gets only its `id` and asks for the picture when it shows it: a conversation with many
+ *  images stays light.
+ */
+export type MessageImage = {
+	/**
+	 *  The same for the same picture, so a message that is sent keeps the id it had while it
+	 *  waited.
+	 */
+	id: string,
+};
 
 /**  A speech model as the dialog shows it. */
 export type ModelChoice = {
@@ -3349,6 +3376,8 @@ export type Session_Deserialize = {
 	 *  the turn before it is over.
 	 */
 	queued: string[],
+	/**  The ids of the images that go along with each of them (see [`Sessions::message_image`]). */
+	queuedImages: string[][],
 	/**  The one of them the user is editing. It is not sent meanwhile, nor are those behind it. */
 	edited?: EditedMessage | null,
 	/**  Its model, how full its context is and what it has cost, as far as that is known. */
@@ -3387,6 +3416,8 @@ export type Session_Serialize = {
 	 *  the turn before it is over.
 	 */
 	queued: string[],
+	/**  The ids of the images that go along with each of them (see [`Sessions::message_image`]). */
+	queuedImages: string[][],
 	/**  The one of them the user is editing. It is not sent meanwhile, nor are those behind it. */
 	edited: EditedMessage | null,
 	/**  Its model, how full its context is and what it has cost, as far as that is known. */
@@ -4020,7 +4051,7 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "projects.collapse" | 
 /**  Takes `{name}`. */
-"projects.expand" | 
+"projects.expand" | "projects.collapse_all" | "projects.expand_all" | 
 /**  Takes `{name}`. */
 "projects.new_session" | 
 /**  Takes `{name}`. */
