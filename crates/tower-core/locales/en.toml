@@ -1339,7 +1339,12 @@ title = "Understand Rust"
 hint = "Colours and Ctrl+click to the definition, with rust-analyzer. Runs no code of the project"
 
 [code.missing]
-program = "Needs {program}, e.g. from rustup.rs"
+program = "Does not run until {program} is on this computer"
+install = "Install {program}"
+install_hint = "Downloads about 130 MB with rustup into ~/.cargo, changes no shell files"
+loading = "Downloading {program} … {percent} %"
+installing = "Setting up {program} … this takes a few minutes"
+failed = "{program} could not be installed: {reason}"
 
 [file.search]
 label = "Search in the file"
@@ -1383,6 +1388,7 @@ reload = "Reload"
 loading = "Reading the context …"
 no_conversation = "No context yet: the session has no message."
 failed = "Claude Code could not tell the context."
+unknown_session = "Tower no longer knows this session."
 show_section = "Show {name}"
 open_file = "Look at {path}"
 on_demand = "on demand"

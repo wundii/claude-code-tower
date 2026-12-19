@@ -11,6 +11,10 @@ export class LanguageServersState {
   percent = $state(0);
   /** Why the last switch did not work, by language server. */
   failed = $state<{ kind: LanguageServerKind; error: InstallError } | null>(null);
+  /** The one whose missing program is being installed (spec 0036, R6); shares `percent`. */
+  installing = $state<LanguageServerKind | null>(null);
+  /** Why installing the missing program did not work. */
+  installFailed = $state<{ kind: LanguageServerKind; error: InstallError } | null>(null);
 
   readonly #bridge: Bridge;
 
@@ -26,7 +30,7 @@ export class LanguageServersState {
   /** Switches one on, loading its program if needed, or off. */
   async toggle(kind: LanguageServerKind): Promise<void> {
     const server = this.list.find((one) => one.kind === kind);
-    if (!server || this.loading !== null) return;
+    if (!server || this.#busy()) return;
     this.failed = null;
     if (server.enabled) {
       await this.#run(kind, () => this.#bridge.disableLanguageServer(kind));
@@ -40,6 +44,27 @@ export class LanguageServersState {
     } finally {
       this.loading = null;
     }
+  }
+
+  /** Installs the program a language server needs, e.g. cargo. */
+  async installMissing(kind: LanguageServerKind): Promise<void> {
+    if (this.#busy()) return;
+    this.installFailed = null;
+    this.installing = kind;
+    this.percent = 0;
+    try {
+      this.list = await this.#bridge.installMissingProgram(kind);
+    } catch (error) {
+      const failure = error as InstallError;
+      if (failure.kind !== 'cancelled') this.installFailed = { kind, error: failure };
+      this.list = await this.#bridge.languageServers();
+    } finally {
+      this.installing = null;
+    }
+  }
+
+  #busy(): boolean {
+    return this.loading !== null || this.installing !== null;
   }
 
   async cancel(): Promise<void> {

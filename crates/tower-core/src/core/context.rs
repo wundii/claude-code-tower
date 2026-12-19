@@ -28,7 +28,9 @@ impl Core {
             return Err(ContextError::NoConversation);
         }
 
-        context_usage::of_stream(&answer).ok_or(ContextError::NotUnderstood)
+        context_usage::of_stream(&answer).ok_or_else(|| ContextError::NotUnderstood {
+            reason: context_usage::unreadable(&answer),
+        })
     }
 }
 
@@ -126,6 +128,11 @@ mod tests {
             core.session_context("s9"),
             Err(ContextError::UnknownSession)
         );
-        assert_eq!(core.session_context("s1"), Err(ContextError::NotUnderstood));
+        assert_eq!(
+            core.session_context("s1"),
+            Err(ContextError::NotUnderstood {
+                reason: "Something else".to_string()
+            })
+        );
     }
 }

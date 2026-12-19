@@ -43,6 +43,23 @@ impl Core {
         Ok(self.language_servers())
     }
 
+    /// Puts the program a language server needs on the computer, e.g. cargo for
+    /// rust-analyzer (spec 0036, R6). Tells `on_progress` how far the loading of its
+    /// installer is, in percent; at 100 the installer runs.
+    ///
+    /// # Errors
+    ///
+    /// Fails if a program is being loaded already, if the user cancels, if the installer
+    /// does not arrive whole or does not get through.
+    pub fn install_missing_program(
+        &self,
+        kind: LanguageServerKind,
+        on_progress: &dyn Fn(u32),
+    ) -> Result<Vec<LanguageServerState>, InstallError> {
+        self.language_servers.install_missing(kind, on_progress)?;
+        Ok(self.language_servers())
+    }
+
     /// Stops loading the program of a language server, if it is under way.
     pub fn cancel_language_server(&self) {
         self.language_servers.cancel();

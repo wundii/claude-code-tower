@@ -210,6 +210,113 @@ fn only_rust_analyzer_needs_cargo() {
 }
 
 #[test]
+fn cargo_comes_from_a_checked_rustup_that_leaves_the_shell_alone() {
+    assert_eq!(PHP.installer(), None);
+    let rustup = RUST.installer().unwrap();
+    let source = rustup.source();
+
+    assert_eq!(source.packing, catalog::Packing::Plain);
+    assert!(
+        source
+            .address
+            .starts_with("https://static.rust-lang.org/rustup/archive/")
+    );
+    assert_eq!(source.checksum.len(), 64);
+    let arguments = rustup.arguments();
+    for wanted in ["-y", "--no-modify-path", "minimal", "rust-src"] {
+        assert!(arguments.contains(&wanted), "{wanted}");
+    }
+}
+
+/// An installer that writes down what it was started with, or fails with some words.
+fn fake_installer(folder: &Folder, works: bool) -> (PathBuf, String, PathBuf) {
+    let told = folder.0.join("told");
+    let script = folder.0.join("rustup-init");
+    let end = if works {
+        "exit 0".to_string()
+    } else {
+        "echo 'info: downloading'; echo 'error: no network' >&2; echo '' >&2; exit 1".to_string()
+    };
+    fs::write(
+        &script,
+        format!("#!/bin/sh\necho \"$@\" > '{}'\n{end}\n", told.display()),
+    )
+    .unwrap();
+    let sum = Command::new("sha256sum").arg(&script).output().unwrap();
+    let sum = String::from_utf8_lossy(&sum.stdout)
+        .split_whitespace()
+        .next()
+        .unwrap()
+        .to_string();
+    (script, sum, told)
+}
+
+#[test]
+fn installing_cargo_runs_the_checked_installer_and_removes_it() {
+    let folder = Folder::new("rustup");
+    let (script, sum, told) = fake_installer(&folder, true);
+    let servers = folder.servers_packed(&script, &sum, catalog::Packing::Plain);
+    let progress = Mutex::new(Vec::new());
+
+    servers
+        .install_missing(RUST, &|percent| progress.lock().unwrap().push(percent))
+        .unwrap();
+
+    assert_eq!(
+        fs::read_to_string(&told).unwrap().trim(),
+        RUST.installer().unwrap().arguments().join(" ")
+    );
+    assert_eq!(progress.lock().unwrap().last(), Some(&100));
+    assert_eq!(folder.entries(), Vec::<String>::new());
+}
+
+#[test]
+fn an_installer_that_fails_tells_its_last_words() {
+    let folder = Folder::new("rustupfails");
+    let (script, sum, _) = fake_installer(&folder, false);
+    let servers = folder.servers_packed(&script, &sum, catalog::Packing::Plain);
+
+    let failed = servers.install_missing(RUST, &|_| {});
+
+    assert_eq!(
+        failed,
+        Err(InstallError::Failed {
+            reason: "info: downloading\nerror: no network".to_string()
+        })
+    );
+    assert!(
+        !folder
+            .entries()
+            .iter()
+            .any(|name| name.starts_with("rustup-init-"))
+    );
+}
+
+#[test]
+fn a_damaged_installer_is_not_run() {
+    let folder = Folder::new("rustupdamaged");
+    let (script, _, told) = fake_installer(&folder, true);
+    let servers = folder.servers_packed(&script, "another checksum", catalog::Packing::Plain);
+
+    assert_eq!(
+        servers.install_missing(RUST, &|_| {}),
+        Err(InstallError::Damaged)
+    );
+    assert!(!told.exists());
+    assert_eq!(folder.entries(), Vec::<String>::new());
+}
+
+#[test]
+fn php_needs_nothing_installed() {
+    let folder = Folder::new("phpneeds");
+    let (archive, sum) = folder.archive("phpantom_lsp");
+    let servers = folder.servers(&archive, &sum);
+
+    assert_eq!(servers.install_missing(PHP, &|_| {}), Ok(()));
+    assert_eq!(folder.entries(), Vec::<String>::new());
+}
+
+#[test]
 fn rust_analyzer_runs_no_code_of_the_project() {
     let settings = RUST.settings();
 

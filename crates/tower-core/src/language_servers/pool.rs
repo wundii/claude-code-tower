@@ -206,7 +206,11 @@ impl Starter for ProgramStarter {
     fn start(&self, kind: LanguageServerKind, root: &Path) -> Result<Running, String> {
         let program = (self.program)(kind).ok_or_else(|| "not installed".to_string())?;
         write_settings(kind, &self.config_home).map_err(|error| error.to_string())?;
-        let mut process = Command::new(&program)
+        let mut command = Command::new(&program);
+        if let Some(path) = super::search_path() {
+            command.env("PATH", path);
+        }
+        let mut process = command
             .args(kind.arguments())
             .current_dir(root)
             .env("XDG_CONFIG_HOME", &self.config_home)

@@ -1,6 +1,8 @@
 <script lang="ts">
   // Language servers (spec 0035, E1 to E5): a switch for each, which loads its program the
-  // first time, with progress, "Abbrechen", its version and "Entfernen".
+  // first time, with progress, "Abbrechen", its version and "Entfernen". One that needs a
+  // program the computer lacks says that it does not run and offers to install it (spec 0036,
+  // R2, R6).
   import type { InstallError, LanguageServerKind, TextKey } from './bridge';
   import type { Translate } from './i18n';
   import type { LanguageServersState } from './languageServers.svelte';
@@ -79,7 +81,47 @@
           <progress max="100" value={servers.percent} aria-label={server.name}></progress>
         {/if}
         {#if server.missing}
-          <p class="program">{t('code.missing.program', { program: server.missing })}</p>
+          {@const program = server.missing}
+          {@const installing = servers.installing === server.kind}
+          {@const installFailed =
+            servers.installFailed?.kind === server.kind ? servers.installFailed.error : null}
+          <p class="missing">{t('code.missing.program', { program })}</p>
+          {#if installing}
+            <p class="program" role="status">
+              <span>
+                {servers.percent < 100
+                  ? t('code.missing.loading', { program, percent: String(servers.percent) })
+                  : t('code.missing.installing', { program })}
+              </span>
+              <button class="link" type="button" onclick={() => void servers.cancel()}>
+                {t('dialog.cancel')}
+              </button>
+            </p>
+            <progress
+              max="100"
+              value={servers.percent < 100 ? servers.percent : undefined}
+              aria-label={program}
+            ></progress>
+          {:else}
+            <p class="install">
+              <button
+                class="view-button"
+                type="button"
+                disabled={servers.loading !== null || servers.installing !== null}
+                onclick={() => void servers.installMissing(server.kind)}
+              >
+                {t('code.missing.install', { program })}
+              </button>
+              <span>{t('code.missing.install_hint')}</span>
+            </p>
+          {/if}
+          {#if installFailed}
+            <p class="failed" role="alert">
+              {installFailed.kind === 'failed'
+                ? t('code.missing.failed', { program, reason: installFailed.reason })
+                : problem(installFailed)}
+            </p>
+          {/if}
         {/if}
         {#if failed}
           <p class="failed" role="alert">{problem(failed)}</p>
@@ -102,6 +144,21 @@
 
 <style>
   .program {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  .missing {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--color-feedback-error);
+  }
+
+  .install {
+    display: flex;
+    gap: 8px;
+    align-items: center;
     margin: 6px 0 0;
     font-size: 12px;
     color: var(--color-text-muted);

@@ -386,6 +386,12 @@ export const commands = {
 	enableLanguageServer: (kind: LanguageServerKind, options?: InvokeOptions) => __TAURI_INVOKE<LanguageServerState_Serialize[]>("enable_language_server", { kind }, options),
 	/**  Switches a language server off. Its program stays on the disk. */
 	disableLanguageServer: (kind: LanguageServerKind, options?: InvokeOptions) => __TAURI_INVOKE<LanguageServerState_Serialize[]>("disable_language_server", { kind }, options),
+	/**
+	 *  Puts the program a language server needs on the computer, e.g. cargo for
+	 *  rust-analyzer, and answers then. The progress comes as the event
+	 *  `language-server-progress`; at 100 the installer runs.
+	 */
+	installMissingProgram: (kind: LanguageServerKind, options?: InvokeOptions) => __TAURI_INVOKE<LanguageServerState_Serialize[]>("install_missing_program", { kind }, options),
 	/**  Stops loading the program of a language server, if it is under way. */
 	cancelLanguageServer: (options?: InvokeOptions) => __TAURI_INVOKE<void>("cancel_language_server", undefined, options),
 	/**  Removes the program of a language server and switches it off. */
@@ -852,8 +858,8 @@ export type ContextError =
 { kind: "noConversation" } | 
 /**  Claude Code could not be started or did not answer in time. */
 { kind: "notAsked"; reason: string } | 
-/**  The answer of Claude Code is not one Tower can read. */
-{ kind: "notUnderstood" };
+/**  The answer of Claude Code is not one Tower can read; `reason` is what it said instead. */
+{ kind: "notUnderstood"; reason: string };
 
 /**  A section of the answer with its table. */
 export type ContextSection = {
@@ -1896,7 +1902,10 @@ export type LanguageServerState_Deserialize = {
 	installed: boolean,
 	/**  What it said when it stopped working, until it works again (spec 0035, L5). */
 	problem?: string | null,
-	/**  A program it needs that this computer lacks, e.g. `cargo` (spec 0035, R2). */
+	/**
+	 *  A program it needs that this computer lacks, e.g. `cargo`. Until it is there, the
+	 *  language server does not run (spec 0036, R2).
+	 */
 	missing?: string | null,
 };
 
@@ -1914,7 +1923,10 @@ export type LanguageServerState_Serialize = {
 	installed: boolean,
 	/**  What it said when it stopped working, until it works again (spec 0035, L5). */
 	problem: string | null,
-	/**  A program it needs that this computer lacks, e.g. `cargo` (spec 0035, R2). */
+	/**
+	 *  A program it needs that this computer lacks, e.g. `cargo`. Until it is there, the
+	 *  language server does not run (spec 0036, R2).
+	 */
 	missing: string | null,
 };
 
@@ -4260,7 +4272,7 @@ export type TextKey = "app.name" |
 /**  Takes `{name}`. */
 "context.show_section" | 
 /**  Takes `{path}`. */
-"context.open_file" | "context.on_demand" | "context.tools_deferred" | "context.system_prompt" | "context.column.tool" | "context.column.server" | "context.column.type" | "context.column.path" | "context.column.skill" | "context.column.source" | "context.column.tokens" | "context.no_conversation" | "context.failed" | "context.category.system_prompt" | "context.category.system_tools" | "context.category.system_tools_deferred" | "context.category.mcp_tools" | "context.category.mcp_tools_deferred" | "context.category.mcp_instructions" | "context.category.custom_agents" | "context.category.memory_files" | "context.category.skills" | "context.category.messages" | "context.category.free_space" | "context.category.autocompact_buffer" | 
+"context.open_file" | "context.on_demand" | "context.tools_deferred" | "context.system_prompt" | "context.column.tool" | "context.column.server" | "context.column.type" | "context.column.path" | "context.column.skill" | "context.column.source" | "context.column.tokens" | "context.no_conversation" | "context.failed" | "context.unknown_session" | "context.category.system_prompt" | "context.category.system_tools" | "context.category.system_tools_deferred" | "context.category.mcp_tools" | "context.category.mcp_tools_deferred" | "context.category.mcp_instructions" | "context.category.custom_agents" | "context.category.memory_files" | "context.category.skills" | "context.category.messages" | "context.category.free_space" | "context.category.autocompact_buffer" | 
 /**  Takes `{count}`. */
 "workflow.more" | "workflow.expand" | "workflow.collapse" | "workflow.stop" | "workflow.agents" | "workflow.status.running" | "workflow.status.completed" | "workflow.status.failed" | "workflow.status.stopped" | "workflow.agent.waiting" | "workflow.agent.done" | "workflow.agent.failed" | "workflow.agent.stopped" | 
 /**  Takes `{label}`. */
@@ -4350,7 +4362,15 @@ export type TextKey = "app.name" |
 /**  Takes `reason`. */
 "code.failed.other" | "code.jump.choose" | "code.jump.places" | "code.jump.back" | "code.jump.forward" | "code.not_running" | "code.rust.title" | "code.rust.hint" | 
 /**  Takes `program`. */
-"code.missing.program" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey";
+"code.missing.program" | 
+/**  Takes `program`. */
+"code.missing.install" | "code.missing.install_hint" | 
+/**  Takes `program`, `percent`. */
+"code.missing.loading" | 
+/**  Takes `program`. */
+"code.missing.installing" | 
+/**  Takes `program`, `reason`. */
+"code.missing.failed" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {

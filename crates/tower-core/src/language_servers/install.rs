@@ -12,7 +12,7 @@ use std::time::Duration;
 use serde::Serialize;
 use specta::Type;
 
-use super::catalog::{LanguageServerKind, Packing, Source};
+use super::catalog::{Packing, Program, Source};
 
 /// How often the progress is looked at.
 const STEP: Duration = Duration::from_millis(200);
@@ -41,7 +41,7 @@ impl From<io::Error> for InstallError {
     }
 }
 
-type SourceOf = Box<dyn Fn(LanguageServerKind) -> Source + Send + Sync>;
+type SourceOf = Box<dyn Fn(Program) -> Source + Send + Sync>;
 
 /// The programs as folders in a folder of Tower, one per name and version.
 pub(super) struct ServerFiles {
@@ -59,7 +59,7 @@ struct Download {
 
 impl ServerFiles {
     pub fn new(folder: PathBuf) -> Self {
-        Self::from_source(folder, Box::new(LanguageServerKind::source))
+        Self::from_source(folder, Box::new(Program::source))
     }
 
     pub fn from_source(folder: PathBuf, source_of: SourceOf) -> Self {
@@ -71,26 +71,27 @@ impl ServerFiles {
     }
 
     /// The folder of the version Tower knows.
-    fn home(&self, kind: LanguageServerKind) -> PathBuf {
+    fn home(&self, kind: Program) -> PathBuf {
         self.folder
             .join(format!("{}-{}", kind.id(), kind.version()))
     }
 
-    pub fn program(&self, kind: LanguageServerKind) -> PathBuf {
+    pub fn program(&self, kind: impl Into<Program>) -> PathBuf {
+        let kind = kind.into();
         self.home(kind).join(kind.program_name())
     }
 
-    pub fn is_there(&self, kind: LanguageServerKind) -> bool {
+    pub fn is_there(&self, kind: impl Into<Program>) -> bool {
         self.program(kind).is_file()
     }
 
-    fn archive(&self, kind: LanguageServerKind) -> PathBuf {
+    fn archive(&self, kind: Program) -> PathBuf {
         self.folder
             .join(format!("{}-{}.download.part", kind.id(), kind.version()))
     }
 
     /// Where the archive is unpacked until the program is found in it.
-    fn unpacked(&self, kind: LanguageServerKind) -> PathBuf {
+    fn unpacked(&self, kind: Program) -> PathBuf {
         self.folder
             .join(format!("{}-{}.part", kind.id(), kind.version()))
     }
@@ -104,35 +105,101 @@ impl ServerFiles {
     /// same program go once the new one is there.
     pub fn load(
         &self,
-        kind: LanguageServerKind,
+        kind: impl Into<Program>,
         on_progress: &dyn Fn(u32),
     ) -> Result<(), InstallError> {
-        {
-            let mut download = self.lock();
-            if download.under_way {
-                return Err(InstallError::Busy);
-            }
-            *download = Download {
-                under_way: true,
-                ..Download::default()
-            };
-        }
+        let kind = kind.into();
+        self.begin()?;
+        let loaded = self.fetch_whole(kind, on_progress);
+        self.finish();
+        loaded
+    }
 
+    /// Loads an installer like a program and runs it; it is removed again afterwards
+    /// (spec 0036, R6). Tells `on_progress` how far the loading is; at 100 it runs. Whatever
+    /// it says goes to a file next to the programs, and its end is the reason of a failure.
+    pub fn install(
+        &self,
+        installer: Program,
+        on_progress: &dyn Fn(u32),
+    ) -> Result<(), InstallError> {
+        self.begin()?;
+        let done = self
+            .fetch_whole(installer, on_progress)
+            .and_then(|()| self.run(installer));
+        let _ = fs::remove_dir_all(self.home(installer));
+        self.finish();
+        done
+    }
+
+    fn begin(&self) -> Result<(), InstallError> {
+        let mut download = self.lock();
+        if download.under_way {
+            return Err(InstallError::Busy);
+        }
+        *download = Download {
+            under_way: true,
+            ..Download::default()
+        };
+        Ok(())
+    }
+
+    fn finish(&self) {
+        *self.lock() = Download::default();
+    }
+
+    fn fetch_whole(&self, kind: Program, on_progress: &dyn Fn(u32)) -> Result<(), InstallError> {
         let loaded = self.fetch(kind, on_progress);
         let _ = fs::remove_file(self.archive(kind));
         let _ = fs::remove_dir_all(self.unpacked(kind));
         if loaded.is_ok() {
             self.remove_older(kind);
         }
-        *self.lock() = Download::default();
         loaded
     }
 
-    fn fetch(
-        &self,
-        kind: LanguageServerKind,
-        on_progress: &dyn Fn(u32),
-    ) -> Result<(), InstallError> {
+    fn run(&self, installer: Program) -> Result<(), InstallError> {
+        let said = self.folder.join(format!("{}.log", installer.id()));
+        {
+            let mut download = self.lock();
+            if download.cancelled {
+                return Err(InstallError::Cancelled);
+            }
+            let log = File::create(&said)?;
+            let process = Command::new(self.program(installer))
+                .args(installer.arguments())
+                .stdin(Stdio::null())
+                .stdout(log.try_clone()?)
+                .stderr(log)
+                .spawn()?;
+            download.process = Some(process);
+        }
+
+        let status = loop {
+            match self.ended() {
+                Ok(Some((status, _))) => break status,
+                Ok(None) => sleep(STEP),
+                Err(error) => {
+                    let _ = fs::remove_file(&said);
+                    return Err(error);
+                }
+            }
+        };
+        if status.success() {
+            let _ = fs::remove_file(&said);
+            return Ok(());
+        }
+        let text = fs::read_to_string(&said).unwrap_or_default();
+        let lines: Vec<&str> = text
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .collect();
+        Err(InstallError::Failed {
+            reason: lines[lines.len().saturating_sub(3)..].join("\n"),
+        })
+    }
+
+    fn fetch(&self, kind: Program, on_progress: &dyn Fn(u32)) -> Result<(), InstallError> {
         let source = (self.source_of)(kind);
         let archive = self.archive(kind);
         fs::create_dir_all(&self.folder)?;
@@ -164,31 +231,34 @@ impl ServerFiles {
         self.unpack(kind, &archive, source.packing)
     }
 
-    fn unpack(
-        &self,
-        kind: LanguageServerKind,
-        archive: &Path,
-        packing: Packing,
-    ) -> Result<(), InstallError> {
+    fn unpack(&self, kind: Program, archive: &Path, packing: Packing) -> Result<(), InstallError> {
         let unpacked = self.unpacked(kind);
         let _ = fs::remove_dir_all(&unpacked);
         fs::create_dir_all(&unpacked)?;
         let output = match packing {
-            Packing::TarGz => Command::new("tar")
-                .arg("-xzf")
-                .arg(archive)
-                .arg("-C")
-                .arg(&unpacked)
-                .stdin(Stdio::null())
-                .output()?,
-            Packing::Gzip => Command::new("gzip")
-                .arg("-dc")
-                .arg(archive)
-                .stdin(Stdio::null())
-                .stdout(File::create(unpacked.join(kind.program_name()))?)
-                .output()?,
+            Packing::TarGz => Some(
+                Command::new("tar")
+                    .arg("-xzf")
+                    .arg(archive)
+                    .arg("-C")
+                    .arg(&unpacked)
+                    .stdin(Stdio::null())
+                    .output()?,
+            ),
+            Packing::Gzip => Some(
+                Command::new("gzip")
+                    .arg("-dc")
+                    .arg(archive)
+                    .stdin(Stdio::null())
+                    .stdout(File::create(unpacked.join(kind.program_name()))?)
+                    .output()?,
+            ),
+            Packing::Plain => {
+                fs::copy(archive, unpacked.join(kind.program_name()))?;
+                None
+            }
         };
-        if !output.status.success() {
+        if let Some(output) = output.filter(|output| !output.status.success()) {
             return Err(InstallError::Failed {
                 reason: String::from_utf8_lossy(&output.stderr).trim().to_string(),
             });
@@ -205,7 +275,7 @@ impl ServerFiles {
     }
 
     /// Folders of other versions of the same program (spec 0035, E5).
-    fn remove_older(&self, kind: LanguageServerKind) {
+    fn remove_older(&self, kind: Program) {
         let Ok(entries) = fs::read_dir(&self.folder) else {
             return;
         };
@@ -282,8 +352,8 @@ impl ServerFiles {
     }
 
     /// Removes the program. Fine if it is not there.
-    pub fn remove(&self, kind: LanguageServerKind) -> Result<(), InstallError> {
-        match fs::remove_dir_all(self.home(kind)) {
+    pub fn remove(&self, kind: impl Into<Program>) -> Result<(), InstallError> {
+        match fs::remove_dir_all(self.home(kind.into())) {
             Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error.into()),
             _ => Ok(()),
         }

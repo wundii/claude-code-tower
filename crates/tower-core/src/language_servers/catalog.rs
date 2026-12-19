@@ -22,6 +22,8 @@ pub(super) enum Packing {
     TarGz,
     /// The program alone, compressed with gzip.
     Gzip,
+    /// The program alone, as it is.
+    Plain,
 }
 
 /// Where the program of a language server comes from.
@@ -83,11 +85,20 @@ impl LanguageServerKind {
         }
     }
 
-    /// A program it needs on the computer to understand a project, which Tower does not load.
+    /// A program it needs on the computer to understand a project. Without it, it does not
+    /// run (spec 0036, R2).
     pub fn needs(self) -> Option<&'static str> {
         match self {
             Self::Php => None,
             Self::Rust => Some("cargo"),
+        }
+    }
+
+    /// What Tower loads and runs to put the program it needs on the computer.
+    pub(super) fn installer(self) -> Option<Program> {
+        match self {
+            Self::Php => None,
+            Self::Rust => Some(Program::Rustup),
         }
     }
 
@@ -139,6 +150,82 @@ impl LanguageServerKind {
                 bytes: 15_791_723,
                 packing: Packing::Gzip,
             },
+        }
+    }
+}
+
+/// A program Tower loads: a language server, or the installer of a program one needs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Program {
+    Server(LanguageServerKind),
+    /// `rustup-init`, which puts cargo and a toolchain on the computer (spec 0036, R6).
+    Rustup,
+}
+
+/// The version of `rustup-init` Tower loads.
+const RUSTUP_VERSION: &str = "1.29.4";
+
+impl From<LanguageServerKind> for Program {
+    fn from(kind: LanguageServerKind) -> Self {
+        Self::Server(kind)
+    }
+}
+
+impl Program {
+    /// Its name in file and folder names.
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::Server(kind) => kind.id(),
+            Self::Rustup => "rustup-init",
+        }
+    }
+
+    pub fn version(self) -> &'static str {
+        match self {
+            Self::Server(kind) => kind.version(),
+            Self::Rustup => RUSTUP_VERSION,
+        }
+    }
+
+    /// The program inside the archive.
+    pub fn program_name(self) -> &'static str {
+        match self {
+            Self::Server(kind) => kind.program_name(),
+            Self::Rustup => "rustup-init",
+        }
+    }
+
+    pub fn source(self) -> Source {
+        match self {
+            Self::Server(kind) => kind.source(),
+            Self::Rustup => Source {
+                address: format!(
+                    "https://static.rust-lang.org/rustup/archive/{RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init"
+                ),
+                checksum: "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13"
+                    .to_string(),
+                bytes: 21_372_136,
+                packing: Packing::Plain,
+            },
+        }
+    }
+
+    /// What the installer is started with: no questions, the smallest toolchain plus the
+    /// sources of the standard library for rust-analyzer, and no change to the shell's
+    /// files.
+    pub fn arguments(self) -> &'static [&'static str] {
+        match self {
+            Self::Server(kind) => kind.arguments(),
+            Self::Rustup => &[
+                "-y",
+                "--no-modify-path",
+                "--profile",
+                "minimal",
+                "--default-toolchain",
+                "stable",
+                "--component",
+                "rust-src",
+            ],
         }
     }
 }

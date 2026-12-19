@@ -65,8 +65,8 @@ pub enum ContextError {
     NoConversation,
     /// Claude Code could not be started or did not answer in time.
     NotAsked { reason: String },
-    /// The answer of Claude Code is not one Tower can read.
-    NotUnderstood,
+    /// The answer of Claude Code is not one Tower can read; `reason` is what it said instead.
+    NotUnderstood { reason: String },
 }
 
 impl fmt::Display for ContextError {
@@ -77,7 +77,9 @@ impl fmt::Display for ContextError {
             ContextError::NotAsked { reason } => {
                 write!(formatter, "claude could not be asked: {reason}")
             }
-            ContextError::NotUnderstood => write!(formatter, "the answer could not be read"),
+            ContextError::NotUnderstood { reason } => {
+                write!(formatter, "the answer could not be read: {reason}")
+            }
         }
     }
 }
@@ -134,6 +136,36 @@ pub fn of_answer(answer: &str) -> Option<ContextUsage> {
         sections,
         tools: Vec::new(),
     })
+}
+
+/// What an answer that cannot be read said instead, so that the user sees why: the text of
+/// its result, else its last line, shortened.
+#[must_use]
+pub fn unreadable(answer: &str) -> String {
+    const MOST: usize = 300;
+    let result = answer
+        .lines()
+        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+        .find(|line| line["type"] == "result");
+    let said = match result {
+        Some(result) => match result["result"].as_str().map(str::trim) {
+            Some(text) if !text.is_empty() => text.to_string(),
+            _ => format!(
+                "a result without text ({})",
+                result["subtype"].as_str().unwrap_or("no subtype")
+            ),
+        },
+        None => answer
+            .lines()
+            .map(str::trim)
+            .rfind(|line| !line.is_empty())
+            .map_or_else(|| "claude printed nothing".to_string(), str::to_string),
+    };
+    if said.chars().count() > MOST {
+        format!("{} …", said.chars().take(MOST).collect::<String>())
+    } else {
+        said
+    }
 }
 
 /// Reads the answer about a session, which comes as lines of JSON: the result holds the
@@ -349,6 +381,28 @@ mod tests {
     #[test]
     fn an_answer_without_tokens_is_none() {
         assert_eq!(of_answer("No conversation found with session ID: s1"), None);
+    }
+
+    #[test]
+    fn an_unreadable_answer_tells_what_it_said_instead() {
+        let error =
+            r#"{"type":"result","subtype":"error_during_execution","result":"Session is busy"}"#;
+        let empty = r#"{"type":"result","subtype":"error_max_turns","result":""}"#;
+
+        assert_eq!(
+            unreadable(&format!("{{\"type\":\"system\"}}\n{error}\n")),
+            "Session is busy"
+        );
+        assert_eq!(unreadable(empty), "a result without text (error_max_turns)");
+        assert_eq!(
+            unreadable("Error: no auth\nPlease log in\n\n"),
+            "Please log in"
+        );
+        assert_eq!(unreadable(""), "claude printed nothing");
+        assert_eq!(
+            unreadable(&"x".repeat(400)),
+            format!("{} …", "x".repeat(300))
+        );
     }
 
     #[test]

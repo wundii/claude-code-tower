@@ -1866,6 +1866,8 @@ pub enum TextKey {
     ContextNoConversation,
     #[serde(rename = "context.failed")]
     ContextFailed,
+    #[serde(rename = "context.unknown_session")]
+    ContextUnknownSession,
     #[serde(rename = "context.category.system_prompt")]
     ContextCategorySystemPrompt,
     #[serde(rename = "context.category.system_tools")]
@@ -2351,6 +2353,20 @@ pub enum TextKey {
     /// Takes `program`.
     #[serde(rename = "code.missing.program")]
     CodeMissingProgram,
+    /// Takes `program`.
+    #[serde(rename = "code.missing.install")]
+    CodeMissingInstall,
+    #[serde(rename = "code.missing.install_hint")]
+    CodeMissingInstallHint,
+    /// Takes `program`, `percent`.
+    #[serde(rename = "code.missing.loading")]
+    CodeMissingLoading,
+    /// Takes `program`.
+    #[serde(rename = "code.missing.installing")]
+    CodeMissingInstalling,
+    /// Takes `program`, `reason`.
+    #[serde(rename = "code.missing.failed")]
+    CodeMissingFailed,
     #[serde(rename = "file.search.label")]
     FileSearchLabel,
     #[serde(rename = "file.search.field")]
@@ -2419,7 +2435,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1080] = [
+    pub const ALL: [TextKey; 1086] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3248,6 +3264,7 @@ impl TextKey {
         TextKey::ContextColumnTokens,
         TextKey::ContextNoConversation,
         TextKey::ContextFailed,
+        TextKey::ContextUnknownSession,
         TextKey::ContextCategorySystemPrompt,
         TextKey::ContextCategorySystemTools,
         TextKey::ContextCategorySystemToolsDeferred,
@@ -3468,6 +3485,11 @@ impl TextKey {
         TextKey::CodeRustTitle,
         TextKey::CodeRustHint,
         TextKey::CodeMissingProgram,
+        TextKey::CodeMissingInstall,
+        TextKey::CodeMissingInstallHint,
+        TextKey::CodeMissingLoading,
+        TextKey::CodeMissingInstalling,
+        TextKey::CodeMissingFailed,
         TextKey::FileSearchLabel,
         TextKey::FileSearchField,
         TextKey::ConsoleCodeCode,
@@ -4336,6 +4358,7 @@ impl TextKey {
             TextKey::ContextColumnTokens => "context.column.tokens",
             TextKey::ContextNoConversation => "context.no_conversation",
             TextKey::ContextFailed => "context.failed",
+            TextKey::ContextUnknownSession => "context.unknown_session",
             TextKey::ContextCategorySystemPrompt => "context.category.system_prompt",
             TextKey::ContextCategorySystemTools => "context.category.system_tools",
             TextKey::ContextCategorySystemToolsDeferred => "context.category.system_tools_deferred",
@@ -4556,6 +4579,11 @@ impl TextKey {
             TextKey::CodeRustTitle => "code.rust.title",
             TextKey::CodeRustHint => "code.rust.hint",
             TextKey::CodeMissingProgram => "code.missing.program",
+            TextKey::CodeMissingInstall => "code.missing.install",
+            TextKey::CodeMissingInstallHint => "code.missing.install_hint",
+            TextKey::CodeMissingLoading => "code.missing.loading",
+            TextKey::CodeMissingInstalling => "code.missing.installing",
+            TextKey::CodeMissingFailed => "code.missing.failed",
             TextKey::FileSearchLabel => "file.search.label",
             TextKey::FileSearchField => "file.search.field",
             TextKey::ConsoleCodeCode => "console.code.code",

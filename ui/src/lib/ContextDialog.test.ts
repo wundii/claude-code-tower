@@ -135,4 +135,26 @@ describe('ContextDialog', () => {
     expect(await screen.findByText(t('context.category.messages'))).toBeTruthy();
     expect(load).toHaveBeenCalledTimes(2);
   });
+
+  it('names what Claude Code said when its answer cannot be read', async () => {
+    const failed: ContextError = { kind: 'notUnderstood', reason: 'Session is busy' };
+    show(
+      vi.fn(async (): Promise<ContextUsage> => {
+        throw failed;
+      }),
+    );
+
+    expect(await screen.findByText(t('context.failed'))).toBeTruthy();
+    expect(screen.getByText('Session is busy')).toBeTruthy();
+  });
+
+  it('names a session Tower does not know', async () => {
+    const unknown: ContextError = { kind: 'unknownSession' };
+    show(
+      vi.fn(async (): Promise<ContextUsage> => {
+        throw unknown;
+      }),
+    );
+    expect(await screen.findByText(t('context.unknown_session'))).toBeTruthy();
+  });
 });

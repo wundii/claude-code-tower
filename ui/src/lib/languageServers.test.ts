@@ -28,12 +28,46 @@ describe('LanguageServersState', () => {
     expect(servers.list[0]).toMatchObject({ enabled: false, installed: true });
   });
 
-  it('offers Rust with rust-analyzer and says that it needs cargo', async () => {
+  it('offers Rust with rust-analyzer and says that it does not run without cargo', async () => {
     await shown();
 
     expect(screen.getByRole('switch', { name: t('code.rust.title') })).toBeTruthy();
-    expect(screen.getByText(t('code.missing.program', { program: 'cargo' }))).toBeTruthy();
     expect(screen.queryAllByText(t('code.missing.program', { program: 'cargo' }))).toHaveLength(1);
+    expect(
+      screen.queryAllByRole('button', { name: t('code.missing.install', { program: 'cargo' }) }),
+    ).toHaveLength(1);
+  });
+
+  it('installs cargo, after which the hint is gone', async () => {
+    const servers = await shown();
+
+    await fireEvent.click(
+      screen.getByRole('button', { name: t('code.missing.install', { program: 'cargo' }) }),
+    );
+
+    await expect.poll(() => servers.list[1]?.missing).toBeNull();
+    expect(screen.queryByText(t('code.missing.program', { program: 'cargo' }))).toBeNull();
+    expect(servers.installing).toBeNull();
+  });
+
+  it('says why cargo could not be installed, but not when the user gave up', async () => {
+    const bridge = createExampleBridge();
+    let failure: InstallError = { kind: 'failed', reason: 'error: no network' };
+    bridge.installMissingProgram = async () => {
+      throw failure;
+    };
+    const servers = await shown(bridge);
+
+    await servers.installMissing('rust');
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      t('code.missing.failed', { program: 'cargo', reason: 'error: no network' }),
+    );
+    expect(servers.list[1]?.missing).toBe('cargo');
+
+    failure = { kind: 'cancelled' };
+    await servers.installMissing('rust');
+    expect(servers.installFailed).toBeNull();
   });
 
   it('removes the program and switches off', async () => {

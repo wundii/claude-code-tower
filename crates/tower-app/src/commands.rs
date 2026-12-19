@@ -195,6 +195,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             language_servers,
             enable_language_server,
             disable_language_server,
+            install_missing_program,
             cancel_language_server,
             remove_language_server,
             code_tokens,
@@ -1796,6 +1797,22 @@ pub fn disable_language_server(
     kind: LanguageServerKind,
 ) -> Result<Vec<LanguageServerState>, InstallError> {
     core.disable_language_server(kind)
+}
+
+/// Puts the program a language server needs on the computer, e.g. cargo for
+/// rust-analyzer, and answers then. The progress comes as the event
+/// `language-server-progress`; at 100 the installer runs.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn install_missing_program(
+    app: AppHandle,
+    core: State<'_, Core>,
+    kind: LanguageServerKind,
+) -> Result<Vec<LanguageServerState>, InstallError> {
+    core.install_missing_program(kind, &|percent| {
+        let _ = app.emit(crate::events::LANGUAGE_SERVER_PROGRESS, percent);
+    })
 }
 
 /// Stops loading the program of a language server, if it is under way.

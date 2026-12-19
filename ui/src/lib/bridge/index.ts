@@ -763,7 +763,13 @@ export interface Bridge {
   enableLanguageServer(kind: LanguageServerKind): Promise<LanguageServerState[]>;
   /** Switches a language server off; its program stays. Rejects with an `InstallError`. */
   disableLanguageServer(kind: LanguageServerKind): Promise<LanguageServerState[]>;
-  /** Stops loading the program of a language server, if it is under way. */
+  /**
+   * Puts the program a language server needs on the computer, e.g. cargo for rust-analyzer
+   * (spec 0036, R6). The progress comes like loading; at 100 the installer runs. Rejects with
+   * an `InstallError`.
+   */
+  installMissingProgram(kind: LanguageServerKind): Promise<LanguageServerState[]>;
+  /** Stops loading the program of a language server or its installer, if it is under way. */
   cancelLanguageServer(): Promise<void>;
   /** Removes the program of a language server and switches it off. */
   removeLanguageServer(kind: LanguageServerKind): Promise<LanguageServerState[]>;
@@ -1058,6 +1064,7 @@ const tauriBridge: Bridge = {
   languageServers: () => commands.languageServers(),
   enableLanguageServer: (kind) => commands.enableLanguageServer(kind),
   disableLanguageServer: (kind) => commands.disableLanguageServer(kind),
+  installMissingProgram: (kind) => commands.installMissingProgram(kind),
   cancelLanguageServer: () => commands.cancelLanguageServer(),
   removeLanguageServer: (kind) => commands.removeLanguageServer(kind),
   onLanguageServerProgress: (listener) => {

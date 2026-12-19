@@ -1609,6 +1609,13 @@ export function createExampleBridge(
       return [...languageServers];
     },
 
+    installMissingProgram: async (kind) => {
+      languageServers = languageServers.map((server) =>
+        server.kind === kind ? { ...server, missing: null } : server,
+      );
+      return [...languageServers];
+    },
+
     cancelLanguageServer: async () => {},
 
     removeLanguageServer: async (kind) => {

@@ -36,7 +36,8 @@ pub struct LanguageServerState {
     pub installed: bool,
     /// What it said when it stopped working, until it works again (spec 0035, L5).
     pub problem: Option<String>,
-    /// A program it needs that this computer lacks, e.g. `cargo` (spec 0035, R2).
+    /// A program it needs that this computer lacks, e.g. `cargo`. Until it is there, the
+    /// language server does not run (spec 0036, R2).
     pub missing: Option<String>,
 }
 
@@ -106,9 +107,12 @@ impl LanguageServers {
             .collect()
     }
 
-    /// Whether the user wants this one and its program is there to be started.
+    /// Whether the user wants this one, its program is there to be started and what it
+    /// needs is on the computer.
     pub fn is_ready(&self, kind: LanguageServerKind) -> bool {
-        self.settings().enabled.contains(&kind) && self.files.is_there(kind)
+        self.settings().enabled.contains(&kind)
+            && self.files.is_there(kind)
+            && kind.needs().is_none_or(is_on_computer)
     }
 
     /// The program to start for this one, if it is there.
@@ -148,7 +152,29 @@ impl LanguageServers {
         self.store(|settings| settings.enabled.retain(|one| *one != kind))
     }
 
-    /// Stops loading a program, if it is under way.
+    /// Puts the program a language server needs on the computer: loads its installer,
+    /// checks it and runs it (spec 0036, R6). Tells `on_progress` how far the loading is, in
+    /// percent; at 100 the installer runs. A language server that ran without it starts
+    /// anew at the next file.
+    ///
+    /// # Errors
+    ///
+    /// Fails like loading a program, if the user cancels, or with the last words of the
+    /// installer if it does not get through.
+    pub fn install_missing(
+        &self,
+        kind: LanguageServerKind,
+        on_progress: &dyn Fn(u32),
+    ) -> Result<(), InstallError> {
+        let Some(installer) = kind.installer() else {
+            return Ok(());
+        };
+        self.files.install(installer, on_progress)?;
+        self.pool.stop(kind);
+        Ok(())
+    }
+
+    /// Stops loading a program or running an installer, if it is under way.
     pub fn cancel(&self) {
         self.files.cancel();
     }
@@ -242,6 +268,14 @@ fn line_of(path: &str, line: u32) -> String {
 /// Whether a program is where the language servers look for it: on the `PATH` or among
 /// the programs of rustup (`$CARGO_HOME/bin`, `~/.cargo/bin`).
 fn is_on_computer(program: &str) -> bool {
+    search_folders()
+        .iter()
+        .any(|folder| folder.join(program).is_file())
+}
+
+/// The `PATH` of Tower, followed by the folders of rustup. A Tower started from the menu
+/// often has a `PATH` without `~/.cargo/bin`, and cargo installed by Tower lands there.
+fn search_folders() -> Vec<PathBuf> {
     let mut folders: Vec<PathBuf> =
         std::env::var_os("PATH").map_or_default(|path| std::env::split_paths(&path).collect());
     if let Some(cargo_home) = std::env::var_os("CARGO_HOME") {
@@ -250,7 +284,13 @@ fn is_on_computer(program: &str) -> bool {
     if let Some(home) = std::env::var_os("HOME") {
         folders.push(PathBuf::from(home).join(".cargo").join("bin"));
     }
-    folders.iter().any(|folder| folder.join(program).is_file())
+    folders
+}
+
+/// The `PATH` a language server is started with, so that it finds what it needs where
+/// Tower found it.
+fn search_path() -> Option<std::ffi::OsString> {
+    std::env::join_paths(search_folders()).ok()
 }
 
 #[cfg(test)]

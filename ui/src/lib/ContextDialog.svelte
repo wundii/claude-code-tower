@@ -102,7 +102,10 @@
     } catch (error) {
       if (mine !== asked) return;
       const known = typeof error === 'object' && error !== null && 'kind' in error;
-      kept.shown = { kind: 'failed', error: known ? (error as ContextError) : null };
+      kept.shown = {
+        kind: 'failed',
+        error: known ? (error as ContextError) : { kind: 'notAsked', reason: String(error) },
+      };
     }
   }
 
@@ -200,8 +203,10 @@
         <p class="message">{t('context.no_conversation')}</p>
       {:else}
         <p class="message">{t('context.failed')}</p>
-        {#if shown.error?.kind === 'notAsked'}
+        {#if shown.error?.kind === 'notAsked' || shown.error?.kind === 'notUnderstood'}
           <p class="reason">{shown.error.reason}</p>
+        {:else if shown.error?.kind === 'unknownSession'}
+          <p class="reason">{t('context.unknown_session')}</p>
         {/if}
       {/if}
     {:else}

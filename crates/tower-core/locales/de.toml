@@ -1340,7 +1340,12 @@ title = "Rust verstehen"
 hint = "Farben und Strg+Klick zur Definition, mit rust-analyzer. Führt keinen Code des Projekts aus"
 
 [code.missing]
-program = "Braucht {program}, etwa über rustup.rs"
+program = "Läuft erst, wenn {program} auf diesem Rechner ist"
+install = "{program} installieren"
+install_hint = "Lädt rund 130 MB mit rustup nach ~/.cargo, ändert keine Dateien der Shell"
+loading = "{program} wird geladen … {percent} %"
+installing = "{program} wird eingerichtet … das dauert ein paar Minuten"
+failed = "{program} ließ sich nicht installieren: {reason}"
 
 [file.search]
 label = "Suche in der Datei"
@@ -1384,6 +1389,7 @@ reload = "Neu laden"
 loading = "Kontext wird gelesen …"
 no_conversation = "Noch kein Kontext: Die Session hat noch keine Nachricht."
 failed = "Den Kontext konnte Claude Code nicht nennen."
+unknown_session = "Tower kennt diese Session nicht mehr."
 show_section = "{name} zeigen"
 open_file = "{path} ansehen"
 on_demand = "bei Bedarf"
