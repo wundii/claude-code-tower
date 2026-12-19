@@ -284,6 +284,19 @@ test('Strg+F searches in the file the viewer shows', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
 });
 
+test('a session clicked in the side bar slides the viewer out again', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
+  const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^README\.md/ }).click();
+  await files.getByRole('button', { name: 'Ansehen' }).click();
+  await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
+
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  await expect(page.getByRole('heading', { name: 'README.md' })).toBeHidden();
+});
+
 test('a picture to look at, with the pictures of its folder below', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
@@ -865,7 +878,7 @@ test('a Mermaid diagram in an answer is drawn, and its code is a click away', as
   await field.press('Enter');
 
   const answer = page.locator('.entry.assistant').last();
-  const diagram = answer.getByRole('img', { name: 'Diagramm' });
+  const diagram = answer.getByRole('img', { name: 'Flussdiagramm' });
   await expect(diagram.locator('svg')).toBeVisible();
   await expect(diagram).toContainText('Datenbank');
   await expect(page).toHaveScreenshot('answer-mermaid.png');
@@ -874,9 +887,9 @@ test('a Mermaid diagram in an answer is drawn, and its code is a click away', as
   await expect(answer.getByText('flowchart LR')).toBeVisible();
   await expect(diagram).toBeHidden();
   await answer.getByRole('button', { name: 'Diagramm', exact: true }).click();
-  await expect(answer.getByRole('img', { name: 'Diagramm' })).toBeVisible();
+  await expect(diagram).toBeVisible();
 
-  await answer.getByRole('img', { name: 'Diagramm' }).click();
+  await diagram.click();
   const large = page.getByRole('dialog', { name: 'Diagramm' });
   await expect(large.locator('svg').first()).toBeVisible();
   await large.getByRole('button', { name: 'Größer (+)' }).click();

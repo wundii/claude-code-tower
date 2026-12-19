@@ -2313,11 +2313,37 @@ pub enum TextKey {
     DiagramSave,
     #[serde(rename = "diagram.save_failed")]
     DiagramSaveFailed,
+    #[serde(rename = "diagram.actual")]
+    DiagramActual,
+    #[serde(rename = "diagram.whole")]
+    DiagramWhole,
+    #[serde(rename = "diagram.kind.flowchart")]
+    DiagramKindFlowchart,
+    #[serde(rename = "diagram.kind.sequence")]
+    DiagramKindSequence,
+    #[serde(rename = "diagram.kind.class")]
+    DiagramKindClass,
+    #[serde(rename = "diagram.kind.state")]
+    DiagramKindState,
+    #[serde(rename = "diagram.kind.er")]
+    DiagramKindEr,
+    #[serde(rename = "diagram.kind.gantt")]
+    DiagramKindGantt,
+    #[serde(rename = "diagram.kind.pie")]
+    DiagramKindPie,
+    #[serde(rename = "diagram.kind.mindmap")]
+    DiagramKindMindmap,
+    #[serde(rename = "diagram.kind.timeline")]
+    DiagramKindTimeline,
+    #[serde(rename = "diagram.kind.git")]
+    DiagramKindGit,
+    #[serde(rename = "diagram.kind.journey")]
+    DiagramKindJourney,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1031] = [
+    pub const ALL: [TextKey; 1044] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3349,6 +3375,19 @@ impl TextKey {
         TextKey::DiagramCopied,
         TextKey::DiagramSave,
         TextKey::DiagramSaveFailed,
+        TextKey::DiagramActual,
+        TextKey::DiagramWhole,
+        TextKey::DiagramKindFlowchart,
+        TextKey::DiagramKindSequence,
+        TextKey::DiagramKindClass,
+        TextKey::DiagramKindState,
+        TextKey::DiagramKindEr,
+        TextKey::DiagramKindGantt,
+        TextKey::DiagramKindPie,
+        TextKey::DiagramKindMindmap,
+        TextKey::DiagramKindTimeline,
+        TextKey::DiagramKindGit,
+        TextKey::DiagramKindJourney,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -4388,6 +4427,19 @@ impl TextKey {
             TextKey::DiagramCopied => "diagram.copied",
             TextKey::DiagramSave => "diagram.save",
             TextKey::DiagramSaveFailed => "diagram.save_failed",
+            TextKey::DiagramActual => "diagram.actual",
+            TextKey::DiagramWhole => "diagram.whole",
+            TextKey::DiagramKindFlowchart => "diagram.kind.flowchart",
+            TextKey::DiagramKindSequence => "diagram.kind.sequence",
+            TextKey::DiagramKindClass => "diagram.kind.class",
+            TextKey::DiagramKindState => "diagram.kind.state",
+            TextKey::DiagramKindEr => "diagram.kind.er",
+            TextKey::DiagramKindGantt => "diagram.kind.gantt",
+            TextKey::DiagramKindPie => "diagram.kind.pie",
+            TextKey::DiagramKindMindmap => "diagram.kind.mindmap",
+            TextKey::DiagramKindTimeline => "diagram.kind.timeline",
+            TextKey::DiagramKindGit => "diagram.kind.git",
+            TextKey::DiagramKindJourney => "diagram.kind.journey",
         }
     }
 }

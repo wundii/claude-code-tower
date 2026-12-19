@@ -22,7 +22,7 @@
     jumpFrom,
     onJump,
     children,
-    drawn,
+    headless = false,
   }: {
     code: string;
     language: string;
@@ -48,16 +48,14 @@
     onJump?: (line: number, column: number, place: CodePlace) => void;
     /** Drawn instead of the code, for a block whose code is a document. Copying takes the code. */
     children?: Snippet;
-    /** The children draw what the code describes, under this name; a switch shows the code. */
-    drawn?: string;
+    /** Without the head with the language and the copy button: who shows it has its own. */
+    headless?: boolean;
   } = $props();
 
   /** How long the button says that the code was copied. */
   const COPIED_MS = 1500;
 
   let unfolded = $state(false);
-  /** The code is shown in place of what the children draw. */
-  let asCode = $state(false);
   /** How much of broken lines a folded block shows: a single line can fill many rows. */
   const FOLD_CHARACTERS = 4000;
 
@@ -154,37 +152,29 @@
   }}
 />
 
-<div class="block">
-  <div class="head">
-    <span class="language">{language}</span>
-    {#if children && drawn}
-      <div class="views" role="group" aria-label={t('file.view_label')}>
-        <button type="button" aria-pressed={!asCode} onclick={() => (asCode = false)}>
-          {drawn}
-        </button>
-        <button type="button" aria-pressed={asCode} onclick={() => (asCode = true)}>
-          {t('console.code.code')}
-        </button>
-      </div>
-    {/if}
-    <button
-      type="button"
-      class:copied
-      title={copied ? t('console.code.copied') : t('console.code.copy')}
-      aria-label={copied ? t('console.code.copied') : t('console.code.copy')}
-      onclick={() => void copy()}
-    >
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
-        {#if copied}
-          <path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" />
-        {:else}
-          <rect x="4.5" y="4.5" width="8" height="8" rx="1.5" stroke="currentColor" />
-          <path d="M9.5 2.5h-6a1 1 0 0 0-1 1v6" stroke="currentColor" />
-        {/if}
-      </svg>
-    </button>
-  </div>
-  {#if children && !(drawn && asCode)}
+<div class="block" class:headless>
+  {#if !headless}
+    <div class="head">
+      <span class="language">{language}</span>
+      <button
+        type="button"
+        class:copied
+        title={copied ? t('console.code.copied') : t('console.code.copy')}
+        aria-label={copied ? t('console.code.copied') : t('console.code.copy')}
+        onclick={() => void copy()}
+      >
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+          {#if copied}
+            <path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" />
+          {:else}
+            <rect x="4.5" y="4.5" width="8" height="8" rx="1.5" stroke="currentColor" />
+            <path d="M9.5 2.5h-6a1 1 0 0 0-1 1v6" stroke="currentColor" />
+          {/if}
+        </svg>
+      </button>
+    </div>
+  {/if}
+  {#if children}
     <div class="document" class:flush>{@render children()}</div>
   {:else}
     <!-- Strg+Klick on a name is for the mouse; the keyboard has the search to find it. -->
@@ -270,30 +260,9 @@
     border-radius: 8px;
   }
 
-  .views {
-    display: flex;
-    margin-left: auto;
-    overflow: hidden;
-    border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
-  }
-
-  .head .views button {
-    width: auto;
-    height: 22px;
-    padding: 0 10px;
-    font: inherit;
-    font-size: 11px;
-    color: var(--color-text-muted);
-    background: none;
+  .block.headless {
     border: 0;
     border-radius: 0;
-    cursor: pointer;
-  }
-
-  .head .views button[aria-pressed='true'] {
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 26%, transparent);
   }
 
   .head {

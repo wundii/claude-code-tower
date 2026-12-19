@@ -92,33 +92,78 @@
 
 <DialogFrame name="diagram" step="xl" title={t('console.code.diagram')} {t} {onClose}>
   {#snippet head()}
-    <div class="zoom" role="group" aria-label={t('diagram.zoom')}>
+    <div class="tools">
+      <div class="zoom" role="group" aria-label={t('diagram.zoom')}>
+        <button
+          type="button"
+          title={t('diagram.smaller')}
+          aria-label={t('diagram.smaller')}
+          onclick={() => zoomBy(1 / STEP)}
+        >
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 6h8" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="percent"
+          title={t('diagram.actual')}
+          aria-label={t('diagram.actual')}
+          onclick={() => zoomBy(1 / zoom)}
+        >
+          <span role="status">{Math.round(zoom * 100)} %</span>
+        </button>
+        <button
+          type="button"
+          title={t('diagram.larger')}
+          aria-label={t('diagram.larger')}
+          onclick={() => zoomBy(STEP)}
+        >
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M2 6h8M6 2v8" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </button>
+      </div>
       <button
         type="button"
-        class="view-button"
-        title={t('diagram.smaller')}
-        aria-label={t('diagram.smaller')}
-        onclick={() => zoomBy(1 / STEP)}
+        class="sign"
+        title={t('diagram.fit')}
+        aria-label={t('diagram.fit')}
+        onclick={fit}
       >
-        −
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" stroke="currentColor" stroke-width="1.5" />
+        </svg>
       </button>
-      <span class="percent" role="status">{Math.round(zoom * 100)} %</span>
+      <span class="divider" aria-hidden="true"></span>
       <button
         type="button"
-        class="view-button"
-        title={t('diagram.larger')}
-        aria-label={t('diagram.larger')}
-        onclick={() => zoomBy(STEP)}
+        class="sign"
+        class:copied={actions.copied}
+        title={actions.copied ? t('diagram.copied') : t('diagram.copy')}
+        aria-label={actions.copied ? t('diagram.copied') : t('diagram.copy')}
+        onclick={() => void actions.copy()}
       >
-        +
-      </button>
-      <button type="button" class="view-button" onclick={fit}>{t('diagram.fit')}</button>
-      <button type="button" class="view-button" onclick={() => void actions.copy()}>
-        {actions.copied ? t('diagram.copied') : t('diagram.copy')}
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+          {#if actions.copied}
+            <path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" />
+          {:else}
+            <rect x="4.5" y="4.5" width="8" height="8" rx="1.5" stroke="currentColor" />
+            <path d="M9.5 2.5h-6a1 1 0 0 0-1 1v6" stroke="currentColor" />
+          {/if}
+        </svg>
       </button>
       {#if actions.canSave}
-        <button type="button" class="view-button" onclick={() => void actions.save()}>
-          {t('diagram.save')}
+        <button
+          type="button"
+          class="sign"
+          title={t('diagram.save')}
+          aria-label={t('diagram.save')}
+          onclick={() => void actions.save()}
+        >
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M7 2v7M4 6l3 3 3-3M2.5 11.5h9" stroke="currentColor" stroke-width="1.5" />
+          </svg>
         </button>
       {/if}
     </div>
@@ -149,30 +194,80 @@
   {#snippet hints()}
     <span><kbd>{t('diagram.key_wheel')}</kbd> {t('diagram.key_zoom')}</span>
     <span><kbd>{t('diagram.key_drag')}</kbd> {t('diagram.key_move')}</span>
-    <span><kbd>0</kbd> {t('diagram.fit')}</span>
-    <span><kbd>Esc</kbd> {t('dialog.close')}</span>
   {/snippet}
 </DialogFrame>
 
 <style>
-  .zoom {
+  .tools {
     display: flex;
-    gap: 6px;
+    gap: 4px;
     align-items: center;
     margin-left: auto;
   }
 
-  .zoom .view-button {
-    min-width: 28px;
+  /* Smaller, the share, larger: one control. */
+  .zoom {
+    display: flex;
+    align-items: stretch;
+    height: 30px;
+    margin-right: 4px;
+    overflow: hidden;
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 8px;
   }
 
-  .percent {
-    min-width: 48px;
+  .zoom button {
+    display: grid;
+    place-items: center;
+    min-width: 30px;
+    padding: 0 8px;
+    font: inherit;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .zoom button:hover {
+    color: var(--color-text-strong);
+    background: var(--color-surface-hover);
+  }
+
+  .zoom .percent {
+    min-width: 58px;
     font-family: var(--font-code);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
-    text-align: center;
+    border-inline: 1px solid var(--color-surface-line-strong);
+  }
+
+  .sign {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
     color: var(--color-text-muted);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .sign:hover {
+    color: var(--color-text-strong);
+    border-color: var(--color-surface-line-strong);
+  }
+
+  .sign.copied {
+    color: var(--color-feedback-success);
+  }
+
+  .divider {
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background: var(--color-surface-line-strong);
   }
 
   .stage {

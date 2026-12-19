@@ -35,6 +35,6 @@
 
   /* Only tables may grow past the width of the conversation; the rest keeps it. */
   .answer > :global(:not(.scroller)) {
-    max-width: var(--conversation-width);
+    max-width: min(100%, var(--conversation-width));
   }
 </style>

@@ -40,15 +40,7 @@
         <MarkdownBlocks blocks={block.document} {t} streaming={writing} />
       </CodeBlock>
     {:else if block.language.toLowerCase() === 'mermaid' && block.code.trim() !== '' && !writing}
-      <CodeBlock
-        code={block.code}
-        language={block.language}
-        drawn={t('console.code.diagram')}
-        flush
-        {t}
-      >
-        <MermaidDiagram code={block.code} {t} />
-      </CodeBlock>
+      <MermaidDiagram code={block.code} {t} />
     {:else if ['diff', 'patch'].includes(block.language.toLowerCase()) && block.code !== ''}
       <CodeBlock code={block.code} language={block.language} flush {t}>
         <DiffBlock diff={block.code} {t} />

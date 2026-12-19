@@ -1,12 +1,16 @@
 <script lang="ts">
-  // A Mermaid diagram of an answer. Until it is drawn, and if it cannot be, the code stands
-  // there instead, with Mermaid's reason.
+  // A Mermaid diagram of an answer, on a canvas with a dotted grid. Its head names the kind of
+  // diagram, switches between the diagram and its code, and copies, saves or opens it large.
+  // A high diagram is cut and fades out; "Ganz ansehen" opens it large. Until it is drawn,
+  // and if it cannot be, its reason stands there.
   import { tick } from 'svelte';
+  import type { TextKey } from './bridge';
+  import CodeBlock from './CodeBlock.svelte';
   import { DiagramActions } from './diagramActions.svelte';
   import { diagramSave } from './diagramSave';
   import DiagramViewer from './DiagramViewer.svelte';
   import type { Translate } from './i18n';
-  import { DRAWN_EVENT, drawMermaid, type Diagram } from './mermaid';
+  import { DRAWN_EVENT, diagramKind, drawMermaid, type Diagram, type DiagramKind } from './mermaid';
 
   let {
     code,
@@ -19,12 +23,32 @@
     draw?: (code: string) => Promise<Diagram>;
   } = $props();
 
+  const KIND_TEXTS: Record<DiagramKind, TextKey> = {
+    flowchart: 'diagram.kind.flowchart',
+    sequence: 'diagram.kind.sequence',
+    class: 'diagram.kind.class',
+    state: 'diagram.kind.state',
+    er: 'diagram.kind.er',
+    gantt: 'diagram.kind.gantt',
+    pie: 'diagram.kind.pie',
+    mindmap: 'diagram.kind.mindmap',
+    timeline: 'diagram.kind.timeline',
+    git: 'diagram.kind.git',
+    journey: 'diagram.kind.journey',
+    other: 'console.code.diagram',
+  };
+
+  const title = $derived(t(KIND_TEXTS[diagramKind(code)]));
   let svg = $state.raw<Diagram | null>(null);
+  let problem = $state<string | null>(null);
+  /** The code is shown in place of the diagram. */
+  let asCode = $state(false);
   /** The diagram is shown large. */
   let large = $state(false);
+  /** The diagram is higher than the canvas and cut. */
+  let cut = $state(false);
+  let canvas = $state<HTMLDivElement>();
   const actions = new DiagramActions(() => svg?.svg ?? '', diagramSave());
-  let shown = $state<HTMLDivElement>();
-  let problem = $state<string | null>(null);
 
   $effect(() => {
     const wanted = code;
@@ -34,10 +58,11 @@
       (drawn) => {
         if (!current) return;
         svg = drawn;
-        // The diagram is higher than the text it replaces: the conversation may follow.
-        void tick().then(() =>
-          shown?.dispatchEvent(new CustomEvent(DRAWN_EVENT, { bubbles: true })),
-        );
+        void tick().then(() => {
+          cut = canvas ? canvas.scrollHeight > canvas.clientHeight + 1 : false;
+          // The diagram is higher than the text it replaces: the conversation may follow.
+          canvas?.dispatchEvent(new CustomEvent(DRAWN_EVENT, { bubbles: true }));
+        });
       },
       (error: unknown) => {
         if (!current) return;
@@ -51,29 +76,25 @@
   });
 </script>
 
-{#if problem !== null}
-  <div class="problem" role="alert">
-    <p>{t('console.code.diagram_failed')}</p>
-    <pre>{problem}</pre>
-  </div>
-{:else if svg !== null}
-  <div class="shown">
-    <!-- The button in the corner opens it large, too; this is for the mouse. -->
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-    <div
-      class="diagram"
-      role="img"
-      aria-label={t('console.code.diagram')}
-      bind:this={shown}
-      onclick={() => (large = true)}
-    >
-      <!-- The SVG comes from Mermaid with `stricter`: no script, no links to other sites. -->
-      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-      {@html svg.svg}
+<div class="mermaid">
+  <div class="head">
+    <svg class="mark" aria-hidden="true" width="10" height="10" viewBox="0 0 10 10">
+      <path d="M5 0L10 5L5 10L0 5z" fill="currentColor" />
+    </svg>
+    <span class="title">{title}</span>
+    <div class="views" role="group" aria-label={t('file.view_label')}>
+      <button type="button" aria-pressed={!asCode} onclick={() => (asCode = false)}>
+        {t('console.code.diagram')}
+      </button>
+      <button type="button" aria-pressed={asCode} onclick={() => (asCode = true)}>
+        {t('console.code.code')}
+      </button>
     </div>
-    <div class="corner">
+    <span class="grow"></span>
+    {#if svg !== null}
       <button
         type="button"
+        class="sign"
         class:copied={actions.copied}
         title={actions.copied ? t('diagram.copied') : t('diagram.copy')}
         aria-label={actions.copied ? t('diagram.copied') : t('diagram.copy')}
@@ -91,6 +112,7 @@
       {#if actions.canSave}
         <button
           type="button"
+          class="sign"
           title={t('diagram.save')}
           aria-label={t('diagram.save')}
           onclick={() => void actions.save()}
@@ -102,6 +124,7 @@
       {/if}
       <button
         type="button"
+        class="sign"
         title={t('diagram.open')}
         aria-label={t('diagram.open')}
         onclick={() => (large = true)}
@@ -114,77 +137,150 @@
           />
         </svg>
       </button>
-    </div>
+    {/if}
   </div>
+
+  {#if asCode}
+    <CodeBlock {code} language="mermaid" headless {t} />
+  {:else if problem !== null}
+    <div class="problem" role="alert">
+      <p>{t('console.code.diagram_failed')}</p>
+      <pre>{problem}</pre>
+    </div>
+  {:else if svg !== null}
+    <div class="canvas" class:cut bind:this={canvas}>
+      <!-- The button in the head opens it large, too; this is for the mouse. -->
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+      <div class="diagram" role="img" aria-label={title} onclick={() => (large = true)}>
+        <!-- The SVG comes from Mermaid with `stricter`: no script, no links to other sites. -->
+        <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+        {@html svg.svg}
+      </div>
+      {#if cut}
+        <div class="fade">
+          <button type="button" onclick={() => (large = true)}>{t('diagram.whole')}</button>
+        </div>
+      {/if}
+    </div>
+  {:else}
+    <p class="drawing" role="status">{t('console.code.drawing')}</p>
+  {/if}
   {#if actions.failed}
     <p class="failed" role="alert">{t('diagram.save_failed')}</p>
   {/if}
-  {#if large}
-    <DiagramViewer diagram={svg} {actions} {t} onClose={() => (large = false)} />
-  {/if}
-{:else}
-  <p class="drawing" role="status">{t('console.code.drawing')}</p>
+</div>
+
+{#if large && svg !== null}
+  <DiagramViewer diagram={svg} {actions} {t} onClose={() => (large = false)} />
 {/if}
 
 <style>
-  .shown {
-    position: relative;
+  /* The answer shrinks to its text; the diagram takes the full width of the conversation. */
+  .mermaid {
+    box-sizing: border-box;
+    width: var(--conversation-width);
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 10px;
   }
 
-  .corner {
-    position: absolute;
-    top: 8px;
-    right: 8px;
+  .head {
     display: flex;
-    gap: 4px;
-    opacity: 0;
-    transition: opacity 150ms;
+    gap: 10px;
+    align-items: center;
+    height: 38px;
+    padding: 0 6px 0 12px;
+    font-size: 12px;
+    background: var(--color-surface-raised);
+    border-bottom: 1px solid var(--color-surface-line-strong);
+    user-select: none;
   }
 
-  .shown:hover .corner,
-  .corner:focus-within {
-    opacity: 1;
+  .mark {
+    flex: none;
+    color: var(--color-brand-primary);
   }
 
-  .corner button {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 26px;
-    color: var(--color-editor-text);
-    background: var(--color-editor-gutter);
-    border: 1px solid var(--color-editor-line-number);
-    border-radius: 6px;
+  .title {
+    font-weight: 600;
+    color: var(--color-text-strong);
+    white-space: nowrap;
+  }
+
+  .views {
+    display: flex;
+    margin-left: 4px;
+    overflow: hidden;
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 7px;
+  }
+
+  .views button {
+    height: 24px;
+    padding: 0 10px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--color-text-muted);
+    background: none;
+    border: 0;
     cursor: pointer;
   }
 
-  .corner button:hover {
-    border-color: var(--color-brand-secondary);
+  .views button:hover {
+    color: var(--color-text-strong);
   }
 
-  .corner button.copied {
+  .views button[aria-pressed='true'] {
+    color: var(--color-text-strong);
+    background: color-mix(in srgb, var(--color-brand-secondary) 30%, transparent);
+  }
+
+  .grow {
+    flex: 1;
+  }
+
+  .sign {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: var(--color-text-muted);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .sign:hover {
+    color: var(--color-text-strong);
+    border-color: var(--color-surface-line-strong);
+  }
+
+  .sign.copied {
     color: var(--color-feedback-success);
-    border-color: var(--color-feedback-success);
   }
 
-  .failed {
-    margin: 0;
-    padding: 0 14px 10px;
-    font-size: 12px;
-    color: var(--color-feedback-error);
+  /* A dotted grid, like a board to draw on. */
+  .canvas {
+    position: relative;
+    max-height: 420px;
+    overflow: hidden;
+    background-color: var(--color-surface-panel);
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--color-text-muted) 16%, transparent) 1px,
+      transparent 1px
+    );
+    background-size: 16px 16px;
   }
 
-  /* As wide as the conversation: the block around it would shrink to a small diagram. */
   .diagram {
-    cursor: zoom-in;
     display: flex;
     justify-content: center;
-    box-sizing: border-box;
-    width: var(--conversation-width, 100%);
-    max-width: 100%;
-    padding: 16px;
-    overflow: auto;
-    background: var(--color-surface-panel);
+    padding: 20px 16px;
+    cursor: zoom-in;
   }
 
   /* Mermaid gives the SVG its own width as `max-width`; it is not drawn larger than that. */
@@ -196,6 +292,33 @@
   /* A link in a diagram would lead the window of Tower away. */
   .diagram :global(a) {
     pointer-events: none;
+  }
+
+  .fade {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 72px;
+    padding-bottom: 12px;
+    background: linear-gradient(180deg, transparent, var(--color-surface-panel) 80%);
+  }
+
+  .fade button {
+    height: 28px;
+    padding: 0 14px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--color-text-strong);
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-surface-line-strong);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .fade button:hover {
+    border-color: var(--color-brand-secondary);
   }
 
   .drawing,
@@ -213,5 +336,12 @@
     font-size: 11px;
     color: var(--color-feedback-error);
     white-space: pre-wrap;
+  }
+
+  .failed {
+    margin: 0;
+    padding: 8px 14px;
+    font-size: 12px;
+    color: var(--color-feedback-error);
   }
 </style>

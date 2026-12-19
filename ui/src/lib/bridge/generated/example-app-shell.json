@@ -1033,7 +1033,20 @@
     "diagram.copy": "SVG kopieren",
     "diagram.copied": "SVG kopiert",
     "diagram.save": "SVG speichern …",
-    "diagram.save_failed": "Das SVG ließ sich nicht speichern."
+    "diagram.save_failed": "Das SVG ließ sich nicht speichern.",
+    "diagram.actual": "Originalgröße (100 %)",
+    "diagram.whole": "Ganz ansehen",
+    "diagram.kind.flowchart": "Flussdiagramm",
+    "diagram.kind.sequence": "Sequenzdiagramm",
+    "diagram.kind.class": "Klassendiagramm",
+    "diagram.kind.state": "Zustandsdiagramm",
+    "diagram.kind.er": "ER-Diagramm",
+    "diagram.kind.gantt": "Gantt-Diagramm",
+    "diagram.kind.pie": "Kreisdiagramm",
+    "diagram.kind.mindmap": "Mindmap",
+    "diagram.kind.timeline": "Zeitstrahl",
+    "diagram.kind.git": "Git-Graph",
+    "diagram.kind.journey": "User Journey"
   },
   "theme": {
     "id": "default",

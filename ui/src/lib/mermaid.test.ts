@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mixColours, towerVariables } from './mermaid';
+import { diagramKind, mixColours, towerVariables } from './mermaid';
 
 const TOWER: Record<string, string> = {
   '--color-surface-panel': '#150a24',
@@ -31,5 +31,15 @@ describe('the colours of diagrams', () => {
     expect(colours.noteBorderColor).toBe('#ffd75e');
     expect(colours.primaryTextColor).toBe('#e9defa');
     expect(colours.primaryColor).toBe(mixColours('#150a24', '#29d3ff', 0.18));
+  });
+});
+
+describe('the kind of a diagram', () => {
+  it('is read from its first word, after settings and comments', () => {
+    expect(diagramKind('flowchart LR\n  A --> B')).toBe('flowchart');
+    expect(diagramKind('graph TD\n  A --> B')).toBe('flowchart');
+    expect(diagramKind('%% Ablauf\nsequenceDiagram\n  A->>B: hi')).toBe('sequence');
+    expect(diagramKind('---\ntitle: Rechnung\n---\nstateDiagram-v2\n  [*] --> A')).toBe('state');
+    expect(diagramKind('quadrantChart\n  x-axis A')).toBe('other');
   });
 });

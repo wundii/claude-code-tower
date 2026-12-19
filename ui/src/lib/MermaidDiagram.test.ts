@@ -22,15 +22,15 @@ describe('Mermaid in an answer', () => {
     drawn.fails = false;
     render(AnswerText, { props: { text: ANSWER, t } });
 
-    const diagram = await screen.findByRole('img', { name: t('console.code.diagram') });
+    const diagram = await screen.findByRole('img', { name: t('diagram.kind.flowchart') });
     expect(diagram.innerHTML).toContain('<svg>');
 
     await fireEvent.click(screen.getByRole('button', { name: t('console.code.code') }));
-    expect(screen.queryByRole('img', { name: t('console.code.diagram') })).toBeNull();
+    expect(screen.queryByRole('img', { name: t('diagram.kind.flowchart') })).toBeNull();
     expect(document.querySelector('code')?.textContent).toContain('A --> B');
 
     await fireEvent.click(screen.getByRole('button', { name: t('console.code.diagram') }));
-    expect(await screen.findByRole('img', { name: t('console.code.diagram') })).toBeTruthy();
+    expect(await screen.findByRole('img', { name: t('diagram.kind.flowchart') })).toBeTruthy();
   });
 
   it('says why it cannot be drawn', async () => {
@@ -52,7 +52,7 @@ describe('Mermaid in an answer', () => {
   it('opens large, where it zooms and fits, and closes with Escape', async () => {
     drawn.fails = false;
     render(AnswerText, { props: { text: ANSWER, t } });
-    await screen.findByRole('img', { name: t('console.code.diagram') });
+    await screen.findByRole('img', { name: t('diagram.kind.flowchart') });
 
     await fireEvent.click(screen.getByRole('button', { name: t('diagram.open') }));
     const dialog = await screen.findByRole('dialog', { name: t('console.code.diagram') });
@@ -63,6 +63,8 @@ describe('Mermaid in an answer', () => {
     expect(parseInt(percent(), 10)).toBe(Math.round(before * 1.25));
     await fireEvent.keyDown(window, { key: '-' });
     expect(parseInt(percent(), 10)).toBe(before);
+    await fireEvent.click(screen.getByRole('button', { name: t('diagram.actual') }));
+    expect(percent()).toBe('100 %');
     expect(dialog.querySelector('.paper svg')).not.toBeNull();
 
     await fireEvent.keyDown(dialog, { key: 'Escape' });
@@ -78,7 +80,7 @@ describe('Mermaid in an answer', () => {
     });
     const save = vi.fn(async () => true);
     render(AnswerText, { props: { text: ANSWER, t }, context: new Map([[DIAGRAM_SAVE, save]]) });
-    await screen.findByRole('img', { name: t('console.code.diagram') });
+    await screen.findByRole('img', { name: t('diagram.kind.flowchart') });
 
     await fireEvent.click(screen.getByRole('button', { name: t('diagram.copy') }));
     expect(written).toHaveBeenCalledWith('<svg><text>flowchart LR</text></svg>');
@@ -94,7 +96,7 @@ describe('Mermaid in an answer', () => {
       props: { text: ANSWER, t },
       context: new Map([[DIAGRAM_SAVE, async () => null]]),
     });
-    await screen.findByRole('img', { name: t('console.code.diagram') });
+    await screen.findByRole('img', { name: t('diagram.kind.flowchart') });
 
     await fireEvent.click(screen.getByRole('button', { name: t('diagram.save') }));
     expect((await screen.findByRole('alert')).textContent).toBe(t('diagram.save_failed'));
@@ -103,9 +105,30 @@ describe('Mermaid in an answer', () => {
   it('has no save button without a way to save', async () => {
     drawn.fails = false;
     render(AnswerText, { props: { text: ANSWER, t } });
-    await screen.findByRole('img', { name: t('console.code.diagram') });
+    await screen.findByRole('img', { name: t('diagram.kind.flowchart') });
 
     expect(screen.queryByRole('button', { name: t('diagram.save') })).toBeNull();
     expect(screen.getByRole('button', { name: t('diagram.copy') })).toBeTruthy();
+  });
+
+  it('cuts a high diagram, and "Ganz ansehen" opens it large', async () => {
+    drawn.fails = false;
+    const high = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(1200);
+    const room = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(420);
+    render(AnswerText, { props: { text: ANSWER, t } });
+
+    await fireEvent.click(await screen.findByRole('button', { name: t('diagram.whole') }));
+
+    expect(await screen.findByRole('dialog', { name: t('console.code.diagram') })).toBeTruthy();
+    high.mockRestore();
+    room.mockRestore();
+  });
+
+  it('names the kind of diagram in its head', async () => {
+    drawn.fails = false;
+    render(AnswerText, { props: { text: ANSWER, t } });
+
+    expect(screen.getByText(t('diagram.kind.flowchart'))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('diagram.whole') })).toBeNull();
   });
 });

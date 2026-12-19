@@ -20,6 +20,7 @@
     t,
     refreshing = [],
     onRefresh = () => {},
+    onSessionPicked = () => {},
     query = $bindable(''),
   }: {
     projects: ProjectsState;
@@ -31,6 +32,8 @@
     refreshing?: string[];
     /** The user wants the values of this account as they are now. */
     onRefresh?: (account: string) => void;
+    /** The user clicked a session in the rail. */
+    onSessionPicked?: () => void;
     /** Only what fits this text is shown. */
     query?: string;
   } = $props();
@@ -71,6 +74,7 @@
   function pick(session: Session) {
     projects.select(session.projectPath);
     void sessions.select(session.id);
+    onSessionPicked();
   }
 
   function rings(usage: AccountUsage): { name: string; limit: Limit }[] {

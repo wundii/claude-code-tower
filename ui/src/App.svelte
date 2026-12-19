@@ -437,6 +437,14 @@
     return !found.runningOutside || sessions.list.some((session) => session.id === found.sessionId);
   }
 
+  /** A session clicked in the side bar comes to the front: the log, the merge requests and a
+   *  file slide out again. */
+  function closeSlides() {
+    mergeRequests?.close();
+    gitLog.close();
+    file.close();
+  }
+
   /** The log takes the place of a file that is shown. */
   async function openGitLog({ path, name }: Project) {
     mergeRequests?.close();
@@ -677,6 +685,7 @@
           locale={shell.locale}
           refreshing={usage.refreshing}
           onRefresh={(account) => void usage.refresh(account)}
+          onSessionPicked={closeSlides}
           {t}
         />
       </aside>
@@ -693,6 +702,7 @@
             onTimeline={(project) => void timeline.openProject(project)}
             onSessionTimeline={(session) => void showSessionView(session, 'timeline')}
             onSessionFiles={(session) => void showSessionView(session, 'files')}
+            onSessionPicked={closeSlides}
             {conflicts}
             collapsed={collapsedProjects}
             query={sidebarQuery}

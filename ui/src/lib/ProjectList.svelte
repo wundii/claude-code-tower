@@ -23,6 +23,7 @@
     onTimeline,
     onSessionTimeline,
     onSessionFiles,
+    onSessionPicked = () => {},
     conflicts,
     collapsed = new CollapsedProjectsState(),
     query = '',
@@ -35,6 +36,8 @@
     onTimeline: (project: Project) => void;
     onSessionTimeline: (session: Session) => void;
     onSessionFiles: (session: Session) => void;
+    /** The user clicked a session in the list. */
+    onSessionPicked?: () => void;
     /** Which sessions write to the same files as another one. */
     conflicts: FileConflictsState;
     /** Which projects show their own row only. */
@@ -423,6 +426,7 @@
                     onclick={() => {
                       projects.select(project.path);
                       void sessions.select(session.id);
+                      onSessionPicked();
                     }}
                     ondblclick={() => startRename(session)}
                   >

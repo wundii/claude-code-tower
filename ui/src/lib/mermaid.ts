@@ -125,3 +125,45 @@ export async function drawMermaid(code: string): Promise<Diagram> {
   const { svg, width, height } = await mermaid.render(`tower-mermaid-${drawn}`, code);
   return { svg, width, height };
 }
+
+/** The kinds of diagrams Tower names, by the word Mermaid's code starts with. */
+const KINDS: [RegExp, DiagramKind][] = [
+  [/^(flowchart|graph)\b/, 'flowchart'],
+  [/^sequenceDiagram\b/, 'sequence'],
+  [/^classDiagram\b/, 'class'],
+  [/^stateDiagram\b/, 'state'],
+  [/^erDiagram\b/, 'er'],
+  [/^gantt\b/, 'gantt'],
+  [/^pie\b/, 'pie'],
+  [/^mindmap\b/, 'mindmap'],
+  [/^timeline\b/, 'timeline'],
+  [/^gitGraph\b/, 'git'],
+  [/^journey\b/, 'journey'],
+];
+
+export type DiagramKind =
+  | 'flowchart'
+  | 'sequence'
+  | 'class'
+  | 'state'
+  | 'er'
+  | 'gantt'
+  | 'pie'
+  | 'mindmap'
+  | 'timeline'
+  | 'git'
+  | 'journey'
+  | 'other';
+
+/** What kind of diagram the code describes, by its first word after settings and comments. */
+export function diagramKind(code: string): DiagramKind {
+  const lines = code.split('\n').map((line) => line.trim());
+  let at = 0;
+  // Settings in front, between two `---`.
+  if (lines[0] === '---') {
+    const end = lines.indexOf('---', 1);
+    at = end === -1 ? lines.length : end + 1;
+  }
+  const first = lines.slice(at).find((line) => line !== '' && !line.startsWith('%%')) ?? '';
+  return KINDS.find(([word]) => word.test(first))?.[1] ?? 'other';
+}
