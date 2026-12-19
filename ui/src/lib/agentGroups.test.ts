@@ -61,6 +61,14 @@ describe('agentGroups', () => {
     expect(workflow.status).toBe('running');
   });
 
+  it('gives each agent the tokens its call used, and the group their sum', () => {
+    const used = (entry: Entry, tokens: number): Entry => ({ ...entry, tokens }) as Entry;
+    const { workflow } = agentGroups([used(tool('a'), 1200), tool('b')]).byFirst.get('a')!;
+
+    expect(workflow.agents.map((agent) => agent.tokens)).toEqual([1200, 0]);
+    expect(workflow.tokens).toBe(1200);
+  });
+
   it('says a group failed once all are over and one failed', () => {
     const { workflow } = agentGroups([tool('a'), tool('b', 'Agent', 'failed')]).byFirst.get('a')!;
 

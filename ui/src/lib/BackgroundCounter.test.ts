@@ -102,6 +102,18 @@ describe('BackgroundCounter', () => {
     expect(within(list).getByText('1:42')).toBeTruthy();
   });
 
+  it('shows the tokens of an agent and of a workflow instead of their running time', async () => {
+    const agent: Entry = { ...AGENT_CALL, tokens: 24_600 } as Entry;
+    const { t, button } = await show(MANY, [...WORKFLOW_ENTRIES, agent]);
+
+    await fireEvent.click(button);
+
+    const list = screen.getByRole('dialog', { name: t('background.title') });
+    expect(list.textContent).toContain(t('workflow.tokens', { count: '24,6k' }));
+    expect(list.textContent).toContain(t('workflow.tokens', { count: '286,4k' }));
+    expect(within(list).getByText('1:42')).toBeTruthy();
+  });
+
   it('counts the running time on while the list is open', async () => {
     vi.useFakeTimers();
     try {

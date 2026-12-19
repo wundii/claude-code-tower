@@ -36,7 +36,7 @@
             "agentId": "a18",
             "state": "done",
             "toolCalls": 4,
-            "tokens": 0,
+            "tokens": 47720,
             "durationMs": 48000,
             "lastTool": "SubagentHandback",
             "lastSummary": "Stand ergänzt"
@@ -48,7 +48,7 @@
             "agentId": "a19",
             "state": "done",
             "toolCalls": 6,
-            "tokens": 0,
+            "tokens": 71580,
             "durationMs": 71000,
             "lastTool": "SubagentHandback",
             "lastSummary": "Stand ergänzt"
@@ -60,7 +60,7 @@
             "agentId": "a20",
             "state": "done",
             "toolCalls": 3,
-            "tokens": 0,
+            "tokens": 35790,
             "durationMs": 39000,
             "lastTool": "SubagentHandback",
             "lastSummary": "Stand ergänzt"
@@ -72,7 +72,7 @@
             "agentId": "a23",
             "state": "done",
             "toolCalls": 5,
-            "tokens": 0,
+            "tokens": 59650,
             "durationMs": 64000,
             "lastTool": "SubagentHandback",
             "lastSummary": "Stand ergänzt"
@@ -84,7 +84,7 @@
             "agentId": "a31",
             "state": "running",
             "toolCalls": 7,
-            "tokens": 0,
+            "tokens": 83510,
             "durationMs": 95000,
             "lastTool": "Grep",
             "lastSummary": "Verlauf crates/tower-core/locales/de.toml"
@@ -96,7 +96,7 @@
             "agentId": "a32",
             "state": "done",
             "toolCalls": 2,
-            "tokens": 0,
+            "tokens": 23860,
             "durationMs": 22000,
             "lastTool": "SubagentHandback",
             "lastSummary": "nichts zu ergänzen"
@@ -108,7 +108,7 @@
             "agentId": "a33",
             "state": "running",
             "toolCalls": 3,
-            "tokens": 0,
+            "tokens": 35790,
             "durationMs": 95000,
             "lastTool": "Read",
             "lastSummary": "docs/specs/README.md"
@@ -159,7 +159,7 @@
             "agentId": "a18",
             "state": "done",
             "toolCalls": 4,
-            "tokens": 0,
+            "tokens": 47720,
             "durationMs": 48000,
             "lastTool": "SubagentHandback",
             "lastSummary": "Stand ergänzt"
@@ -171,7 +171,7 @@
             "agentId": "a19",
             "state": "done",
             "toolCalls": 6,
-            "tokens": 0,
+            "tokens": 71580,
             "durationMs": 71000,
             "lastTool": "SubagentHandback",
             "lastSummary": "Stand ergänzt"
@@ -183,7 +183,7 @@
             "agentId": "a20",
             "state": "done",
             "toolCalls": 3,
-            "tokens": 0,
+            "tokens": 35790,
             "durationMs": 39000,
             "lastTool": "SubagentHandback",
             "lastSummary": "Stand ergänzt"
@@ -195,7 +195,7 @@
             "agentId": "a23",
             "state": "done",
             "toolCalls": 5,
-            "tokens": 0,
+            "tokens": 59650,
             "durationMs": 64000,
             "lastTool": "SubagentHandback",
             "lastSummary": "Stand ergänzt"
@@ -207,7 +207,7 @@
             "agentId": "a31",
             "state": "done",
             "toolCalls": 7,
-            "tokens": 0,
+            "tokens": 83510,
             "durationMs": 95000,
             "lastTool": "Grep",
             "lastSummary": "Verlauf crates/tower-core/locales/de.toml"
@@ -219,7 +219,7 @@
             "agentId": "a32",
             "state": "done",
             "toolCalls": 2,
-            "tokens": 0,
+            "tokens": 23860,
             "durationMs": 22000,
             "lastTool": "SubagentHandback",
             "lastSummary": "nichts zu ergänzen"
@@ -231,7 +231,7 @@
             "agentId": "a33",
             "state": "done",
             "toolCalls": 3,
-            "tokens": 0,
+            "tokens": 35790,
             "durationMs": 95000,
             "lastTool": "Read",
             "lastSummary": "docs/specs/README.md"

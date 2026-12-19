@@ -5,6 +5,7 @@ import { createExampleBridge } from './bridge';
 import { exampleWorkflowEntries } from './bridge/example';
 import { createTranslate } from './i18n';
 import WorkflowPanel from './WorkflowPanel.svelte';
+import { tokenText } from './workflowView';
 
 /** The workflow of the example, while it runs or once it is over. */
 function workflowOf(over: boolean): Workflow {
@@ -36,6 +37,20 @@ describe('WorkflowPanel', () => {
       screen.getByText(t('workflow.phase', { number: '2', title: 'Abgleichen' })),
     ).toBeTruthy();
     expect(screen.getByText('Grep')).toBeTruthy();
+  });
+
+  it('shows the tokens of each agent and their sum instead of the time', async () => {
+    const workflow = workflowOf(false);
+    const { t } = await show(workflow);
+
+    const first = workflow.agents[0]!;
+    expect(
+      screen.getAllByText(t('workflow.tokens', { count: tokenText(first.tokens, 'de') })).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getByText(t('workflow.tokens', { count: tokenText(workflow.tokens, 'de') })),
+    ).toBeTruthy();
+    expect(screen.queryByText('48 s')).toBeNull();
   });
 
   it('says that the workflow starts while no agent is known', async () => {

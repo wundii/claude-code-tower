@@ -7,7 +7,7 @@
   import type { Locale, Step, ToolCall, WorkflowAgent } from './bridge';
   import type { Translate } from './i18n';
   import type { SessionsState } from './sessions.svelte';
-  import { STATUS_TEXT, durationText } from './workflowView';
+  import { STATUS_TEXT, tokenText } from './workflowView';
 
   let {
     sessions,
@@ -229,10 +229,10 @@
         <span>{t('workflow.stats.phase')} <b>{workflow.phase}/{workflow.phases.length}</b></span>
       {/if}
       <span>{t('workflow.stats.calls')} <b>{workflow.toolCalls}</b></span>
-      {#if workflow.durationMs > 0}
+      {#if workflow.tokens > 0}
         <span>
-          {t('workflow.stats.duration')}
-          <b>{durationText(workflow.durationMs, locale)}</b>
+          {t('workflow.stats.tokens')}
+          <b>{tokenText(workflow.tokens, locale)}</b>
         </span>
       {/if}
     </div>

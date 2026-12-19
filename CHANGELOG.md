@@ -13,6 +13,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Der Knopf nach unten in der Unterhaltung gleitet kurz ans Ende, statt dorthin zu springen
 - feat: Die Scrollleiste der Unterhaltung zeigt im Hintergrund, wo die eigenen Nachrichten stehen: leise immer, hell, solange man sie gedrückt hält
 - feat: Das Menü eines Projekts öffnet seinen Ordner im Dateimanager oder in einem Terminal
+- fix: Die Linie unter Workflows und Agenten zeigt bei 1 von 4 fertigen Agenten nur das erste Viertel ihres Farbverlaufs, statt den ganzen Verlauf zusammenzudrücken
+- feat: Agenten und Workflows zeigen in der Unterhaltung, unter „Befehle“ und in der Liste „Im Hintergrund“, wie viele Tokens sie verbraucht haben, statt wie lange sie liefen
 
 ## [0.18.0] - 2026-12-19
 

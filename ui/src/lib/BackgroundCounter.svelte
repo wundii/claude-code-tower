@@ -1,7 +1,7 @@
 <script lang="ts">
   // The work beside the turn as one button with a count per kind, and above it on a click a
   // list of every piece with how far it is, how long it runs and a way to stop it (spec 0033).
-  import type { BackgroundTask, Entry } from './bridge';
+  import type { BackgroundTask, Entry, Locale } from './bridge';
   import type { Translate } from './i18n';
   import { pop } from './motion';
   import { clockText } from './turnClock';
@@ -15,11 +15,13 @@
     workflowShare,
     type WorkKind,
   } from './backgroundWork';
+  import { tokenText } from './workflowView';
 
   let {
     tasks,
     conversation,
     t,
+    locale = 'de',
     since,
     onShow,
     onStop,
@@ -30,6 +32,8 @@
     /** The conversation of the session: it knows the calls that started the work. */
     conversation: Entry[];
     t: Translate;
+    /** For the number of tokens. */
+    locale?: Locale;
     /** Since when the window knows a piece of work, in seconds since 1970. */
     since: (task: BackgroundTask) => number;
     /** Shows the tool call that started a piece of work. */
@@ -146,6 +150,7 @@
         <ul>
           {#each group.tasks as task (task.id)}
             {@const call = callOf(conversation, task)}
+            {@const tokens = call?.workflow?.tokens ?? call?.tokens ?? 0}
             <li class="task">
               <span class="pulse" aria-hidden="true"></span>
               {#if call !== null}
@@ -165,7 +170,12 @@
                 <span class="what">{task.description}</span>
               {/if}
               <span class="state">{@render progress(task, group.kind)}</span>
-              <span class="runtime">{clockText(seconds - since(task))}</span>
+              <!-- An agent or a workflow shows what it used instead of how long it runs (HT1). -->
+              <span class="runtime">
+                {tokens > 0
+                  ? t('workflow.tokens', { count: tokenText(tokens, locale) })
+                  : clockText(seconds - since(task))}
+              </span>
               <button
                 type="button"
                 class="stop-task"

@@ -985,6 +985,7 @@
                 tasks={session.background}
                 conversation={sessions.conversation}
                 {t}
+                {locale}
                 since={(task) => sessions.taskSince(session.id, task.id)}
                 onShow={(id) => sessions.showToolCall(id)}
                 onStop={(id) => void sessions.stopTask(id)}

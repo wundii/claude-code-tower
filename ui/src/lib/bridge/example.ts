@@ -191,6 +191,7 @@ function exampleAgentCalls(from: number): Entry[] {
     summary: string,
     outcome: 'running' | 'succeeded' | 'failed',
     steps: [string, string][],
+    tokens: number,
   ): Entry => ({
     kind: 'tool',
     id: `agenten-${from}-${id}`,
@@ -204,18 +205,31 @@ function exampleAgentCalls(from: number): Entry[] {
       outcome: outcome === 'running' && index === steps.length - 1 ? 'running' : 'succeeded',
     })),
     task: null,
+    tokens,
   });
 
   return [
-    call('tests', 'Tests der Seitenleiste finden', 'succeeded', [
-      ['Glob', 'ui/src/lib/*.test.ts'],
-      ['Read', 'ui/src/lib/ProjectList.test.ts'],
-    ]),
-    call('texte', 'Texte ohne Übersetzung suchen', 'running', [
-      ['Read', 'crates/tower-core/locales/de.toml'],
-      ['Grep', 'TextKey:: crates/tower-core/src'],
-    ]),
-    call('icons', 'Ungenutzte Icons aufspüren', 'failed', [['Bash', 'rg -l icon- ui/src']]),
+    call(
+      'tests',
+      'Tests der Seitenleiste finden',
+      'succeeded',
+      [
+        ['Glob', 'ui/src/lib/*.test.ts'],
+        ['Read', 'ui/src/lib/ProjectList.test.ts'],
+      ],
+      18_420,
+    ),
+    call(
+      'texte',
+      'Texte ohne Übersetzung suchen',
+      'running',
+      [
+        ['Read', 'crates/tower-core/locales/de.toml'],
+        ['Grep', 'TextKey:: crates/tower-core/src'],
+      ],
+      9_870,
+    ),
+    call('icons', 'Ungenutzte Icons aufspüren', 'failed', [['Bash', 'rg -l icon- ui/src']], 3_150),
   ];
 }
 
@@ -247,6 +261,7 @@ function exampleBackgroundWork(from: number): { entries: Entry[]; tasks: Backgro
       outcome: index === steps.length - 1 ? 'running' : 'succeeded',
     })),
     task: `${id(name)}-task`,
+    tokens: 24_600,
   });
   const task = (name: string, kind: string, description: string): BackgroundTask => ({
     id: kind === 'local_agent' ? `${id(name)}-task` : `${id(name)}-shell`,
@@ -789,7 +804,11 @@ export function createExampleBridge(
 
     // Like the core: while Claude works, a message waits.
     if (session.state === 'working') {
-      const waiting: Session = { ...session, queued: [...session.queued, text] };
+      const waiting: Session = {
+        ...session,
+        queued: [...session.queued, text],
+        queuedImages: [...session.queuedImages, []],
+      };
       sessions = sessions.map((candidate) => (candidate.id === sessionId ? waiting : candidate));
       sessionListeners.forEach((listener) => listener(waiting));
       return;
@@ -978,6 +997,7 @@ export function createExampleBridge(
           title: null,
           state: 'resting',
           queued: [],
+          queuedImages: [],
           edited: null,
           details: NO_DETAILS,
           background: [],
@@ -998,6 +1018,7 @@ export function createExampleBridge(
           title,
           state: 'resting',
           queued: [],
+          queuedImages: [],
           edited: null,
           details: NO_DETAILS,
           background: [],

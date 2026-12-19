@@ -1822,6 +1822,9 @@ pub enum TextKey {
     /// Takes `{count}`.
     #[serde(rename = "workflow.calls")]
     WorkflowCalls,
+    /// Takes `{count}`, already written short (`12,4k`).
+    #[serde(rename = "workflow.tokens")]
+    WorkflowTokens,
     /// Takes `{count}`.
     #[serde(rename = "workflow.more")]
     WorkflowMore,
@@ -1861,8 +1864,8 @@ pub enum TextKey {
     WorkflowStatsPhase,
     #[serde(rename = "workflow.stats.calls")]
     WorkflowStatsCalls,
-    #[serde(rename = "workflow.stats.duration")]
-    WorkflowStatsDuration,
+    #[serde(rename = "workflow.stats.tokens")]
+    WorkflowStatsTokens,
     #[serde(rename = "workflow.steps.none")]
     WorkflowStepsNone,
     #[serde(rename = "workflow.steps.unknown")]
@@ -2351,7 +2354,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1048] = [
+    pub const ALL: [TextKey; 1049] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3160,6 +3163,7 @@ impl TextKey {
         TextKey::WorkflowFinished,
         TextKey::WorkflowPhase,
         TextKey::WorkflowCalls,
+        TextKey::WorkflowTokens,
         TextKey::WorkflowMore,
         TextKey::WorkflowExpand,
         TextKey::WorkflowCollapse,
@@ -3178,7 +3182,7 @@ impl TextKey {
         TextKey::WorkflowStatsAgents,
         TextKey::WorkflowStatsPhase,
         TextKey::WorkflowStatsCalls,
-        TextKey::WorkflowStatsDuration,
+        TextKey::WorkflowStatsTokens,
         TextKey::WorkflowStepsNone,
         TextKey::WorkflowStepsUnknown,
         TextKey::MrButton,
@@ -4216,6 +4220,7 @@ impl TextKey {
             TextKey::WorkflowFinished => "workflow.finished",
             TextKey::WorkflowPhase => "workflow.phase",
             TextKey::WorkflowCalls => "workflow.calls",
+            TextKey::WorkflowTokens => "workflow.tokens",
             TextKey::WorkflowMore => "workflow.more",
             TextKey::WorkflowExpand => "workflow.expand",
             TextKey::WorkflowCollapse => "workflow.collapse",
@@ -4234,7 +4239,7 @@ impl TextKey {
             TextKey::WorkflowStatsAgents => "workflow.stats.agents",
             TextKey::WorkflowStatsPhase => "workflow.stats.phase",
             TextKey::WorkflowStatsCalls => "workflow.stats.calls",
-            TextKey::WorkflowStatsDuration => "workflow.stats.duration",
+            TextKey::WorkflowStatsTokens => "workflow.stats.tokens",
             TextKey::WorkflowStepsNone => "workflow.steps.none",
             TextKey::WorkflowStepsUnknown => "workflow.steps.unknown",
             TextKey::MrButton => "mr.button",

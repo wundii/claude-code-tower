@@ -57,19 +57,16 @@ export function byPhase(workflow: Workflow, agents: WorkflowAgent[]): PhaseGroup
   return loose.length > 0 ? [{ index: null, title: null, agents: loose }, ...groups] : groups;
 }
 
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-
 /**
- * How long something took, in seconds or, from a minute on, in minutes. The units are the SI
- * ones, which read the same in every language Tower speaks. Nothing for no time at all.
+ * How many tokens, written short (spec 0032, WK1): `830`, `12,4k`, `1,2M`. Nothing for none:
+ * an agent Tower knows nothing about yet shows no number.
  */
-export function durationText(millis: number, locale: Locale): string {
-  if (millis <= 0) return '';
+export function tokenText(tokens: number, locale: Locale): string {
+  if (tokens <= 0) return '';
+  if (tokens < 1000) return `${tokens}`;
 
-  const [unit, amount] = millis >= MINUTE ? ['min', millis / MINUTE] : ['s', millis / SECOND];
-  const digits = unit === 's' ? 0 : 1;
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(amount);
+  const [amount, unit] = tokens < 1_000_000 ? [tokens / 1000, 'k'] : [tokens / 1_000_000, 'M'];
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(amount);
 
-  return `${number} ${unit}`;
+  return `${number}${unit}`;
 }

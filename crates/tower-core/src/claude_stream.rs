@@ -29,6 +29,8 @@ pub enum StreamEvent {
     ToolResult { id: String, failed: bool },
     /// Files changed while the Bash command of this tool call ran.
     FilesChanged { id: String, changes: BashChanges },
+    /// How many tokens the subagent of this tool call has used so far (spec 0032, WK6).
+    AgentTokens { id: String, tokens: u32 },
     /// Claude Code asks before it goes on: for a permission, or with a question of Claude.
     /// It waits for the answer that names `request_id`.
     Request {
@@ -116,6 +118,7 @@ pub fn parse(line: &str) -> Vec<StreamEvent> {
         Some("user") => blocks(&entry)
             .filter_map(tool_result)
             .chain(files_changed(&entry))
+            .chain(agent_tokens_of_result(&entry))
             .chain(compact_summary(&entry))
             .chain(workflow::launched(&entry).map(StreamEvent::Workflow))
             .collect(),
@@ -126,6 +129,7 @@ pub fn parse(line: &str) -> Vec<StreamEvent> {
             .map(StreamEvent::Workflow)
             .into_iter()
             .chain(task(&entry))
+            .chain(agent_tokens_of_task(&entry))
             .collect(),
         Some("control_request") => request(&entry).into_iter().collect(),
         Some("control_response") => mode_refused(&entry["response"]).into_iter().collect(),
@@ -316,6 +320,40 @@ fn files_changed(entry: &Value) -> Option<StreamEvent> {
     Some(StreamEvent::FilesChanged {
         id: id.to_string(),
         changes,
+    })
+}
+
+/// The tokens a subagent used in all, from the result of its call. The stream and the
+/// transcript name that part of the line differently (seen 2026-12-19 in the transcript:
+/// `toolUseResult.totalTokens`).
+fn agent_tokens_of_result(entry: &Value) -> Option<StreamEvent> {
+    let tokens = ["tool_use_result", "toolUseResult"]
+        .iter()
+        .find_map(|name| entry[*name]["totalTokens"].as_u64())?;
+    let id = blocks(entry).find_map(|block| block["tool_use_id"].as_str())?;
+
+    Some(StreamEvent::AgentTokens {
+        id: id.to_string(),
+        tokens: u32::try_from(tokens).unwrap_or(u32::MAX),
+    })
+}
+
+/// The tokens a subagent used so far, from a line about its task. A workflow says the same
+/// about itself; it has its own sums.
+fn agent_tokens_of_task(entry: &Value) -> Option<StreamEvent> {
+    if !matches!(
+        entry["subtype"].as_str(),
+        Some("task_progress" | "task_notification")
+    ) || entry.get("workflow_progress").is_some()
+        || entry.get("workflow_progress_omitted").is_some()
+    {
+        return None;
+    }
+    let tokens = entry["usage"]["total_tokens"].as_u64()?;
+
+    Some(StreamEvent::AgentTokens {
+        id: entry["tool_use_id"].as_str()?.to_string(),
+        tokens: u32::try_from(tokens).unwrap_or(u32::MAX),
     })
 }
 
@@ -783,6 +821,41 @@ mod tests {
         let events = parse(&line.to_string());
 
         assert!(matches!(events[0], StreamEvent::Request { .. }));
+    }
+
+    #[test]
+    fn reads_the_tokens_of_a_subagent_from_its_task_and_from_its_result() {
+        let progress = json!({"type": "system", "subtype": "task_progress", "task_id": "a1",
+            "tool_use_id": "t1", "usage": {"total_tokens": 1234, "tool_uses": 3, "duration_ms": 9}});
+        let streamed = json!({"type": "user", "tool_use_result": {"totalTokens": 5000},
+            "message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]}});
+        let transcript = json!({"type": "user", "toolUseResult": {"totalTokens": 6000},
+            "message": {"content": [{"type": "tool_result", "tool_use_id": "t2", "content": "ok"}]}});
+
+        let tokens = |line: &Value| {
+            parse(&line.to_string())
+                .into_iter()
+                .find_map(|event| match event {
+                    StreamEvent::AgentTokens { id, tokens } => Some((id, tokens)),
+                    _ => None,
+                })
+        };
+
+        assert_eq!(tokens(&progress), Some(("t1".to_string(), 1234)));
+        assert_eq!(tokens(&streamed), Some(("t1".to_string(), 5000)));
+        assert_eq!(tokens(&transcript), Some(("t2".to_string(), 6000)));
+    }
+
+    #[test]
+    fn the_sums_of_a_workflow_are_no_tokens_of_a_subagent() {
+        let line = json!({"type": "system", "subtype": "task_progress", "task_id": "w7",
+            "tool_use_id": "t1", "usage": {"total_tokens": 5}, "workflow_progress": []});
+
+        assert!(
+            !parse(&line.to_string())
+                .iter()
+                .any(|event| matches!(event, StreamEvent::AgentTokens { .. }))
+        );
     }
 
     #[test]

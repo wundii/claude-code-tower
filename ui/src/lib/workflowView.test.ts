@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Workflow, WorkflowAgent } from './bridge';
-import { agentsInSight, byPhase, durationText } from './workflowView';
+import { agentsInSight, byPhase, tokenText } from './workflowView';
 
 function agent(index: number, state: WorkflowAgent['state'], phase: number | null = 1) {
   return {
@@ -64,9 +64,11 @@ describe('workflowView', () => {
     expect(groups.map((group) => group.agents.length)).toEqual([1, 0, 1]);
   });
 
-  it('says a duration in seconds or minutes', () => {
-    expect(durationText(48_000, 'de')).toBe('48 s');
-    expect(durationText(95_000, 'de')).toBe('1,6 min');
-    expect(durationText(0, 'de')).toBe('');
+  it('writes tokens short, and nothing for none', () => {
+    expect(tokenText(830, 'de')).toBe('830');
+    expect(tokenText(12_430, 'de')).toBe('12,4k');
+    expect(tokenText(12_430, 'en')).toBe('12.4k');
+    expect(tokenText(1_234_000, 'de')).toBe('1,2M');
+    expect(tokenText(0, 'de')).toBe('');
   });
 });

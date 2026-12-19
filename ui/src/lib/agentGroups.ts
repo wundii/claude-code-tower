@@ -45,7 +45,7 @@ function agentOf(entry: ToolEntry, index: number): WorkflowAgent {
     agentId: entry.id,
     state,
     toolCalls: entry.steps.filter((step) => step.name != null).length,
-    tokens: 0,
+    tokens: entry.tokens ?? 0,
     durationMs: 0,
     lastTool: last?.name ?? null,
     lastSummary: last?.summary ?? null,
@@ -74,7 +74,7 @@ function groupOf(entries: ToolEntry[]): AgentGroup {
       finished,
       phase: null,
       toolCalls: agents.reduce((sum, agent) => sum + agent.toolCalls, 0),
-      tokens: 0,
+      tokens: agents.reduce((sum, agent) => sum + agent.tokens, 0),
       durationMs: 0,
     },
   };

@@ -1127,7 +1127,9 @@ changes?: BashChanges_Deserialize | null;
 /**  The workflow this call of `Workflow` started: its phases and agents (spec 0032). */
 workflow?: Workflow_Deserialize | null; 
 /**  The worktree this call of `Bash` made, with what changed in it since (spec 0034). */
-worktree?: Worktree_Deserialize | null } | 
+worktree?: Worktree_Deserialize | null; 
+/**  The tokens the subagent of this call used so far (spec 0032, WK6). */
+tokens?: number | null } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -1171,7 +1173,9 @@ changes?: BashChanges_Serialize;
 /**  The workflow this call of `Workflow` started: its phases and agents (spec 0032). */
 workflow?: Workflow_Serialize; 
 /**  The worktree this call of `Bash` made, with what changed in it since (spec 0034). */
-worktree?: Worktree_Serialize } | 
+worktree?: Worktree_Serialize; 
+/**  The tokens the subagent of this call used so far (spec 0032, WK6). */
+tokens?: number } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -4158,12 +4162,14 @@ export type TextKey = "app.name" |
 "workflow.phase" | 
 /**  Takes `{count}`. */
 "workflow.calls" | 
+/**  Takes `{count}`, already written short (`12,4k`). */
+"workflow.tokens" | 
 /**  Takes `{count}`. */
 "workflow.more" | "workflow.expand" | "workflow.collapse" | "workflow.stop" | "workflow.agents" | "workflow.status.running" | "workflow.status.completed" | "workflow.status.failed" | "workflow.status.stopped" | "workflow.agent.waiting" | "workflow.agent.done" | "workflow.agent.failed" | "workflow.agent.stopped" | 
 /**  Takes `{label}`. */
 "workflow.agent.open" | 
 /**  Takes `{label}`. */
-"workflow.agent.close" | "workflow.stats.agents" | "workflow.stats.phase" | "workflow.stats.calls" | "workflow.stats.duration" | "workflow.steps.none" | "workflow.steps.unknown" | "mr.button" | 
+"workflow.agent.close" | "workflow.stats.agents" | "workflow.stats.phase" | "workflow.stats.calls" | "workflow.stats.tokens" | "workflow.steps.none" | "workflow.steps.unknown" | "mr.button" | 
 /**  Takes `name`. */
 "mr.open" | 
 /**  Takes `count`. */

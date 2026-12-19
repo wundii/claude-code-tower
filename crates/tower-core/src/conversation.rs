@@ -66,6 +66,9 @@ pub enum Entry {
         /// The worktree this call of `Bash` made, with what changed in it since (spec 0034).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         worktree: Option<Box<Worktree>>,
+        /// The tokens the subagent of this call used so far (spec 0032, WK6).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        tokens: Option<u32>,
     },
     /// Claude Code asks whether it may use a tool (spec 0001, R1 to R3).
     Permission {
@@ -339,6 +342,7 @@ impl Conversation {
                     changes: None,
                     workflow,
                     worktree: None,
+                    tokens: None,
                 });
                 if let Some(call) = self.worktree_call(name, input) {
                     self.making_worktrees.insert(id.clone(), call);
@@ -349,6 +353,7 @@ impl Conversation {
             StreamEvent::Subagent { agent, event } => self.apply_step(agent, event),
             StreamEvent::ToolResult { id, failed } => self.tool_result(id, *failed),
             StreamEvent::FilesChanged { id, changes } => self.files_changed(id, changes),
+            StreamEvent::AgentTokens { id, tokens } => self.agent_tokens(id, *tokens),
             StreamEvent::Request {
                 request_id,
                 tool,
@@ -531,6 +536,22 @@ impl Conversation {
             .rposition(|entry| matches!(entry, Entry::Tool { id, .. } if id == call))?;
         if let Entry::Tool { changes, .. } = &mut self.entries[position] {
             *changes = Some(found.clone());
+        }
+
+        Some(position)
+    }
+
+    /// The subagent of a call used tokens. Returns the position of the call if it changed.
+    /// A workflow keeps its own sums.
+    fn agent_tokens(&mut self, call: &str, used: u32) -> Option<usize> {
+        let position = self.entries.iter().rposition(
+            |entry| matches!(entry, Entry::Tool { id, workflow: None, .. } if id == call),
+        )?;
+        if let Entry::Tool { tokens, .. } = &mut self.entries[position] {
+            if *tokens == Some(used) {
+                return None;
+            }
+            *tokens = Some(used);
         }
 
         Some(position)
@@ -1141,6 +1162,40 @@ mod tests {
             })
             .collect();
         assert_eq!(summaries, ["ls -la /tmp", "/a/b.rs", ""]);
+    }
+
+    #[test]
+    fn a_subagent_call_keeps_the_tokens_it_used_last() {
+        let mut conversation = Conversation::default();
+        conversation.apply(&tool("t1", json!({"description": "Prüfen"})));
+        conversation.apply(&tool("t2", json!({"command": "ls"})));
+
+        let changed = conversation.apply(&StreamEvent::AgentTokens {
+            id: "t1".to_string(),
+            tokens: 1200,
+        });
+        let again = conversation.apply(&StreamEvent::AgentTokens {
+            id: "t1".to_string(),
+            tokens: 1200,
+        });
+        conversation.apply(&StreamEvent::AgentTokens {
+            id: "t1".to_string(),
+            tokens: 3400,
+        });
+
+        assert_eq!(changed, Some(0));
+        assert_eq!(again, None);
+        assert!(matches!(
+            conversation.entries()[0],
+            Entry::Tool {
+                tokens: Some(3400),
+                ..
+            }
+        ));
+        assert!(matches!(
+            conversation.entries()[1],
+            Entry::Tool { tokens: None, .. }
+        ));
     }
 
     #[test]

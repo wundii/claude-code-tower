@@ -231,6 +231,7 @@ fn progress(over: bool) -> Value {
                 "phaseIndex": phase, "agentId": id, "model": "claude-fable-5-2",
                 "state": if done { "done" } else { "start" }, "startedAt": started,
                 "toolCalls": calls, "lastToolName": tool, "lastToolSummary": summary});
+            agent["tokens"] = json!(calls * 11_930);
             let worked = seconds.unwrap_or(STILL_AT_WORK_SECONDS) * 1_000;
             if done {
                 agent["durationMs"] = json!(worked);

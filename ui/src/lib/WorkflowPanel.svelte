@@ -12,7 +12,7 @@
     STATUS_TEXT,
     agentsInSight,
     byPhase,
-    durationText,
+    tokenText,
   } from './workflowView';
 
   let {
@@ -96,6 +96,12 @@
         count: `${workflow.agents.length}`,
       })}
     </span>
+    <!-- In the commands the numbers above the panel say it already (WK4). -->
+    {#if inConversation && workflow.tokens > 0}
+      <span class="count sum">
+        {t('workflow.tokens', { count: tokenText(workflow.tokens, locale) })}
+      </span>
+    {/if}
   {/if}
 {/snippet}
 
@@ -133,7 +139,7 @@
     {/if}
   </div>
   <div class="runway" aria-hidden="true">
-    <i style:transform="scaleX({filled})"></i>
+    <i style:clip-path="inset(0 {(1 - filled) * 100}% 0 0)"></i>
   </div>
 
   {#if open && workflow.agents.length > 0}
@@ -172,7 +178,11 @@
             <span class="number calls">
               {agent.toolCalls > 0 ? t('workflow.calls', { count: `${agent.toolCalls}` }) : ''}
             </span>
-            <span class="number time">{durationText(agent.durationMs, locale)}</span>
+            <span class="number tokens">
+              {agent.tokens > 0
+                ? t('workflow.tokens', { count: tokenText(agent.tokens, locale) })
+                : ''}
+            </span>
             {#if !inConversation}
               <svg class="chevron" aria-hidden="true" width="7" height="12" viewBox="0 0 7 12">
                 <path d="M1 1l5 5-5 5" stroke="currentColor" stroke-width="1.6" fill="none" />
@@ -334,8 +344,8 @@
       var(--color-brand-primary-end),
       var(--color-signal-working)
     );
-    transform-origin: left;
-    transition: transform 400ms;
+    /* The gradient spans the whole runway; only the finished part shows of it. */
+    transition: clip-path 400ms;
   }
 
   .agents {
@@ -360,7 +370,7 @@
 
   .agent {
     display: grid;
-    grid-template-columns: 10px minmax(0, 230px) minmax(0, 1fr) 88px 56px;
+    grid-template-columns: 10px minmax(0, 230px) minmax(0, 1fr) 88px 96px;
     align-items: center;
     gap: 12px;
     min-height: 26px;
@@ -371,9 +381,9 @@
   /* In "Befehle" the detail is narrow: the name gets the whole line, the step one below it. */
   .commands .agent {
     grid-template-areas:
-      'dot label calls time chevron'
+      'dot label calls tokens chevron'
       '. step step step .';
-    grid-template-columns: 10px minmax(0, 1fr) auto 56px 8px;
+    grid-template-columns: 10px minmax(0, 1fr) auto 96px 8px;
     gap: 0 10px;
     padding: 4px 6px;
   }
@@ -395,8 +405,8 @@
     grid-area: calls;
   }
 
-  .commands .agent > .time {
-    grid-area: time;
+  .commands .agent > .tokens {
+    grid-area: tokens;
   }
 
   .commands .agent > .chevron {

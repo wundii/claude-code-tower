@@ -905,6 +905,7 @@ mod tests {
                     changes: None,
                     workflow: None,
                     worktree: None,
+                    tokens: None,
                 },
                 Entry::Assistant {
                     text: "It says x.".to_string(),
@@ -922,6 +923,7 @@ mod tests {
                     changes: None,
                     workflow: None,
                     worktree: None,
+                    tokens: None,
                 },
             ]
         );
