@@ -1324,7 +1324,9 @@
     display: flex;
     flex-direction: column;
     align-self: flex-end;
-    max-width: var(--conversation-width);
+    /* Its text is as wide as an answer may be, so a line of Claude Code fits here as well:
+       the room and the outline around it come on top. */
+    max-width: calc(var(--conversation-width) + 2 * var(--space-16) + 1px);
     padding: var(--space-8) var(--space-16) var(--space-6) var(--space-16);
     background:
       linear-gradient(
@@ -1349,7 +1351,9 @@
     border-radius: 2px;
   }
 
+  /* As large as the answers and as what the user types. */
   .user {
+    font-size: var(--font-size-lg);
     color: var(--color-text-strong);
   }
 
