@@ -98,7 +98,7 @@
 
 <style>
   section {
-    padding: 10px 12px 12px;
+    padding: var(--space-10) var(--space-12) var(--space-12);
     border-top: 1px solid var(--color-surface-line);
   }
 
@@ -117,16 +117,16 @@
   }
 
   .account + .account {
-    margin-top: 12px;
+    margin-top: var(--space-12);
   }
 
   .head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-8);
     width: 100%;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-8);
     font-size: var(--font-size-sm);
   }
 
@@ -165,12 +165,12 @@
     display: grid;
     grid-template-columns: 44px 1fr 44px;
     align-items: center;
-    gap: 2px 8px;
+    gap: var(--space-2) var(--space-8);
     font-size: var(--font-size-sm);
   }
 
   .limit + .limit {
-    margin-top: 8px;
+    margin-top: var(--space-8);
   }
 
   .label {
@@ -226,7 +226,7 @@
     right: 0;
     bottom: calc(100% + 4px);
     z-index: 5;
-    padding: 4px 8px;
+    padding: var(--space-4) var(--space-8);
     font-size: var(--font-size-xs);
     color: var(--color-text-strong);
     white-space: nowrap;

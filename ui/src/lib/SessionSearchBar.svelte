@@ -123,10 +123,10 @@
   .bar {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     width: 420px;
     max-width: calc(100% - 32px);
-    padding: 8px 8px 8px 12px;
+    padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 10px;
@@ -146,21 +146,21 @@
 
   .row {
     display: flex;
-    gap: 4px;
+    gap: var(--space-4);
     align-items: center;
     color: var(--color-text-muted);
   }
 
   .row > svg {
     flex: none;
-    margin-right: 4px;
+    margin-right: var(--space-4);
   }
 
   input {
     flex: 1;
     min-width: 0;
     height: 28px;
-    padding: 0 4px;
+    padding: 0 var(--space-4);
     font: inherit;
     font-size: var(--font-size-md);
     color: var(--color-text-strong);
@@ -175,7 +175,7 @@
 
   .count {
     flex: none;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
@@ -215,12 +215,12 @@
   .lenses {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-6);
   }
 
   .lenses button {
     height: 24px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);

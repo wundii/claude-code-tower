@@ -110,7 +110,7 @@
   .search {
     box-sizing: border-box;
     width: 100%;
-    padding: 7px 10px;
+    padding: var(--space-8) var(--space-10);
     font: inherit;
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
@@ -124,12 +124,12 @@
   }
 
   .content {
-    padding: 12px 18px 16px 19px;
+    padding: var(--space-12) var(--space-16) var(--space-16) var(--space-20);
     overflow: auto;
   }
 
   h3 {
-    margin: 10px 0 6px;
+    margin: var(--space-10) 0 var(--space-6);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -145,9 +145,9 @@
 
   li {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
-    padding: 4px 0;
+    padding: var(--space-4) 0;
   }
 
   .name {

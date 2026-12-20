@@ -352,20 +352,20 @@
   header {
     flex: none;
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     background: var(--color-surface-panel);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
   .back {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
@@ -394,9 +394,9 @@
   .problem {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: flex-start;
-    padding: 24px;
+    padding: var(--space-24);
     font-size: var(--font-size-md);
     color: var(--color-text-normal);
   }
@@ -407,7 +407,7 @@
 
   .problem pre {
     max-height: 200px;
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     overflow: auto;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
@@ -419,9 +419,9 @@
     flex: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 10px 16px;
+    padding: var(--space-10) var(--space-16);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
@@ -429,7 +429,7 @@
     flex: 1 1 220px;
     min-width: 160px;
     height: 30px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-md);
     color: var(--color-text-strong);
@@ -447,7 +447,7 @@
 
   .scopes button {
     height: 28px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -464,12 +464,12 @@
   .list {
     flex: 1;
     min-height: 0;
-    padding: 6px 16px 24px;
+    padding: var(--space-6) var(--space-16) var(--space-24);
     overflow: auto;
   }
 
   h3 {
-    margin: 14px 0 6px;
+    margin: var(--space-16) 0 var(--space-6);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -484,7 +484,7 @@
   ul {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -497,9 +497,9 @@
   .row {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--space-6);
     width: 100%;
-    padding: 9px 12px;
+    padding: var(--space-8) var(--space-12);
     font: inherit;
     text-align: left;
     cursor: pointer;
@@ -521,7 +521,7 @@
   .first,
   .second {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     min-width: 0;
   }
@@ -566,7 +566,7 @@
 
   .tag {
     flex: none;
-    padding: 1px 7px;
+    padding: 1px var(--space-8);
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
@@ -614,13 +614,13 @@
 
   .discussions {
     display: flex;
-    gap: 3px;
+    gap: var(--space-4);
     align-items: center;
   }
 
   .size {
     display: flex;
-    gap: 4px;
+    gap: var(--space-4);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
   }

@@ -24,7 +24,7 @@
 
 <style>
   .notice {
-    padding: 10px 14px;
+    padding: var(--space-10) var(--space-16);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);
     border-radius: 6px;
@@ -36,10 +36,10 @@
 
   button {
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
     padding: 0;
-    margin-top: 6px;
+    margin-top: var(--space-6);
     font: inherit;
     color: var(--color-text-normal);
     cursor: pointer;
@@ -61,8 +61,8 @@
 
   .summary {
     max-height: 60vh;
-    padding-top: 10px;
-    margin-top: 10px;
+    padding-top: var(--space-10);
+    margin-top: var(--space-10);
     overflow-y: auto;
     color: var(--color-text-normal);
     border-top: 1px solid var(--color-surface-line);

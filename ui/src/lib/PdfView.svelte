@@ -295,10 +295,10 @@
   .bar {
     display: flex;
     flex: none;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     min-height: 42px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     border-bottom: 1px solid var(--color-editor-line);
   }
 
@@ -324,7 +324,7 @@
   .zoom button,
   .action {
     height: 26px;
-    padding: 0 11px;
+    padding: 0 var(--space-12);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-editor-text);
@@ -365,7 +365,7 @@
 
   .note {
     flex: 1;
-    margin: 16px;
+    margin: var(--space-16);
     color: var(--color-editor-text);
   }
 
@@ -373,10 +373,10 @@
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     width: 124px;
-    padding: 14px 0;
+    padding: var(--space-16) 0;
     overflow-y: auto;
     background: var(--color-editor-gutter);
     border-right: 1px solid var(--color-editor-line);
@@ -386,7 +386,7 @@
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--space-6);
     align-items: center;
     padding: 0;
     font: inherit;
@@ -441,9 +441,9 @@
     bottom: 14px;
     left: 50%;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 3px 8px;
+    padding: var(--space-4) var(--space-8);
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     white-space: nowrap;

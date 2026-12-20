@@ -102,7 +102,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: var(--space-16);
     pointer-events: none;
     user-select: none;
     opacity: 0;
@@ -118,9 +118,9 @@
   .board {
     display: grid;
     grid-template-columns: auto auto;
-    gap: 8px 14px;
+    gap: var(--space-8) var(--space-16);
     align-items: center;
-    padding: 14px 16px;
+    padding: var(--space-16) var(--space-16);
     background: color-mix(in srgb, var(--color-surface-panel) 60%, transparent);
     border: 1px solid var(--color-surface-line);
     border-radius: 10px;
@@ -133,7 +133,7 @@
 
   .flaps {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
   }
 
   .flap {
@@ -213,7 +213,7 @@
   .status {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   .empty:global(.departed) .status .reel {

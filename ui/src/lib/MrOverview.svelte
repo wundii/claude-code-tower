@@ -195,19 +195,19 @@
 <style>
   .inner {
     max-width: 860px;
-    padding: 22px 28px 40px;
+    padding: var(--space-24) var(--space-24) var(--space-32);
   }
 
   h3 {
-    margin: 0 0 16px;
+    margin: 0 0 var(--space-16);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   .tag {
-    margin-left: 8px;
-    padding: 1px 8px;
+    margin-left: var(--space-8);
+    padding: 1px var(--space-8);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-strong);
     vertical-align: middle;
@@ -219,8 +219,8 @@
   dl {
     display: grid;
     grid-template-columns: max-content 1fr;
-    gap: 6px 18px;
-    margin: 0 0 22px;
+    gap: var(--space-6) var(--space-16);
+    margin: 0 0 var(--space-24);
     font-size: var(--font-size-md);
   }
 
@@ -236,7 +236,7 @@
   .people {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 16px;
+    gap: var(--space-2) var(--space-16);
   }
 
   .code {
@@ -261,7 +261,7 @@
     display: inline-block;
     width: 8px;
     height: 8px;
-    margin-right: 6px;
+    margin-right: var(--space-6);
     background: var(--color-text-faint);
     border-radius: 50%;
   }
@@ -288,14 +288,14 @@
   }
 
   .approved {
-    margin-left: 4px;
+    margin-left: var(--space-4);
     font-size: var(--font-size-sm);
     color: var(--color-feedback-success);
   }
 
   .label {
-    margin-right: 6px;
-    padding: 1px 8px;
+    margin-right: var(--space-6);
+    padding: 1px var(--space-8);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: var(--color-surface-hover);
@@ -303,7 +303,7 @@
   }
 
   .description {
-    padding-top: 18px;
+    padding-top: var(--space-16);
     font-size: var(--font-size-lg);
     color: var(--color-text-normal);
     border-top: 1px solid var(--color-surface-line);
@@ -317,17 +317,17 @@
   .talk {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-top: 26px;
-    padding-top: 18px;
+    gap: var(--space-8);
+    margin-top: var(--space-24);
+    padding-top: var(--space-16);
     border-top: 1px solid var(--color-surface-line);
   }
 
   .talk h3 {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: baseline;
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-4);
   }
 
   .talk .open {
@@ -342,11 +342,11 @@
 
   .edit {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--space-6);
   }
 
   .small {
-    padding: 1px 8px;
+    padding: 1px var(--space-8);
     font-size: var(--font-size-sm);
   }
 </style>

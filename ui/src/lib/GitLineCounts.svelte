@@ -14,7 +14,7 @@
   .lines {
     flex: none;
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
   }

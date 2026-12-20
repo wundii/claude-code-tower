@@ -252,9 +252,9 @@
     z-index: 4;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     max-width: 720px;
-    padding: 12px;
+    padding: var(--space-12);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 10px;
@@ -275,7 +275,7 @@
 
   input {
     min-height: 34px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
@@ -294,21 +294,21 @@
 
   .empty {
     margin: 0;
-    padding: 4px 4px 10px;
+    padding: var(--space-4) var(--space-4) var(--space-10);
     color: var(--color-text-muted);
   }
 
   .entries {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-2);
     max-height: 300px;
     overflow-y: auto;
   }
 
   .entries button {
     flex: none;
-    padding: 7px 10px;
+    padding: var(--space-8) var(--space-10);
     text-align: left;
     border: 0;
     border-left: 2px solid transparent;
@@ -343,7 +343,7 @@
 
   time {
     display: block;
-    margin-top: 2px;
+    margin-top: var(--space-2);
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }

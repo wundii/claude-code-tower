@@ -283,15 +283,15 @@
   }
 
   .intro {
-    margin-bottom: 4px;
+    margin-bottom: var(--space-4);
   }
 
   .missing {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin: 10px 0 4px;
-    padding: 10px 13px;
+    gap: var(--space-8);
+    margin: var(--space-10) 0 var(--space-4);
+    padding: var(--space-10) var(--space-12);
     background: var(--color-surface-raised);
     border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 55%, transparent);
     border-radius: 10px;
@@ -299,9 +299,9 @@
 
   .command {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 6px 6px 6px 11px;
+    padding: var(--space-6) var(--space-6) var(--space-6) var(--space-12);
     background: var(--color-surface-ink);
     border-radius: 7px;
   }
@@ -332,12 +332,12 @@
   .models {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-10);
   }
 
   .model {
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     justify-content: space-between;
   }
@@ -345,7 +345,7 @@
   label {
     display: flex;
     flex: 1;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     min-width: 0;
     cursor: pointer;
@@ -426,7 +426,7 @@
   }
 
   .error {
-    padding: 8px 0;
+    padding: var(--space-8) 0;
     color: var(--color-feedback-error);
   }
 </style>

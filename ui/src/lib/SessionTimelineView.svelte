@@ -291,7 +291,7 @@
   input {
     flex: 1 1 180px;
     max-width: 320px;
-    padding: 4px 10px;
+    padding: var(--space-4) var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
@@ -308,18 +308,18 @@
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-6);
   }
 
   h3 {
-    margin: 4px 8px 6px;
+    margin: var(--space-4) var(--space-8) var(--space-6);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
   ol {
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-8);
     padding: 0;
     list-style: none;
   }
@@ -361,6 +361,6 @@
   }
 
   .flow {
-    padding: 16px 18px 22px;
+    padding: var(--space-16) var(--space-16) var(--space-24);
   }
 </style>

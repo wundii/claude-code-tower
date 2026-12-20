@@ -101,8 +101,8 @@
   .discussion {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 9px 12px;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line);
     border-radius: 9px;
@@ -110,7 +110,7 @@
 
   .discussion + :global(.discussion),
   .discussion + :global(.draft) {
-    margin-top: 8px;
+    margin-top: var(--space-8);
   }
 
   .resolved {
@@ -119,7 +119,7 @@
 
   .folded {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     min-width: 0;
     padding: 0;
@@ -155,15 +155,15 @@
   }
 
   .note + .note {
-    padding-top: 8px;
+    padding-top: var(--space-8);
     border-top: 1px solid var(--color-surface-line);
   }
 
   .who {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: baseline;
-    margin-bottom: 2px;
+    margin-bottom: var(--space-2);
   }
 
   .who strong {
@@ -177,6 +177,6 @@
 
   .actions {
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
   }
 </style>

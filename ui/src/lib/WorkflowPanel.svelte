@@ -223,9 +223,9 @@
   .head {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     min-height: 36px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     white-space: nowrap;
   }
 
@@ -247,10 +247,10 @@
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     min-width: 0;
     min-height: 36px;
-    padding: 0 6px 0 12px;
+    padding: 0 var(--space-6) 0 var(--space-12);
   }
 
   .open:hover .name,
@@ -297,7 +297,7 @@
   .dashes {
     display: flex;
     flex: none;
-    gap: 3px;
+    gap: var(--space-4);
   }
 
   .dashes i {
@@ -351,12 +351,12 @@
   .agents {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 8px 8px 10px;
+    gap: var(--space-2);
+    padding: var(--space-8) var(--space-8) var(--space-10);
   }
 
   .phase {
-    margin: 8px 6px 2px;
+    margin: var(--space-8) var(--space-6) var(--space-2);
     font-family: var(--font-text, inherit);
     font-size: var(--font-size-sm);
     letter-spacing: 0.04em;
@@ -365,16 +365,16 @@
   }
 
   .phase:first-child {
-    margin-top: 2px;
+    margin-top: var(--space-2);
   }
 
   .agent {
     display: grid;
     grid-template-columns: 10px minmax(0, 230px) minmax(0, 1fr) 88px 96px;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-12);
     min-height: 26px;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     border-radius: 6px;
   }
 
@@ -384,8 +384,8 @@
       'dot label calls tokens chevron'
       '. step step step .';
     grid-template-columns: 10px minmax(0, 1fr) auto 96px 8px;
-    gap: 0 10px;
-    padding: 4px 6px;
+    gap: 0 var(--space-10);
+    padding: var(--space-4) var(--space-6);
   }
 
   .commands .agent > .dot {
@@ -503,12 +503,12 @@
   }
 
   .steps {
-    margin: 2px 0 8px 28px;
+    margin: var(--space-2) 0 var(--space-8) var(--space-24);
   }
 
   .more {
     align-self: flex-start;
-    margin: 6px 6px 0;
+    margin: var(--space-6) var(--space-6) 0;
     color: var(--color-brand-secondary-end);
   }
 

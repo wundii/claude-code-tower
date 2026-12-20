@@ -250,10 +250,10 @@
     flex: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     min-height: 44px;
-    padding: 6px 12px;
+    padding: var(--space-6) var(--space-12);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
@@ -261,7 +261,7 @@
     flex: 0 1 220px;
     min-width: 120px;
     height: 28px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
@@ -272,10 +272,10 @@
 
   .chip {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     align-items: center;
     max-width: 220px;
-    padding: 1px 2px 1px 9px;
+    padding: 1px var(--space-2) 1px var(--space-8);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
@@ -309,7 +309,7 @@
   }
 
   .reset {
-    padding: 0 4px;
+    padding: 0 var(--space-4);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-brand-secondary-end);
@@ -325,7 +325,7 @@
 
   .last {
     min-height: 30px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
@@ -347,14 +347,14 @@
   .range {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 8px 4px 2px;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-4) var(--space-2);
     border-top: 1px solid var(--color-surface-line);
   }
 
   .range label {
     display: grid;
-    gap: 4px;
+    gap: var(--space-4);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
@@ -363,7 +363,7 @@
     box-sizing: border-box;
     width: 100%;
     height: 30px;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);

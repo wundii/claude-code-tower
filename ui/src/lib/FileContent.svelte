@@ -208,15 +208,15 @@
 
   .document {
     max-width: 820px;
-    padding: 22px 28px 40px;
+    padding: var(--space-24) var(--space-24) var(--space-32);
   }
 
   .front-matter {
-    margin-bottom: 18px;
+    margin-bottom: var(--space-16);
   }
 
   p {
-    margin: 16px;
+    margin: var(--space-16);
     color: var(--color-text-normal);
   }
 

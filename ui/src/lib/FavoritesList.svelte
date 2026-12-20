@@ -175,7 +175,7 @@
   input {
     flex: 1 1 180px;
     max-width: 320px;
-    padding: 4px 10px;
+    padding: var(--space-4) var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
@@ -190,7 +190,7 @@
   }
 
   .view-row {
-    padding-block: 6px;
+    padding-block: var(--space-6);
     font-family: var(--font-text);
   }
 
@@ -212,7 +212,7 @@
   }
 
   .text {
-    padding: 18px 20px 24px;
+    padding: var(--space-16) var(--space-20) var(--space-24);
     overflow-wrap: anywhere;
     /* Tables in an answer measure their width against this. */
     container-type: inline-size;

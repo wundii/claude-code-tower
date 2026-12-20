@@ -125,9 +125,9 @@
   .questions {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-16);
     max-width: var(--conversation-width);
-    padding: 10px 14px;
+    padding: var(--space-10) var(--space-16);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-radius: 6px;
@@ -135,9 +135,9 @@
 
   /* Open questions are as loud as an open permission: Claude waits for them. */
   .questions.open {
-    gap: 18px;
-    margin-top: 6px;
-    padding: 20px;
+    gap: var(--space-16);
+    margin-top: var(--space-6);
+    padding: var(--space-20);
     border: 0;
     border-radius: 12px;
     box-shadow:
@@ -162,7 +162,7 @@
   fieldset {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -170,7 +170,7 @@
   }
 
   legend {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-8);
     padding: 0;
     color: var(--color-text-normal);
   }
@@ -183,8 +183,8 @@
 
   .header {
     display: inline-block;
-    margin-bottom: 8px;
-    padding: 2px 8px;
+    margin-bottom: var(--space-8);
+    padding: var(--space-2) var(--space-8);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
@@ -195,14 +195,14 @@
   .options {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
   }
 
   .option {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: var(--space-10);
+    padding: var(--space-8) var(--space-12);
     font: inherit;
     text-align: left;
     color: var(--color-text-normal);
@@ -238,7 +238,7 @@
   }
 
   .own {
-    padding: 8px 12px;
+    padding: var(--space-8) var(--space-12);
     font: inherit;
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
@@ -259,11 +259,11 @@
   /* What the user answered stands out from the question: it is what was decided. */
   p.given {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: baseline;
     width: fit-content;
     max-width: 100%;
-    padding: 6px 12px 6px 10px;
+    padding: var(--space-6) var(--space-12) var(--space-6) var(--space-10);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
@@ -285,7 +285,7 @@
   .submit {
     align-self: flex-start;
     min-height: 44px;
-    padding: 0 26px;
+    padding: 0 var(--space-24);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);

@@ -200,9 +200,9 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     height: 100%;
-    padding: 10px 0 12px;
+    padding: var(--space-10) 0 var(--space-12);
   }
 
   button {
@@ -217,11 +217,11 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-16);
     align-items: center;
     width: 100%;
     min-height: 0;
-    padding-top: 4px;
+    padding-top: var(--space-4);
     overflow-y: auto;
     scrollbar-width: none;
   }
@@ -229,7 +229,7 @@
   .project {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4);
     align-items: center;
   }
 
@@ -360,9 +360,9 @@
     display: flex;
     flex: none;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding-top: 10px;
+    padding-top: var(--space-10);
     border-top: 1px solid var(--color-surface-line);
   }
 
@@ -370,7 +370,7 @@
   .account {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     width: 44px;
     cursor: pointer;
@@ -392,7 +392,7 @@
   }
 
   .account:not(:first-child) {
-    padding-top: 8px;
+    padding-top: var(--space-8);
     border-top: 1px solid var(--color-surface-line);
   }
 

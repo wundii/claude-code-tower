@@ -19,6 +19,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: „Rust verstehen“ sagt in den Einstellungen deutlich, dass rust-analyzer ohne cargo nicht läuft, und bietet „cargo installieren“ an: Tower lädt rustup und richtet cargo in ~/.cargo ein, mit Fortschritt und „Abbrechen“
 - fix: rust-analyzer findet cargo in ~/.cargo auch, wenn Tower aus dem Startmenü ohne diesen Ordner im PATH gestartet wurde
 - feat: Schrift hat überall dieselben sechs Größen und drei Stärken, statt je Stelle eine eigene
+- feat: Abstände folgen überall einer Skala aus zehn Stufen, statt je Stelle einem eigenen Wert
 
 ## [0.18.0] - 2026-12-19
 

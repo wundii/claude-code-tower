@@ -155,7 +155,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
+    gap: var(--space-4) var(--space-12);
     min-width: 0;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
@@ -163,7 +163,7 @@
   }
 
   .model {
-    padding: 1px 8px;
+    padding: 1px var(--space-8);
     font: inherit;
     background: none;
     cursor: pointer;
@@ -180,14 +180,14 @@
   .context {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   /* A button that looks like the figure it is: only the pointer and a light behind it say
      that it opens the context (spec 0040, KO1). */
   .context.opens {
     margin: -2px -6px;
-    padding: 2px 6px;
+    padding: var(--space-2) var(--space-6);
     border: none;
     border-radius: 5px;
     background: none;
@@ -222,7 +222,7 @@
   }
 
   .compact {
-    padding: 1px 9px;
+    padding: 1px var(--space-8);
     font: inherit;
     color: var(--color-signal-your-turn);
     background: color-mix(in srgb, var(--color-signal-your-turn) 12%, transparent);

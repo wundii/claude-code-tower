@@ -154,7 +154,7 @@
      the keyboard is in it. */
   .find {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     width: 280px;
     min-width: 0;
@@ -201,17 +201,17 @@
     flex: 0 0 196px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 12px 10px 12px 0;
+    gap: var(--space-2);
+    padding: var(--space-12) var(--space-10) var(--space-12) 0;
     background: var(--color-surface-chrome);
     border-right: 1px solid var(--color-surface-line);
   }
 
   nav button {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
-    padding: 8px 12px 8px 20px;
+    padding: var(--space-8) var(--space-12) var(--space-8) var(--space-20);
     font: inherit;
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-strong);
@@ -252,16 +252,16 @@
   .page {
     flex: 1;
     min-width: 0;
-    padding: 18px 26px 26px;
+    padding: var(--space-16) var(--space-24) var(--space-24);
     overflow-y: auto;
   }
 
   .rubric + .rubric {
-    margin-top: 22px;
+    margin-top: var(--space-24);
   }
 
   h3 {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-4);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
     color: var(--color-text-strong);
@@ -269,7 +269,7 @@
 
   .none {
     margin: 0;
-    padding: 30px 0;
+    padding: var(--space-32) 0;
     color: var(--color-text-muted);
   }
 </style>

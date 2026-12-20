@@ -224,7 +224,7 @@
     display: flex;
     flex-direction: column;
     min-width: 190px;
-    padding: 5px;
+    padding: var(--space-6);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 8px;
@@ -246,11 +246,11 @@
 
   .menu button {
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     justify-content: space-between;
     min-height: 32px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     text-align: left;
     white-space: nowrap;
     color: var(--color-text-strong);
@@ -262,13 +262,13 @@
 
   .line {
     height: 1px;
-    margin: 5px 4px;
+    margin: var(--space-6) var(--space-4);
     background: var(--color-surface-line-strong);
   }
 
   .label {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
   }
 

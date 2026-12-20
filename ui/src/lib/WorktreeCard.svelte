@@ -95,10 +95,10 @@
 
   .top {
     display: flex;
-    gap: 9px;
+    gap: var(--space-8);
     align-items: center;
     min-height: 34px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     font-size: var(--font-size-md);
     white-space: nowrap;
   }
@@ -136,7 +136,7 @@
   .counts {
     display: flex;
     flex: none;
-    gap: 8px;
+    gap: var(--space-8);
     margin-left: auto;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
@@ -151,13 +151,13 @@
   }
 
   .files {
-    padding: 0 12px 10px 0;
+    padding: 0 var(--space-12) var(--space-10) 0;
   }
 
   .empty,
   .foot {
     margin: 0;
-    padding: 7px 12px;
+    padding: var(--space-8) var(--space-12);
     font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     border-top: 1px solid var(--color-surface-line);

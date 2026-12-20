@@ -132,19 +132,19 @@
     flex-direction: column;
     width: 290px;
     min-height: 0;
-    padding: 14px;
+    padding: var(--space-16);
     background: var(--color-editor-gutter);
     border-left: 1px solid var(--color-editor-line);
   }
 
   h3 {
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-12);
     font-size: var(--font-size-md);
     color: var(--color-text-strong);
   }
 
   .count {
-    margin-left: 4px;
+    margin-left: var(--space-4);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
@@ -153,7 +153,7 @@
   ul {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     min-height: 0;
     margin: 0;
     padding: 0;
@@ -164,9 +164,9 @@
   li {
     display: flex;
     flex: none;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
-    padding: 10px;
+    padding: var(--space-10);
     background: var(--color-editor-background);
     border: 1px solid var(--color-editor-line);
     border-radius: 8px;
@@ -232,12 +232,12 @@
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 9px;
+    gap: var(--space-6);
+    margin-top: var(--space-8);
   }
 
   button {
-    padding: 3px 9px;
+    padding: var(--space-4) var(--space-8);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-editor-text);
@@ -255,7 +255,7 @@
   .all,
   .taken {
     flex: none;
-    margin-top: 12px;
+    margin-top: var(--space-12);
   }
 
   .taken p {

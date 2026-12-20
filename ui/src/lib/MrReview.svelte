@@ -269,10 +269,10 @@
   header {
     flex: none;
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     background: var(--color-surface-panel);
     border-bottom: 1px solid var(--color-surface-line);
   }
@@ -280,10 +280,10 @@
   .back {
     flex: none;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
@@ -318,15 +318,15 @@
   .tabs {
     flex: none;
     display: flex;
-    gap: 2px;
-    padding: 0 8px;
+    gap: var(--space-2);
+    padding: 0 var(--space-8);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
   .tabs button {
     position: relative;
     height: 38px;
-    padding: 0 13px;
+    padding: 0 var(--space-12);
     font: inherit;
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
@@ -355,7 +355,7 @@
   }
 
   .count {
-    margin-left: 5px;
+    margin-left: var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-normal);
@@ -365,9 +365,9 @@
   .problem {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: flex-start;
-    padding: 24px;
+    padding: var(--space-24);
     font-size: var(--font-size-md);
     color: var(--color-text-normal);
   }
@@ -378,7 +378,7 @@
 
   .problem pre {
     max-height: 200px;
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     overflow: auto;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
@@ -386,7 +386,7 @@
 
   .commits {
     margin: 0;
-    padding: 10px 16px;
+    padding: var(--space-10) var(--space-16);
     list-style: none;
   }
 
@@ -396,10 +396,10 @@
 
   .commit {
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: baseline;
     width: 100%;
-    padding: 6px 4px;
+    padding: var(--space-6) var(--space-4);
     font: inherit;
     font-size: var(--font-size-md);
     text-align: left;
@@ -430,14 +430,14 @@
   .side {
     flex: none;
     max-width: 60%;
-    padding: 16px;
+    padding: var(--space-16);
   }
 
   .side h3 {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: baseline;
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-8);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -446,7 +446,7 @@
   }
 
   .side h3:not(:first-child) {
-    margin-top: 18px;
+    margin-top: var(--space-16);
   }
 
   .progress {
@@ -465,7 +465,7 @@
 
   .side li {
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
     min-height: 24px;
     font-size: var(--font-size-sm);
@@ -527,10 +527,10 @@
   .draft-bar {
     flex: none;
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     justify-content: flex-end;
-    padding: 8px 16px;
+    padding: var(--space-8) var(--space-16);
     font-size: var(--font-size-md);
     color: var(--color-signal-your-turn);
     background: var(--color-surface-panel);

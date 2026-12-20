@@ -50,7 +50,7 @@
   }
 
   button {
-    padding: 5px 12px;
+    padding: var(--space-6) var(--space-12);
     font: inherit;
     font-size: var(--font-size-md);
     color: var(--color-text-muted);

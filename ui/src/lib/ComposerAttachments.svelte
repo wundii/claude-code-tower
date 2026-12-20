@@ -120,14 +120,14 @@
   .attachments {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px 12px 0;
+    gap: var(--space-8);
+    padding: var(--space-10) var(--space-12) 0;
   }
 
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-8);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -135,10 +135,10 @@
 
   li {
     display: inline-flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     min-height: 42px;
-    padding: 3px 4px 3px 3px;
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-4);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
@@ -171,10 +171,10 @@
 
   .look {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
     height: 34px;
-    padding: 0 4px 0 8px;
+    padding: 0 var(--space-4) 0 var(--space-8);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     border-radius: 5px;
@@ -203,7 +203,7 @@
   pre {
     max-height: 160px;
     margin: 0;
-    padding: 8px 10px;
+    padding: var(--space-8) var(--space-10);
     overflow: auto;
     font-family: 'Fira Code', monospace;
     font-size: var(--font-size-sm);
@@ -219,10 +219,10 @@
 
   p {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     margin: 0;
-    padding: 5px 6px 5px 10px;
+    padding: var(--space-6) var(--space-6) var(--space-6) var(--space-10);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     border: 1px dashed var(--color-feedback-error);

@@ -140,22 +140,22 @@
   }
 
   .intro {
-    margin-bottom: 4px;
+    margin-bottom: var(--space-4);
   }
 
   .later {
-    padding: 13px 0;
+    padding: var(--space-12) 0;
   }
 
   .domains {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-10);
   }
 
   .domain {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
   }
 
@@ -172,7 +172,7 @@
     flex: 1;
     min-width: 0;
     height: 32px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font-family: var(--font-code);
     font-size: var(--font-size-md);
     color: var(--color-text-strong);
@@ -204,7 +204,7 @@
   }
 
   .error {
-    padding: 8px 0;
+    padding: var(--space-8) 0;
     color: var(--color-feedback-error);
   }
 </style>

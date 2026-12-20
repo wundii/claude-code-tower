@@ -105,7 +105,7 @@
 <style>
   .line {
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
     width: 100%;
     max-width: var(--conversation-width);
   }
@@ -136,10 +136,10 @@
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     min-width: 0;
     min-height: 30px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     text-align: left;
     color: inherit;
     cursor: pointer;
@@ -204,7 +204,7 @@
   .steps {
     display: flex;
     flex: 0 1 auto;
-    gap: 10px;
+    gap: var(--space-10);
     min-width: 0;
     margin-left: auto;
   }
@@ -215,7 +215,7 @@
 
   .count {
     flex: none;
-    padding: 0 7px;
+    padding: 0 var(--space-8);
     color: var(--color-signal-background);
     border: 1px solid color-mix(in srgb, var(--color-signal-background) 45%, transparent);
     border-radius: 999px;

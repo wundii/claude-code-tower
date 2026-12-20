@@ -94,7 +94,7 @@
   ul {
     flex: 1;
     margin: 0;
-    padding: 8px;
+    padding: var(--space-8);
     overflow-y: auto;
     list-style: none;
   }
@@ -102,9 +102,9 @@
   .stash {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4);
     width: 100%;
-    padding: 9px 10px;
+    padding: var(--space-8) var(--space-10);
     text-align: left;
     color: var(--color-text-normal);
     background: none;
@@ -135,7 +135,7 @@
   .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 10px;
+    gap: var(--space-2) var(--space-10);
     font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
@@ -153,12 +153,12 @@
   .content {
     flex: 1;
     min-width: 0;
-    padding: 12px;
+    padding: var(--space-12);
     overflow: auto;
   }
 
   .note {
-    margin: 12px 16px;
+    margin: var(--space-12) var(--space-16);
     color: var(--color-text-muted);
   }
 </style>

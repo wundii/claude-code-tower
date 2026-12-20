@@ -380,8 +380,8 @@
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 6px 22px 16px;
+    gap: var(--space-16);
+    padding: var(--space-6) var(--space-24) var(--space-16);
     font-size: var(--font-size-md);
     color: var(--color-text);
   }
@@ -394,7 +394,7 @@
   .summary {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: var(--space-4) var(--space-12);
     margin: 0;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
@@ -440,7 +440,7 @@
   .categories {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -450,7 +450,7 @@
     display: grid;
     grid-template-columns: 10px minmax(0, 1fr) 70px 64px;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     min-height: 24px;
   }
 
@@ -493,7 +493,7 @@
 
   .section {
     border-top: 1px solid var(--color-surface-line);
-    padding-top: 10px;
+    padding-top: var(--space-10);
   }
 
   .section summary {
@@ -508,8 +508,8 @@
   }
 
   .section .badge {
-    margin-left: 6px;
-    padding: 1px 6px;
+    margin-left: var(--space-6);
+    padding: 1px var(--space-6);
     border-radius: 999px;
     font-size: 0.85em;
     font-weight: var(--font-weight-normal);
@@ -518,7 +518,7 @@
   }
 
   .note {
-    margin: 6px 0 8px;
+    margin: var(--space-6) 0 var(--space-8);
     font-size: 0.92em;
     line-height: 1.45;
     color: var(--color-text-muted);
@@ -526,7 +526,7 @@
 
   table {
     width: 100%;
-    margin-top: 8px;
+    margin-top: var(--space-8);
     border-collapse: collapse;
     table-layout: fixed;
     font-size: var(--font-size-sm);
@@ -536,11 +536,11 @@
     text-align: left;
     font-weight: var(--font-weight-strong);
     color: var(--color-text-faint);
-    padding: 2px 8px 4px 0;
+    padding: var(--space-2) var(--space-8) var(--space-4) 0;
   }
 
   td {
-    padding: 3px 8px 3px 0;
+    padding: var(--space-4) var(--space-8) var(--space-4) 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -600,13 +600,13 @@
   }
 
   tr.group td {
-    padding: 6px 0 2px;
+    padding: var(--space-6) 0 var(--space-2);
   }
 
   tr.group button {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     width: 100%;
     padding: 0;
     border: none;
@@ -636,7 +636,7 @@
   }
 
   .message {
-    margin: 8px 0 0;
+    margin: var(--space-8) 0 0;
   }
 
   .reason {
@@ -649,7 +649,7 @@
   .skeleton {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--space-16);
   }
 
   .skeleton .skeleton-bar {
@@ -674,7 +674,7 @@
   }
 
   .reload {
-    padding: 6px 14px;
+    padding: var(--space-6) var(--space-16);
     border: 1px solid var(--color-surface-line);
     border-radius: 6px;
     background: transparent;

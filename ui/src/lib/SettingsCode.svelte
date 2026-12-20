@@ -144,29 +144,29 @@
 
 <style>
   .program {
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .missing {
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
   }
 
   .install {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .link {
     padding: 0;
-    margin-left: 8px;
+    margin-left: var(--space-8);
     font: inherit;
     color: var(--color-text-muted);
     text-decoration: underline;
@@ -183,7 +183,7 @@
     display: block;
     width: 100%;
     height: 4px;
-    margin-top: 6px;
+    margin-top: var(--space-6);
     overflow: hidden;
     appearance: none;
     background: var(--color-surface-raised);
@@ -200,14 +200,14 @@
   }
 
   .failed {
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
   }
 
   pre {
     max-height: 160px;
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     overflow: auto;
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);

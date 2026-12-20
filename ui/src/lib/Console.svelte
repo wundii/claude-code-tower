@@ -1218,9 +1218,9 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-12);
     min-height: 0;
-    padding: 24px 28px 20px;
+    padding: var(--space-24) var(--space-24) var(--space-20);
     overflow-y: auto;
     /* Tables in an answer measure their width against the conversation. */
     container-type: inline-size;
@@ -1312,7 +1312,7 @@
   .call {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     width: 100%;
     max-width: var(--conversation-width);
   }
@@ -1325,7 +1325,7 @@
     flex-direction: column;
     align-self: flex-end;
     max-width: var(--conversation-width);
-    padding: 8px 16px 6px 14px;
+    padding: var(--space-8) var(--space-16) var(--space-6) var(--space-16);
     background:
       linear-gradient(
         270deg,
@@ -1355,11 +1355,11 @@
 
   .sent-by {
     display: flex;
-    gap: 4px;
+    gap: var(--space-4);
     align-items: center;
     justify-content: flex-end;
     min-height: 20px;
-    margin-top: 2px;
+    margin-top: var(--space-2);
     font-size: var(--font-size-sm);
   }
 
@@ -1379,7 +1379,7 @@
   }
 
   .notice {
-    padding: 10px 14px;
+    padding: var(--space-10) var(--space-16);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-feedback-error);
     border-radius: 6px;
@@ -1388,7 +1388,7 @@
   .composer {
     /* The search in the earlier inputs and the commands lie above it. */
     position: relative;
-    padding: 12px 28px 16px;
+    padding: var(--space-12) var(--space-24) var(--space-16);
     border-top: 1px solid var(--color-surface-line);
   }
 
@@ -1454,7 +1454,7 @@
 
   textarea {
     min-width: 0;
-    padding: 12px 14px 8px;
+    padding: var(--space-12) var(--space-16) var(--space-8);
     font-size: var(--font-size-lg);
     line-height: 1.5;
     color: var(--color-text-strong);
@@ -1470,15 +1470,15 @@
 
   .at-work {
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     min-height: 28px;
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-8);
   }
 
   .stop {
     display: inline-flex;
-    gap: 7px;
+    gap: var(--space-8);
     align-items: center;
     color: var(--color-feedback-error);
     border-color: color-mix(in srgb, var(--color-feedback-error) 55%, transparent);
@@ -1494,9 +1494,9 @@
   .toolbar {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-12);
     min-height: 44px;
-    padding: 6px 8px 6px 14px;
+    padding: var(--space-6) var(--space-8) var(--space-6) var(--space-16);
     border-top: 1px solid var(--color-surface-line);
   }
 
@@ -1504,13 +1504,13 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     margin-left: auto;
   }
 
   .tool {
     height: 30px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-normal);
@@ -1545,7 +1545,7 @@
 
   .send {
     height: 30px;
-    padding: 0 18px;
+    padding: 0 var(--space-16);
     font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: linear-gradient(

@@ -493,7 +493,7 @@
 
   .none {
     margin: 0;
-    padding: 10px 12px;
+    padding: var(--space-10) var(--space-12);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
@@ -501,9 +501,9 @@
   .card {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    margin: 8px;
-    padding: 18px;
+    gap: var(--space-16);
+    margin: var(--space-8);
+    padding: var(--space-16);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-radius: 10px;
@@ -512,7 +512,7 @@
   .primary {
     align-self: flex-start;
     min-height: 36px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: linear-gradient(
@@ -553,16 +553,16 @@
   }
 
   section {
-    margin-bottom: 14px;
+    margin-bottom: var(--space-16);
   }
 
   .row {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-4);
     height: 28px;
-    padding: 0 0 0 2px;
+    padding: 0 0 0 var(--space-2);
     border-radius: 6px;
   }
 
@@ -619,7 +619,7 @@
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     min-width: 0;
     height: 100%;
     padding: 0;
@@ -658,9 +658,9 @@
   .dots {
     flex: none;
     display: flex;
-    gap: 5px;
+    gap: var(--space-6);
     align-items: center;
-    margin-left: 2px;
+    margin-left: var(--space-2);
   }
 
   .dots .dot {
@@ -697,7 +697,7 @@
 
   .badge {
     flex: none;
-    padding: 1px 7px;
+    padding: 1px var(--space-8);
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
@@ -712,7 +712,7 @@
 
   li {
     position: relative;
-    margin-top: 2px;
+    margin-top: var(--space-2);
   }
 
   .session {
@@ -722,11 +722,11 @@
     display: grid;
     grid-template-columns: 10px minmax(0, 1fr) auto;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     width: 100%;
     height: 32px;
     /* The state stands at the right edge; the session's menu takes its place on hover. */
-    padding: 0 10px 0 22px;
+    padding: 0 var(--space-10) 0 var(--space-24);
     text-align: left;
     color: var(--color-text-normal);
     border-radius: 6px;
@@ -793,7 +793,7 @@
   .named {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     min-width: 0;
   }
 
@@ -806,7 +806,7 @@
   .state {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
     color: var(--state);
@@ -854,7 +854,7 @@
   .new-name {
     min-width: 0;
     height: 24px;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     font: inherit;
     color: var(--color-text-strong);
     background: var(--color-surface-ink);

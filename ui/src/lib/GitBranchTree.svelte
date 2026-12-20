@@ -298,14 +298,14 @@
 
   .search {
     flex: none;
-    padding: 8px;
+    padding: var(--space-8);
   }
 
   input {
     box-sizing: border-box;
     width: 100%;
     height: 28px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
@@ -318,7 +318,7 @@
     flex: 1;
     min-height: 0;
     margin: 0;
-    padding: 0 8px 10px;
+    padding: 0 var(--space-8) var(--space-10);
     overflow-y: auto;
     list-style: none;
   }
@@ -332,7 +332,7 @@
     position: absolute;
     right: 30px;
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     background: var(--color-surface-raised);
     border-radius: 6px;
     opacity: 0;
@@ -375,14 +375,14 @@
   .entry {
     position: relative;
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     align-items: center;
   }
 
   .view-row {
     min-height: 26px;
-    padding: 1px 6px;
-    gap: 6px;
+    padding: 1px var(--space-6);
+    gap: var(--space-6);
     font-size: var(--font-size-sm);
   }
 
@@ -428,7 +428,7 @@
   }
 
   .group {
-    margin-top: 4px;
+    margin-top: var(--space-4);
     font-family: var(--font-text);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);

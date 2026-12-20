@@ -302,9 +302,9 @@
     z-index: 4;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-10);
     max-width: 720px;
-    padding: 12px;
+    padding: var(--space-12);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 10px;
@@ -335,7 +335,7 @@
   ul {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-2);
     max-height: 280px;
     margin: 0;
     padding: 0;
@@ -346,7 +346,7 @@
   li {
     display: flex;
     flex: none;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
   }
 
@@ -354,9 +354,9 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-2);
     min-width: 0;
-    padding: 7px 10px;
+    padding: var(--space-8) var(--space-10);
     text-align: left;
     border: 0;
     border-left: 2px solid transparent;
@@ -405,7 +405,7 @@
   .plain {
     flex: none;
     height: 34px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     border: 1px solid var(--color-surface-line-strong);
@@ -432,8 +432,8 @@
 
   .new {
     display: flex;
-    gap: 8px;
-    padding-top: 10px;
+    gap: var(--space-8);
+    padding-top: var(--space-10);
     border-top: 1px solid var(--color-surface-line);
   }
 
@@ -441,7 +441,7 @@
     flex: 1;
     min-width: 0;
     min-height: 34px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);

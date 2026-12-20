@@ -269,9 +269,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--space-12);
     min-height: 30px;
-    padding: 0 6px 0 14px;
+    padding: 0 var(--space-6) 0 var(--space-16);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
     color: var(--color-editor-line-number);
@@ -310,8 +310,8 @@
   .document {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 14px;
+    gap: var(--space-12);
+    padding: var(--space-16);
   }
 
   .document.flush {
@@ -335,14 +335,14 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    padding: 12px 14px;
+    padding: var(--space-12) var(--space-16);
     overflow-x: auto;
   }
 
   pre.numbers {
     flex: none;
-    padding-right: 12px;
-    padding-left: 12px;
+    padding-right: var(--space-12);
+    padding-left: var(--space-12);
     overflow: hidden;
     font-family: var(--font-code);
     font-size: var(--font-size-md);
@@ -422,7 +422,7 @@
     display: block;
     width: 100%;
     height: auto;
-    padding: 6px 14px;
+    padding: var(--space-6) var(--space-16);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-editor-function);

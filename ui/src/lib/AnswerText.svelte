@@ -29,7 +29,7 @@
   .answer {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-12);
     white-space: normal;
   }
 

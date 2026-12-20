@@ -241,7 +241,7 @@
 <style>
   .overview {
     max-width: 1040px;
-    padding: 24px 28px 32px;
+    padding: var(--space-24) var(--space-24) var(--space-32);
   }
 
   button {
@@ -255,11 +255,11 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
   }
 
   h2 {
-    margin: 0 4px 0 0;
+    margin: 0 var(--space-4) 0 0;
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
     color: var(--color-text-strong);
@@ -272,8 +272,8 @@
   .branch {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 2px 9px;
+    gap: var(--space-6);
+    padding: var(--space-2) var(--space-8);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-brand-secondary-end);
@@ -289,7 +289,7 @@
 
   .badge {
     flex: none;
-    padding: 1px 7px;
+    padding: 1px var(--space-8);
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
@@ -298,7 +298,7 @@
 
   .quiet {
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     color: var(--color-text-normal);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 6px;
@@ -311,7 +311,7 @@
 
   .primary {
     height: 30px;
-    padding: 0 14px;
+    padding: 0 var(--space-16);
     font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: linear-gradient(
@@ -324,14 +324,14 @@
   }
 
   .path {
-    margin: 4px 0 0;
+    margin: var(--space-4) 0 0;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
   h3 {
-    margin: 26px 0 10px;
+    margin: var(--space-24) 0 var(--space-10);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-strong);
@@ -357,7 +357,7 @@
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     /* Every block is as high as the highest one, in whatever row it stands. */
     grid-auto-rows: 1fr;
-    gap: 12px;
+    gap: var(--space-12);
   }
 
   .card {
@@ -365,13 +365,13 @@
 
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     width: 100%;
     height: 100%;
     /* Room for the title, a line and the figures, so a block with little to say is not
        smaller than one with all three. */
     min-height: 96px;
-    padding: 13px 14px;
+    padding: var(--space-12) var(--space-16);
     text-align: left;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
@@ -418,7 +418,7 @@
   .top {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     min-width: 0;
   }
 
@@ -453,7 +453,7 @@
     flex: none;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
     color: var(--state);
@@ -470,7 +470,7 @@
   .figures {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-12);
     min-height: 16px;
     margin-top: auto;
     font-family: var(--font-code);
@@ -481,7 +481,7 @@
   .context {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
   }
 
   .bar {
@@ -514,7 +514,7 @@
   .columns {
     display: grid;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 32px;
+    gap: var(--space-32);
   }
 
   .rows li {
@@ -534,9 +534,9 @@
 
     display: grid;
     grid-template-columns: 132px minmax(0, 1fr);
-    gap: 10px;
+    gap: var(--space-10);
     align-items: baseline;
-    padding: 6px 0;
+    padding: var(--space-6) 0;
     font-size: var(--font-size-sm);
   }
 
@@ -559,7 +559,7 @@
   .what {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 8px;
+    gap: var(--space-2) var(--space-8);
     align-items: baseline;
     min-width: 0;
   }
@@ -590,9 +590,9 @@
   .earlier {
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--space-10);
     width: 100%;
-    padding: 7px 6px;
+    padding: var(--space-8) var(--space-6);
     font-size: var(--font-size-sm);
     text-align: left;
     border-radius: 6px;

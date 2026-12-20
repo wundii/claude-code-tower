@@ -206,7 +206,7 @@
   .queue {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: flex-end;
   }
 
@@ -215,7 +215,7 @@
   .message {
     position: relative;
     max-width: var(--conversation-width);
-    padding: 6px 16px 10px 14px;
+    padding: var(--space-6) var(--space-16) var(--space-10) var(--space-16);
     background: linear-gradient(
       270deg,
       color-mix(in srgb, var(--color-brand-primary) 6%, transparent),
@@ -267,15 +267,15 @@
   .images {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 6px;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
   }
 
   .image {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
-    padding: 1px 9px;
+    padding: 1px var(--space-8);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
@@ -310,10 +310,10 @@
 
   .hint {
     display: flex;
-    gap: 7px;
+    gap: var(--space-8);
     align-items: center;
     min-height: 24px;
-    margin-bottom: 2px;
+    margin-bottom: var(--space-2);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
@@ -325,10 +325,10 @@
 
   .actions {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     margin-right: -6px;
     margin-left: auto;
-    padding-left: 14px;
+    padding-left: var(--space-16);
   }
 
   .actions button {

@@ -220,7 +220,7 @@
   .list {
     flex: 1;
     min-height: 0;
-    padding: 4px 18px 18px;
+    padding: var(--space-4) var(--space-16) var(--space-16);
     overflow-y: auto;
   }
 
@@ -229,7 +229,7 @@
     top: 0;
     z-index: 1;
     margin: 0;
-    padding: 12px 0 8px 78px;
+    padding: var(--space-12) 0 var(--space-8) 78px;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -249,7 +249,7 @@
     display: grid;
     grid-template-columns: 62px 16px minmax(0, 1fr);
     align-items: center;
-    padding: 3px 0;
+    padding: var(--space-4) 0;
   }
 
   li.made {
@@ -301,10 +301,10 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 2px 10px;
+    gap: var(--space-2) var(--space-10);
     min-height: 34px;
-    margin-left: 10px;
-    padding: 4px 8px 4px 10px;
+    margin-left: var(--space-10);
+    padding: var(--space-4) var(--space-8) var(--space-4) var(--space-10);
     background: color-mix(in srgb, var(--tone) 6%, transparent);
     border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
     border-left: 2px solid var(--tone);
@@ -320,7 +320,7 @@
   }
 
   .kind {
-    padding: 1px 8px;
+    padding: 1px var(--space-8);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--tone);
@@ -371,7 +371,7 @@
 
   .actions {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
   }
 
   .open {
@@ -394,9 +394,9 @@
 
   .by {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: baseline;
-    padding: 10px 0 2px 78px;
+    padding: var(--space-10) 0 var(--space-2) 78px;
     font-size: var(--font-size-sm);
   }
 
@@ -416,17 +416,17 @@
   .filters {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
-    padding: 12px 18px 8px 19px;
+    padding: var(--space-12) var(--space-16) var(--space-8) var(--space-20);
   }
 
   .filters button {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
     height: 26px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -464,7 +464,7 @@
   }
 
   .note {
-    margin: 16px;
+    margin: var(--space-16);
     color: var(--color-text-muted);
   }
 </style>

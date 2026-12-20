@@ -266,9 +266,9 @@
 
   .title {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 7px 14px;
+    padding: var(--space-8) var(--space-16);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: color-mix(in srgb, var(--color-brand-secondary) 16%, transparent);
@@ -288,7 +288,7 @@
 
   .writing {
     max-height: 40vh;
-    padding: 12px 14px;
+    padding: var(--space-12) var(--space-16);
     overflow-y: auto;
   }
 
@@ -325,18 +325,18 @@
 
   .toolbar {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     justify-content: flex-end;
     min-height: 44px;
-    padding: 6px 8px;
+    padding: var(--space-6) var(--space-8);
     border-top: 1px solid var(--color-surface-line);
   }
 
   .leave,
   .save {
     height: 30px;
-    padding: 0 14px;
+    padding: 0 var(--space-16);
     font: inherit;
     font-size: var(--font-size-sm);
     border-radius: 6px;
@@ -344,7 +344,7 @@
   }
 
   .leave {
-    margin-left: 4px;
+    margin-left: var(--space-4);
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);

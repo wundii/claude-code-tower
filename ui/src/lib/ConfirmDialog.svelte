@@ -71,7 +71,7 @@
     position: relative;
     width: min(440px, calc(100vw - 48px));
     max-height: calc(100vh - 48px);
-    padding: 20px 20px 18px 23px;
+    padding: var(--space-20) var(--space-20) var(--space-16) var(--space-24);
     overflow: auto;
     background: var(--color-surface-panel);
     box-shadow: 0 24px 80px color-mix(in srgb, var(--color-surface-ink) 85%, transparent);
@@ -86,7 +86,7 @@
   }
 
   p {
-    margin: 0 0 18px;
+    margin: 0 0 var(--space-16);
     line-height: 1.5;
     color: var(--color-text-strong);
   }
@@ -94,12 +94,12 @@
   .answers {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   button {
     min-height: 36px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: var(--color-surface-raised);

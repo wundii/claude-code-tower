@@ -95,8 +95,8 @@
   .draft {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 9px 12px;
+    gap: var(--space-6);
+    padding: var(--space-8) var(--space-12);
     background: color-mix(in srgb, var(--color-signal-your-turn) 7%, var(--color-surface-raised));
     border: 1px dashed color-mix(in srgb, var(--color-signal-your-turn) 55%, transparent);
     border-radius: 9px;
@@ -104,12 +104,12 @@
 
   .draft + :global(.draft),
   .draft + :global(.discussion) {
-    margin-top: 8px;
+    margin-top: var(--space-8);
   }
 
   .head {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
   }
 
@@ -125,6 +125,6 @@
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-6);
   }
 </style>

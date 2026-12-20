@@ -56,9 +56,9 @@
 <style>
   .paste {
     display: inline-flex;
-    gap: 5px;
+    gap: var(--space-6);
     align-items: center;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     font: inherit;
     color: inherit;
     text-align: left;
@@ -84,8 +84,8 @@
 
   pre {
     max-height: 320px;
-    margin: 8px 0 2px;
-    padding: 8px 10px;
+    margin: var(--space-8) 0 var(--space-2);
+    padding: var(--space-8) var(--space-10);
     overflow: auto;
     font-family: 'Fira Code', monospace;
     font-size: var(--font-size-sm);

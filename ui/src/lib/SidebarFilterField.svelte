@@ -75,10 +75,10 @@
 <style>
   .field {
     display: flex;
-    gap: 7px;
+    gap: var(--space-8);
     align-items: center;
     height: 30px;
-    padding: 0 4px 0 9px;
+    padding: 0 var(--space-4) 0 var(--space-8);
     color: var(--color-text-faint);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);

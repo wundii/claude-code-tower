@@ -278,7 +278,7 @@
   .steps {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -288,9 +288,9 @@
 
   .steps li {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: baseline;
-    padding: 5px 12px;
+    padding: var(--space-6) var(--space-12);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-left: 2px solid var(--color-signal-done);
@@ -350,9 +350,9 @@
     flex: none;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     min-height: 48px;
-    padding: 0 28px;
+    padding: 0 var(--space-24);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
@@ -360,7 +360,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--space-8);
     height: 28px;
     color: var(--color-text-normal);
     background: none;
@@ -380,12 +380,12 @@
   }
 
   .back {
-    padding: 0 12px 0 10px;
+    padding: 0 var(--space-12) 0 var(--space-10);
   }
 
   .stop-task {
     flex: none;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     white-space: nowrap;
     font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
@@ -425,8 +425,8 @@
   .stats {
     flex: none;
     display: flex;
-    gap: 18px;
-    padding: 8px 28px;
+    gap: var(--space-16);
+    padding: var(--space-8) var(--space-24);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -443,7 +443,7 @@
   }
 
   h2 {
-    margin: 0 0 0 6px;
+    margin: 0 0 0 var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-strong);
@@ -475,9 +475,9 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--space-16);
     min-height: 0;
-    padding: 20px 28px 28px;
+    padding: var(--space-20) var(--space-24) var(--space-24);
     overflow-y: auto;
     user-select: text;
     animation: arrive 200ms ease-out both;
@@ -493,7 +493,7 @@
   .part {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     max-width: 960px;
   }
 

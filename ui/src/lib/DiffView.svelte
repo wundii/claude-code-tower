@@ -300,14 +300,14 @@
 
 <style>
   .raw {
-    padding: 12px;
+    padding: var(--space-12);
   }
 
   /* heightOf() in diffLines.ts knows how high this draws its rows. */
   .diff {
     width: max-content;
     min-width: 100%;
-    padding: 0 0 8px;
+    padding: 0 0 var(--space-8);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     line-height: 20px;
@@ -321,7 +321,7 @@
   .number {
     flex: none;
     width: 44px;
-    padding-right: 10px;
+    padding-right: var(--space-10);
     color: var(--color-editor-line-number);
     text-align: right;
     user-select: none;
@@ -336,7 +336,7 @@
 
   .text {
     flex: 1;
-    padding-right: 24px;
+    padding-right: var(--space-24);
     color: var(--color-editor-text);
     white-space: pre;
   }
@@ -361,7 +361,7 @@
 
   .pair .text {
     min-width: 0;
-    padding-right: 10px;
+    padding-right: var(--space-10);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
@@ -417,10 +417,10 @@
 
   .section {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
-    margin: 6px 0;
-    padding: 3px 16px;
+    margin: var(--space-6) 0;
+    padding: var(--space-4) var(--space-16);
     font-size: var(--font-size-sm);
     color: var(--color-editor-comment);
     background: var(--color-editor-gutter);
@@ -483,7 +483,7 @@
     box-sizing: border-box;
     /* The scroller around the diff is the container: the box keeps to what is visible. */
     width: min(100cqw, 860px);
-    padding: 6px 16px 8px 64px;
+    padding: var(--space-6) var(--space-16) var(--space-8) 64px;
     font-family: var(--font-text, inherit);
     font-size: var(--font-size-md);
     line-height: 1.45;
@@ -496,7 +496,7 @@
   .fold {
     display: block;
     width: 100%;
-    padding: 2px 16px 2px 64px;
+    padding: var(--space-2) var(--space-16) var(--space-2) 64px;
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-editor-comment);

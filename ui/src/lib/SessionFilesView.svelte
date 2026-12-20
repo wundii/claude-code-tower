@@ -587,7 +587,7 @@
      and while the menu is open. */
   .entry {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     align-items: center;
   }
 
@@ -638,13 +638,13 @@
     top: -10px;
     z-index: 1;
     margin-top: -10px;
-    padding-block: 8px;
+    padding-block: var(--space-8);
     background: var(--color-surface-ink);
   }
 
   .search {
     display: flex;
-    gap: 7px;
+    gap: var(--space-8);
     align-items: center;
     font-family: var(--font-text);
     font-weight: var(--font-weight-normal);
@@ -741,7 +741,7 @@
   .lines {
     flex: none;
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
   }
@@ -758,10 +758,10 @@
   .hint {
     flex: none;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    margin: 10px 16px 0;
-    padding: 7px 11px;
+    margin: var(--space-10) var(--space-16) 0;
+    padding: var(--space-8) var(--space-12);
     font-size: var(--font-size-sm);
     border-radius: 8px;
   }
@@ -781,6 +781,6 @@
      bar above. */
   .notice + .view-scroll,
   .hint + .view-scroll {
-    margin-top: 10px;
+    margin-top: var(--space-10);
   }
 </style>

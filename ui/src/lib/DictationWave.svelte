@@ -129,10 +129,10 @@
 <style>
   .wave {
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     height: 38px;
-    margin: 0 14px;
+    margin: 0 var(--space-16);
     font-size: var(--font-size-sm);
     white-space: nowrap;
     border-top: 1px dashed var(--color-surface-line-strong);
@@ -257,7 +257,7 @@
   .lines {
     flex: 1;
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
     align-items: center;
     justify-content: flex-end;
     min-width: 0;
@@ -300,7 +300,7 @@
   }
 
   kbd {
-    padding: 0 5px;
+    padding: 0 var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);

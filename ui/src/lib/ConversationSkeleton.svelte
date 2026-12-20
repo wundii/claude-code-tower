@@ -71,7 +71,7 @@
     inset: 24px 28px 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-12);
     overflow: hidden;
     opacity: 0;
     animation: appear 150ms ease-out forwards;
@@ -96,7 +96,7 @@
   /* A message of the user: its bubble at the right, pale, with a line of text in it. */
   .you {
     align-self: flex-end;
-    padding: 14px;
+    padding: var(--space-16);
     background: color-mix(in srgb, var(--color-brand-secondary) 10%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
     border-radius: 10px 10px 2px 10px;
@@ -110,19 +110,19 @@
   .answer {
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: var(--space-12);
     width: 100%;
-    padding: 5px 0;
+    padding: var(--space-6) 0;
   }
 
   /* A tool line: its frame, the dot of its state, its name and what it was called with. */
   .tool {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     width: 100%;
     height: 30px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-radius: 6px;
@@ -145,9 +145,9 @@
   .code {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-10);
     width: min(560px, 100%);
-    padding: 14px 16px;
+    padding: var(--space-16) var(--space-16);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-radius: 8px;

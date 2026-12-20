@@ -12,7 +12,7 @@
   .empty-state {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
   }
 
   h2 {

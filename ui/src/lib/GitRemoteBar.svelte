@@ -57,7 +57,7 @@
 <style>
   .remote {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     margin-left: auto;
     font-size: var(--font-size-sm);

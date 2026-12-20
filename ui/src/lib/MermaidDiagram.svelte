@@ -187,10 +187,10 @@
 
   .head {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     height: 38px;
-    padding: 0 6px 0 12px;
+    padding: 0 var(--space-6) 0 var(--space-12);
     font-size: var(--font-size-sm);
     background: var(--color-surface-raised);
     border-bottom: 1px solid var(--color-surface-line-strong);
@@ -210,7 +210,7 @@
 
   .views {
     display: flex;
-    margin-left: 4px;
+    margin-left: var(--space-4);
     overflow: hidden;
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 7px;
@@ -218,7 +218,7 @@
 
   .views button {
     height: 24px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -279,7 +279,7 @@
   .diagram {
     display: flex;
     justify-content: center;
-    padding: 20px 16px;
+    padding: var(--space-20) var(--space-16);
     cursor: zoom-in;
   }
 
@@ -301,13 +301,13 @@
     align-items: flex-end;
     justify-content: center;
     height: 72px;
-    padding-bottom: 12px;
+    padding-bottom: var(--space-12);
     background: linear-gradient(180deg, transparent, var(--color-surface-panel) 80%);
   }
 
   .fade button {
     height: 28px;
-    padding: 0 14px;
+    padding: 0 var(--space-16);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
@@ -324,14 +324,14 @@
   .drawing,
   .problem p {
     margin: 0;
-    padding: 12px 14px;
+    padding: var(--space-12) var(--space-16);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .problem pre {
     margin: 0;
-    padding: 0 14px 12px;
+    padding: 0 var(--space-16) var(--space-12);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
     color: var(--color-feedback-error);
@@ -340,7 +340,7 @@
 
   .failed {
     margin: 0;
-    padding: 8px 14px;
+    padding: var(--space-8) var(--space-16);
     font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
   }

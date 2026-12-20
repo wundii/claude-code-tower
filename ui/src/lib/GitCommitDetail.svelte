@@ -205,17 +205,17 @@
   }
 
   .content {
-    padding: 14px 14px 20px;
+    padding: var(--space-16) var(--space-16) var(--space-20);
   }
 
   /* An open merge request at the picked commit (spec 0027, O4). */
   .card {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: flex-start;
-    margin-bottom: 14px;
-    padding: 10px 12px;
+    margin-bottom: var(--space-16);
+    padding: var(--space-10) var(--space-12);
     background: color-mix(in srgb, var(--color-surface-panel) 70%, transparent);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 8px;
@@ -244,7 +244,7 @@
   .card-facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 12px;
+    gap: var(--space-4) var(--space-12);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
@@ -264,7 +264,7 @@
   }
 
   h3 {
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-8);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
     line-height: 1.4;
@@ -274,8 +274,8 @@
   }
 
   h4 {
-    margin: 16px 0 6px;
-    padding-top: 12px;
+    margin: var(--space-16) 0 var(--space-6);
+    padding-top: var(--space-12);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -283,13 +283,13 @@
   }
 
   p {
-    margin: 0 0 6px;
+    margin: 0 0 var(--space-6);
     font-size: var(--font-size-sm);
     overflow-wrap: anywhere;
   }
 
   .body {
-    margin-bottom: 12px;
+    margin-bottom: var(--space-12);
     color: var(--color-text-normal);
     white-space: pre-wrap;
     user-select: text;
@@ -298,7 +298,7 @@
   .who {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 8px;
+    gap: var(--space-2) var(--space-8);
     color: var(--color-text-muted);
     user-select: text;
   }
@@ -314,7 +314,7 @@
   .id {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 10px;
+    gap: var(--space-2) var(--space-10);
     align-items: baseline;
   }
 
@@ -339,7 +339,7 @@
   }
 
   .parent {
-    margin-right: 6px;
+    margin-right: var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
   }

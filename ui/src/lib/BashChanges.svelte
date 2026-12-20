@@ -158,9 +158,9 @@
 
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin: -6px 0 0 14px;
-    padding: 6px 0 0;
+    gap: var(--space-6);
+    margin: -6px 0 0 var(--space-16);
+    padding: var(--space-6) 0 0;
     list-style: none;
   }
 
@@ -169,7 +169,7 @@
 
     position: relative;
     min-width: 0;
-    margin-left: 18px;
+    margin-left: var(--space-16);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-radius: 6px;
@@ -206,10 +206,10 @@
 
   .head {
     display: flex;
-    gap: 9px;
+    gap: var(--space-8);
     align-items: center;
     min-height: 30px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     white-space: nowrap;
@@ -250,7 +250,7 @@
   .counts {
     display: flex;
     flex: none;
-    gap: 8px;
+    gap: var(--space-8);
     margin-left: auto;
   }
 
@@ -282,7 +282,7 @@
   .more {
     display: block;
     width: 100%;
-    padding: 5px 12px;
+    padding: var(--space-6) var(--space-12);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     border-top: 1px solid var(--color-surface-line);
@@ -293,7 +293,7 @@
   }
 
   .rest {
-    padding: 5px 12px;
+    padding: var(--space-6) var(--space-12);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }

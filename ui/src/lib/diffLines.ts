@@ -145,7 +145,7 @@ export function splitRows(rows: DiffRow[]): { row: SplitRow; index: number }[] {
 
 const LINE_HEIGHT = 20;
 /** A section with the room around it; above the first one there is none. */
-const SECTION_HEIGHT = 40;
+const SECTION_HEIGHT = 42;
 const ROOM_ABOVE = 6;
 const ROOM_BELOW = 8;
 

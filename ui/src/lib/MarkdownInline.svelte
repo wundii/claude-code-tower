@@ -65,7 +65,7 @@
 
 <style>
   code {
-    padding: 1px 6px;
+    padding: 1px var(--space-6);
     font-family: var(--font-code);
     font-size: 0.88em;
     color: var(--color-text-strong);
@@ -102,7 +102,7 @@
     place-items: center;
     width: 20px;
     height: 20px;
-    margin: 0 2px 0 4px;
+    margin: 0 var(--space-2) 0 var(--space-4);
     padding: 0;
     color: var(--color-brand-secondary);
     vertical-align: -4px;

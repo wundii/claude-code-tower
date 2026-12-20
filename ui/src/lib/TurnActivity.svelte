@@ -71,10 +71,10 @@
 <style>
   .activity {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     min-width: 0;
-    padding: 0 4px;
+    padding: 0 var(--space-4);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
@@ -82,7 +82,7 @@
   .bars {
     display: inline-flex;
     flex: none;
-    gap: 3px;
+    gap: var(--space-4);
     align-items: flex-end;
     height: 16px;
   }
@@ -151,7 +151,7 @@
   .tokens {
     display: inline-flex;
     flex: none;
-    gap: 5px;
+    gap: var(--space-6);
     align-items: center;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);

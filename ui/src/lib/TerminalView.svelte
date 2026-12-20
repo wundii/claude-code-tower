@@ -59,8 +59,8 @@
   .bar {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 8px 14px 8px 20px;
+    gap: var(--space-16);
+    padding: var(--space-8) var(--space-16) var(--space-8) var(--space-20);
     background: var(--color-surface-raised);
     border-bottom: 1px solid var(--color-surface-line-strong);
   }
@@ -83,7 +83,7 @@
 
   button {
     flex: none;
-    padding: 5px 14px;
+    padding: var(--space-6) var(--space-16);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 30%, transparent);
@@ -99,7 +99,7 @@
   .screen {
     flex: 1;
     min-height: 0;
-    padding: 10px 6px 6px 14px;
+    padding: var(--space-10) var(--space-6) var(--space-6) var(--space-16);
     overflow: hidden;
   }
 </style>

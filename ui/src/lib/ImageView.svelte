@@ -245,9 +245,9 @@
   .tools {
     flex: none;
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
-    padding: 8px 16px;
+    padding: var(--space-8) var(--space-16);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -266,11 +266,11 @@
 
   .sizes {
     display: flex;
-    gap: 4px;
+    gap: var(--space-4);
   }
 
   .sizes button {
-    padding: 3px 10px;
+    padding: var(--space-4) var(--space-10);
     font: inherit;
     font-family: var(--font-ui, inherit);
     color: var(--color-text-muted);
@@ -327,9 +327,9 @@
   .strip {
     flex: none;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     margin: 0;
-    padding: 10px 16px;
+    padding: var(--space-10) var(--space-16);
     overflow-x: auto;
     list-style: none;
     border-top: 1px solid var(--color-surface-line);

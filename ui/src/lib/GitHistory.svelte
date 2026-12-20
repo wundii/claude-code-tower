@@ -227,9 +227,9 @@
     right: 0;
     left: 0;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 0 12px 0 10px;
+    padding: 0 var(--space-12) 0 var(--space-10);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     white-space: nowrap;
@@ -291,7 +291,7 @@
     flex: 0 1 auto;
     min-width: 40px;
     max-width: 220px;
-    padding: 0 7px;
+    padding: 0 var(--space-8);
     overflow: hidden;
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
@@ -377,9 +377,9 @@
 
   .none {
     display: grid;
-    gap: 12px;
+    gap: var(--space-12);
     place-items: center;
-    padding: 40px 18px;
+    padding: var(--space-32) var(--space-16);
     color: var(--color-text-muted);
   }
 

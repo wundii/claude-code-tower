@@ -84,7 +84,7 @@
   .dialog {
     position: relative;
     width: min(440px, calc(100vw - 48px));
-    padding: 20px 20px 18px 23px;
+    padding: var(--space-20) var(--space-20) var(--space-16) var(--space-24);
     background: var(--color-surface-panel);
     box-shadow: 0 24px 80px color-mix(in srgb, var(--color-surface-ink) 85%, transparent);
     animation: arrive 200ms ease-out backwards;
@@ -98,7 +98,7 @@
   }
 
   p {
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-12);
     line-height: 1.5;
     color: var(--color-text-strong);
   }
@@ -107,8 +107,8 @@
     box-sizing: border-box;
     width: 100%;
     min-height: 36px;
-    margin-bottom: 18px;
-    padding: 0 10px;
+    margin-bottom: var(--space-16);
+    padding: 0 var(--space-10);
     font: inherit;
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
@@ -124,12 +124,12 @@
   .answers {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   button {
     min-height: 36px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: var(--color-surface-raised);

@@ -16,4 +16,17 @@
   --font-weight-strong: 600; /* what stands out, headings */
   --font-weight-bold: 700; /* titles from `lg` upwards */
   --font-weight-display: 800; /* the wordmark and what is set like it, always italic */
+
+  /* Distances: padding, gap and margin. Each is named after its value in pixels. Besides
+     them only 0 and 1px stand in a component, and what keeps room for one certain thing. */
+  --space-2: 2px; /* a hair between what belongs closely together */
+  --space-4: 4px; /* an icon and its text, dense lists */
+  --space-6: 6px; /* inside small buttons and badges */
+  --space-8: 8px; /* between things in a row */
+  --space-10: 10px; /* inside buttons and fields, at the sides */
+  --space-12: 12px; /* inside rows and bars */
+  --space-16: 16px; /* the edge of a surface, between groups */
+  --space-20: 20px; /* inside dialogs */
+  --space-24: 24px; /* between sections */
+  --space-32: 32px; /* much air, an empty view */
 }

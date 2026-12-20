@@ -162,16 +162,16 @@
   header {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-12);
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     background: var(--color-editor-gutter);
     border-bottom: 1px solid var(--color-editor-line);
   }
 
   .places {
     display: flex;
-    gap: 2px;
+    gap: var(--space-2);
   }
 
   .places button {
@@ -194,9 +194,9 @@
   .back {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-8);
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     color: var(--color-editor-text);
     background: none;
     border: 1px solid var(--color-editor-line-number);
@@ -218,7 +218,7 @@
   .actions {
     display: flex;
     flex: none;
-    gap: 8px;
+    gap: var(--space-8);
     margin-left: auto;
   }
 
@@ -228,7 +228,7 @@
 
   .actions button {
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-editor-text);
@@ -254,7 +254,7 @@
 
   .views button {
     height: 26px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);

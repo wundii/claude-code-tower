@@ -539,7 +539,7 @@
   input {
     flex: 1 1 180px;
     max-width: 260px;
-    padding: 4px 10px;
+    padding: var(--space-4) var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
@@ -560,7 +560,7 @@
   }
 
   h3 {
-    margin: 4px 8px 6px;
+    margin: var(--space-4) var(--space-8) var(--space-6);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -568,7 +568,7 @@
 
   h3 .count,
   h4 .count {
-    margin-left: 2px;
+    margin-left: var(--space-2);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
     color: var(--color-text-faint);
@@ -576,7 +576,7 @@
 
   ul,
   ol {
-    margin: 0 0 10px;
+    margin: 0 0 var(--space-10);
     padding: 0;
     list-style: none;
   }
@@ -632,16 +632,16 @@
   }
 
   .detail {
-    padding: 14px 18px 22px;
+    padding: var(--space-16) var(--space-16) var(--space-24);
     font-size: var(--font-size-md);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-16);
   }
 
   .actions:empty {
@@ -651,8 +651,8 @@
   dl {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: 5px 16px;
-    margin: 0 0 16px;
+    gap: var(--space-6) var(--space-16);
+    margin: 0 0 var(--space-16);
   }
 
   dt {
@@ -684,7 +684,7 @@
   }
 
   h4 {
-    margin: 0 0 6px;
+    margin: 0 0 var(--space-6);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -694,7 +694,7 @@
   .chain li,
   .files li {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     min-height: 28px;
   }
@@ -704,7 +704,7 @@
   }
 
   .chain {
-    margin-bottom: 16px;
+    margin-bottom: var(--space-16);
   }
 
   ol.chain li + li::before {
@@ -732,7 +732,7 @@
 
   .chip {
     flex: none;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     font: inherit;
     font-size: var(--font-size-xs);
     color: var(--color-text-normal);
@@ -748,19 +748,19 @@
   }
 
   .fetch {
-    padding: 12px 0;
+    padding: var(--space-12) 0;
     border-top: 1px solid var(--color-surface-line);
   }
 
   .fetch dl {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-8);
   }
 
   .unfold {
     display: flex;
-    gap: 7px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 2px 0;
+    padding: var(--space-2) 0;
     font: inherit;
     color: var(--color-text-muted);
     background: none;

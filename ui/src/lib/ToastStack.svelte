@@ -64,7 +64,7 @@
     z-index: 100;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-10);
     width: min(380px, calc(100vw - 36px));
     /* Clicks pass through the gaps between toasts. */
     pointer-events: none;
@@ -76,8 +76,8 @@
     position: relative;
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 12px 10px 12px 14px;
+    gap: var(--space-10);
+    padding: var(--space-12) var(--space-10) var(--space-12) var(--space-16);
     overflow: hidden;
     color: var(--color-text-strong);
     background: var(--color-surface-raised);
@@ -93,7 +93,7 @@
     flex: none;
     width: 8px;
     height: 8px;
-    margin-top: 7px;
+    margin-top: var(--space-8);
     border-radius: 50%;
     background: var(--accent);
     box-shadow: 0 0 10px var(--accent);
@@ -127,7 +127,7 @@
 
   .text {
     flex: 1;
-    padding-top: 2px;
+    padding-top: var(--space-2);
     overflow-wrap: anywhere;
   }
 
@@ -140,7 +140,7 @@
   }
 
   .action {
-    padding: 3px 10px;
+    padding: var(--space-4) var(--space-10);
     font-weight: var(--font-weight-strong);
     border: 1px solid var(--accent);
     border-radius: 7px;

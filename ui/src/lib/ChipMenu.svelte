@@ -77,7 +77,7 @@
   }
 
   .chip {
-    padding: 1px 8px;
+    padding: 1px var(--space-8);
     color: var(--color-brand-secondary-end);
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 35%, transparent);
     border-radius: 999px;
@@ -107,7 +107,7 @@
     display: flex;
     flex-direction: column;
     min-width: 120px;
-    padding: 4px;
+    padding: var(--space-4);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 8px;
@@ -115,7 +115,7 @@
   }
 
   .menu button {
-    padding: 5px 10px;
+    padding: var(--space-6) var(--space-10);
     text-align: left;
     white-space: nowrap;
     color: var(--color-text-normal);

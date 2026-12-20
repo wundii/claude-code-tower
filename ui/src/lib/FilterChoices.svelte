@@ -52,7 +52,7 @@
     box-sizing: border-box;
     width: 100%;
     height: 30px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
@@ -71,10 +71,10 @@
 
   label {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     min-height: 28px;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     border-radius: 5px;
@@ -93,7 +93,7 @@
   }
 
   .nothing {
-    padding: 6px;
+    padding: var(--space-6);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }

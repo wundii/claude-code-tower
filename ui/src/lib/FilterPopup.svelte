@@ -83,7 +83,7 @@
   }
 
   svg {
-    margin-left: 4px;
+    margin-left: var(--space-4);
     vertical-align: middle;
   }
 
@@ -100,10 +100,10 @@
     z-index: 5;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     width: 290px;
     max-height: 340px;
-    padding: 8px;
+    padding: var(--space-8);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 8px;

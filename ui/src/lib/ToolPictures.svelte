@@ -219,7 +219,7 @@
   }
 
   .caption {
-    padding: 4px 12px;
+    padding: var(--space-4) var(--space-12);
     font-size: var(--font-size-sm);
     text-align: left;
     color: var(--color-text-faint);
@@ -231,11 +231,11 @@
 
   .meta {
     display: flex;
-    gap: 14px;
+    gap: var(--space-16);
     align-items: center;
     justify-content: space-between;
     min-height: 30px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-faint);
@@ -253,9 +253,9 @@
 
   .strip {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     max-width: 100%;
-    padding-bottom: 4px;
+    padding-bottom: var(--space-4);
     overflow-x: auto;
   }
 
@@ -287,14 +287,14 @@
   }
 
   .small img.vector {
-    padding: 8px;
+    padding: var(--space-8);
     object-fit: contain;
     object-position: center;
   }
 
   .small .name {
     display: block;
-    padding: 4px 9px;
+    padding: var(--space-4) var(--space-8);
     overflow: hidden;
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
@@ -304,7 +304,7 @@
   }
 
   .note {
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font-size: var(--font-size-sm);
     text-align: center;
     color: var(--color-text-muted);
@@ -313,7 +313,7 @@
   .gone {
     width: fit-content;
     margin: 0;
-    padding: 8px 12px;
+    padding: var(--space-8) var(--space-12);
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);

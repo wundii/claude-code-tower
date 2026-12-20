@@ -190,15 +190,15 @@
 <style>
   .filters {
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
     min-height: 26px;
-    padding: 12px 18px 8px 19px;
+    padding: var(--space-12) var(--space-16) var(--space-8) var(--space-20);
   }
 
   .filters button {
     height: 26px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -225,14 +225,14 @@
   }
 
   .note {
-    margin: 16px;
+    margin: var(--space-16);
     color: var(--color-text-muted);
   }
 
   .list {
     flex: 1;
     min-height: 0;
-    padding: 4px 16px 16px;
+    padding: var(--space-4) var(--space-16) var(--space-16);
     overflow-y: auto;
     transition: opacity 160ms ease;
   }
@@ -247,10 +247,10 @@
     top: 0;
     z-index: 1;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: baseline;
     margin: 0;
-    padding: 12px 2px 6px;
+    padding: var(--space-12) var(--space-2) var(--space-6);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-normal);
     background: var(--color-surface-panel);
@@ -273,7 +273,7 @@
 
   .outside {
     flex: none;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
@@ -296,7 +296,7 @@
   ol {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -307,10 +307,10 @@
 
     display: grid;
     grid-template-columns: 58px minmax(0, 1fr) auto;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: baseline;
     width: 100%;
-    padding: 7px 10px;
+    padding: var(--space-8) var(--space-10);
     font: inherit;
     font-size: var(--font-size-md);
     line-height: 1.45;
@@ -360,7 +360,7 @@
 
   .who {
     justify-self: start;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--tone);
@@ -387,14 +387,14 @@
 
   .hidden,
   .more {
-    margin: 6px 2px 0;
+    margin: var(--space-6) var(--space-2) 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .more {
-    margin-top: 16px;
-    padding-top: 12px;
+    margin-top: var(--space-16);
+    padding-top: var(--space-12);
     border-top: 1px solid var(--color-surface-line);
   }
 

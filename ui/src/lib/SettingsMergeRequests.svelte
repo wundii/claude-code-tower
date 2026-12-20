@@ -137,38 +137,38 @@
 
   .hint {
     max-width: 66ch;
-    margin-bottom: 6px;
+    margin-bottom: var(--space-6);
     color: var(--color-text-muted);
   }
 
   .quiet {
-    padding: 13px 0;
+    padding: var(--space-12) 0;
     color: var(--color-text-faint);
   }
 
   .actions {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   .ask {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 4px 0 13px;
+    gap: var(--space-8);
+    padding: var(--space-4) 0 var(--space-12);
     color: var(--color-text-muted);
   }
 
   form {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   input {
     flex: 1;
     min-width: 0;
     min-height: 34px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-md);
     color: var(--color-text-strong);
@@ -187,12 +187,12 @@
   }
 
   .error {
-    padding: 0 0 13px;
+    padding: 0 0 var(--space-12);
     color: var(--color-feedback-error);
   }
 
   summary {
-    margin-top: 4px;
+    margin-top: var(--space-4);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     cursor: pointer;
@@ -200,7 +200,7 @@
 
   pre {
     max-height: 160px;
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     overflow: auto;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);

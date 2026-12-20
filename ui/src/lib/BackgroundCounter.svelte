@@ -226,10 +226,10 @@
 
   .counts {
     display: inline-flex;
-    gap: 14px;
+    gap: var(--space-16);
     align-items: center;
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
@@ -257,7 +257,7 @@
 
   .count {
     display: inline-flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
   }
 
@@ -314,7 +314,7 @@
     z-index: 5;
     width: min(760px, calc(100vw - 80px));
     max-height: 360px;
-    padding: 8px 10px;
+    padding: var(--space-8) var(--space-10);
     overflow-y: auto;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
@@ -327,9 +327,9 @@
 
   h3 {
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
-    margin: 10px 6px 4px;
+    margin: var(--space-10) var(--space-6) var(--space-4);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     letter-spacing: 0.04em;
@@ -338,7 +338,7 @@
   }
 
   h3:first-child {
-    margin-top: 2px;
+    margin-top: var(--space-2);
   }
 
   ul {
@@ -350,10 +350,10 @@
   .task {
     display: grid;
     grid-template-columns: 8px minmax(0, 200px) minmax(0, 1fr) 54px 20px;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     min-height: 28px;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     font-size: var(--font-size-sm);
     border-radius: 6px;
   }
@@ -388,7 +388,7 @@
 
   .state {
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
     min-width: 0;
     overflow: hidden;
@@ -407,7 +407,7 @@
   .dashes {
     display: inline-flex;
     flex: none;
-    gap: 2px;
+    gap: var(--space-2);
   }
 
   .dashes i {

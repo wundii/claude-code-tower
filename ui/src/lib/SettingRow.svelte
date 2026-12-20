@@ -45,10 +45,10 @@
 <style>
   .row {
     display: flex;
-    gap: 10px 24px;
+    gap: var(--space-10) var(--space-24);
     align-items: center;
     justify-content: space-between;
-    padding: 13px 0;
+    padding: var(--space-12) 0;
     border-bottom: 1px solid var(--color-surface-line);
   }
 
@@ -68,7 +68,7 @@
   .control {
     flex: none;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     max-width: 60%;
   }

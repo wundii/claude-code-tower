@@ -35,7 +35,7 @@
     display: inline-flex;
     align-items: center;
     max-width: 100%;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     line-height: 20px;
@@ -48,7 +48,7 @@
 
   svg {
     flex: none;
-    margin-right: 6px;
+    margin-right: var(--space-6);
   }
 
   .from {

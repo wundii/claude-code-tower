@@ -88,7 +88,7 @@ describe('BashChanges', () => {
     const { lines } = show([file('/work/a', 3)]);
 
     expect(lines()).toBe(0);
-    expect(document.querySelector<HTMLElement>('.lines')?.style.minHeight).toBe('102px');
+    expect(document.querySelector<HTMLElement>('.lines')?.style.minHeight).toBe('104px');
   });
 
   it('keeps what was in a deleted file closed and the file itself cannot be opened', async () => {

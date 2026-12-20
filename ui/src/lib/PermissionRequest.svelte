@@ -56,9 +56,9 @@
   .permission {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--space-16);
     max-width: var(--conversation-width);
-    padding: 8px 12px;
+    padding: var(--space-8) var(--space-12);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-radius: 6px;
@@ -68,9 +68,9 @@
   .permission.open {
     flex-direction: column;
     align-items: stretch;
-    gap: 14px;
-    margin-top: 6px;
-    padding: 20px;
+    gap: var(--space-16);
+    margin-top: var(--space-6);
+    padding: var(--space-20);
     border: 0;
     border-radius: 12px;
     box-shadow:
@@ -102,12 +102,12 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     min-width: 0;
   }
 
   .open .what {
-    gap: 14px;
+    gap: var(--space-16);
   }
 
   .title {
@@ -132,7 +132,7 @@
   }
 
   .open code {
-    padding: 12px 14px;
+    padding: var(--space-12) var(--space-16);
     font-size: var(--font-size-md);
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
@@ -143,12 +143,12 @@
   .answers {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--space-10);
   }
 
   button {
     min-height: 44px;
-    padding: 0 26px;
+    padding: 0 var(--space-24);
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);

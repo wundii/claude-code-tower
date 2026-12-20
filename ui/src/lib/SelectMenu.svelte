@@ -155,7 +155,7 @@
 
   button {
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     justify-content: space-between;
     width: 100%;
@@ -173,7 +173,7 @@
 
   .value {
     min-width: 130px;
-    padding: 0 11px;
+    padding: 0 var(--space-12);
     font-weight: var(--font-weight-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
@@ -222,7 +222,7 @@
     z-index: 4;
     min-width: 100%;
     max-height: 220px;
-    padding: 5px;
+    padding: var(--space-6);
     overflow-y: auto;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
@@ -245,7 +245,7 @@
   }
 
   .list button {
-    padding: 0 10px;
+    padding: 0 var(--space-10);
   }
 
   .list button:hover:not(:disabled),

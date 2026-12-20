@@ -86,20 +86,20 @@
   .content {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 16px 18px 16px 19px;
+    gap: var(--space-12);
+    padding: var(--space-16) var(--space-16) var(--space-16) var(--space-20);
   }
 
   .field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     color: var(--color-text-muted);
   }
 
   .check {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     color: var(--color-text-normal);
   }

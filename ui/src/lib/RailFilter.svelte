@@ -150,10 +150,10 @@
     z-index: 15;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     width: 300px;
     max-height: min(460px, 70vh);
-    padding: 8px;
+    padding: var(--space-8);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 10px;
@@ -174,11 +174,11 @@
   .project,
   .session {
     display: flex;
-    gap: 9px;
+    gap: var(--space-8);
     align-items: center;
     width: 100%;
     min-height: 28px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     font-size: var(--font-size-md);
     text-align: left;
     border-radius: 6px;
@@ -190,7 +190,7 @@
   }
 
   .session {
-    padding-left: 16px;
+    padding-left: var(--space-16);
     color: var(--color-text-normal);
   }
 
@@ -235,7 +235,7 @@
   }
 
   .none {
-    padding: 10px 8px;
+    padding: var(--space-10) var(--space-8);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }

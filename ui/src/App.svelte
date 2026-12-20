@@ -1128,16 +1128,16 @@
     flex: none;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: var(--space-16);
     height: 44px;
-    padding: 0 8px 0 10px;
+    padding: 0 var(--space-8) 0 var(--space-10);
     background: var(--color-surface-chrome);
     /* Moving the window must not mark the title's text. */
     user-select: none;
   }
 
   .wordmark {
-    padding-right: 4px;
+    padding-right: var(--space-4);
     font-size: var(--font-size-2xl);
     font-style: italic;
     font-weight: var(--font-weight-display);
@@ -1226,7 +1226,7 @@
 
   header button {
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
@@ -1251,9 +1251,9 @@
     height: 22px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-6);
     margin-left: -4px;
-    padding: 0 9px;
+    padding: 0 var(--space-8);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-brand-secondary-end);
@@ -1267,8 +1267,8 @@
     height: 22px;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 0 9px;
+    gap: var(--space-6);
+    padding: 0 var(--space-8);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: none;
@@ -1284,7 +1284,7 @@
 
   header .requests .waiting {
     min-width: 16px;
-    padding: 0 5px;
+    padding: 0 var(--space-6);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-strong);
     line-height: 16px;
@@ -1305,9 +1305,9 @@
     height: 26px;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-4);
     margin-left: -6px;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
@@ -1401,15 +1401,15 @@
   .projects {
     flex: 1;
     min-height: 0;
-    padding: 12px 8px;
+    padding: var(--space-12) var(--space-8);
     overflow-y: auto;
   }
 
   .sidebar-filter {
     display: flex;
     flex: none;
-    gap: 6px;
-    padding: 8px 10px;
+    gap: var(--space-6);
+    padding: var(--space-8) var(--space-10);
   }
 
   .sidebar-filter .filter {
@@ -1462,16 +1462,16 @@
   .place {
     flex: none;
     display: flex;
-    gap: 18px;
+    gap: var(--space-16);
     align-items: stretch;
     min-height: 42px;
-    padding: 0 12px 0 18px;
+    padding: 0 var(--space-12) 0 var(--space-16);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
   .where {
     display: flex;
-    gap: 7px;
+    gap: var(--space-8);
     align-items: center;
     min-width: 0;
     font-size: var(--font-size-md);
@@ -1490,7 +1490,7 @@
     width: 260px;
     min-width: 0;
     height: 26px;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     font: inherit;
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
@@ -1504,8 +1504,8 @@
     position: relative;
     flex: none;
     display: flex;
-    gap: 2px;
-    padding-left: 12px;
+    gap: var(--space-2);
+    padding-left: var(--space-12);
   }
 
   /* A short line parts the name of the session from its tabs. */
@@ -1522,7 +1522,7 @@
 
   .views button {
     position: relative;
-    padding: 0 13px;
+    padding: 0 var(--space-12);
     font: inherit;
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
@@ -1554,8 +1554,8 @@
   .count {
     display: inline-block;
     min-width: 16px;
-    padding: 0 4px;
-    margin-left: 5px;
+    padding: 0 var(--space-4);
+    margin-left: var(--space-6);
     font-size: 0.75em;
     line-height: 16px;
     text-align: center;
@@ -1569,7 +1569,7 @@
     display: inline-block;
     width: 7px;
     height: 7px;
-    margin-left: 5px;
+    margin-left: var(--space-6);
     vertical-align: middle;
     background: var(--color-signal-your-turn);
     border-radius: 50%;
@@ -1602,11 +1602,11 @@
   /* The start page: the hint that no session is chosen, below it the plugins. */
   .start {
     display: grid;
-    gap: 28px;
+    gap: var(--space-24);
     justify-items: center;
     width: min(520px, 100% - 48px);
     max-height: 100%;
-    padding: 24px 0;
+    padding: var(--space-24) 0;
     overflow-y: auto;
   }
 
@@ -1623,9 +1623,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 18px;
+    gap: var(--space-16);
     min-height: 26px;
-    padding: 0 14px;
+    padding: 0 var(--space-16);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -1635,7 +1635,7 @@
 
   .version {
     display: flex;
-    gap: 18px;
+    gap: var(--space-16);
     padding: 0;
     font: inherit;
     color: inherit;
@@ -1650,7 +1650,7 @@
 
   .counts {
     display: flex;
-    gap: 18px;
+    gap: var(--space-16);
     margin-left: auto;
   }
 

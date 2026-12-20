@@ -133,13 +133,13 @@
   .content {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--space-12);
     min-height: 0;
-    padding: 16px 18px 18px 19px;
+    padding: var(--space-16) var(--space-16) var(--space-16) var(--space-20);
   }
 
   h3 {
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -156,13 +156,13 @@
   .picks {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 24px;
+    gap: var(--space-10) var(--space-24);
   }
 
   .pick {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-10);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -171,7 +171,7 @@
   ul {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     min-height: 0;
     margin: 0;
     padding: 0;
@@ -182,9 +182,9 @@
   .choice {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4);
     width: 100%;
-    padding: 11px 13px;
+    padding: var(--space-12) var(--space-12);
     text-align: left;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line);
@@ -208,7 +208,7 @@
   .name {
     box-sizing: border-box;
     width: 100%;
-    padding: 8px 11px;
+    padding: var(--space-8) var(--space-12);
     font: inherit;
     font-size: var(--font-size-md);
     color: var(--color-text-strong);
@@ -225,7 +225,7 @@
   .row {
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--space-10);
   }
 
   .title {
@@ -240,7 +240,7 @@
 
   .badge {
     flex: none;
-    padding: 1px 7px;
+    padding: 1px var(--space-8);
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);

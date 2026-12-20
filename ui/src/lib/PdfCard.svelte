@@ -169,10 +169,10 @@
 
   .card {
     display: flex;
-    gap: 14px;
+    gap: var(--space-16);
     width: fit-content;
     max-width: 100%;
-    padding: 10px;
+    padding: var(--space-10);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-radius: 8px;
@@ -185,7 +185,7 @@
   .pages {
     display: flex;
     flex: none;
-    gap: 6px;
+    gap: var(--space-6);
     min-width: 96px;
     height: 136px;
   }
@@ -208,7 +208,7 @@
   .about {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4);
     align-items: flex-start;
     min-width: 180px;
   }
@@ -231,16 +231,16 @@
   .files {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
-    margin-top: 4px;
+    margin-top: var(--space-4);
   }
 
   .file {
     display: inline-flex;
-    gap: 5px;
+    gap: var(--space-6);
     align-items: center;
-    padding: 1px 9px;
+    padding: 1px var(--space-8);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
@@ -271,7 +271,7 @@
   .gone {
     width: fit-content;
     margin: 0;
-    padding: 8px 12px;
+    padding: var(--space-8) var(--space-12);
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);

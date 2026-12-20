@@ -23,8 +23,8 @@
 <style>
   pre {
     min-height: 0;
-    margin: 16px 18px 16px 19px;
-    padding: 12px;
+    margin: var(--space-16) var(--space-16) var(--space-16) var(--space-20);
+    padding: var(--space-12);
     overflow: auto;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);

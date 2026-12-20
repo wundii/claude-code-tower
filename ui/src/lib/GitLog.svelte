@@ -187,20 +187,20 @@
   header {
     flex: none;
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     background: var(--color-surface-panel);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
   .back {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);

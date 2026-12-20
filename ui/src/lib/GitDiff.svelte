@@ -129,10 +129,10 @@
   header {
     flex: none;
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     min-height: 44px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     background: var(--color-surface-panel);
     border-bottom: 1px solid var(--color-surface-line);
   }
@@ -165,7 +165,7 @@
   }
 
   .ways button {
-    padding: 4px 11px;
+    padding: var(--space-4) var(--space-12);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -185,7 +185,7 @@
 
   .files {
     flex: none;
-    padding: 10px 8px;
+    padding: var(--space-10) var(--space-8);
     overflow-y: auto;
   }
 

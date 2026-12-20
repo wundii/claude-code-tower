@@ -441,7 +441,7 @@
   /* The name, then its changes and whether it was seen, both at the right edge. */
   li.file {
     display: flex;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
   }
 
@@ -462,10 +462,10 @@
   .commit {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: flex-start;
-    margin-bottom: 8px;
-    padding: 0 4px 8px;
+    margin-bottom: var(--space-8);
+    padding: 0 var(--space-4) var(--space-8);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     border-bottom: 1px solid var(--color-surface-line);
@@ -473,7 +473,7 @@
 
   .folder {
     display: block;
-    padding: 4px 8px 2px;
+    padding: var(--space-4) var(--space-8) var(--space-2);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-faint);
@@ -503,13 +503,13 @@
   }
 
   .generated {
-    margin-top: 10px;
-    padding-top: 6px;
+    margin-top: var(--space-10);
+    padding-top: var(--space-6);
     border-top: 1px solid var(--color-surface-line);
   }
 
   .toggle {
-    padding: 4px 8px;
+    padding: var(--space-4) var(--space-8);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -526,9 +526,9 @@
     flex: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 6px 12px 6px 16px;
+    padding: var(--space-6) var(--space-12) var(--space-6) var(--space-16);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
@@ -546,19 +546,19 @@
   .above {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 10px 16px;
+    gap: var(--space-8);
+    padding: var(--space-10) var(--space-16);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
   .moving {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     color: var(--color-signal-your-turn);
   }
 
   .composer:not(:first-child) {
-    margin-top: 8px;
+    margin-top: var(--space-8);
   }
 </style>

@@ -149,8 +149,8 @@
 
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 1px 9px;
+    gap: var(--space-8);
+    padding: 1px var(--space-8);
     font: inherit;
     color: var(--tone);
     cursor: pointer;
@@ -184,7 +184,7 @@
     z-index: 41;
     width: 450px;
     max-width: calc(100vw - 28px);
-    padding: 16px;
+    padding: var(--space-16);
     font-family: var(--font-text);
     font-size: var(--font-size-md);
     line-height: 1.45;
@@ -198,7 +198,7 @@
 
   h2 {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: baseline;
     margin: 0;
     font-size: var(--font-size-lg);
@@ -214,13 +214,13 @@
   }
 
   section {
-    padding-top: 12px;
-    margin-top: 12px;
+    padding-top: var(--space-12);
+    margin-top: var(--space-12);
     border-top: 1px solid var(--color-surface-line);
   }
 
   h3 {
-    margin: 0 0 6px;
+    margin: 0 0 var(--space-6);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-faint);
@@ -239,16 +239,16 @@
   .notes li {
     display: grid;
     grid-template-columns: 62px 1fr;
-    gap: 10px;
-    padding: 4px 0;
+    gap: var(--space-10);
+    padding: var(--space-4) 0;
   }
 
   .kind {
     --tone: var(--color-text-muted);
 
     align-self: start;
-    padding: 0 4px;
-    margin-top: 2px;
+    padding: 0 var(--space-4);
+    margin-top: var(--space-2);
     font-family: var(--font-code);
     font-size: var(--font-size-xs);
     color: var(--tone);
@@ -267,19 +267,19 @@
 
   .more,
   .how {
-    margin: 6px 0 0;
+    margin: var(--space-6) 0 0;
     color: var(--color-text-muted);
   }
 
   .how {
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-8);
   }
 
   .command {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 6px 6px 6px 11px;
+    padding: var(--space-6) var(--space-6) var(--space-6) var(--space-12);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line);
     border-radius: 7px;
@@ -298,12 +298,12 @@
 
   .actions {
     display: flex;
-    gap: 8px;
-    margin-top: 14px;
+    gap: var(--space-8);
+    margin-top: var(--space-16);
   }
 
   .panel button {
-    padding: 5px 12px;
+    padding: var(--space-6) var(--space-12);
     font: inherit;
     color: var(--color-text-normal);
     cursor: pointer;
@@ -318,7 +318,7 @@
 
   .command button {
     flex: none;
-    padding: 3px 9px;
+    padding: var(--space-4) var(--space-8);
     font-size: var(--font-size-sm);
   }
 

@@ -61,7 +61,7 @@
     max-width: 720px;
     max-height: 264px;
     margin: 0;
-    padding: 6px;
+    padding: var(--space-6);
     overflow-y: auto;
     list-style: none;
     background: var(--color-surface-raised);
@@ -76,8 +76,8 @@
   li {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    padding: 6px 10px;
+    gap: var(--space-10);
+    padding: var(--space-6) var(--space-10);
     border-radius: 6px;
     cursor: pointer;
   }
@@ -99,7 +99,7 @@
 
   .skill {
     flex: none;
-    padding: 0 7px;
+    padding: 0 var(--space-8);
     font-size: var(--font-size-xs);
     color: var(--color-brand-highlight);
     border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 40%, transparent);

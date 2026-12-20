@@ -32,7 +32,7 @@
 
 <style>
   .notice {
-    padding: 12px 14px;
+    padding: var(--space-12) var(--space-16);
     color: var(--color-text-normal);
     border: 1px dashed var(--color-feedback-error);
     border-radius: 6px;
@@ -44,10 +44,10 @@
 
   .command {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 6px 6px 6px 11px;
-    margin: 9px 0;
+    padding: var(--space-6) var(--space-6) var(--space-6) var(--space-12);
+    margin: var(--space-8) 0;
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line);
     border-radius: 7px;
@@ -66,7 +66,7 @@
 
   button {
     flex: none;
-    padding: 3px 9px;
+    padding: var(--space-4) var(--space-8);
     font: inherit;
     font-size: 0.85em;
     color: var(--color-text-normal);

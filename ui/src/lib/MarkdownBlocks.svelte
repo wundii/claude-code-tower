@@ -105,7 +105,7 @@
     display: inline-block;
     width: 8px;
     height: 1em;
-    margin-left: 4px;
+    margin-left: var(--space-4);
     vertical-align: text-bottom;
     background: var(--color-signal-working);
     box-shadow: 0 0 12px var(--color-signal-working);
@@ -119,7 +119,7 @@
   }
 
   .heading {
-    margin-top: 6px;
+    margin-top: var(--space-6);
     font-weight: var(--font-weight-bold);
     line-height: 1.3;
     color: var(--color-text-strong);
@@ -143,9 +143,9 @@
   ol {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4);
     margin: 0;
-    padding-left: 24px;
+    padding-left: var(--space-24);
   }
 
   li::marker {
@@ -156,13 +156,13 @@
 
   li.task {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     margin-left: -20px;
     list-style: none;
   }
 
   li.task > :global(.checkbox) {
-    margin-top: 4px;
+    margin-top: var(--space-4);
   }
 
   /* The blocks of an entry, or of a quote, stand as close as the lines of a list. */
@@ -170,13 +170,13 @@
   blockquote {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-4);
     min-width: 0;
   }
 
   blockquote {
     margin: 0;
-    padding: 4px 0 4px 14px;
+    padding: var(--space-4) 0 var(--space-4) var(--space-16);
     color: var(--color-text-muted);
     border-left: 3px solid var(--color-brand-secondary);
   }
@@ -202,7 +202,7 @@
 
   th,
   td {
-    padding: 8px 14px;
+    padding: var(--space-8) var(--space-16);
     text-align: left;
     vertical-align: top;
   }
@@ -230,7 +230,7 @@
   hr {
     width: 100%;
     height: 1px;
-    margin: 4px 0;
+    margin: var(--space-4) 0;
     background: linear-gradient(
       90deg,
       var(--color-brand-primary),

@@ -54,7 +54,7 @@
     inset: 0;
     z-index: 5;
     display: grid;
-    padding: 14px;
+    padding: var(--space-16);
     pointer-events: none;
     background: color-mix(in srgb, var(--color-surface-ink) 78%, transparent);
   }
@@ -62,7 +62,7 @@
   .frame {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
     align-items: center;
     justify-content: center;
     color: var(--color-brand-secondary-end);

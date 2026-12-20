@@ -169,10 +169,10 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: var(--space-16);
     max-width: 960px;
     margin: 0;
-    padding: 0 0 0 24px;
+    padding: 0 0 0 var(--space-24);
     list-style: none;
   }
 
@@ -180,7 +180,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-8);
     min-width: 0;
   }
 
@@ -225,7 +225,7 @@
 
   h3 {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: baseline;
     margin: 0;
     font-size: var(--font-size-sm);
@@ -247,7 +247,7 @@
 
   .main {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: flex-start;
   }
 
@@ -258,7 +258,7 @@
 
   .pair {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     margin: 0;
     font-size: var(--font-size-sm);
@@ -267,7 +267,7 @@
   .field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-6);
   }
 
   .name {
@@ -314,7 +314,7 @@
     place-items: center;
     width: 26px;
     height: 20px;
-    margin-left: 6px;
+    margin-left: var(--space-6);
     padding: 0;
     color: var(--color-text-muted);
     background: none;
@@ -324,7 +324,7 @@
   }
 
   .main .open-file {
-    margin: 8px 0 0;
+    margin: var(--space-8) 0 0;
   }
 
   .open-file:hover {

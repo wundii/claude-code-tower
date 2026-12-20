@@ -53,8 +53,8 @@
 <style>
   .controls {
     display: flex;
-    gap: 2px;
-    margin-left: 4px;
+    gap: var(--space-2);
+    margin-left: var(--space-4);
   }
 
   button {

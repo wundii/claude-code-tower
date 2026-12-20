@@ -91,7 +91,7 @@
   .picture {
     display: grid;
     place-items: center;
-    padding: 20px;
+    padding: var(--space-20);
   }
 
   img {
@@ -102,7 +102,7 @@
 
   .title {
     margin: 0;
-    padding: 4px 14px 8px;
+    padding: var(--space-4) var(--space-16) var(--space-8);
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -116,8 +116,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 6px 14px;
+    gap: var(--space-8);
+    padding: var(--space-6) var(--space-16);
   }
 
   .time {

@@ -38,6 +38,11 @@ function declarations(): Declaration[] {
   return found;
 }
 
+/** The parts of a value such as `0 var(--space-8)`; what stands in brackets stays one part. */
+function parts(value: string): string[] {
+  return value.match(/(?:[^\s(]+(?:\((?:[^()]|\([^()]*\))*\))?)+/g) ?? [];
+}
+
 /** The declarations of a property whose value is none of the allowed ones, as lines to read. */
 function strangers(property: string, allowed: RegExp): string[] {
   return declarations()
@@ -63,5 +68,30 @@ describe('the styles of the components', () => {
 
   it('set no size or weight through the shorthand', () => {
     expect(strangers('font', /^inherit$/)).toEqual([]);
+  });
+
+  it('take every distance from the tokens', () => {
+    // Besides the steps: nothing, a hairline, what is computed, and from 40px on the room
+    // that is kept for one certain thing, such as a column beside the text.
+    const step = /^(0|1px|auto|inherit|var\(--[a-z0-9-]+\)|calc\(.+\)|([4-9]\d|\d{3,})px)$/;
+    const pulled = /^-\d+px$/;
+    const sides = '(-(top|right|bottom|left|inline|block)(-(start|end))?)?';
+    const distances = declarations().filter((declaration) =>
+      new RegExp(`^((padding|margin)${sides}|gap|row-gap|column-gap)$`).test(declaration.property),
+    );
+
+    expect(distances.length).toBeGreaterThan(500);
+
+    const strange = distances
+      .filter((declaration) =>
+        parts(declaration.value).some(
+          (part) =>
+            // A margin may pull something over an edge; padding and gap never do.
+            !step.test(part) && !(declaration.property.startsWith('margin') && pulled.test(part)),
+        ),
+      )
+      .map((declaration) => `${declaration.file}: ${declaration.property}: ${declaration.value}`);
+
+    expect(strange).toEqual([]);
   });
 });

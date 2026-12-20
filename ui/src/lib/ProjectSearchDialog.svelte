@@ -290,12 +290,12 @@
 <style>
   .tabs {
     display: flex;
-    gap: 4px;
+    gap: var(--space-4);
   }
 
   .tabs button {
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--space-12);
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
     background: none;
@@ -346,7 +346,7 @@
   .list {
     flex: 1 1 0;
     min-height: 0;
-    padding: 8px 12px 8px 11px;
+    padding: var(--space-8) var(--space-12) var(--space-8) var(--space-12);
     overflow-y: auto;
     transition: opacity 160ms ease;
   }
@@ -357,18 +357,18 @@
   }
 
   .note {
-    margin: 8px 4px;
+    margin: var(--space-8) var(--space-4);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .hit {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     width: 100%;
     min-height: 27px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
@@ -467,10 +467,10 @@
   .path {
     flex: none;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     min-height: 32px;
-    padding: 0 16px;
+    padding: 0 var(--space-16);
     overflow: hidden;
     font-family: var(--font-code);
     font-size: var(--font-size-sm);

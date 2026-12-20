@@ -139,7 +139,7 @@
   }
 
   section {
-    padding: 14px 16px;
+    padding: var(--space-16) var(--space-16);
     font-size: var(--font-size-md);
     text-align: left;
     background: var(--color-surface-panel);
@@ -149,10 +149,10 @@
 
   header {
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: baseline;
     justify-content: space-between;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-8);
   }
 
   h2 {
@@ -181,14 +181,14 @@
   }
 
   li {
-    padding: 7px 0;
+    padding: var(--space-8) 0;
     border-top: 1px solid var(--color-surface-line);
   }
 
   .line {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 2px 14px;
+    gap: var(--space-2) var(--space-16);
     align-items: baseline;
   }
 
@@ -220,7 +220,7 @@
     --tone: var(--color-text-faint);
 
     min-width: 118px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--tone);
@@ -239,10 +239,10 @@
 
   .command {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
-    padding: 5px 6px 5px 10px;
-    margin-top: 7px;
+    padding: var(--space-6) var(--space-6) var(--space-6) var(--space-10);
+    margin-top: var(--space-8);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line);
     border-radius: 7px;
@@ -261,7 +261,7 @@
 
   button {
     flex: none;
-    padding: 3px 9px;
+    padding: var(--space-4) var(--space-8);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
@@ -280,7 +280,7 @@
   }
 
   .hint {
-    margin: 8px 0 0;
+    margin: var(--space-8) 0 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }

@@ -200,7 +200,7 @@
 <style>
   .tools {
     display: flex;
-    gap: 4px;
+    gap: var(--space-4);
     align-items: center;
     margin-left: auto;
   }
@@ -210,7 +210,7 @@
     display: flex;
     align-items: stretch;
     height: 30px;
-    margin-right: 4px;
+    margin-right: var(--space-4);
     overflow: hidden;
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 8px;
@@ -220,7 +220,7 @@
     display: grid;
     place-items: center;
     min-width: 30px;
-    padding: 0 8px;
+    padding: 0 var(--space-8);
     font: inherit;
     color: var(--color-text-muted);
     background: none;
@@ -266,7 +266,7 @@
   .divider {
     width: 1px;
     height: 18px;
-    margin: 0 4px;
+    margin: 0 var(--space-4);
     background: var(--color-surface-line-strong);
   }
 

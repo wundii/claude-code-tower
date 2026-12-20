@@ -60,10 +60,10 @@
 <style>
   .head {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     min-height: 32px;
-    padding: 0 14px;
+    padding: 0 var(--space-16);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     white-space: nowrap;
@@ -92,7 +92,7 @@
   .counts {
     display: flex;
     flex: none;
-    gap: 8px;
+    gap: var(--space-8);
     margin-left: auto;
   }
 

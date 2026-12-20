@@ -119,9 +119,9 @@
   .content {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-10);
     min-height: 0;
-    padding: 16px 18px 16px 19px;
+    padding: var(--space-16) var(--space-16) var(--space-16) var(--space-20);
   }
 
   h3,
@@ -138,7 +138,7 @@
   .way {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
   }
 
@@ -170,11 +170,11 @@
 
   .commit {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     width: 100%;
     min-height: 30px;
-    padding: 2px 8px;
+    padding: var(--space-2) var(--space-8);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
@@ -203,13 +203,13 @@
   }
 
   .files {
-    padding: 4px 8px 8px 20px;
+    padding: var(--space-4) var(--space-8) var(--space-8) var(--space-20);
   }
 
   .files li {
     display: flex;
-    gap: 12px;
-    padding: 2px 0;
+    gap: var(--space-12);
+    padding: var(--space-2) 0;
   }
 
   .push {

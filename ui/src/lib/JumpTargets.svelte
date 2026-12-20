@@ -88,7 +88,7 @@
     flex-direction: column;
     max-width: min(560px, calc(100vw - 32px));
     max-height: 280px;
-    padding: 4px;
+    padding: var(--space-4);
     overflow: auto;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
@@ -99,10 +99,10 @@
 
   button {
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: baseline;
     min-width: 0;
-    padding: 6px 10px;
+    padding: var(--space-6) var(--space-10);
     font: inherit;
     font-size: var(--font-size-sm);
     text-align: left;

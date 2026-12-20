@@ -96,9 +96,9 @@
   .bar {
     display: flex;
     flex: none;
-    gap: 4px;
+    gap: var(--space-4);
     align-items: center;
-    padding: 4px 8px 4px 16px;
+    padding: var(--space-4) var(--space-8) var(--space-4) var(--space-16);
     color: var(--color-text-muted);
     background: var(--color-editor-gutter);
     border-bottom: 1px solid var(--color-editor-line);
@@ -106,14 +106,14 @@
 
   .bar > svg {
     flex: none;
-    margin-right: 4px;
+    margin-right: var(--space-4);
   }
 
   input {
     flex: 1;
     min-width: 0;
     height: 28px;
-    padding: 0 4px;
+    padding: 0 var(--space-4);
     font: inherit;
     font-size: var(--font-size-md);
     color: var(--color-text-strong);
@@ -128,7 +128,7 @@
 
   .count {
     flex: none;
-    padding: 0 6px;
+    padding: 0 var(--space-6);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;

@@ -66,25 +66,25 @@
   }
 
   .error {
-    margin-bottom: 10px;
+    margin-bottom: var(--space-10);
     color: var(--color-feedback-error);
   }
 
   ul {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    margin: 12px 0;
+    gap: var(--space-6);
+    margin: var(--space-12) 0;
     padding: 0;
     list-style: none;
   }
 
   li {
     display: flex;
-    gap: 12px;
+    gap: var(--space-12);
     align-items: center;
     min-height: 44px;
-    padding: 6px 8px 6px 13px;
+    padding: var(--space-6) var(--space-8) var(--space-6) var(--space-12);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line);
     border-radius: 10px;
@@ -132,14 +132,14 @@
 
   form {
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   input {
     flex: 1;
     min-width: 0;
     min-height: 34px;
-    padding: 0 10px;
+    padding: 0 var(--space-10);
     font: inherit;
     font-size: var(--font-size-md);
     color: var(--color-text-strong);

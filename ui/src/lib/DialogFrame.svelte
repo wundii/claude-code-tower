@@ -209,7 +209,7 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding-left: 3px;
+    padding-left: var(--space-4);
     background: var(--color-surface-panel);
     outline: none;
     box-shadow: -30px 0 80px color-mix(in srgb, var(--color-surface-ink) 75%, transparent);
@@ -218,10 +218,10 @@
   header {
     flex: none;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
     height: 56px;
-    padding: 0 12px 0 19px;
+    padding: 0 var(--space-12) 0 var(--space-20);
     border-bottom: 1px solid var(--color-surface-line);
     user-select: none;
   }
@@ -229,7 +229,7 @@
   h2 {
     flex: 0 1 auto;
     min-width: 0;
-    margin: 0 10px 0 0;
+    margin: 0 var(--space-10) 0 0;
     overflow: hidden;
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-bold);
@@ -241,7 +241,7 @@
   .head {
     flex: 1 0 auto;
     display: flex;
-    gap: 8px;
+    gap: var(--space-8);
     align-items: center;
   }
 
@@ -274,10 +274,10 @@
   footer {
     flex: none;
     display: flex;
-    gap: 10px;
+    gap: var(--space-10);
     align-items: center;
     min-height: 40px;
-    padding: 6px 18px 6px 19px;
+    padding: var(--space-6) var(--space-16) var(--space-6) var(--space-20);
     border-top: 1px solid var(--color-surface-line);
   }
 
@@ -285,7 +285,7 @@
     flex: 1;
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 18px;
+    gap: var(--space-2) var(--space-16);
     font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
