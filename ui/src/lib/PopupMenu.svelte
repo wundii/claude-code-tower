@@ -189,7 +189,7 @@
     color: var(--color-text-normal);
     background: none;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -227,7 +227,7 @@
     padding: var(--space-6);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),
       0 12px 30px rgb(0 0 0 / 60%),

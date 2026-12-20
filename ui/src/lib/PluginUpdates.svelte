@@ -144,7 +144,7 @@
     text-align: left;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
   }
 
   header {
@@ -226,7 +226,7 @@
     color: var(--tone);
     text-align: center;
     background: color-mix(in srgb, var(--tone) 12%, transparent);
-    border-radius: 20px;
+    border-radius: var(--radius-full);
   }
 
   .current .state {
@@ -245,7 +245,7 @@
     margin-top: var(--space-8);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   code {
@@ -268,7 +268,7 @@
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   button:hover {

@@ -46,7 +46,7 @@
     display: flex;
     overflow: hidden;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   button {
@@ -67,7 +67,7 @@
   button:focus-visible {
     outline: 2px solid var(--color-brand-secondary-end);
     outline-offset: -2px;
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   button[aria-checked='true'] {

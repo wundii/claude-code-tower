@@ -213,7 +213,7 @@
     vertical-align: middle;
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   dl {
@@ -263,7 +263,7 @@
     height: 8px;
     margin-right: var(--space-6);
     background: var(--color-text-faint);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .pipeline.success {
@@ -299,7 +299,7 @@
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: var(--color-surface-hover);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .description {

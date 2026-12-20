@@ -181,7 +181,7 @@
     height: 6px;
     overflow: hidden;
     background: var(--color-surface-line);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   .fill {
@@ -192,7 +192,7 @@
       var(--color-brand-secondary-end),
       var(--color-brand-secondary)
     );
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     box-shadow: 0 0 8px color-mix(in srgb, var(--color-brand-secondary-end) 55%, transparent);
     transition: width 600ms ease-out;
     animation: fill 700ms ease-out both;
@@ -233,7 +233,7 @@
     pointer-events: none;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     box-shadow: 0 6px 18px rgb(0 0 0 / 50%);
     opacity: 0;
     transform: translateY(3px);

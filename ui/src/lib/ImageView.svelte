@@ -276,7 +276,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 
@@ -345,7 +345,7 @@
     overflow: hidden;
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     opacity: 0.6;
     cursor: pointer;
   }

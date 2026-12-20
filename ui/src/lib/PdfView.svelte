@@ -318,7 +318,7 @@
     flex: none;
     overflow: hidden;
     border: 1px solid var(--color-editor-line-number);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .zoom button,
@@ -345,7 +345,7 @@
 
   .action {
     border: 1px solid var(--color-editor-line-number);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .zoom button:hover,
@@ -449,7 +449,7 @@
     white-space: nowrap;
     background: var(--color-editor-gutter);
     border: 1px solid var(--color-editor-line-number);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     transform: translateX(-50%);
   }
 

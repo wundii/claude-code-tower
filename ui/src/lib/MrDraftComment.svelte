@@ -99,7 +99,7 @@
     padding: var(--space-8) var(--space-12);
     background: color-mix(in srgb, var(--color-signal-your-turn) 7%, var(--color-surface-raised));
     border: 1px dashed color-mix(in srgb, var(--color-signal-your-turn) 55%, transparent);
-    border-radius: 9px;
+    border-radius: var(--radius-lg);
   }
 
   .draft + :global(.draft),

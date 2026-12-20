@@ -74,7 +74,7 @@
     height: 12px;
     border: 2px solid var(--color-surface-line-strong);
     border-top-color: var(--color-brand-primary);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     animation: turn 900ms linear infinite;
   }
 

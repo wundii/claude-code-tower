@@ -455,7 +455,7 @@
     width: 7px;
     height: 7px;
     background: var(--color-signal-your-turn);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .compare,

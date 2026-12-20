@@ -404,7 +404,7 @@
   }
 
   .text :global(mark) {
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   .added .text :global(mark) {

@@ -82,7 +82,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 12px 30px rgb(0 0 0 / 55%),
       0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
@@ -94,7 +94,7 @@
     width: 8px;
     height: 8px;
     margin-top: var(--space-8);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--accent);
     box-shadow: 0 0 10px var(--accent);
   }
@@ -143,7 +143,7 @@
     padding: var(--space-4) var(--space-10);
     font-weight: var(--font-weight-strong);
     border: 1px solid var(--accent);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .action:hover {
@@ -156,7 +156,7 @@
     font-size: var(--font-size-lg);
     line-height: 1;
     color: var(--color-text-muted);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .close:hover {

@@ -29,4 +29,11 @@
   --space-20: 20px; /* inside dialogs */
   --space-24: 24px; /* between sections */
   --space-32: 32px; /* much air, an empty view */
+
+  /* Corners. */
+  --radius-xs: 2px; /* bars, marks in text, strokes */
+  --radius-sm: 4px; /* checkboxes, keys, code within a line */
+  --radius-md: 6px; /* buttons, fields, rows */
+  --radius-lg: 10px; /* surfaces: menus, dialogs, cards */
+  --radius-full: 999px; /* pills, dots, round buttons */
 }

@@ -168,7 +168,7 @@
     cursor: pointer;
     background: none;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   .value {
@@ -177,7 +177,7 @@
     font-weight: var(--font-weight-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .value:hover,
@@ -226,7 +226,7 @@
     overflow-y: auto;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     outline: none;
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),

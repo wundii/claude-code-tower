@@ -143,7 +143,7 @@
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   li.open {
@@ -155,7 +155,7 @@
     height: 34px;
     object-fit: cover;
     background: var(--color-surface-ink);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   button {
@@ -177,7 +177,7 @@
     padding: 0 var(--space-4) 0 var(--space-8);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   .look:hover,
@@ -191,7 +191,7 @@
     place-items: center;
     width: 20px;
     height: 20px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .remove:hover,
@@ -214,7 +214,7 @@
     user-select: text;
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   p {
@@ -226,7 +226,7 @@
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     border: 1px dashed var(--color-feedback-error);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   p span {

@@ -300,7 +300,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 
@@ -328,7 +328,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     cursor: pointer;
   }
 
@@ -377,7 +377,7 @@
     white-space: pre;
     background: none;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -429,7 +429,7 @@
     line-height: 16px;
     color: var(--tone);
     text-align: center;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .letter.made,
@@ -454,7 +454,7 @@
   mark {
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-highlight) 38%, transparent);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   .preview {

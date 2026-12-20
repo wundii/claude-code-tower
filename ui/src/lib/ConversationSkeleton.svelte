@@ -99,7 +99,7 @@
     padding: var(--space-16);
     background: color-mix(in srgb, var(--color-brand-secondary) 10%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
-    border-radius: 10px 10px 2px 10px;
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
   }
 
   .you .skeleton-bar {
@@ -125,7 +125,7 @@
     padding: 0 var(--space-12);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .tool i {
@@ -133,7 +133,7 @@
     width: 7px;
     height: 7px;
     background: var(--color-surface-line-strong);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .tool .skeleton-bar {
@@ -150,7 +150,7 @@
     padding: var(--space-16) var(--space-16);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .code .skeleton-bar {

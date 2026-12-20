@@ -204,7 +204,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 
@@ -277,7 +277,7 @@
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   h3 time {
@@ -319,7 +319,7 @@
     background: color-mix(in srgb, var(--tone) 5%, transparent);
     border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
     border-left: 2px solid var(--tone);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition:
       background 160ms ease,
@@ -366,7 +366,7 @@
     color: var(--tone);
     white-space: nowrap;
     background: color-mix(in srgb, var(--tone) 14%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .excerpt {
@@ -382,7 +382,7 @@
     padding: 0 1px;
     color: var(--color-surface-ink);
     background: var(--color-brand-highlight);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   .hidden,

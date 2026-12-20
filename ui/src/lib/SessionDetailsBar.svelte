@@ -169,7 +169,7 @@
     cursor: pointer;
     color: var(--color-brand-secondary-end);
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 35%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .model.unknown {
@@ -189,7 +189,7 @@
     margin: -2px -6px;
     padding: var(--space-2) var(--space-6);
     border: none;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     background: none;
     color: inherit;
     font: inherit;
@@ -206,7 +206,7 @@
     height: 5px;
     overflow: hidden;
     background: var(--color-surface-line);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   .fill {
@@ -217,7 +217,7 @@
       var(--color-brand-secondary-end),
       var(--color-brand-secondary)
     );
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     transition: width 500ms ease-out;
   }
 
@@ -227,7 +227,7 @@
     color: var(--color-signal-your-turn);
     background: color-mix(in srgb, var(--color-signal-your-turn) 12%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-signal-your-turn) 45%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 

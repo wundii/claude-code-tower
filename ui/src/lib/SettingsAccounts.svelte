@@ -87,7 +87,7 @@
     padding: var(--space-6) var(--space-8) var(--space-6) var(--space-12);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
 
   .name {
@@ -122,7 +122,7 @@
     cursor: pointer;
     background: none;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .remove:hover {
@@ -145,7 +145,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   input::placeholder {

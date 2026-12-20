@@ -294,7 +294,7 @@
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-left: 2px solid var(--color-signal-done);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .steps li.running {
@@ -365,7 +365,7 @@
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -396,7 +396,7 @@
     width: 8px;
     height: 8px;
     background: currentColor;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   .step {

@@ -35,7 +35,7 @@
     padding: var(--space-12) var(--space-16);
     color: var(--color-text-normal);
     border: 1px dashed var(--color-feedback-error);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   p {
@@ -50,7 +50,7 @@
     margin: var(--space-8) 0;
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   code {
@@ -73,7 +73,7 @@
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   button:hover {

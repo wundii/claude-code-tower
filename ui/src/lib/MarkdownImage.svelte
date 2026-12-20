@@ -25,7 +25,7 @@
     height: auto;
     vertical-align: middle;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   /* Like a link: where it leads shows as its tooltip. */

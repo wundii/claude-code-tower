@@ -129,7 +129,7 @@
     padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
       0 12px 30px color-mix(in srgb, var(--color-surface-ink) 80%, transparent),
@@ -197,7 +197,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -226,7 +226,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 

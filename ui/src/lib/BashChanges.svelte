@@ -172,7 +172,7 @@
     margin-left: var(--space-16);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   li.created {
@@ -192,7 +192,7 @@
     content: '';
     border: solid var(--branch);
     border-width: 0 0 1px 1px;
-    border-bottom-left-radius: 6px;
+    border-bottom-left-radius: var(--radius-md);
   }
 
   li:not(:last-child)::after {
@@ -276,7 +276,7 @@
   }
 
   li:not(:has(.more)) .lines {
-    border-radius: 0 0 5px 5px;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
   }
 
   .more {

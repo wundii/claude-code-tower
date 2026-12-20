@@ -27,7 +27,7 @@
     padding: var(--space-10) var(--space-16);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   p {

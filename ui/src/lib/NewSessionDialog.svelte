@@ -188,7 +188,7 @@
     text-align: left;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
 
   .choice:hover:not(:disabled) {
@@ -214,7 +214,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .name:focus {
@@ -244,7 +244,7 @@
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   time {

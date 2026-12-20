@@ -506,7 +506,7 @@
     padding: var(--space-16);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
 
   .primary {
@@ -520,7 +520,7 @@
       var(--color-brand-secondary),
       var(--color-brand-secondary-end)
     );
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 0 18px color-mix(in srgb, var(--color-brand-secondary-end) 50%, transparent);
   }
 
@@ -537,7 +537,7 @@
     right: 0;
     left: 0;
     will-change: transform;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     background: linear-gradient(
       90deg,
       color-mix(in srgb, var(--color-brand-primary) 42%, transparent),
@@ -563,7 +563,7 @@
     gap: var(--space-4);
     height: 28px;
     padding: 0 0 0 var(--space-2);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   /* The arrow that collapses a project. It points down while the sessions show. */
@@ -575,7 +575,7 @@
     width: 18px;
     height: 22px;
     color: var(--color-text-faint);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   button.fold:hover {
@@ -600,7 +600,7 @@
     width: 22px;
     height: 22px;
     color: var(--color-text-muted);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     opacity: 0;
     transition: opacity 140ms ease;
   }
@@ -624,7 +624,7 @@
     height: 100%;
     padding: 0;
     text-align: left;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   .name {
@@ -701,7 +701,7 @@
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   ul {
@@ -729,7 +729,7 @@
     padding: 0 var(--space-10) 0 var(--space-24);
     text-align: left;
     color: var(--color-text-normal);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .session.resting {
@@ -782,7 +782,7 @@
   .dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     background: var(--state);
     box-shadow: 0 0 10px var(--state);
     transition:
@@ -859,7 +859,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-brand-secondary);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     outline: none;
   }
 
@@ -896,7 +896,7 @@
     height: 2px;
     pointer-events: none;
     background: var(--color-brand-primary);
-    border-radius: 1px;
+    border-radius: var(--radius-xs);
     box-shadow: 0 0 6px var(--color-brand-primary);
   }
 
@@ -904,6 +904,6 @@
   .session-menu :global(.more) {
     width: 20px;
     height: 22px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 </style>

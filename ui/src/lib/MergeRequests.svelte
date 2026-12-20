@@ -369,7 +369,7 @@
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -435,14 +435,14 @@
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .scopes {
     display: flex;
     overflow: hidden;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .scopes button {
@@ -505,7 +505,7 @@
     cursor: pointer;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
 
   .row:hover,
@@ -548,7 +548,7 @@
     width: 8px;
     height: 8px;
     background: var(--color-text-faint);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .pipeline.success {
@@ -570,7 +570,7 @@
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .tag.toReview,
@@ -650,7 +650,7 @@
     cursor: pointer;
     background: none;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .ticket-link:hover {
@@ -661,6 +661,6 @@
   mark {
     color: inherit;
     background: var(--color-search-hit, var(--color-accent-soft));
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 </style>

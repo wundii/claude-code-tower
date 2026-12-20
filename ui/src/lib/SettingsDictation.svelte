@@ -294,7 +294,7 @@
     padding: var(--space-10) var(--space-12);
     background: var(--color-surface-raised);
     border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 55%, transparent);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
 
   .command {
@@ -303,7 +303,7 @@
     align-items: center;
     padding: var(--space-6) var(--space-6) var(--space-6) var(--space-12);
     background: var(--color-surface-ink);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   code {
@@ -364,7 +364,7 @@
     appearance: none;
     cursor: inherit;
     border: 2px solid var(--color-surface-line-strong);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   input:checked {
@@ -414,7 +414,7 @@
     appearance: none;
     background: var(--color-surface-raised);
     border: none;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   progress::-webkit-progress-bar {

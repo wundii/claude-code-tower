@@ -91,7 +91,7 @@
     width: 3px;
     height: 100%;
     background: linear-gradient(to top, var(--color-brand-secondary), var(--color-signal-working));
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     transform-origin: bottom;
     animation: rise 1.1s ease-in-out infinite;
   }

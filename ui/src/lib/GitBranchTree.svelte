@@ -311,7 +311,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   ul {
@@ -334,7 +334,7 @@
     display: flex;
     gap: var(--space-2);
     background: var(--color-surface-raised);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     opacity: 0;
   }
 
@@ -347,7 +347,7 @@
     color: var(--color-text-normal);
     background: none;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -417,7 +417,7 @@
     margin: 0 -1px;
     border: 2px solid var(--color-surface-line-strong);
     border-top-color: var(--color-brand-primary);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     animation: turn 900ms linear infinite;
   }
 

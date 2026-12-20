@@ -143,7 +143,7 @@
     width: 8px;
     height: 8px;
     background: var(--color-brand-primary);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     box-shadow: 0 0 10px var(--color-brand-primary);
     animation: blink 1.1s ease-in-out infinite;
   }
@@ -189,7 +189,7 @@
     font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: var(--color-signal-your-turn);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .missed .status {
@@ -227,7 +227,7 @@
     height: 4px;
     overflow: hidden;
     background: var(--color-surface-line);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   .countdown i {
@@ -238,7 +238,7 @@
       var(--color-brand-secondary),
       var(--color-brand-secondary-end)
     );
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     transform-origin: left;
     animation: run-out var(--delay) linear both;
   }
@@ -271,7 +271,7 @@
     height: calc(var(--height) * 100%);
     min-height: 2px;
     background: linear-gradient(var(--color-brand-primary-end), var(--color-brand-primary));
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   /* The wave stands; a light runs over it while the words are found. */
@@ -305,7 +305,7 @@
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   @keyframes blink {

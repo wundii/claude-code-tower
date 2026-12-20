@@ -88,7 +88,7 @@
   mark {
     color: inherit;
     background: color-mix(in srgb, var(--color-signal-your-turn) 35%, transparent);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   p {

@@ -121,7 +121,7 @@
     cursor: pointer;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .browse:hover {
@@ -149,7 +149,7 @@
     white-space: nowrap;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     animation: slide 300ms both;
   }
 
@@ -218,7 +218,7 @@
     padding: 0 var(--space-8);
     color: var(--color-signal-background);
     border: 1px solid color-mix(in srgb, var(--color-signal-background) 45%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .last {

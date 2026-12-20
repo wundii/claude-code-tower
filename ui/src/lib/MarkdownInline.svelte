@@ -71,7 +71,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   strong {
@@ -109,7 +109,7 @@
     cursor: pointer;
     background: color-mix(in srgb, var(--color-brand-secondary) 14%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 40%, transparent);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   .review:hover,

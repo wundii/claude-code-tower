@@ -149,7 +149,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 

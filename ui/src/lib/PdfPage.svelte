@@ -148,7 +148,7 @@
   a {
     position: absolute;
     z-index: 2;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   a:hover {

@@ -279,7 +279,7 @@
     color: var(--color-brand-secondary-end);
     background: none;
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 
@@ -293,7 +293,7 @@
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .quiet {
@@ -301,7 +301,7 @@
     padding: 0 var(--space-12);
     color: var(--color-text-normal);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .quiet:hover {
@@ -319,7 +319,7 @@
       var(--color-brand-secondary),
       var(--color-brand-secondary-end)
     );
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 0 18px color-mix(in srgb, var(--color-brand-secondary-end) 45%, transparent);
   }
 
@@ -376,7 +376,7 @@
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-left: 3px solid var(--state);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     transition:
       background 160ms ease,
       border-color 160ms ease;
@@ -427,7 +427,7 @@
     width: 8px;
     height: 8px;
     background: var(--state);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     box-shadow: 0 0 10px var(--state);
   }
 
@@ -489,14 +489,14 @@
     height: 4px;
     overflow: hidden;
     background: var(--color-surface-raised);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   .fill {
     display: block;
     height: 100%;
     background: var(--color-brand-secondary-end);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   .context.high {
@@ -595,7 +595,7 @@
     padding: var(--space-8) var(--space-6);
     font-size: var(--font-size-sm);
     text-align: left;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .earlier:hover:not(:disabled) {

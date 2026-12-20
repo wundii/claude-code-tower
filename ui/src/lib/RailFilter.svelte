@@ -121,7 +121,7 @@
     padding: 0;
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
 
   .open:hover,
@@ -156,7 +156,7 @@
     padding: var(--space-8);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     transform-origin: bottom left;
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),
@@ -181,7 +181,7 @@
     padding: 0 var(--space-8);
     font-size: var(--font-size-md);
     text-align: left;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .project {
@@ -214,7 +214,7 @@
     width: 8px;
     height: 8px;
     background: var(--state);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .dot.working {

@@ -156,7 +156,7 @@
     cursor: pointer;
     background: color-mix(in srgb, var(--tone) 12%, transparent);
     border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
-    border-radius: 20px;
+    border-radius: var(--radius-full);
   }
 
   .mark:hover,
@@ -168,7 +168,7 @@
     width: 7px;
     height: 7px;
     background: var(--tone);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .backdrop {
@@ -191,7 +191,7 @@
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     outline: none;
     box-shadow: 0 18px 50px rgb(0 0 0 / 55%);
   }
@@ -254,7 +254,7 @@
     color: var(--tone);
     text-align: center;
     background: color-mix(in srgb, var(--tone) 14%, transparent);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .kind.feat {
@@ -282,7 +282,7 @@
     padding: var(--space-6) var(--space-6) var(--space-6) var(--space-12);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   code {
@@ -309,7 +309,7 @@
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .panel button:hover {

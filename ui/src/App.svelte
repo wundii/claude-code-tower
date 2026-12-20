@@ -1230,7 +1230,7 @@
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -1259,7 +1259,7 @@
     color: var(--color-brand-secondary-end);
     background: none;
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 
@@ -1273,7 +1273,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 
@@ -1291,7 +1291,7 @@
     color: var(--color-surface-ink);
     text-align: center;
     background: var(--color-signal-needs-you);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   header .branch:hover:not(:disabled) {
@@ -1313,7 +1313,7 @@
     font-weight: var(--font-weight-strong);
     background: none;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -1428,7 +1428,7 @@
     color: var(--color-text-muted);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -1496,7 +1496,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-brand-secondary);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     outline: none;
   }
 
@@ -1546,7 +1546,7 @@
     inset: auto 8px -1px;
     height: 2px;
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     box-shadow: 0 0 10px var(--color-brand-primary);
   }
 
@@ -1562,7 +1562,7 @@
     vertical-align: middle;
     color: var(--color-text-muted);
     background: var(--color-surface-line);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .news {
@@ -1572,7 +1572,7 @@
     margin-left: var(--space-6);
     vertical-align: middle;
     background: var(--color-signal-your-turn);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .shown {

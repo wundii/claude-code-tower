@@ -105,7 +105,7 @@
     padding: var(--space-8) var(--space-12);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line);
-    border-radius: 9px;
+    border-radius: var(--radius-lg);
   }
 
   .discussion + :global(.discussion),

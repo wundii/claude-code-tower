@@ -182,7 +182,7 @@
     color: var(--color-editor-text);
     background: none;
     border: 1px solid var(--color-editor-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -200,7 +200,7 @@
     color: var(--color-editor-text);
     background: none;
     border: 1px solid var(--color-editor-line-number);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -234,7 +234,7 @@
     color: var(--color-editor-text);
     background: none;
     border: 1px solid var(--color-editor-line-number);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -249,7 +249,7 @@
     margin-left: auto;
     overflow: hidden;
     border: 1px solid var(--color-editor-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .views button {

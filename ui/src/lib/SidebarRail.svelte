@@ -244,7 +244,7 @@
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     transition:
       border-color 150ms,
       color 150ms;
@@ -273,7 +273,7 @@
     place-items: center;
     width: 26px;
     height: 20px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   /* The small pin beside the dot of a pinned session. */
@@ -320,7 +320,7 @@
     width: 9px;
     height: 9px;
     background: var(--state);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     box-shadow: 0 0 8px color-mix(in srgb, var(--state) 70%, transparent);
   }
 
@@ -339,7 +339,7 @@
     margin: auto;
     content: '';
     border: 1.5px solid var(--state);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     animation: ripple 2400ms ease-out infinite;
     pointer-events: none;
   }

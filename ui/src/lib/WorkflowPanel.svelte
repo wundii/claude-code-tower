@@ -212,7 +212,7 @@
     font-size: var(--font-size-sm);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .workflow.commands {
@@ -304,7 +304,7 @@
     width: 16px;
     height: 5px;
     background: var(--color-surface-line-strong);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   .count {
@@ -375,7 +375,7 @@
     gap: var(--space-12);
     min-height: 26px;
     padding: 0 var(--space-6);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   /* In "Befehle" the detail is narrow: the name gets the whole line, the step one below it. */
@@ -461,7 +461,7 @@
     width: 9px;
     height: 9px;
     background: var(--color-surface-line-strong);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .dashes i.running,

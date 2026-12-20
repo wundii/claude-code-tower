@@ -213,7 +213,7 @@
     margin-right: var(--space-4);
     overflow: hidden;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .zoom button {
@@ -250,7 +250,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     cursor: pointer;
   }
 

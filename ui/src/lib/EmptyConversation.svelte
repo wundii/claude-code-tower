@@ -123,7 +123,7 @@
     padding: var(--space-16) var(--space-16);
     background: color-mix(in srgb, var(--color-surface-panel) 60%, transparent);
     border: 1px solid var(--color-surface-line);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
 
   small {
@@ -147,7 +147,7 @@
     text-align: center;
     white-space: pre;
     background: var(--color-surface-raised);
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   .reel {
@@ -224,7 +224,7 @@
     width: 7px;
     height: 7px;
     background: color-mix(in srgb, var(--color-feedback-success) 45%, var(--color-text-faint));
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     animation: blink 2400ms ease-in-out infinite;
   }
 

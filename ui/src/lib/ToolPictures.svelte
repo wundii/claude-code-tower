@@ -150,7 +150,7 @@
     overflow: hidden;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .card:hover {
@@ -266,7 +266,7 @@
     text-align: left;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .small:hover {
@@ -317,6 +317,6 @@
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 </style>

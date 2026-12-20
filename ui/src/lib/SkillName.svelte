@@ -43,7 +43,7 @@
     white-space: nowrap;
     background: color-mix(in srgb, var(--color-brand-highlight) 12%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 38%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   svg {

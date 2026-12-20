@@ -16,7 +16,7 @@
     appearance: none;
     cursor: pointer;
     background: var(--color-surface-line-strong);
-    border-radius: 11px;
+    border-radius: var(--radius-full);
     transition: background 140ms ease-out;
   }
 
@@ -28,7 +28,7 @@
     height: 16px;
     content: '';
     background: var(--color-text-muted);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     transition: transform 140ms ease-out;
   }
 

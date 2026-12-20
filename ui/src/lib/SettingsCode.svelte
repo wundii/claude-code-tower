@@ -188,7 +188,7 @@
     appearance: none;
     background: var(--color-surface-raised);
     border: none;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   progress::-webkit-progress-bar {

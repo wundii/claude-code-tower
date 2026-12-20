@@ -178,7 +178,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   input::placeholder {
@@ -195,7 +195,7 @@
     cursor: pointer;
     background: none;
     border: none;
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .remove:hover {

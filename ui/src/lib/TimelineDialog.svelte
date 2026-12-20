@@ -293,7 +293,7 @@
     height: 9px;
     background: var(--color-surface-panel);
     border: 2px solid var(--tone);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     box-shadow: 0 0 8px color-mix(in srgb, var(--tone) 70%, transparent);
   }
 
@@ -308,7 +308,7 @@
     background: color-mix(in srgb, var(--tone) 6%, transparent);
     border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
     border-left: 2px solid var(--tone);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     transition:
       background 160ms ease,
       border-color 160ms ease;
@@ -326,7 +326,7 @@
     color: var(--tone);
     white-space: nowrap;
     background: color-mix(in srgb, var(--tone) 14%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .subject {
@@ -383,7 +383,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid transparent;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -432,7 +432,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 

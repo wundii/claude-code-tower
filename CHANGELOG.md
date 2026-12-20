@@ -21,6 +21,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Schrift hat überall dieselben sechs Größen und drei Stärken, statt je Stelle eine eigene
 - feat: Abstände folgen überall einer Skala aus zehn Stufen, statt je Stelle einem eigenen Wert
 - feat: Eigene Nachrichten stehen in der Unterhaltung so groß wie die Antworten und die Eingabe
+- feat: Ecken sind überall in einer von fünf Stufen gerundet, statt je Stelle mit einem eigenen Radius
 
 ## [0.18.0] - 2026-12-19
 

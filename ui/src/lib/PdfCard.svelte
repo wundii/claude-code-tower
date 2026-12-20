@@ -175,7 +175,7 @@
     padding: var(--space-10);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .card:hover {
@@ -191,7 +191,7 @@
   }
 
   .pages :global(.page) {
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   .more {
@@ -202,7 +202,7 @@
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .about {
@@ -246,7 +246,7 @@
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .file:hover {
@@ -275,6 +275,6 @@
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 </style>

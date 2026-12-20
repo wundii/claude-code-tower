@@ -61,7 +61,7 @@
     padding: var(--space-8) var(--space-12);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   /* An open request is the loudest thing in the window: Claude waits for it. */
@@ -72,7 +72,7 @@
     margin-top: var(--space-6);
     padding: var(--space-20);
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 0 0 1.5px var(--color-brand-primary),
       0 0 18px color-mix(in srgb, var(--color-brand-primary) 60%, transparent),
@@ -137,7 +137,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .answers {
@@ -154,7 +154,7 @@
     color: var(--color-text-strong);
     background: none;
     border: 1.5px solid var(--color-signal-working);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 0 14px color-mix(in srgb, var(--color-signal-working) 45%, transparent),
       inset 0 0 10px color-mix(in srgb, var(--color-signal-working) 20%, transparent);

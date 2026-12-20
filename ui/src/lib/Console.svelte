@@ -1267,7 +1267,7 @@
   .conversation > :global([data-search-hit]) {
     outline: 2px solid var(--color-brand-highlight);
     outline-offset: 4px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     box-shadow: 0 0 18px color-mix(in srgb, var(--color-brand-highlight) 35%, transparent);
   }
 
@@ -1295,7 +1295,7 @@
   }
 
   .entry.arrived {
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     outline: 2px solid transparent;
     outline-offset: 4px;
     animation: arrived 2.4s ease-out;
@@ -1337,7 +1337,7 @@
       color-mix(in srgb, var(--color-surface-hover) 50%, transparent);
     border: 1px solid var(--color-surface-line-strong);
     border-right: 0;
-    border-radius: 10px 0 0 10px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
   }
 
   .sent::after {
@@ -1348,7 +1348,7 @@
     width: 3px;
     content: '';
     background: linear-gradient(var(--color-brand-primary), var(--color-brand-primary-end));
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   /* As large as the answers and as what the user types. */
@@ -1386,7 +1386,7 @@
     padding: var(--space-10) var(--space-16);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-feedback-error);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .composer {
@@ -1410,7 +1410,7 @@
     color: var(--color-text-muted);
     background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
     cursor: pointer;
   }
@@ -1428,7 +1428,7 @@
     flex-direction: column;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     transition:
       border-color 150ms,
       box-shadow 150ms;
@@ -1492,7 +1492,7 @@
     width: 9px;
     height: 9px;
     background: currentColor;
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   .toolbar {
@@ -1520,7 +1520,7 @@
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition:
       color 150ms,
@@ -1538,7 +1538,7 @@
     width: 30px;
     height: 26px;
     padding: 0;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   .tool.icon.on {
@@ -1558,7 +1558,7 @@
       var(--color-brand-secondary-end)
     );
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     box-shadow: 0 0 14px color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
     cursor: pointer;
   }

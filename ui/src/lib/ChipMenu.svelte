@@ -80,7 +80,7 @@
     padding: 1px var(--space-8);
     color: var(--color-brand-secondary-end);
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 35%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     transition:
       background-color 150ms,
       border-color 150ms;
@@ -110,7 +110,7 @@
     padding: var(--space-4);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 -8px 24px color-mix(in srgb, var(--color-surface-ink) 70%, transparent);
   }
 
@@ -119,7 +119,7 @@
     text-align: left;
     white-space: nowrap;
     color: var(--color-text-normal);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   .menu button:hover,

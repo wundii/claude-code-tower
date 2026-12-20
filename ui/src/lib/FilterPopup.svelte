@@ -106,7 +106,7 @@
     padding: var(--space-8);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     transform-origin: top left;
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),

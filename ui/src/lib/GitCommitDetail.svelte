@@ -218,7 +218,7 @@
     padding: var(--space-10) var(--space-12);
     background: color-mix(in srgb, var(--color-surface-panel) 70%, transparent);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .card.reviewer {

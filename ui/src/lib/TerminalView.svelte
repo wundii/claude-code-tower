@@ -88,7 +88,7 @@
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 30%, transparent);
     border: 1px solid var(--color-brand-secondary);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 

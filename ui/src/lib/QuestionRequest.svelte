@@ -130,7 +130,7 @@
     padding: var(--space-10) var(--space-16);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   /* Open questions are as loud as an open permission: Claude waits for them. */
@@ -139,7 +139,7 @@
     margin-top: var(--space-6);
     padding: var(--space-20);
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 0 0 1.5px var(--color-brand-primary),
       0 0 18px color-mix(in srgb, var(--color-brand-primary) 60%, transparent),
@@ -189,7 +189,7 @@
     font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .options {
@@ -208,7 +208,7 @@
     color: var(--color-text-normal);
     background: var(--color-surface-ink);
     border: 1.5px solid color-mix(in srgb, var(--color-brand-secondary) 55%, transparent);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     cursor: pointer;
     transition:
       border-color 150ms,
@@ -243,7 +243,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .own::placeholder {
@@ -268,7 +268,7 @@
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
     border-left: 3px solid var(--color-brand-secondary);
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
   }
 
   p.given svg {
@@ -291,7 +291,7 @@
     color: var(--color-surface-ink);
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 0 20px color-mix(in srgb, var(--color-brand-primary) 70%, transparent);
     cursor: pointer;
   }

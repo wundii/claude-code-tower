@@ -53,7 +53,7 @@ textarea {
 ::-webkit-scrollbar-thumb {
   background: var(--color-surface-line-strong);
   border: 3px solid transparent;
-  border-radius: 5px;
+  border-radius: var(--radius-md);
   background-clip: content-box;
 }
 
@@ -111,7 +111,7 @@ pre {
   white-space: nowrap;
   background: none;
   border: 1px solid var(--color-surface-line-strong);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
   cursor: pointer;
 }
 
@@ -162,7 +162,7 @@ pre {
   text-align: left;
   background: none;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -230,7 +230,7 @@ pre {
   white-space: nowrap;
   background: none;
   border: 1px solid var(--color-surface-line-strong);
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
@@ -247,7 +247,7 @@ pre {
 .view-button.jump {
   color: var(--color-brand-secondary-end);
   border-color: color-mix(in srgb, var(--color-brand-secondary-end) 45%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 
 .view-button.danger {
@@ -278,7 +278,7 @@ pre {
   color: var(--tone, var(--color-text-normal));
   white-space: nowrap;
   background: color-mix(in srgb, var(--tone, var(--color-brand-secondary)) 15%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-full);
 }
 
 .view-failed {
@@ -358,7 +358,7 @@ pre {
   display: block;
   overflow: hidden;
   background: var(--color-surface-raised);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 
 .skeleton-bar::after {

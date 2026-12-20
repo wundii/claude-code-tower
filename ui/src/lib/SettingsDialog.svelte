@@ -220,7 +220,7 @@
     cursor: pointer;
     background: none;
     border: 0;
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
   }
 
   nav svg {

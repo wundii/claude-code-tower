@@ -235,7 +235,7 @@
     resize: vertical;
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   textarea:focus {
@@ -255,7 +255,7 @@
     color: var(--color-text-muted);
     background: none;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -274,7 +274,7 @@
     padding: var(--space-6);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
       0 12px 30px color-mix(in srgb, var(--color-surface-ink) 70%, transparent),
@@ -299,7 +299,7 @@
     align-items: center;
     gap: var(--space-10);
     padding: var(--space-4) var(--space-10);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -350,7 +350,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .search:focus {
@@ -373,7 +373,7 @@
     font-size: var(--font-size-xl);
     background: none;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 

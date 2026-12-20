@@ -410,7 +410,7 @@
     display: flex;
     height: 12px;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     background: var(--color-surface-line);
   }
 
@@ -467,7 +467,7 @@
   .dot {
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
     box-sizing: border-box;
   }
 
@@ -510,7 +510,7 @@
   .section .badge {
     margin-left: var(--space-6);
     padding: 1px var(--space-6);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     font-size: 0.85em;
     font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
@@ -666,7 +666,7 @@
     display: block;
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: var(--radius-sm);
   }
 
   .skeleton .right {
@@ -676,7 +676,7 @@
   .reload {
     padding: var(--space-6) var(--space-16);
     border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--color-text);
     font: inherit;

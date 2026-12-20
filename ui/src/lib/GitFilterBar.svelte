@@ -267,7 +267,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .chip {
@@ -280,7 +280,7 @@
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 25%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .chip .text {
@@ -299,7 +299,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 
@@ -332,7 +332,7 @@
     text-align: left;
     background: none;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -370,6 +370,6 @@
     color-scheme: dark;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 </style>

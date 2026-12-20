@@ -714,7 +714,7 @@
     font-weight: var(--font-weight-bold);
     color: var(--tone);
     background: color-mix(in srgb, var(--tone) 15%, transparent);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .file.gone .name {
@@ -763,7 +763,7 @@
     margin: var(--space-10) var(--space-16) 0;
     padding: var(--space-8) var(--space-12);
     font-size: var(--font-size-sm);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .notice {

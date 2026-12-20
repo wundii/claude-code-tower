@@ -144,7 +144,7 @@
     font-weight: var(--font-weight-bold);
     color: var(--tone);
     background: color-mix(in srgb, var(--tone) 15%, transparent);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   /* The name says in its colour what the mark at the end of the row says. */

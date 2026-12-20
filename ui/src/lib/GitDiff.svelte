@@ -161,7 +161,7 @@
     display: flex;
     overflow: hidden;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .ways button {

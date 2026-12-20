@@ -58,7 +58,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   ul {
@@ -77,7 +77,7 @@
     padding: 0 var(--space-6);
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 

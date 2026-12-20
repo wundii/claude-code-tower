@@ -134,7 +134,7 @@
     flex: none;
     width: 44px;
     height: 15px;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .waiting .number {

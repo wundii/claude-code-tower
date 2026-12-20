@@ -39,7 +39,7 @@
     appearance: none;
     background: var(--color-surface-ink);
     border: 1.5px solid var(--color-text-muted);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
   }
 

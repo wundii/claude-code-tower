@@ -68,7 +68,7 @@
     color: var(--color-brand-secondary-end);
     background: color-mix(in srgb, var(--color-brand-secondary) 10%, transparent);
     border: 2px dashed var(--color-brand-secondary-end);
-    border-radius: 14px;
+    border-radius: var(--radius-lg);
   }
 
   strong {

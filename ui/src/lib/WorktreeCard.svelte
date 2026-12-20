@@ -86,7 +86,7 @@
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
     border-left: 3px solid var(--color-brand-secondary);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .worktree.gone {

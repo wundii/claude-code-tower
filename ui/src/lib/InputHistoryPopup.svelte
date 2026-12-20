@@ -218,7 +218,7 @@
     height: 26px;
     padding: 0;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     transition:
       color 150ms,
       border-color 150ms,
@@ -257,7 +257,7 @@
     padding: var(--space-12);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),
       0 -12px 30px color-mix(in srgb, var(--color-surface-ink) 70%, transparent),
@@ -279,7 +279,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   input::placeholder {
@@ -312,7 +312,7 @@
     text-align: left;
     border: 0;
     border-left: 2px solid transparent;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     transition: background-color 120ms;
   }
 
@@ -351,6 +351,6 @@
   mark {
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 45%, transparent);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 </style>

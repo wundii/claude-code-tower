@@ -142,7 +142,7 @@
     z-index: 2;
     display: none;
     width: 10px;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     transition:
       width 150ms,
       background 200ms;
@@ -163,7 +163,7 @@
     right: 2px;
     left: 2px;
     background: var(--color-surface-line-strong);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     transition: background 150ms;
   }
 
@@ -197,6 +197,6 @@
     right: 0;
     left: 0;
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 </style>

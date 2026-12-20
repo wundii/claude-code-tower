@@ -223,7 +223,7 @@
     );
     border: 1px dashed var(--color-surface-line-strong);
     border-right: 0;
-    border-radius: 10px 0 0 10px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
     transition:
       background 150ms,
       border-color 150ms;
@@ -236,7 +236,7 @@
     bottom: -1px;
     width: 3px;
     background: linear-gradient(var(--color-brand-primary), var(--color-brand-primary-end));
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     opacity: 0.7;
     mask: repeating-linear-gradient(#000 0 6px, transparent 6px 10px);
   }
@@ -280,7 +280,7 @@
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .message.dragged {
@@ -296,7 +296,7 @@
     height: 2px;
     content: '';
     background: var(--color-brand-primary);
-    border-radius: 1px;
+    border-radius: var(--radius-xs);
     box-shadow: 0 0 6px var(--color-brand-primary);
   }
 
@@ -336,7 +336,7 @@
     place-items: center;
     width: 24px;
     height: 24px;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   .actions button:hover,
@@ -373,7 +373,7 @@
     touch-action: none;
     cursor: grab;
     user-select: none;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .handle:active {

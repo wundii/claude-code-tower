@@ -244,7 +244,7 @@
     max-width: var(--conversation-width);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-brand-secondary);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     box-shadow: 0 0 22px color-mix(in srgb, var(--color-brand-secondary) 28%, transparent);
     /* Room for its glow at the edge it is scrolled to. */
     scroll-margin: 20px;
@@ -273,7 +273,7 @@
     color: var(--color-text-muted);
     background: color-mix(in srgb, var(--color-brand-secondary) 16%, transparent);
     border-bottom: 1px solid var(--color-surface-line);
-    border-radius: 9px 9px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }
 
   .title strong {
@@ -339,7 +339,7 @@
     padding: 0 var(--space-16);
     font: inherit;
     font-size: var(--font-size-sm);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 

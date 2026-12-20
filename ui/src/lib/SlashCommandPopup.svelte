@@ -66,7 +66,7 @@
     list-style: none;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
       0 -12px 30px color-mix(in srgb, var(--color-surface-ink) 70%, transparent),
@@ -78,7 +78,7 @@
     align-items: baseline;
     gap: var(--space-10);
     padding: var(--space-6) var(--space-10);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -103,7 +103,7 @@
     font-size: var(--font-size-xs);
     color: var(--color-brand-highlight);
     border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 40%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   .terminal {

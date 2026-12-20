@@ -196,7 +196,7 @@
     height: 12px;
     background: var(--color-surface-ink);
     border: 2px solid var(--color-brand-secondary);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   /* The line from each point down to the next one. */
@@ -208,7 +208,7 @@
     left: -19px;
     width: 2px;
     background: var(--color-surface-line-strong);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   .end.succeeded::before {
@@ -319,7 +319,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 

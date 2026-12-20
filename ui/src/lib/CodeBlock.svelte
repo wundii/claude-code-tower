@@ -257,7 +257,7 @@
     overflow: hidden;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   .block.headless {
@@ -290,7 +290,7 @@
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition:
       color 150ms,

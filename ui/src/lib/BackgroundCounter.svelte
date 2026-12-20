@@ -236,7 +236,7 @@
     white-space: nowrap;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     cursor: pointer;
     transition:
       border-color 150ms,
@@ -318,7 +318,7 @@
     overflow-y: auto;
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
     transform-origin: bottom right;
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 30%, transparent),
@@ -355,7 +355,7 @@
     min-height: 28px;
     padding: 0 var(--space-6);
     font-size: var(--font-size-sm);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 
   .task:hover {
@@ -414,7 +414,7 @@
     width: 10px;
     height: 4px;
     background: var(--color-surface-line-strong);
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
   }
 
   .dashes i.running {
@@ -445,7 +445,7 @@
     width: 8px;
     height: 8px;
     background: var(--color-signal-working);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     box-shadow: 0 0 7px var(--color-signal-working);
     animation: pulse 1.2s ease-in-out infinite;
   }
@@ -466,7 +466,7 @@
     color: var(--color-text-faint);
     background: none;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition:
       color 150ms,
@@ -484,7 +484,7 @@
     width: 8px;
     height: 8px;
     background: currentColor;
-    border-radius: 1.5px;
+    border-radius: var(--radius-xs);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -82,7 +82,7 @@
     color: var(--color-text-faint);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .field:focus-within {
@@ -115,7 +115,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 

@@ -182,7 +182,7 @@
     max-width: 100%;
     overflow: hidden;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 10px;
+    border-radius: var(--radius-lg);
   }
 
   .head {
@@ -213,7 +213,7 @@
     margin-left: var(--space-4);
     overflow: hidden;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 7px;
+    border-radius: var(--radius-md);
   }
 
   .views button {
@@ -250,7 +250,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -313,7 +313,7 @@
     color: var(--color-text-strong);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     cursor: pointer;
   }
 

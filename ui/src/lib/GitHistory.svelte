@@ -300,7 +300,7 @@
     text-overflow: ellipsis;
     background: color-mix(in srgb, var(--tone) 13%, transparent);
     border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
   }
 
   .mark.head {

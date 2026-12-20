@@ -66,7 +66,7 @@
     color: var(--color-text-muted);
     background: none;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition:
       color 140ms ease,

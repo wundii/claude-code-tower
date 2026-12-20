@@ -169,7 +169,7 @@
     padding: var(--space-10);
     background: var(--color-editor-background);
     border: 1px solid var(--color-editor-line);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
   }
 
   li[aria-current='true'] {
@@ -211,7 +211,7 @@
     text-transform: uppercase;
     color: var(--color-surface-ink);
     background: var(--color-editor-function);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
   }
 
   .name {
@@ -243,7 +243,7 @@
     color: var(--color-editor-text);
     background: none;
     border: 1px solid var(--color-editor-line-number);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 

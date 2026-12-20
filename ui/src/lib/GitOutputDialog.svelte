@@ -32,7 +32,7 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     background: var(--color-editor-background);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     user-select: text;
   }
 </style>

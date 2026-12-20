@@ -70,6 +70,22 @@ describe('the styles of the components', () => {
     expect(strangers('font', /^inherit$/)).toEqual([]);
   });
 
+  it('take every corner from the tokens', () => {
+    const corners = declarations().filter((declaration) =>
+      /^border(-[a-z]+-[a-z]+)?-radius$/.test(declaration.property),
+    );
+
+    expect(corners.length).toBeGreaterThan(200);
+
+    const strange = corners
+      .filter((declaration) =>
+        parts(declaration.value).some((part) => !/^(0|inherit|var\(--radius-[a-z]+\))$/.test(part)),
+      )
+      .map((declaration) => `${declaration.file}: ${declaration.property}: ${declaration.value}`);
+
+    expect(strange).toEqual([]);
+  });
+
   it('take every distance from the tokens', () => {
     // Besides the steps: nothing, a hairline, what is computed, and from 40px on the room
     // that is kept for one certain thing, such as a column beside the text.

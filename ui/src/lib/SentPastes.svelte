@@ -64,7 +64,7 @@
     text-align: left;
     background: color-mix(in srgb, var(--color-surface-ink) 45%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 55%, transparent);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
     transition:
       border-color 150ms,
@@ -96,6 +96,6 @@
     user-select: text;
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
   }
 </style>

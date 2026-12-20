@@ -287,7 +287,7 @@
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
@@ -350,7 +350,7 @@
     inset: auto 8px -1px;
     height: 2px;
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
-    border-radius: 2px;
+    border-radius: var(--radius-xs);
     box-shadow: 0 0 10px var(--color-brand-primary);
   }
 
@@ -497,7 +497,7 @@
     width: 7px;
     height: 7px;
     background: var(--color-signal-your-turn);
-    border-radius: 50%;
+    border-radius: var(--radius-full);
   }
 
   .id {
