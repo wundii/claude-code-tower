@@ -149,6 +149,8 @@ describe('App', () => {
     render(App, { props: all });
     const bar = within(screen.getByLabelText(t('projects.title')));
     expect(bar.queryByText('Räum die Abhängigkeiten auf')).toBeNull();
+    // The lens in the head of the list puts the field in the place of the heading.
+    await fireEvent.click(bar.getByRole('button', { name: t('sidebar.filter.label') }));
     const field = bar.getByRole('searchbox', { name: t('sidebar.filter.label') });
 
     await fireEvent.input(field, { target: { value: 'räum' } });

@@ -255,6 +255,8 @@
 
   /** What the side bar is narrowed to, wide or narrow. It is gone with the window. */
   let sidebarQuery = $state('');
+  /** The line to filter stands in the head of the list instead of its heading. */
+  let sidebarSearching = $state(false);
 
   /** Enter in the filter opens the first session it leaves, or the project without one. */
   function openFirstHit() {
@@ -705,29 +707,64 @@
       <div class="rail-edge" aria-hidden="true"></div>
     {:else}
       <aside aria-label={t('projects.title')} style:flex-basis="{sidebarWidth}px">
-        <div class="projects">
-          <ProjectList
-            {projects}
-            {sessions}
-            {t}
-            onNewSession={(project) => newSession.open(project)}
-            onStashes={(project) => void stashes.open(project)}
-            onTimeline={(project) => void timeline.openProject(project)}
-            onSessionTimeline={(session) => void showSessionView(session, 'timeline')}
-            onSessionFiles={(session) => void showSessionView(session, 'files')}
-            onSessionPicked={closeSlides}
-            {conflicts}
-            collapsed={collapsedProjects}
-            query={sidebarQuery}
-          />
-        </div>
         {#if projects.list.length > 0}
           {@const foldable = [...new Set(sessions.list.map((session) => session.projectPath))]}
           {@const active = selectedProject?.path ?? null}
           {@const anyOpen = collapsedProjects.anyOpen(foldable, active)}
           {@const foldAll = t(anyOpen ? 'projects.collapse_all' : 'projects.expand_all')}
-          <div class="sidebar-filter">
+          <!-- The head of the list: what it is, and the two tools that act on it. The lens puts
+               the line to filter in the place of the heading. -->
+          <div class="sidebar-head">
+            {#if sidebarSearching || sidebarQuery !== ''}
+              <div
+                class="filter"
+                onfocusout={() => {
+                  if (sidebarQuery === '') sidebarSearching = false;
+                }}
+              >
+                <SidebarFilterField
+                  bind:query={sidebarQuery}
+                  focused={sidebarSearching}
+                  {t}
+                  onEnter={openFirstHit}
+                  onLeave={() => (sidebarSearching = false)}
+                />
+              </div>
+            {:else}
+              <span class="heading">
+                {t('projects.title')}
+                <span class="number">{projects.list.length}</span>
+              </span>
+            {/if}
+            <!-- Pressing the lens must not take the focus from the field first: the field would
+                 close on losing it, and the click would open it again. -->
             <Button
+              variant="quiet"
+              icon
+              label={t('sidebar.filter.label')}
+              pressed={sidebarSearching || sidebarQuery !== ''}
+              onmousedown={(event) => event.preventDefault()}
+              onclick={() => {
+                if (sidebarSearching || sidebarQuery !== '') {
+                  sidebarQuery = '';
+                  sidebarSearching = false;
+                } else {
+                  sidebarSearching = true;
+                }
+              }}
+            >
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.4" />
+                <path
+                  d="M9.2 9.2L12.5 12.5"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </Button>
+            <Button
+              variant="quiet"
               icon
               label={foldAll}
               onclick={() =>
@@ -751,11 +788,24 @@
                 {/if}
               </svg>
             </Button>
-            <div class="filter">
-              <SidebarFilterField bind:query={sidebarQuery} {t} onEnter={openFirstHit} />
-            </div>
           </div>
         {/if}
+        <div class="projects">
+          <ProjectList
+            {projects}
+            {sessions}
+            {t}
+            onNewSession={(project) => newSession.open(project)}
+            onStashes={(project) => void stashes.open(project)}
+            onTimeline={(project) => void timeline.openProject(project)}
+            onSessionTimeline={(session) => void showSessionView(session, 'timeline')}
+            onSessionFiles={(session) => void showSessionView(session, 'files')}
+            onSessionPicked={closeSlides}
+            {conflicts}
+            collapsed={collapsedProjects}
+            query={sidebarQuery}
+          />
+        </div>
         <UsagePanel
           accounts={usage.accounts}
           refreshing={usage.refreshing}
@@ -1307,16 +1357,45 @@
     overflow-y: auto;
   }
 
-  .sidebar-filter {
+  .sidebar-head {
     display: flex;
     flex: none;
-    gap: var(--space-6);
-    padding: var(--space-8) var(--space-10);
+    gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-6) var(--space-10) var(--space-6) var(--space-12);
+    border-bottom: 1px solid var(--color-surface-line);
   }
 
-  .sidebar-filter .filter {
+  .sidebar-head .heading {
     flex: 1;
     min-width: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-muted);
+  }
+
+  .sidebar-head .number {
+    margin-left: var(--space-4);
+    font-family: var(--font-code);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
+    color: var(--color-text-faint);
+  }
+
+  /* The line draws itself out from the left when the lens calls it. */
+  .sidebar-head .filter {
+    flex: 1;
+    min-width: 0;
+    margin-right: var(--space-6);
+    transform-origin: left;
+    animation: draw-out var(--motion-medium) var(--ease) both;
+  }
+
+  @keyframes draw-out {
+    from {
+      opacity: 0;
+      transform: scaleX(0.4);
+    }
   }
 
   main {

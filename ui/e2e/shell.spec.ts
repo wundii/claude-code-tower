@@ -855,6 +855,7 @@ test('a file opens at the lines a Bash command changed', async ({ page }) => {
 
 test('the side bar filtered by a text, wide and narrow', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Projekte und Sessions filtern' }).click();
   await page.getByRole('searchbox', { name: 'Projekte und Sessions filtern' }).fill('die');
   await expect(page.getByText('Richte das Linting ein')).toBeHidden();
   await expect(page).toHaveScreenshot('sidebar-filter.png');
