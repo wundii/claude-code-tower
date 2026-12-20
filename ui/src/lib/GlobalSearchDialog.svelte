@@ -6,6 +6,7 @@
   import DialogFrame from './DialogFrame.svelte';
   import type { GlobalSearchState } from './globalSearch.svelte';
   import type { Translate } from './i18n';
+  import TextField from './TextField.svelte';
 
   let {
     search,
@@ -118,18 +119,17 @@
   {t}
   onClose={() => search.close()}
 >
-  <div class="dialog-find">
-    <input
-      type="search"
-      autocomplete="off"
-      spellcheck="false"
-      bind:this={field}
-      value={search.query}
-      placeholder={t('search.all.field')}
-      aria-label={t('search.all.field')}
-      oninput={(event) => search.type(event.currentTarget.value)}
-    />
-  </div>
+  <TextField
+    class="global-search-find"
+    search
+    size="lg"
+    clear={t('sidebar.filter.clear')}
+    bind:element={field}
+    value={search.query}
+    placeholder={t('search.all.field')}
+    aria-label={t('search.all.field')}
+    oninput={(event) => search.type(event.currentTarget.value)}
+  />
   <div class="filters">
     <Button pill pressed={search.withTools} onclick={() => search.includeTools(!search.withTools)}>
       {t('search.all.tools')}
@@ -185,6 +185,11 @@
 </DialogFrame>
 
 <style>
+  :global(.global-search-find) {
+    flex: none;
+    margin: var(--space-4) var(--space-16) var(--space-6) var(--space-20);
+  }
+
   .filters {
     display: flex;
     gap: var(--space-6);

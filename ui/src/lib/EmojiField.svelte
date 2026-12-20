@@ -4,6 +4,7 @@
   // takes one, Escape closes them. The button in the corner opens all of them with a search.
   // What goes in is the emoji itself, which GitLab and GitHub show as it is.
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import { tick } from 'svelte';
   import { findEmoji, typedShortName, type Emoji } from './emoji';
   import type { Translate } from './i18n';
@@ -192,11 +193,12 @@
       onkeydown={onPickerKeydown}
       transition:pop={{ duration: MOTION_FAST }}
     >
-      <input
-        bind:this={searchField}
-        bind:value={search}
+      <TextField
+        search
         class="search"
-        type="search"
+        clear={t('sidebar.filter.clear')}
+        bind:element={searchField}
+        bind:value={search}
         placeholder={t('emoji.search')}
         aria-label={t('emoji.search')}
       />
@@ -226,6 +228,7 @@
     position: relative;
   }
 
+  /* The look of TextField, for several lines (design patterns, "Was kein Textfeld ist"). */
   textarea {
     box-sizing: border-box;
     display: block;
@@ -238,11 +241,23 @@
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-md);
+    outline: none;
+    transition:
+      border-color var(--motion-fast) var(--ease),
+      box-shadow var(--motion-fast) var(--ease);
+  }
+
+  textarea::placeholder {
+    color: var(--color-text-faint);
+  }
+
+  textarea:hover {
+    border-color: var(--color-text-faint);
   }
 
   textarea:focus {
     border-color: var(--color-brand-primary);
-    outline: none;
+    box-shadow: var(--ring) var(--color-brand-primary);
   }
 
   .field :global(.smiley) {
@@ -328,21 +343,8 @@
     transform-origin: bottom right;
   }
 
-  .search {
-    box-sizing: border-box;
+  .picker :global(.search) {
     width: 100%;
-    padding: var(--space-6) var(--space-8);
-    font: inherit;
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  .search:focus {
-    border-color: var(--color-brand-primary);
-    outline: none;
   }
 
   .grid {

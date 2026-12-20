@@ -13,6 +13,7 @@
   import { KeptSwitch } from './keptSwitch.svelte';
   import type { ProjectSearchState, SearchBy } from './projectSearch.svelte';
   import SplitPane from './SplitPane.svelte';
+  import TextField from './TextField.svelte';
 
   let { search, locale, t }: { search: ProjectSearchState; locale: Locale; t: Translate } =
     $props();
@@ -185,20 +186,22 @@
     </Button>
   {/snippet}
 
-  <div class="dialog-find">
-    <input
-      type="search"
-      autocomplete="off"
-      spellcheck="false"
-      bind:this={field}
-      value={search.text}
-      placeholder={t(byText ? 'search.project.text_field' : 'search.project.name_field')}
-      aria-label={t(byText ? 'search.project.text_field' : 'search.project.name_field')}
-      onkeydown={onFieldKeydown}
-      oninput={(event) => search.type(event.currentTarget.value)}
-    />
-    <span class="count" role="status">{count}</span>
-  </div>
+  <TextField
+    class="project-search-find"
+    search
+    size="lg"
+    clear={t('sidebar.filter.clear')}
+    bind:element={field}
+    value={search.text}
+    placeholder={t(byText ? 'search.project.text_field' : 'search.project.name_field')}
+    aria-label={t(byText ? 'search.project.text_field' : 'search.project.name_field')}
+    onkeydown={onFieldKeydown}
+    oninput={(event) => search.type(event.currentTarget.value)}
+  >
+    {#snippet trailing()}
+      <span class="count" role="status">{count}</span>
+    {/snippet}
+  </TextField>
 
   <SplitPane
     split={beside.on ? splits.right : splits.below}
@@ -288,6 +291,11 @@
 </DialogFrame>
 
 <style>
+  :global(.project-search-find) {
+    flex: none;
+    margin: var(--space-4) var(--space-16) var(--space-6) var(--space-20);
+  }
+
   .tabs {
     display: flex;
     gap: var(--space-4);

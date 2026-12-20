@@ -7,6 +7,7 @@
   import { modelName } from './modelName';
   import { START_MODELS, type NewSessionState } from './newSession.svelte';
   import SelectMenu from './SelectMenu.svelte';
+  import TextField from './TextField.svelte';
 
   let { dialog, t, locale }: { dialog: NewSessionState; t: Translate; locale: Locale } = $props();
 
@@ -73,12 +74,12 @@
         </div>
       </div>
 
-      <input
+      <TextField
         class="name"
-        type="text"
+        size="lg"
         aria-label={t('sessions.new.name.field')}
         placeholder={t('sessions.new.name.placeholder')}
-        bind:this={nameField}
+        bind:element={nameField}
         bind:value={dialog.name}
         onkeydown={(event) => {
           if (event.key === 'Enter') {
@@ -206,21 +207,8 @@
     border-color: var(--color-surface-line-strong);
   }
 
-  .name {
-    box-sizing: border-box;
-    width: 100%;
-    padding: var(--space-8) var(--space-12);
-    font: inherit;
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  .name:focus {
-    border-color: var(--color-brand-primary);
-    outline: none;
+  .content :global(.name) {
+    flex: none;
   }
 
   .row {

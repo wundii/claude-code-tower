@@ -11,6 +11,7 @@
   import type { GitRemoteState } from './gitRemote.svelte';
   import type { Translate } from './i18n';
   import PopupMenu, { type MenuItem } from './PopupMenu.svelte';
+  import TextField from './TextField.svelte';
 
   let {
     log,
@@ -254,8 +255,10 @@
 
 <nav class="branches" aria-label={t('git_log.tree.label')}>
   <div class="search">
-    <input
-      type="search"
+    <TextField
+      search
+      class="find"
+      clear={t('sidebar.filter.clear')}
       placeholder={t('git_log.tree.search')}
       aria-label={t('git_log.tree.search')}
       bind:value={search}
@@ -309,17 +312,8 @@
     padding: var(--space-8);
   }
 
-  input {
-    box-sizing: border-box;
+  .search :global(.find) {
     width: 100%;
-    height: 28px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
   }
 
   ul {

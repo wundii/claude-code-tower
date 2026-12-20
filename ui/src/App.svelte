@@ -5,6 +5,7 @@
   import type { AppShell, Project, Session, TextKey, WindowFrame } from './lib/bridge';
   import Console from './lib/Console.svelte';
   import Button from './lib/Button.svelte';
+  import TextField from './lib/TextField.svelte';
   import EmptyState from './lib/EmptyState.svelte';
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
   import FileViewer from './lib/FileViewer.svelte';
@@ -787,8 +788,9 @@
                 }}
               >
                 <!-- Leaving the field keeps what was typed, like pressing Enter. -->
-                <input
+                <TextField
                   class="new-name"
+                  size="sm"
                   aria-label={t('sessions.rename.field')}
                   bind:value={newName}
                   {@attach (field) => {
@@ -1377,18 +1379,9 @@
     text-overflow: ellipsis;
   }
 
-  .new-name {
+  .where :global(.new-name) {
     width: 260px;
     min-width: 0;
-    height: 26px;
-    padding: 0 var(--space-6);
-    font: inherit;
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-brand-secondary);
-    border-radius: var(--radius-md);
-    outline: none;
   }
 
   .views {

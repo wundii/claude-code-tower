@@ -59,6 +59,7 @@ const OWN: Record<string, number> = {
   'lib/Splitter.svelte': 1,
   'lib/StashDialog.svelte': 1,
   'lib/TemplatesPopup.svelte': 1,
+  'lib/TextField.svelte': 1,
   'lib/TimelineDialog.svelte': 1,
   'lib/ToolLine.svelte': 1,
   'lib/ToolPictures.svelte': 2,

@@ -2,6 +2,7 @@
   // The accounts (spec 0009): which there are, add one (a name and a config folder of Claude
   // Code), remove one.
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import { accountErrorText } from './accountErrors';
   import type { AccountsState } from './accounts.svelte';
   import type { Translate } from './i18n';
@@ -46,8 +47,9 @@
 {/if}
 
 <form onsubmit={add}>
-  <input
-    type="text"
+  <TextField
+    class="name-field"
+    size="lg"
     required
     bind:value={name}
     placeholder={t('accounts.name')}
@@ -118,22 +120,11 @@
   form {
     display: flex;
     gap: var(--space-8);
+    align-items: center;
   }
 
-  input {
+  form :global(.name-field) {
     flex: 1;
     min-width: 0;
-    min-height: 34px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-  }
-
-  input::placeholder {
-    color: var(--color-text-faint);
   }
 </style>

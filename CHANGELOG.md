@@ -27,6 +27,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Übergänge und Animationen laufen überall in denselben fünf Dauern und mit derselben Kurve
 - feat: Abgeschaltetes und Zurückgenommenes ist überall gleich blass
 - feat: Knöpfe sehen überall gleich aus: sechs Arten nach ihrer Bedeutung in drei Größen, statt je Stelle einem eigenen Knopf
+- feat: Textfelder sehen überall gleich aus und werden pink, solange man darin schreibt; jede Suche ist eine Linie mit Lupe und lässt sich mit einem Klick leeren
 
 ## [0.18.0] - 2026-12-19
 

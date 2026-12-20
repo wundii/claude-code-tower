@@ -103,7 +103,7 @@ describe('FileViewer', () => {
     expect(total).toBeGreaterThan(1);
 
     await fireEvent.keyDown(window, { key: 'f', ctrlKey: true });
-    const field = screen.getByRole('textbox', { name: t('file.search.field') });
+    const field = screen.getByRole('searchbox', { name: t('file.search.field') });
     expect(document.activeElement).toBe(field);
     await fireEvent.input(field, { target: { value: 'Limit' } });
     const count = (current: number) =>
@@ -125,7 +125,7 @@ describe('FileViewer', () => {
     await show();
 
     await fireEvent.keyDown(window, { key: 'f', ctrlKey: true });
-    await fireEvent.input(screen.getByRole('textbox', { name: t('file.search.field') }), {
+    await fireEvent.input(screen.getByRole('searchbox', { name: t('file.search.field') }), {
       target: { value: 'gibt es nicht' },
     });
 

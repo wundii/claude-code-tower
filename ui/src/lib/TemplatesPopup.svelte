@@ -4,6 +4,7 @@
   // it to `onPick`; each can be renamed and deleted, and the text of the field can be kept as
   // a new one. Escape or a click next to the popup close it.
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import { cubicOut } from 'svelte/easing';
   import type { TransitionConfig } from 'svelte/transition';
   import type { Template, TemplateError } from './bridge';
@@ -160,10 +161,9 @@
         {#each composer.templates as template (template.name)}
           <li>
             {#if renaming === template.name}
-              <input
-                type="text"
-                autocomplete="off"
-                spellcheck="false"
+              <TextField
+                class="name-field"
+                size="sm"
                 aria-label={t('console.templates.new_name', { name: template.name })}
                 bind:value={renamed}
                 onkeydown={onEnter(rename)}
@@ -228,10 +228,9 @@
     {/if}
 
     <div class="new">
-      <input
-        type="text"
-        autocomplete="off"
-        spellcheck="false"
+      <TextField
+        class="name-field"
+        size="lg"
         placeholder={t('console.templates.name')}
         aria-label={t('console.templates.name')}
         disabled={!hasText}
@@ -354,33 +353,13 @@
   .new {
     display: flex;
     gap: var(--space-8);
+    align-items: center;
     padding-top: var(--space-10);
     border-top: 1px solid var(--color-surface-line);
   }
 
-  input {
+  .popup :global(.name-field) {
     flex: 1;
     min-width: 0;
-    min-height: 34px;
-    padding: 0 var(--space-10);
-    color: var(--color-text-strong);
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  input::placeholder {
-    color: var(--color-text-faint);
-  }
-
-  input:focus-visible {
-    outline: none;
-    border-color: var(--color-brand-primary);
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
-  }
-
-  input:disabled {
-    opacity: var(--opacity-disabled);
   }
 </style>

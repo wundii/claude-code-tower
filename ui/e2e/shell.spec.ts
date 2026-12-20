@@ -272,7 +272,7 @@ test('Strg+F searches in the file the viewer shows', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
 
   await page.keyboard.press('Control+f');
-  const field = page.getByRole('textbox', { name: 'In der Datei suchen …' });
+  const field = page.getByRole('searchbox', { name: 'In der Datei suchen …' });
   await expect(field).toBeFocused();
   await field.fill('limit');
   await field.press('Enter');

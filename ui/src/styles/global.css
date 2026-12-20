@@ -294,37 +294,6 @@ pre {
   backdrop-filter: saturate(0.2);
 }
 
-/* The field a dialog searches with: a line to write on, in colour while it has the keyboard. */
-.dialog-find {
-  flex: none;
-  display: flex;
-  gap: var(--space-12);
-  align-items: center;
-  height: 46px;
-  margin: 0 var(--space-16) 0 var(--space-20);
-  border-bottom: 2px solid var(--color-surface-line-strong);
-}
-
-.dialog-find:focus-within {
-  border-color: var(--color-brand-primary);
-}
-
-.dialog-find input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0;
-  font-size: var(--font-size-lg);
-  color: var(--color-text-strong);
-  background: none;
-  border: 0;
-  outline: none;
-}
-
-.dialog-find input::placeholder {
-  color: var(--color-text-faint);
-}
-
 /* A stand-in for text that is on its way: a quiet bar with a light that runs over it. The
    light moves by transform, so it costs the page no new layout. */
 .skeleton-bar {

@@ -4,6 +4,7 @@
   // with the favorites of all sessions.
   import type { Snippet } from 'svelte';
   import AnswerText from './AnswerText.svelte';
+  import TextField from './TextField.svelte';
   import type { Favorite, Locale } from './bridge';
   import Button from './Button.svelte';
   import { firstLine, holds, isSameFavorite, type FavoritesState } from './favorites.svelte';
@@ -70,10 +71,10 @@
 </script>
 
 <div class="view-tools">
-  <input
-    type="search"
-    autocomplete="off"
-    spellcheck="false"
+  <TextField
+    search
+    class="find"
+    clear={t('sidebar.filter.clear')}
     bind:value={query}
     placeholder={t('favorites.search')}
     aria-label={t('favorites.search')}
@@ -165,21 +166,9 @@
     max-width: none;
   }
 
-  input {
+  .view-tools :global(.find) {
     flex: 1 1 180px;
     max-width: 320px;
-    padding: var(--space-4) var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  input:focus {
-    border-color: var(--color-brand-secondary);
-    outline: none;
   }
 
   .view-row {

@@ -6,6 +6,7 @@
   import type { LinkSetupState } from './linkSetup.svelte';
   import SelectMenu from './SelectMenu.svelte';
   import SettingRow from './SettingRow.svelte';
+  import TextField from './TextField.svelte';
   import type { SettingId } from './settingsIndex';
 
   let {
@@ -109,8 +110,10 @@
             </div>
           {/each}
           <form class="domain" onsubmit={add}>
-            <input
-              type="text"
+            <TextField
+              class="new-domain"
+              size="lg"
+              code
               required
               bind:value={domain}
               placeholder="github.com"
@@ -171,21 +174,9 @@
     overflow-wrap: anywhere;
   }
 
-  input {
+  .domain :global(.new-domain) {
     flex: 1;
     min-width: 0;
-    height: 32px;
-    padding: 0 var(--space-10);
-    font-family: var(--font-code);
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-  }
-
-  input::placeholder {
-    color: var(--color-text-faint);
   }
 
   .error {

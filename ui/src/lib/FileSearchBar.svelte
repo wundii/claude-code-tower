@@ -4,6 +4,7 @@
   import Button from './Button.svelte';
   import type { FileSearchState } from './fileSearch.svelte';
   import type { Translate } from './i18n';
+  import TextField from './TextField.svelte';
 
   let { search, t }: { search: FileSearchState; t: Translate } = $props();
 
@@ -42,17 +43,13 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div class="bar" role="search" aria-label={t('file.search.label')} onkeydown={onKeydown}>
-  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
-    <circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.4" />
-    <path d="M9.2 9.2L13 13" stroke="currentColor" stroke-width="1.4" />
-  </svg>
-  <input
-    type="text"
-    autocomplete="off"
-    spellcheck="false"
+  <TextField
+    class="find"
+    search
+    bare
     placeholder={t('file.search.field')}
     aria-label={t('file.search.field')}
-    bind:this={field}
+    bind:element={field}
     value={search.query}
     oninput={(event) => search.type(event.currentTarget.value)}
   />
@@ -100,26 +97,8 @@
     border-bottom: 1px solid var(--color-editor-line);
   }
 
-  .bar > svg {
-    flex: none;
-    margin-right: var(--space-4);
-  }
-
-  input {
+  .bar :global(.find) {
     flex: 1;
-    min-width: 0;
-    height: 28px;
-    padding: 0 var(--space-4);
-    font: inherit;
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
-    background: none;
-    border: 0;
-    outline: none;
-  }
-
-  input::placeholder {
-    color: var(--color-text-faint);
   }
 
   .count {

@@ -8,6 +8,7 @@
   import type { ForgeLoginsState } from './forgeLogins.svelte';
   import type { Translate } from './i18n';
   import SettingRow from './SettingRow.svelte';
+  import TextField from './TextField.svelte';
 
   let {
     forges,
@@ -79,11 +80,12 @@
         <Button onclick={() => void forges.openTokenPage(host)}>
           {t('forges.open_page')}
         </Button>
-        <input
+        <TextField
+          class="token"
+          size="lg"
+          code
           type="password"
           required
-          autocomplete="off"
-          spellcheck="false"
           bind:value={token}
           placeholder={t('forges.token')}
           aria-label={t('forges.token')}
@@ -108,15 +110,18 @@
 {/each}
 
 <SettingRow title={t('mr.jira')} hint={t('mr.jira_hint')} {query} tall>
-  <input
-    type="url"
-    class="jira"
-    spellcheck="false"
-    placeholder="https://"
-    aria-label={t('mr.jira')}
-    value={forges.jira}
-    onchange={(event) => void forges.setJira(event.currentTarget.value)}
-  />
+  <div class="jira">
+    <TextField
+      class="address"
+      size="lg"
+      code
+      type="url"
+      placeholder="https://"
+      aria-label={t('mr.jira')}
+      value={forges.jira}
+      onchange={(event) => void forges.setJira(event.currentTarget.value)}
+    />
+  </div>
 </SettingRow>
 
 <style>
@@ -156,26 +161,13 @@
     align-items: center;
   }
 
-  input {
+  form :global(.token) {
     flex: 1;
     min-width: 0;
-    min-height: 34px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
   }
 
-  .jira {
-    flex: none;
+  .jira :global(.address) {
     width: 100%;
-  }
-
-  input::placeholder {
-    color: var(--color-text-faint);
   }
 
   .error {

@@ -3,6 +3,7 @@
   // session changed, the oldest at the top, on the right the picked change: how the file
   // differs now, or the command that made the change.
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import type { Locale, TextKey, TimelineEntry, ToolCall } from './bridge';
   import FileChange from './FileChange.svelte';
   import type { Translate } from './i18n';
@@ -156,8 +157,10 @@
     <p class="view-note">{t('timeline.empty')}</p>
   {:else}
     <div class="view-tools">
-      <input
-        type="search"
+      <TextField
+        search
+        class="find"
+        clear={t('sidebar.filter.clear')}
         bind:value={query}
         placeholder={t('timeline.search')}
         aria-label={t('timeline.search')}
@@ -282,21 +285,9 @@
 </section>
 
 <style>
-  input {
+  .view-tools :global(.find) {
     flex: 1 1 180px;
     max-width: 320px;
-    padding: var(--space-4) var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  input:focus {
-    border-color: var(--color-brand-secondary);
-    outline: none;
   }
 
   .filters {

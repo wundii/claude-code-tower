@@ -5,6 +5,7 @@
   // lowest. A chosen input goes to `onPick`; Escape or a click next to the popup close it
   // unchanged.
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import { cubicOut } from 'svelte/easing';
   import type { TransitionConfig } from 'svelte/transition';
   import type { Locale } from './bridge';
@@ -184,18 +185,17 @@
       </div>
     {/if}
 
-    <input
-      type="text"
+    <TextField
+      search
+      clear={t('sidebar.filter.clear')}
       role="combobox"
-      autocomplete="off"
-      spellcheck="false"
       placeholder={t('console.history.search')}
       aria-label={t('console.history.search')}
       aria-expanded="true"
       aria-controls={listId}
       aria-autocomplete="list"
       aria-activedescendant={matches.length > 0 ? optionId(selectedIndex) : undefined}
-      bind:this={field}
+      bind:element={field}
       bind:value={query}
       oninput={() => (selectedIndex = 0)}
     />
@@ -244,26 +244,6 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--color-text-muted);
-  }
-
-  input {
-    min-height: 34px;
-    padding: 0 var(--space-10);
-    color: var(--color-text-strong);
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  input::placeholder {
-    color: var(--color-text-faint);
-  }
-
-  input:focus-visible {
-    outline: none;
-    border-color: var(--color-brand-primary);
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
   }
 
   .empty {

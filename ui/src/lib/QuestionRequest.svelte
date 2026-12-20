@@ -4,6 +4,7 @@
   // options are picked is display state until the user answers.
   import Button from './Button.svelte';
   import Checkbox from './Checkbox.svelte';
+  import TextField from './TextField.svelte';
   import type { Answer, Question } from './bridge';
   import type { Translate } from './i18n';
 
@@ -103,12 +104,12 @@
           {/each}
         </div>
         {#if !readonly}
-          <input
-            class="own"
-            type="text"
+          <TextField
+            size="lg"
             placeholder={t('console.question.other')}
             aria-label={`${question.question} ${t('console.question.other')}`}
-            bind:value={own[index]}
+            value={own[index] ?? ''}
+            oninput={(event) => (own[index] = event.currentTarget.value)}
           />
         {/if}
       {/if}
@@ -218,7 +219,7 @@
 
   .option:hover,
   .option.picked,
-  .option:has(input:checked) {
+  .option:has(:global(input:checked)) {
     border-color: var(--color-brand-secondary);
     box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
@@ -237,19 +238,6 @@
 
   .option > :global(.checkbox) {
     align-self: center;
-  }
-
-  .own {
-    padding: var(--space-8) var(--space-12);
-    font: inherit;
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-  }
-
-  .own::placeholder {
-    color: var(--color-text-faint);
   }
 
   .given,
@@ -289,7 +277,7 @@
   }
 
   /* A checkbox takes the focus for its whole option. */
-  .option:has(input:focus-visible) {
+  .option:has(:global(input:focus-visible)) {
     outline: 2px solid var(--color-signal-working);
     outline-offset: 2px;
   }

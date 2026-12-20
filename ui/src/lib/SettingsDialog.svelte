@@ -12,6 +12,7 @@
   import SettingsDisplay from './SettingsDisplay.svelte';
   import SettingsLinks from './SettingsLinks.svelte';
   import SettingsMergeRequests from './SettingsMergeRequests.svelte';
+  import TextField from './TextField.svelte';
   import type { TextSizeState } from './textSize.svelte';
 
   let {
@@ -105,22 +106,16 @@
   {onEscape}
 >
   {#snippet head()}
-    <label class="find">
-      <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none">
-        <circle cx="7" cy="7" r="4.5" />
-        <path d="M10.5 10.5L14 14" />
-      </svg>
-      <input
-        type="text"
-        role="searchbox"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder={t('settings.search')}
-        aria-label={t('settings.search')}
-        bind:this={field}
-        bind:value={settings.query}
-      />
-    </label>
+    <TextField
+      class="settings-find"
+      search
+      size="lg"
+      clear={t('sidebar.filter.clear')}
+      placeholder={t('settings.search')}
+      aria-label={t('settings.search')}
+      bind:element={field}
+      bind:value={settings.query}
+    />
   {/snippet}
 
   <div class="columns">
@@ -150,44 +145,8 @@
 </DialogFrame>
 
 <style>
-  /* Only the line to write on, as in the search of the other dialogs: it turns pink while
-     the keyboard is in it. */
-  .find {
-    display: flex;
-    gap: var(--space-8);
-    align-items: center;
+  :global(.settings-find) {
     width: 280px;
-    min-width: 0;
-    height: 34px;
-    border-bottom: 2px solid var(--color-surface-line-strong);
-    transition: border-color var(--motion-fast) var(--ease);
-  }
-
-  .find:focus-within {
-    border-color: var(--color-brand-primary);
-  }
-
-  .find svg {
-    flex: none;
-    stroke: var(--color-text-faint);
-    stroke-width: 1.5;
-    stroke-linecap: round;
-  }
-
-  input {
-    flex: 1;
-    min-width: 0;
-    padding: 0;
-    font: inherit;
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
-    background: none;
-    border: 0;
-    outline: none;
-  }
-
-  input::placeholder {
-    color: var(--color-text-faint);
   }
 
   .columns {

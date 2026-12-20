@@ -2,6 +2,7 @@
   // The merge requests of a project (spec 0027, O2, L1 to L5, N3, M1 to M3). It slides in from
   // the right like the Git log and lies over console or project overview.
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import type { Locale, MergeRequestRow, MergeRequestScope, PipelineState } from './bridge';
   import FilterChoices from './FilterChoices.svelte';
   import FilterPopup from './FilterPopup.svelte';
@@ -248,9 +249,10 @@
 
     {#if list && filter}
       <div class="bar" role="group" aria-label={t('mr.filter.label')}>
-        <input
-          type="search"
+        <TextField
+          search
           class="search"
+          clear={t('sidebar.filter.clear')}
           aria-label={t('mr.search')}
           placeholder={t('mr.search')}
           value={requests.text}
@@ -409,17 +411,9 @@
     border-bottom: 1px solid var(--color-surface-line);
   }
 
-  .search {
+  .bar :global(.search) {
     flex: 1 1 220px;
     min-width: 160px;
-    height: 30px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
   }
 
   .scopes {

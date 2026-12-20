@@ -2,6 +2,7 @@
   // After `/clear` the session goes on with a new conversation without a name: this asks for
   // one. Enter keeps it, Escape or "Später" leave the name to Claude.
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import { keepTabInside, returnFocus } from './dialogFocus';
   import type { Translate } from './i18n';
   import { MOTION_FAST, veil } from './motion';
@@ -53,8 +54,10 @@
     bind:this={dialog}
   >
     <p>{t('sessions.cleared.title')}</p>
-    <input
-      bind:this={field}
+    <TextField
+      class="name"
+      size="lg"
+      bind:element={field}
       bind:value={name}
       aria-label={t('sessions.rename.field')}
       placeholder={t('sessions.new.name.placeholder')}
@@ -104,22 +107,9 @@
     color: var(--color-text-strong);
   }
 
-  input {
-    box-sizing: border-box;
+  .dialog :global(.name) {
     width: 100%;
-    min-height: 36px;
     margin-bottom: var(--space-16);
-    padding: 0 var(--space-10);
-    font: inherit;
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  input:focus {
-    outline: none;
-    border-color: var(--color-brand-primary);
   }
 
   .answers {

@@ -2,6 +2,7 @@
   // The side bar's content: the projects and the sessions of each. A project can be collapsed
   // to its own row; a click on its name shows its overview (spec 0017).
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import EmptyState from './EmptyState.svelte';
   import PopupMenu, { type MenuItem } from './PopupMenu.svelte';
   import type { Project, Session } from './bridge';
@@ -429,8 +430,9 @@
                   >
                     <span class="dot" aria-hidden="true"></span>
                     <!-- Leaving the field keeps what was typed, like pressing Enter. -->
-                    <input
+                    <TextField
                       class="new-name"
+                      size="sm"
                       aria-label={t('sessions.rename.field')}
                       bind:value={newName}
                       {@attach (field) => {
@@ -831,16 +833,8 @@
     grid-template-columns: 10px minmax(0, 1fr);
   }
 
-  .new-name {
+  form.session :global(.new-name) {
     min-width: 0;
-    height: 24px;
-    padding: 0 var(--space-6);
-    font: inherit;
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-brand-secondary);
-    border-radius: var(--radius-md);
-    outline: none;
   }
 
   /* The three dots of a project and of a session show only under the pointer, with the

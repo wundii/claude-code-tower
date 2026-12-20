@@ -3,6 +3,7 @@
   // stands there as a chip of its own.
   import type { Locale } from './bridge';
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import FilterChoices from './FilterChoices.svelte';
   import FilterPopup from './FilterPopup.svelte';
   import { isFiltered, type DateFilter, type GitLogState } from './gitLog.svelte';
@@ -134,9 +135,10 @@
 </script>
 
 <div class="bar" role="group" aria-label={t('git_log.filter.label')}>
-  <input
-    type="search"
+  <TextField
+    search
     class="search"
+    clear={t('sidebar.filter.clear')}
     aria-label={t('git_log.filter.search')}
     placeholder={t('git_log.filter.search')}
     value={filters.text}
@@ -189,24 +191,28 @@
         </button>
       {/each}
       <div class="range">
-        <label>
-          {t('git_log.date.from')}
-          <input
+        <div class="date">
+          <span>{t('git_log.date.from')}</span>
+          <TextField
+            class="day"
             type="date"
+            aria-label={t('git_log.date.from')}
             value={range.from}
             max={range.to || undefined}
             onchange={(event) => setRange({ from: event.currentTarget.value })}
           />
-        </label>
-        <label>
-          {t('git_log.date.to')}
-          <input
+        </div>
+        <div class="date">
+          <span>{t('git_log.date.to')}</span>
+          <TextField
+            class="day"
             type="date"
+            aria-label={t('git_log.date.to')}
             value={range.to}
             min={range.from || undefined}
             onchange={(event) => setRange({ to: event.currentTarget.value })}
           />
-        </label>
+        </div>
       </div>
     {/snippet}
   </FilterPopup>
@@ -258,17 +264,9 @@
     border-bottom: 1px solid var(--color-surface-line);
   }
 
-  .search {
+  .bar :global(.search) {
     flex: 0 1 220px;
     min-width: 120px;
-    height: 28px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
   }
 
   .chip {
@@ -338,24 +336,14 @@
     border-top: 1px solid var(--color-surface-line);
   }
 
-  .range label {
+  .date {
     display: grid;
     gap: var(--space-4);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
-  .range input {
-    box-sizing: border-box;
+  .date :global(.day) {
     width: 100%;
-    height: 30px;
-    padding: 0 var(--space-6);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    color-scheme: dark;
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
   }
 </style>

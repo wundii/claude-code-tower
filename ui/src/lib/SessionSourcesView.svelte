@@ -3,6 +3,7 @@
   // fetched, downloaded and made of that, on the right the picked entry with where it came from
   // and what became of it. Nothing can be deleted from here.
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import { byteSize } from './byteSize';
   import type { FilePlace, Locale, OriginLink, PageAnswer, Subagent, TextKey } from './bridge';
   import CodeBlock from './CodeBlock.svelte';
@@ -245,8 +246,10 @@
     <p class="view-note">{t('sources.empty')}</p>
   {:else}
     <div class="view-tools" role="group" aria-label={t('sources.filter.label')}>
-      <input
-        type="search"
+      <TextField
+        search
+        class="find"
+        clear={t('sidebar.filter.clear')}
         bind:value={sources.query}
         placeholder={t('sources.search')}
         aria-label={t('sources.search')}
@@ -538,21 +541,9 @@
 </section>
 
 <style>
-  input {
+  .view-tools :global(.find) {
     flex: 1 1 180px;
     max-width: 260px;
-    padding: var(--space-4) var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  input:focus {
-    border-color: var(--color-brand-secondary);
-    outline: none;
   }
 
   .keeps {

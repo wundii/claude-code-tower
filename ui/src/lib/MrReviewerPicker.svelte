@@ -3,6 +3,7 @@
   // a search among the members of the project to add more, the user too. Each click is
   // written at once.
   import Button from './Button.svelte';
+  import TextField from './TextField.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { ForgeUser } from './bridge';
   import type { Translate } from './i18n';
@@ -48,15 +49,18 @@
   {onClose}
 >
   {#snippet head()}
-    <!-- svelte-ignore a11y_autofocus -->
-    <input
-      class="search"
-      type="search"
-      bind:value={search}
-      autofocus
-      aria-label={t('mr.reviewers.search')}
-      placeholder={t('mr.reviewers.search')}
-    />
+    <div class="find">
+      <TextField
+        search
+        size="lg"
+        class="search"
+        clear={t('sidebar.filter.clear')}
+        bind:value={search}
+        autofocus
+        aria-label={t('mr.reviewers.search')}
+        placeholder={t('mr.reviewers.search')}
+      />
+    </div>
   {/snippet}
 
   <div class="content">
@@ -112,20 +116,14 @@
 </DialogFrame>
 
 <style>
-  .search {
-    box-sizing: border-box;
-    width: 100%;
-    padding: var(--space-8) var(--space-10);
-    font: inherit;
-    color: var(--color-text-strong);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
+  .find {
+    flex: 1;
+    display: flex;
+    min-width: 0;
   }
 
-  .search:focus {
-    border-color: var(--color-brand-primary);
-    outline: none;
+  .find :global(.search) {
+    flex: 1;
   }
 
   .content {

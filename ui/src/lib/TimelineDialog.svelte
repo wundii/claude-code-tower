@@ -5,6 +5,7 @@
   import Button from './Button.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
+  import TextField from './TextField.svelte';
   import type { TimelineState } from './timeline.svelte';
   import { isFileChange, pathInProject, TIMELINE_KINDS } from './timelineKinds';
   import { countsOf, fits, passes, TIMELINE_FILTERS, type TimelineFilter } from './timelineFilter';
@@ -105,15 +106,16 @@
   {#if timeline.loaded && timeline.entries.length === 0}
     <p class="note">{t('timeline.empty')}</p>
   {:else}
-    <div class="dialog-find">
-      <input
-        type="search"
-        bind:this={searchField}
-        bind:value={query}
-        placeholder={t('timeline.search')}
-        aria-label={t('timeline.search')}
-      />
-    </div>
+    <TextField
+      class="timeline-find"
+      search
+      size="lg"
+      clear={t('sidebar.filter.clear')}
+      bind:element={searchField}
+      bind:value={query}
+      placeholder={t('timeline.search')}
+      aria-label={t('timeline.search')}
+    />
     <div class="filters" role="group" aria-label={t('timeline.filter_label')}>
       {#each TIMELINE_FILTERS as kind (kind)}
         {#if kind === 'all' || counts[kind] > 0}
@@ -217,6 +219,11 @@
 </DialogFrame>
 
 <style>
+  :global(.timeline-find) {
+    flex: none;
+    margin: var(--space-4) var(--space-16) var(--space-6) var(--space-20);
+  }
+
   .list {
     flex: 1;
     min-height: 0;

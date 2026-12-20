@@ -1,6 +1,7 @@
 <script lang="ts">
   // Many things to choose from, several at once, with a field to find them by.
   import Checkbox from './Checkbox.svelte';
+  import TextField from './TextField.svelte';
   import type { Translate } from './i18n';
 
   let {
@@ -26,13 +27,17 @@
   } = $props();
 </script>
 
-<input
-  type="search"
-  aria-label={label}
-  placeholder={t('git_log.filter.find')}
-  value={search}
-  oninput={(event) => onSearch(event.currentTarget.value)}
-/>
+<div class="find">
+  <TextField
+    search
+    class="field"
+    clear={t('sidebar.filter.clear')}
+    aria-label={label}
+    placeholder={t('git_log.filter.find')}
+    value={search}
+    oninput={(event) => onSearch(event.currentTarget.value)}
+  />
+</div>
 <ul>
   {#each choices as choice (choice.value)}
     <li>
@@ -47,18 +52,13 @@
 </ul>
 
 <style>
-  input[type='search'] {
+  .find {
     flex: none;
-    box-sizing: border-box;
-    width: 100%;
-    height: 30px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
+    display: flex;
+  }
+
+  .find :global(.field) {
+    flex: 1;
   }
 
   ul {
