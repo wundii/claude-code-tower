@@ -6,13 +6,11 @@
   // unchanged.
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
-  import { cubicOut } from 'svelte/easing';
-  import type { TransitionConfig } from 'svelte/transition';
   import type { Locale } from './bridge';
   import type { Translate } from './i18n';
   import { ago, searchHistory } from './inputHistory';
   import type { HistoryEntry } from './inputHistory';
-  import { MOTION_MEDIUM, motionDuration } from './motion';
+  import MenuPanel from './MenuPanel.svelte';
 
   let {
     history,
@@ -115,16 +113,6 @@
       if (match !== undefined) pick(match.text);
     }
   }
-
-  /** Fades the popup in or out while it moves a few pixels up from below. */
-  function rise(_node: Element, { duration }: { duration: number }): TransitionConfig {
-    return {
-      duration: motionDuration(duration),
-      easing: cubicOut,
-      css: (progress) =>
-        `opacity: ${progress}; transform: translateY(${(1 - progress) * 8}px) scale(${0.97 + progress * 0.03})`,
-    };
-  }
 </script>
 
 <Button
@@ -144,13 +132,13 @@
 
 {#if open}
   <div class="backdrop" role="presentation" onclick={close}></div>
-  <div
-    class="popup"
+  <MenuPanel
+    class="input-history-popup"
+    from="bottom"
     role="dialog"
-    tabindex="-1"
+    tabindex={-1}
     aria-label={t('console.history.title')}
     onkeydown={onKeydown}
-    transition:rise={{ duration: MOTION_MEDIUM }}
   >
     <div class="title" aria-hidden="true">{t('console.history.title')}</div>
     {#if matches.length === 0}
@@ -187,6 +175,7 @@
 
     <TextField
       search
+      class="search"
       clear={t('sidebar.filter.clear')}
       role="combobox"
       placeholder={t('console.history.search')}
@@ -199,7 +188,7 @@
       bind:value={query}
       oninput={() => (selectedIndex = 0)}
     />
-  </div>
+  </MenuPanel>
 {/if}
 
 <style>
@@ -216,29 +205,22 @@
     z-index: 2;
   }
 
-  .popup {
+  /* Above the composer. Like the button, the panel is not an element of this component. */
+  :global(.input-history-popup) {
     position: absolute;
     right: 28px;
     bottom: calc(100% + 8px);
     left: 28px;
     z-index: 4;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
     max-width: 720px;
-    padding: var(--space-12);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
-      var(--shadow-menu),
-      var(--glow-lg)
-        color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
-    transform-origin: bottom center;
+  }
+
+  :global(.input-history-popup .search) {
+    margin-top: var(--space-6);
   }
 
   .title {
+    padding: var(--space-6) var(--space-10);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.08em;
@@ -248,43 +230,39 @@
 
   .empty {
     margin: 0;
-    padding: var(--space-4) var(--space-4) var(--space-10);
+    padding: var(--space-6) var(--space-10);
     color: var(--color-text-muted);
   }
 
+  /* The inputs scroll for themselves, so the search stays where it is. */
   .entries {
     display: flex;
+    flex: none;
     flex-direction: column;
-    gap: var(--space-2);
     max-height: 300px;
     overflow-y: auto;
   }
 
+  /* A row of several lines, which MenuItem does not have: its look is the one of MenuItem. */
   .entries button {
     flex: none;
     padding: var(--space-8) var(--space-10);
-    color: var(--color-text-normal);
-    text-align: left;
-    background: none;
-    cursor: pointer;
-    border: 0;
-    border-left: 2px solid transparent;
-    border-radius: var(--radius-md);
-    transition: background-color var(--motion-fast) var(--ease);
-  }
-
-  .entries button:hover {
-    background: var(--color-surface-hover);
-  }
-
-  .entries button.selected {
+    font: inherit;
     color: var(--color-text-strong);
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  .entries button:hover,
+  .entries button.selected {
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
-      color-mix(in srgb, var(--color-brand-primary-end) var(--tint-hover), transparent)
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent),
+      transparent
     );
-    border-left-color: var(--color-brand-primary);
   }
 
   /* A long input shows its first lines only. */

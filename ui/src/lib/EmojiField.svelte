@@ -8,7 +8,8 @@
   import { tick } from 'svelte';
   import { findEmoji, typedShortName, type Emoji } from './emoji';
   import type { Translate } from './i18n';
-  import { MOTION_FAST, pop } from './motion';
+  import MenuItem from './MenuItem.svelte';
+  import MenuPanel from './MenuPanel.svelte';
 
   let {
     value = $bindable(''),
@@ -164,34 +165,38 @@
   </Button>
 
   {#if typed}
-    <ul class="popup suggestions" class:upward role="listbox" aria-label={t('emoji.list')}>
+    <MenuPanel
+      class={['suggestions', { upward }]}
+      from={upward ? 'bottom' : 'top'}
+      role="listbox"
+      aria-label={t('emoji.list')}
+    >
       {#each typed.found as emoji, index (emoji.name)}
         <!-- The keys are handled by the text field, which keeps the focus. -->
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <li
+        <MenuItem
           role="option"
+          tabindex={-1}
           aria-selected={index === active}
-          class:active={index === active}
+          active={index === active}
           onmousedown={(event) => event.preventDefault()}
           onclick={() => take(emoji)}
         >
-          <span class="char">{emoji.char}</span>
+          {#snippet icon()}<span class="char">{emoji.char}</span>{/snippet}
           <span class="name">:{emoji.name}:</span>
-        </li>
+        </MenuItem>
       {/each}
-    </ul>
+    </MenuPanel>
   {/if}
 
   {#if picking}
     <div class="backdrop" role="presentation" onclick={closePicker}></div>
-    <div
-      class="popup picker"
-      class:upward
+    <MenuPanel
+      class={['picker', { upward }]}
+      from={upward ? 'bottom' : 'top'}
       role="dialog"
-      tabindex="-1"
+      tabindex={-1}
       aria-label={t('emoji.pick')}
       onkeydown={onPickerKeydown}
-      transition:pop={{ duration: MOTION_FAST }}
     >
       <TextField
         search
@@ -219,7 +224,7 @@
           {/each}
         </div>
       {/if}
-    </div>
+    </MenuPanel>
   {/if}
 </div>
 
@@ -266,51 +271,30 @@
     right: 5px;
   }
 
-  /* The same panel as the suggestions for a slash in the console. */
-  .popup {
+  /* Below the field, or above it where there is more room. */
+  .field :global(.suggestions),
+  .field :global(.picker) {
     position: absolute;
-    top: calc(100% + 6px);
     z-index: 5;
-    margin: 0;
-    padding: var(--space-6);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
-      var(--shadow-menu),
-      var(--glow-lg)
-        color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
-  .popup.upward {
-    top: auto;
-    bottom: calc(100% + 6px);
-  }
-
-  .suggestions {
+  .field :global(.suggestions) {
+    top: calc(100% + 6px);
     left: 0;
     width: min(100%, 320px);
     max-height: 264px;
-    overflow-y: auto;
-    list-style: none;
   }
 
-  li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-10);
-    padding: var(--space-4) var(--space-10);
-    border-radius: var(--radius-md);
-    cursor: pointer;
+  .field :global(.picker) {
+    top: 34px;
+    right: 0;
+    width: 300px;
   }
 
-  li:hover {
-    background: var(--color-surface-hover);
-  }
-
-  li.active {
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
+  .field :global(.suggestions.upward),
+  .field :global(.picker.upward) {
+    top: auto;
+    bottom: calc(100% + 6px);
   }
 
   .char {
@@ -319,8 +303,6 @@
 
   .name {
     font-family: var(--font-code);
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
   }
 
   .backdrop {
@@ -329,28 +311,16 @@
     z-index: 4;
   }
 
-  .picker {
-    top: 34px;
-    right: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    width: 300px;
-    transform-origin: top right;
-  }
-
-  .picker.upward {
-    transform-origin: bottom right;
-  }
-
-  .picker :global(.search) {
+  .field :global(.picker .search) {
     width: 100%;
   }
 
   .grid {
     display: grid;
+    flex: none;
     grid-template-columns: repeat(8, 1fr);
     max-height: 220px;
+    margin-top: var(--space-6);
     overflow-y: auto;
   }
 
@@ -373,7 +343,7 @@
   }
 
   .none {
-    margin: var(--space-4);
+    margin: var(--space-6) var(--space-4) var(--space-4);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }

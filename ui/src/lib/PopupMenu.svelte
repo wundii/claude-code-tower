@@ -23,7 +23,8 @@
   // A button with three dots or three bars that opens a small menu below it. A click next to
   // the menu, Escape or a chosen entry close it. The three dots show no tip on hover: they
   // stand next to what they belong to, and a tip there would only get in the way.
-  import { MOTION_MEDIUM, pop } from './motion';
+  import MenuPanel from './MenuPanel.svelte';
+  import MenuRow from './MenuItem.svelte';
 
   let {
     label,
@@ -128,54 +129,41 @@
       onmousedown={(event) => event.stopPropagation()}
       ondblclick={(event) => event.stopPropagation()}
     ></div>
-    <!-- svelte-ignore a11y_interactive_supports_focus -->
-    <div
+    <MenuPanel
       class="menu {side}"
       role="menu"
       aria-label={label}
-      bind:this={menu}
+      bind:element={menu}
       onkeydown={onKeydown}
-      transition:pop={{ duration: MOTION_MEDIUM }}
     >
       {#each items as item (item.label)}
-        {#if item.separated}<div class="line" role="separator"></div>{/if}
-        <button
-          class:danger={item.danger}
-          type="button"
+        {#if item.separated}<hr />{/if}
+        {#snippet sign()}
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
+            <path
+              d={item.icon}
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        {/snippet}
+        <MenuRow
+          icon={item.icon ? sign : undefined}
+          checked={item.checked === true}
+          danger={item.danger}
           role={roleOf(item)}
           aria-checked={item.checked}
           aria-label={item.ariaLabel}
           disabled={item.disabled}
           onclick={() => choose(item)}
         >
-          <span class="label">
-            {#if item.icon}
-              <svg class="icon" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14">
-                <path
-                  d={item.icon}
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            {/if}
-            {item.label}
-          </span>
-          {#if item.checked}
-            <svg class="check" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-              <path
-                d="M2 6.5l2.8 2.8L10 3.5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-              />
-            </svg>
-          {/if}
-        </button>
+          {item.label}
+        </MenuRow>
       {/each}
-    </div>
+    </MenuPanel>
   {/if}
 </div>
 
@@ -183,14 +171,6 @@
   .anchor {
     position: relative;
     flex: none;
-  }
-
-  button {
-    color: var(--color-text-normal);
-    background: none;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
   }
 
   .more {
@@ -201,6 +181,11 @@
     width: 26px;
     height: 26px;
     padding: 0;
+    color: var(--color-text-normal);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
   }
 
   .more:hover {
@@ -217,82 +202,18 @@
     z-index: 2;
   }
 
-  .menu {
+  .anchor :global(.menu) {
     position: absolute;
     top: 30px;
     z-index: 4;
-    display: flex;
-    flex-direction: column;
     min-width: 190px;
-    padding: var(--space-6);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
-      var(--shadow-menu),
-      var(--glow-lg)
-        color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
   }
 
-  .menu.right {
+  .anchor :global(.menu.right) {
     right: 0;
-    transform-origin: top right;
   }
 
-  .menu.left {
+  .anchor :global(.menu.left) {
     left: 0;
-    transform-origin: top left;
-  }
-
-  .menu button {
-    display: flex;
-    gap: var(--space-12);
-    align-items: center;
-    justify-content: space-between;
-    min-height: 32px;
-    padding: 0 var(--space-10);
-    text-align: left;
-    white-space: nowrap;
-    color: var(--color-text-strong);
-  }
-
-  .menu button:hover:not(:disabled) {
-    background: var(--color-surface-hover);
-  }
-
-  .line {
-    height: 1px;
-    margin: var(--space-6) var(--space-4);
-    background: var(--color-surface-line-strong);
-  }
-
-  .label {
-    display: flex;
-    gap: var(--space-10);
-    align-items: center;
-  }
-
-  .icon {
-    flex: none;
-    color: var(--color-text-muted);
-  }
-
-  .menu button:hover:not(:disabled) .icon {
-    color: var(--color-brand-secondary-end);
-  }
-
-  .check {
-    flex: none;
-    color: var(--color-brand-primary);
-  }
-
-  .menu button.danger {
-    color: var(--color-feedback-error);
-  }
-
-  .menu button:disabled {
-    cursor: not-allowed;
-    opacity: var(--opacity-disabled);
   }
 </style>

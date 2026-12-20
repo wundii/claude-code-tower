@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
 import { ComposerState } from './composer.svelte';
@@ -77,7 +77,7 @@ describe('QueuedEditor', () => {
     expect(screen.getAllByRole('option')).toHaveLength(2);
 
     await fireEvent.keyDown(field, { key: 'Escape' });
-    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    await waitFor(() => expect(screen.queryAllByRole('option')).toHaveLength(0));
     expect(onLeave).not.toHaveBeenCalled();
 
     await fireEvent.input(field, { target: { value: '/comp' } });

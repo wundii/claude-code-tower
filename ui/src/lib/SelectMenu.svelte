@@ -2,7 +2,8 @@
   // A choice of one out of a few, in the style of Tower. The select of the browser would open
   // a list that the system draws in its own light colours. A click next to the list, Escape,
   // Tab or a choice close it.
-  import { MOTION_MEDIUM, pop } from './motion';
+  import MenuItem from './MenuItem.svelte';
+  import MenuPanel from './MenuPanel.svelte';
 
   let {
     label,
@@ -109,40 +110,29 @@
 
   {#if open}
     <div class="backdrop" role="presentation" onclick={close}></div>
-    <div
+    <MenuPanel
       class="list {opens}"
+      from={opens === 'up' ? 'bottom' : 'top'}
       role="listbox"
-      tabindex="-1"
+      tabindex={-1}
       aria-label={label}
-      bind:this={list}
+      bind:element={list}
       onkeydown={onListKeydown}
-      transition:pop={{ duration: MOTION_MEDIUM }}
     >
       {#each options as option (option.value)}
-        <button
-          type="button"
+        {#snippet why()}{option.note}{/snippet}
+        <MenuItem
           role="option"
           aria-selected={option.value === value}
+          checked={option.value === value}
+          note={option.note ? why : undefined}
           disabled={option.disabled}
           onclick={() => pick(option.value)}
         >
-          <span class="label">{option.label}</span>
-          {#if option.note}
-            <span class="note">{option.note}</span>
-          {/if}
-          {#if option.value === value}
-            <svg class="check" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
-              <path
-                d="M2 6.5l2.8 2.8L10 3.5"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-              />
-            </svg>
-          {/if}
-        </button>
+          {option.label}
+        </MenuItem>
       {/each}
-    </div>
+    </MenuPanel>
   {/if}
 </div>
 
@@ -153,28 +143,22 @@
     max-width: 280px;
   }
 
-  button {
+  .value {
     display: flex;
     gap: var(--space-12);
     align-items: center;
     justify-content: space-between;
     width: 100%;
+    min-width: 130px;
     min-height: 32px;
+    padding: 0 var(--space-12);
     font: inherit;
     font-size: var(--font-size-md);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
-    background: none;
-    border: 0;
-    border-radius: var(--radius-md);
-  }
-
-  .value {
-    min-width: 130px;
-    padding: 0 var(--space-12);
-    font-weight: var(--font-weight-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
@@ -195,67 +179,26 @@
     color: var(--color-text-muted);
   }
 
-  button:disabled {
-    color: var(--color-text-faint);
-    cursor: not-allowed;
-  }
-
-  .label {
-    flex: 1;
-  }
-
-  .note {
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-normal);
-    color: var(--color-text-muted);
-  }
-
   .backdrop {
     position: fixed;
     inset: 0;
     z-index: 2;
   }
 
-  .list {
+  .anchor :global(.list) {
     position: absolute;
     right: 0;
     z-index: 4;
     min-width: 100%;
     max-height: 220px;
-    padding: var(--space-6);
-    overflow-y: auto;
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
     outline: none;
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
-      var(--shadow-menu),
-      var(--glow-lg)
-        color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
   }
 
-  .list.down {
+  .anchor :global(.list.down) {
     top: calc(100% + 4px);
-    transform-origin: top right;
   }
 
-  .list.up {
+  .anchor :global(.list.up) {
     bottom: calc(100% + 4px);
-    transform-origin: bottom right;
-  }
-
-  .list button {
-    padding: 0 var(--space-10);
-  }
-
-  .list button:hover:not(:disabled),
-  .list button:focus-visible {
-    background: var(--color-surface-hover);
-  }
-
-  .check {
-    flex: none;
-    color: var(--color-brand-primary);
   }
 </style>

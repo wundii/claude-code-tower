@@ -55,6 +55,7 @@
   .find {
     flex: none;
     display: flex;
+    margin-bottom: var(--space-6);
   }
 
   .find :global(.field) {
@@ -77,12 +78,16 @@
     padding: 0 var(--space-6);
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     cursor: pointer;
   }
 
   label:hover {
-    background: var(--color-surface-hover);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent),
+      transparent
+    );
   }
 
   label span {

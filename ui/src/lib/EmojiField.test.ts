@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
 import EmojiField from './EmojiField.svelte';
@@ -28,7 +28,7 @@ describe('EmojiField', () => {
     await fireEvent.keyDown(field, { key: 'Enter' });
 
     expect(field.value).toBe('Gut 👎');
-    expect(screen.queryByRole('listbox')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
     expect(onkeydown).not.toHaveBeenCalled();
   });
 
@@ -39,7 +39,7 @@ describe('EmojiField', () => {
 
     await type(field, ':ta');
     await fireEvent.keyDown(field, { key: 'Escape' });
-    expect(screen.queryByRole('listbox')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
     expect(onkeydown).not.toHaveBeenCalled();
 
     await fireEvent.keyDown(field, { key: 'Escape' });

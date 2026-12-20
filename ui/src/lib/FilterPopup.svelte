@@ -2,8 +2,8 @@
   // A chip that opens a small panel below it, e.g. to choose what a list is narrowed to. A
   // click beside the panel or Escape close it.
   import Button from './Button.svelte';
+  import MenuPanel from './MenuPanel.svelte';
   import type { Snippet } from 'svelte';
-  import { MOTION_MEDIUM, pop } from './motion';
 
   let {
     label,
@@ -63,17 +63,16 @@
   </Button>
   {#if open}
     <div class="backdrop" role="presentation" onclick={close}></div>
-    <div
-      class="panel"
+    <MenuPanel
+      class="popup"
       role="dialog"
-      tabindex="-1"
+      tabindex={-1}
       aria-label={label}
-      bind:this={panel}
+      bind:element={panel}
       onkeydown={onKeydown}
-      transition:pop={{ duration: MOTION_MEDIUM }}
     >
       {@render children(close)}
-    </div>
+    </MenuPanel>
   {/if}
 </div>
 
@@ -89,23 +88,12 @@
     z-index: 4;
   }
 
-  .panel {
+  .anchor :global(.popup) {
     position: absolute;
     top: 30px;
     left: 0;
     z-index: 5;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
     width: 290px;
     max-height: 340px;
-    padding: var(--space-8);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    transform-origin: top left;
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
-      var(--shadow-menu);
   }
 </style>

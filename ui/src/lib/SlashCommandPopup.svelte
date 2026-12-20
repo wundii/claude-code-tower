@@ -4,6 +4,8 @@
   import Badge from './Badge.svelte';
   import type { SlashCommand } from './bridge';
   import type { Translate } from './i18n';
+  import MenuItem from './MenuItem.svelte';
+  import MenuPanel from './MenuPanel.svelte';
 
   let {
     commands,
@@ -18,7 +20,7 @@
     onPick: (command: SlashCommand) => void;
   } = $props();
 
-  let list = $state<HTMLElement>();
+  let list = $state<HTMLDivElement>();
 
   // The marked command stays in view while the user walks through the list.
   $effect(() => {
@@ -27,33 +29,42 @@
   });
 </script>
 
-<ul class="popup" role="listbox" aria-label={t('console.commands.label')} bind:this={list}>
+<MenuPanel
+  class="slash-commands"
+  from="bottom"
+  role="listbox"
+  aria-label={t('console.commands.label')}
+  bind:element={list}
+>
   {#each commands as command, index (command.name)}
+    {#snippet description()}{command.description}{/snippet}
     <!-- The keys are handled by the text field, which keeps the focus. -->
-    <!-- svelte-ignore a11y_click_events_have_key_events -->
-    <li
+    <MenuItem
       role="option"
+      tabindex={-1}
       aria-selected={index === active}
-      class:active={index === active}
+      active={index === active}
       onmousedown={(event) => event.preventDefault()}
       onclick={() => onPick(command)}
+      note={command.description ? description : undefined}
     >
-      <span class="command">/{command.name}</span>
-      {#if command.skill}
-        <Badge tone="info">{t('console.commands.skill')}</Badge>
-      {/if}
-      {#if command.terminal}
-        <Badge tone="info">{t('terminal.open')}</Badge>
-      {/if}
-      {#if command.description}
-        <span class="description">{command.description}</span>
-      {/if}
-    </li>
+      <span class="line">
+        <span class="command">/{command.name}</span>
+        {#if command.skill}
+          <Badge tone="info">{t('console.commands.skill')}</Badge>
+        {/if}
+        {#if command.terminal}
+          <Badge tone="info">{t('terminal.open')}</Badge>
+        {/if}
+      </span>
+    </MenuItem>
   {/each}
-</ul>
+</MenuPanel>
 
 <style>
-  .popup {
+  /* Above the composer. The panel is the first thing this component draws, so there is no
+     element of its own to hang the rule on. */
+  :global(.slash-commands) {
     position: absolute;
     right: 28px;
     bottom: calc(100% + 8px);
@@ -61,50 +72,15 @@
     z-index: 4;
     max-width: 720px;
     max-height: 264px;
-    margin: 0;
-    padding: var(--space-6);
-    overflow-y: auto;
-    list-style: none;
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
-      var(--shadow-menu),
-      var(--glow-lg)
-        color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
-  li {
-    display: flex;
-    align-items: baseline;
+  .line {
+    display: inline-flex;
     gap: var(--space-10);
-    padding: var(--space-6) var(--space-10);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  li:hover {
-    background: var(--color-surface-hover);
-  }
-
-  li.active {
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
+    align-items: center;
   }
 
   .command {
-    flex: none;
     font-family: var(--font-code);
-    font-size: var(--font-size-md);
-    color: var(--color-text-strong);
-  }
-
-  .description {
-    min-width: 0;
-    overflow: hidden;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 </style>

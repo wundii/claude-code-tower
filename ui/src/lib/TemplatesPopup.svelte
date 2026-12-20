@@ -5,12 +5,11 @@
   // a new one. Escape or a click next to the popup close it.
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
-  import { cubicOut } from 'svelte/easing';
-  import type { TransitionConfig } from 'svelte/transition';
   import type { Template, TemplateError } from './bridge';
   import { templateErrorText, type ComposerState } from './composer.svelte';
   import type { Translate } from './i18n';
-  import { MOTION_MEDIUM, motionDuration } from './motion';
+  import MenuItem from './MenuItem.svelte';
+  import MenuPanel from './MenuPanel.svelte';
 
   let {
     composer,
@@ -117,16 +116,6 @@
       void action();
     };
   }
-
-  /** Fades the popup in or out while it moves a few pixels up from below. */
-  function rise(_node: Element, { duration }: { duration: number }): TransitionConfig {
-    return {
-      duration: motionDuration(duration),
-      easing: cubicOut,
-      css: (progress) =>
-        `opacity: ${progress}; transform: translateY(${(1 - progress) * 8}px) scale(${0.97 + progress * 0.03})`,
-    };
-  }
 </script>
 
 <Button
@@ -144,14 +133,14 @@
 
 {#if open}
   <div class="backdrop" role="presentation" onclick={close}></div>
-  <div
-    class="popup"
+  <MenuPanel
+    class="templates-popup"
+    from="bottom"
     role="dialog"
-    tabindex="-1"
+    tabindex={-1}
     aria-label={t('console.templates.open')}
-    bind:this={popup}
+    bind:element={popup}
     onkeydown={onKeydown}
-    transition:rise={{ duration: MOTION_MEDIUM }}
   >
     <div class="title" aria-hidden="true">{t('console.templates.open')}</div>
     {#if composer.templates.length === 0}
@@ -172,15 +161,14 @@
                 {t('console.templates.rename_done')}
               </Button>
             {:else}
-              <button
-                type="button"
+              <MenuItem
                 class="use"
                 title={t('console.templates.use', { name: template.name })}
                 onclick={() => pick(template)}
               >
-                <span class="name">{template.name}</span>
-                <span class="text">{template.text}</span>
-              </button>
+                {template.name}
+                {#snippet note()}{template.text}{/snippet}
+              </MenuItem>
               {#if removing === template.name}
                 <Button variant="danger" size="sm" onclick={() => void remove(template)}>
                   {t('console.templates.remove', { name: template.name })}
@@ -227,6 +215,7 @@
       <p class="error" role="alert">{templateErrorText(t, error)}</p>
     {/if}
 
+    <hr />
     <div class="new">
       <TextField
         class="name-field"
@@ -246,7 +235,7 @@
         {t('console.templates.save')}
       </Button>
     </div>
-  </div>
+  </MenuPanel>
 {/if}
 
 <style>
@@ -256,29 +245,18 @@
     z-index: 2;
   }
 
-  .popup {
+  /* Above the composer. The panel is not an element of this component. */
+  :global(.templates-popup) {
     position: absolute;
     right: 28px;
     bottom: calc(100% + 8px);
     left: 28px;
     z-index: 4;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-10);
     max-width: 720px;
-    padding: var(--space-12);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
-      var(--shadow-menu),
-      var(--glow-lg)
-        color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
-    transform-origin: bottom center;
   }
 
   .title {
+    padding: var(--space-6) var(--space-10);
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -287,6 +265,7 @@
   .empty,
   .error {
     margin: 0;
+    padding: var(--space-6) var(--space-10);
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
   }
@@ -295,10 +274,11 @@
     color: var(--color-feedback-error);
   }
 
+  /* The templates scroll for themselves, so the form below them stays where it is. */
   ul {
     display: flex;
+    flex: none;
     flex-direction: column;
-    gap: var(--space-2);
     max-height: 280px;
     margin: 0;
     padding: 0;
@@ -313,52 +293,20 @@
     align-items: center;
   }
 
-  .use {
-    display: flex;
+  /* The row leaves room for the buttons next to it. */
+  li :global(.use) {
     flex: 1;
-    flex-direction: column;
-    gap: var(--space-2);
+    width: auto;
     min-width: 0;
-    padding: var(--space-8) var(--space-10);
-    color: var(--color-text-normal);
-    text-align: left;
-    background: none;
-    border: 0;
-    border-left: 2px solid transparent;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition: background-color var(--motion-fast) var(--ease);
-  }
-
-  .use:hover,
-  .use:focus-visible {
-    background: var(--color-surface-hover);
-    border-left-color: var(--color-brand-primary);
-    outline: none;
-  }
-
-  .name {
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-strong);
-  }
-
-  .text {
-    overflow: hidden;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .new {
     display: flex;
     gap: var(--space-8);
     align-items: center;
-    padding-top: var(--space-10);
-    border-top: 1px solid var(--color-surface-line);
   }
 
-  .popup :global(.name-field) {
+  :global(.templates-popup .name-field) {
     flex: 1;
     min-width: 0;
   }

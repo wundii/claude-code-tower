@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge, type SessionDetails } from './bridge';
 import { createTranslate } from './i18n';
@@ -195,7 +195,7 @@ describe('SessionDetailsBar, permission mode', () => {
     await fireEvent.click(screen.getByRole('menuitem', { name: t('console.mode.plan') }));
 
     expect(picked).toEqual(['plan']);
-    expect(screen.queryByRole('menu')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   });
 
   it('does not offer to do without asking altogether', async () => {

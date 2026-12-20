@@ -3,6 +3,8 @@
   // list, Escape or a choice close it.
   import type { Snippet } from 'svelte';
   import Button from './Button.svelte';
+  import MenuItem from './MenuItem.svelte';
+  import MenuPanel from './MenuPanel.svelte';
 
   let {
     label,
@@ -55,11 +57,11 @@
       aria-hidden="true"
       onclick={() => (open = false)}
     ></button>
-    <div class="menu" role="menu">
+    <MenuPanel class="menu" from="bottom" role="menu">
       {#each choices as choice (choice)}
-        <button type="button" role="menuitem" onclick={() => pick(choice)}>{nameOf(choice)}</button>
+        <MenuItem role="menuitem" onclick={() => pick(choice)}>{nameOf(choice)}</MenuItem>
       {/each}
-    </div>
+    </MenuPanel>
   {/if}
 </span>
 
@@ -69,47 +71,20 @@
     display: inline-flex;
   }
 
-  button {
-    font: inherit;
-    color: inherit;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
   .backdrop {
     position: fixed;
     inset: 0;
     z-index: 4;
     cursor: default;
+    background: none;
+    border: 0;
   }
 
-  .menu {
+  .chip-menu :global(.menu) {
     position: absolute;
     bottom: calc(100% + 6px);
     left: 0;
     z-index: 5;
-    display: flex;
-    flex-direction: column;
     min-width: 120px;
-    padding: var(--space-4);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-menu);
-  }
-
-  .menu button {
-    padding: var(--space-6) var(--space-10);
-    text-align: left;
-    white-space: nowrap;
-    color: var(--color-text-normal);
-    border-radius: var(--radius-md);
-  }
-
-  .menu button:hover,
-  .menu button:focus-visible {
-    color: var(--color-text-strong);
-    background: var(--color-surface-hover);
   }
 </style>

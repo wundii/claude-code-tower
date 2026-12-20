@@ -4,6 +4,8 @@
   // pick, Escape or a click beside it close the list.
   import type { CodePlace } from './bridge';
   import type { Translate } from './i18n';
+  import MenuItem from './MenuItem.svelte';
+  import MenuPanel from './MenuPanel.svelte';
 
   let {
     places,
@@ -49,90 +51,48 @@
   }}
 />
 
-<div
-  class="targets"
+<MenuPanel
+  class="jump-targets"
   role="listbox"
-  tabindex="-1"
+  tabindex={-1}
   aria-label={t('code.jump.choose')}
-  style:left="{x}px"
-  style:top="{y + 12}px"
-  bind:this={list}
+  style="left: {x}px; top: {y + 12}px"
+  bind:element={list}
   onkeydown={onKeydown}
 >
   {#each places as place, index (`${place.path}:${place.line}:${place.column}`)}
-    <button
-      type="button"
+    <MenuItem
       role="option"
       aria-selected={index === at}
+      active={index === at}
       title={place.path}
       onmouseenter={() => (at = index)}
       onclick={() => onChoose(place)}
     >
-      <span class="name">{name(place.path)}:{place.line + 1}</span>
-      {#if place.lineText !== ''}
-        <span class="text">{place.lineText}</span>
-      {:else}
-        <span class="text folder">
+      <span class="code">{name(place.path)}:{place.line + 1}</span>
+      {#snippet note()}
+        {#if place.lineText !== ''}
+          <span class="code">{place.lineText}</span>
+        {:else}
           {place.path.slice(0, place.path.length - name(place.path).length)}
-        </span>
-      {/if}
-    </button>
+        {/if}
+      {/snippet}
+    </MenuItem>
   {/each}
-</div>
+</MenuPanel>
 
 <style>
-  .targets {
+  /* At the name in the code. The panel is the first thing this component draws, so there is
+     no element of its own to hang the rule on. */
+  :global(.jump-targets) {
     position: fixed;
     z-index: var(--layer-toast);
-    display: flex;
-    flex-direction: column;
     max-width: min(560px, calc(100vw - 32px));
     max-height: 280px;
-    padding: var(--space-4);
-    overflow: auto;
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
     outline: none;
   }
 
-  button {
-    display: flex;
-    gap: var(--space-10);
-    align-items: baseline;
-    min-width: 0;
-    padding: var(--space-6) var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    text-align: left;
-    color: var(--color-text-normal);
-    background: none;
-    border: none;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  button[aria-selected='true'] {
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent);
-  }
-
-  .name {
-    flex: none;
+  .code {
     font-family: var(--font-code);
-  }
-
-  .text {
-    overflow: hidden;
-    font-family: var(--font-code);
-    color: var(--color-text-muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .folder {
-    font-family: inherit;
   }
 </style>

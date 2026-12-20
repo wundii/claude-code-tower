@@ -7,6 +7,7 @@
   import TextField from './TextField.svelte';
   import FilterChoices from './FilterChoices.svelte';
   import FilterPopup from './FilterPopup.svelte';
+  import MenuItem from './MenuItem.svelte';
   import { isFiltered, type DateFilter, type GitLogState } from './gitLog.svelte';
   import { refName } from './gitMarks';
   import type { Translate } from './i18n';
@@ -179,17 +180,16 @@
   <FilterPopup label={t('git_log.filter.date')} pressed={filters.date !== null}>
     {#snippet children(close)}
       {#each LAST as choice (choice.days)}
-        <button
-          type="button"
-          class="last"
+        <MenuItem
           aria-pressed={filters.date?.kind === 'last' && filters.date.days === choice.days}
+          checked={filters.date?.kind === 'last' && filters.date.days === choice.days}
           onclick={() => {
             close();
             void log.narrow({ date: { kind: 'last', days: choice.days } });
           }}
         >
           {t(choice.text)}
-        </button>
+        </MenuItem>
       {/each}
       <div class="range">
         <div class="date">
@@ -273,31 +273,11 @@
     max-width: 220px;
   }
 
-  .last {
-    min-height: 30px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    text-align: left;
-    background: none;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .last:hover {
-    background: var(--color-surface-hover);
-  }
-
-  .last[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
-  }
-
   .range {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--space-8);
+    margin-top: var(--space-6);
     padding: var(--space-8) var(--space-4) var(--space-2);
     border-top: 1px solid var(--color-surface-line);
   }

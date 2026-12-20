@@ -31,6 +31,22 @@ export function pop(_node: Element, { duration }: { duration: number }): Transit
   };
 }
 
+/**
+ * A menu falls from the edge it hangs from: from above, or from below for one that opens
+ * upwards. The edge itself is drawn by MenuPanel.
+ */
+export function drop(
+  _node: Element,
+  { duration, from = 'top' }: { duration: number; from?: 'top' | 'bottom' },
+): TransitionConfig {
+  return {
+    duration: motionDuration(duration),
+    easing: cubicOut,
+    css: (progress) =>
+      `opacity: ${progress}; transform-origin: ${from}; transform: scaleY(${0.85 + progress * 0.15})`,
+  };
+}
+
 /** How much colour is left behind a dialog (spec 0030, SR1). */
 const SATURATION_BEHIND = 0.2;
 
