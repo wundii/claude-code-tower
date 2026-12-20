@@ -1,6 +1,7 @@
 <script lang="ts">
   // In which browser and profile links open, and which domains have a profile of their own
   // (spec 0024). Every choice counts at once.
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import type { LinkSetupState } from './linkSetup.svelte';
   import SelectMenu from './SelectMenu.svelte';
@@ -94,15 +95,15 @@
                 value={entry.profile}
                 onPick={(profile) => void links.setDomain(entry.domain, profile)}
               />
-              <button
-                class="remove"
-                type="button"
-                title={t('links.remove', { domain: entry.domain })}
-                aria-label={t('links.remove', { domain: entry.domain })}
+              <Button
+                variant="quiet"
+                size="sm"
+                icon
+                label={t('links.remove', { domain: entry.domain })}
                 onclick={() => void links.removeDomain(entry.domain)}
               >
                 ×
-              </button>
+              </Button>
             </div>
           {/each}
           <form class="domain" onsubmit={add}>
@@ -119,7 +120,7 @@
               value={newProfile}
               onPick={(profile) => (picked = profile)}
             />
-            <button class="view-button" type="submit">{t('links.add')}</button>
+            <Button type="submit">{t('links.add')}</Button>
           </form>
         </div>
       </SettingRow>
@@ -183,24 +184,6 @@
 
   input::placeholder {
     color: var(--color-text-faint);
-  }
-
-  .remove {
-    flex: none;
-    width: 28px;
-    height: 28px;
-    font-size: var(--font-size-xl);
-    line-height: 1;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    background: none;
-    border: none;
-    border-radius: var(--radius-md);
-  }
-
-  .remove:hover {
-    color: var(--color-text-strong);
-    background: var(--color-surface-line);
   }
 
   .error {

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The search in a shown file: a field for the text, which place of how many is shown, the
   // way to the next and the previous one. The file's view finds and marks the places.
+  import Button from './Button.svelte';
   import type { FileSearchState } from './fileSearch.svelte';
   import type { Translate } from './i18n';
 
@@ -58,38 +59,33 @@
   <span class="count" class:none={search.total === 0} role="status">
     {search.query.trim() === '' ? '' : count}
   </span>
-  <button
-    type="button"
-    title={t('search.session.previous')}
-    aria-label={t('search.session.previous')}
+  <Button
+    variant="quiet"
+    icon
+    label={t('search.session.previous')}
     disabled={search.total === 0}
     onclick={() => search.step(-1)}
   >
     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
       <path d="M2 8l4-4 4 4" stroke="currentColor" stroke-width="1.6" />
     </svg>
-  </button>
-  <button
-    type="button"
-    title={t('search.session.next')}
-    aria-label={t('search.session.next')}
+  </Button>
+  <Button
+    variant="quiet"
+    icon
+    label={t('search.session.next')}
     disabled={search.total === 0}
     onclick={() => search.step(1)}
   >
     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
       <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" />
     </svg>
-  </button>
-  <button
-    type="button"
-    title={t('dialog.close')}
-    aria-label={t('dialog.close')}
-    onclick={() => search.close()}
-  >
+  </Button>
+  <Button variant="quiet" icon label={t('dialog.close')} onclick={() => search.close()}>
     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
       <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" />
     </svg>
-  </button>
+  </Button>
 </div>
 
 <style>
@@ -137,30 +133,5 @@
 
   .count.none {
     color: var(--color-feedback-error);
-  }
-
-  button {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  button:hover:not(:disabled),
-  button:focus-visible {
-    color: var(--color-text-strong);
-    border-color: var(--color-editor-line);
-  }
-
-  button:disabled {
-    cursor: default;
-    opacity: var(--opacity-disabled);
   }
 </style>

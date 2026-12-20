@@ -1,6 +1,7 @@
 <script lang="ts">
   // A project at a glance, in the place of the console (spec 0017): its sessions as cards,
   // its branch and stashes, its latest changes and the earlier sessions that can be taken up.
+  import Button from './Button.svelte';
   import type { Locale, Project, ResumableSession, Session } from './bridge';
   import type { FileConflictsState } from './fileConflicts.svelte';
   import type { Translate } from './i18n';
@@ -74,9 +75,9 @@
   <header>
     <h2>{project.name}</h2>
     {#if project.branch != null}
-      <button
-        type="button"
-        class="branch"
+      <Button
+        pill
+        size="sm"
         title={t('git_log.open', { name: project.name })}
         aria-label={t('git_log.open', { name: project.name })}
         onclick={onGitLog}
@@ -88,22 +89,22 @@
           <path d="M3 4v4M9 5.5c0 2-3 1.5-6 2.5" stroke="currentColor" />
         </svg>
         {project.branch}
-      </button>
+      </Button>
     {/if}
     {#if project.folderMissing}
       <span class="badge">{t('projects.folder_missing')}</span>
     {/if}
     <span class="spacer"></span>
     {#if project.stashes > 0}
-      <button type="button" class="quiet" onclick={onStashes}>
+      <Button onclick={onStashes}>
         {t('stashes.open', { count: `${project.stashes}` })}
-      </button>
+      </Button>
     {/if}
-    <button type="button" class="quiet" onclick={onTimeline}>{t('timeline.open')}</button>
+    <Button onclick={onTimeline}>{t('timeline.open')}</Button>
     {#if !project.folderMissing}
-      <button type="button" class="primary" onclick={onNewSession}>
+      <Button variant="primary" onclick={onNewSession}>
         {t('sessions.new.open')}
-      </button>
+      </Button>
     {/if}
   </header>
   <p class="path">{project.path}</p>
@@ -269,25 +270,6 @@
     flex: 1;
   }
 
-  .branch {
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    padding: var(--space-2) var(--space-8);
-    font-family: var(--font-code);
-    font-size: var(--font-size-sm);
-    color: var(--color-brand-secondary-end);
-    background: none;
-    border: 1px solid
-      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  .branch:hover {
-    background: color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-soft), transparent);
-  }
-
   .badge {
     flex: none;
     padding: 1px var(--space-8);
@@ -295,34 +277,6 @@
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-full);
-  }
-
-  .quiet {
-    height: 28px;
-    padding: 0 var(--space-12);
-    color: var(--color-text-normal);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  .quiet:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-primary);
-  }
-
-  .primary {
-    height: 30px;
-    padding: 0 var(--space-16);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-surface-ink);
-    background: linear-gradient(
-      90deg,
-      var(--color-brand-secondary),
-      var(--color-brand-secondary-end)
-    );
-    border-radius: var(--radius-lg);
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
   }
 
   .path {

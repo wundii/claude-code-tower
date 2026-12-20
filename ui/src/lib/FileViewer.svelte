@@ -3,6 +3,7 @@
   // an editor, or the picture it is. A Markdown file is shown as the document it describes; its
   // source is one click away. Tower only shows files; it never changes them.
   import type { Locale } from './bridge';
+  import Button from './Button.svelte';
   import FileContent from './FileContent.svelte';
   import { FileSearchState } from './fileSearch.svelte';
   import type { FileViewState } from './fileView.svelte';
@@ -70,36 +71,36 @@
 
 <section class="viewer" aria-label={t('file.open', { path })}>
   <header>
-    <button type="button" class="back" bind:this={backButton} onclick={() => file.back()}>
+    <Button bind:element={backButton} onclick={() => file.back()}>
       <svg aria-hidden="true" width="7" height="12" viewBox="0 0 7 12" fill="none">
         <path d="M6 1L1 6l5 5" stroke="currentColor" stroke-width="1.6" />
       </svg>
       {t('console.tool.back')}
-    </button>
+    </Button>
     {#if file.backs.length > 0 || file.forwards.length > 0}
       <div class="places" role="group" aria-label={t('code.jump.places')}>
-        <button
-          type="button"
-          title={t('code.jump.back')}
-          aria-label={t('code.jump.back')}
+        <Button
+          variant="quiet"
+          icon
+          label={t('code.jump.back')}
           disabled={file.backs.length === 0}
           onclick={() => void file.goBack()}
         >
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
             <path d="M12 7H2M6 3L2 7l4 4" stroke="currentColor" stroke-width="1.5" />
           </svg>
-        </button>
-        <button
-          type="button"
-          title={t('code.jump.forward')}
-          aria-label={t('code.jump.forward')}
+        </Button>
+        <Button
+          variant="quiet"
+          icon
+          label={t('code.jump.forward')}
           disabled={file.forwards.length === 0}
           onclick={() => void file.goForward()}
         >
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
             <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" />
           </svg>
-        </button>
+        </Button>
       </div>
     {/if}
     <h2>{name}</h2>
@@ -120,19 +121,13 @@
     {/if}
     {#if origin}
       <div class="actions">
-        <button
-          type="button"
-          onclick={() => void file.savePdfFile(origin.path, origin.index, origin.name)}
-        >
+        <Button onclick={() => void file.savePdfFile(origin.path, origin.index, origin.name)}>
           {t('pdf.save')}
-        </button>
+        </Button>
         {#if !origin.program}
-          <button
-            type="button"
-            onclick={() => void file.openPdfFile(origin.path, origin.index, origin.name)}
-          >
+          <Button onclick={() => void file.openPdfFile(origin.path, origin.index, origin.name)}>
             {t('pdf.file_open')}
-          </button>
+          </Button>
         {/if}
       </div>
     {/if}
@@ -174,41 +169,6 @@
     gap: var(--space-2);
   }
 
-  .places button {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    color: var(--color-editor-text);
-    background: none;
-    border: 1px solid var(--color-editor-line);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .places button:disabled {
-    opacity: var(--opacity-disabled);
-    cursor: default;
-  }
-
-  .back {
-    display: flex;
-    align-items: center;
-    gap: var(--space-8);
-    height: 28px;
-    padding: 0 var(--space-12);
-    color: var(--color-editor-text);
-    background: none;
-    border: 1px solid var(--color-editor-line-number);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .back:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-editor-function);
-  }
-
   .from {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
@@ -224,23 +184,6 @@
 
   .views + .actions {
     margin-left: 0;
-  }
-
-  .actions button {
-    height: 28px;
-    padding: 0 var(--space-12);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-editor-text);
-    background: none;
-    border: 1px solid var(--color-editor-line-number);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .actions button:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-editor-function);
   }
 
   .views {

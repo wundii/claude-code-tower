@@ -3,6 +3,7 @@
   // history to one, a double click goes to its commit.
   import { SvelteSet } from 'svelte/reactivity';
   import { BranchFavoritesState } from './branchFavorites.svelte';
+  import Button from './Button.svelte';
   import type { GitRef } from './bridge';
   import { branchRows, CLOSED_AT_FIRST } from './gitBranches';
   import { type GitLogState } from './gitLog.svelte';
@@ -171,7 +172,7 @@
 </script>
 
 {#snippet star(filled: boolean)}
-  <svg class="star" aria-hidden="true" width="12" height="12" viewBox="0 0 14 14">
+  <svg class="star" class:filled aria-hidden="true" width="12" height="12" viewBox="0 0 14 14">
     <path
       d={ICONS.favorite}
       fill={filled ? 'currentColor' : 'none'}
@@ -205,37 +206,40 @@
       {#if ref.behind > 0}<span class="distance">↓{ref.behind}</span>{/if}
     </button>
     <span class="quick">
-      <button
-        type="button"
-        class:marked={favorites.has(path, ref.id)}
+      <Button
+        variant="quiet"
+        size="sm"
+        icon
+        label="{favoriteText(ref)}: {refName(ref)}"
         title={favoriteText(ref)}
-        aria-label="{favoriteText(ref)}: {refName(ref)}"
         onclick={() => favorites.toggle(path, ref.id)}
       >
         {@render star(favorites.has(path, ref.id))}
-      </button>
+      </Button>
       <!-- In the row only what has something to do; the menu offers both always. -->
       {#if ref.kind === 'local' && ref.upstream != null && ref.behind > 0}
-        <button
-          type="button"
-          title={t('git_log.remote.pull_branch', { branch: ref.name })}
-          aria-label={t('git_log.remote.pull_branch', { branch: ref.name })}
+        <Button
+          variant="quiet"
+          size="sm"
+          icon
+          label={t('git_log.remote.pull_branch', { branch: ref.name })}
           disabled={!canPull(ref)}
           onclick={() => pull(ref)}
         >
           ↓
-        </button>
+        </Button>
       {/if}
       {#if ref.kind === 'local' && hasToPush(ref)}
-        <button
-          type="button"
-          title={t('git_log.remote.push_branch', { branch: ref.name })}
-          aria-label={t('git_log.remote.push_branch', { branch: ref.name })}
+        <Button
+          variant="quiet"
+          size="sm"
+          icon
+          label={t('git_log.remote.push_branch', { branch: ref.name })}
           disabled={!canPush(ref)}
           onclick={() => push(ref)}
         >
           ↑
-        </button>
+        </Button>
       {/if}
     </span>
     <span class="more">
@@ -338,38 +342,10 @@
     opacity: 0;
   }
 
-  .quick button {
-    width: 24px;
-    height: 22px;
-    padding: 0;
-    font: inherit;
-    font-size: var(--font-size-md);
-    color: var(--color-text-normal);
-    background: none;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .quick button:has(.star) {
-    display: grid;
-    place-items: center;
-  }
-
-  .ref .star,
-  .quick .marked {
+  /* A favourite's star is gold, in the row and in the button that takes it away again. */
+  .star.filled {
     flex: none;
     color: var(--color-brand-highlight);
-  }
-
-  .quick button:hover:not(:disabled) {
-    color: var(--color-text-strong);
-    background: var(--color-surface-hover);
-  }
-
-  .quick button:disabled {
-    cursor: not-allowed;
-    opacity: var(--opacity-disabled);
   }
 
   .entry {

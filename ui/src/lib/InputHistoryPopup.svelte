@@ -4,6 +4,7 @@
   // The search field is at its bottom, next to the composer; above it the inputs, the newest
   // lowest. A chosen input goes to `onPick`; Escape or a click next to the popup close it
   // unchanged.
+  import Button from './Button.svelte';
   import { cubicOut } from 'svelte/easing';
   import type { TransitionConfig } from 'svelte/transition';
   import type { Locale } from './bridge';
@@ -125,12 +126,10 @@
   }
 </script>
 
-<button
-  class="trigger"
-  class:open
-  type="button"
-  title={t('console.history.open')}
-  aria-label={t('console.history.open')}
+<Button
+  class={['input-history-trigger', { open }]}
+  icon
+  label={t('console.history.open')}
   aria-haspopup="dialog"
   aria-expanded={open}
   onclick={() => (open ? close() : show())}
@@ -140,7 +139,7 @@
     <path d="M2.6 2.2v2.6h2.6" stroke="currentColor" stroke-width="1.4" />
     <path d="M8 5.2V8l1.9 1.3" stroke="currentColor" stroke-width="1.4" />
   </svg>
-</button>
+</Button>
 
 {#if open}
   <div class="backdrop" role="presentation" onclick={close}></div>
@@ -204,38 +203,11 @@
 {/if}
 
 <style>
-  button {
-    color: var(--color-text-normal);
-    background: none;
-    cursor: pointer;
-  }
-
-  .trigger {
+  /* Above the backdrop, so a click on it closes the popup itself. The button is the first
+     thing this component draws, so there is no element of its own to hang the rule on. */
+  :global(.input-history-trigger.open) {
     position: relative;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 26px;
-    padding: 0;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    transition:
-      color var(--motion-fast) var(--ease),
-      border-color var(--motion-fast) var(--ease),
-      background-color var(--motion-fast) var(--ease);
-  }
-
-  .trigger:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
-  .trigger.open {
-    /* Above the backdrop, so a click on it closes the popup itself. */
     z-index: 3;
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
-    border-color: var(--color-brand-primary);
   }
 
   .backdrop {
@@ -311,7 +283,10 @@
   .entries button {
     flex: none;
     padding: var(--space-8) var(--space-10);
+    color: var(--color-text-normal);
     text-align: left;
+    background: none;
+    cursor: pointer;
     border: 0;
     border-left: 2px solid transparent;
     border-radius: var(--radius-md);

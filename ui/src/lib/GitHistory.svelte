@@ -3,6 +3,7 @@
   // L1 to L8). Only the rows in sight are drawn, so it stays quick however long it is.
   import { untrack } from 'svelte';
   import type { GitLogCommit, Locale, MergeRequestMark } from './bridge';
+  import Button from './Button.svelte';
   import { graphWidth, ROW_HEIGHT } from './gitGraph';
   import GitGraphCell from './GitGraphCell.svelte';
   import { isFiltered, type GitLogState } from './gitLog.svelte';
@@ -148,9 +149,9 @@
     {#if isFiltered(log.filters)}
       <div class="none">
         <p>{t('git_log.none')}</p>
-        <button type="button" class="view-button" onclick={() => void log.resetFilters()}>
+        <Button onclick={() => void log.resetFilters()}>
           {t('git_log.filter.reset')}
-        </button>
+        </Button>
       </div>
     {:else}
       <p class="view-note">{t('git_log.empty')}</p>

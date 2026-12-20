@@ -3,6 +3,7 @@
   // with, what a subagent did, what came back and how it ended, each a step on one line.
   // The commands of a session and the timeline both show a call this way.
   import type { Snippet } from 'svelte';
+  import Button from './Button.svelte';
   import CodeBlock from './CodeBlock.svelte';
   import ToolCallQuestions from './ToolCallQuestions.svelte';
   import type { Locale, ToolCall, ToolField } from './bridge';
@@ -72,11 +73,12 @@
 
 {#snippet fileButton(field: ToolField)}
   {#if onOpenFile && FILE_FIELDS.includes(field.name)}
-    <button
-      type="button"
+    <Button
       class="open-file"
-      aria-label={t('file.open', { path: field.value })}
-      title={t('file.open', { path: field.value })}
+      variant="quiet"
+      size="sm"
+      icon
+      label={t('file.open', { path: field.value })}
       onclick={() => onOpenFile(field.value)}
     >
       <svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12" fill="none">
@@ -87,7 +89,7 @@
         />
         <circle cx="8" cy="6" r="2" stroke="currentColor" stroke-width="1.3" />
       </svg>
-    </button>
+    </Button>
   {/if}
 {/snippet}
 
@@ -308,27 +310,11 @@
     color: var(--color-signal-working);
   }
 
-  .open-file {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 26px;
-    height: 20px;
+  .flow :global(.open-file) {
     margin-left: var(--space-6);
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
   }
 
-  .main .open-file {
+  .main :global(.open-file) {
     margin: var(--space-8) 0 0;
-  }
-
-  .open-file:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
   }
 </style>

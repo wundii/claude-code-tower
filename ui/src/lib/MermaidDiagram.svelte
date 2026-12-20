@@ -3,6 +3,7 @@
   // diagram, switches between the diagram and its code, and copies, saves or opens it large.
   // A high diagram is cut and fades out; "Ganz ansehen" opens it large. Until it is drawn,
   // and if it cannot be, its reason stands there.
+  import Button from './Button.svelte';
   import { tick } from 'svelte';
   import type { TextKey } from './bridge';
   import CodeBlock from './CodeBlock.svelte';
@@ -92,12 +93,10 @@
     </div>
     <span class="grow"></span>
     {#if svg !== null}
-      <button
-        type="button"
-        class="sign"
-        class:copied={actions.copied}
-        title={actions.copied ? t('diagram.copied') : t('diagram.copy')}
-        aria-label={actions.copied ? t('diagram.copied') : t('diagram.copy')}
+      <Button
+        variant="quiet"
+        icon
+        label={actions.copied ? t('diagram.copied') : t('diagram.copy')}
         onclick={() => void actions.copy()}
       >
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -108,27 +107,15 @@
             <path d="M9.5 2.5h-6a1 1 0 0 0-1 1v6" stroke="currentColor" />
           {/if}
         </svg>
-      </button>
+      </Button>
       {#if actions.canSave}
-        <button
-          type="button"
-          class="sign"
-          title={t('diagram.save')}
-          aria-label={t('diagram.save')}
-          onclick={() => void actions.save()}
-        >
+        <Button variant="quiet" icon label={t('diagram.save')} onclick={() => void actions.save()}>
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
             <path d="M7 2v7M4 6l3 3 3-3M2.5 11.5h9" stroke="currentColor" stroke-width="1.5" />
           </svg>
-        </button>
+        </Button>
       {/if}
-      <button
-        type="button"
-        class="sign"
-        title={t('diagram.open')}
-        aria-label={t('diagram.open')}
-        onclick={() => (large = true)}
-      >
+      <Button variant="quiet" icon label={t('diagram.open')} onclick={() => (large = true)}>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
           <path
             d="M8.5 2H12v3.5M5.5 12H2V8.5M12 2L8 6M2 12l4-4"
@@ -136,7 +123,7 @@
             stroke-width="1.5"
           />
         </svg>
-      </button>
+      </Button>
     {/if}
   </div>
 
@@ -158,7 +145,7 @@
       </div>
       {#if cut}
         <div class="fade">
-          <button type="button" onclick={() => (large = true)}>{t('diagram.whole')}</button>
+          <Button pill onclick={() => (large = true)}>{t('diagram.whole')}</Button>
         </div>
       {/if}
     </div>
@@ -240,29 +227,6 @@
     flex: 1;
   }
 
-  .sign {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .sign:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-surface-line-strong);
-  }
-
-  .sign.copied {
-    color: var(--color-feedback-success);
-  }
-
   /* A dotted grid, like a board to draw on. */
   .canvas {
     position: relative;
@@ -303,22 +267,6 @@
     height: 72px;
     padding-bottom: var(--space-12);
     background: linear-gradient(180deg, transparent, var(--color-surface-panel) 80%);
-  }
-
-  .fade button {
-    height: 28px;
-    padding: 0 var(--space-16);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  .fade button:hover {
-    border-color: var(--color-brand-secondary);
   }
 
   .drawing,

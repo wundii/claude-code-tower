@@ -4,6 +4,7 @@
   // how long it still stays.
   import { backOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import { MOTION_MEDIUM, MOTION_SLOW, motionDuration } from './motion';
   import { TOAST_LIFETIME_MS } from './toasts.svelte';
@@ -26,27 +27,25 @@
 
       {#if toast.action}
         {@const action = toast.action}
-        <button
-          class="action"
-          type="button"
+        <Button
           onclick={() => {
             action.run();
             toasts.dismiss(toast.id);
           }}
         >
           {action.label}
-        </button>
+        </Button>
       {/if}
 
-      <button
-        class="close"
-        type="button"
-        title={t('toast.dismiss')}
-        aria-label={t('toast.dismiss')}
+      <Button
+        variant="quiet"
+        size="sm"
+        icon
+        label={t('toast.dismiss')}
         onclick={() => toasts.dismiss(toast.id)}
       >
         ×
-      </button>
+      </Button>
 
       {#if !toast.stays}
         <span class="remaining" aria-hidden="true" style:animation-duration="{TOAST_LIFETIME_MS}ms"
@@ -129,38 +128,5 @@
     flex: 1;
     padding-top: var(--space-2);
     overflow-wrap: anywhere;
-  }
-
-  button {
-    flex: none;
-    color: inherit;
-    background: none;
-    border: none;
-    cursor: pointer;
-  }
-
-  .action {
-    padding: var(--space-4) var(--space-10);
-    font-weight: var(--font-weight-strong);
-    border: 1px solid var(--accent);
-    border-radius: var(--radius-md);
-  }
-
-  .action:hover {
-    background: var(--color-surface-hover);
-  }
-
-  .close {
-    width: 24px;
-    height: 24px;
-    font-size: var(--font-size-lg);
-    line-height: 1;
-    color: var(--color-text-muted);
-    border-radius: var(--radius-md);
-  }
-
-  .close:hover {
-    color: var(--color-text-strong);
-    background: var(--color-surface-hover);
   }
 </style>

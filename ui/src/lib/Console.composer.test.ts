@@ -158,8 +158,8 @@ describe('the composer of the console', () => {
     const { t, sessions } = await show(YOUR_TURN);
     await paste(field(t), [], 'x'.repeat(1500));
     const withPaste = sessions.draft;
-    const remove = document.querySelector<HTMLElement>('.attachments .text .remove');
-    await fireEvent.click(remove!);
+    const remove = screen.getByRole('button', { name: t('console.paste.remove', { number: '1' }) });
+    await fireEvent.click(remove);
     expect(sessions.draft).toBe('');
 
     await fireEvent.keyDown(field(t), { key: 'z', ctrlKey: true });

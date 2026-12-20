@@ -1,6 +1,7 @@
 <script lang="ts">
   // What a push would send, before it goes out (spec 0021, U1 to U3): where to, and each
   // commit with its files on a click.
+  import Button from './Button.svelte';
   import type { Bridge, CommitFile, Locale, PushPreview } from './bridge';
   import DialogFrame from './DialogFrame.svelte';
   import GitLineCounts from './GitLineCounts.svelte';
@@ -106,12 +107,12 @@
   </div>
 
   {#snippet actions()}
-    <button type="button" class="view-button" bind:this={cancelButton} onclick={onClose}>
+    <Button size="lg" bind:element={cancelButton} onclick={onClose}>
       {t('dialog.cancel')}
-    </button>
-    <button type="button" class="view-button push" disabled={preview.behind} onclick={onPush}>
+    </Button>
+    <Button variant="primary" size="lg" disabled={preview.behind} onclick={onPush}>
       {t('git_log.remote.push_yes')}
-    </button>
+    </Button>
   {/snippet}
 </DialogFrame>
 
@@ -210,11 +211,5 @@
     display: flex;
     gap: var(--space-12);
     padding: var(--space-2) 0;
-  }
-
-  .push {
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
-    border-color: var(--color-brand-secondary);
   }
 </style>

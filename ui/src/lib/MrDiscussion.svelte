@@ -5,6 +5,7 @@
   import { withEmoji } from './emoji';
   import AnswerText from './AnswerText.svelte';
   import type { Locale, ReviewDiscussion } from './bridge';
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import { ago } from './inputHistory';
   import MrCommentBox from './MrCommentBox.svelte';
@@ -74,23 +75,21 @@
       />
     {:else}
       <div class="actions">
-        <button type="button" class="view-button" onclick={() => (replying = true)}>
+        <Button onclick={() => (replying = true)}>
           {t('mr.comment.reply')}
-        </button>
+        </Button>
         {#if discussion.resolvable}
-          <button
-            type="button"
-            class="view-button"
+          <Button
             disabled={review.writing}
             onclick={() => void review.resolve(discussion.id, !discussion.resolved)}
           >
             {discussion.resolved ? t('mr.discussion.reopen') : t('mr.discussion.resolve')}
-          </button>
+          </Button>
         {/if}
         {#if discussion.resolved}
-          <button type="button" class="view-button" onclick={() => (opened = false)}>
+          <Button onclick={() => (opened = false)}>
             {t('mr.discussion.fold')}
-          </button>
+          </Button>
         {/if}
       </div>
     {/if}

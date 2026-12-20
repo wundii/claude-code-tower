@@ -1,6 +1,7 @@
 <script lang="ts">
   // A chip that opens a small panel below it, e.g. to choose what a list is narrowed to. A
   // click beside the panel or Escape close it.
+  import Button from './Button.svelte';
   import type { Snippet } from 'svelte';
   import { MOTION_MEDIUM, pop } from './motion';
 
@@ -46,20 +47,20 @@
 </script>
 
 <div class="anchor">
-  <button
-    type="button"
-    class="view-chip"
+  <Button
+    pill
+    size="sm"
     aria-haspopup="dialog"
     aria-expanded={open}
-    aria-pressed={pressed}
-    bind:this={button}
+    {pressed}
+    bind:element={button}
     onclick={toggle}
   >
     {label}
     <svg aria-hidden="true" width="8" height="5" viewBox="0 0 10 6">
       <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" />
     </svg>
-  </button>
+  </Button>
   {#if open}
     <div class="backdrop" role="presentation" onclick={close}></div>
     <div
@@ -80,11 +81,6 @@
   .anchor {
     position: relative;
     flex: none;
-  }
-
-  svg {
-    margin-left: var(--space-4);
-    vertical-align: middle;
   }
 
   .backdrop {

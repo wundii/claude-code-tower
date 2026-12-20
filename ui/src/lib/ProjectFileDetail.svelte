@@ -2,6 +2,7 @@
   // The file picked among all of the project (spec 0028, PI1 to PI4): what it holds, as the
   // viewer shows it, or how it differs from the last commit. Nothing can be discarded here.
   import type { Locale } from './bridge';
+  import Button from './Button.svelte';
   import { diffLines } from './diffLines';
   import FileChange from './FileChange.svelte';
   import FileContent from './FileContent.svelte';
@@ -54,9 +55,9 @@
 {:else}
   <div class="view-bar bar">
     {#if content.origin && !asDiff}
-      <button type="button" class="view-button" onclick={() => content.close()}>
+      <Button onclick={() => content.close()}>
         {t('console.tool.back')}
-      </button>
+      </Button>
     {/if}
     <span class="what" title={path}>{shown.folder}<strong>{shown.name}</strong></span>
     {#if lines}
@@ -87,9 +88,9 @@
         onPick={(value) => (files.showDiff = value === 'diff')}
       />
     {/if}
-    <button type="button" class="view-button" onclick={() => onOpenFile(path, files.projectPath)}>
+    <Button onclick={() => onOpenFile(path, files.projectPath)}>
       {t('files.view')}
-    </button>
+    </Button>
   </div>
   {#if asDiff}
     <div class="view-scroll">

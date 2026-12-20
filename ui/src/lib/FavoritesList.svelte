@@ -5,6 +5,7 @@
   import type { Snippet } from 'svelte';
   import AnswerText from './AnswerText.svelte';
   import type { Favorite, Locale } from './bridge';
+  import Button from './Button.svelte';
   import { firstLine, holds, isSameFavorite, type FavoritesState } from './favorites.svelte';
   import type { Translate } from './i18n';
   import type { DialogSplit } from './dialogLayout.svelte';
@@ -119,25 +120,17 @@
             <span class="what" title={picked.projectPath}>{placeOf(picked)}</span>
           {/if}
           <span class="spacer"></span>
-          <button
-            type="button"
-            class="view-button jump"
-            onclick={() => void favorites.show(picked)}
-          >
+          <Button pill onclick={() => void favorites.show(picked)}>
             {t('favorites.show')}
-          </button>
-          <button type="button" class="view-button" onclick={() => void copy(picked)}>
+          </Button>
+          <Button onclick={() => void copy(picked)}>
             {copied !== null && isSameFavorite(copied, picked)
               ? t('console.code.copied')
               : t('console.code.copy')}
-          </button>
-          <button
-            type="button"
-            class="view-button danger"
-            onclick={() => favorites.askRemove(picked)}
-          >
+          </Button>
+          <Button variant="danger" onclick={() => favorites.askRemove(picked)}>
             {t('favorites.remove')}
-          </button>
+          </Button>
         </div>
         {#key picked}
           <div class="view-scroll">

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The files that lie in a PDF (spec 0026, PA1 to PA7): what they are, and looking at them,
   // saving them or opening them in another program.
+  import Button from './Button.svelte';
   import type { FileView, Locale, PdfFile } from './bridge';
   import { byteSize } from './byteSize';
   import type { FileViewState } from './fileView.svelte';
@@ -62,10 +63,11 @@
           <span class="facts">{factsOf(file)}</span>
         </div>
         <div class="icons">
-          <button
-            type="button"
-            title={t('pdf.file_view')}
-            aria-label={t('pdf.file_view')}
+          <Button
+            variant="quiet"
+            size="sm"
+            icon
+            label={t('pdf.file_view')}
             onclick={() => void shown.viewPdfFile(index)}
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -76,11 +78,12 @@
               />
               <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3" />
             </svg>
-          </button>
-          <button
-            type="button"
-            title={t('pdf.file_save')}
-            aria-label={t('pdf.file_save')}
+          </Button>
+          <Button
+            variant="quiet"
+            size="sm"
+            icon
+            label={t('pdf.file_save')}
             onclick={() => void shown.savePdfFile(pdf.path, index, file.name)}
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -90,12 +93,13 @@
                 stroke-width="1.3"
               />
             </svg>
-          </button>
+          </Button>
           {#if !file.program}
-            <button
-              type="button"
-              title={t('pdf.file_open')}
-              aria-label={t('pdf.file_open')}
+            <Button
+              variant="quiet"
+              size="sm"
+              icon
+              label={t('pdf.file_open')}
               onclick={() => void shown.openPdfFile(pdf.path, index, file.name)}
             >
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -105,7 +109,7 @@
                   stroke-width="1.3"
                 />
               </svg>
-            </button>
+            </Button>
           {/if}
         </div>
       </li>
@@ -115,13 +119,13 @@
     <div class="taken" role="alert">
       <p>{t('pdf.taken', { names: taken.names.join(', ') })}</p>
       <div class="actions">
-        <button type="button" onclick={() => answer('overwrite')}>{t('pdf.overwrite')}</button>
-        <button type="button" onclick={() => answer('skip')}>{t('pdf.skip')}</button>
-        <button type="button" onclick={() => (taken = null)}>{t('pdf.cancel')}</button>
+        <Button onclick={() => answer('overwrite')}>{t('pdf.overwrite')}</Button>
+        <Button onclick={() => answer('skip')}>{t('pdf.skip')}</Button>
+        <Button onclick={() => (taken = null)}>{t('pdf.cancel')}</Button>
       </div>
     </div>
   {:else if pdf.files.length > 1}
-    <button class="all" type="button" onclick={() => void saveAll()}>{t('pdf.save_all')}</button>
+    <Button class="all" onclick={() => void saveAll()}>{t('pdf.save_all')}</Button>
   {/if}
 </aside>
 
@@ -186,19 +190,6 @@
     flex: none;
   }
 
-  .icons > button {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-  }
-
-  .icons > button:hover {
-    background: var(--color-editor-line);
-  }
-
   .ending {
     display: grid;
     flex: none;
@@ -236,26 +227,13 @@
     margin-top: var(--space-8);
   }
 
-  button {
-    padding: var(--space-4) var(--space-8);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-editor-text);
-    background: none;
-    border: 1px solid var(--color-editor-line-number);
-    border-radius: var(--radius-md);
-    cursor: pointer;
+  aside :global(.all),
+  .taken {
+    margin-top: var(--space-12);
   }
 
-  button:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-editor-function);
-  }
-
-  .all,
   .taken {
     flex: none;
-    margin-top: var(--space-12);
   }
 
   .taken p {

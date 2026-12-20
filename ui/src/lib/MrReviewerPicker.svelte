@@ -2,6 +2,7 @@
   // The reviewers of a merge request (spec 0027, A1): those it has, each to be removed, and
   // a search among the members of the project to add more, the user too. Each click is
   // written at once.
+  import Button from './Button.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { ForgeUser } from './bridge';
   import type { Translate } from './i18n';
@@ -65,15 +66,15 @@
         <li>
           <span class="name">{nameOf(reviewer.user)}</span>
           {#if reviewer.approved}<span class="approved">✓ {t('mr.reviewer.approved')}</span>{/if}
-          <button
-            type="button"
-            class="view-button"
+          <Button
+            size="sm"
+            icon
+            label={t('mr.reviewers.remove', { name: nameOf(reviewer.user) })}
             disabled={review.writing}
-            aria-label={t('mr.reviewers.remove', { name: nameOf(reviewer.user) })}
             onclick={() => remove(reviewer.user.user)}
           >
             −
-          </button>
+          </Button>
         </li>
       {:else}
         <li class="none">{t('mr.no_reviewers')}</li>
@@ -85,15 +86,15 @@
       {#each found as member (member.user)}
         <li>
           <span class="name">{nameOf(member)}</span>
-          <button
-            type="button"
-            class="view-button"
+          <Button
+            size="sm"
+            icon
+            label={t('mr.reviewers.add', { name: nameOf(member) })}
             disabled={review.writing}
-            aria-label={t('mr.reviewers.add', { name: nameOf(member) })}
             onclick={() => add(member)}
           >
             +
-          </button>
+          </Button>
         </li>
       {:else}
         <li class="none">{t('mr.reviewers.none_found')}</li>
@@ -102,7 +103,7 @@
   </div>
 
   {#snippet actions()}
-    <button type="button" class="view-button" onclick={onClose}>{t('mr.reviewers.done')}</button>
+    <Button size="lg" onclick={onClose}>{t('mr.reviewers.done')}</Button>
   {/snippet}
 </DialogFrame>
 

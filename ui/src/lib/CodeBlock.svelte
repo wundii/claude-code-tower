@@ -2,6 +2,7 @@
   // A block of source code from an answer, coloured by its language, with a button that
   // copies it.
   import type { Snippet } from 'svelte';
+  import Button from './Button.svelte';
   import type { CodePlace, CodeToken } from './bridge';
   import { fold, highlightedLines, plainLines } from './codeLines';
   import { withTokens } from './codeTokens';
@@ -156,11 +157,11 @@
   {#if !headless}
     <div class="head">
       <span class="language">{language}</span>
-      <button
-        type="button"
-        class:copied
-        title={copied ? t('console.code.copied') : t('console.code.copy')}
-        aria-label={copied ? t('console.code.copied') : t('console.code.copy')}
+      <Button
+        variant="quiet"
+        size="sm"
+        icon
+        label={copied ? t('console.code.copied') : t('console.code.copy')}
         onclick={() => void copy()}
       >
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -171,7 +172,7 @@
             <path d="M9.5 2.5h-6a1 1 0 0 0-1 1v6" stroke="currentColor" />
           {/if}
         </svg>
-      </button>
+      </Button>
     </div>
   {/if}
   {#if children}
@@ -279,32 +280,6 @@
     border-bottom: 1px solid var(--color-surface-line);
     /* Marking the code does not take the head with it. */
     user-select: none;
-  }
-
-  button {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 22px;
-    padding: 0;
-    color: var(--color-text-normal);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition:
-      color var(--motion-fast) var(--ease),
-      border-color var(--motion-fast) var(--ease);
-  }
-
-  button:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
-  button.copied {
-    color: var(--color-feedback-success);
-    border-color: var(--color-feedback-success);
   }
 
   .document {
@@ -421,7 +396,6 @@
   .fold {
     display: block;
     width: 100%;
-    height: auto;
     padding: var(--space-6) var(--space-16);
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
@@ -430,11 +404,11 @@
     background: var(--color-editor-gutter);
     border: none;
     border-top: 1px solid var(--color-surface-line);
-    border-radius: 0;
+    cursor: pointer;
+    transition: color var(--motion-fast) var(--ease);
   }
 
   .fold:hover {
     color: var(--color-editor-text);
-    border-color: var(--color-surface-line);
   }
 </style>

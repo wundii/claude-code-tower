@@ -2,6 +2,7 @@
   // The notice in a conversation that Claude Code compacted it (spec 0003). What Claude Code
   // goes on with is long, so it is folded until the user wants to read it.
   import AnswerText from './AnswerText.svelte';
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
 
   let { summary, t }: { summary?: string | null; t: Translate } = $props();
@@ -12,10 +13,10 @@
 <div class="notice">
   <p role="status">{t('console.notice.compacted')}</p>
   {#if summary}
-    <button type="button" aria-expanded={open} onclick={() => (open = !open)}>
-      <span class="chevron" aria-hidden="true">›</span>
+    <Button class="unfold" variant="quiet" aria-expanded={open} onclick={() => (open = !open)}>
+      <span class="chevron" class:open aria-hidden="true">›</span>
       {t('console.notice.compacted_summary')}
-    </button>
+    </Button>
     {#if open}
       <div class="summary"><AnswerText text={summary} streaming={false} {t} /></div>
     {/if}
@@ -34,28 +35,16 @@
     margin: 0;
   }
 
-  button {
-    display: flex;
-    gap: var(--space-6);
-    align-items: center;
-    padding: 0;
-    margin-top: var(--space-6);
-    font: inherit;
-    color: var(--color-text-normal);
-    cursor: pointer;
-    background: transparent;
-    border: 0;
-  }
-
-  button:hover {
-    color: var(--color-text-strong);
+  /* Drawn back by its own padding, so its words stand under the words above. */
+  .notice :global(.unfold) {
+    margin: var(--space-6) 0 0 calc(-1 * var(--space-12));
   }
 
   .chevron {
     transition: transform var(--motion-fast) var(--ease);
   }
 
-  [aria-expanded='true'] .chevron {
+  .chevron.open {
     transform: rotate(90deg);
   }
 

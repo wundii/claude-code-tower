@@ -5,6 +5,7 @@
   // is over shows the line alone. In the commands of a session the agents stay in sight, all of
   // them, and a click on one unfolds its steps below it.
   import type { Snippet } from 'svelte';
+  import Button from './Button.svelte';
   import type { AgentState, Locale, TextKey, Workflow, WorkflowAgent } from './bridge';
   import type { Translate } from './i18n';
   import {
@@ -119,19 +120,26 @@
         {@render dashes()}
         <span class="status {workflow.status}">{t(STATUS_TEXT[workflow.status])}</span>
       </button>
-      <button
+      <Button
         class="fold"
-        class:folded={!open}
-        type="button"
+        variant="quiet"
+        icon
+        label={open ? t('workflow.collapse') : t('workflow.expand')}
         aria-expanded={open}
-        aria-label={open ? t('workflow.collapse') : t('workflow.expand')}
-        title={open ? t('workflow.collapse') : t('workflow.expand')}
         onclick={() => (folded = open)}
       >
-        <svg aria-hidden="true" width="7" height="12" viewBox="0 0 7 12" fill="none">
+        <svg
+          class="arrow"
+          class:folded={!open}
+          aria-hidden="true"
+          width="7"
+          height="12"
+          viewBox="0 0 7 12"
+          fill="none"
+        >
           <path d="M1 1l5 5-5 5" stroke="currentColor" stroke-width="1.6" />
         </svg>
-      </button>
+      </Button>
     {:else}
       <span class="name">{t('workflow.agents')}</span>
       <span class="summary"></span>
@@ -195,9 +203,9 @@
         {/each}
       {/each}
       {#if hidden > 0}
-        <button class="more" type="button" onclick={() => (everyAgent = true)}>
+        <Button class="more" variant="link" onclick={() => (everyAgent = true)}>
           {t('workflow.more', { count: `${hidden}` })}
-        </button>
+        </Button>
       {/if}
     </div>
   {/if}
@@ -258,25 +266,16 @@
     color: var(--color-text-strong);
   }
 
-  .fold {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 30px;
-    height: 36px;
-    color: var(--color-text-faint);
+  .head :global(.fold) {
+    margin-right: var(--space-4);
   }
 
-  .fold:hover {
-    color: var(--color-text-strong);
-  }
-
-  .fold svg {
+  .arrow {
     transform: rotate(90deg);
     transition: transform var(--motion-fast) var(--ease);
   }
 
-  .fold.folded svg {
+  .arrow.folded {
     transform: none;
   }
 
@@ -506,13 +505,8 @@
     margin: var(--space-2) 0 var(--space-8) var(--space-24);
   }
 
-  .more {
+  .agents :global(.more) {
     align-self: flex-start;
     margin: var(--space-6) var(--space-6) 0;
-    color: var(--color-brand-secondary-end);
-  }
-
-  .more:hover {
-    color: var(--color-text-strong);
   }
 </style>

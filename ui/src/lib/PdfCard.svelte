@@ -3,6 +3,7 @@
   // first pages, what is known about it and the files that lie in it. The room for the pages
   // is there before they are, so the conversation does not jump.
   import { onDestroy } from 'svelte';
+  import Button from './Button.svelte';
   import type { FileView, Locale } from './bridge';
   import { byteSize } from './byteSize';
   import type { Translate } from './i18n';
@@ -100,9 +101,9 @@
 {:else if problem !== null}
   <p class="gone">
     {t('pdf.not_shown', { reason: t(`pdf.reason.${problem}`) })}
-    <button class="open" type="button" onclick={() => openLink(fileAddress(path))}>
+    <Button variant="link" onclick={() => openLink(fileAddress(path))}>
       {t('pdf.open_with')}
-    </button>
+    </Button>
   </p>
 {:else}
   <div class="card" use:whenInSight={() => void load()}>
@@ -133,15 +134,22 @@
       {#if files.length > 0}
         <div class="files">
           {#each files.slice(0, FILES_SHOWN) as file, index (file.name)}
-            <button class="file" type="button" onclick={() => onOpen(path, index)}>
-              <svg aria-hidden="true" width="9" height="11" viewBox="0 0 9 11" fill="none">
+            <Button pill size="sm" onclick={() => onOpen(path, index)}>
+              <svg
+                class="clip"
+                aria-hidden="true"
+                width="9"
+                height="11"
+                viewBox="0 0 9 11"
+                fill="none"
+              >
                 <path
                   d="M7.5 3.2v4.3a3 3 0 0 1-6 0V2.8a2 2 0 0 1 4 0v4.5a1 1 0 0 1-2 0V3.2"
                   stroke="currentColor"
                 />
               </svg>
               {file.name}
-            </button>
+            </Button>
           {/each}
           {#if files.length > FILES_SHOWN}
             <span class="facts">
@@ -150,9 +158,9 @@
           {/if}
         </div>
       {/if}
-      <button class="open" type="button" onclick={() => onOpen(path)}>
+      <Button class="open" variant="link" onclick={() => onOpen(path)}>
         {t('console.picture.open')}
-      </button>
+      </Button>
     </div>
   </div>
 {/if}
@@ -236,36 +244,12 @@
     margin-top: var(--space-4);
   }
 
-  .file {
-    display: inline-flex;
-    gap: var(--space-6);
-    align-items: center;
-    padding: 1px var(--space-8);
-    font-family: var(--font-code);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-normal);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-  }
-
-  .file:hover {
-    border-color: var(--color-brand-secondary);
-  }
-
-  .file svg {
+  .clip {
     color: var(--color-signal-your-turn);
   }
 
-  .open {
+  .about :global(.open) {
     margin-top: auto;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    text-decoration: underline dotted;
-  }
-
-  .open:hover {
-    color: var(--color-text-strong);
   }
 
   .gone {

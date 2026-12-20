@@ -3,6 +3,7 @@
   // (`:ta`) shows the emoji that fit below the field, arrows walk through them, Enter or Tab
   // takes one, Escape closes them. The button in the corner opens all of them with a search.
   // What goes in is the emoji itself, which GitLab and GitHub show as it is.
+  import Button from './Button.svelte';
   import { tick } from 'svelte';
   import { findEmoji, typedShortName, type Emoji } from './emoji';
   import type { Translate } from './i18n';
@@ -137,11 +138,12 @@
     onclick={lookAtCaret}
     onblur={() => (typed = null)}
     onkeydown={onFieldKeydown}></textarea>
-  <button
-    type="button"
+  <Button
     class="smiley"
-    aria-label={t('emoji.pick')}
-    title={t('emoji.pick')}
+    variant="quiet"
+    size="sm"
+    icon
+    label={t('emoji.pick')}
     aria-haspopup="dialog"
     aria-expanded={picking}
     onclick={() => void openPicker()}
@@ -158,7 +160,7 @@
         stroke-linecap="round"
       />
     </svg>
-  </button>
+  </Button>
 
   {#if typed}
     <ul class="popup suggestions" class:upward role="listbox" aria-label={t('emoji.list')}>
@@ -243,26 +245,10 @@
     outline: none;
   }
 
-  .smiley {
+  .field :global(.smiley) {
     position: absolute;
     top: 5px;
     right: 5px;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: none;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .smiley:hover,
-  .smiley[aria-expanded='true'] {
-    color: var(--color-text-strong);
-    background: var(--color-surface-hover);
   }
 
   /* The same panel as the suggestions for a slash in the console. */

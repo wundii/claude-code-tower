@@ -4,6 +4,7 @@
   // templates and the earlier inputs.
   import { tick } from 'svelte';
   import type { Locale, SlashCommand, Template } from './bridge';
+  import Button from './Button.svelte';
   import { insertedAt, pasteLabel, withTemplate, type ComposerState } from './composer.svelte';
   import ComposerAttachments from './ComposerAttachments.svelte';
   import type { Translate } from './i18n';
@@ -221,10 +222,10 @@
       onPick={takeFromHistory}
       onClose={() => field?.focus()}
     />
-    <button type="button" class="leave" onclick={onLeave}>{t('dialog.cancel')}</button>
-    <button type="button" class="save" disabled={empty} onclick={onSave}>
+    <Button class="leave" onclick={onLeave}>{t('dialog.cancel')}</Button>
+    <Button variant="primary" disabled={empty} onclick={onSave}>
       {t('console.save_queued')}
-    </button>
+    </Button>
   </div>
   {#if offer.shown.length > 0}
     <SlashCommandPopup
@@ -334,42 +335,7 @@
     border-top: 1px solid var(--color-surface-line);
   }
 
-  .leave,
-  .save {
-    height: 30px;
-    padding: 0 var(--space-16);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .leave {
+  .toolbar :global(.leave) {
     margin-left: var(--space-4);
-    color: var(--color-text-normal);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-  }
-
-  .leave:hover,
-  .leave:focus-visible {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
-  .save {
-    font-weight: var(--font-weight-bold);
-    color: var(--color-surface-ink);
-    background: linear-gradient(
-      90deg,
-      var(--color-brand-secondary),
-      var(--color-brand-secondary-end)
-    );
-    border: 0;
-  }
-
-  .save:disabled {
-    cursor: not-allowed;
-    opacity: var(--opacity-disabled);
   }
 </style>

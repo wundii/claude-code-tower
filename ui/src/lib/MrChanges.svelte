@@ -3,6 +3,7 @@
   // as a tree with their mark "seen", generated ones folded at the end; on the right the diff
   // of the picked file against the merge base, the reviewed head or the commit's parent, over
   // the whole file, coloured like the file viewer.
+  import Button from './Button.svelte';
   import Checkbox from './Checkbox.svelte';
   import { keptDialogLayout } from './dialogLayout.svelte';
   import type { DraftInReview, LineRef, Locale, ReviewFile } from './bridge';
@@ -290,9 +291,9 @@
             subject: review.commit.subject,
           })}
         </span>
-        <button type="button" class="view-button" onclick={() => void review.showCommit(null)}>
+        <Button onclick={() => void review.showCommit(null)}>
           {t('mr.commit.all')}
-        </button>
+        </Button>
       </li>
     {:else if reviewedHead}
       <li class="compare">
@@ -315,9 +316,9 @@
     {@render tree(written)}
     {#if generated.length > 0}
       <li class="generated">
-        <button
-          type="button"
-          class="toggle"
+        <Button
+          variant="quiet"
+          size="sm"
           aria-expanded={showGenerated}
           onclick={() => (showGenerated = !showGenerated)}
         >
@@ -325,7 +326,7 @@
           {t('mr.changes.generated', {
             count: `${files.filter((file) => file.generated).length}`,
           })}
-        </button>
+        </Button>
       </li>
       {#if showGenerated || review.file?.generated}
         {@render tree(generated)}
@@ -348,14 +349,14 @@
       <span class="spacer"></span>
       {#if review.file && !review.commit && !own}
         {@const shown = review.file}
-        <button
-          type="button"
-          class="view-chip"
-          aria-pressed={shown.seen}
+        <Button
+          pill
+          size="sm"
+          pressed={shown.seen}
           onclick={() => void review.markSeen(shown, !shown.seen)}
         >
           ✓ {t('mr.seen')}
-        </button>
+        </Button>
       {/if}
     </div>
     <div class="tools">
@@ -370,22 +371,17 @@
           if ((value === 'split') !== review.split.on) review.split.toggle();
         }}
       />
-      <button
-        type="button"
-        class="view-chip"
-        aria-pressed={review.ignoreBlanks}
+      <Button
+        pill
+        size="sm"
+        pressed={review.ignoreBlanks}
         onclick={() => void review.toggleBlanks()}
       >
         {t('mr.diff.blanks')}
-      </button>
-      <button
-        type="button"
-        class="view-chip"
-        aria-pressed={review.folded.on}
-        onclick={() => review.folded.toggle()}
-      >
+      </Button>
+      <Button pill size="sm" pressed={review.folded.on} onclick={() => review.folded.toggle()}>
         {t('mr.diff.fold')}
-      </button>
+      </Button>
       <span class="keys">{t('mr.diff.keys')}</span>
     </div>
     <div class="view-scroll diff" bind:this={scroller}>
@@ -394,9 +390,9 @@
           {#if moving}
             <div class="moving" role="status">
               <span>{t('mr.unsent.moving')}</span>
-              <button type="button" class="view-button" onclick={() => (moving = null)}>
+              <Button onclick={() => (moving = null)}>
                 {t('mr.comment.cancel')}
-              </button>
+              </Button>
             </div>
           {/if}
           {#each gone as kept (kept.comment.id)}
@@ -506,20 +502,6 @@
     margin-top: var(--space-10);
     padding-top: var(--space-6);
     border-top: 1px solid var(--color-surface-line);
-  }
-
-  .toggle {
-    padding: var(--space-4) var(--space-8);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .toggle:hover {
-    color: var(--color-text-strong);
   }
 
   .tools {

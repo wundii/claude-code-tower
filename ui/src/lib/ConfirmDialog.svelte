@@ -1,6 +1,7 @@
 <script lang="ts">
   // Asks the user to confirm something that cannot be taken back. Escape and a click next to
   // the dialog cancel. It stands above everything, also above an open dialog (spec 0030, SK1).
+  import Button from './Button.svelte';
   import { keepTabInside, returnFocus } from './dialogFocus';
   import { MOTION_FAST, veil } from './motion';
 
@@ -51,8 +52,10 @@
   >
     <p>{text}</p>
     <div class="answers">
-      <button type="button" bind:this={cancelButton} onclick={onCancel}>{cancelLabel}</button>
-      <button class="confirm" type="button" onclick={onConfirm}>{confirmLabel}</button>
+      <Button variant="quiet" size="lg" bind:element={cancelButton} onclick={onCancel}>
+        {cancelLabel}
+      </Button>
+      <Button variant="danger" size="lg" onclick={onConfirm}>{confirmLabel}</Button>
     </div>
   </div>
 </div>
@@ -95,24 +98,5 @@
     display: flex;
     justify-content: flex-end;
     gap: var(--space-8);
-  }
-
-  button {
-    min-height: 36px;
-    padding: 0 var(--space-16);
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-strong);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-  }
-
-  button:hover {
-    border-color: var(--color-text-muted);
-  }
-
-  button.confirm {
-    border-color: var(--color-feedback-error);
   }
 </style>

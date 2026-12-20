@@ -2,6 +2,7 @@
   // The search bar of the console: a field for the text, which hit of how many is shown, the
   // way to the next and the previous hit, and the lenses that say what of the conversation
   // is searched. The console works out the hits and marks them.
+  import Button from './Button.svelte';
   import type { TextKey } from './bridge';
   import type { Translate } from './i18n';
   import { SEARCH_LENSES, type SearchLens } from './sessionSearch';
@@ -77,44 +78,39 @@
     <span class="count" class:none={total === 0} role="status">
       {search.query.trim() === '' ? '' : count}
     </span>
-    <button
-      type="button"
-      title={t('search.session.previous')}
-      aria-label={t('search.session.previous')}
+    <Button
+      variant="quiet"
+      icon
+      label={t('search.session.previous')}
       disabled={total === 0}
       onclick={() => search.step(-1, total)}
     >
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
         <path d="M2 8l4-4 4 4" stroke="currentColor" stroke-width="1.6" />
       </svg>
-    </button>
-    <button
-      type="button"
-      title={t('search.session.next')}
-      aria-label={t('search.session.next')}
+    </Button>
+    <Button
+      variant="quiet"
+      icon
+      label={t('search.session.next')}
       disabled={total === 0}
       onclick={() => search.step(1, total)}
     >
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
         <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" />
       </svg>
-    </button>
-    <button
-      type="button"
-      title={t('dialog.close')}
-      aria-label={t('dialog.close')}
-      onclick={onClose}
-    >
+    </Button>
+    <Button variant="quiet" icon label={t('dialog.close')} onclick={onClose}>
       <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
         <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" />
       </svg>
-    </button>
+    </Button>
   </div>
   <div class="lenses" role="group" aria-label={t('search.session.lens_label')}>
     {#each SEARCH_LENSES as lens (lens)}
-      <button type="button" aria-pressed={search.lens === lens} onclick={() => search.look(lens)}>
+      <Button pill size="sm" pressed={search.lens === lens} onclick={() => search.look(lens)}>
         {t(LENS_TEXTS[lens])}
-      </button>
+      </Button>
     {/each}
   </div>
 </div>
@@ -187,57 +183,10 @@
     color: var(--color-feedback-error);
   }
 
-  .row button {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .row button:hover:not(:disabled),
-  .row button:focus-visible {
-    color: var(--color-text-strong);
-    border-color: var(--color-surface-line-strong);
-  }
-
-  .row button:disabled {
-    cursor: default;
-    opacity: var(--opacity-disabled);
-  }
-
   .lenses {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-6);
-  }
-
-  .lenses button {
-    height: 24px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  .lenses button:hover {
-    color: var(--color-text-strong);
-  }
-
-  .lenses button[aria-pressed='true'] {
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
-    border-color: var(--color-brand-secondary);
   }
 
   @media (prefers-reduced-motion: reduce) {

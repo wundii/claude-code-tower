@@ -2,6 +2,7 @@
   // Where Tower is signed in at GitLab and GitHub (spec 0027, Z6): per instance as whom and
   // how, signing in anew and out. If Tower cannot sign in by itself, the user pastes a token
   // made on the page Tower opens (Z3).
+  import Button from './Button.svelte';
   import type { ForgeKind, ForgeLogin, LoginWay } from './bridge';
   import { forgeErrorDetails, forgeErrorText } from './forgeErrors';
   import type { ForgeLoginsState } from './forgeLogins.svelte';
@@ -61,23 +62,13 @@
   <SettingRow title={`${host} · ${t(KINDS[login.instance.kind])}`} hint={loginText(login)} {query}>
     <div class="actions">
       {#if login.signedIn}
-        <button
-          class="view-button"
-          type="button"
-          disabled={busy}
-          onclick={() => void forges.signOut(host)}
-        >
+        <Button disabled={busy} onclick={() => void forges.signOut(host)}>
           {t('forges.sign_out')}
-        </button>
+        </Button>
       {/if}
-      <button
-        class="view-button"
-        type="button"
-        disabled={busy}
-        onclick={() => void forges.signIn(host)}
-      >
+      <Button disabled={busy} onclick={() => void forges.signIn(host)}>
         {t(login.signedIn ? 'forges.sign_in_again' : 'forges.sign_in')}
-      </button>
+      </Button>
     </div>
   </SettingRow>
 
@@ -85,9 +76,9 @@
     <div class="ask">
       <p>{t('forges.needs_token')}</p>
       <form onsubmit={(event) => void paste(event, host)}>
-        <button class="view-button" type="button" onclick={() => void forges.openTokenPage(host)}>
+        <Button onclick={() => void forges.openTokenPage(host)}>
           {t('forges.open_page')}
-        </button>
+        </Button>
         <input
           type="password"
           required
@@ -97,7 +88,7 @@
           placeholder={t('forges.token')}
           aria-label={t('forges.token')}
         />
-        <button class="view-button" type="submit" disabled={busy}>{t('forges.sign_in')}</button>
+        <Button variant="primary" type="submit" disabled={busy}>{t('forges.sign_in')}</Button>
       </form>
     </div>
   {/if}
@@ -162,6 +153,7 @@
   form {
     display: flex;
     gap: var(--space-8);
+    align-items: center;
   }
 
   input {

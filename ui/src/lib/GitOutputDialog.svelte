@@ -1,5 +1,6 @@
 <script lang="ts">
   // What Git said when something failed (spec 0021, R1).
+  import Button from './Button.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
 
@@ -14,9 +15,9 @@
   <pre>{output}</pre>
 
   {#snippet actions()}
-    <button type="button" class="view-button" bind:this={closeButton} onclick={onClose}>
+    <Button size="lg" bind:element={closeButton} onclick={onClose}>
       {t('dialog.close')}
-    </button>
+    </Button>
   {/snippet}
 </DialogFrame>
 

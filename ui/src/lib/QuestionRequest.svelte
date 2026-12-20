@@ -2,6 +2,7 @@
   // Questions Claude asks the user (spec 0001, R5 to R8). A question with one answer has
   // buttons, one with several has checkboxes; each also takes the user's own words. Which
   // options are picked is display state until the user answers.
+  import Button from './Button.svelte';
   import Checkbox from './Checkbox.svelte';
   import type { Answer, Question } from './bridge';
   import type { Translate } from './i18n';
@@ -115,9 +116,9 @@
   {/each}
 
   {#if answer.kind === 'open' && !readonly}
-    <button class="submit" type="submit" disabled={!complete}>
+    <Button class="submit" variant="primary" size="lg" type="submit" disabled={!complete}>
       {t('console.question.submit')}
-    </button>
+    </Button>
   {/if}
 </form>
 
@@ -283,25 +284,8 @@
     color: var(--color-text-faint);
   }
 
-  .submit {
+  .questions :global(.submit) {
     align-self: flex-start;
-    min-height: 44px;
-    padding: 0 var(--space-24);
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-surface-ink);
-    background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
-    border: 0;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
-    cursor: pointer;
-  }
-
-  .submit:disabled {
-    cursor: not-allowed;
-    opacity: var(--opacity-disabled);
-    box-shadow: none;
   }
 
   /* A checkbox takes the focus for its whole option. */

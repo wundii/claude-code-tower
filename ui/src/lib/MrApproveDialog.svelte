@@ -2,6 +2,7 @@
   // "Approve …" (spec 0027, A3, A4): a field for a comment and whether it is marked as done
   // at once and whether the draft goes along. An approve always comes from here, never from
   // a single click (ADR 0020).
+  import Button from './Button.svelte';
   import Checkbox from './Checkbox.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import EmojiField from './EmojiField.svelte';
@@ -70,15 +71,10 @@
   </div>
 
   {#snippet actions()}
-    <button type="button" class="view-button" onclick={onClose}>{t('dialog.cancel')}</button>
-    <button
-      type="button"
-      class="view-button approve"
-      disabled={review.writing}
-      onclick={() => void approve()}
-    >
+    <Button size="lg" onclick={onClose}>{t('dialog.cancel')}</Button>
+    <Button variant="primary" size="lg" disabled={review.writing} onclick={() => void approve()}>
       {t('mr.approve_dialog.confirm')}
-    </button>
+    </Button>
   {/snippet}
 </DialogFrame>
 
@@ -102,11 +98,5 @@
     gap: var(--space-8);
     align-items: center;
     color: var(--color-text-normal);
-  }
-
-  .approve:not(:disabled) {
-    color: var(--color-text-strong);
-    border-color: var(--color-feedback-success);
-    background: color-mix(in srgb, var(--color-feedback-success) var(--tint-soft), transparent);
   }
 </style>

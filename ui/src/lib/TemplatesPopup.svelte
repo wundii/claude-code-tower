@@ -3,6 +3,7 @@
   // positioned element around the button, which is the composer. A click on a template hands
   // it to `onPick`; each can be renamed and deleted, and the text of the field can be kept as
   // a new one. Escape or a click next to the popup close it.
+  import Button from './Button.svelte';
   import { cubicOut } from 'svelte/easing';
   import type { TransitionConfig } from 'svelte/transition';
   import type { Template, TemplateError } from './bridge';
@@ -127,12 +128,9 @@
   }
 </script>
 
-<button
-  class="trigger"
-  class:open
-  type="button"
-  title={t('console.templates.open')}
-  aria-label={t('console.templates.open')}
+<Button
+  icon
+  label={t('console.templates.open')}
   aria-haspopup="dialog"
   aria-expanded={open}
   onclick={() => (open ? close() : show())}
@@ -141,7 +139,7 @@
     <path d="M4 2.5h5.5L12 5v8.5H4z" stroke="currentColor" stroke-width="1.4" />
     <path d="M6 7.5h4M6 9.5h4M6 11.5h2.5" stroke="currentColor" stroke-width="1.2" />
   </svg>
-</button>
+</Button>
 
 {#if open}
   <div class="backdrop" role="presentation" onclick={close}></div>
@@ -170,9 +168,9 @@
                 bind:value={renamed}
                 onkeydown={onEnter(rename)}
               />
-              <button type="button" class="plain" onclick={() => void rename()}>
+              <Button size="sm" onclick={() => void rename()}>
                 {t('console.templates.rename_done')}
-              </button>
+              </Button>
             {:else}
               <button
                 type="button"
@@ -184,15 +182,15 @@
                 <span class="text">{template.text}</span>
               </button>
               {#if removing === template.name}
-                <button type="button" class="plain danger" onclick={() => void remove(template)}>
+                <Button variant="danger" size="sm" onclick={() => void remove(template)}>
                   {t('console.templates.remove', { name: template.name })}
-                </button>
+                </Button>
               {:else}
-                <button
-                  type="button"
-                  class="icon"
-                  title={t('console.templates.rename', { name: template.name })}
-                  aria-label={t('console.templates.rename', { name: template.name })}
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  icon
+                  label={t('console.templates.rename', { name: template.name })}
                   onclick={() => startRename(template)}
                 >
                   <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -202,12 +200,12 @@
                       stroke-width="1.2"
                     />
                   </svg>
-                </button>
-                <button
-                  type="button"
-                  class="icon"
-                  title={t('console.templates.remove', { name: template.name })}
-                  aria-label={t('console.templates.remove', { name: template.name })}
+                </Button>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  icon
+                  label={t('console.templates.remove', { name: template.name })}
                   onclick={() => void remove(template)}
                 >
                   <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -217,7 +215,7 @@
                       stroke-width="1.2"
                     />
                   </svg>
-                </button>
+                </Button>
               {/if}
             {/if}
           </li>
@@ -240,54 +238,19 @@
         bind:value={newName}
         onkeydown={onEnter(save)}
       />
-      <button
-        type="button"
-        class="plain"
+      <Button
+        size="lg"
         disabled={!hasText}
         title={hasText ? undefined : t('console.templates.save_hint')}
         onclick={() => void save()}
       >
         {t('console.templates.save')}
-      </button>
+      </Button>
     </div>
   </div>
 {/if}
 
 <style>
-  button {
-    color: var(--color-text-normal);
-    background: none;
-    cursor: pointer;
-  }
-
-  .trigger {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 26px;
-    padding: 0;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    transition:
-      color var(--motion-fast) var(--ease),
-      border-color var(--motion-fast) var(--ease),
-      background-color var(--motion-fast) var(--ease);
-  }
-
-  .trigger:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
-  .trigger.open {
-    /* Above the backdrop, so a click on it closes the popup itself. */
-    z-index: 3;
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
-    border-color: var(--color-brand-primary);
-  }
-
   .backdrop {
     position: fixed;
     inset: 0;
@@ -358,10 +321,13 @@
     gap: var(--space-2);
     min-width: 0;
     padding: var(--space-8) var(--space-10);
+    color: var(--color-text-normal);
     text-align: left;
+    background: none;
     border: 0;
     border-left: 2px solid transparent;
     border-radius: var(--radius-md);
+    cursor: pointer;
     transition: background-color var(--motion-fast) var(--ease);
   }
 
@@ -383,52 +349,6 @@
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    color: var(--color-text-muted);
-    border: 0;
-    border-radius: var(--radius-md);
-  }
-
-  .icon:hover,
-  .icon:focus-visible {
-    color: var(--color-text-strong);
-    background: var(--color-surface-hover);
-  }
-
-  .plain {
-    flex: none;
-    height: 34px;
-    padding: 0 var(--space-12);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-strong);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    transition:
-      color var(--motion-fast) var(--ease),
-      border-color var(--motion-fast) var(--ease);
-  }
-
-  .plain:hover:not(:disabled) {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
-  .plain:disabled {
-    cursor: not-allowed;
-    opacity: var(--opacity-disabled);
-  }
-
-  .danger {
-    color: var(--color-feedback-error);
-    border-color: color-mix(in srgb, var(--color-feedback-error) var(--tint-strong), transparent);
   }
 
   .new {

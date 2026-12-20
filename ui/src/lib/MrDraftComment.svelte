@@ -4,6 +4,7 @@
   // as a comment about the whole merge request.
   import AnswerText from './AnswerText.svelte';
   import type { DraftInReview } from './bridge';
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import MrCommentBox from './MrCommentBox.svelte';
   import type { MrReviewState } from './mrReview.svelte';
@@ -52,40 +53,32 @@
   {:else}
     <AnswerText text={comment.body} {t} emoji />
     <div class="actions">
-      <button type="button" class="view-button" onclick={() => (editing = true)}>
+      <Button onclick={() => (editing = true)}>
         {t('mr.unsent.edit')}
-      </button>
-      <button
-        type="button"
-        class="view-button danger"
+      </Button>
+      <Button
+        variant="danger"
         disabled={review.writing}
         onclick={() => void review.deleteDraft(comment.id)}
       >
         {t('mr.unsent.delete')}
-      </button>
+      </Button>
       {#if kept.gone}
         {#if onMove}
-          <button type="button" class="view-button" onclick={onMove}>
+          <Button onclick={onMove}>
             {t('mr.unsent.move')}
-          </button>
+          </Button>
         {/if}
-        <button
-          type="button"
-          class="view-button"
+        <Button
           disabled={review.writing}
           onclick={() => void review.saveDraft({ ...comment, place: null })}
         >
           {t('mr.unsent.general')}
-        </button>
+        </Button>
       {:else}
-        <button
-          type="button"
-          class="view-button"
-          disabled={review.writing}
-          onclick={() => void review.sendComment(comment)}
-        >
+        <Button disabled={review.writing} onclick={() => void review.sendComment(comment)}>
           {t('mr.comment.send_now')}
-        </button>
+        </Button>
       {/if}
     </div>
   {/if}

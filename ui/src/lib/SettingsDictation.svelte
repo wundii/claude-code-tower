@@ -2,6 +2,7 @@
   // Dictation (spec 0022, E1 to E4): what has to be installed, the key, the speech model,
   // what the recognition runs on, and when the model leaves the memory.
   import type { Release, TextKey } from './bridge';
+  import Button from './Button.svelte';
   import {
     LANGUAGES,
     MODEL_HINTS,
@@ -94,9 +95,9 @@
       <p>{t('dictation.setup.install')}</p>
       <div class="command">
         <code>{command}</code>
-        <button class="view-button" class:copied type="button" onclick={() => void copy(command)}>
+        <Button onclick={() => void copy(command)}>
           {copied ? t('console.code.copied') : t('console.code.copy')}
-        </button>
+        </Button>
       </div>
     </section>
   {/if}
@@ -110,9 +111,9 @@
       {query}
     >
       {#if !dictation.key.usual && !taking}
-        <button class="view-button" type="button" onclick={resetKey}>
+        <Button onclick={resetKey}>
           {t('dictation.setup.key_reset')}
-        </button>
+        </Button>
       {/if}
       <button
         class="view-button key"
@@ -204,33 +205,25 @@
               </span>
             </label>
             {#if loading}
-              <button
-                class="view-button"
-                type="button"
-                onclick={() => void dictation.cancelModel()}
-              >
+              <Button onclick={() => void dictation.cancelModel()}>
                 {t('dialog.cancel')}
-              </button>
+              </Button>
             {:else if choice.there}
-              <button
-                class="view-button"
-                type="button"
+              <Button
                 aria-label={t('dictation.setup.model_remove_label', { name: choice.name })}
                 onclick={() => void dictation.removeModel(choice.model)}
               >
                 {t('dictation.setup.model_remove')}
-              </button>
+              </Button>
             {:else}
-              <button
-                class="view-button"
-                class:primary={!anyModel && choice.chosen}
-                type="button"
+              <Button
+                variant={!anyModel && choice.chosen ? 'primary' : 'default'}
                 aria-label={t('dictation.setup.model_load_label', { name: choice.name })}
                 disabled={dictation.loading !== null}
                 onclick={() => void dictation.loadModel(choice.model)}
               >
                 {t('dictation.setup.model_load')}
-              </button>
+              </Button>
             {/if}
           </div>
           {#if loading}
@@ -317,10 +310,6 @@
     user-select: text;
   }
 
-  .copied {
-    color: var(--color-feedback-success);
-  }
-
   .key {
     font-family: var(--font-code);
   }
@@ -393,13 +382,6 @@
 
   .there {
     color: var(--color-feedback-success);
-  }
-
-  .primary {
-    color: var(--color-surface-ink);
-    font-weight: var(--font-weight-strong);
-    background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
-    border-color: transparent;
   }
 
   .device {

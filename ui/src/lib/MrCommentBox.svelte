@@ -2,6 +2,7 @@
   // The field for a comment in a review (spec 0027, K1 to K4): Markdown, with "Suggestion"
   // for the picked code, into the draft or sent at once. Ctrl+Enter puts it into the draft,
   // Escape gives up.
+  import Button from './Button.svelte';
   import EmojiField from './EmojiField.svelte';
   import type { Translate } from './i18n';
 
@@ -67,41 +68,26 @@
   />
   <div class="actions">
     {#if suggestion !== null}
-      <button type="button" class="view-button" onclick={suggest}>
+      <Button onclick={suggest}>
         {t('mr.comment.suggestion')}
-      </button>
+      </Button>
     {/if}
     <span class="hint">{t('mr.comment.markdown')}</span>
     <span class="spacer"></span>
-    <button type="button" class="view-button" onclick={onCancel}>
+    <Button onclick={onCancel}>
       {t('mr.comment.cancel')}
-    </button>
+    </Button>
     {#if sendOnly || !onDraft}
-      <button
-        type="button"
-        class="view-button main"
-        disabled={empty || writing}
-        onclick={() => onSend(body)}
-      >
+      <Button variant="primary" disabled={empty || writing} onclick={() => onSend(body)}>
         {sendOnly ? t('mr.comment.reply') : t('mr.comment.send_now')}
-      </button>
+      </Button>
     {:else}
-      <button
-        type="button"
-        class="view-button"
-        disabled={empty || writing}
-        onclick={() => onSend(body)}
-      >
+      <Button disabled={empty || writing} onclick={() => onSend(body)}>
         {t('mr.comment.send_now')}
-      </button>
-      <button
-        type="button"
-        class="view-button main"
-        disabled={empty || writing}
-        onclick={() => onDraft(body)}
-      >
+      </Button>
+      <Button variant="primary" disabled={empty || writing} onclick={() => onDraft(body)}>
         {t('mr.comment.to_draft')}
-      </button>
+      </Button>
     {/if}
   </div>
 </div>
@@ -127,11 +113,5 @@
 
   .spacer {
     flex: 1;
-  }
-
-  .main:not(:disabled) {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-primary);
-    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent);
   }
 </style>

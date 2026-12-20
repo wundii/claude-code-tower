@@ -6,6 +6,7 @@
   // commit. One more filter lists all files of the project with what they hold (spec 0028).
   import { tick } from 'svelte';
   import type { FileAction, GitState, Locale, SessionFile, TextKey } from './bridge';
+  import Button from './Button.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
   import FileChange from './FileChange.svelte';
@@ -313,30 +314,27 @@
 <section class="view" aria-label={t('files.open')}>
   <div class="view-tools" role="group" aria-label={t('files.filter.label')}>
     {#each filters as choice (choice.filter)}
-      <button
-        type="button"
-        class="view-chip"
-        aria-pressed={files.filter === choice.filter}
+      <Button
+        pill
+        size="sm"
+        pressed={files.filter === choice.filter}
+        count={choice.filter === 'project' ? undefined : files.countOf(choice.filter)}
         onclick={() => void files.choose(choice.filter)}
       >
-        {t(choice.text, { name: files.branchStart ?? '' })}{#if choice.filter !== 'project'}<span
-            class="count"
-          >
-            {files.countOf(choice.filter)}
-          </span>{/if}
-      </button>
+        {t(choice.text, { name: files.branchStart ?? '' })}
+      </Button>
     {/each}
     {#if ofProject ? files.tree.inRepository : files.ignoredCount > 0}
-      <button
-        type="button"
-        class="view-chip ignored"
-        aria-pressed={files.showIgnored}
+      <Button
+        class="ignored"
+        pill
+        size="sm"
+        pressed={files.showIgnored}
+        count={ofProject ? undefined : files.ignoredCount}
         onclick={() => void files.toggleIgnored()}
       >
-        {t('files.filter.ignored')}{#if !ofProject}<span class="count">
-            {files.ignoredCount}
-          </span>{/if}
-      </button>
+        {t('files.filter.ignored')}
+      </Button>
     {/if}
   </div>
 
@@ -499,22 +497,17 @@
               onPick={(value) => void files.toggleContent(value === 'content')}
             />
           {/if}
-          <button
-            type="button"
-            class="view-button"
-            onclick={() => onOpenFile(selected.path, files.projectPath)}
-          >
+          <Button onclick={() => onOpenFile(selected.path, files.projectPath)}>
             {t('files.view')}
-          </button>
+          </Button>
           {#if selected.discardable && !files.sinceBranch}
-            <button
-              type="button"
-              class="view-button danger"
+            <Button
+              variant="danger"
               disabled={files.atWork}
               onclick={() => files.askDiscard(selected)}
             >
               {t('files.discard.open')}
-            </button>
+            </Button>
           {/if}
         </div>
         {#if selected.alsoChangedBy.length > 0}
@@ -575,7 +568,7 @@
   }
 
   /* Stands apart from the three filters: it adds files instead of choosing among them. */
-  .ignored {
+  .view-tools :global(.ignored) {
     margin-left: auto;
   }
 

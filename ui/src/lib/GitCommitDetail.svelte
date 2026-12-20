@@ -3,6 +3,7 @@
   // or the files that differ over several commits. A picked file shows
   // how it differs there, over the whole log.
   import type { Locale, MergeRequestMark, PipelineState } from './bridge';
+  import Button from './Button.svelte';
   import GitCommitFiles from './GitCommitFiles.svelte';
   import type { GitLogState } from './gitLog.svelte';
   import { requestsByCommit } from './gitMarks';
@@ -129,26 +130,18 @@
                 </span>
               {/if}
               {#if request.ticket?.url}
-                <button
-                  type="button"
-                  class="link"
-                  onclick={() => void openLink(request.ticket!.url!)}
-                >
+                <Button variant="link" onclick={() => void openLink(request.ticket!.url!)}>
                   {ticketKey}
-                </button>
+                </Button>
               {:else if ticketKey}
                 <span>{ticketKey}</span>
               {/if}
               {#if review}<span class="card-review {request.review.kind}">{review}</span>{/if}
             </p>
             {#if onOpenReview}
-              <button
-                type="button"
-                class="view-button"
-                onclick={() => onOpenReview(request.number)}
-              >
+              <Button onclick={() => onOpenReview(request.number)}>
                 {t('mr.card.open')}
-              </button>
+              </Button>
             {/if}
           </div>
         {/each}
@@ -169,17 +162,17 @@
         {/if}
         <p class="id">
           <code>{detail.id}</code>
-          <button type="button" class="link" onclick={() => copyId(detail.id)}>
+          <Button variant="link" onclick={() => copyId(detail.id)}>
             {copied ? t('console.code.copied') : t('git_log.copy_id')}
-          </button>
+          </Button>
         </p>
         {#if detail.parents.length > 0}
           <p class="quiet">
             {t('git_log.detail.parents')}:
             {#each detail.parents as parent (parent)}
-              <button type="button" class="link parent" onclick={() => void log.jump(parent)}>
+              <Button class="parent" variant="link" onclick={() => void log.jump(parent)}>
                 {parent.slice(0, 7)}
-              </button>
+              </Button>
             {/each}
           </p>
         {/if}
@@ -325,22 +318,7 @@
     user-select: text;
   }
 
-  .link {
-    padding: 0;
-    font: inherit;
-    color: var(--color-brand-secondary-end);
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .link:hover {
-    text-decoration: underline;
-  }
-
-  .parent {
+  .quiet :global(.parent) {
     margin-right: var(--space-6);
-    font-family: var(--font-code);
-    font-size: var(--font-size-sm);
   }
 </style>

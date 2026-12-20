@@ -6,6 +6,7 @@
   import { untrack } from 'svelte';
   import { openPage } from './links';
   import type { Step, ToolOutcome } from './bridge';
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import SkillName from './SkillName.svelte';
 
@@ -83,13 +84,7 @@
     </svg>
   </button>
   {#if page && outcome === 'succeeded'}
-    <button
-      class="browse"
-      type="button"
-      title={t('console.tool.browse')}
-      aria-label={t('console.tool.browse')}
-      onclick={() => openPage(page)}
-    >
+    <Button icon label={t('console.tool.browse')} onclick={() => openPage(page)}>
       <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none">
         <circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3" />
         <path
@@ -98,7 +93,7 @@
           stroke-width="1.3"
         />
       </svg>
-    </button>
+    </Button>
   {/if}
 </div>
 
@@ -108,25 +103,6 @@
     gap: var(--space-6);
     width: 100%;
     max-width: var(--conversation-width);
-  }
-
-  .browse {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line);
-    border-radius: var(--radius-md);
-  }
-
-  .browse:hover {
-    color: var(--color-brand-secondary-end);
-    border-color: var(--color-brand-secondary);
   }
 
   .tool {

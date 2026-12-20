@@ -1,6 +1,7 @@
 <script lang="ts">
   // The side bar's content: the projects and the sessions of each. A project can be collapsed
   // to its own row; a click on its name shows its overview (spec 0017).
+  import Button from './Button.svelte';
   import EmptyState from './EmptyState.svelte';
   import PopupMenu, { type MenuItem } from './PopupMenu.svelte';
   import type { Project, Session } from './bridge';
@@ -281,9 +282,14 @@
 {#if projects.list.length === 0}
   <div class="card">
     <EmptyState title={t('projects.empty.title')} hint={t('projects.empty.hint')} />
-    <button class="primary" type="button" onclick={() => projects.addFromDialog()}>
+    <Button
+      class="add-project"
+      variant="primary"
+      size="lg"
+      onclick={() => projects.addFromDialog()}
+    >
       {t('projects.add')}
-    </button>
+    </Button>
   </div>
 {:else}
   <div class="list" bind:this={list}>
@@ -309,16 +315,23 @@
             {@const foldLabel = t(isCollapsed ? 'projects.expand' : 'projects.collapse', {
               name: project.name,
             })}
-            <button
-              class="fold"
-              class:open={!isCollapsed}
-              type="button"
+            <Button
+              variant="quiet"
+              size="sm"
+              icon
+              label={foldLabel}
               aria-expanded={!isCollapsed}
-              aria-label={foldLabel}
-              title={foldLabel}
               onclick={() => collapsed.toggle(project.path)}
             >
-              <svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none">
+              <svg
+                class="arrow"
+                class:open={!isCollapsed}
+                aria-hidden="true"
+                width="10"
+                height="10"
+                viewBox="0 0 10 10"
+                fill="none"
+              >
                 <path
                   d="M3.5 1.5 7 5 3.5 8.5"
                   stroke="currentColor"
@@ -327,7 +340,7 @@
                   stroke-linejoin="round"
                 />
               </svg>
-            </button>
+            </Button>
           {:else}
             <!-- Without sessions, or while a filter shows what it finds, there is nothing to
                  collapse; the name stays in line. -->
@@ -378,11 +391,12 @@
           </button>
           {#if !project.folderMissing}
             {@const addLabel = t('projects.new_session', { name: project.name })}
-            <button
+            <Button
               class="add"
-              type="button"
-              aria-label={addLabel}
-              title={addLabel}
+              variant="quiet"
+              size="sm"
+              icon
+              label={addLabel}
               onclick={() => onNewSession(project)}
             >
               <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -393,7 +407,7 @@
                   stroke-linecap="round"
                 />
               </svg>
-            </button>
+            </Button>
           {/if}
           <PopupMenu
             label={t('projects.menu', { name: project.name })}
@@ -509,20 +523,8 @@
     border-radius: var(--radius-lg);
   }
 
-  .primary {
+  .card :global(.add-project) {
     align-self: flex-start;
-    min-height: 36px;
-    padding: 0 var(--space-16);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-surface-ink);
-    background: linear-gradient(
-      90deg,
-      var(--color-brand-secondary),
-      var(--color-brand-secondary-end)
-    );
-    border-radius: var(--radius-lg);
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
   }
 
   .list {
@@ -568,53 +570,29 @@
     border-radius: var(--radius-md);
   }
 
-  /* The arrow that collapses a project. It points down while the sessions show. */
+  /* Where the arrow that collapses a project would stand: the name stays in line. */
   .fold {
     flex: none;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    width: 18px;
-    height: 22px;
-    color: var(--color-text-faint);
-    border-radius: var(--radius-sm);
+    width: 24px;
   }
 
-  button.fold:hover {
-    color: var(--color-text-strong);
-    background: var(--color-surface-hover);
-  }
-
-  .fold svg {
+  /* The arrow points down while the sessions show. */
+  .arrow {
     transition: transform var(--motion-fast) var(--ease);
   }
 
-  .fold.open svg {
+  .arrow.open {
     transform: rotate(90deg);
   }
 
   /* A new session in this project. Quiet until the row is pointed at. */
-  .add {
-    flex: none;
-    display: grid;
-    place-items: center;
-    padding: 0;
-    width: 22px;
-    height: 22px;
-    color: var(--color-text-muted);
-    border-radius: var(--radius-md);
+  .row :global(.add) {
     opacity: 0;
-    transition: opacity var(--motion-fast) var(--ease);
   }
 
-  .row:hover .add,
-  .add:focus-visible {
+  .row:hover :global(.add),
+  .row :global(.add:focus-visible) {
     opacity: 1;
-  }
-
-  .add:hover {
-    color: var(--color-text-strong);
-    background: var(--color-surface-hover);
   }
 
   .project {

@@ -2,6 +2,7 @@
   // One tool call in full, as the detail of the commands of a session: everything Claude
   // handed to the tool and what came back. From here the user steps to the calls before and
   // after; Escape leads back to the conversation.
+  import Button from './Button.svelte';
   import ToolCallFlow from './ToolCallFlow.svelte';
   import WorkflowPanel from './WorkflowPanel.svelte';
   import type { Locale, Step, ToolCall, WorkflowAgent } from './bridge';
@@ -168,14 +169,10 @@
         <span class="outcome {workflow.status}">{t(STATUS_TEXT[workflow.status])}</span>
         {#if workflow.status === 'running' && workflow.taskId}
           {@const workflowTask = workflow.taskId}
-          <button
-            class="stop-task"
-            type="button"
-            onclick={() => void sessions.stopTask(workflowTask)}
-          >
+          <Button variant="danger" onclick={() => void sessions.stopTask(workflowTask)}>
             <span class="square" aria-hidden="true"></span>
             {t('workflow.stop')}
-          </button>
+          </Button>
         {/if}
       {:else if outcome === 'running'}
         <span class="outcome running">{t('console.tool.running')}</span>
@@ -183,40 +180,38 @@
         <span class="outcome failed">{t('console.tool.failed')}</span>
       {/if}
       {#if task}
-        <button class="stop-task" type="button" onclick={() => void sessions.stopTask(task)}>
+        <Button variant="danger" onclick={() => void sessions.stopTask(task)}>
           <span class="square" aria-hidden="true"></span>
           {t('console.tool.stop_task')}
-        </button>
+        </Button>
       {/if}
     {/if}
 
     <span class="position">
       {t('console.tool.position', { position: `${position + 1}`, count: `${ids.length}` })}
     </span>
-    <button
-      class="step"
-      type="button"
-      title={t('console.tool.previous')}
-      aria-label={t('console.tool.previous')}
+    <Button
+      variant="quiet"
+      icon
+      label={t('console.tool.previous')}
       disabled={position <= 0}
       onclick={() => sessions.stepToolCall(-1)}
     >
       <svg aria-hidden="true" width="12" height="7" viewBox="0 0 12 7" fill="none">
         <path d="M1 6l5-5 5 5" stroke="currentColor" stroke-width="1.6" />
       </svg>
-    </button>
-    <button
-      class="step"
-      type="button"
-      title={t('console.tool.next')}
-      aria-label={t('console.tool.next')}
+    </Button>
+    <Button
+      variant="quiet"
+      icon
+      label={t('console.tool.next')}
       disabled={position >= ids.length - 1}
       onclick={() => sessions.stepToolCall(1)}
     >
       <svg aria-hidden="true" width="12" height="7" viewBox="0 0 12 7" fill="none">
         <path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" />
       </svg>
-    </button>
+    </Button>
   </header>
   {#if workflow}
     <!-- What the workflow has done so far, in numbers (WB2). -->
@@ -356,52 +351,11 @@
     border-bottom: 1px solid var(--color-surface-line);
   }
 
-  button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-8);
-    height: 28px;
-    color: var(--color-text-normal);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  button:hover:not(:disabled) {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
-  button:disabled {
-    cursor: not-allowed;
-    opacity: var(--opacity-disabled);
-  }
-
-  .back {
-    padding: 0 var(--space-12) 0 var(--space-10);
-  }
-
-  .stop-task {
-    flex: none;
-    padding: 0 var(--space-12);
-    white-space: nowrap;
-    font-size: var(--font-size-sm);
-    color: var(--color-feedback-error);
-    border-color: color-mix(in srgb, var(--color-feedback-error) var(--tint-strong), transparent);
-  }
-
-  .stop-task .square {
+  .square {
     width: 8px;
     height: 8px;
     background: currentColor;
     border-radius: var(--radius-xs);
-  }
-
-  .step {
-    width: 30px;
-    padding: 0;
   }
 
   .workflow-name {

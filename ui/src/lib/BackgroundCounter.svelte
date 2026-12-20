@@ -1,6 +1,7 @@
 <script lang="ts">
   // The work beside the turn as one button with a count per kind, and above it on a click a
   // list of every piece with how far it is, how long it runs and a way to stop it (spec 0033).
+  import Button from './Button.svelte';
   import type { BackgroundTask, Entry, Locale } from './bridge';
   import type { Translate } from './i18n';
   import { MOTION_FAST, pop } from './motion';
@@ -176,15 +177,15 @@
                   ? t('workflow.tokens', { count: tokenText(tokens, locale) })
                   : clockText(seconds - since(task))}
               </span>
-              <button
-                type="button"
-                class="stop-task"
-                aria-label={t('background.stop', { description: task.description })}
-                title={t('background.stop', { description: task.description })}
+              <Button
+                variant="quiet"
+                size="sm"
+                icon
+                label={t('background.stop', { description: task.description })}
                 onclick={() => onStop(task.id)}
               >
                 <span class="square" aria-hidden="true"></span>
-              </button>
+              </Button>
             </li>
           {/each}
         </ul>
@@ -349,7 +350,7 @@
 
   .task {
     display: grid;
-    grid-template-columns: 8px minmax(0, 200px) minmax(0, 1fr) 54px 20px;
+    grid-template-columns: 8px minmax(0, 200px) minmax(0, 1fr) 54px 24px;
     gap: var(--space-10);
     align-items: center;
     min-height: 28px;
@@ -457,30 +458,7 @@
   }
 
   /* Stops this one piece of work; the turn goes on. */
-  .stop-task {
-    display: inline-grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    color: var(--color-text-faint);
-    background: none;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition:
-      color var(--motion-fast) var(--ease),
-      background var(--motion-fast) var(--ease);
-  }
-
-  .stop-task:hover,
-  .stop-task:focus-visible {
-    color: var(--color-feedback-error);
-    background: color-mix(in srgb, var(--color-feedback-error) var(--tint-soft), transparent);
-    outline: none;
-  }
-
-  .stop-task .square {
+  .square {
     width: 8px;
     height: 8px;
     background: currentColor;

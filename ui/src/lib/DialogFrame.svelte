@@ -3,6 +3,7 @@
   // with Tower's line of colours at its left edge, where it can be dragged wider. It takes
   // care of the window behind it, of Escape and of the keyboard.
   import type { Snippet } from 'svelte';
+  import Button from './Button.svelte';
   import { keepTabInside, returnFocus } from './dialogFocus';
   import {
     DIALOG_FREE,
@@ -124,12 +125,11 @@
       <h2 {title}>{title}</h2>
       <div class="head">{@render head?.()}</div>
       {#if growsWhole}
-        <button
-          type="button"
-          class="sign"
-          title={t('dialog.whole')}
-          aria-label={t('dialog.whole')}
-          aria-pressed={whole}
+        <Button
+          variant="quiet"
+          icon
+          label={t('dialog.whole')}
+          pressed={whole}
           onclick={() => (whole = !whole)}
         >
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -139,19 +139,13 @@
               stroke-width="1.5"
             />
           </svg>
-        </button>
+        </Button>
       {/if}
-      <button
-        type="button"
-        class="sign"
-        title={t('dialog.close')}
-        aria-label={t('dialog.close')}
-        onclick={onClose}
-      >
+      <Button variant="quiet" icon label={t('dialog.close')} onclick={onClose}>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
           <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" />
         </svg>
-      </button>
+      </Button>
     </header>
 
     <div class="content">{@render children()}</div>
@@ -243,25 +237,6 @@
     display: flex;
     gap: var(--space-8);
     align-items: center;
-  }
-
-  .sign {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-  }
-
-  .sign:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-surface-line-strong);
   }
 
   .content {

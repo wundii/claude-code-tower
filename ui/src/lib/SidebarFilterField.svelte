@@ -1,5 +1,6 @@
 <script lang="ts">
   // The field that narrows the side bar to what fits a text (spec 0017, S1).
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
 
   let {
@@ -58,17 +59,18 @@
     onkeydown={onKeydown}
   />
   {#if query !== ''}
-    <button
-      type="button"
-      aria-label={t('sidebar.filter.clear')}
-      title={t('sidebar.filter.clear')}
+    <Button
+      variant="quiet"
+      size="sm"
+      icon
+      label={t('sidebar.filter.clear')}
       onclick={() => {
         query = '';
         field?.focus();
       }}
     >
       ×
-    </button>
+    </Button>
   {/if}
 </div>
 
@@ -103,24 +105,5 @@
     background: none;
     border: 0;
     outline: none;
-  }
-
-  button {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    padding: 0;
-    font-size: var(--font-size-lg);
-    line-height: 1;
-    color: var(--color-text-muted);
-    background: none;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  button:hover {
-    color: var(--color-text-strong);
-    background: var(--color-surface-hover);
   }
 </style>

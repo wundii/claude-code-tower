@@ -2,6 +2,7 @@
   // The pictures below the line of a tool call (spec 0003, BW1 to BW10): one as a card, with
   // the version before beside it if there is one, several as a strip. The room for a picture
   // is there before the picture is, so the conversation does not jump when it comes.
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import { whenInSight } from './inSight';
   import type { PictureCall } from './picturesBelow';
@@ -95,9 +96,9 @@
             {shown?.format ?? ''}
           {/if}
         </span>
-        <button class="open" type="button" onclick={() => onOpen(single.path)}>
+        <Button variant="link" onclick={() => onOpen(single.path)}>
           {t('console.picture.open')}
-        </button>
+        </Button>
       </div>
     </div>
   {/if}
@@ -240,15 +241,6 @@
     font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     border-top: 1px solid var(--color-surface-line);
-  }
-
-  .open {
-    color: var(--color-text-muted);
-    text-decoration: underline dotted;
-  }
-
-  .open:hover {
-    color: var(--color-text-strong);
   }
 
   .strip {

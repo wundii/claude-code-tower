@@ -2,6 +2,7 @@
   // The Git log of a project, in place of the console (spec 0021): its branches on the left,
   // the history in the middle, what is picked in it on the right.
   import type { Locale, MergeRequestMark } from './bridge';
+  import Button from './Button.svelte';
   import GitBranchTree from './GitBranchTree.svelte';
   import GitCommitDetail from './GitCommitDetail.svelte';
   import GitDiff from './GitDiff.svelte';
@@ -85,23 +86,18 @@
 <section class="log" aria-label={t('git_log.title')}>
   <!-- What lies under an open diff is out of reach. -->
   <header inert={log.open !== null}>
-    <button type="button" class="back" bind:this={backButton} onclick={() => log.close()}>
+    <Button bind:element={backButton} onclick={() => log.close()}>
       <svg aria-hidden="true" width="7" height="12" viewBox="0 0 7 12" fill="none">
         <path d="M6 1L1 6l5 5" stroke="currentColor" stroke-width="1.6" />
       </svg>
       {t('console.tool.back')}
-    </button>
+    </Button>
     <h2>{t('git_log.title')}</h2>
     <span class="project">{log.project?.name}</span>
     {#if narrow && log.refs !== null}
-      <button
-        type="button"
-        class="view-chip"
-        aria-pressed={treeWanted}
-        onclick={() => (treeWanted = !treeWanted)}
-      >
+      <Button pill size="sm" pressed={treeWanted} onclick={() => (treeWanted = !treeWanted)}>
         {t('git_log.tree.label')}
-      </button>
+      </Button>
     {/if}
     {#if log.refs !== null}<GitRemoteBar {log} {remote} {locale} {t} />{/if}
   </header>
@@ -193,24 +189,6 @@
     padding: 0 var(--space-16);
     background: var(--color-surface-panel);
     border-bottom: 1px solid var(--color-surface-line);
-  }
-
-  .back {
-    display: flex;
-    gap: var(--space-8);
-    align-items: center;
-    height: 28px;
-    padding: 0 var(--space-12);
-    color: var(--color-text-normal);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .back:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-primary);
   }
 
   h2 {

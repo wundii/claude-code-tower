@@ -2,6 +2,7 @@
   // What a session or the sessions of a project changed: files, branches, commits, pushes and
   // stashes, the oldest at the top. It opens at the newest.
   import type { Locale, TextKey, TimelineEntry } from './bridge';
+  import Button from './Button.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
   import type { TimelineState } from './timeline.svelte';
@@ -116,15 +117,14 @@
     <div class="filters" role="group" aria-label={t('timeline.filter_label')}>
       {#each TIMELINE_FILTERS as kind (kind)}
         {#if kind === 'all' || counts[kind] > 0}
-          <button
-            type="button"
-            class:failed-filter={kind === 'failed'}
-            aria-pressed={filter === kind}
+          <Button
+            pill
+            pressed={filter === kind}
+            count={counts[kind]}
             onclick={() => (filter = kind)}
           >
             {t(FILTER_TEXTS[kind])}
-            <span class="count">{counts[kind]}</span>
-          </button>
+          </Button>
         {/if}
       {/each}
       <span class="shown" role="status">
@@ -184,11 +184,11 @@
                   <span class="mark">{t('console.tool.failed')}</span>
                 {:else if event.kind === 'fileCreated' || event.kind === 'fileChanged'}
                   <span class="actions">
-                    <button
-                      type="button"
-                      class="open"
-                      title={t('file.open', { path: event.subject })}
-                      aria-label={t('file.open', { path: event.subject })}
+                    <Button
+                      variant="quiet"
+                      size="sm"
+                      icon
+                      label={t('file.open', { path: event.subject })}
                       onclick={() => onOpenFile(event.subject, entry.projectPath)}
                     >
                       <svg
@@ -204,7 +204,7 @@
                         />
                         <circle cx="7" cy="7" r="1.6" stroke="currentColor" />
                       </svg>
-                    </button>
+                    </Button>
                   </span>
                 {/if}
               </div>
@@ -374,24 +374,6 @@
     gap: var(--space-2);
   }
 
-  .open {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 24px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .open:hover {
-    color: var(--color-text-strong);
-    border-color: var(--tone);
-  }
-
   .by {
     display: flex;
     gap: var(--space-8);
@@ -419,42 +401,6 @@
     gap: var(--space-6);
     align-items: center;
     padding: var(--space-12) var(--space-16) var(--space-8) var(--space-20);
-  }
-
-  .filters button {
-    display: inline-flex;
-    gap: var(--space-6);
-    align-items: center;
-    height: 26px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  .filters button:hover {
-    color: var(--color-text-strong);
-  }
-
-  .filters button[aria-pressed='true'] {
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
-    border-color: var(--color-brand-secondary);
-  }
-
-  .filters .failed-filter[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--color-feedback-error) var(--tint-soft), transparent);
-    border-color: var(--color-feedback-error);
-  }
-
-  .count {
-    font-family: var(--font-code);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-faint);
   }
 
   .shown {

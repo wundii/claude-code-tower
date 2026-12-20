@@ -3,6 +3,7 @@
   // with a button to take it away again, and the large texts that were pasted, each to look
   // at and to take away. Below them the reason if an image could not be added. Nothing is
   // drawn while there is none of that.
+  import Button from './Button.svelte';
   import type { Locale } from './bridge';
   import { problemText, type ComposerState } from './composer.svelte';
   import type { Translate } from './i18n';
@@ -55,15 +56,15 @@
           <li class="image">
             <img src={image.url} alt="" />
             <span>{t('console.attachment.image', { number })}</span>
-            <button
-              type="button"
-              class="remove"
-              title={t('console.attachment.remove', { number })}
-              aria-label={t('console.attachment.remove', { number })}
+            <Button
+              variant="quiet"
+              size="sm"
+              icon
+              label={t('console.attachment.remove', { number })}
               onclick={() => composer.remove(sessionId, image.id)}
             >
               {@render cross()}
-            </button>
+            </Button>
           </li>
         {/each}
         {#each pastes as paste (paste.number)}
@@ -83,15 +84,15 @@
               </svg>
               {t('console.paste.chip', { number })}
             </button>
-            <button
-              type="button"
-              class="remove"
-              title={t('console.paste.remove', { number })}
-              aria-label={t('console.paste.remove', { number })}
+            <Button
+              variant="quiet"
+              size="sm"
+              icon
+              label={t('console.paste.remove', { number })}
               onclick={() => removePaste(paste)}
             >
               {@render cross()}
-            </button>
+            </Button>
           </li>
         {/each}
       </ul>
@@ -102,15 +103,15 @@
     {#if problem !== null}
       <p class="problem" role="alert">
         <span>{problemText(t, locale, problem)}</span>
-        <button
-          type="button"
-          class="remove"
-          title={t('console.attachment.dismiss')}
-          aria-label={t('console.attachment.dismiss')}
+        <Button
+          variant="quiet"
+          size="sm"
+          icon
+          label={t('console.attachment.dismiss')}
           onclick={() => (composer.problem = null)}
         >
           {@render cross()}
-        </button>
+        </Button>
       </p>
     {/if}
   </div>
@@ -158,17 +159,6 @@
     border-radius: var(--radius-md);
   }
 
-  button {
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 0;
-    cursor: pointer;
-    transition:
-      color var(--motion-fast) var(--ease),
-      background var(--motion-fast) var(--ease);
-  }
-
   .look {
     display: inline-flex;
     gap: var(--space-6);
@@ -177,27 +167,16 @@
     padding: 0 var(--space-4) 0 var(--space-8);
     font-size: var(--font-size-sm);
     color: var(--color-text-normal);
+    background: none;
+    border: 0;
     border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: color var(--motion-fast) var(--ease);
   }
 
   .look:hover,
   .look:focus-visible {
     color: var(--color-text-strong);
-  }
-
-  .remove {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: var(--radius-full);
-  }
-
-  .remove:hover,
-  .remove:focus-visible {
-    color: var(--color-feedback-error);
-    background: color-mix(in srgb, var(--color-feedback-error) var(--tint-soft), transparent);
   }
 
   pre {

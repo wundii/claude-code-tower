@@ -2,6 +2,7 @@
   // The sources of a session as one of its views (spec 0029): on the left what it searched,
   // fetched, downloaded and made of that, on the right the picked entry with where it came from
   // and what became of it. Nothing can be deleted from here.
+  import Button from './Button.svelte';
   import { byteSize } from './byteSize';
   import type { FilePlace, Locale, OriginLink, PageAnswer, Subagent, TextKey } from './bridge';
   import CodeBlock from './CodeBlock.svelte';
@@ -228,15 +229,15 @@
 {/snippet}
 
 {#snippet fileButtons(path: string)}
-  <button type="button" class="view-button" onclick={() => onOpenFile(path)}>
+  <Button onclick={() => onOpenFile(path)}>
     {t('files.view')}
-  </button>
-  <button type="button" class="view-button" onclick={() => void sources.openFolder(path)}>
+  </Button>
+  <Button onclick={() => void sources.openFolder(path)}>
     {t('sources.folder')}
-  </button>
-  <button type="button" class="view-button" onclick={() => void sources.save(path)}>
+  </Button>
+  <Button onclick={() => void sources.save(path)}>
     {t('sources.save')}
-  </button>
+  </Button>
 {/snippet}
 
 <section class="view" aria-label={t('sources.open')}>
@@ -251,14 +252,15 @@
         aria-label={t('sources.search')}
       />
       {#each SOURCE_FILTERS as filter (filter)}
-        <button
-          type="button"
-          class="view-chip"
-          aria-pressed={sources.filter === filter}
+        <Button
+          pill
+          size="sm"
+          pressed={sources.filter === filter}
+          count={sources.countOf(filter)}
           onclick={() => (sources.filter = filter)}
         >
-          {t(FILTER_TEXTS[filter])}<span class="count">{sources.countOf(filter)}</span>
-        </button>
+          {t(FILTER_TEXTS[filter])}
+        </Button>
       {/each}
       <span class="keeps">{t('sources.keeps')}</span>
     </div>
@@ -323,9 +325,9 @@
             <span class="what" title={nameOf(selected)}><strong>{nameOf(selected)}</strong></span>
             <span class="spacer"></span>
             {#if toolId}
-              <button type="button" class="view-button jump" onclick={() => onShowCommand(toolId)}>
+              <Button pill onclick={() => onShowCommand(toolId)}>
                 {t('views.show_command')}
-              </button>
+              </Button>
             {/if}
           </div>
 
@@ -334,9 +336,9 @@
               <div class="actions">
                 {#if selected.group === 'pages'}
                   {@const url = selected.page.url}
-                  <button type="button" class="view-button" onclick={() => openLink(url)}>
+                  <Button onclick={() => openLink(url)}>
                     {t('sources.browser')}
-                  </button>
+                  </Button>
                 {:else if previewPath !== null}
                   {@render fileButtons(previewPath)}
                 {/if}
@@ -369,9 +371,9 @@
                       </button>
                       <span class="about">{domain(hit.url)}</span>
                       {#if page}
-                        <button type="button" class="chip" onclick={() => sources.pick(page)}>
+                        <Button pill size="sm" onclick={() => sources.pick(page)}>
                           {t('sources.mark.fetched')}
-                        </button>
+                        </Button>
                       {/if}
                     </li>
                   {/each}
@@ -386,9 +388,9 @@
                     <dt>{t('sources.detail.put_aside')}</dt>
                     <dd class="path">
                       {saved}
-                      <button type="button" class="chip" onclick={() => onOpenFile(saved)}>
+                      <Button pill size="sm" onclick={() => onOpenFile(saved)}>
                         {t('files.view')}
-                      </button>
+                      </Button>
                     </dd>
                   {/if}
                 </dl>
@@ -406,9 +408,9 @@
                         <dd>{fetch.answer ? answerText(fetch.answer) : '–'}</dd>
                       {/if}
                     </dl>
-                    <button
-                      type="button"
+                    <Button
                       class="unfold"
+                      variant="quiet"
                       aria-expanded={unfolded === fetch.toolId}
                       onclick={() => void unfold(fetch.toolId)}
                     >
@@ -423,7 +425,7 @@
                         <path d="M2 1l3.5 3L2 7" stroke="currentColor" stroke-width="1.4" />
                       </svg>
                       {t('sources.received')}
-                    </button>
+                    </Button>
                     {#if unfolded === fetch.toolId && received !== null}
                       <CodeBlock code={received} language="" wrapped foldAt={PREVIEW_LINES} {t} />
                     {/if}
@@ -730,23 +732,6 @@
     text-decoration: underline;
   }
 
-  .chip {
-    flex: none;
-    padding: 0 var(--space-8);
-    font: inherit;
-    font-size: var(--font-size-xs);
-    color: var(--color-text-normal);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  .chip:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
   .fetch {
     padding: var(--space-12) 0;
     border-top: 1px solid var(--color-surface-line);
@@ -756,27 +741,11 @@
     margin-bottom: var(--space-8);
   }
 
-  .unfold {
-    display: flex;
-    gap: var(--space-8);
-    align-items: center;
-    padding: var(--space-2) 0;
-    font: inherit;
-    color: var(--color-text-muted);
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .unfold:hover {
-    color: var(--color-text-strong);
-  }
-
   .chevron {
     transition: transform var(--motion-fast) var(--ease);
   }
 
-  .unfold[aria-expanded='true'] .chevron {
+  .fetch :global(.unfold[aria-expanded='true'] .chevron) {
     transform: rotate(90deg);
   }
 </style>

@@ -3,6 +3,7 @@
   // description, drawn as Markdown like the answers of Claude. Below it the discussions about
   // the merge request as a whole, with a field for a comment of the user's own (I3).
   import AnswerText from './AnswerText.svelte';
+  import Button from './Button.svelte';
   import type { Locale, MergeRequestReview, PipelineState } from './bridge';
   import type { Translate } from './i18n';
   import { openLink } from './links';
@@ -78,13 +79,9 @@
         <dd>
           <span class="pipeline {review.pipeline.state}" aria-hidden="true"></span>
           {#if review.pipeline.webUrl}
-            <button
-              type="button"
-              class="link"
-              onclick={() => void openLink(review.pipeline!.webUrl!)}
-            >
+            <Button variant="link" onclick={() => void openLink(review.pipeline!.webUrl!)}>
               {pipelineText()}
-            </button>
+            </Button>
           {:else}
             {pipelineText()}
           {/if}
@@ -94,9 +91,9 @@
         <dt>{t('mr.fact.ticket')}</dt>
         <dd>
           {#if review.ticket.url}
-            <button type="button" class="link" onclick={() => void openLink(review.ticket!.url!)}>
+            <Button variant="link" onclick={() => void openLink(review.ticket!.url!)}>
               {ticketKey}
-            </button>
+            </Button>
           {:else}
             {ticketKey}
           {/if}
@@ -123,18 +120,17 @@
           {t('mr.no_reviewers')}
         {/each}
         <span class="edit">
-          <button type="button" class="view-button small" onclick={() => (picking = true)}>
+          <Button size="sm" onclick={() => (picking = true)}>
             {t('mr.reviewers.edit')}
-          </button>
+          </Button>
           {#if review.me && review.review.kind !== 'author' && !reviewState.isReviewer}
-            <button
-              type="button"
-              class="view-button small"
+            <Button
+              size="sm"
               disabled={reviewState.writing}
               onclick={() => void reviewState.addMe()}
             >
               {t('mr.reviewers.add_me')}
-            </button>
+            </Button>
           {/if}
         </span>
       </dd>
@@ -180,9 +176,9 @@
           {t}
         />
       {:else}
-        <button type="button" class="view-button write" onclick={() => (writing = true)}>
+        <Button class="write" onclick={() => (writing = true)}>
           {t('mr.comment.write')}
-        </button>
+        </Button>
       {/if}
     </section>
   </div>
@@ -242,19 +238,6 @@
   .code {
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
-  }
-
-  .link {
-    padding: 0;
-    font: inherit;
-    color: var(--color-brand-secondary-end);
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .link:hover {
-    text-decoration: underline;
   }
 
   .pipeline {
@@ -336,17 +319,12 @@
     color: var(--color-signal-your-turn);
   }
 
-  .write {
+  .talk :global(.write) {
     align-self: flex-start;
   }
 
   .edit {
     display: inline-flex;
     gap: var(--space-6);
-  }
-
-  .small {
-    padding: 1px var(--space-8);
-    font-size: var(--font-size-sm);
   }
 </style>

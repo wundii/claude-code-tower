@@ -3,6 +3,7 @@
   // file or for a text in the files, the hits, and below or beside them the file of the picked
   // one. The keyboard stays in the field: the arrows pick a hit, Enter opens it, Tab changes
   // what is searched for.
+  import Button from './Button.svelte';
   import type { GitState, Locale, TextPart } from './bridge';
   import DialogFrame from './DialogFrame.svelte';
   import { DialogSplit, keptDialogLayout } from './dialogLayout.svelte';
@@ -161,28 +162,27 @@
     </div>
     <span class="spacer"></span>
     {#if search.canIgnore}
-      <button
-        type="button"
-        class="view-chip"
-        aria-pressed={search.withIgnored}
+      <Button
+        pill
+        size="sm"
+        pressed={search.withIgnored}
         onclick={() => void search.toggleIgnored()}
       >
         {t('files.filter.ignored')}
-      </button>
+      </Button>
     {/if}
-    <button
-      type="button"
-      class="place"
-      title={t('search.project.beside')}
-      aria-label={t('search.project.beside')}
-      aria-pressed={beside.on}
+    <Button
+      variant="quiet"
+      icon
+      label={t('search.project.beside')}
+      pressed={beside.on}
       onclick={toggleBeside}
     >
       <svg aria-hidden="true" width="16" height="14" viewBox="0 0 16 14" fill="none">
         <rect x="1" y="1" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.4" />
         <path d={beside.on ? 'M8.5 1v12' : 'M1 7h14'} stroke="currentColor" stroke-width="1.4" />
       </svg>
-    </button>
+    </Button>
   {/snippet}
 
   <div class="dialog-find">
@@ -316,25 +316,6 @@
 
   .spacer {
     flex: 1;
-  }
-
-  .place {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-  }
-
-  .place:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-surface-line-strong);
   }
 
   .count {

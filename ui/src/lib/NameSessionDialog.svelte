@@ -1,6 +1,7 @@
 <script lang="ts">
   // After `/clear` the session goes on with a new conversation without a name: this asks for
   // one. Enter keeps it, Escape or "Später" leave the name to Claude.
+  import Button from './Button.svelte';
   import { keepTabInside, returnFocus } from './dialogFocus';
   import type { Translate } from './i18n';
   import { MOTION_FAST, veil } from './motion';
@@ -65,8 +66,8 @@
       }}
     />
     <div class="answers">
-      <button type="button" onclick={onSkip}>{t('sessions.cleared.skip')}</button>
-      <button class="confirm" type="button" onclick={keep}>{t('sessions.cleared.keep')}</button>
+      <Button variant="quiet" size="lg" onclick={onSkip}>{t('sessions.cleared.skip')}</Button>
+      <Button variant="primary" size="lg" onclick={keep}>{t('sessions.cleared.keep')}</Button>
     </div>
   </div>
 </div>
@@ -125,24 +126,5 @@
     display: flex;
     justify-content: flex-end;
     gap: var(--space-8);
-  }
-
-  button {
-    min-height: 36px;
-    padding: 0 var(--space-16);
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-strong);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-  }
-
-  button:hover {
-    border-color: var(--color-text-muted);
-  }
-
-  button.confirm {
-    border-color: var(--color-brand-primary);
   }
 </style>

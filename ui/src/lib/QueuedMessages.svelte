@@ -3,6 +3,7 @@
   // W1 to W13). Each can be edited and taken back; more than one can be put into another
   // order, by dragging the handle or with the arrow keys on it.
   import { tick, type Snippet } from 'svelte';
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import { insertionIndex, positionAfterMove } from './projectDrag';
 
@@ -154,10 +155,11 @@
           <span>{t('console.queued')}</span>
           <span class="actions">
             {#if edited === null}
-              <button
-                type="button"
-                title={t('console.edit_queued')}
-                aria-label={t('console.edit_queued')}
+              <Button
+                variant="quiet"
+                size="sm"
+                icon
+                label={t('console.edit_queued')}
                 onclick={() => onEdit(index, message)}
               >
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -167,19 +169,19 @@
                     stroke-width="1.2"
                   />
                 </svg>
-              </button>
+              </Button>
             {/if}
-            <button
-              type="button"
-              class="withdraw"
-              title={t('console.withdraw_queued')}
-              aria-label={t('console.withdraw_queued')}
+            <Button
+              variant="quiet"
+              size="sm"
+              icon
+              label={t('console.withdraw_queued')}
               onclick={() => onWithdraw(index, message)}
             >
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
                 <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.3" />
               </svg>
-            </button>
+            </Button>
           </span>
         </span>
         {#if text !== ''}<div class="text">{text}</div>{/if}
@@ -329,25 +331,6 @@
     margin-right: -6px;
     margin-left: auto;
     padding-left: var(--space-16);
-  }
-
-  .actions button {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: var(--radius-md);
-  }
-
-  .actions button:hover,
-  .actions button:focus-visible {
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
-  }
-
-  .actions .withdraw:hover,
-  .actions .withdraw:focus-visible {
-    color: var(--color-feedback-error);
-    background: color-mix(in srgb, var(--color-feedback-error) var(--tint-soft), transparent);
   }
 
   button {

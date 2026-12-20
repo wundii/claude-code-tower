@@ -3,6 +3,7 @@
   // commit, or, if nothing differs any more or Git cannot compare the file, what the session
   // itself wrote to it, edit by edit. The files view and the timeline both show it.
   import type { FileDiff, Locale, TextKey } from './bridge';
+  import Button from './Button.svelte';
   import DiffView from './DiffView.svelte';
   import type { Translate } from './i18n';
 
@@ -69,13 +70,9 @@
             {#if edit.atSeconds != null}
               <span class="time">{timeFormat.format(edit.atSeconds * 1000)}</span>
             {/if}
-            <button
-              type="button"
-              class="view-button jump"
-              onclick={() => onShowCommand(edit.toolId)}
-            >
+            <Button pill onclick={() => onShowCommand(edit.toolId)}>
               {t('views.show_command')}
-            </button>
+            </Button>
           </div>
           <DiffView diff={edit.diff} language={diff.language} {split} {t} />
           {#if edit.shortened}

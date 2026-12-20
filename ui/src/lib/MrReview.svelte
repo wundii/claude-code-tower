@@ -1,6 +1,7 @@
 <script lang="ts">
   // The review of a merge request (spec 0027, R1, O5): a header with "Back", the merge
   // request and when it was fetched, then three tabs like the views of a session.
+  import Button from './Button.svelte';
   import Checkbox from './Checkbox.svelte';
   import type { Locale } from './bridge';
   import { forgeErrorDetails, forgeErrorText } from './forgeErrors';
@@ -72,12 +73,12 @@
 
 <section class="review" aria-label={shown ? `${shown.reference} ${shown.title}` : t('mr.title')}>
   <header>
-    <button type="button" class="back" bind:this={backButton} onclick={onBack}>
+    <Button bind:element={backButton} onclick={onBack}>
       <svg aria-hidden="true" width="7" height="12" viewBox="0 0 7 12" fill="none">
         <path d="M6 1L1 6l5 5" stroke="currentColor" stroke-width="1.6" />
       </svg>
       {t('console.tool.back')}
-    </button>
+    </Button>
     {#if shown}
       <h2><span class="reference">{shown.reference}</span> {shown.title}</h2>
     {/if}
@@ -86,33 +87,23 @@
     </span>
     {#if shown && shown.me && shown.review.kind !== 'author'}
       {#if shown.approved}
-        <button
-          type="button"
-          class="view-button"
-          disabled={review.writing}
-          onclick={() => void review.unapprove()}
-        >
+        <Button disabled={review.writing} onclick={() => void review.unapprove()}>
           {t('mr.unapprove')}
-        </button>
+        </Button>
       {:else}
-        <button type="button" class="view-button approve" onclick={() => (approving = true)}>
+        <Button onclick={() => (approving = true)}>
           {t('mr.approve_open')}
-        </button>
+        </Button>
       {/if}
     {/if}
     {#if shown}
-      <button type="button" class="view-button" onclick={() => void openLink(shown.webUrl)}>
+      <Button onclick={() => void openLink(shown.webUrl)}>
         {t('mr.open_in_browser')}
-      </button>
+      </Button>
     {/if}
-    <button
-      type="button"
-      class="view-button"
-      disabled={review.loading}
-      onclick={() => void review.reload()}
-    >
+    <Button disabled={review.loading} onclick={() => void review.reload()}>
       {t('mr.reload')}
-    </button>
+    </Button>
   </header>
 
   {#if shown}
@@ -239,14 +230,9 @@
             ? t('mr.unsent.count_one')
             : t('mr.unsent.count', { count: `${shown.draftComments.length}` })}
         </span>
-        <button
-          type="button"
-          class="view-button send"
-          disabled={review.writing}
-          onclick={() => void review.sendDraft()}
-        >
+        <Button variant="primary" disabled={review.writing} onclick={() => void review.sendDraft()}>
           {t('mr.unsent.send')}
-        </button>
+        </Button>
       </footer>
     {/if}
   {/if}
@@ -275,20 +261,6 @@
     padding: 0 var(--space-16);
     background: var(--color-surface-panel);
     border-bottom: 1px solid var(--color-surface-line);
-  }
-
-  .back {
-    flex: none;
-    display: flex;
-    gap: var(--space-8);
-    align-items: center;
-    height: 28px;
-    padding: 0 var(--space-12);
-    color: var(--color-text-normal);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
   }
 
   h2 {
@@ -535,16 +507,5 @@
     color: var(--color-signal-your-turn);
     background: var(--color-surface-panel);
     border-top: 1px solid var(--color-surface-line);
-  }
-
-  .draft-bar .send:not(:disabled) {
-    color: var(--color-text-strong);
-    border-color: var(--color-signal-your-turn);
-    background: color-mix(in srgb, var(--color-signal-your-turn) var(--tint-soft), transparent);
-  }
-
-  header .approve {
-    color: var(--color-feedback-success);
-    border-color: color-mix(in srgb, var(--color-feedback-success) var(--tint-strong), transparent);
   }
 </style>

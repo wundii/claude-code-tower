@@ -2,6 +2,7 @@
   // How a file differs in what is picked in the history, over the whole log (spec 0021, C3),
   // with the other files on the left. The change stands line below line or side by side.
   import type { CommitFile, Locale } from './bridge';
+  import Button from './Button.svelte';
   import FileChange from './FileChange.svelte';
   import GitCommitFiles from './GitCommitFiles.svelte';
   import GitLineCounts from './GitLineCounts.svelte';
@@ -54,9 +55,9 @@
 
 <section class="diff" aria-label={t('file.open', { path: open.file.path })}>
   <header>
-    <button type="button" class="view-button" bind:this={backButton} onclick={onClose}>
+    <Button bind:element={backButton} onclick={onClose}>
       {t('console.tool.back')}
-    </button>
+    </Button>
     <span class="path" title={open.file.path}>
       {open.file.path.slice(0, cut)}<strong>{open.file.path.slice(cut)}</strong>
     </span>
@@ -83,9 +84,9 @@
       </button>
     </div>
     {#if open.diff && !open.diff.missing}
-      <button type="button" class="view-button" onclick={() => onOpenFile(open.file)}>
+      <Button onclick={() => onOpenFile(open.file)}>
         {t('files.view')}
-      </button>
+      </Button>
     {/if}
   </header>
   <div class="view-columns" bind:this={columns}>

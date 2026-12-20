@@ -1,6 +1,7 @@
 <script lang="ts">
   // The button that fetches all remotes, when that was done last, and what is under way
   // instead (spec 0021, H1 to H4, K2).
+  import Button from './Button.svelte';
   import type { Locale } from './bridge';
   import type { GitLogState } from './gitLog.svelte';
   import type { GitRemoteState, RemoteAction } from './gitRemote.svelte';
@@ -35,9 +36,9 @@
     <span>{runningText(running)}</span>
     <!-- A checkout writes the files in one go: it cannot be stopped half way. -->
     {#if running.kind !== 'checkout'}
-      <button type="button" class="view-button" onclick={() => void remote.cancel(path)}>
+      <Button onclick={() => void remote.cancel(path)}>
         {t('dialog.cancel')}
-      </button>
+      </Button>
     {/if}
   {:else if fetched !== null}
     <span class="when">
@@ -45,14 +46,12 @@
     </span>
   {/if}
 </div>
-<button
-  type="button"
-  class="view-button"
+<Button
   disabled={running !== undefined || (log.refs?.remotes ?? []).length === 0}
   onclick={() => void remote.fetch(path)}
 >
   {t('git_log.remote.fetch')}
-</button>
+</Button>
 
 <style>
   .remote {

@@ -2,6 +2,7 @@
   // The notice in a conversation that Claude Code is not logged in any more (spec 0003): what
   // to do, the command that logs in again with a button that copies it, and what Claude
   // Code said.
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
 
   let { reason, command, t }: { reason: string; command: string; t: Translate } = $props();
@@ -23,9 +24,9 @@
   <p>{t('console.notice.login_needed')}</p>
   <div class="command">
     <code>{command}</code>
-    <button type="button" class:copied onclick={() => void copy()}>
+    <Button onclick={() => void copy()}>
       {copied ? t('console.code.copied') : t('console.code.copy')}
-    </button>
+    </Button>
   </div>
   <p class="reason">{t('console.notice.login_reason', { reason })}</p>
 </div>
@@ -62,26 +63,6 @@
     color: var(--color-text-strong);
     white-space: nowrap;
     user-select: text;
-  }
-
-  button {
-    flex: none;
-    padding: var(--space-4) var(--space-8);
-    font: inherit;
-    font-size: 0.85em;
-    color: var(--color-text-normal);
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  button:hover {
-    background: var(--color-surface-hover);
-  }
-
-  button.copied {
-    color: var(--color-feedback-success);
   }
 
   .reason {

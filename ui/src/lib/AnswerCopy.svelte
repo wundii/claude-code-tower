@@ -3,6 +3,7 @@
   // answer as Markdown into the clipboard, as "Copy" does for a favorite. Quiet until the
   // pointer or the focus is on the answer; a tick says for a moment that it worked.
   import { onDestroy } from 'svelte';
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
 
   let {
@@ -37,11 +38,12 @@
   const title = $derived(copied ? t('console.code.copied') : label);
 </script>
 
-<button
-  type="button"
-  class:copied
-  class:inline
-  aria-label={label}
+<Button
+  class={['answer-copy', { copied, inline }]}
+  variant="quiet"
+  size="sm"
+  icon
+  {label}
   {title}
   onclick={() => void copy()}
 >
@@ -73,48 +75,26 @@
       />
     </svg>
   {/if}
-</button>
+</Button>
 
 <style>
   /* Below the star, in the same margin. */
-  button {
+  :global(.answer-copy) {
     position: absolute;
     top: 26px;
     left: -25px;
-    display: grid;
-    place-items: center;
-    width: 25px;
-    height: 24px;
-    padding: 0;
-    color: var(--color-text-faint);
-    background: none;
-    border: 0;
-    cursor: pointer;
     opacity: 0;
-    transition:
-      opacity var(--motion-fast) var(--ease),
-      color var(--motion-fast) var(--ease);
   }
 
-  :global(.entry.assistant:hover) > button,
-  button:focus-visible,
-  button.copied {
+  :global(.entry.assistant:hover > .answer-copy),
+  :global(.answer-copy:focus-visible),
+  :global(.answer-copy.copied) {
     opacity: 1;
   }
 
   /* Under a message it is always there, quietly. */
-  button.inline {
+  :global(.answer-copy.inline) {
     position: static;
-    width: 22px;
-    height: 20px;
     opacity: 1;
-  }
-
-  button:hover {
-    color: var(--color-text-strong);
-  }
-
-  button.copied {
-    color: var(--color-feedback-success);
   }
 </style>

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The plugins of Claude Code on the start page: which are installed, in which version,
   // and for which there is an update (spec 0020). The command that updates one can be copied.
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import type { PluginUpdatesState } from './pluginUpdates.svelte';
 
@@ -87,13 +88,9 @@
           {#if state.kind === 'available'}
             <div class="command">
               <code>{state.command}</code>
-              <button
-                type="button"
-                class:copied={copiedId === plugin.id}
-                onclick={() => void copy(plugin.id, state.command)}
-              >
+              <Button onclick={() => void copy(plugin.id, state.command)}>
                 {copiedId === plugin.id ? t('console.code.copied') : t('console.code.copy')}
-              </button>
+              </Button>
             </div>
           {/if}
         </li>
@@ -257,26 +254,6 @@
     color: var(--color-text-strong);
     white-space: nowrap;
     user-select: text;
-  }
-
-  button {
-    flex: none;
-    padding: var(--space-4) var(--space-8);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-normal);
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  button:hover {
-    background: var(--color-surface-hover);
-  }
-
-  button.copied {
-    color: var(--color-feedback-success);
   }
 
   .hint {

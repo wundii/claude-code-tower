@@ -2,6 +2,7 @@
   // The mark in the footer that says there is a newer Tower. A click opens a panel above it:
   // what the release changes and how it gets onto this system (spec 0002, U2). A click next
   // to the panel or Escape close it.
+  import Button from './Button.svelte';
   import type { TextKey, UpdateState } from './bridge';
   import type { Translate } from './i18n';
   import { openLink } from './links';
@@ -116,9 +117,9 @@
           <p class="how">{t(`footer.update_install.${install.kind}` as TextKey)}</p>
           <div class="command">
             <code>{install.command}</code>
-            <button type="button" class:copied onclick={() => void copy(install.command)}>
+            <Button size="sm" onclick={() => void copy(install.command)}>
               {copied ? t('console.code.copied') : t('console.code.copy')}
-            </button>
+            </Button>
           </div>
         </section>
       {/if}
@@ -126,13 +127,13 @@
       <div class="actions">
         {#if install?.download != null}
           {@const download = install.download}
-          <button type="button" class="primary" onclick={() => openLink(download)}>
+          <Button variant="primary" size="lg" onclick={() => openLink(download)}>
             {t('footer.update_download')}
-          </button>
+          </Button>
         {/if}
-        <button type="button" onclick={() => openLink(found.url)}>
+        <Button size="lg" onclick={() => openLink(found.url)}>
           {t('footer.update_open')}
-        </button>
+        </Button>
       </div>
     </div>
   {/if}
@@ -300,40 +301,5 @@
     display: flex;
     gap: var(--space-8);
     margin-top: var(--space-16);
-  }
-
-  .panel button {
-    padding: var(--space-6) var(--space-12);
-    font: inherit;
-    color: var(--color-text-normal);
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-  }
-
-  .panel button:hover {
-    background: var(--color-surface-hover);
-  }
-
-  .command button {
-    flex: none;
-    padding: var(--space-4) var(--space-8);
-    font-size: var(--font-size-sm);
-  }
-
-  .command button.copied {
-    color: var(--color-feedback-success);
-  }
-
-  .panel button.primary {
-    font-weight: var(--font-weight-strong);
-    color: var(--color-surface-ink);
-    background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
-    border-color: transparent;
-  }
-
-  .panel button.primary:hover {
-    filter: brightness(1.1);
   }
 </style>

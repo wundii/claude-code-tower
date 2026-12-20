@@ -1,6 +1,7 @@
 <script lang="ts">
   // The session at a glance, below the composer: its model, its permission mode, how full
   // its context is and what it has cost. What is not known yet is left out.
+  import Button from './Button.svelte';
   import ChipMenu from './ChipMenu.svelte';
   import type { Locale, PermissionMode, SessionDetails } from './bridge';
   import type { Translate } from './i18n';
@@ -59,16 +60,15 @@
     </ChipMenu>
   {:else}
     <!-- Without a list of its own the choice is Claude Code's menu, in the real terminal. -->
-    <button
-      type="button"
-      class="model"
-      class:unknown={!details.model}
+    <Button
+      pill
+      size="sm"
       aria-label={t('console.details.model_menu')}
       title={details.model ?? t('console.details.model_menu')}
       onclick={() => onCommand('/model')}
     >
       {details.model ? modelName(details.model) : t('console.details.model_unknown')}
-    </button>
+    </Button>
   {/if}
   {#if efforts.length > 0}
     <ChipMenu
@@ -117,15 +117,15 @@
       </span>
     {/if}
     {#if percent >= CONTEXT_HIGH_PERCENT}
-      <button
-        type="button"
-        class="compact"
+      <Button
+        pill
+        size="sm"
         aria-label={t('console.details.compact_label')}
         title={t('console.details.compact_label')}
         onclick={() => onCommand('/compact')}
       >
         {t('console.details.compact')}
-      </button>
+      </Button>
     {/if}
   {:else if tokens !== null}
     {#if onContext}
@@ -160,22 +160,6 @@
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
-  }
-
-  .model {
-    padding: 1px var(--space-8);
-    font: inherit;
-    background: none;
-    cursor: pointer;
-    color: var(--color-brand-secondary-end);
-    border: 1px solid
-      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-selected), transparent);
-    border-radius: var(--radius-full);
-  }
-
-  .model.unknown {
-    color: var(--color-text-muted);
-    border-color: var(--color-surface-line-strong);
   }
 
   .context {
@@ -220,21 +204,6 @@
     );
     border-radius: var(--radius-sm);
     transition: width var(--motion-slow) var(--ease);
-  }
-
-  .compact {
-    padding: 1px var(--space-8);
-    font: inherit;
-    color: var(--color-signal-your-turn);
-    background: color-mix(in srgb, var(--color-signal-your-turn) var(--tint-hover), transparent);
-    border: 1px solid
-      color-mix(in srgb, var(--color-signal-your-turn) var(--tint-line), transparent);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  .compact:hover {
-    background: color-mix(in srgb, var(--color-signal-your-turn) var(--tint-selected), transparent);
   }
 
   .context.high {

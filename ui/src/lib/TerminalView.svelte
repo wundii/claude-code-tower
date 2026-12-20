@@ -1,5 +1,6 @@
 <script lang="ts">
   // The real terminal of a session, in place of its console, with the way back to Tower.
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import type { TerminalsState } from './terminals.svelte';
 
@@ -38,9 +39,9 @@
   <div class="bar">
     <span class="title">{t('terminal.title')}</span>
     <span class="hint">{t('terminal.hint')}</span>
-    <button type="button" onclick={() => void terminals.close(sessionId)}>
+    <Button variant="primary" onclick={() => void terminals.close(sessionId)}>
       {t('terminal.back')}
-    </button>
+    </Button>
   </div>
   {#key sessionId}
     <div class="screen" {@attach show}></div>
@@ -79,21 +80,6 @@
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  button {
-    flex: none;
-    padding: var(--space-6) var(--space-16);
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
-    border: 1px solid var(--color-brand-secondary);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  button:hover {
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
   }
 
   .screen {

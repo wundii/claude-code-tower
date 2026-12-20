@@ -2,6 +2,7 @@
   // The search over all sessions: a field for the text and the hits the core found, a group
   // per session, the most recently active first. A picked hit opens its session.
   import type { Locale, SearchHit, SessionHits, Speaker, TextKey } from './bridge';
+  import Button from './Button.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { GlobalSearchState } from './globalSearch.svelte';
   import type { Translate } from './i18n';
@@ -130,13 +131,9 @@
     />
   </div>
   <div class="filters">
-    <button
-      type="button"
-      aria-pressed={search.withTools}
-      onclick={() => search.includeTools(!search.withTools)}
-    >
+    <Button pill pressed={search.withTools} onclick={() => search.includeTools(!search.withTools)}>
       {t('search.all.tools')}
-    </button>
+    </Button>
     <span class="shown" role="status">{status}</span>
   </div>
 
@@ -194,28 +191,6 @@
     align-items: center;
     min-height: 26px;
     padding: var(--space-12) var(--space-16) var(--space-8) var(--space-20);
-  }
-
-  .filters button {
-    height: 26px;
-    padding: 0 var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  .filters button:hover {
-    color: var(--color-text-strong);
-  }
-
-  .filters button[aria-pressed='true'] {
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
-    border-color: var(--color-brand-secondary);
   }
 
   .shown {

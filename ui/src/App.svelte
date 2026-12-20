@@ -4,6 +4,7 @@
   // dragged.
   import type { AppShell, Project, Session, TextKey, WindowFrame } from './lib/bridge';
   import Console from './lib/Console.svelte';
+  import Button from './lib/Button.svelte';
   import EmptyState from './lib/EmptyState.svelte';
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
   import FileViewer from './lib/FileViewer.svelte';
@@ -549,19 +550,17 @@
         },
       ]}
     />
-    <button
-      type="button"
-      class="icon-button"
-      aria-label={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
-      title={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
-      aria-pressed={collapsed}
+    <Button
+      icon
+      label={collapsed ? t('sidebar.expand') : t('sidebar.collapse')}
+      pressed={collapsed}
       onclick={() => collapse(!collapsed)}
     >
       <svg aria-hidden="true" width="16" height="14" viewBox="0 0 16 14" fill="none">
         <rect x="1" y="1" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.4" />
         <path d="M6 1v12" stroke="currentColor" stroke-width="1.4" />
       </svg>
-    </button>
+    </Button>
     <span class="wordmark">
       {#if shell.development}<span class="development">{t('app.development')}</span>{/if}{t(
         'app.name',
@@ -570,12 +569,13 @@
     {#if selectedProject}
       <span class="project">{selectedProject.name}</span>
       {#if selectedProject.branch !== null}
-        <button
-          type="button"
+        <Button
           class="branch"
+          pill
+          size="sm"
           title={t('git_log.open', { name: selectedProject.name })}
           aria-label={t('git_log.open', { name: selectedProject.name })}
-          aria-pressed={gitLog.project?.path === selectedProject.path}
+          pressed={gitLog.project?.path === selectedProject.path}
           onclick={() => toggleGitLog(selectedProject)}
         >
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
@@ -585,14 +585,14 @@
             <path d="M3 4v4M9 5.5c0 2-3 1.5-6 2.5" stroke="currentColor" />
           </svg>
           {selectedProject.branch}
-        </button>
+        </Button>
         {@const { toPull = 0, toPush = 0 } = gitRemote.distance[selectedProject.path] ?? {}}
         {@const busy = gitRemote.running[selectedProject.path] !== undefined}
         {#if toPull > 0}
           {@const label = t('git_log.to_pull', { count: `${toPull}` })}
-          <button
-            type="button"
-            class="distance pull"
+          <Button
+            class="distance"
+            variant="quiet"
             title={label}
             aria-label={label}
             disabled={busy}
@@ -606,13 +606,13 @@
               <path d="M8 8v6M6 12l2 2 2-2" />
             </svg>
             {toPull}
-          </button>
+          </Button>
         {/if}
         {#if toPush > 0}
           {@const label = t('git_log.to_push', { count: `${toPush}` })}
-          <button
-            type="button"
-            class="distance push"
+          <Button
+            class="distance"
+            variant="quiet"
             title={label}
             aria-label={label}
             disabled={busy}
@@ -626,7 +626,7 @@
               <path d="M8 14V8M6 10l2-2 2 2" />
             </svg>
             {toPush}
-          </button>
+          </Button>
         {/if}
       {/if}
       {@const badge = mergeRequests?.badges[selectedProject.path]}
@@ -635,12 +635,12 @@
           badge.waiting > 0
             ? `${t('mr.open', { name: selectedProject.name })} · ${t('mr.waiting', { count: `${badge.waiting}` })}`
             : t('mr.open', { name: selectedProject.name })}
-        <button
-          type="button"
-          class="requests"
+        <Button
+          pill
+          size="sm"
           title={label}
           aria-label={label}
-          aria-pressed={mergeRequests?.project?.path === selectedProject.path}
+          pressed={mergeRequests?.project?.path === selectedProject.path}
           onclick={() => toggleMergeRequests(selectedProject)}
         >
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none">
@@ -654,17 +654,11 @@
           </svg>
           {t('mr.button')}
           {#if badge.waiting > 0}<span class="waiting">{badge.waiting}</span>{/if}
-        </button>
+        </Button>
       {/if}
     {/if}
     <span class="spacer"></span>
-    <button
-      type="button"
-      class="icon-button"
-      aria-label={t('settings.title')}
-      title={t('settings.title')}
-      onclick={() => settings.open()}
-    >
+    <Button icon label={t('settings.title')} onclick={() => settings.open()}>
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
         <!-- The teeth are a broken ring around the wheel. -->
         <circle
@@ -678,7 +672,7 @@
         <circle cx="8" cy="8" r="4.6" stroke="currentColor" stroke-width="1.4" />
         <circle cx="8" cy="8" r="1.5" stroke="currentColor" stroke-width="1.3" />
       </svg>
-    </button>
+    </Button>
     <WindowControls
       {t}
       onMinimize={windowFrame.minimizeWindow}
@@ -728,11 +722,9 @@
           {@const anyOpen = collapsedProjects.anyOpen(foldable, active)}
           {@const foldAll = t(anyOpen ? 'projects.collapse_all' : 'projects.expand_all')}
           <div class="sidebar-filter">
-            <button
-              type="button"
-              class="fold-all"
-              title={foldAll}
-              aria-label={foldAll}
+            <Button
+              icon
+              label={foldAll}
               onclick={() =>
                 anyOpen
                   ? collapsedProjects.collapseAll(foldable, active)
@@ -753,7 +745,7 @@
                   />
                 {/if}
               </svg>
-            </button>
+            </Button>
             <div class="filter">
               <SidebarFilterField bind:query={sidebarQuery} {t} onEnter={openFirstHit} />
             </div>
@@ -1235,66 +1227,12 @@
     flex: 1;
   }
 
-  header button {
-    height: 28px;
-    padding: 0 var(--space-12);
-    color: var(--color-text-normal);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  header .icon-button {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    padding: 0;
-  }
-
-  header button:hover:not(:disabled) {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-primary);
-  }
-
   /* Branch and merge requests are pills of the same height, side by side. */
-  header .branch {
-    height: 22px;
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
+  header :global(.branch) {
     margin-left: -4px;
-    padding: 0 var(--space-8);
-    font-family: var(--font-code);
-    font-size: var(--font-size-sm);
-    color: var(--color-brand-secondary-end);
-    background: none;
-    border: 1px solid
-      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
-    border-radius: var(--radius-full);
-    cursor: pointer;
   }
 
-  header .requests {
-    height: 22px;
-    display: flex;
-    align-items: center;
-    gap: var(--space-6);
-    padding: 0 var(--space-8);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  header .requests:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-text-muted);
-  }
-
-  header .requests .waiting {
+  header .waiting {
     min-width: 16px;
     padding: 0 var(--space-6);
     font-size: var(--font-size-xs);
@@ -1306,59 +1244,16 @@
     border-radius: var(--radius-full);
   }
 
-  header .branch:hover:not(:disabled) {
-    color: var(--color-brand-secondary-end);
-    border-color: var(--color-brand-secondary-end);
-    background: color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-soft), transparent);
-  }
-
   /* What waits to be pulled or pushed: a cloud with its arrow and the number, nothing more. */
-  header .distance {
-    height: 26px;
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
+  header :global(.distance) {
     margin-left: -6px;
-    padding: 0 var(--space-6);
-    font-family: var(--font-code);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-strong);
-    background: none;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
   }
 
-  header .distance svg {
+  header :global(.distance svg) {
     stroke: currentColor;
     stroke-width: 1.4;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-
-  header .distance.pull {
-    color: var(--color-brand-secondary-end);
-  }
-
-  header .distance.push {
-    color: var(--color-brand-highlight);
-  }
-
-  header .distance:hover:not(:disabled) {
-    background: var(--color-surface-hover);
-  }
-
-  header .distance.pull:hover:not(:disabled) {
-    color: var(--color-brand-secondary-end);
-  }
-
-  header .distance.push:hover:not(:disabled) {
-    color: var(--color-brand-highlight);
-  }
-
-  header button:disabled {
-    cursor: not-allowed;
-    opacity: var(--opacity-disabled);
   }
 
   /* The band of Tower's colours under the header. It drifts very slowly. */
@@ -1428,26 +1323,6 @@
   .sidebar-filter .filter {
     flex: 1;
     min-width: 0;
-  }
-
-  /* Collapses all projects but the active one, or opens them all again. */
-  .fold-all {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: var(--color-surface-ink);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .fold-all:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-text-muted);
   }
 
   main {

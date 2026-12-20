@@ -2,6 +2,7 @@
   // The timeline of a session as one of its views (spec 0019, T1 to T5): on the left what the
   // session changed, the oldest at the top, on the right the picked change: how the file
   // differs now, or the command that made the change.
+  import Button from './Button.svelte';
   import type { Locale, TextKey, TimelineEntry, ToolCall } from './bridge';
   import FileChange from './FileChange.svelte';
   import type { Translate } from './i18n';
@@ -164,14 +165,15 @@
       <div class="filters" role="group" aria-label={t('timeline.filter_label')}>
         {#each TIMELINE_FILTERS as kind (kind)}
           {#if kind === 'all' || counts[kind] > 0}
-            <button
-              type="button"
-              class="view-chip"
-              aria-pressed={filter === kind}
+            <Button
+              pill
+              size="sm"
+              pressed={filter === kind}
+              count={counts[kind]}
               onclick={() => (filter = kind)}
             >
-              {t(FILTER_TEXTS[kind])}<span class="count">{counts[kind]}</span>
-            </button>
+              {t(FILTER_TEXTS[kind])}
+            </Button>
           {/if}
         {/each}
       </div>
@@ -244,21 +246,13 @@
             {/if}
             <span class="spacer"></span>
             {#if pickedFile}
-              <button
-                type="button"
-                class="view-button jump"
-                onclick={() => onShowFile(pickedFile.path)}
-              >
+              <Button pill onclick={() => onShowFile(pickedFile.path)}>
                 {t('views.show_in_files')}
-              </button>
+              </Button>
             {/if}
-            <button
-              type="button"
-              class="view-button jump"
-              onclick={() => onShowCommand(picked.event.toolId)}
-            >
+            <Button pill onclick={() => onShowCommand(picked.event.toolId)}>
               {t('views.show_command')}
-            </button>
+            </Button>
           </div>
 
           <div class="view-scroll">

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The console of the selected session: its conversation and the field to write in
   // (spec 0001, K1 to K9).
+  import Button from './Button.svelte';
   import ConversationSkeleton from './ConversationSkeleton.svelte';
   import EmptyConversation from './EmptyConversation.svelte';
   import CompactedNotice from './CompactedNotice.svelte';
@@ -1090,11 +1091,9 @@
                 <DictationControl {dictation} sessionId={session.id} {t} />
               {/if}
               {#if session}
-                <button
-                  type="button"
-                  class="tool icon"
-                  aria-label={t('terminal.open_label')}
-                  title={t('terminal.open_label')}
+                <Button
+                  icon
+                  label={t('terminal.open_label')}
                   onclick={() => void terminals.open(session.id)}
                 >
                   <svg aria-hidden="true" width="15" height="13" viewBox="0 0 15 13" fill="none">
@@ -1113,22 +1112,19 @@
                       stroke-width="1.3"
                     />
                   </svg>
-                </button>
+                </Button>
               {/if}
-              <button
-                type="button"
-                class="tool icon"
-                class:on={search.shown}
-                aria-label={t('search.session.open')}
-                title={t('search.session.open')}
-                aria-pressed={search.shown}
+              <Button
+                icon
+                label={t('search.session.open')}
+                pressed={search.shown}
                 onclick={() => (search.shown ? closeSearch() : search.open())}
               >
                 <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.4" />
                   <path d="M9.2 9.2L13 13" stroke="currentColor" stroke-width="1.4" />
                 </svg>
-              </button>
+              </Button>
               <TemplatesPopup
                 composer={sessions.composer}
                 draft={sessions.draft}
@@ -1145,25 +1141,24 @@
                 onClose={() => field?.focus()}
               />
               {#if session?.state === 'working' || session?.state === 'needsYou'}
-                <button
-                  type="button"
-                  class="tool stop"
+                <Button
+                  variant="danger"
                   aria-label={t('console.composer.stop_label')}
                   title={t('console.composer.stop_label')}
                   onclick={() => void sessions.stopTurn()}
                 >
                   <span class="square" aria-hidden="true"></span>
                   {t('console.composer.stop')}
-                </button>
+                </Button>
               {/if}
-              <button
+              <Button
+                variant="primary"
                 type="submit"
-                class="send"
                 disabled={sessions.draft.trim() === '' &&
                   sessions.composer.images(sessions.selectedId).length === 0}
               >
                 {t('console.composer.send')}
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1486,15 +1481,8 @@
     margin: 0 0 var(--space-8);
   }
 
-  .stop {
-    display: inline-flex;
-    gap: var(--space-8);
-    align-items: center;
-    color: var(--color-feedback-error);
-    border-color: color-mix(in srgb, var(--color-feedback-error) var(--tint-strong), transparent);
-  }
-
-  .stop .square {
+  /* The sign of the button that stops the turn. */
+  .square {
     width: 9px;
     height: 9px;
     background: currentColor;
@@ -1516,63 +1504,5 @@
     align-items: center;
     gap: var(--space-8);
     margin-left: auto;
-  }
-
-  .tool {
-    height: 30px;
-    padding: 0 var(--space-12);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-normal);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition:
-      color var(--motion-fast) var(--ease),
-      border-color var(--motion-fast) var(--ease);
-  }
-
-  .tool:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
-  .tool.icon {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 26px;
-    padding: 0;
-    border-radius: var(--radius-md);
-  }
-
-  .tool.icon.on {
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
-    border-color: var(--color-brand-primary);
-  }
-
-  .send {
-    height: 30px;
-    padding: 0 var(--space-16);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-surface-ink);
-    background: linear-gradient(
-      90deg,
-      var(--color-brand-secondary),
-      var(--color-brand-secondary-end)
-    );
-    border: 0;
-    border-radius: var(--radius-md);
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
-    cursor: pointer;
-  }
-
-  .send:disabled {
-    cursor: not-allowed;
-    opacity: var(--opacity-disabled);
-    box-shadow: none;
   }
 </style>

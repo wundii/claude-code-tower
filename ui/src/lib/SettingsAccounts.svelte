@@ -1,6 +1,7 @@
 <script lang="ts">
   // The accounts (spec 0009): which there are, add one (a name and a config folder of Claude
   // Code), remove one.
+  import Button from './Button.svelte';
   import { accountErrorText } from './accountErrors';
   import type { AccountsState } from './accounts.svelte';
   import type { Translate } from './i18n';
@@ -24,15 +25,15 @@
       <span class="name">{account.name}</span>
       <span class="folder" title={account.folder}>{account.folder}</span>
       {#if !account.main}
-        <button
-          class="remove"
-          type="button"
-          title={t('accounts.remove', { name: account.name })}
-          aria-label={t('accounts.remove', { name: account.name })}
+        <Button
+          variant="quiet"
+          size="sm"
+          icon
+          label={t('accounts.remove', { name: account.name })}
           onclick={() => void accounts.remove(account.name)}
         >
           ×
-        </button>
+        </Button>
       {/if}
     </li>
   {/each}
@@ -50,7 +51,7 @@
     placeholder={t('accounts.name')}
     aria-label={t('accounts.name')}
   />
-  <button class="view-button" type="submit">{t('accounts.add')}</button>
+  <Button type="submit">{t('accounts.add')}</Button>
 </form>
 
 <style>
@@ -110,24 +111,6 @@
     color: var(--color-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .remove {
-    flex: none;
-    width: 28px;
-    height: 28px;
-    font-size: var(--font-size-xl);
-    line-height: 1;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    background: none;
-    border: none;
-    border-radius: var(--radius-md);
-  }
-
-  .remove:hover {
-    color: var(--color-text-strong);
-    background: var(--color-surface-line);
   }
 
   form {

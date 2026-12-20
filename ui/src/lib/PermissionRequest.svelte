@@ -2,6 +2,7 @@
   // A request of Claude Code for a permission (spec 0001, R1 to R3): what it wants to do,
   // and the two answers. Once decided, it stays in the conversation as one line.
   import type { Decision } from './bridge';
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
 
   let {
@@ -40,12 +41,12 @@
 
   {#if decision === 'open'}
     <div class="answers">
-      <button class="allow" type="button" onclick={() => onDecide(true)}>
+      <Button variant="urgent" size="lg" onclick={() => onDecide(true)}>
         {t('console.permission.allow')}
-      </button>
-      <button type="button" onclick={() => onDecide(false)}>
+      </Button>
+      <Button size="lg" onclick={() => onDecide(false)}>
         {t('console.permission.deny')}
-      </button>
+      </Button>
     </div>
   {:else}
     <span class="decided">{decisionText(decision)}</span>
@@ -144,29 +145,6 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-10);
-  }
-
-  button {
-    min-height: 44px;
-    padding: 0 var(--space-24);
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-strong);
-    background: none;
-    border: 1.5px solid var(--color-signal-working);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-signal-working) var(--tint-line), transparent);
-    cursor: pointer;
-  }
-
-  button.allow {
-    font-weight: var(--font-weight-bold);
-    color: var(--color-surface-ink);
-    background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
-    border: 0;
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
   }
 
   .decided {

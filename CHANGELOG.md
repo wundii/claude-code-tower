@@ -26,6 +26,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Menüs und Dialoge werfen überall denselben Schatten, Zustände leuchten in zwei festen Stärken
 - feat: Übergänge und Animationen laufen überall in denselben fünf Dauern und mit derselben Kurve
 - feat: Abgeschaltetes und Zurückgenommenes ist überall gleich blass
+- feat: Knöpfe sehen überall gleich aus: sechs Arten nach ihrer Bedeutung in drei Größen, statt je Stelle einem eigenen Knopf
 
 ## [0.18.0] - 2026-12-19
 

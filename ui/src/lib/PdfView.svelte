@@ -2,6 +2,7 @@
   // A PDF to look at (spec 0026, PB1 to PB6): all pages small on the left, large one below the
   // other in the middle, and on the right the files that lie in it.
   import { onDestroy, untrack } from 'svelte';
+  import Button from './Button.svelte';
   import type { FileView, Locale } from './bridge';
   import { byteSize } from './byteSize';
   import type { FileViewState } from './fileView.svelte';
@@ -197,12 +198,12 @@
       </div>
     {/if}
     {#if problem !== 'missing'}
-      <button class="action" type="button" onclick={() => void file.openPdfOutside(shown.path)}>
+      <Button onclick={() => void file.openPdfOutside(shown.path)}>
         {t('pdf.open_with')}
-      </button>
-      <button class="action" type="button" onclick={() => void file.savePdf(shown.path)}>
+      </Button>
+      <Button onclick={() => void file.savePdf(shown.path)}>
         {t('pdf.save')}
-      </button>
+      </Button>
     {/if}
   </div>
 
@@ -259,23 +260,27 @@
           </div>
         </div>
         <div class="place">
-          <button
-            type="button"
-            aria-label={t('pdf.previous')}
+          <Button
+            variant="quiet"
+            size="sm"
+            icon
+            label={t('pdf.previous')}
             disabled={file.page <= 1}
             onclick={() => goTo(file.page - 1)}
           >
             ‹
-          </button>
+          </Button>
           <span>{t('pdf.place', { number: `${file.page}`, count: `${sizes.length}` })}</span>
-          <button
-            type="button"
-            aria-label={t('pdf.next')}
+          <Button
+            variant="quiet"
+            size="sm"
+            icon
+            label={t('pdf.next')}
             disabled={file.page >= sizes.length}
             onclick={() => goTo(file.page + 1)}
           >
             ›
-          </button>
+          </Button>
         </div>
       </div>
     {/if}
@@ -321,8 +326,7 @@
     border-radius: var(--radius-md);
   }
 
-  .zoom button,
-  .action {
+  .zoom button {
     height: 26px;
     padding: 0 var(--space-12);
     font: inherit;
@@ -343,18 +347,8 @@
     background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
-  .action {
-    border: 1px solid var(--color-editor-line-number);
-    border-radius: var(--radius-md);
-  }
-
-  .zoom button:hover,
-  .action:hover {
+  .zoom button:hover {
     color: var(--color-text-strong);
-  }
-
-  .action:hover {
-    border-color: var(--color-editor-function);
   }
 
   .parts {
@@ -451,22 +445,5 @@
     border: 1px solid var(--color-editor-line-number);
     border-radius: var(--radius-full);
     transform: translateX(-50%);
-  }
-
-  .place button {
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    font-size: var(--font-size-xl);
-    line-height: 1;
-    color: inherit;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .place button:disabled {
-    cursor: default;
-    opacity: var(--opacity-disabled);
   }
 </style>

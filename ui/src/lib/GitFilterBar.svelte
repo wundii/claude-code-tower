@@ -2,6 +2,7 @@
   // The search in the history and what it is narrowed to (spec 0021, F1 to F8). What is set
   // stands there as a chip of its own.
   import type { Locale } from './bridge';
+  import Button from './Button.svelte';
   import FilterChoices from './FilterChoices.svelte';
   import FilterPopup from './FilterPopup.svelte';
   import { isFiltered, type DateFilter, type GitLogState } from './gitLog.svelte';
@@ -236,9 +237,9 @@
     </span>
   {/each}
   {#if isFiltered(filters)}
-    <button type="button" class="reset" onclick={() => void log.resetFilters()}>
+    <Button variant="link" onclick={() => void log.resetFilters()}>
       {t('git_log.filter.reset')}
-    </button>
+    </Button>
   {/if}
 </div>
 
@@ -306,21 +307,6 @@
   .chip button:hover {
     color: var(--color-text-strong);
     background: var(--color-surface-hover);
-  }
-
-  .reset {
-    padding: 0 var(--space-4);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-brand-secondary-end);
-    white-space: nowrap;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
-
-  .reset:hover {
-    text-decoration: underline;
   }
 
   .last {

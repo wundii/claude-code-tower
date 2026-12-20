@@ -3,6 +3,7 @@
   // a bar by category, the categories with their tokens, and the tables of what lies in them.
   // A new opening asks anew, one with what was kept shows that; "Neu laden" asks again.
   import { tick } from 'svelte';
+  import Button from './Button.svelte';
   import type { ContextError, ContextSection, ContextUsage, Locale } from './bridge';
   import { ContextKept } from './contextKept.svelte';
   import {
@@ -163,9 +164,9 @@
 
 <DialogFrame name="context" step="m" title={t('context.title')} {t} {onClose}>
   {#snippet actions()}
-    <button type="button" class="reload" disabled={shown.kind === 'loading'} onclick={ask}>
+    <Button disabled={shown.kind === 'loading'} onclick={ask}>
       {t('context.reload')}
-    </button>
+    </Button>
   {/snippet}
 
   <div class="context" {@attach keepScroll}>
@@ -671,20 +672,5 @@
 
   .skeleton .right {
     float: right;
-  }
-
-  .reload {
-    padding: var(--space-6) var(--space-16);
-    border: 1px solid var(--color-surface-line);
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--color-text);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .reload:disabled {
-    opacity: var(--opacity-muted);
-    cursor: default;
   }
 </style>

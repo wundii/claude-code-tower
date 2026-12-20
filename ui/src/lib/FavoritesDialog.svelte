@@ -1,6 +1,7 @@
 <script lang="ts">
   // The favorites of all sessions (spec 0023), from the Tower menu.
   import type { Locale } from './bridge';
+  import Button from './Button.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import { DialogSplit, keptDialogLayout } from './dialogLayout.svelte';
   import type { FavoritesState } from './favorites.svelte';
@@ -51,14 +52,9 @@
     >
       {#snippet filters()}
         {#if sessionId !== null}
-          <button
-            type="button"
-            class="view-chip"
-            aria-pressed={onlyThis}
-            onclick={() => (onlyThis = !onlyThis)}
-          >
+          <Button pill size="sm" pressed={onlyThis} onclick={() => (onlyThis = !onlyThis)}>
             {t('favorites.this_session')}
-          </button>
+          </Button>
         {/if}
       {/snippet}
     </FavoritesList>

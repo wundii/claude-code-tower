@@ -2,6 +2,7 @@
   // A diagram large, in the frame of all dialogs: the wheel zooms at the pointer, dragging
   // moves it, + and − zoom, 0 fits it into the room. It is drawn at each size anew, so its
   // lines and letters stay sharp.
+  import Button from './Button.svelte';
   import { untrack } from 'svelte';
   import type { DiagramActions } from './diagramActions.svelte';
   import DialogFrame from './DialogFrame.svelte';
@@ -124,24 +125,16 @@
           </svg>
         </button>
       </div>
-      <button
-        type="button"
-        class="sign"
-        title={t('diagram.fit')}
-        aria-label={t('diagram.fit')}
-        onclick={fit}
-      >
+      <Button variant="quiet" icon label={t('diagram.fit')} onclick={fit}>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
           <path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9" stroke="currentColor" stroke-width="1.5" />
         </svg>
-      </button>
+      </Button>
       <span class="divider" aria-hidden="true"></span>
-      <button
-        type="button"
-        class="sign"
-        class:copied={actions.copied}
-        title={actions.copied ? t('diagram.copied') : t('diagram.copy')}
-        aria-label={actions.copied ? t('diagram.copied') : t('diagram.copy')}
+      <Button
+        variant="quiet"
+        icon
+        label={actions.copied ? t('diagram.copied') : t('diagram.copy')}
         onclick={() => void actions.copy()}
       >
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -152,19 +145,13 @@
             <path d="M9.5 2.5h-6a1 1 0 0 0-1 1v6" stroke="currentColor" />
           {/if}
         </svg>
-      </button>
+      </Button>
       {#if actions.canSave}
-        <button
-          type="button"
-          class="sign"
-          title={t('diagram.save')}
-          aria-label={t('diagram.save')}
-          onclick={() => void actions.save()}
-        >
+        <Button variant="quiet" icon label={t('diagram.save')} onclick={() => void actions.save()}>
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
             <path d="M7 2v7M4 6l3 3 3-3M2.5 11.5h9" stroke="currentColor" stroke-width="1.5" />
           </svg>
-        </button>
+        </Button>
       {/if}
     </div>
   {/snippet}
@@ -239,28 +226,6 @@
     font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     border-inline: 1px solid var(--color-surface-line-strong);
-  }
-
-  .sign {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    padding: 0;
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-  }
-
-  .sign:hover {
-    color: var(--color-text-strong);
-    border-color: var(--color-surface-line-strong);
-  }
-
-  .sign.copied {
-    color: var(--color-feedback-success);
   }
 
   .divider {

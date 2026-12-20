@@ -3,6 +3,7 @@
   // with its measures above and the other pictures of its folder as a strip below.
   import { byteSize } from './byteSize';
   import type { FileView, Locale } from './bridge';
+  import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import { ImageZoomState, ZOOM_STEP } from './imageZoom.svelte';
   import { whenInSight } from './inSight';
@@ -149,12 +150,12 @@
     <span class="spacer"></span>
     <span class="percent">{percent}</span>
     <div class="sizes" role="group">
-      <button type="button" aria-pressed={zoom.fitted} onclick={() => zoom.fit()}>
+      <Button pill pressed={zoom.fitted} onclick={() => zoom.fit()}>
         {t('file.image.fit')}
-      </button>
-      <button type="button" aria-pressed={zoom.scale === 1} onclick={() => zoom.actual()}>
+      </Button>
+      <Button pill pressed={zoom.scale === 1} onclick={() => zoom.actual()}>
         {t('file.image.actual')}
-      </button>
+      </Button>
     </div>
   </div>
 
@@ -267,27 +268,6 @@
   .sizes {
     display: flex;
     gap: var(--space-4);
-  }
-
-  .sizes button {
-    padding: var(--space-4) var(--space-10);
-    font: inherit;
-    font-family: var(--font-ui, inherit);
-    color: var(--color-text-muted);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  .sizes button:hover,
-  .sizes button[aria-pressed='true'] {
-    color: var(--color-text-strong);
-    border-color: var(--color-brand-secondary);
-  }
-
-  .sizes button[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   /* The picture lies on a dark ground, whatever the theme of the editor is: its colours

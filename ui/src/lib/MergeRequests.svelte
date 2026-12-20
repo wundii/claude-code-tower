@@ -1,6 +1,7 @@
 <script lang="ts">
   // The merge requests of a project (spec 0027, O2, L1 to L5, N3, M1 to M3). It slides in from
   // the right like the Git log and lies over console or project overview.
+  import Button from './Button.svelte';
   import type { Locale, MergeRequestRow, MergeRequestScope, PipelineState } from './bridge';
   import FilterChoices from './FilterChoices.svelte';
   import FilterPopup from './FilterPopup.svelte';
@@ -184,17 +185,18 @@
       </span>
     </button>
     {#if request.ticket?.url}
-      <button
-        type="button"
+      <Button
         class="ticket-link"
-        title={request.ticket.url}
-        aria-label={request.ticket.url}
+        variant="quiet"
+        size="sm"
+        icon
+        label={request.ticket.url}
         onclick={() => void openLink(request.ticket!.url!)}
       >
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
           <path d="M5 2H2v8h8V7M7 1.5h3.5V5M10.5 1.5L5.5 6.5" stroke="currentColor" />
         </svg>
-      </button>
+      </Button>
     {/if}
   </li>
 {/snippet}
@@ -204,25 +206,20 @@
 {:else}
   <section class="requests" aria-label={t('mr.title')}>
     <header>
-      <button type="button" class="back" bind:this={backButton} onclick={() => requests.close()}>
+      <Button bind:element={backButton} onclick={() => requests.close()}>
         <svg aria-hidden="true" width="7" height="12" viewBox="0 0 7 12" fill="none">
           <path d="M6 1L1 6l5 5" stroke="currentColor" stroke-width="1.6" />
         </svg>
         {t('console.tool.back')}
-      </button>
+      </Button>
       <h2>{t('mr.title')}</h2>
       <span class="project">{requests.project?.name}</span>
       <span class="fetched" role="status">
         {requests.loading ? t('mr.fetching') : fetchedText()}
       </span>
-      <button
-        type="button"
-        class="view-button"
-        disabled={requests.loading}
-        onclick={() => void requests.reload()}
-      >
+      <Button disabled={requests.loading} onclick={() => void requests.reload()}>
         {t('mr.reload')}
-      </button>
+      </Button>
     </header>
 
     {#if requests.loading && !list}
@@ -233,9 +230,9 @@
       <div class="problem" role="alert">
         {#if signedOut && 'host' in requests.error}
           <p>{t('mr.signed_out', { host: requests.error.host })}</p>
-          <button type="button" class="view-button" onclick={() => void requests.signIn()}>
+          <Button onclick={() => void requests.signIn()}>
             {t('mr.sign_in')}
-          </button>
+          </Button>
         {:else}
           {@const details = forgeErrorDetails(requests.error)}
           <p>{forgeErrorText(t, requests.error)}</p>
@@ -271,22 +268,22 @@
             </button>
           {/each}
         </div>
-        <button
-          type="button"
-          class="view-chip"
-          aria-pressed={filter.failedPipeline}
+        <Button
+          pill
+          size="sm"
+          pressed={filter.failedPipeline}
           onclick={() => void requests.narrow({ failedPipeline: !filter.failedPipeline })}
         >
           {t('mr.filter.failed')}
-        </button>
-        <button
-          type="button"
-          class="view-chip"
-          aria-pressed={filter.hideDrafts}
+        </Button>
+        <Button
+          pill
+          size="sm"
+          pressed={filter.hideDrafts}
           onclick={() => void requests.narrow({ hideDrafts: !filter.hideDrafts })}
         >
           {t('mr.filter.hide_drafts')}
-        </button>
+        </Button>
         <FilterPopup label={t('mr.filter.author')} pressed={filter.author != null}>
           <FilterChoices
             label={t('mr.filter.author')}
@@ -358,19 +355,6 @@
     padding: 0 var(--space-16);
     background: var(--color-surface-panel);
     border-bottom: 1px solid var(--color-surface-line);
-  }
-
-  .back {
-    display: flex;
-    gap: var(--space-8);
-    align-items: center;
-    height: 28px;
-    padding: 0 var(--space-12);
-    color: var(--color-text-normal);
-    background: none;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-md);
-    cursor: pointer;
   }
 
   h2 {
@@ -638,24 +622,10 @@
     color: var(--color-text-faint);
   }
 
-  .ticket-link {
+  li :global(.ticket-link) {
     position: absolute;
     top: 8px;
     right: 8px;
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    color: var(--color-text-muted);
-    cursor: pointer;
-    background: none;
-    border: none;
-    border-radius: var(--radius-md);
-  }
-
-  .ticket-link:hover {
-    color: var(--color-text-strong);
-    background: var(--color-surface-line);
   }
 
   mark {

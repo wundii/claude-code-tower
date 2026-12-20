@@ -3,6 +3,7 @@
   // first time, with progress, "Abbrechen", its version and "Entfernen". One that needs a
   // program the computer lacks says that it does not run and offers to install it (spec 0036,
   // R2, R6).
+  import Button from './Button.svelte';
   import type { InstallError, LanguageServerKind, TextKey } from './bridge';
   import type { Translate } from './i18n';
   import type { LanguageServersState } from './languageServers.svelte';
@@ -60,19 +61,19 @@
                 ? t('code.loading', { percent: String(servers.percent) })
                 : t('code.checking')}
             </span>
-            <button class="link" type="button" onclick={() => void servers.cancel()}>
+            <Button class="aside" variant="link" onclick={() => void servers.cancel()}>
               {t('dialog.cancel')}
-            </button>
+            </Button>
           {:else if server.installed}
             <span>{t('code.installed', { version: server.version })}</span>
-            <button
-              class="link"
-              type="button"
+            <Button
+              class="aside"
+              variant="link"
               aria-label={t('code.remove_label', { name: server.name })}
               onclick={() => void servers.remove(server.kind)}
             >
               {t('code.remove')}
-            </button>
+            </Button>
           {:else}
             <span>{t('code.not_installed', { size: String(server.megabytes) })}</span>
           {/if}
@@ -93,9 +94,9 @@
                   ? t('code.missing.loading', { program, percent: String(servers.percent) })
                   : t('code.missing.installing', { program })}
               </span>
-              <button class="link" type="button" onclick={() => void servers.cancel()}>
+              <Button class="aside" variant="link" onclick={() => void servers.cancel()}>
                 {t('dialog.cancel')}
-              </button>
+              </Button>
             </p>
             <progress
               max="100"
@@ -104,14 +105,12 @@
             ></progress>
           {:else}
             <p class="install">
-              <button
-                class="view-button"
-                type="button"
+              <Button
                 disabled={servers.loading !== null || servers.installing !== null}
                 onclick={() => void servers.installMissing(server.kind)}
               >
                 {t('code.missing.install', { program })}
-              </button>
+              </Button>
               <span>{t('code.missing.install_hint')}</span>
             </p>
           {/if}
@@ -164,19 +163,8 @@
     color: var(--color-text-muted);
   }
 
-  .link {
-    padding: 0;
+  .program :global(.aside) {
     margin-left: var(--space-8);
-    font: inherit;
-    color: var(--color-text-muted);
-    text-decoration: underline;
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .link:hover {
-    color: var(--color-text-strong);
   }
 
   progress {
