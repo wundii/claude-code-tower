@@ -286,7 +286,7 @@
           {/each}
         </div>
         <Button
-          pill
+          filter
           size="sm"
           pressed={filter.failedPipeline}
           onclick={() => void requests.narrow({ failedPipeline: !filter.failedPipeline })}
@@ -294,7 +294,7 @@
           {t('mr.filter.failed')}
         </Button>
         <Button
-          pill
+          filter
           size="sm"
           pressed={filter.hideDrafts}
           onclick={() => void requests.narrow({ hideDrafts: !filter.hideDrafts })}
@@ -431,27 +431,35 @@
     min-width: 160px;
   }
 
+  /* One of three: the look of a filter (design patterns, "Knopf", form `filter`). */
   .scopes {
     display: flex;
-    overflow: hidden;
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
+    gap: var(--space-4);
   }
 
   .scopes button {
     height: 28px;
-    padding: 0 var(--space-10);
+    padding: 0 var(--space-4);
     font: inherit;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     cursor: pointer;
     background: none;
-    border: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    transition:
+      color var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease);
+  }
+
+  .scopes button:hover {
+    color: var(--color-text-strong);
+    border-bottom-color: var(--color-surface-line-strong);
   }
 
   .scopes button[aria-checked='true'] {
     color: var(--color-text-strong);
-    background: var(--color-accent-soft);
+    border-bottom-color: var(--color-brand-primary);
   }
 
   .list {

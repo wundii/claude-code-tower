@@ -77,7 +77,7 @@
     <h2>{project.name}</h2>
     {#if project.branch != null}
       <Button
-        pill
+        variant="soft"
         size="sm"
         tone="info"
         title={t('git_log.open', { name: project.name })}

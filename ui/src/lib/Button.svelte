@@ -12,8 +12,11 @@
    * - `quiet`: actions in bars and rows that should not ask for attention.
    * - `danger`: deletes, discards or stops what does not come back.
    * - `link`: leads somewhere else instead of doing something; stands within text.
+   * - `soft`: names a state in the head of the window and leads to it: the branch, what there
+   *   is to pull, the merge requests. A quiet ground without an outline.
    */
-  export type ButtonVariant = 'primary' | 'urgent' | 'default' | 'quiet' | 'danger' | 'link';
+  export type ButtonVariant =
+    'primary' | 'urgent' | 'default' | 'quiet' | 'danger' | 'link' | 'soft';
   /**
    * A colour that says something, for a `default` or a `quiet` button: `info` leads to or tells
    * of something, `success` is done or approves, `warning` wants a look before it is pressed.
@@ -26,8 +29,11 @@
     variant?: ButtonVariant;
     size?: ButtonSize;
     tone?: ButtonTone;
-    /** Round at the ends: one choice out of several in a row, a filter. */
-    pill?: boolean;
+    /**
+     * One choice out of several in a row, or the menu of a filter: only a word, and a line
+     * below it while it is on or open.
+     */
+    filter?: boolean;
     /** Only an icon, as wide as high. It needs a `label`. */
     icon?: boolean;
     /** A button that stays on until it is pressed again. Leave it out for all others. */
@@ -45,7 +51,7 @@
     variant = 'default',
     size = 'md',
     tone,
-    pill = false,
+    filter = false,
     icon = false,
     pressed,
     count,
@@ -59,7 +65,7 @@
 
 <button
   type="button"
-  class={['button', variant, size, tone && `tone ${tone}`, { pill, icon }, place]}
+  class={['button', variant, size, tone && `tone ${tone}`, { filter, icon }, place]}
   aria-pressed={pressed}
   aria-label={label}
   title={label}
@@ -137,10 +143,6 @@
     width: 36px;
   }
 
-  .pill {
-    border-radius: var(--radius-full);
-  }
-
   /* Kinds. */
   .default:hover:not(:disabled) {
     color: var(--color-text-strong);
@@ -210,6 +212,16 @@
     text-underline-offset: 3px;
   }
 
+  .soft {
+    background: var(--color-surface-hover);
+    border-color: transparent;
+  }
+
+  .soft:hover:not(:disabled) {
+    color: var(--color-text-strong);
+    background: var(--color-surface-raised);
+  }
+
   /* Tones: the colour of the text, and of the outline where there is one. */
   .info {
     --tone: var(--color-brand-secondary-end);
@@ -240,6 +252,14 @@
     background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
   }
 
+  .soft.tone {
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
+  }
+
+  .soft.tone:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
+  }
+
   /* On, for a button that stays on, and open, for one whose popup is open: the same in every
      kind. */
   .button[aria-haspopup][aria-expanded='true'],
@@ -247,5 +267,39 @@
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     border-color: var(--color-brand-secondary);
+  }
+
+  .soft[aria-haspopup][aria-expanded='true'],
+  .soft[aria-pressed='true'] {
+    border-color: transparent;
+    border-bottom-color: var(--color-brand-secondary);
+  }
+
+  /* A filter: no box, only the word. What is on or open is bright and has the line of the
+     search below it. */
+  .filter,
+  .filter:hover:not(:disabled) {
+    padding: 0 var(--space-4);
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+  }
+
+  .filter:not(.tone) {
+    color: var(--color-text-muted);
+  }
+
+  .filter:hover:not(:disabled) {
+    color: var(--color-text-strong);
+    border-bottom-color: var(--color-surface-line-strong);
+  }
+
+  .filter[aria-haspopup][aria-expanded='true'],
+  .filter[aria-pressed='true'],
+  .filter[aria-pressed='true']:hover:not(:disabled) {
+    color: var(--color-text-strong);
+    background: none;
+    border-bottom-color: var(--color-brand-primary);
   }
 </style>

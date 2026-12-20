@@ -165,7 +165,7 @@
     <span class="spacer"></span>
     {#if search.canIgnore}
       <Button
-        pill
+        filter
         size="sm"
         pressed={search.withIgnored}
         onclick={() => void search.toggleIgnored()}

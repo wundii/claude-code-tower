@@ -121,7 +121,7 @@
             <span class="what" title={picked.projectPath}>{placeOf(picked)}</span>
           {/if}
           <span class="spacer"></span>
-          <Button pill tone="info" onclick={() => void favorites.show(picked)}>
+          <Button tone="info" onclick={() => void favorites.show(picked)}>
             {t('favorites.show')}
           </Button>
           <Button onclick={() => void copy(picked)}>

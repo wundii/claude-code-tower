@@ -61,7 +61,7 @@
   {:else}
     <!-- Without a list of its own the choice is Claude Code's menu, in the real terminal. -->
     <Button
-      pill
+      variant="soft"
       size="sm"
       tone={details.model ? 'info' : undefined}
       aria-label={t('console.details.model_menu')}
@@ -119,7 +119,7 @@
     {/if}
     {#if percent >= CONTEXT_HIGH_PERCENT}
       <Button
-        pill
+        variant="soft"
         size="sm"
         tone="warning"
         aria-label={t('console.details.compact_label')}

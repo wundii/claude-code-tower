@@ -257,7 +257,7 @@
       />
       {#each SOURCE_FILTERS as filter (filter)}
         <Button
-          pill
+          filter
           size="sm"
           pressed={sources.filter === filter}
           count={sources.countOf(filter)}
@@ -329,7 +329,7 @@
             <span class="what" title={nameOf(selected)}><strong>{nameOf(selected)}</strong></span>
             <span class="spacer"></span>
             {#if toolId}
-              <Button pill tone="info" onclick={() => onShowCommand(toolId)}>
+              <Button tone="info" onclick={() => onShowCommand(toolId)}>
                 {t('views.show_command')}
               </Button>
             {/if}
@@ -375,7 +375,7 @@
                       </button>
                       <span class="about">{domain(hit.url)}</span>
                       {#if page}
-                        <Button pill size="sm" onclick={() => sources.pick(page)}>
+                        <Button size="sm" onclick={() => sources.pick(page)}>
                           {t('sources.mark.fetched')}
                         </Button>
                       {/if}
@@ -392,7 +392,7 @@
                     <dt>{t('sources.detail.put_aside')}</dt>
                     <dd class="path">
                       {saved}
-                      <Button pill size="sm" onclick={() => onOpenFile(saved)}>
+                      <Button size="sm" onclick={() => onOpenFile(saved)}>
                         {t('files.view')}
                       </Button>
                     </dd>

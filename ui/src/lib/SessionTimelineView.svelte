@@ -179,7 +179,7 @@
         {#each TIMELINE_FILTERS as kind (kind)}
           {#if kind === 'all' || counts[kind] > 0}
             <Button
-              pill
+              filter
               size="sm"
               pressed={filter === kind}
               count={counts[kind]}
@@ -259,11 +259,11 @@
             {/if}
             <span class="spacer"></span>
             {#if pickedFile}
-              <Button pill tone="info" onclick={() => onShowFile(pickedFile.path)}>
+              <Button tone="info" onclick={() => onShowFile(pickedFile.path)}>
                 {t('views.show_in_files')}
               </Button>
             {/if}
-            <Button pill tone="info" onclick={() => onShowCommand(picked.event.toolId)}>
+            <Button tone="info" onclick={() => onShowCommand(picked.event.toolId)}>
               {t('views.show_command')}
             </Button>
           </div>

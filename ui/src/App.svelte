@@ -572,8 +572,8 @@
       <span class="project">{selectedProject.name}</span>
       {#if selectedProject.branch !== null}
         <Button
+          variant="soft"
           class="branch"
-          pill
           size="sm"
           tone="info"
           title={t('git_log.open', { name: selectedProject.name })}
@@ -641,7 +641,7 @@
             ? `${t('mr.open', { name: selectedProject.name })} · ${t('mr.waiting', { count: `${badge.waiting}` })}`
             : t('mr.open', { name: selectedProject.name })}
         <Button
-          pill
+          variant="soft"
           size="sm"
           title={label}
           aria-label={label}

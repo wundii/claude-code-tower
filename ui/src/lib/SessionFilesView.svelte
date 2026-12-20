@@ -324,7 +324,7 @@
   <div class="view-tools" role="group" aria-label={t('files.filter.label')}>
     {#each filters as choice (choice.filter)}
       <Button
-        pill
+        filter
         size="sm"
         pressed={files.filter === choice.filter}
         count={choice.filter === 'project' ? undefined : files.countOf(choice.filter)}
@@ -336,7 +336,7 @@
     {#if ofProject ? files.tree.inRepository : files.ignoredCount > 0}
       <Button
         class="ignored"
-        pill
+        filter
         size="sm"
         pressed={files.showIgnored}
         count={ofProject ? undefined : files.ignoredCount}

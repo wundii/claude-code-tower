@@ -130,7 +130,7 @@
       {#each TIMELINE_FILTERS as kind (kind)}
         {#if kind === 'all' || counts[kind] > 0}
           <Button
-            pill
+            filter
             pressed={filter === kind}
             count={counts[kind]}
             onclick={() => (filter = kind)}

@@ -140,7 +140,11 @@
     oninput={(event) => search.type(event.currentTarget.value)}
   />
   <div class="filters">
-    <Button pill pressed={search.withTools} onclick={() => search.includeTools(!search.withTools)}>
+    <Button
+      filter
+      pressed={search.withTools}
+      onclick={() => search.includeTools(!search.withTools)}
+    >
       {t('search.all.tools')}
     </Button>
     <span class="shown" role="status">{status}</span>

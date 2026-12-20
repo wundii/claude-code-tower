@@ -105,7 +105,7 @@
   </div>
   <div class="lenses" role="group" aria-label={t('search.session.lens_label')}>
     {#each SEARCH_LENSES as lens (lens)}
-      <Button pill size="sm" pressed={search.lens === lens} onclick={() => search.look(lens)}>
+      <Button filter size="sm" pressed={search.lens === lens} onclick={() => search.look(lens)}>
         {t(LENS_TEXTS[lens])}
       </Button>
     {/each}

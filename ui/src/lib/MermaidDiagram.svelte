@@ -146,7 +146,7 @@
       </div>
       {#if cut}
         <div class="fade">
-          <Button pill onclick={() => (large = true)}>{t('diagram.whole')}</Button>
+          <Button onclick={() => (large = true)}>{t('diagram.whole')}</Button>
         </div>
       {/if}
     </div>

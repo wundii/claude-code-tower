@@ -350,7 +350,7 @@
       {#if review.file && !review.commit && !own}
         {@const shown = review.file}
         <Button
-          pill
+          filter
           size="sm"
           pressed={shown.seen}
           onclick={() => void review.markSeen(shown, !shown.seen)}
@@ -372,14 +372,14 @@
         }}
       />
       <Button
-        pill
+        filter
         size="sm"
         pressed={review.ignoreBlanks}
         onclick={() => void review.toggleBlanks()}
       >
         {t('mr.diff.blanks')}
       </Button>
-      <Button pill size="sm" pressed={review.folded.on} onclick={() => review.folded.toggle()}>
+      <Button filter size="sm" pressed={review.folded.on} onclick={() => review.folded.toggle()}>
         {t('mr.diff.fold')}
       </Button>
       <span class="keys">{t('mr.diff.keys')}</span>

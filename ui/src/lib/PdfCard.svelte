@@ -134,7 +134,7 @@
       {#if files.length > 0}
         <div class="files">
           {#each files.slice(0, FILES_SHOWN) as file, index (file.name)}
-            <Button pill size="sm" onclick={() => onOpen(path, index)}>
+            <Button size="sm" onclick={() => onOpen(path, index)}>
               <svg
                 class="clip"
                 aria-hidden="true"

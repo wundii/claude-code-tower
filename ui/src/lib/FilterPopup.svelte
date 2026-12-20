@@ -48,7 +48,7 @@
 
 <div class="anchor">
   <Button
-    pill
+    filter
     size="sm"
     aria-haspopup="dialog"
     aria-expanded={open}

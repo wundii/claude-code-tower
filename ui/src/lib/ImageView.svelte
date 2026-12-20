@@ -150,10 +150,10 @@
     <span class="spacer"></span>
     <span class="percent">{percent}</span>
     <div class="sizes" role="group">
-      <Button pill pressed={zoom.fitted} onclick={() => zoom.fit()}>
+      <Button filter pressed={zoom.fitted} onclick={() => zoom.fit()}>
         {t('file.image.fit')}
       </Button>
-      <Button pill pressed={zoom.scale === 1} onclick={() => zoom.actual()}>
+      <Button filter pressed={zoom.scale === 1} onclick={() => zoom.actual()}>
         {t('file.image.actual')}
       </Button>
     </div>
