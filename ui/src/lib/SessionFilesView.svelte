@@ -606,7 +606,7 @@
     place-items: center;
   }
 
-  .end > * {
+  .end > :global(*) {
     grid-area: 1 / 1;
   }
 
