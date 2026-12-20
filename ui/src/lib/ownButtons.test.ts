@@ -9,7 +9,7 @@ const OWN: Record<string, number> = {
   'lib/BackgroundCounter.svelte': 2,
   'lib/Badge.svelte': 1,
   'lib/BashChanges.svelte': 3,
-  'lib/ChipMenu.svelte': 3,
+  'lib/ChipMenu.svelte': 2,
   'lib/CodeBlock.svelte': 1,
   'lib/CommandsView.svelte': 1,
   'lib/ComposerAttachments.svelte': 1,

@@ -2,6 +2,7 @@
   // A small labelled button that opens a list of choices above it. A click next to the
   // list, Escape or a choice close it.
   import type { Snippet } from 'svelte';
+  import Button from './Button.svelte';
 
   let {
     label,
@@ -35,17 +36,17 @@
 />
 
 <span class="chip-menu">
-  <button
-    type="button"
-    class="chip"
-    class:open
+  <Button
+    variant="soft"
+    size="sm"
+    tone="info"
     aria-label={label}
     aria-haspopup="menu"
     aria-expanded={open}
     onclick={() => (open = !open)}
   >
     {@render children()}
-  </button>
+  </Button>
   {#if open}
     <button
       type="button"
@@ -74,23 +75,6 @@
     background: none;
     border: 0;
     cursor: pointer;
-  }
-
-  .chip {
-    padding: 1px var(--space-8);
-    color: var(--color-brand-secondary-end);
-    border: 1px solid
-      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-selected), transparent);
-    border-radius: var(--radius-full);
-    transition:
-      background-color var(--motion-fast) var(--ease),
-      border-color var(--motion-fast) var(--ease);
-  }
-
-  .chip:hover,
-  .chip.open {
-    background: color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-soft), transparent);
-    border-color: var(--color-brand-secondary-end);
   }
 
   .backdrop {
