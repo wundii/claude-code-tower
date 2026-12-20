@@ -3,11 +3,12 @@
   // L1 to L8). Only the rows in sight are drawn, so it stays quick however long it is.
   import { untrack } from 'svelte';
   import type { GitLogCommit, Locale, MergeRequestMark } from './bridge';
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
   import { graphWidth, ROW_HEIGHT } from './gitGraph';
   import GitGraphCell from './GitGraphCell.svelte';
   import { isFiltered, type GitLogState } from './gitLog.svelte';
-  import { marksOf, requestsByCommit } from './gitMarks';
+  import { marksOf, requestsByCommit, type RefMark } from './gitMarks';
   import { commitTime } from './gitTime';
   import type { Translate } from './i18n';
 
@@ -23,6 +24,14 @@
     locale: Locale;
     t: Translate;
   } = $props();
+
+  /** What a branch or tag is, as the colour of its mark: where the user stands is pink. */
+  const REF_TONES: Record<RefMark['kind'], BadgeTone | undefined> = {
+    head: 'urgent',
+    local: 'info',
+    remote: undefined,
+    tag: 'warning',
+  };
 
   /** How many rows are drawn above and below those in sight. */
   const SPARE = 10;
@@ -176,22 +185,23 @@
           <GitGraphCell row={commit.graph} {width} merge={commit.parents.length > 1} />
         {/if}
         {#each marks.get(commit.id) ?? [] as mark (mark.text)}
-          <span class="mark {mark.kind}" title={mark.text}>{mark.text}</span>
+          <Badge class="mark" code tone={REF_TONES[mark.kind]} title={mark.text}>{mark.text}</Badge>
         {/each}
         {#each requestMarks.get(commit.id) ?? [] as request (request.number)}
-          <span
-            class="mark request"
-            class:reviewer={request.reviewer}
+          <Badge
+            class={['mark', 'request', { reviewer: request.reviewer }]}
+            code
+            tone={request.reviewer ? 'warning' : undefined}
             title="{request.reference} {request.title}"
           >
             {request.reference}
-          </span>
+          </Badge>
         {/each}
         {#if unpushed.has(commit.id)}
-          <span class="mark unpushed" title={t('git_log.not_pushed')}>
+          <Badge class="mark unpushed" tone="info" title={t('git_log.not_pushed')}>
             <span class="words">{t('git_log.not_pushed')}</span>
             <span class="arrow" aria-hidden="true">↑</span>
-          </span>
+          </Badge>
         {/if}
         <span class="subject" title={commit.subject}>{commit.subject}</span>
         <span class="author" title="{commit.author} <{commit.email}>">{commit.author}</span>
@@ -286,60 +296,20 @@
     color: var(--color-text-faint);
   }
 
-  .mark {
-    --tone: var(--color-text-muted);
-
+  /* A long name of a branch gives way to the subject. */
+  .commit :global(.mark) {
     flex: 0 1 auto;
     min-width: 40px;
     max-width: 220px;
-    padding: 0 var(--space-8);
-    overflow: hidden;
-    font-family: var(--font-code);
-    font-size: var(--font-size-xs);
-    line-height: 17px;
-    color: var(--tone);
-    text-overflow: ellipsis;
-    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
-    border: 1px solid color-mix(in srgb, var(--tone) var(--tint-selected), transparent);
-    border-radius: var(--radius-md);
   }
 
-  .mark.head {
-    --tone: var(--color-brand-primary);
-
-    font-weight: var(--font-weight-bold);
-  }
-
-  .mark.local {
-    --tone: var(--color-brand-secondary-end);
-  }
-
-  .mark.tag {
-    --tone: var(--color-signal-your-turn);
-  }
-
-  /* An open merge request (spec 0027, O3); yellow if the user reviews it. */
-  .mark.request {
-    --tone: var(--color-text-normal);
-
+  .commit :global(.mark.request) {
     flex: none;
     min-width: 0;
-    border-style: dotted;
   }
 
-  .mark.request.reviewer {
-    --tone: var(--color-signal-your-turn);
-
-    font-weight: var(--font-weight-strong);
-    border-style: solid;
-  }
-
-  .mark.unpushed {
-    --tone: var(--color-signal-working);
-
+  .commit :global(.mark.unpushed) {
     flex: none;
-    font-family: var(--font-text);
-    border-style: dashed;
   }
 
   .arrow {
@@ -352,7 +322,7 @@
       display: none;
     }
 
-    .mark {
+    .commit :global(.mark) {
       max-width: 150px;
     }
   }
@@ -367,11 +337,11 @@
       display: inline;
     }
 
-    .mark {
+    .commit :global(.mark) {
       max-width: 110px;
     }
 
-    .mark.unpushed {
+    .commit :global(.mark.unpushed) {
       min-width: 0;
     }
   }

@@ -2,6 +2,7 @@
   // The search in the history and what it is narrowed to (spec 0021, F1 to F8). What is set
   // stands there as a chip of its own.
   import type { Locale } from './bridge';
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
   import FilterChoices from './FilterChoices.svelte';
@@ -231,16 +232,15 @@
   </FilterPopup>
 
   {#each chips as chip (chip.key)}
-    <span class="chip" title={chip.text}>
-      <span class="text">{chip.text}</span>
-      <button
-        type="button"
-        aria-label={t('git_log.filter.remove', { name: chip.text })}
-        onclick={chip.remove}
-      >
-        ×
-      </button>
-    </span>
+    <Badge
+      class="chip"
+      code
+      title={chip.text}
+      onremove={chip.remove}
+      removeLabel={t('git_log.filter.remove', { name: chip.text })}
+    >
+      {chip.text}
+    </Badge>
   {/each}
   {#if isFiltered(filters)}
     <Button variant="link" onclick={() => void log.resetFilters()}>
@@ -269,42 +269,8 @@
     min-width: 120px;
   }
 
-  .chip {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
+  .bar :global(.chip) {
     max-width: 220px;
-    padding: 1px var(--space-2) 1px var(--space-8);
-    font-family: var(--font-code);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
-    border-radius: var(--radius-full);
-  }
-
-  .chip .text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .chip button {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    font-size: var(--font-size-lg);
-    line-height: 1;
-    color: var(--color-text-muted);
-    background: none;
-    border: 0;
-    border-radius: var(--radius-full);
-    cursor: pointer;
-  }
-
-  .chip button:hover {
-    color: var(--color-text-strong);
-    background: var(--color-surface-hover);
   }
 
   .last {

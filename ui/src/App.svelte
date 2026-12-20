@@ -4,6 +4,7 @@
   // dragged.
   import type { AppShell, Project, Session, TextKey, WindowFrame } from './lib/bridge';
   import Console from './lib/Console.svelte';
+  import Badge from './lib/Badge.svelte';
   import Button from './lib/Button.svelte';
   import TextField from './lib/TextField.svelte';
   import EmptyState from './lib/EmptyState.svelte';
@@ -657,7 +658,7 @@
             />
           </svg>
           {t('mr.button')}
-          {#if badge.waiting > 0}<span class="waiting">{badge.waiting}</span>{/if}
+          {#if badge.waiting > 0}<Badge count tone="urgent">{badge.waiting}</Badge>{/if}
         </Button>
       {/if}
     {/if}
@@ -1235,18 +1236,6 @@
   /* Branch and merge requests are pills of the same height, side by side. */
   header :global(.branch) {
     margin-left: -4px;
-  }
-
-  header .waiting {
-    min-width: 16px;
-    padding: 0 var(--space-6);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-strong);
-    line-height: 16px;
-    color: var(--color-surface-ink);
-    text-align: center;
-    background: var(--color-signal-needs-you);
-    border-radius: var(--radius-full);
   }
 
   /* What waits to be pulled or pushed: a cloud with its arrow and the number, nothing more. */

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The review of a merge request (spec 0027, R1, O5): a header with "Back", the merge
   // request and when it was fetched, then three tabs like the views of a session.
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import Checkbox from './Checkbox.svelte';
   import type { Locale } from './bridge';
@@ -213,7 +214,7 @@
                 <span class="id">{commit.id.slice(0, 8)}</span>
                 <span class="subject">{commit.subject}</span>
                 {#if commit.newSinceReview}
-                  <span class="view-pill new">{t('mr.commits.new')}</span>
+                  <Badge tone="warning">{t('mr.commits.new')}</Badge>
                 {/if}
                 <span class="author">{commit.author}</span>
                 <time>{ago(commit.atSeconds, nowSeconds, locale)}</time>
@@ -382,10 +383,6 @@
 
   .commit:hover {
     background: var(--color-surface-hover);
-  }
-
-  .new {
-    --tone: var(--color-signal-your-turn);
   }
 
   .overview {

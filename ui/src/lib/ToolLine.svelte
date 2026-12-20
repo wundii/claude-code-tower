@@ -5,6 +5,7 @@
   // that opens the page in the browser (spec 0003, Z6).
   import { untrack } from 'svelte';
   import { openPage } from './links';
+  import Badge from './Badge.svelte';
   import type { Step, ToolOutcome } from './bridge';
   import Button from './Button.svelte';
   import type { Translate } from './i18n';
@@ -64,7 +65,7 @@
     {#if lastStep}
       <!-- A subagent: how much it has done and what it is at. -->
       <span class="steps">
-        <span class="count">{t('console.tool.step_count', { count: `${steps.length}` })}</span>
+        <Badge>{t('console.tool.step_count', { count: `${steps.length}` })}</Badge>
         {#if outcome === 'running'}
           <span class="last">
             {#if lastStep.name}<b>{lastStep.name}</b>{/if}
@@ -187,15 +188,6 @@
 
   .steps + .outcome {
     margin-left: 0;
-  }
-
-  .count {
-    flex: none;
-    padding: 0 var(--space-8);
-    color: var(--color-signal-background);
-    border: 1px solid
-      color-mix(in srgb, var(--color-signal-background) var(--tint-line), transparent);
-    border-radius: var(--radius-full);
   }
 
   .last {

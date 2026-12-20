@@ -4,6 +4,7 @@
   // as a comment about the whole merge request.
   import AnswerText from './AnswerText.svelte';
   import type { DraftInReview } from './bridge';
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import MrCommentBox from './MrCommentBox.svelte';
@@ -36,7 +37,7 @@
 
 <article class="draft" aria-label={t('mr.unsent.label')}>
   <div class="head">
-    <span class="view-pill">{t('mr.unsent.pill')}</span>
+    <Badge tone="warning">{t('mr.unsent.pill')}</Badge>
     {#if kept.gone}
       <span class="gone">{t('mr.unsent.gone')}</span>
     {/if}
@@ -105,10 +106,6 @@
     display: flex;
     gap: var(--space-8);
     align-items: center;
-  }
-
-  .head .view-pill {
-    --tone: var(--color-signal-your-turn);
   }
 
   .gone {

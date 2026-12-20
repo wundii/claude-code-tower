@@ -1,6 +1,7 @@
 <script lang="ts">
   // The side bar's content: the projects and the sessions of each. A project can be collapsed
   // to its own row; a click on its name shows its overview (spec 0017).
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
   import EmptyState from './EmptyState.svelte';
@@ -375,7 +376,7 @@
               <span class="branch">{project.branch}</span>
             {/if}
             {#if project.folderMissing}
-              <span class="badge">{t('projects.folder_missing')}</span>
+              <Badge>{t('projects.folder_missing')}</Badge>
             {/if}
             {#if isCollapsed}
               <!-- The sessions that are hidden still show their state. -->
@@ -675,15 +676,6 @@
     --state: var(--color-text-muted);
 
     opacity: var(--opacity-muted);
-  }
-
-  .badge {
-    flex: none;
-    padding: 1px var(--space-8);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
   }
 
   ul {

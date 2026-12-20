@@ -5,6 +5,7 @@
   // like nothing understood or the message about to go out, stays here for a moment (S4).
   import { onDestroy } from 'svelte';
   import { slide } from 'svelte/transition';
+  import Badge from './Badge.svelte';
   import { SEND_DELAY_MS, type DictationState } from './dictation.svelte';
   import { shortcutText } from './dictationKey.svelte';
   import type { Translate } from './i18n';
@@ -83,7 +84,7 @@
 {#if shown !== null}
   <div class="wave {shown}" transition:slide={{ duration: motionDuration(MOTION_FAST) }}>
     {#if shown === 'missed'}
-      <span class="mark" aria-hidden="true">!</span>
+      <Badge count tone="warning" aria-hidden="true">!</Badge>
     {:else}
       <span class="dot" aria-hidden="true"></span>
     {/if}
@@ -106,9 +107,9 @@
       <span class="say">{t('dictation.nothing_hint')}</span>
     {:else if shown === 'sending'}
       <span class="keys">
-        <kbd>Enter</kbd>
+        <Badge code>Enter</Badge>
         {t('dictation.sends_now')} ·
-        <kbd>Esc</kbd>
+        <Badge code>Esc</Badge>
         {t('dictation.stops_sending')}
       </span>
     {:else if shown === 'short'}
@@ -117,11 +118,11 @@
       <span class="time" aria-hidden="true">{time}</span>
       <span class="keys">
         {dictation.sending.atOnce ? t('dictation.let_go_send') : t('dictation.let_go')} ·
-        <kbd>Esc</kbd>
+        <Badge code>Esc</Badge>
         {t('dictation.discards')}
       </span>
     {:else}
-      <span class="keys"><kbd>Esc</kbd> {t('dictation.stops')}</span>
+      <span class="keys"><Badge code>Esc</Badge> {t('dictation.stops')}</span>
     {/if}
   </div>
 {/if}
@@ -178,20 +179,7 @@
     white-space: nowrap;
   }
 
-  /* Nothing understood: a mark in the colour of a warning, the quiet wave greyed out. */
-  .mark {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-surface-ink);
-    background: var(--color-signal-your-turn);
-    border-radius: var(--radius-full);
-  }
-
+  /* Nothing understood: the words in the colour of a warning, the quiet wave greyed out. */
   .missed .status {
     color: var(--color-signal-your-turn);
   }
@@ -297,15 +285,6 @@
     flex: none;
     font-size: var(--font-size-sm);
     color: var(--color-text-faint);
-  }
-
-  kbd {
-    padding: 0 var(--space-6);
-    font-family: var(--font-code);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-sm);
   }
 
   @keyframes blink {

@@ -46,7 +46,7 @@ function listed(): (string | null)[] {
 
 /** The mark at the end of a file's row, where its menu is. */
 function letter(name: string): string | null | undefined {
-  return row(name).closest('li')!.querySelector('.end .letter')?.textContent;
+  return row(name).closest('li')!.querySelector('.end .letter')?.textContent?.trim();
 }
 
 function row(name: string): HTMLElement {

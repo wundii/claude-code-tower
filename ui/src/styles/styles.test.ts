@@ -104,7 +104,7 @@ describe('the styles of the components', () => {
       })),
     );
 
-    expect(mixes.length).toBeGreaterThan(150);
+    expect(mixes.length).toBeGreaterThan(100);
 
     const strange = mixes
       .filter((mix) => !/^var\(--tint-[a-z]+\)$/.test(mix.share ?? ''))

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The commands of a session as one of its views (spec 0019, B1 to B4): on the left every
   // tool call in its order, on the right the picked one in full.
+  import Badge from './Badge.svelte';
   import type { Locale } from './bridge';
   import type { Translate } from './i18n';
   import type { SessionsState } from './sessions.svelte';
@@ -74,7 +75,7 @@
               onclick={() => sessions.showToolCall(call.id)}
             >
               <span class="number">{index + 1}</span>
-              <span class="view-pill">{call.name}</span>
+              <Badge>{call.name}</Badge>
               <span class="grow summary">{call.summary}</span>
               {#if call.workflow}
                 <!-- A workflow says how it stands, not how its call came back (WB1). -->

@@ -3,6 +3,7 @@
   // W1 to W13). Each can be edited and taken back; more than one can be put into another
   // order, by dragging the handle or with the arrow keys on it.
   import { tick, type Snippet } from 'svelte';
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import { insertionIndex, positionAfterMove } from './projectDrag';
@@ -188,14 +189,14 @@
         {#if images > 0}
           <div class="images">
             {#each { length: images } as _, position (position)}
-              <span class="image">
+              <Badge>
                 <svg aria-hidden="true" width="13" height="11" viewBox="0 0 13 11" fill="none">
                   <rect x=".6" y=".6" width="11.8" height="9.8" rx="1.6" stroke="currentColor" />
                   <path d="M1.5 8.5l3-3 2.2 2.2 1.8-1.7 3 2.5" stroke="currentColor" />
                   <circle cx="8.8" cy="3.4" r=".9" fill="currentColor" />
                 </svg>
                 {t('console.attachment.image', { number: `${position + 1}` })}
-              </span>
+              </Badge>
             {/each}
           </div>
         {/if}
@@ -271,18 +272,6 @@
     flex-wrap: wrap;
     gap: var(--space-6);
     margin-top: var(--space-6);
-  }
-
-  .image {
-    display: inline-flex;
-    gap: var(--space-6);
-    align-items: center;
-    padding: 1px var(--space-8);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-normal);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
   }
 
   .message.dragged {

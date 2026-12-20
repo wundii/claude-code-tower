@@ -2,6 +2,7 @@
   // Questions Claude asks the user (spec 0001, R5 to R8). A question with one answer has
   // buttons, one with several has checkboxes; each also takes the user's own words. Which
   // options are picked is display state until the user answers.
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import Checkbox from './Checkbox.svelte';
   import TextField from './TextField.svelte';
@@ -63,7 +64,7 @@
   {#each questions as question, index (index)}
     <fieldset disabled={readonly || answer.kind !== 'open'}>
       <legend>
-        {#if question.header !== ''}<span class="header">{question.header}</span>{/if}
+        {#if question.header !== ''}<Badge class="header">{question.header}</Badge>{/if}
         <span class="text">{question.question}</span>
       </legend>
 
@@ -182,15 +183,8 @@
     line-height: 1.6;
   }
 
-  .header {
-    display: inline-block;
+  legend :global(.header) {
     margin-bottom: var(--space-8);
-    padding: var(--space-2) var(--space-8);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-normal);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
   }
 
   .options {

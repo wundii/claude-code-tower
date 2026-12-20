@@ -3,6 +3,7 @@
   // file or for a text in the files, the hits, and below or beside them the file of the picked
   // one. The keyboard stays in the field: the arrows pick a hit, Enter opens it, Tab changes
   // what is searched for.
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
   import type { GitState, Locale, TextPart } from './bridge';
   import DialogFrame from './DialogFrame.svelte';
@@ -23,10 +24,10 @@
     { by: 'text', text: 'search.project.by_text' },
   ] as const;
 
-  const LETTERS: Partial<Record<GitState, { letter: string; tone: string }>> = {
-    modified: { letter: 'M', tone: 'changed' },
-    added: { letter: 'N', tone: 'made' },
-    untracked: { letter: 'N', tone: 'made' },
+  const LETTERS: Partial<Record<GitState, { letter: string; tone: string; badge: BadgeTone }>> = {
+    modified: { letter: 'M', tone: 'changed', badge: 'info' },
+    added: { letter: 'N', tone: 'made', badge: 'success' },
+    untracked: { letter: 'N', tone: 'made', badge: 'success' },
   };
 
   let field = $state<HTMLInputElement>();
@@ -248,7 +249,9 @@
               <span class="name {sign?.tone ?? ''}">{@render marked(hit.name)}</span>
               <span class="folder">{@render marked(hit.folder)}</span>
               {#if sign}
-                <span class="letter {sign.tone}" aria-hidden="true">{sign.letter}</span>
+                <Badge class="letter" letter tone={sign.badge} aria-hidden="true">
+                  {sign.letter}
+                </Badge>
                 <span class="view-spoken">
                   {t(hit.git === 'modified' ? 'files.git.modified' : 'files.git.added')}
                 </span>
@@ -408,22 +411,8 @@
     max-width: 40%;
   }
 
-  .letter {
-    flex: none;
+  .hit :global(.letter) {
     margin-left: auto;
-    width: 16px;
-    height: 16px;
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
-    line-height: 16px;
-    color: var(--tone);
-    text-align: center;
-    border-radius: var(--radius-sm);
-  }
-
-  .letter.made,
-  .letter.changed {
-    background: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
   }
 
   /* The name says in its colour what the mark at the end of the row says. */

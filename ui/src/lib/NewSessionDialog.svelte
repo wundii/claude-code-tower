@@ -1,6 +1,7 @@
 <script lang="ts">
   // The dialog for a new session: start fresh, or take up an earlier session of the project.
   // Above it the account and the model a fresh session starts with, and its name.
+  import Badge from './Badge.svelte';
   import type { Locale } from './bridge';
   import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
@@ -114,7 +115,7 @@
                 <span class="row">
                   <span class="title">{session.title}</span>
                   {#if session.runningOutside}
-                    <span class="badge">{t('sessions.new.running_outside')}</span>
+                    <Badge>{t('sessions.new.running_outside')}</Badge>
                   {/if}
                   <time datetime={lastActive.toISOString()}>{dateTime.format(lastActive)}</time>
                 </span>
@@ -225,15 +226,6 @@
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .badge {
-    flex: none;
-    padding: 1px var(--space-8);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
   }
 
   time {

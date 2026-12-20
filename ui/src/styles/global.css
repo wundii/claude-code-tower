@@ -237,24 +237,6 @@ pre {
   color: var(--color-text-muted);
 }
 
-/* A word in a pill that says what happened; its colour comes from `--tone`. */
-.view-pill {
-  flex: none;
-  padding: 0 var(--space-8);
-  font-family: var(--font-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-strong);
-  line-height: 17px;
-  color: var(--tone, var(--color-text-normal));
-  white-space: nowrap;
-  background: color-mix(
-    in srgb,
-    var(--tone, var(--color-brand-secondary)) var(--tint-soft),
-    transparent
-  );
-  border-radius: var(--radius-full);
-}
-
 .view-failed {
   flex: none;
   font-family: var(--font-code);

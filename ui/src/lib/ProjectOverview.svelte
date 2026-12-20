@@ -1,6 +1,7 @@
 <script lang="ts">
   // A project at a glance, in the place of the console (spec 0017): its sessions as cards,
   // its branch and stashes, its latest changes and the earlier sessions that can be taken up.
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import type { Locale, Project, ResumableSession, Session } from './bridge';
   import type { FileConflictsState } from './fileConflicts.svelte';
@@ -93,7 +94,7 @@
       </Button>
     {/if}
     {#if project.folderMissing}
-      <span class="badge">{t('projects.folder_missing')}</span>
+      <Badge>{t('projects.folder_missing')}</Badge>
     {/if}
     <span class="spacer"></span>
     {#if project.stashes > 0}
@@ -227,7 +228,7 @@
                 >
                   <span class="title">{earlier.title}</span>
                   {#if earlier.runningOutside}
-                    <span class="badge">{t('sessions.new.running_outside')}</span>
+                    <Badge>{t('sessions.new.running_outside')}</Badge>
                   {/if}
                   <time>{dateTime.format(earlier.lastActiveSeconds * 1000)}</time>
                 </button>
@@ -269,15 +270,6 @@
 
   .spacer {
     flex: 1;
-  }
-
-  .badge {
-    flex: none;
-    padding: 1px var(--space-8);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
   }
 
   .path {

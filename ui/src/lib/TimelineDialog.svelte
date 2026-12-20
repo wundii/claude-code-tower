@@ -1,13 +1,14 @@
 <script lang="ts">
   // What a session or the sessions of a project changed: files, branches, commits, pushes and
   // stashes, the oldest at the top. It opens at the newest.
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import type { Locale, TextKey, TimelineEntry } from './bridge';
   import Button from './Button.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
   import TextField from './TextField.svelte';
   import type { TimelineState } from './timeline.svelte';
-  import { isFileChange, pathInProject, TIMELINE_KINDS } from './timelineKinds';
+  import { isFileChange, pathInProject, TIMELINE_KINDS, type TimelineTone } from './timelineKinds';
   import { countsOf, fits, passes, TIMELINE_FILTERS, type TimelineFilter } from './timelineFilter';
 
   let {
@@ -25,6 +26,15 @@
     /** Shows a file that was made or changed. `projectPath` is where relative paths start. */
     onOpenFile: (path: string, projectPath: string) => void;
   } = $props();
+
+  /** What happened, as the colour of its mark. A question has none. */
+  const KIND_TONES: Record<TimelineTone, BadgeTone | undefined> = {
+    made: 'success',
+    changed: 'info',
+    gone: 'danger',
+    sent: 'warning',
+    asked: undefined,
+  };
 
   const scope = $derived(timeline.scope);
   const title = $derived(
@@ -159,7 +169,7 @@
               </time>
               <span class="node" aria-hidden="true"></span>
               <div class="card">
-                <span class="kind">{t(kind.text)}</span>
+                <Badge tone={KIND_TONES[kind.tone]}>{t(kind.text)}</Badge>
                 {#snippet subject()}
                   {#if isFileChange(event.kind)}
                     {@const parts = pathParts(event.subject, entry.projectPath)}
@@ -324,16 +334,6 @@
   li:hover .card {
     background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
     border-color: color-mix(in srgb, var(--tone) var(--tint-line), transparent);
-  }
-
-  .kind {
-    padding: 1px var(--space-8);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-strong);
-    color: var(--tone);
-    white-space: nowrap;
-    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
-    border-radius: var(--radius-full);
   }
 
   .subject {

@@ -2,6 +2,7 @@
   // The mark in the footer that says there is a newer Tower. A click opens a panel above it:
   // what the release changes and how it gets onto this system (spec 0002, U2). A click next
   // to the panel or Escape close it.
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
   import type { TextKey, UpdateState } from './bridge';
   import type { Translate } from './i18n';
@@ -21,6 +22,16 @@
     open?: boolean;
     t: Translate;
   } = $props();
+
+  type NoteKind = (typeof found.notes)[number]['kind'];
+
+  /** What a note is about, as the colour of its mark. */
+  const NOTE_TONES: Record<NoteKind, BadgeTone | undefined> = {
+    feat: 'info',
+    fix: 'warning',
+    chore: undefined,
+    other: undefined,
+  };
 
   /** How long the button says that the command was copied. */
   const COPIED_MS = 1500;
@@ -98,9 +109,9 @@
           <ul class="notes">
             {#each found.notes as note, index (index)}
               <li>
-                <span class="kind {note.kind}">
+                <Badge class="kind" tone={NOTE_TONES[note.kind]}>
                   {t(`footer.update_note.${note.kind}` as TextKey)}
-                </span>
+                </Badge>
                 <span>{note.text}</span>
               </li>
             {/each}
@@ -248,26 +259,9 @@
     padding: var(--space-4) 0;
   }
 
-  .kind {
-    --tone: var(--color-text-muted);
-
+  .notes :global(.kind) {
     align-self: start;
-    padding: 0 var(--space-4);
     margin-top: var(--space-2);
-    font-family: var(--font-code);
-    font-size: var(--font-size-xs);
-    color: var(--tone);
-    text-align: center;
-    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
-    border-radius: var(--radius-sm);
-  }
-
-  .kind.feat {
-    --tone: var(--color-feedback-info);
-  }
-
-  .kind.fix {
-    --tone: var(--color-brand-highlight);
   }
 
   .more,

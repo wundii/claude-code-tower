@@ -1,6 +1,7 @@
 <script lang="ts">
   // The plugins of Claude Code on the start page: which are installed, in which version,
   // and for which there is an update (spec 0020). The command that updates one can be copied.
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import type { PluginUpdatesState } from './pluginUpdates.svelte';
@@ -19,6 +20,15 @@
 
   /** The id of the plugin whose command was just copied. */
   let copiedId = $state<string | null>(null);
+
+  /** Holds the place of the words while it checks. */
+  const BLANK = '\u00a0';
+
+  /** How a plugin stands, as the colour of its mark. One that is not known has none. */
+  const STATE_TONES: Record<string, BadgeTone | undefined> = {
+    current: 'success',
+    available: 'warning',
+  };
 
   const found = $derived(plugins.found);
 
@@ -48,7 +58,7 @@
               <i class="skeleton-bar" style:width="{row.marketplace}px"></i>
             </span>
             <span class="version"><i class="skeleton-bar" style:width="38px"></i></span>
-            <span class="state skeleton-bar">&nbsp;</span>
+            <Badge class="state skeleton-bar">{BLANK}</Badge>
           </div>
         </li>
       {/each}
@@ -73,7 +83,7 @@
             <span class="name">{plugin.name}</span>
             <span class="marketplace">{plugin.marketplace}</span>
             <span class="version">{plugin.version}</span>
-            <span class="state">
+            <Badge class="state" tone={STATE_TONES[state.kind]}>
               {#if state.kind === 'available'}
                 {state.version != null
                   ? t('plugins.available', { version: state.version })
@@ -83,7 +93,7 @@
               {:else}
                 {t('plugins.unknown')}
               {/if}
-            </span>
+            </Badge>
           </div>
           {#if state.kind === 'available'}
             <div class="command">
@@ -114,7 +124,7 @@
 <style>
   /* A row while it checks is laid out like a row with a plugin, so nothing moves when the
      plugins come: the bars stand where the name, the marketplace and the version will be,
-     and the state is already its pill. */
+     and the state is already its mark. */
   .waiting i {
     display: inline-block;
     max-width: 100%;
@@ -216,25 +226,9 @@
     color: var(--color-text-muted);
   }
 
-  .state {
-    --tone: var(--color-text-faint);
-
+  /* As wide in every row, so the versions stand in one column. */
+  .line :global(.state) {
     min-width: 118px;
-    padding: 0 var(--space-8);
-    font-family: var(--font-code);
-    font-size: var(--font-size-sm);
-    color: var(--tone);
-    text-align: center;
-    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
-    border-radius: var(--radius-full);
-  }
-
-  .current .state {
-    --tone: var(--color-feedback-success);
-  }
-
-  .available .state {
-    --tone: var(--color-signal-your-turn);
   }
 
   .command {

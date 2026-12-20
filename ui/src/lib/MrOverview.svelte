@@ -3,6 +3,7 @@
   // description, drawn as Markdown like the answers of Claude. Below it the discussions about
   // the merge request as a whole, with a field for a comment of the user's own (I3).
   import AnswerText from './AnswerText.svelte';
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import type { Locale, MergeRequestReview, PipelineState } from './bridge';
   import type { Translate } from './i18n';
@@ -67,7 +68,7 @@
   <div class="inner">
     <h3>
       {review.title}
-      {#if review.draft}<span class="tag">{t('mr.draft')}</span>{/if}
+      {#if review.draft}<Badge class="tag">{t('mr.draft')}</Badge>{/if}
     </h3>
     <dl>
       <dt>{t('mr.fact.author')}</dt>
@@ -137,7 +138,7 @@
       {#if review.labels.length > 0}
         <dt>{t('mr.fact.labels')}</dt>
         <dd>
-          {#each review.labels as label (label)}<span class="label">{label}</span>{/each}
+          {#each review.labels as label (label)}<Badge class="label">{label}</Badge>{/each}
         </dd>
       {/if}
     </dl>
@@ -201,15 +202,8 @@
     color: var(--color-text-strong);
   }
 
-  .tag {
+  h3 :global(.tag) {
     margin-left: var(--space-8);
-    padding: 1px var(--space-8);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-strong);
-    vertical-align: middle;
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
   }
 
   dl {
@@ -276,13 +270,8 @@
     color: var(--color-feedback-success);
   }
 
-  .label {
+  dd :global(.label) {
     margin-right: var(--space-6);
-    padding: 1px var(--space-8);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    background: var(--color-surface-hover);
-    border-radius: var(--radius-full);
   }
 
   .description {

@@ -5,6 +5,7 @@
   import { withEmoji } from './emoji';
   import AnswerText from './AnswerText.svelte';
   import type { Locale, ReviewDiscussion } from './bridge';
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import type { Translate } from './i18n';
   import { ago } from './inputHistory';
@@ -41,7 +42,7 @@
 >
   {#if folded}
     <button type="button" class="folded" aria-expanded="false" onclick={() => (opened = true)}>
-      <span class="view-pill done">✓ {t('mr.discussion.resolved')}</span>
+      <Badge tone="success">✓ {t('mr.discussion.resolved')}</Badge>
       {#if first}
         <strong>{nameOf(first.author)}</strong>
         <span class="excerpt">{withEmoji(first.body.split('\n')[0] ?? '')}</span>
@@ -54,7 +55,7 @@
     </button>
   {:else}
     {#if shown.outdated}
-      <span class="view-pill outdated">{t('mr.discussion.outdated')}</span>
+      <Badge class="outdated" tone="warning">{t('mr.discussion.outdated')}</Badge>
     {/if}
     {#each discussion.notes as note (note.id)}
       <div class="note">
@@ -143,13 +144,7 @@
     color: var(--color-text-muted);
   }
 
-  .done {
-    --tone: var(--color-feedback-success);
-  }
-
-  .outdated {
-    --tone: var(--color-signal-your-turn);
-
+  .discussion :global(.outdated) {
     align-self: flex-start;
   }
 

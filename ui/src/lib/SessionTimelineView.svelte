@@ -2,6 +2,7 @@
   // The timeline of a session as one of its views (spec 0019, T1 to T5): on the left what the
   // session changed, the oldest at the top, on the right the picked change: how the file
   // differs now, or the command that made the change.
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
   import type { Locale, TextKey, TimelineEntry, ToolCall } from './bridge';
@@ -11,7 +12,7 @@
   import type { SessionsState } from './sessions.svelte';
   import type { TimelineState } from './timeline.svelte';
   import { countsOf, fits, passes, TIMELINE_FILTERS, type TimelineFilter } from './timelineFilter';
-  import { isFileChange, pathInProject, TIMELINE_KINDS } from './timelineKinds';
+  import { isFileChange, pathInProject, TIMELINE_KINDS, type TimelineTone } from './timelineKinds';
   import ToolCallFlow from './ToolCallFlow.svelte';
   import Splitter from './Splitter.svelte';
   import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
@@ -42,6 +43,15 @@
   } = $props();
 
   let columns = $state<HTMLDivElement>();
+
+  /** What happened, as the colour of its mark. A question has none. */
+  const KIND_TONES: Record<TimelineTone, BadgeTone | undefined> = {
+    made: 'success',
+    changed: 'info',
+    gone: 'danger',
+    sent: 'warning',
+    asked: undefined,
+  };
 
   const FILTER_TEXTS: Record<TimelineFilter, TextKey> = {
     all: 'timeline.filter.all',
@@ -201,7 +211,7 @@
               <li>
                 <button
                   type="button"
-                  class="view-row {kind.tone}"
+                  class="view-row"
                   class:failed={entry.event.failed}
                   title={entry.event.subject}
                   aria-current={entry === picked}
@@ -212,7 +222,7 @@
                       ? timeFormat.format(entry.event.atSeconds * 1000)
                       : ''}
                   </time>
-                  <span class="view-pill">{t(kind.text)}</span>
+                  <Badge tone={KIND_TONES[kind.tone]}>{t(kind.text)}</Badge>
                   <span class="grow subject">
                     <span class="folder">{parts.folder}</span>{parts.name}
                   </span>
@@ -239,8 +249,8 @@
         {#if picked}
           {@const kind = TIMELINE_KINDS[picked.event.kind]}
           {@const parts = pathParts(picked)}
-          <div class="view-bar {kind.tone}">
-            <span class="view-pill">{t(kind.text)}</span>
+          <div class="view-bar">
+            <Badge tone={KIND_TONES[kind.tone]}>{t(kind.text)}</Badge>
             <span class="what" title={picked.event.subject}>
               {parts.folder}<strong>{parts.name}</strong>
             </span>
@@ -314,26 +324,6 @@
     width: 56px;
     font-size: var(--font-size-xs);
     color: var(--color-text-faint);
-  }
-
-  .made {
-    --tone: var(--color-feedback-success);
-  }
-
-  .changed {
-    --tone: var(--color-signal-working);
-  }
-
-  .gone {
-    --tone: var(--color-feedback-error);
-  }
-
-  .sent {
-    --tone: var(--color-signal-your-turn);
-  }
-
-  .asked {
-    --tone: var(--color-brand-secondary);
   }
 
   .folder {

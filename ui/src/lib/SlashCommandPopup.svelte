@@ -1,6 +1,7 @@
 <script lang="ts">
   // The commands and skills that fit what the user types after a slash, above the composer.
   // The keys stay with the text field: the console moves the mark and picks.
+  import Badge from './Badge.svelte';
   import type { SlashCommand } from './bridge';
   import type { Translate } from './i18n';
 
@@ -39,10 +40,10 @@
     >
       <span class="command">/{command.name}</span>
       {#if command.skill}
-        <span class="skill">{t('console.commands.skill')}</span>
+        <Badge tone="info">{t('console.commands.skill')}</Badge>
       {/if}
       {#if command.terminal}
-        <span class="skill terminal">{t('terminal.open')}</span>
+        <Badge tone="info">{t('terminal.open')}</Badge>
       {/if}
       {#if command.description}
         <span class="description">{command.description}</span>
@@ -96,24 +97,6 @@
     font-family: var(--font-code);
     font-size: var(--font-size-md);
     color: var(--color-text-strong);
-  }
-
-  .skill {
-    flex: none;
-    padding: 0 var(--space-8);
-    font-size: var(--font-size-xs);
-    color: var(--color-brand-highlight);
-    border: 1px solid color-mix(in srgb, var(--color-brand-highlight) var(--tint-line), transparent);
-    border-radius: var(--radius-full);
-  }
-
-  .terminal {
-    color: var(--color-brand-secondary-end);
-    border-color: color-mix(
-      in srgb,
-      var(--color-brand-secondary-end) var(--tint-line),
-      transparent
-    );
   }
 
   .description {

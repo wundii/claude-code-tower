@@ -2,6 +2,7 @@
   // The sources of a session as one of its views (spec 0029): on the left what it searched,
   // fetched, downloaded and made of that, on the right the picked entry with where it came from
   // and what became of it. Nothing can be deleted from here.
+  import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
   import { byteSize } from './byteSize';
@@ -213,18 +214,18 @@
 {#snippet marks(entry: SourceEntry)}
   {@const agent = agentOf(entry)}
   {#if agent}
-    <span class="view-pill agent" title={agent.description}>{t('sources.mark.subagent')}</span>
+    <Badge tone="info" title={agent.description}>{t('sources.mark.subagent')}</Badge>
   {/if}
   {#if failed(entry)}
     <span class="view-failed">{t('sources.mark.failed')}</span>
   {/if}
   {#if 'file' in entry}
     {#if isGone(entry.file)}
-      <span class="view-pill gone">{t('sources.mark.gone')}</span>
+      <Badge>{t('sources.mark.gone')}</Badge>
     {:else if entry.file.place === 'temporary'}
-      <span class="view-pill temporary">{t('sources.mark.temporary')}</span>
+      <Badge tone="warning">{t('sources.mark.temporary')}</Badge>
     {:else if entry.file.place === 'project'}
-      <span class="view-pill project">{t('sources.mark.project')}</span>
+      <Badge tone="success">{t('sources.mark.project')}</Badge>
     {/if}
   {/if}
 {/snippet}
@@ -517,7 +518,7 @@
                       <li>
                         <span class="path" class:missing={state.bytes == null}>{state.path}</span>
                         {#if state.bytes == null}
-                          <span class="view-pill gone">{t('sources.mark.gone')}</span>
+                          <Badge>{t('sources.mark.gone')}</Badge>
                         {:else}
                           <span class="about">{byteSize(state.bytes, locale)}</span>
                           {@render fileButtons(state.path)}
@@ -600,22 +601,6 @@
     color: var(--color-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .agent {
-    --tone: var(--color-brand-secondary-end);
-  }
-
-  .temporary {
-    --tone: var(--color-signal-your-turn);
-  }
-
-  .project {
-    --tone: var(--color-feedback-success);
-  }
-
-  .gone {
-    --tone: var(--color-text-muted);
   }
 
   .view-row.missing .name,

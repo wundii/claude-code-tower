@@ -1,5 +1,6 @@
 <script lang="ts">
   // The files that differ in what is picked in the history, as a tree (spec 0021, C2).
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import FileIcon from './FileIcon.svelte';
   import type { CommitFile } from './bridge';
   import { fileTree, type TreeRow } from './fileTree';
@@ -51,6 +52,13 @@
     }
     return { tone: 'changed', letter: 'M', text: t('files.action.changed') };
   }
+
+  const LETTER_TONES: Record<Look['tone'], BadgeTone> = {
+    made: 'success',
+    changed: 'info',
+    moved: 'info',
+    gone: 'danger',
+  };
 </script>
 
 <ul>
@@ -81,7 +89,7 @@
           <span class="name grow">{row.name}</span>
           <span class="view-spoken">{look.text}</span>
           <GitLineCounts file={row.file} />
-          <span class="letter" aria-hidden="true">{look.letter}</span>
+          <Badge letter tone={LETTER_TONES[look.tone]} aria-hidden="true">{look.letter}</Badge>
         </button>
       {/if}
     </li>
@@ -132,19 +140,6 @@
 
   .gone {
     --tone: var(--color-feedback-error);
-  }
-
-  .letter {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
-    color: var(--tone);
-    background: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
-    border-radius: var(--radius-sm);
   }
 
   /* The name says in its colour what the mark at the end of the row says. */

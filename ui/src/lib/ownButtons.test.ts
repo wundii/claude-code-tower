@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 const OWN: Record<string, number> = {
   'App.svelte': 2,
   'lib/BackgroundCounter.svelte': 2,
+  'lib/Badge.svelte': 1,
   'lib/BashChanges.svelte': 3,
   'lib/ChipMenu.svelte': 3,
   'lib/CodeBlock.svelte': 1,
@@ -24,7 +25,7 @@ const OWN: Record<string, number> = {
   'lib/GitBranchTree.svelte': 3,
   'lib/GitCommitFiles.svelte': 2,
   'lib/GitDiff.svelte': 2,
-  'lib/GitFilterBar.svelte': 2,
+  'lib/GitFilterBar.svelte': 1,
   'lib/GitPushDialog.svelte': 1,
   'lib/GlobalSearchDialog.svelte': 1,
   'lib/ImageView.svelte': 2,

@@ -92,7 +92,7 @@ describe('GlobalSearchDialog', () => {
     const group = screen.getByRole('region', { name: 'Limits der Accounts anzeigen' });
     const hits = within(group).getAllByRole('button');
 
-    expect(hits.map((hit) => hit.querySelector('.who')?.textContent)).toEqual([
+    expect(hits.map((hit) => hit.querySelector('.who')?.textContent?.trim())).toEqual([
       t('search.all.who.title'),
       t('search.all.who.claude'),
       t('search.all.who.you'),

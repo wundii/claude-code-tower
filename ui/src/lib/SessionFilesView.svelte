@@ -6,6 +6,7 @@
   // commit. One more filter lists all files of the project with what they hold (spec 0028).
   import { tick } from 'svelte';
   import type { FileAction, GitState, Locale, SessionFile, TextKey } from './bridge';
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
@@ -61,6 +62,14 @@
   };
 
   const LETTERS: Record<Tone, string> = { seen: '·', made: 'N', changed: 'M', gone: 'D' };
+
+  /** The colour of a mark: what was only read has none. */
+  const BADGE_TONES: Record<Tone, BadgeTone | undefined> = {
+    seen: undefined,
+    made: 'success',
+    changed: 'info',
+    gone: 'danger',
+  };
 
   /** The action that says most about a file comes first: gone, made, changed, only read. */
   const WEIGHT: FileAction[] = ['deleted', 'created', 'changed', 'read'];
@@ -421,9 +430,11 @@
             </button>
             <!-- The mark and the menu share the end of the row: the menu takes the mark's place
                  while the pointer or the focus is on the row. -->
-            <span class="end {row.tone ?? ''}">
+            <span class="end">
               {#if row.tone !== null}
-                <span class="letter" aria-hidden="true">{LETTERS[row.tone]}</span>
+                <Badge class="letter" letter tone={BADGE_TONES[row.tone]} aria-hidden="true">
+                  {LETTERS[row.tone]}
+                </Badge>
               {/if}
               <span class="more">
                 <PopupMenu
@@ -463,10 +474,10 @@
             {shownParts.folder}<strong>{shownParts.name}</strong>
           </span>
           {#each selected.actions as done (done)}
-            <span class="view-pill {ACTIONS[done].tone}">{t(ACTIONS[done].text)}</span>
+            <Badge tone={BADGE_TONES[ACTIONS[done].tone]}>{t(ACTIONS[done].text)}</Badge>
           {/each}
           {#if byGitOnly(selected)}
-            <span class="view-pill other">{t('files.action.other')}</span>
+            <Badge>{t('files.action.other')}</Badge>
           {/if}
           {#if lines && toneOf(selected) !== 'seen'}
             <span class="lines">
@@ -609,9 +620,9 @@
     opacity: 1;
   }
 
-  .entry:hover .letter,
-  .entry:focus-within .letter,
-  .end:has(:global([aria-expanded='true'])) .letter {
+  .entry:hover :global(.letter),
+  .entry:focus-within :global(.letter),
+  .end:has(:global([aria-expanded='true'])) :global(.letter) {
     opacity: 0;
   }
 
@@ -677,14 +688,6 @@
     transform: rotate(90deg);
   }
 
-  .seen {
-    --tone: var(--color-text-faint);
-  }
-
-  .other {
-    --tone: var(--color-text-muted);
-  }
-
   .made {
     --tone: var(--color-feedback-success);
   }
@@ -695,19 +698,6 @@
 
   .gone {
     --tone: var(--color-feedback-error);
-  }
-
-  .letter {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
-    color: var(--tone);
-    background: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
-    border-radius: var(--radius-sm);
   }
 
   .file.gone .name {

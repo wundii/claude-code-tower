@@ -1,6 +1,7 @@
 <script lang="ts">
   // The merge requests of a project (spec 0027, O2, L1 to L5, N3, M1 to M3). It slides in from
   // the right like the Git log and lies over console or project overview.
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
   import type { Locale, MergeRequestRow, MergeRequestScope, PipelineState } from './bridge';
@@ -121,6 +122,20 @@
         return null;
     }
   }
+
+  /** Pink is what waits for the user, green what they approved. */
+  function reviewTone(row: MergeRequestRow): BadgeTone | undefined {
+    switch (row.review.kind) {
+      case 'toReview':
+      case 'newCommits':
+      case 'newReplies':
+        return 'urgent';
+      case 'approved':
+        return 'success';
+      default:
+        return undefined;
+    }
+  }
 </script>
 
 <svelte:document onkeydown={onKeydown} />
@@ -152,9 +167,9 @@
           ></span>
         {/if}
         <span class="title">{@render marked(request.title)}</span>
-        {#if request.draft}<span class="tag draft">{t('mr.draft')}</span>{/if}
+        {#if request.draft}<Badge>{t('mr.draft')}</Badge>{/if}
         {#if review}
-          <span class="tag review {request.review.kind}">{review}</span>
+          <Badge tone={reviewTone(request)}>{review}</Badge>
         {/if}
       </span>
       <span class="second">
@@ -540,27 +555,6 @@
   .pipeline.running,
   .pipeline.pending {
     background: var(--color-signal-working);
-  }
-
-  .tag {
-    flex: none;
-    padding: 1px var(--space-8);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-  }
-
-  .tag.toReview,
-  .tag.newCommits,
-  .tag.newReplies {
-    color: var(--color-signal-needs-you);
-    border-color: currentColor;
-  }
-
-  .tag.approved {
-    color: var(--color-feedback-success);
-    border-color: currentColor;
   }
 
   .second {

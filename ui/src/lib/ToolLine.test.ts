@@ -29,7 +29,7 @@ describe('ToolLine', () => {
     const { view } = await show('succeeded');
     await view.rerender({ name: 'Skill', summary: 'esdb:ping http://localhost:3000 bitte' });
 
-    expect(document.querySelector('.skill')?.textContent).toBe('esdb:ping');
+    expect(document.querySelector('.skill')?.textContent?.trim()).toBe('esdb:ping');
     expect(document.querySelector('.skill b')?.textContent).toBe('ping');
     expect(document.querySelector('.summary')?.textContent).toBe('http://localhost:3000 bitte');
   });

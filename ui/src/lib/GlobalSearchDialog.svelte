@@ -2,6 +2,7 @@
   // The search over all sessions: a field for the text and the hits the core found, a group
   // per session, the most recently active first. A picked hit opens its session.
   import type { Locale, SearchHit, SessionHits, Speaker, TextKey } from './bridge';
+  import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { GlobalSearchState } from './globalSearch.svelte';
@@ -26,6 +27,14 @@
     claude: 'search.all.who.claude',
     tool: 'search.all.who.tool',
     title: 'search.all.who.title',
+  };
+
+  /** Who said it, as the colour of the mark. What the user said has none. */
+  const WHO_TONES: Record<Speaker, BadgeTone | undefined> = {
+    you: undefined,
+    claude: 'info',
+    tool: 'success',
+    title: 'warning',
   };
 
   const result = $derived(search.result);
@@ -148,7 +157,7 @@
             <span class="project">{folderName(session.projectPath)}</span>
             <span class="session">{session.title}</span>
             {#if !open}
-              <span class="outside">{t('sessions.new.running_outside')}</span>
+              <Badge>{t('sessions.new.running_outside')}</Badge>
             {/if}
             <time>{dayFormat.format(session.lastActiveSeconds * 1000)}</time>
           </h3>
@@ -162,7 +171,7 @@
                   disabled={!open}
                   onclick={() => search.pick(session, hit)}
                 >
-                  <span class="who">{t(WHO_TEXTS[hit.who])}</span>
+                  <Badge class="who" tone={WHO_TONES[hit.who]}>{t(WHO_TEXTS[hit.who])}</Badge>
                   <!-- prettier-ignore -->
                   <span class="excerpt">{hit.before}<mark>{hit.found}</mark>{hit.after}</span>
                   <time>
@@ -251,15 +260,6 @@
     white-space: nowrap;
   }
 
-  .outside {
-    flex: none;
-    padding: 0 var(--space-8);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-full);
-  }
-
   h3 time {
     flex: none;
     margin-left: auto;
@@ -338,15 +338,8 @@
     opacity: var(--opacity-muted);
   }
 
-  .who {
+  .hit :global(.who) {
     justify-self: start;
-    padding: 0 var(--space-8);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-strong);
-    color: var(--tone);
-    white-space: nowrap;
-    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
-    border-radius: var(--radius-full);
   }
 
   .excerpt {
