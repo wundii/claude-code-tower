@@ -310,8 +310,8 @@
     border-left: 2px solid var(--tone);
     border-radius: var(--radius-md);
     transition:
-      background 160ms ease,
-      border-color 160ms ease;
+      background var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease);
   }
 
   li:hover .card {

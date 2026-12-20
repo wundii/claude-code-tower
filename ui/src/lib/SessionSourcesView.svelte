@@ -773,7 +773,7 @@
   }
 
   .chevron {
-    transition: transform 120ms ease-out;
+    transition: transform var(--motion-fast) var(--ease);
   }
 
   .unfold[aria-expanded='true'] .chevron {

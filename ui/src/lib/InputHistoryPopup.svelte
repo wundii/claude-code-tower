@@ -10,7 +10,7 @@
   import type { Translate } from './i18n';
   import { ago, searchHistory } from './inputHistory';
   import type { HistoryEntry } from './inputHistory';
-  import { motionDuration } from './motion';
+  import { MOTION_MEDIUM, motionDuration } from './motion';
 
   let {
     history,
@@ -150,7 +150,7 @@
     tabindex="-1"
     aria-label={t('console.history.title')}
     onkeydown={onKeydown}
-    transition:rise={{ duration: 240 }}
+    transition:rise={{ duration: MOTION_MEDIUM }}
   >
     <div class="title" aria-hidden="true">{t('console.history.title')}</div>
     {#if matches.length === 0}
@@ -220,9 +220,9 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-md);
     transition:
-      color 150ms,
-      border-color 150ms,
-      background-color 150ms;
+      color var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease),
+      background-color var(--motion-fast) var(--ease);
   }
 
   .trigger:hover {
@@ -315,7 +315,7 @@
     border: 0;
     border-left: 2px solid transparent;
     border-radius: var(--radius-md);
-    transition: background-color 120ms;
+    transition: background-color var(--motion-fast) var(--ease);
   }
 
   .entries button:hover {

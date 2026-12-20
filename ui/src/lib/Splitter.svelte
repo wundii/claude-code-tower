@@ -96,8 +96,8 @@
     height: 100%;
     background: var(--color-surface-line-strong);
     transition:
-      background 150ms,
-      box-shadow 150ms;
+      background var(--motion-fast) var(--ease),
+      box-shadow var(--motion-fast) var(--ease);
   }
 
   .stacked {

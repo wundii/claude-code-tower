@@ -43,8 +43,8 @@
     cursor: pointer;
     opacity: 0;
     transition:
-      opacity 150ms,
-      color 150ms;
+      opacity var(--motion-fast) var(--ease),
+      color var(--motion-fast) var(--ease);
   }
 
   :global(.entry.assistant:hover) > button,

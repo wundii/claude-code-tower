@@ -12,7 +12,7 @@
 
 <style>
   span {
-    animation: word 220ms ease-out both;
+    animation: word var(--motion-medium) var(--ease) both;
   }
 
   @keyframes word {

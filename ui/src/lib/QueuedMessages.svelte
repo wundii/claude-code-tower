@@ -225,8 +225,8 @@
     border-right: 0;
     border-radius: var(--radius-lg) 0 0 var(--radius-lg);
     transition:
-      background 150ms,
-      border-color 150ms;
+      background var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease);
   }
 
   .edge {

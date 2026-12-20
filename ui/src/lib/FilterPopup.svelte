@@ -2,7 +2,7 @@
   // A chip that opens a small panel below it, e.g. to choose what a list is narrowed to. A
   // click beside the panel or Escape close it.
   import type { Snippet } from 'svelte';
-  import { pop } from './motion';
+  import { MOTION_MEDIUM, pop } from './motion';
 
   let {
     label,
@@ -69,7 +69,7 @@
       aria-label={label}
       bind:this={panel}
       onkeydown={onKeydown}
-      transition:pop={{ duration: 240 }}
+      transition:pop={{ duration: MOTION_MEDIUM }}
     >
       {@render children(close)}
     </div>

@@ -74,7 +74,7 @@
     gap: var(--space-12);
     overflow: hidden;
     opacity: 0;
-    animation: appear 150ms ease-out forwards;
+    animation: appear var(--motion-fast) var(--ease) forwards;
   }
 
   .skeleton > * {

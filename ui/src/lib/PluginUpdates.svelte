@@ -124,7 +124,7 @@
   /* The card comes after a moment, so a check that ends at once does not flicker. */
   .waiting {
     opacity: 0;
-    animation: appear 200ms ease-out 180ms forwards;
+    animation: appear var(--motion-fast) var(--ease) 180ms forwards;
   }
 
   /* While it checks, nothing is known yet: no colour of a result. */

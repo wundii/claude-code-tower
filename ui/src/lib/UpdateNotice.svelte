@@ -5,7 +5,7 @@
   import type { TextKey, UpdateState } from './bridge';
   import type { Translate } from './i18n';
   import { openLink } from './links';
-  import { pop } from './motion';
+  import { MOTION_MEDIUM, pop } from './motion';
 
   let {
     found,
@@ -84,7 +84,7 @@
       aria-label={t('footer.update_title', { version: found.version })}
       bind:this={panel}
       onkeydown={onKeydown}
-      transition:pop={{ duration: 240 }}
+      transition:pop={{ duration: MOTION_MEDIUM }}
     >
       <h2>
         {t('footer.update_title', { version: found.version })}

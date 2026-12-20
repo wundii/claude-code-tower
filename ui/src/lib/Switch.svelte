@@ -17,7 +17,7 @@
     cursor: pointer;
     background: var(--color-surface-line-strong);
     border-radius: var(--radius-full);
-    transition: background 140ms ease-out;
+    transition: background var(--motion-fast) var(--ease);
   }
 
   input::after {
@@ -29,7 +29,7 @@
     content: '';
     background: var(--color-text-muted);
     border-radius: var(--radius-full);
-    transition: transform 140ms ease-out;
+    transition: transform var(--motion-fast) var(--ease);
   }
 
   input:checked {

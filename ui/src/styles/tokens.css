@@ -55,4 +55,12 @@
   --glow-sm: 0 0 8px; /* dots, small states */
   --glow-lg: 0 0 18px; /* surfaces that need the user */
   --ring: 0 0 0 1px; /* a fine line in a colour around the outline */
+
+  /* How long motion takes, and its curve. motion.ts has the first three for code. */
+  --motion-fast: 150ms; /* colour, outlines, what answers the pointer */
+  --motion-medium: 300ms; /* opening and closing, coming in */
+  --motion-slow: 500ms; /* progress, bars that fill */
+  --motion-pulse: 1200ms; /* pulsing, turning */
+  --motion-breath: 2400ms; /* calm breathing */
+  --ease: ease-out; /* every motion that answers the user */
 }

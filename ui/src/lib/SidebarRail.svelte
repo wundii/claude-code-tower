@@ -246,8 +246,8 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
     transition:
-      border-color 150ms,
-      color 150ms;
+      border-color var(--motion-fast) var(--ease),
+      color var(--motion-fast) var(--ease);
   }
 
   .badge:hover {
@@ -340,7 +340,7 @@
     content: '';
     border: 1.5px solid var(--state);
     border-radius: var(--radius-full);
-    animation: ripple 2400ms ease-out infinite;
+    animation: ripple var(--motion-breath) var(--ease) infinite;
     pointer-events: none;
   }
 
@@ -382,7 +382,7 @@
 
   /* While Claude Code is asked, the rings breathe. */
   .refreshing .ring {
-    animation: asking 1200ms ease-in-out infinite;
+    animation: asking var(--motion-pulse) ease-in-out infinite;
   }
 
   @keyframes asking {
@@ -439,7 +439,7 @@
   .used {
     stroke: var(--used);
     stroke-linecap: round;
-    transition: stroke-dasharray 500ms ease-out;
+    transition: stroke-dasharray var(--motion-slow) var(--ease);
   }
 
   .percent {

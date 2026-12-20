@@ -68,8 +68,8 @@
     border-radius: var(--radius-md);
     cursor: pointer;
     transition:
-      border-color 150ms,
-      background 150ms;
+      border-color var(--motion-fast) var(--ease),
+      background var(--motion-fast) var(--ease);
   }
 
   .paste:hover,

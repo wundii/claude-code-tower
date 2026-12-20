@@ -15,6 +15,8 @@ export default defineConfig(({ command }) => ({
   test: {
     environment: 'happy-dom',
     include: ['src/**/*.test.ts'],
+    // The global styles are read as text by styles.test.ts; without this they arrive empty.
+    css: { include: [/src\/styles\//] },
     // Removes rendered components after each test
     setupFiles: ['@testing-library/svelte/vitest', './src/test-setup.ts'],
   },

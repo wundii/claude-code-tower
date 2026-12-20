@@ -24,6 +24,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Ecken sind überall in einer von fünf Stufen gerundet, statt je Stelle mit einem eigenen Radius
 - feat: Abgetönte Farben für Maus, Auswahl, Rahmen und Leuchten sind überall gleich stark
 - feat: Menüs und Dialoge werfen überall denselben Schatten, Zustände leuchten in zwei festen Stärken
+- feat: Übergänge und Animationen laufen überall in denselben fünf Dauern und mit derselben Kurve
 
 ## [0.18.0] - 2026-12-19
 

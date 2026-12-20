@@ -52,7 +52,7 @@
   }
 
   .chevron {
-    transition: transform 120ms;
+    transition: transform var(--motion-fast) var(--ease);
   }
 
   [aria-expanded='true'] .chevron {

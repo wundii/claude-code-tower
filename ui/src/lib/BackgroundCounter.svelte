@@ -3,7 +3,7 @@
   // list of every piece with how far it is, how long it runs and a way to stop it (spec 0033).
   import type { BackgroundTask, Entry, Locale } from './bridge';
   import type { Translate } from './i18n';
-  import { pop } from './motion';
+  import { MOTION_FAST, pop } from './motion';
   import { clockText } from './turnClock';
   import {
     byKind,
@@ -140,7 +140,7 @@
       class="list"
       role="dialog"
       aria-label={t('background.title')}
-      transition:pop={{ duration: 200 }}
+      transition:pop={{ duration: MOTION_FAST }}
     >
       {#each groups as group (group.kind)}
         <h3>
@@ -239,8 +239,8 @@
     border-radius: var(--radius-lg);
     cursor: pointer;
     transition:
-      border-color 150ms,
-      background-color 150ms;
+      border-color var(--motion-fast) var(--ease),
+      background-color var(--motion-fast) var(--ease);
   }
 
   .counts:hover,
@@ -269,7 +269,7 @@
 
   .caret {
     color: var(--color-text-faint);
-    transition: transform 150ms;
+    transition: transform var(--motion-fast) var(--ease);
   }
 
   .caret.open {
@@ -447,7 +447,7 @@
     background: var(--color-signal-working);
     border-radius: var(--radius-full);
     box-shadow: var(--glow-sm) var(--color-signal-working);
-    animation: pulse 1.2s ease-in-out infinite;
+    animation: pulse var(--motion-pulse) ease-in-out infinite;
   }
 
   @keyframes pulse {
@@ -469,8 +469,8 @@
     border-radius: var(--radius-md);
     cursor: pointer;
     transition:
-      color 150ms,
-      background 150ms;
+      color var(--motion-fast) var(--ease),
+      background var(--motion-fast) var(--ease);
   }
 
   .stop-task:hover,

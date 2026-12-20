@@ -219,7 +219,7 @@
       var(--color-brand-secondary)
     );
     border-radius: var(--radius-sm);
-    transition: width 500ms ease-out;
+    transition: width var(--motion-slow) var(--ease);
   }
 
   .compact {

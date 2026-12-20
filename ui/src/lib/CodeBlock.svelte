@@ -293,8 +293,8 @@
     border-radius: var(--radius-md);
     cursor: pointer;
     transition:
-      color 150ms,
-      border-color 150ms;
+      color var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease);
   }
 
   button:hover {

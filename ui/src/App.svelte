@@ -33,7 +33,7 @@
   import type { PluginUpdatesState } from './lib/pluginUpdates.svelte';
   import PluginUpdates from './lib/PluginUpdates.svelte';
   import UpdateNotice from './lib/UpdateNotice.svelte';
-  import { slideFromRight, slideSideways } from './lib/motion';
+  import { MOTION_MEDIUM, slideFromRight, slideSideways } from './lib/motion';
   import { createTranslate } from './lib/i18n';
   import ConfirmDialog from './lib/ConfirmDialog.svelte';
   import NameSessionDialog from './lib/NameSessionDialog.svelte';
@@ -329,7 +329,7 @@
   };
 
   /** How long one view of a session takes to slide to the next. */
-  const VIEW_SLIDE_MS = 320;
+  const VIEW_SLIDE_MS = MOTION_MEDIUM;
 
   // A view slides in from the side its tab lies on, seen from the tab before, and the one
   // before leaves to the other side (spec 0019, R9). Set before the views are drawn anew.
@@ -954,7 +954,7 @@
         </div>
       {/if}
       {#if gitLog.project !== null}
-        <div class="file" transition:slideFromRight={{ duration: 320 }}>
+        <div class="file" transition:slideFromRight={{ duration: MOTION_MEDIUM }}>
           <GitLog
             log={gitLog}
             remote={gitRemote}
@@ -976,12 +976,12 @@
         </div>
       {/if}
       {#if mergeRequests && mergeRequests.project !== null}
-        <div class="file" transition:slideFromRight={{ duration: 320 }}>
+        <div class="file" transition:slideFromRight={{ duration: MOTION_MEDIUM }}>
           <MergeRequests requests={mergeRequests} locale={shell.locale} {t} />
         </div>
       {/if}
       {#if file.path !== null}
-        <div class="file" transition:slideFromRight={{ duration: 320 }}>
+        <div class="file" transition:slideFromRight={{ duration: MOTION_MEDIUM }}>
           <FileViewer {file} locale={shell.locale} {t} />
         </div>
       {/if}
@@ -1169,8 +1169,8 @@
     /* Once, when the window opens: the name comes into focus out of a haze, its glow flares up and
        settles, and a streak of light runs across the letters. */
     animation:
-      ignite 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 1 both,
-      glint 900ms cubic-bezier(0.4, 0, 0.2, 1) 550ms 1 both;
+      ignite var(--motion-pulse) var(--ease) 1 both,
+      glint var(--motion-pulse) var(--ease) 550ms 1 both;
   }
 
   @keyframes ignite {

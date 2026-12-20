@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import { MOTION_SLOW } from './motion';
   /** The fact the board showed last, so the next board shows another one. */
   let lastFact = '';
 </script>
@@ -57,7 +58,7 @@
     node.classList.add('departed');
     return {
       delay: 450,
-      duration: 500,
+      duration: MOTION_SLOW,
       css: (shown) => `opacity: ${shown}; transform: translateY(${(shown - 1) * 48}px)`,
     };
   }
@@ -106,7 +107,7 @@
     pointer-events: none;
     user-select: none;
     opacity: 0;
-    animation: appear 400ms ease-out 250ms forwards;
+    animation: appear var(--motion-medium) var(--ease) 250ms forwards;
   }
 
   @keyframes appear {
@@ -153,7 +154,7 @@
   .reel {
     display: block;
     /* The status flaps over column by column when the flight departs. */
-    transition: transform 260ms ease-in-out calc(var(--column) * 30ms);
+    transition: transform var(--motion-medium) var(--ease) calc(var(--column) * 30ms);
   }
 
   .reel b {
@@ -225,7 +226,7 @@
     height: 7px;
     background: color-mix(in srgb, var(--color-feedback-success) 45%, var(--color-text-faint));
     border-radius: var(--radius-full);
-    animation: blink 2400ms ease-in-out infinite;
+    animation: blink var(--motion-breath) ease-in-out infinite;
   }
 
   @keyframes blink {

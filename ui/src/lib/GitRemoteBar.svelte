@@ -75,7 +75,7 @@
     border: 2px solid var(--color-surface-line-strong);
     border-top-color: var(--color-brand-primary);
     border-radius: var(--radius-full);
-    animation: turn 900ms linear infinite;
+    animation: turn var(--motion-pulse) linear infinite;
   }
 
   @keyframes turn {

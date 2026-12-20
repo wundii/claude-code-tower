@@ -14,7 +14,7 @@
   import type { GitRemoteState } from './gitRemote.svelte';
   import type { Translate } from './i18n';
   import { KeptSwitch } from './keptSwitch.svelte';
-  import { slideFromRight } from './motion';
+  import { MOTION_MEDIUM, slideFromRight } from './motion';
   import Splitter from './Splitter.svelte';
 
   let {
@@ -150,7 +150,7 @@
     </div>
   {/if}
   {#if log.open !== null}
-    <div class="over" transition:slideFromRight={{ duration: 320 }}>
+    <div class="over" transition:slideFromRight={{ duration: MOTION_MEDIUM }}>
       <GitDiff
         open={log.open}
         files={log.files ?? []}

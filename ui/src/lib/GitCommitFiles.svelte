@@ -111,7 +111,7 @@
   .chevron {
     flex: none;
     color: var(--color-text-faint);
-    transition: transform 120ms ease-out;
+    transition: transform var(--motion-fast) var(--ease);
   }
 
   .folder[aria-expanded='true'] .chevron {

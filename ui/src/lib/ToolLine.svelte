@@ -150,7 +150,7 @@
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
     border-radius: var(--radius-md);
-    animation: slide 300ms both;
+    animation: slide var(--motion-medium) both;
   }
 
   .tool.running {
@@ -162,7 +162,7 @@
   }
 
   .tool.just-ended {
-    animation: lit 1200ms ease-out both;
+    animation: lit var(--motion-pulse) var(--ease) both;
   }
 
   @keyframes slide {
@@ -262,7 +262,7 @@
     height: 2px;
     background: linear-gradient(90deg, transparent, var(--state), transparent) no-repeat;
     background-size: 50% 100%;
-    animation: run 1800ms ease-in-out infinite;
+    animation: run var(--motion-breath) ease-in-out infinite;
   }
 
   @keyframes run {

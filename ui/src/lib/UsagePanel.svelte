@@ -137,7 +137,7 @@
   /* While Claude Code is asked, the bars breathe. */
   .refreshing .track,
   .empty.refreshing {
-    animation: asking 1200ms ease-in-out infinite;
+    animation: asking var(--motion-pulse) ease-in-out infinite;
   }
 
   @keyframes asking {
@@ -195,8 +195,8 @@
     border-radius: var(--radius-sm);
     box-shadow: var(--glow-sm)
       color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-strong), transparent);
-    transition: width 600ms ease-out;
-    animation: fill 700ms ease-out both;
+    transition: width var(--motion-slow) var(--ease);
+    animation: fill var(--motion-slow) var(--ease) both;
   }
 
   .high .fill {
@@ -240,8 +240,8 @@
     opacity: 0;
     transform: translateY(3px);
     transition:
-      opacity 140ms ease,
-      transform 140ms ease;
+      opacity var(--motion-fast) var(--ease),
+      transform var(--motion-fast) var(--ease);
   }
 
   .limit:hover .resets {

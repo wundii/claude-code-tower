@@ -480,7 +480,7 @@
     padding: var(--space-20) var(--space-24) var(--space-24);
     overflow-y: auto;
     user-select: text;
-    animation: arrive 200ms ease-out both;
+    animation: arrive var(--motion-fast) var(--ease) both;
   }
 
   @keyframes arrive {

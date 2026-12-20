@@ -77,8 +77,8 @@
       var(--ring) var(--color-brand-primary),
       var(--glow-lg) color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
     animation:
-      arrive 300ms ease-out both,
-      pulse 2600ms 300ms ease-in-out infinite;
+      arrive var(--motion-medium) var(--ease) both,
+      pulse var(--motion-breath) 300ms ease-in-out infinite;
   }
 
   @keyframes arrive {

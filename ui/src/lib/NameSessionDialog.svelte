@@ -3,7 +3,7 @@
   // one. Enter keeps it, Escape or "Später" leave the name to Claude.
   import { keepTabInside, returnFocus } from './dialogFocus';
   import type { Translate } from './i18n';
-  import { veil } from './motion';
+  import { MOTION_FAST, veil } from './motion';
 
   let {
     t,
@@ -38,7 +38,7 @@
 
 <div
   class="backdrop dialog-behind"
-  transition:veil={{ duration: 200 }}
+  transition:veil={{ duration: MOTION_FAST }}
   role="presentation"
   onclick={(event) => {
     if (event.target === event.currentTarget) onSkip();
@@ -87,7 +87,7 @@
     padding: var(--space-20) var(--space-20) var(--space-16) var(--space-24);
     background: var(--color-surface-panel);
     box-shadow: var(--shadow-dialog);
-    animation: arrive 200ms ease-out backwards;
+    animation: arrive var(--motion-fast) var(--ease) backwards;
   }
 
   @keyframes arrive {

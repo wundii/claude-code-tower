@@ -249,7 +249,7 @@
       color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     /* Room for its glow at the edge it is scrolled to. */
     scroll-margin: 20px;
-    animation: opened 180ms ease-out;
+    animation: opened var(--motion-fast) var(--ease);
   }
 
   @keyframes opened {

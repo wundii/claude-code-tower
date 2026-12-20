@@ -3,7 +3,7 @@
   // rail, with the field and the names of what it finds, which the rail itself has no room for.
   import type { Session } from './bridge';
   import type { Translate } from './i18n';
-  import { pop } from './motion';
+  import { MOTION_FAST, pop } from './motion';
   import { isFiltering, type FilteredProject } from './projectFilter';
   import { signalOf } from './sessionSignal';
   import SidebarFilterField from './SidebarFilterField.svelte';
@@ -70,7 +70,7 @@
       class="panel"
       role="dialog"
       aria-label={t('sidebar.filter.label')}
-      transition:pop={{ duration: 200 }}
+      transition:pop={{ duration: MOTION_FAST }}
     >
       <ul>
         {#each found as { project, sessions } (project.path)}

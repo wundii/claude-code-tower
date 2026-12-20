@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { MOTION_FAST, MOTION_MEDIUM, MOTION_SLOW } from '../lib/motion';
+import tokens from './tokens.css?raw';
 
 // The measures of the window come from tokens.css. These tests read the styles of every
 // component and fail where one writes its own value, so that a new size cannot slip in.
@@ -129,6 +131,54 @@ describe('the styles of the components', () => {
       .map((declaration) => `${declaration.file}: ${declaration.property}: ${declaration.value}`);
 
     expect(strange).toEqual([]);
+  });
+
+  it('take every duration and curve of motion from the tokens', () => {
+    // After the duration a delay may follow as it is. Loops longer than three seconds keep
+    // their own time; `linear` turns and runs, `ease-in-out` goes back and forth.
+    const time = /^-?\d*\.?\d+m?s$/;
+    const long = /^(\d{2,}s|[3-9]s)$/;
+    const own = /^(ease|ease-out|ease-in|cubic-bezier\(.*)$/;
+    const strange: string[] = [];
+
+    for (const declaration of declarations()) {
+      const line = `${declaration.file}: ${declaration.property}: ${declaration.value}`;
+
+      if (/^(transition|animation)-duration$/.test(declaration.property)) {
+        if (!/^var\(--motion-[a-z]+\)$/.test(declaration.value)) strange.push(line);
+      }
+      if (!/^(transition|animation)$/.test(declaration.property)) continue;
+
+      for (const layer of layers(declaration.value.replace(/\s*!important$/, ''))) {
+        if (layer === 'none') continue;
+
+        const words = parts(layer);
+        const duration = words.find((word) => time.test(word) || /^var\(--motion-/.test(word));
+        const moves = declaration.property === 'transition';
+
+        if (duration && time.test(duration) && !long.test(duration) && parseFloat(duration) !== 0) {
+          strange.push(line);
+        } else if (
+          words.some((word) => own.test(word)) ||
+          (moves && words.includes('ease-in-out'))
+        ) {
+          strange.push(line);
+        } else if (moves && !words.some((word) => word === 'var(--ease)' || word === 'linear')) {
+          strange.push(line);
+        }
+      }
+    }
+
+    expect(strange).toEqual([]);
+  });
+
+  it('has the same durations for code as for styles', () => {
+    const inStyles = (name: string) =>
+      Number(new RegExp(`--motion-${name}: (\\d+)ms`).exec(tokens)?.[1]);
+
+    expect(inStyles('fast')).toBe(MOTION_FAST);
+    expect(inStyles('medium')).toBe(MOTION_MEDIUM);
+    expect(inStyles('slow')).toBe(MOTION_SLOW);
   });
 
   it('take every distance from the tokens', () => {

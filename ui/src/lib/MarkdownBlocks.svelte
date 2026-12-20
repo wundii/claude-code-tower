@@ -109,7 +109,7 @@
     vertical-align: text-bottom;
     background: var(--color-signal-working);
     box-shadow: var(--glow-lg) var(--color-signal-working);
-    animation: blink 900ms steps(1) infinite;
+    animation: blink var(--motion-pulse) steps(1) infinite;
   }
 
   @keyframes blink {

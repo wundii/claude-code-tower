@@ -134,7 +134,7 @@
       var(--ring) color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
       var(--shadow-menu),
       var(--glow-lg) color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
-    animation: arrive 180ms ease-out both;
+    animation: arrive var(--motion-fast) var(--ease) both;
   }
 
   @keyframes arrive {

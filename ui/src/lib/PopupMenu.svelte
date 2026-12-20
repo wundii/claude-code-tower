@@ -23,7 +23,7 @@
   // A button with three dots or three bars that opens a small menu below it. A click next to
   // the menu, Escape or a chosen entry close it. The three dots show no tip on hover: they
   // stand next to what they belong to, and a tip there would only get in the way.
-  import { pop } from './motion';
+  import { MOTION_MEDIUM, pop } from './motion';
 
   let {
     label,
@@ -135,7 +135,7 @@
       aria-label={label}
       bind:this={menu}
       onkeydown={onKeydown}
-      transition:pop={{ duration: 240 }}
+      transition:pop={{ duration: MOTION_MEDIUM }}
     >
       {#each items as item (item.label)}
         {#if item.separated}<div class="line" role="separator"></div>{/if}

@@ -380,8 +380,8 @@
     border-left: 3px solid var(--state);
     border-radius: var(--radius-lg);
     transition:
-      background 160ms ease,
-      border-color 160ms ease;
+      background var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease);
   }
 
   .card:hover {

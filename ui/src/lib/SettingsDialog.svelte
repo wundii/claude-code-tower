@@ -160,7 +160,7 @@
     min-width: 0;
     height: 34px;
     border-bottom: 2px solid var(--color-surface-line-strong);
-    transition: border-color 150ms;
+    transition: border-color var(--motion-fast) var(--ease);
   }
 
   .find:focus-within {

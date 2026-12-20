@@ -12,7 +12,7 @@
     type DialogStep,
   } from './dialogLayout.svelte';
   import type { Translate } from './i18n';
-  import { slideFromRight, veil } from './motion';
+  import { MOTION_MEDIUM, slideFromRight, veil } from './motion';
   import Splitter from './Splitter.svelte';
 
   let {
@@ -106,11 +106,11 @@
     class="veil dialog-behind"
     role="presentation"
     onclick={onClose}
-    transition:veil={{ duration: 240 }}
+    transition:veil={{ duration: MOTION_MEDIUM }}
   ></div>
   <div
     class="dialog dialog-line"
-    transition:slideFromRight={{ duration: 240 }}
+    transition:slideFromRight={{ duration: MOTION_MEDIUM }}
     class:whole
     style:width={whole ? '100%' : `${shown}px`}
     role="dialog"

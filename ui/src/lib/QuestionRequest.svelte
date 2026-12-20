@@ -143,7 +143,7 @@
     box-shadow:
       var(--ring) var(--color-brand-primary),
       var(--glow-lg) color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
-    animation: arrive 300ms ease-out both;
+    animation: arrive var(--motion-medium) var(--ease) both;
   }
 
   @keyframes arrive {
@@ -211,8 +211,8 @@
     border-radius: var(--radius-lg);
     cursor: pointer;
     transition:
-      border-color 150ms,
-      box-shadow 150ms;
+      border-color var(--motion-fast) var(--ease),
+      box-shadow var(--motion-fast) var(--ease);
   }
 
   .option:hover,

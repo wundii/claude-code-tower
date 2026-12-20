@@ -93,7 +93,7 @@
     background: linear-gradient(to top, var(--color-brand-secondary), var(--color-signal-working));
     border-radius: var(--radius-xs);
     transform-origin: bottom;
-    animation: rise 1.1s ease-in-out infinite;
+    animation: rise var(--motion-pulse) ease-in-out infinite;
   }
 
   .bars i:nth-child(2) {
@@ -134,7 +134,7 @@
   }
 
   .background .bars i {
-    animation-duration: 2.4s;
+    animation-duration: var(--motion-breath);
   }
 
   .background .what {

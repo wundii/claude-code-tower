@@ -348,7 +348,7 @@
     min-height: 0;
     padding: var(--space-8) var(--space-12) var(--space-8) var(--space-12);
     overflow-y: auto;
-    transition: opacity 160ms ease;
+    transition: opacity var(--motion-fast) var(--ease);
   }
 
   /* The hits of the text before, while those of the new text are on their way. */

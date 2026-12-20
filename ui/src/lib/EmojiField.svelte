@@ -6,7 +6,7 @@
   import { tick } from 'svelte';
   import { findEmoji, typedShortName, type Emoji } from './emoji';
   import type { Translate } from './i18n';
-  import { pop } from './motion';
+  import { MOTION_FAST, pop } from './motion';
 
   let {
     value = $bindable(''),
@@ -188,7 +188,7 @@
       tabindex="-1"
       aria-label={t('emoji.pick')}
       onkeydown={onPickerKeydown}
-      transition:pop={{ duration: 200 }}
+      transition:pop={{ duration: MOTION_FAST }}
     >
       <input
         bind:this={searchField}

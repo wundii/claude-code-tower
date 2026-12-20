@@ -219,7 +219,7 @@
 
   .all {
     position: relative;
-    transition: opacity 120ms 150ms;
+    transition: opacity var(--motion-fast) var(--ease) 150ms;
   }
 
   .commit {

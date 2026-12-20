@@ -273,7 +273,7 @@
 
   .fold svg {
     transform: rotate(90deg);
-    transition: transform 150ms;
+    transition: transform var(--motion-fast) var(--ease);
   }
 
   .fold.folded svg {
@@ -345,7 +345,7 @@
       var(--color-signal-working)
     );
     /* The gradient spans the whole runway; only the finished part shows of it. */
-    transition: clip-path 400ms;
+    transition: clip-path var(--motion-medium) var(--ease);
   }
 
   .agents {
@@ -449,7 +449,7 @@
 
   .chevron {
     color: var(--color-text-faint);
-    transition: transform 150ms;
+    transition: transform var(--motion-fast) var(--ease);
   }
 
   .unfolded .chevron {
@@ -467,7 +467,7 @@
   .dashes i.running,
   .dot.running {
     background: var(--color-signal-working);
-    animation: pulse 1200ms ease-in-out infinite;
+    animation: pulse var(--motion-pulse) ease-in-out infinite;
   }
 
   .dot.running {

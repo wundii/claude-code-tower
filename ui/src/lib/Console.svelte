@@ -10,7 +10,7 @@
   import SentPastes from './SentPastes.svelte';
   import { commitTime } from './gitTime';
   import AnswerText from './AnswerText.svelte';
-  import { motionDuration, pop } from './motion';
+  import { MOTION_FAST, MOTION_MEDIUM, motionDuration, pop } from './motion';
   import { cubicOut } from 'svelte/easing';
   import ConversationScrollbar from './ConversationScrollbar.svelte';
   import type { Entry, Locale, Notice, PermissionMode, Template } from './bridge';
@@ -153,7 +153,7 @@
   }
 
   /** How long the glide to the end takes. */
-  const GLIDE_MILLISECONDS = 320;
+  const GLIDE_MILLISECONDS = MOTION_MEDIUM;
   /** The frame of the glide that comes next. */
   let glide = 0;
 
@@ -995,7 +995,7 @@
             aria-label={t('console.to_end')}
             title={t('console.to_end')}
             onclick={toEnd}
-            transition:pop={{ duration: 160 }}
+            transition:pop={{ duration: MOTION_FAST }}
           >
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
               <path d="M6 1.5v8M2 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" />
@@ -1194,8 +1194,8 @@
     height: 100%;
     min-height: 0;
     transition:
-      transform 320ms cubic-bezier(0.33, 1, 0.68, 1),
-      visibility 320ms;
+      transform var(--motion-medium) var(--ease),
+      visibility var(--motion-medium) var(--ease);
   }
 
   /* The conversation is the first view: it leaves to the left and comes back from there. */
@@ -1226,7 +1226,7 @@
     container-type: inline-size;
     /* Text can be marked and copied (K4). */
     user-select: text;
-    animation: swap 240ms ease-out both;
+    animation: swap var(--motion-medium) var(--ease) both;
     /* Tower draws the bar itself, with the user's messages marked in it. */
     scrollbar-width: none;
   }
@@ -1303,7 +1303,7 @@
     border-radius: var(--radius-md);
     outline: 2px solid transparent;
     outline-offset: 4px;
-    animation: arrived 2.4s ease-out;
+    animation: arrived var(--motion-breath) var(--ease);
   }
 
   @keyframes arrived {
@@ -1435,8 +1435,8 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
     transition:
-      border-color 150ms,
-      box-shadow 150ms;
+      border-color var(--motion-fast) var(--ease),
+      box-shadow var(--motion-fast) var(--ease);
   }
 
   .card:focus-within {
@@ -1459,7 +1459,7 @@
     border-color: transparent;
     box-shadow: 0 0 calc(6px + 22px * var(--level)) calc(2px * var(--level))
       color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
-    transition: box-shadow 90ms linear;
+    transition: box-shadow var(--motion-fast) linear;
   }
 
   textarea {
@@ -1529,8 +1529,8 @@
     border-radius: var(--radius-md);
     cursor: pointer;
     transition:
-      color 150ms,
-      border-color 150ms;
+      color var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease);
   }
 
   .tool:hover {

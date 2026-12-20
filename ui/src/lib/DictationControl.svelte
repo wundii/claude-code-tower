@@ -146,9 +146,9 @@
     border-radius: var(--radius-md);
     cursor: pointer;
     transition:
-      color 150ms,
-      border-color 150ms,
-      background-color 150ms;
+      color var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease),
+      background-color var(--motion-fast) var(--ease);
   }
 
   button:hover {
@@ -163,7 +163,7 @@
   }
 
   button.busy {
-    animation: recognizing 1.2s ease-in-out infinite;
+    animation: recognizing var(--motion-pulse) ease-in-out infinite;
   }
 
   @keyframes recognizing {

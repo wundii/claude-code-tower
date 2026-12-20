@@ -83,8 +83,8 @@
       color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-selected), transparent);
     border-radius: var(--radius-full);
     transition:
-      background-color 150ms,
-      border-color 150ms;
+      background-color var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease);
   }
 
   .chip:hover,

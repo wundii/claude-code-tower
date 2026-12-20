@@ -2,7 +2,7 @@
   // A choice of one out of a few, in the style of Tower. The select of the browser would open
   // a list that the system draws in its own light colours. A click next to the list, Escape,
   // Tab or a choice close it.
-  import { pop } from './motion';
+  import { MOTION_MEDIUM, pop } from './motion';
 
   let {
     label,
@@ -116,7 +116,7 @@
       aria-label={label}
       bind:this={list}
       onkeydown={onListKeydown}
-      transition:pop={{ duration: 240 }}
+      transition:pop={{ duration: MOTION_MEDIUM }}
     >
       {#each options as option (option.value)}
         <button

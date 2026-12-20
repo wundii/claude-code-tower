@@ -113,7 +113,7 @@
   /* The placeholders are there at once and only fade in. */
   .waiting {
     opacity: 0;
-    animation: appear 150ms ease-out forwards;
+    animation: appear var(--motion-fast) var(--ease) forwards;
   }
 
   @keyframes appear {

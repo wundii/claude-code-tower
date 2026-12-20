@@ -8,7 +8,7 @@
   import { SEND_DELAY_MS, type DictationState } from './dictation.svelte';
   import { shortcutText } from './dictationKey.svelte';
   import type { Translate } from './i18n';
-  import { motionDuration } from './motion';
+  import { MOTION_FAST, motionDuration } from './motion';
 
   let { dictation, t }: { dictation: DictationState; t: Translate } = $props();
 
@@ -81,7 +81,7 @@
 <!-- Always there, so a screen reader hears each change of the status. -->
 <span class="status-only" role="status">{status}</span>
 {#if shown !== null}
-  <div class="wave {shown}" transition:slide={{ duration: motionDuration(160) }}>
+  <div class="wave {shown}" transition:slide={{ duration: motionDuration(MOTION_FAST) }}>
     {#if shown === 'missed'}
       <span class="mark" aria-hidden="true">!</span>
     {:else}
@@ -145,7 +145,7 @@
     background: var(--color-brand-primary);
     border-radius: var(--radius-full);
     box-shadow: var(--glow-sm) var(--color-brand-primary);
-    animation: blink 1.1s ease-in-out infinite;
+    animation: blink var(--motion-pulse) ease-in-out infinite;
   }
 
   /* It pulses from the tone on, like the wave. */
@@ -282,7 +282,7 @@
   .recognizing .lines {
     mask: linear-gradient(90deg, rgb(0 0 0 / 30%) 35%, #000 50%, rgb(0 0 0 / 30%) 65%);
     mask-size: 300% 100%;
-    animation: sweep 1.3s linear infinite;
+    animation: sweep var(--motion-pulse) linear infinite;
   }
 
   .time {

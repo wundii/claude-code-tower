@@ -626,7 +626,7 @@
 
   .chevron {
     display: inline-block;
-    transition: transform 150ms;
+    transition: transform var(--motion-fast) var(--ease);
     transform: rotate(90deg);
     color: var(--color-text-faint);
   }

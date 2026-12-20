@@ -549,8 +549,8 @@
         color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent),
       var(--glow-lg) color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
     transition:
-      transform 300ms cubic-bezier(0.3, 0.9, 0.3, 1),
-      height 300ms;
+      transform var(--motion-medium) var(--ease),
+      height var(--motion-medium) var(--ease);
     pointer-events: none;
   }
 
@@ -586,7 +586,7 @@
   }
 
   .fold svg {
-    transition: transform 160ms ease;
+    transition: transform var(--motion-fast) var(--ease);
   }
 
   .fold.open svg {
@@ -604,7 +604,7 @@
     color: var(--color-text-muted);
     border-radius: var(--radius-md);
     opacity: 0;
-    transition: opacity 140ms ease;
+    transition: opacity var(--motion-fast) var(--ease);
   }
 
   .row:hover .add,
@@ -772,7 +772,7 @@
       transparent 100%
     );
     background-size: 200% 100%;
-    animation: flow 2400ms linear infinite;
+    animation: flow var(--motion-breath) linear infinite;
   }
 
   @keyframes flow {
@@ -788,8 +788,8 @@
     background: var(--state);
     box-shadow: var(--glow-sm) var(--state);
     transition:
-      background 500ms,
-      box-shadow 500ms;
+      background var(--motion-slow) var(--ease),
+      box-shadow var(--motion-slow) var(--ease);
   }
 
   .named {
@@ -813,8 +813,8 @@
     font-size: var(--font-size-xs);
     color: var(--state);
     transition:
-      color 500ms,
-      opacity 140ms ease;
+      color var(--motion-slow) var(--ease),
+      opacity var(--motion-fast) var(--ease);
   }
 
   /* Pointer, focus or an open menu on the row: the three dots stand where the state was. */

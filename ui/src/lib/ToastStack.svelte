@@ -5,7 +5,7 @@
   import { backOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
   import type { Translate } from './i18n';
-  import { motionDuration } from './motion';
+  import { MOTION_MEDIUM, MOTION_SLOW, motionDuration } from './motion';
   import { TOAST_LIFETIME_MS } from './toasts.svelte';
   import type { ToastsState } from './toasts.svelte';
 
@@ -18,8 +18,8 @@
     <div
       class="toast {toast.kind}"
       role={toast.kind === 'error' ? 'alert' : 'status'}
-      in:fly={{ x: 48, duration: motionDuration(450), easing: backOut }}
-      out:fly={{ x: 48, duration: motionDuration(300) }}
+      in:fly={{ x: 48, duration: motionDuration(MOTION_SLOW), easing: backOut }}
+      out:fly={{ x: 48, duration: motionDuration(MOTION_MEDIUM) }}
     >
       <span class="dot" aria-hidden="true"></span>
       <span class="text">{toast.text}</span>

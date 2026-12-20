@@ -234,7 +234,7 @@
     min-height: 0;
     padding: var(--space-4) var(--space-16) var(--space-16);
     overflow-y: auto;
-    transition: opacity 160ms ease;
+    transition: opacity var(--motion-fast) var(--ease);
   }
 
   /* The hits of the text before, while those of the new text are on their way. */
@@ -322,8 +322,8 @@
     border-radius: var(--radius-md);
     cursor: pointer;
     transition:
-      background 160ms ease,
-      border-color 160ms ease;
+      background var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease);
   }
 
   .hit.you {

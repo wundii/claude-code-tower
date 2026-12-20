@@ -112,8 +112,8 @@
     border-radius: var(--radius-lg);
     cursor: pointer;
     transition:
-      background 160ms ease,
-      border-color 160ms ease;
+      background var(--motion-fast) var(--ease),
+      border-color var(--motion-fast) var(--ease);
   }
 
   .stash:hover {

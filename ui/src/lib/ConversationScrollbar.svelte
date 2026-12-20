@@ -144,8 +144,8 @@
     width: 10px;
     border-radius: var(--radius-md);
     transition:
-      width 150ms,
-      background 200ms;
+      width var(--motion-fast) var(--ease),
+      background var(--motion-fast) var(--ease);
   }
 
   .track.scrolls {
@@ -168,7 +168,7 @@
     left: 2px;
     background: var(--color-surface-line-strong);
     border-radius: var(--radius-md);
-    transition: background 150ms;
+    transition: background var(--motion-fast) var(--ease);
   }
 
   .track:hover .thumb {
@@ -185,7 +185,7 @@
     inset: 0;
     pointer-events: none;
     opacity: 0.28;
-    transition: opacity 180ms ease-out;
+    transition: opacity var(--motion-fast) var(--ease);
   }
 
   .track:hover .marks {

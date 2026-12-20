@@ -5,7 +5,7 @@
   // browser's own drop: only the window knows where a file lies.
   import type { ComposerState } from './composer.svelte';
   import type { Translate } from './i18n';
-  import { motionDuration } from './motion';
+  import { MOTION_FAST, motionDuration } from './motion';
   import { fade } from 'svelte/transition';
 
   let {
@@ -36,7 +36,7 @@
 </script>
 
 {#if composer.dragging}
-  <div class="drop" role="status" transition:fade={{ duration: motionDuration(120) }}>
+  <div class="drop" role="status" transition:fade={{ duration: motionDuration(MOTION_FAST) }}>
     <div class="frame">
       <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none">
         <path d="M14 4v13M8.5 11.5L14 17l5.5-5.5" stroke="currentColor" stroke-width="1.8" />

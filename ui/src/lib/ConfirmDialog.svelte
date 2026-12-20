@@ -2,7 +2,7 @@
   // Asks the user to confirm something that cannot be taken back. Escape and a click next to
   // the dialog cancel. It stands above everything, also above an open dialog (spec 0030, SK1).
   import { keepTabInside, returnFocus } from './dialogFocus';
-  import { veil } from './motion';
+  import { MOTION_FAST, veil } from './motion';
 
   let {
     text,
@@ -36,7 +36,7 @@
 
 <div
   class="backdrop dialog-behind"
-  transition:veil={{ duration: 200 }}
+  transition:veil={{ duration: MOTION_FAST }}
   role="presentation"
   onclick={(event) => {
     if (event.target === event.currentTarget) onCancel();
@@ -75,7 +75,7 @@
     overflow: auto;
     background: var(--color-surface-panel);
     box-shadow: var(--shadow-dialog);
-    animation: arrive 200ms ease-out backwards;
+    animation: arrive var(--motion-fast) var(--ease) backwards;
   }
 
   @keyframes arrive {

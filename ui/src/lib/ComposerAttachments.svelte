@@ -165,8 +165,8 @@
     border: 0;
     cursor: pointer;
     transition:
-      color 150ms,
-      background 150ms;
+      color var(--motion-fast) var(--ease),
+      background var(--motion-fast) var(--ease);
   }
 
   .look {
