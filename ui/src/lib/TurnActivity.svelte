@@ -130,7 +130,7 @@
   }
 
   .background {
-    opacity: 0.5;
+    opacity: var(--opacity-muted);
   }
 
   .background .bars i {

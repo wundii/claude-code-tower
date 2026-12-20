@@ -369,7 +369,7 @@
 
   .quick button:disabled {
     cursor: not-allowed;
-    opacity: 0.35;
+    opacity: var(--opacity-disabled);
   }
 
   .entry {

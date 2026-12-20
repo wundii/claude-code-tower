@@ -209,7 +209,7 @@
 
   .row button:disabled {
     cursor: default;
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
 
   .lenses {

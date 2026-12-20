@@ -214,7 +214,7 @@
   }
 
   .history.loading .all {
-    opacity: 0.5;
+    opacity: var(--opacity-muted);
   }
 
   .all {
@@ -252,7 +252,7 @@
 
   .commit.remote .subject,
   .commit.remote .author {
-    opacity: 0.55;
+    opacity: var(--opacity-muted);
   }
 
   .subject {

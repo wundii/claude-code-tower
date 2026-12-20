@@ -61,7 +61,7 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 60;
+    z-index: var(--layer-dialog);
     display: grid;
     place-items: center;
     background: color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);

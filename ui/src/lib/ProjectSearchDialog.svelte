@@ -353,7 +353,7 @@
 
   /* The hits of the text before, while those of the new text are on their way. */
   .list.stale {
-    opacity: 0.55;
+    opacity: var(--opacity-muted);
   }
 
   .note {

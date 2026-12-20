@@ -185,7 +185,7 @@
   .beside {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: var(--layer-dialog);
     display: flex;
     justify-content: flex-end;
     /* Not `hidden`: a dialog that gets the keyboard while it is still outside the window would

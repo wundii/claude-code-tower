@@ -142,7 +142,7 @@
 
   @keyframes asking {
     50% {
-      opacity: 0.4;
+      opacity: var(--opacity-disabled);
     }
   }
 
@@ -272,7 +272,7 @@
     /* Without motion the bars stay dimmed until the answer is here. */
     .refreshing .track,
     .empty.refreshing {
-      opacity: 0.5;
+      opacity: var(--opacity-muted);
       animation: none;
     }
   }

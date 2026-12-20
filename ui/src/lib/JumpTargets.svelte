@@ -83,7 +83,7 @@
 <style>
   .targets {
     position: fixed;
-    z-index: 70;
+    z-index: var(--layer-toast);
     display: flex;
     flex-direction: column;
     max-width: min(560px, calc(100vw - 32px));

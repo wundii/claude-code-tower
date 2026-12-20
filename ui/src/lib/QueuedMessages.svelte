@@ -237,7 +237,7 @@
     width: 3px;
     background: linear-gradient(var(--color-brand-primary), var(--color-brand-primary-end));
     border-radius: var(--radius-xs);
-    opacity: 0.7;
+    opacity: var(--opacity-muted);
     mask: repeating-linear-gradient(#000 0 6px, transparent 6px 10px);
   }
 
@@ -284,7 +284,7 @@
   }
 
   .message.dragged {
-    opacity: 0.3;
+    opacity: var(--opacity-disabled);
   }
 
   /* Where the dragged message would land, in the middle of the gap. */

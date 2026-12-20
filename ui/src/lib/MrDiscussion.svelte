@@ -114,7 +114,7 @@
   }
 
   .resolved {
-    opacity: 0.7;
+    opacity: var(--opacity-muted);
   }
 
   .folded {

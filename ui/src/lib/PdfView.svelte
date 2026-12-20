@@ -467,6 +467,6 @@
 
   .place button:disabled {
     cursor: default;
-    opacity: 0.35;
+    opacity: var(--opacity-disabled);
   }
 </style>

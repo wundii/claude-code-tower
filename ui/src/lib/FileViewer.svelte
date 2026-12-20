@@ -153,7 +153,7 @@
   .viewer {
     position: absolute;
     inset: 0;
-    z-index: 10;
+    z-index: var(--layer-panel);
     display: flex;
     flex-direction: column;
     background: var(--color-editor-background);
@@ -187,7 +187,7 @@
   }
 
   .places button:disabled {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
     cursor: default;
   }
 

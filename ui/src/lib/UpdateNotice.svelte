@@ -174,14 +174,14 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 40;
+    z-index: var(--layer-menu);
   }
 
   .panel {
     position: absolute;
     bottom: calc(100% + 10px);
     left: 0;
-    z-index: 41;
+    z-index: calc(var(--layer-menu) + 1);
     width: 450px;
     max-width: calc(100vw - 28px);
     padding: var(--space-16);

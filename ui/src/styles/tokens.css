@@ -63,4 +63,15 @@
   --motion-pulse: 1200ms; /* pulsing, turning */
   --motion-breath: 2400ms; /* calm breathing */
   --ease: ease-out; /* every motion that answers the user */
+
+  /* What lies above what, for surfaces that lay themselves over the window. Within a
+     component small numbers (up to 5) put its own parts in order. */
+  --layer-panel: 10; /* surfaces that slide over the content: the file viewer, the rail's filter */
+  --layer-menu: 40; /* menus and popups with their veil */
+  --layer-dialog: 60; /* dialogs, also the one at the side */
+  --layer-toast: 100; /* notices and jump targets, always on top */
+
+  /* How pale something is. */
+  --opacity-disabled: 0.4; /* switched off, being dragged, the low point of a pulse */
+  --opacity-muted: 0.6; /* taken back: stale, muted, done */
 }

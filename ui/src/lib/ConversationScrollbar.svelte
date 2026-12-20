@@ -184,12 +184,12 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: 0.28;
+    opacity: var(--opacity-disabled);
     transition: opacity var(--motion-fast) var(--ease);
   }
 
   .track:hover .marks {
-    opacity: 0.5;
+    opacity: var(--opacity-muted);
   }
 
   .track.held .marks {

@@ -423,7 +423,7 @@
 
   .plain:disabled {
     cursor: not-allowed;
-    opacity: 0.45;
+    opacity: var(--opacity-disabled);
   }
 
   .danger {
@@ -461,6 +461,6 @@
   }
 
   input:disabled {
-    opacity: 0.45;
+    opacity: var(--opacity-disabled);
   }
 </style>

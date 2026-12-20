@@ -694,7 +694,7 @@
   .dots .muted {
     --state: var(--color-text-muted);
 
-    opacity: 0.6;
+    opacity: var(--opacity-muted);
   }
 
   .badge {
@@ -831,7 +831,7 @@
 
   .session.muted .dot {
     box-shadow: none;
-    opacity: 0.6;
+    opacity: var(--opacity-muted);
   }
 
   .session.muted.working:not([aria-current='true'], :hover) {
@@ -883,7 +883,7 @@
 
   /* A project that is dragged stays in its place, faded; a line shows where it would land. */
   section.dragged {
-    opacity: 0.45;
+    opacity: var(--opacity-disabled);
   }
 
   .project.moving {

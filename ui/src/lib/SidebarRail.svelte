@@ -262,7 +262,7 @@
   }
 
   .badge.missing {
-    opacity: 0.5;
+    opacity: var(--opacity-muted);
   }
 
   .session {
@@ -291,7 +291,7 @@
 
   .session.muted .dot {
     box-shadow: none;
-    opacity: 0.6;
+    opacity: var(--opacity-muted);
   }
 
   .session.working {
@@ -346,7 +346,7 @@
 
   @keyframes ripple {
     from {
-      opacity: 0.9;
+      opacity: 1;
       transform: scale(1);
     }
 
@@ -387,7 +387,7 @@
 
   @keyframes asking {
     50% {
-      opacity: 0.4;
+      opacity: var(--opacity-disabled);
     }
   }
 
@@ -460,7 +460,7 @@
 
     /* Without motion the rings stay dimmed until the answer is here. */
     .refreshing .ring {
-      opacity: 0.5;
+      opacity: var(--opacity-muted);
       animation: none;
     }
   }

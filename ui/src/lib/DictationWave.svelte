@@ -310,7 +310,7 @@
 
   @keyframes blink {
     50% {
-      opacity: 0.35;
+      opacity: var(--opacity-disabled);
     }
   }
 

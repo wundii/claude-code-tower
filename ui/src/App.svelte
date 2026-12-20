@@ -1358,7 +1358,7 @@
 
   header button:disabled {
     cursor: not-allowed;
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
   }
 
   /* The band of Tower's colours under the header. It drifts very slowly. */
@@ -1461,7 +1461,7 @@
   .file {
     position: absolute;
     inset: 0;
-    z-index: 10;
+    z-index: var(--layer-panel);
   }
 
   /* A session with its views (spec 0019): the place line with the tabs, below it the view. */

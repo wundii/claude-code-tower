@@ -346,7 +346,7 @@
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-md);
-    opacity: 0.6;
+    opacity: var(--opacity-muted);
     cursor: pointer;
   }
 

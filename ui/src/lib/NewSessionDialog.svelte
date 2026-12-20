@@ -199,7 +199,7 @@
 
   .choice:disabled {
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: var(--opacity-muted);
   }
 
   .fresh {

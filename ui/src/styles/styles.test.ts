@@ -181,6 +181,17 @@ describe('the styles of the components', () => {
     expect(inStyles('slow')).toBe(MOTION_SLOW);
   });
 
+  it('take every layer over the window from the tokens', () => {
+    // Up to 5 a component puts its own parts in order.
+    const allowed = /^(-?[0-5]|auto|var\(--layer-[a-z]+\)|calc\(var\(--layer-[a-z]+\) [+-] \d\))$/;
+
+    expect(strangers('z-index', allowed)).toEqual([]);
+  });
+
+  it('take every paleness from the tokens', () => {
+    expect(strangers('opacity', /^(0|1|inherit|var\(--[a-z-]+\))$/)).toEqual([]);
+  });
+
   it('take every distance from the tokens', () => {
     // Besides the steps: nothing, a hairline, what is computed, and from 40px on the room
     // that is kept for one certain thing, such as a column beside the text.

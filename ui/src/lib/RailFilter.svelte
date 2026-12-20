@@ -140,14 +140,14 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 14;
+    z-index: var(--layer-panel);
   }
 
   .panel {
     position: absolute;
     bottom: 0;
     left: calc(100% + 10px);
-    z-index: 15;
+    z-index: calc(var(--layer-panel) + 1);
     display: flex;
     flex-direction: column;
     gap: var(--space-8);

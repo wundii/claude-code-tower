@@ -55,7 +55,7 @@
 
   .checkbox:disabled {
     cursor: default;
-    opacity: 0.7;
+    opacity: var(--opacity-muted);
   }
 
   .info:checked {

@@ -300,7 +300,7 @@
 
   .submit:disabled {
     cursor: not-allowed;
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
     box-shadow: none;
   }
 
