@@ -141,7 +141,7 @@
 
   .action {
     padding: 3px 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     border: 1px solid var(--accent);
     border-radius: 7px;
   }
@@ -153,7 +153,7 @@
   .close {
     width: 24px;
     height: 24px;
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     line-height: 1;
     color: var(--color-text-muted);
     border-radius: 6px;

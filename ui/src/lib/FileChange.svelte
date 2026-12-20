@@ -103,8 +103,8 @@
   .title {
     margin: 0;
     padding: 4px 14px 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
@@ -121,7 +121,7 @@
   }
 
   .time {
-    font-size: 0.8rem;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
   }

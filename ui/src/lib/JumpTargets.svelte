@@ -104,7 +104,7 @@
     min-width: 0;
     padding: 6px 10px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     text-align: left;
     color: var(--color-text-normal);
     background: none;

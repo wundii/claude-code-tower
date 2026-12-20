@@ -231,8 +231,8 @@
     min-width: 0;
     margin: 0 10px 0 0;
     overflow: hidden;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -286,13 +286,13 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2px 18px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
   .hints :global(kbd) {
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
   }
 

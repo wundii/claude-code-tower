@@ -312,12 +312,12 @@
   }
 
   .char {
-    font-size: 17px;
+    font-size: var(--font-size-xl);
   }
 
   .name {
     font-family: var(--font-code);
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
   }
 
@@ -346,7 +346,7 @@
     width: 100%;
     padding: 6px 9px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
@@ -370,7 +370,7 @@
     place-items: center;
     height: 32px;
     padding: 0;
-    font-size: 19px;
+    font-size: var(--font-size-xl);
     background: none;
     border: none;
     border-radius: 6px;
@@ -385,7 +385,7 @@
 
   .none {
     margin: 4px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 </style>

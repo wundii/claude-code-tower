@@ -273,7 +273,7 @@
     min-height: 30px;
     padding: 0 6px 0 14px;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-editor-line-number);
     background: var(--color-editor-gutter);
     border-bottom: 1px solid var(--color-surface-line);
@@ -345,7 +345,7 @@
     padding-left: 12px;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.55;
     color: var(--code-line-number, var(--color-text-faint));
     text-align: right;
@@ -378,7 +378,7 @@
 
   code {
     font-family: var(--font-code);
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.55;
     white-space: pre;
     color: var(--color-text-normal);
@@ -424,7 +424,7 @@
     height: auto;
     padding: 6px 14px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-function);
     text-align: left;
     background: var(--color-editor-gutter);

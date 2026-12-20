@@ -307,7 +307,7 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-text);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -326,7 +326,7 @@
     height: 26px;
     padding: 0 11px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-text);
     white-space: nowrap;
     background: none;
@@ -390,7 +390,7 @@
     align-items: center;
     padding: 0;
     font: inherit;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     background: none;
     border: 0;
@@ -444,7 +444,7 @@
     gap: 8px;
     align-items: center;
     padding: 3px 8px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     white-space: nowrap;
     background: var(--color-editor-gutter);
@@ -457,7 +457,7 @@
     width: 24px;
     height: 24px;
     padding: 0;
-    font-size: 17px;
+    font-size: var(--font-size-xl);
     line-height: 1;
     color: inherit;
     background: none;

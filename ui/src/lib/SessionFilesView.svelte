@@ -623,7 +623,7 @@
   }
 
   .root {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     cursor: default;
   }
@@ -647,12 +647,12 @@
     gap: 7px;
     align-items: center;
     font-family: var(--font-text);
-    font-weight: 400;
+    font-weight: var(--font-weight-normal);
   }
 
   kbd {
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 
@@ -710,8 +710,8 @@
     place-items: center;
     width: 16px;
     height: 16px;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
     color: var(--tone);
     background: color-mix(in srgb, var(--tone) 15%, transparent);
     border-radius: 4px;
@@ -743,7 +743,7 @@
     display: flex;
     gap: 6px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
   }
 
   .plus {
@@ -762,7 +762,7 @@
     align-items: center;
     margin: 10px 16px 0;
     padding: 7px 11px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     border-radius: 8px;
   }
 

@@ -127,7 +127,7 @@
   }
 
   .message {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
@@ -136,12 +136,12 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2px 10px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
   .origin {
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-signal-background);
   }
 

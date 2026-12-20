@@ -230,7 +230,7 @@
     gap: 8px;
     align-items: center;
     padding: 0 12px 0 10px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     white-space: nowrap;
     cursor: pointer;
@@ -281,7 +281,7 @@
   .id {
     flex: none;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
@@ -294,7 +294,7 @@
     padding: 0 7px;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 10.5px;
+    font-size: var(--font-size-xs);
     line-height: 17px;
     color: var(--tone);
     text-overflow: ellipsis;
@@ -306,7 +306,7 @@
   .mark.head {
     --tone: var(--color-brand-primary);
 
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
   }
 
   .mark.local {
@@ -329,7 +329,7 @@
   .mark.request.reviewer {
     --tone: var(--color-signal-your-turn);
 
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     border-style: solid;
   }
 

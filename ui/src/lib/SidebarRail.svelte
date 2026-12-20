@@ -238,8 +238,8 @@
     place-items: center;
     width: 36px;
     height: 36px;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
     letter-spacing: 0.02em;
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
@@ -400,7 +400,7 @@
     max-width: 100%;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 10px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
     text-align: center;
     text-overflow: ellipsis;
@@ -444,8 +444,8 @@
 
   .percent {
     font-family: var(--font-code);
-    font-size: 10.5px;
-    font-weight: 600;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 

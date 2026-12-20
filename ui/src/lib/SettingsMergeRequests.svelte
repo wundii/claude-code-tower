@@ -131,7 +131,7 @@
 <style>
   p {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.45;
   }
 
@@ -170,7 +170,7 @@
     min-height: 34px;
     padding: 0 10px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
@@ -193,7 +193,7 @@
 
   summary {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     cursor: pointer;
   }
@@ -203,7 +203,7 @@
     margin: 6px 0 0;
     overflow: auto;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     white-space: pre-wrap;
   }

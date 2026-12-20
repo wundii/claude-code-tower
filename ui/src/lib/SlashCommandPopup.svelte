@@ -93,14 +93,14 @@
   .command {
     flex: none;
     font-family: var(--font-code);
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
   }
 
   .skill {
     flex: none;
     padding: 0 7px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-brand-highlight);
     border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 40%, transparent);
     border-radius: 999px;
@@ -114,7 +114,7 @@
   .description {
     min-width: 0;
     overflow: hidden;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;

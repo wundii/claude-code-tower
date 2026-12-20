@@ -156,7 +156,7 @@
 
   /* A question can run to several sentences: it reads as calm text, the frame is what's loud. */
   .open legend {
-    font-size: 15.5px;
+    font-size: var(--font-size-lg);
   }
 
   fieldset {
@@ -185,8 +185,8 @@
     display: inline-block;
     margin-bottom: 8px;
     padding: 2px 8px;
-    font-size: 11px;
-    font-weight: 400;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 999px;
@@ -224,12 +224,12 @@
 
   .label {
     flex: none;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   .description {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
   }
 
@@ -264,7 +264,7 @@
     width: fit-content;
     max-width: 100%;
     padding: 6px 12px 6px 10px;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
     border-left: 3px solid var(--color-brand-secondary);
@@ -278,7 +278,7 @@
   }
 
   .dropped {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
@@ -286,8 +286,8 @@
     align-self: flex-start;
     min-height: 44px;
     padding: 0 26px;
-    font-size: 15px;
-    font-weight: 700;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border: 0;

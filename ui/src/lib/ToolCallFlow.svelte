@@ -228,8 +228,8 @@
     gap: 10px;
     align-items: baseline;
     margin: 0;
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--color-text-faint);
@@ -237,8 +237,8 @@
 
   .aside {
     min-width: 0;
-    font-size: 13px;
-    font-weight: 400;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-normal);
     letter-spacing: 0;
     text-transform: none;
     color: var(--color-text-muted);
@@ -261,7 +261,7 @@
     gap: 10px;
     align-items: center;
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
   }
 
   .field {
@@ -274,14 +274,14 @@
     display: flex;
     align-items: center;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .value {
     min-width: 0;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     overflow-wrap: anywhere;
   }
@@ -293,7 +293,7 @@
 
   .result {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
   }
 
   .succeeded .result {

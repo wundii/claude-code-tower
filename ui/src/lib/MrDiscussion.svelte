@@ -140,7 +140,7 @@
 
   .more {
     flex: none;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -171,7 +171,7 @@
   }
 
   .when {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 

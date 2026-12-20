@@ -141,14 +141,14 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .path strong {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
@@ -167,7 +167,7 @@
   .ways button {
     padding: 4px 11px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: none;
     border: 0;

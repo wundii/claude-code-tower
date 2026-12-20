@@ -307,7 +307,7 @@
     height: 28px;
     padding: 0 10px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
@@ -343,7 +343,7 @@
     height: 22px;
     padding: 0;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-normal);
     background: none;
     border: 0;
@@ -383,7 +383,7 @@
     min-height: 26px;
     padding: 1px 6px;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   .ref {
@@ -398,14 +398,14 @@
   }
 
   .current {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-strong);
   }
 
   .sign {
     flex: none;
     width: 8px;
-    font-size: 9px;
+    font-size: var(--font-size-xs);
     color: var(--color-brand-primary);
   }
 
@@ -430,7 +430,7 @@
   .group {
     margin-top: 4px;
     font-family: var(--font-text);
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
@@ -440,13 +440,13 @@
 
   .where {
     font-family: var(--font-code);
-    font-weight: 400;
+    font-weight: var(--font-weight-normal);
     color: var(--color-brand-secondary-end);
   }
 
   .distance {
     flex: none;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-signal-working);
   }
 

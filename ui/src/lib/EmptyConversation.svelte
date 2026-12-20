@@ -127,7 +127,7 @@
   }
 
   small {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 
@@ -141,7 +141,7 @@
     height: 26px;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 15px;
+    font-size: var(--font-size-lg);
     line-height: 26px;
     color: var(--color-text-muted);
     text-align: center;
@@ -159,7 +159,7 @@
   .reel b {
     display: block;
     height: 26px;
-    font-weight: 500;
+    font-weight: var(--font-weight-strong);
   }
 
   /* Four destinations, each stays a while. The change is a quick roll with a squeeze, like a
@@ -237,14 +237,14 @@
   p {
     max-width: min(440px, 80%);
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-faint);
     text-align: center;
   }
 
   p b {
     display: block;
-    font-weight: 500;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 

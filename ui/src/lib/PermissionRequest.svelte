@@ -115,9 +115,9 @@
   }
 
   .open .title {
-    font-size: 20px;
+    font-size: var(--font-size-xl);
     font-style: italic;
-    font-weight: 800;
+    font-weight: var(--font-weight-display);
     color: var(--color-text-strong);
     text-shadow: 0 0 14px color-mix(in srgb, var(--color-brand-primary) 90%, transparent);
   }
@@ -125,7 +125,7 @@
   code {
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -133,7 +133,7 @@
 
   .open code {
     padding: 12px 14px;
-    font-size: 13.5px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
@@ -149,8 +149,8 @@
   button {
     min-height: 44px;
     padding: 0 26px;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: none;
     border: 1.5px solid var(--color-signal-working);
@@ -162,7 +162,7 @@
   }
 
   button.allow {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border: 0;
@@ -172,7 +172,7 @@
   .decided {
     flex: none;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 

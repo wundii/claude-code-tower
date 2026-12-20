@@ -230,8 +230,8 @@
     z-index: 1;
     margin: 0;
     padding: 12px 0 8px 78px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
     background: var(--color-surface-panel);
   }
@@ -281,7 +281,7 @@
 
   time {
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-faint);
   }
@@ -321,8 +321,8 @@
 
   .kind {
     padding: 1px 8px;
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--tone);
     white-space: nowrap;
     background: color-mix(in srgb, var(--tone) 14%, transparent);
@@ -333,7 +333,7 @@
     padding: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 13px;
+    font-size: var(--font-size-md);
     text-align: left;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -365,7 +365,7 @@
   }
 
   .mark {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
   }
 
@@ -397,7 +397,7 @@
     gap: 8px;
     align-items: baseline;
     padding: 10px 0 2px 78px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   .project {
@@ -407,7 +407,7 @@
 
   .session {
     overflow: hidden;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-normal);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -428,7 +428,7 @@
     height: 26px;
     padding: 0 10px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
@@ -453,13 +453,13 @@
 
   .count {
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 
   .shown {
     margin-left: auto;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 

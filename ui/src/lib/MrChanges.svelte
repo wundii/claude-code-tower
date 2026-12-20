@@ -466,7 +466,7 @@
     align-items: flex-start;
     margin-bottom: 8px;
     padding: 0 4px 8px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     border-bottom: 1px solid var(--color-surface-line);
   }
@@ -475,7 +475,7 @@
     display: block;
     padding: 4px 8px 2px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
@@ -487,7 +487,7 @@
   .removed,
   .binary {
     flex: none;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
   }
 
   .added {
@@ -511,7 +511,7 @@
   .toggle {
     padding: 4px 8px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     cursor: pointer;
     background: none;
@@ -534,7 +534,7 @@
 
   .keys {
     margin-left: auto;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 

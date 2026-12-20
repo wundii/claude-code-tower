@@ -121,7 +121,7 @@
     display: flex;
     gap: 6px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
   }
 
   .plus {

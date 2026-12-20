@@ -60,12 +60,12 @@
     gap: 10px;
     align-items: center;
     margin-left: auto;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     white-space: nowrap;
   }
 
   .when {
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 

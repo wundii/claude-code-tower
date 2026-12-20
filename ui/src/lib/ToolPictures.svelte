@@ -220,7 +220,7 @@
 
   .caption {
     padding: 4px 12px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     text-align: left;
     color: var(--color-text-faint);
   }
@@ -237,7 +237,7 @@
     min-height: 30px;
     padding: 0 12px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     border-top: 1px solid var(--color-surface-line);
   }
@@ -297,7 +297,7 @@
     padding: 4px 9px;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -305,7 +305,7 @@
 
   .note {
     padding: 0 10px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     text-align: center;
     color: var(--color-text-muted);
   }
@@ -314,7 +314,7 @@
     width: fit-content;
     margin: 0;
     padding: 8px 12px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);
     border-radius: 8px;

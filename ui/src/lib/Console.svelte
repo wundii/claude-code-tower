@@ -1360,7 +1360,7 @@
     justify-content: flex-end;
     min-height: 20px;
     margin-top: 2px;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
   }
 
   .sent-by time {
@@ -1373,7 +1373,7 @@
   .assistant {
     align-self: flex-start;
     max-width: 85cqw;
-    font-size: 15px;
+    font-size: var(--font-size-lg);
     line-height: 1.6;
     color: var(--color-text-normal);
   }
@@ -1455,7 +1455,7 @@
   textarea {
     min-width: 0;
     padding: 12px 14px 8px;
-    font-size: 14px;
+    font-size: var(--font-size-lg);
     line-height: 1.5;
     color: var(--color-text-strong);
     resize: none;
@@ -1511,8 +1511,8 @@
   .tool {
     height: 30px;
     padding: 0 12px;
-    font-size: 12.5px;
-    font-weight: 500;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
@@ -1546,7 +1546,7 @@
   .send {
     height: 30px;
     padding: 0 18px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: linear-gradient(
       90deg,

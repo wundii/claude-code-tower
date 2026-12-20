@@ -54,7 +54,7 @@
     height: 30px;
     padding: 0 10px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
@@ -75,7 +75,7 @@
     align-items: center;
     min-height: 28px;
     padding: 0 6px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     border-radius: 5px;
     cursor: pointer;
@@ -94,7 +94,7 @@
 
   .nothing {
     padding: 6px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 </style>

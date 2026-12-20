@@ -145,7 +145,7 @@
     cursor: pointer;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     white-space: nowrap;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
@@ -229,13 +229,13 @@
   }
 
   .last b {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
   .name {
     flex: none;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 

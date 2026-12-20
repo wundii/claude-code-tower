@@ -260,8 +260,8 @@
 
   h2 {
     margin: 0 4px 0 0;
-    font-size: 20px;
-    font-weight: 700;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-strong);
   }
 
@@ -275,7 +275,7 @@
     gap: 6px;
     padding: 2px 9px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-brand-secondary-end);
     background: none;
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
@@ -290,7 +290,7 @@
   .badge {
     flex: none;
     padding: 1px 7px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 999px;
@@ -312,7 +312,7 @@
   .primary {
     height: 30px;
     padding: 0 14px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: linear-gradient(
       90deg,
@@ -326,15 +326,15 @@
   .path {
     margin: 4px 0 0;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
   h3 {
     margin: 26px 0 10px;
     font-family: var(--font-code);
-    font-size: 11px;
-    font-weight: 500;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-strong);
     letter-spacing: 0.08em;
     color: var(--color-text-faint);
     text-transform: uppercase;
@@ -342,7 +342,7 @@
 
   .note {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
   }
 
@@ -445,7 +445,7 @@
   }
 
   .card .title {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
@@ -455,13 +455,13 @@
     align-items: center;
     gap: 5px;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--state);
   }
 
   .line {
     overflow: hidden;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -474,7 +474,7 @@
     min-height: 16px;
     margin-top: auto;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 
@@ -524,7 +524,7 @@
   time {
     flex: none;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
     white-space: nowrap;
   }
@@ -537,7 +537,7 @@
     gap: 10px;
     align-items: baseline;
     padding: 6px 0;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
   }
 
   .change.made {
@@ -572,7 +572,7 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -581,7 +581,7 @@
   .by {
     width: 100%;
     overflow: hidden;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -593,7 +593,7 @@
     gap: 10px;
     width: 100%;
     padding: 7px 6px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     text-align: left;
     border-radius: 6px;
   }

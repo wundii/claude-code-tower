@@ -210,7 +210,7 @@
   }
 
   .from {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     white-space: nowrap;
   }
@@ -230,7 +230,7 @@
     height: 28px;
     padding: 0 12px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-text);
     background: none;
     border: 1px solid var(--color-editor-line-number);
@@ -256,7 +256,7 @@
     height: 26px;
     padding: 0 12px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: none;
     border: 0;
@@ -271,8 +271,8 @@
   h2 {
     margin: 0;
     font-family: var(--font-code);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     white-space: nowrap;
   }
@@ -280,7 +280,7 @@
   .folder {
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-line-number);
     text-overflow: ellipsis;
     white-space: nowrap;

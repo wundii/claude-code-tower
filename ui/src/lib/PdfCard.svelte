@@ -199,7 +199,7 @@
     place-items: center;
     width: 40px;
     height: 100%;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);
     border-radius: 4px;
@@ -217,14 +217,14 @@
     max-width: 100%;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .facts {
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -242,7 +242,7 @@
     align-items: center;
     padding: 1px 9px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
@@ -259,7 +259,7 @@
 
   .open {
     margin-top: auto;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-decoration: underline dotted;
   }
@@ -272,7 +272,7 @@
     width: fit-content;
     margin: 0;
     padding: 8px 12px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
     border: 1px dashed var(--color-surface-line-strong);
     border-radius: 8px;

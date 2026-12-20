@@ -200,7 +200,7 @@
     height: 26px;
     padding: 0 10px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
@@ -220,7 +220,7 @@
 
   .shown {
     margin-left: auto;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
@@ -251,8 +251,8 @@
     align-items: baseline;
     margin: 0;
     padding: 12px 2px 6px;
-    font-size: 12px;
-    font-weight: 400;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
     background: var(--color-surface-panel);
   }
 
@@ -264,8 +264,8 @@
 
   .session {
     overflow: hidden;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -274,7 +274,7 @@
   .outside {
     flex: none;
     padding: 0 8px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 999px;
@@ -287,7 +287,7 @@
 
   time {
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-faint);
     white-space: nowrap;
@@ -312,7 +312,7 @@
     width: 100%;
     padding: 7px 10px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.45;
     color: var(--color-text-normal);
     text-align: left;
@@ -361,8 +361,8 @@
   .who {
     justify-self: start;
     padding: 0 8px;
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--tone);
     white-space: nowrap;
     background: color-mix(in srgb, var(--tone) 14%, transparent);
@@ -375,7 +375,7 @@
 
   .tool .excerpt {
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
   }
 
   mark {
@@ -388,7 +388,7 @@
   .hidden,
   .more {
     margin: 6px 2px 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 

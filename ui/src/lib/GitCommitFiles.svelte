@@ -101,7 +101,7 @@
 
   .view-row {
     min-height: 26px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   .folder {
@@ -140,8 +140,8 @@
     place-items: center;
     width: 16px;
     height: 16px;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
     color: var(--tone);
     background: color-mix(in srgb, var(--tone) 15%, transparent);
     border-radius: 4px;

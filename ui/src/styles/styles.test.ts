@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+
+// The measures of the window come from tokens.css. These tests read the styles of every
+// component and fail where one writes its own value, so that a new size cannot slip in.
+
+const sources: Record<string, string> = {
+  ...import.meta.glob<string>('../**/*.svelte', { query: '?raw', import: 'default', eager: true }),
+  ...import.meta.glob<string>(['./*.css', '!./tokens.css'], {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+};
+
+interface Declaration {
+  file: string;
+  property: string;
+  value: string;
+}
+
+/** Every declaration in the styles of every component and of the global styles. */
+function declarations(): Declaration[] {
+  const found: Declaration[] = [];
+
+  for (const [file, source] of Object.entries(sources)) {
+    const styles = file.endsWith('.svelte')
+      ? [...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((match) => match[1]).join('\n')
+      : source;
+    const withoutComments = styles.replace(/\/\*[\s\S]*?\*\//g, '');
+
+    for (const match of withoutComments.matchAll(/(?<![\w-])([a-z-]+)\s*:\s*([^;{}]+);/g)) {
+      const [, property = '', value = ''] = match;
+
+      found.push({ file, property, value: value.trim() });
+    }
+  }
+
+  return found;
+}
+
+/** The declarations of a property whose value is none of the allowed ones, as lines to read. */
+function strangers(property: string, allowed: RegExp): string[] {
+  return declarations()
+    .filter((declaration) => declaration.property === property && !allowed.test(declaration.value))
+    .map((declaration) => `${declaration.file}: ${declaration.property}: ${declaration.value}`);
+}
+
+describe('the styles of the components', () => {
+  it('reads the styles at all', () => {
+    expect(declarations().length).toBeGreaterThan(1000);
+  });
+
+  it('take every size of text from the tokens', () => {
+    // Relative sizes stay allowed: text inside text grows with what surrounds it.
+    const allowed = /^(var\(--font-size-[a-z0-9]+\)|inherit|[\d.]+em|calc\(var\(.+\))$/;
+
+    expect(strangers('font-size', allowed)).toEqual([]);
+  });
+
+  it('take every weight of text from the tokens', () => {
+    expect(strangers('font-weight', /^(var\(--font-weight-[a-z]+\)|inherit)$/)).toEqual([]);
+  });
+
+  it('set no size or weight through the shorthand', () => {
+    expect(strangers('font', /^inherit$/)).toEqual([]);
+  });
+});

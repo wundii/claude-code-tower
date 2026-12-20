@@ -140,7 +140,7 @@
 
   section {
     padding: 14px 16px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     text-align: left;
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line);
@@ -157,8 +157,8 @@
 
   h2 {
     margin: 0;
-    font-size: 11px;
-    font-weight: 500;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-faint);
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -166,7 +166,7 @@
 
   .summary {
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-feedback-success);
   }
 
@@ -194,7 +194,7 @@
 
   .name {
     overflow: hidden;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -204,7 +204,7 @@
     grid-row: 2;
     grid-column: 1;
     overflow: hidden;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -212,7 +212,7 @@
 
   .version {
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -222,7 +222,7 @@
     min-width: 118px;
     padding: 0 8px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--tone);
     text-align: center;
     background: color-mix(in srgb, var(--tone) 12%, transparent);
@@ -253,7 +253,7 @@
     min-width: 0;
     overflow-x: auto;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     white-space: nowrap;
     user-select: text;
@@ -263,7 +263,7 @@
     flex: none;
     padding: 3px 9px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     cursor: pointer;
     background: transparent;
@@ -281,7 +281,7 @@
 
   .hint {
     margin: 8px 0 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 

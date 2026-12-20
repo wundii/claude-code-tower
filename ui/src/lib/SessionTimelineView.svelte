@@ -293,7 +293,7 @@
     max-width: 320px;
     padding: 4px 10px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
@@ -313,8 +313,8 @@
 
   h3 {
     margin: 4px 8px 6px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
@@ -327,7 +327,7 @@
   time {
     flex: none;
     width: 56px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 

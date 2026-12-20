@@ -1,0 +1,19 @@
+/* The measures of the window: the values every component builds on. Unlike the colours they
+   do not depend on the theme. A component takes a value from here and never writes its own
+   (styles.test.ts). What each one is for is described in the design patterns of the docs. */
+
+:root {
+  /* Sizes of text. `md` is what everything inherits. */
+  --font-size-xs: 11px; /* counters, fine print */
+  --font-size-sm: 12px; /* buttons, lists, labels */
+  --font-size-md: 13.5px; /* running text */
+  --font-size-lg: 15px; /* what the user types, the title of a dialog */
+  --font-size-xl: 18px; /* the heading of a view */
+  --font-size-2xl: 22px; /* large numbers, an empty view */
+
+  /* Weights of text. */
+  --font-weight-normal: 400;
+  --font-weight-strong: 600; /* what stands out, headings */
+  --font-weight-bold: 700; /* titles from `lg` upwards */
+  --font-weight-display: 800; /* the wordmark and what is set like it, always italic */
+}

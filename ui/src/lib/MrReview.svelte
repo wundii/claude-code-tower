@@ -295,8 +295,8 @@
     min-width: 0;
     margin: 0;
     overflow: hidden;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -304,14 +304,14 @@
 
   .reference {
     font-family: var(--font-code);
-    font-weight: 500;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
   .fetched {
     flex: none;
     margin-left: auto;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
@@ -328,7 +328,7 @@
     height: 38px;
     padding: 0 13px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
     background: none;
     border: 0;
@@ -340,7 +340,7 @@
   }
 
   .tabs button[aria-pressed='true'] {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
@@ -357,8 +357,8 @@
   .count {
     margin-left: 5px;
     font-family: var(--font-code);
-    font-size: 11px;
-    font-weight: 400;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
     color: var(--color-text-faint);
   }
 
@@ -368,7 +368,7 @@
     gap: 10px;
     align-items: flex-start;
     padding: 24px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-normal);
   }
 
@@ -381,7 +381,7 @@
     margin: 6px 0 0;
     overflow: auto;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
   }
 
   .commits {
@@ -401,7 +401,7 @@
     width: 100%;
     padding: 6px 4px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     text-align: left;
     cursor: pointer;
     background: none;
@@ -438,8 +438,8 @@
     gap: 8px;
     align-items: baseline;
     margin: 0 0 8px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -451,7 +451,7 @@
 
   .progress {
     margin-left: auto;
-    font-weight: 400;
+    font-weight: var(--font-weight-normal);
     text-transform: none;
     letter-spacing: 0;
     color: var(--color-text-faint);
@@ -468,7 +468,7 @@
     gap: 6px;
     align-items: center;
     min-height: 24px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
   }
 
   .link {
@@ -477,7 +477,7 @@
     overflow: hidden;
     font: inherit;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     text-align: left;
     text-overflow: ellipsis;
@@ -503,7 +503,7 @@
   .id {
     flex: none;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
@@ -519,7 +519,7 @@
   .author,
   time {
     flex: none;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -531,7 +531,7 @@
     align-items: center;
     justify-content: flex-end;
     padding: 8px 16px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-signal-your-turn);
     background: var(--color-surface-panel);
     border-top: 1px solid var(--color-surface-line);

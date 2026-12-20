@@ -65,7 +65,7 @@
     min-height: 32px;
     padding: 0 14px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     white-space: nowrap;
     background: var(--color-editor-gutter);
     border-block: 1px solid var(--color-editor-line);
@@ -78,7 +78,7 @@
   .path {
     min-width: 0;
     overflow: hidden;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     user-select: text;

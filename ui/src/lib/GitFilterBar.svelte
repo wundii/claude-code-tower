@@ -263,7 +263,7 @@
     height: 28px;
     padding: 0 10px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
@@ -277,7 +277,7 @@
     max-width: 220px;
     padding: 1px 2px 1px 9px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 25%, transparent);
     border-radius: 999px;
@@ -294,7 +294,7 @@
     width: 20px;
     height: 20px;
     padding: 0;
-    font-size: 14px;
+    font-size: var(--font-size-lg);
     line-height: 1;
     color: var(--color-text-muted);
     background: none;
@@ -311,7 +311,7 @@
   .reset {
     padding: 0 4px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-brand-secondary-end);
     white-space: nowrap;
     background: none;
@@ -327,7 +327,7 @@
     min-height: 30px;
     padding: 0 10px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     text-align: left;
     background: none;
@@ -355,7 +355,7 @@
   .range label {
     display: grid;
     gap: 4px;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -365,7 +365,7 @@
     height: 30px;
     padding: 0 6px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     color-scheme: dark;
     background: var(--color-surface-panel);

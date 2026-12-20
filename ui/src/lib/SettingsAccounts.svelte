@@ -56,7 +56,7 @@
 <style>
   p {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.45;
   }
 
@@ -94,8 +94,8 @@
     flex: none;
     max-width: 40%;
     overflow: hidden;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -106,7 +106,7 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -116,7 +116,7 @@
     flex: none;
     width: 28px;
     height: 28px;
-    font-size: 18px;
+    font-size: var(--font-size-xl);
     line-height: 1;
     color: var(--color-text-muted);
     cursor: pointer;
@@ -141,7 +141,7 @@
     min-height: 34px;
     padding: 0 10px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);

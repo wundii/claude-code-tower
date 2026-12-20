@@ -18,6 +18,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Ein Klick auf die Kontextanzeige unter dem Eingabefeld zeigt, was den Kontext füllt: Kategorien als Balken, MCP-Werkzeuge nach Server, Memory-Dateien und Skills zum Öffnen, Tabellen zum Sortieren, die Werkzeuge der Session mit Namen und was im Systemprompt steckt; „Zurück“ aus einer geöffneten Datei führt in den Dialog zurück; „Werkzeuge“ listet die Werkzeuge der Session, „Systemprompt“ sagt, was darin steckt; kann Claude Code ihn nicht nennen, steht der Grund darunter
 - feat: „Rust verstehen“ sagt in den Einstellungen deutlich, dass rust-analyzer ohne cargo nicht läuft, und bietet „cargo installieren“ an: Tower lädt rustup und richtet cargo in ~/.cargo ein, mit Fortschritt und „Abbrechen“
 - fix: rust-analyzer findet cargo in ~/.cargo auch, wenn Tower aus dem Startmenü ohne diesen Ordner im PATH gestartet wurde
+- feat: Schrift hat überall dieselben sechs Größen und drei Stärken, statt je Stelle eine eigene
 
 ## [0.18.0] - 2026-12-19
 

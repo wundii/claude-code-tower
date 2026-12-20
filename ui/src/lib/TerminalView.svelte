@@ -67,7 +67,7 @@
 
   .title {
     flex: none;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-brand-secondary-end);
   }
 
@@ -75,7 +75,7 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -84,7 +84,7 @@
   button {
     flex: none;
     padding: 5px 14px;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 30%, transparent);
     border: 1px solid var(--color-brand-secondary);

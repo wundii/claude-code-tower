@@ -541,7 +541,7 @@
     max-width: 260px;
     padding: 4px 10px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
@@ -555,14 +555,14 @@
 
   .keeps {
     margin-left: auto;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
   h3 {
     margin: 4px 8px 6px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
@@ -570,7 +570,7 @@
   h4 .count {
     margin-left: 2px;
     font-family: var(--font-code);
-    font-size: 10.5px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 
@@ -603,7 +603,7 @@
     max-width: 45%;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -633,7 +633,7 @@
 
   .detail {
     padding: 14px 18px 22px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
   }
 
   .actions {
@@ -667,7 +667,7 @@
   .path {
     min-width: 0;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     overflow-wrap: anywhere;
   }
 
@@ -685,8 +685,8 @@
 
   h4 {
     margin: 0 0 6px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
@@ -734,7 +734,7 @@
     flex: none;
     padding: 0 8px;
     font: inherit;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-normal);
     background: none;
     border: 1px solid var(--color-surface-line-strong);

@@ -230,14 +230,14 @@
   }
 
   .card-title {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   .reference {
     font-family: var(--font-code);
-    font-weight: 500;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
@@ -245,7 +245,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 4px 12px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -265,8 +265,8 @@
 
   h3 {
     margin: 0 0 8px;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
     line-height: 1.4;
     color: var(--color-text-strong);
     overflow-wrap: anywhere;
@@ -276,15 +276,15 @@
   h4 {
     margin: 16px 0 6px;
     padding-top: 12px;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
     border-top: 1px solid var(--color-surface-line);
   }
 
   p {
     margin: 0 0 6px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     overflow-wrap: anywhere;
   }
 
@@ -320,7 +320,7 @@
 
   code {
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     user-select: text;
   }
@@ -341,6 +341,6 @@
   .parent {
     margin-right: 6px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
   }
 </style>

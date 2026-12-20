@@ -52,7 +52,7 @@
   button {
     padding: 5px 12px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
     white-space: nowrap;
     cursor: pointer;

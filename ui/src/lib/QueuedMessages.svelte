@@ -276,7 +276,7 @@
     gap: 6px;
     align-items: center;
     padding: 1px 9px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
@@ -314,7 +314,7 @@
     align-items: center;
     min-height: 24px;
     margin-bottom: 2px;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 

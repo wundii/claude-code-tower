@@ -120,23 +120,23 @@
 
   .heading {
     margin-top: 6px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     line-height: 1.3;
     color: var(--color-text-strong);
   }
 
   .level-1 {
-    font-size: 21px;
+    font-size: var(--font-size-2xl);
     font-style: italic;
-    font-weight: 800;
+    font-weight: var(--font-weight-display);
   }
 
   .level-2 {
-    font-size: 18px;
+    font-size: var(--font-size-xl);
   }
 
   .level-3 {
-    font-size: 16px;
+    font-size: var(--font-size-lg);
   }
 
   ul,
@@ -195,7 +195,7 @@
 
   table {
     width: 100%;
-    font-size: 14px;
+    font-size: var(--font-size-lg);
     line-height: 1.45;
     border-collapse: collapse;
   }
@@ -208,7 +208,7 @@
   }
 
   th {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     white-space: nowrap;
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) 18%, transparent);

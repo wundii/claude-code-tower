@@ -80,8 +80,8 @@
 
   h4 {
     margin: 0;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
@@ -94,7 +94,7 @@
   p {
     max-width: 58ch;
     margin: 1px 0 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.45;
     color: var(--color-text-muted);
   }

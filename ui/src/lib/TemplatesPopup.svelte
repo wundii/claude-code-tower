@@ -316,15 +316,15 @@
   }
 
   .title {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
   .empty,
   .error {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
   }
 
@@ -372,13 +372,13 @@
   }
 
   .name {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   .text {
     overflow: hidden;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -406,8 +406,8 @@
     flex: none;
     height: 34px;
     padding: 0 12px;
-    font-size: 12.5px;
-    font-weight: 500;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 6px;
     transition:

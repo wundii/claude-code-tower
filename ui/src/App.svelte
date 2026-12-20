@@ -1138,9 +1138,9 @@
 
   .wordmark {
     padding-right: 4px;
-    font-size: 22px;
+    font-size: var(--font-size-2xl);
     font-style: italic;
-    font-weight: 800;
+    font-weight: var(--font-weight-display);
     letter-spacing: -0.02em;
     color: transparent;
     /* Two layers, both cut to the letters: a narrow streak of light that waits beyond the left edge,
@@ -1216,7 +1216,7 @@
 
   .project {
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -1255,7 +1255,7 @@
     margin-left: -4px;
     padding: 0 9px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-brand-secondary-end);
     background: none;
     border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
@@ -1269,7 +1269,7 @@
     align-items: center;
     gap: 6px;
     padding: 0 9px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);
@@ -1285,8 +1285,8 @@
   header .requests .waiting {
     min-width: 16px;
     padding: 0 5px;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-strong);
     line-height: 16px;
     color: var(--color-surface-ink);
     text-align: center;
@@ -1309,8 +1309,8 @@
     margin-left: -6px;
     padding: 0 6px;
     font-family: var(--font-code);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     background: none;
     border: 0;
     border-radius: 6px;
@@ -1474,14 +1474,14 @@
     gap: 7px;
     align-items: center;
     min-width: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-faint);
     white-space: nowrap;
   }
 
   .where strong {
     overflow: hidden;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
   }
@@ -1492,7 +1492,7 @@
     height: 26px;
     padding: 0 6px;
     font: inherit;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-brand-secondary);
@@ -1524,7 +1524,7 @@
     position: relative;
     padding: 0 13px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
     background: none;
     border: 0;
@@ -1536,7 +1536,7 @@
   }
 
   .views button[aria-pressed='true'] {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
@@ -1627,7 +1627,7 @@
     min-height: 26px;
     padding: 0 14px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: var(--color-surface-chrome);
     border-top: 1px solid var(--color-surface-line);

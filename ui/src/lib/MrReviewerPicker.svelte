@@ -130,8 +130,8 @@
 
   h3 {
     margin: 10px 0 6px;
-    font-size: 11.5px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -160,7 +160,7 @@
   }
 
   .approved {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-feedback-success);
   }
 

@@ -215,14 +215,14 @@
 
   h2 {
     margin: 0;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-strong);
   }
 
   .project {
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 

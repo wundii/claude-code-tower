@@ -161,7 +161,7 @@
     width: 100%;
     min-height: 32px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     text-align: left;
     white-space: nowrap;
@@ -174,7 +174,7 @@
   .value {
     min-width: 130px;
     padding: 0 11px;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 8px;
@@ -205,8 +205,8 @@
   }
 
   .note {
-    font-size: 11.5px;
-    font-weight: 400;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
   }
 

@@ -162,7 +162,7 @@
     height: 28px;
     padding: 0 4px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     background: none;
     border: 0;
@@ -177,7 +177,7 @@
     flex: none;
     padding: 0 6px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
     white-space: nowrap;
@@ -222,7 +222,7 @@
     height: 24px;
     padding: 0 10px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: none;
     border: 1px solid var(--color-surface-line-strong);

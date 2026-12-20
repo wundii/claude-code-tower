@@ -200,16 +200,16 @@
 
   h3 {
     margin: 0 0 16px;
-    font-size: 18px;
-    font-weight: 600;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   .tag {
     margin-left: 8px;
     padding: 1px 8px;
-    font-size: 11px;
-    font-weight: 500;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-strong);
     vertical-align: middle;
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
@@ -221,7 +221,7 @@
     grid-template-columns: max-content 1fr;
     gap: 6px 18px;
     margin: 0 0 22px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
   }
 
   dt {
@@ -241,7 +241,7 @@
 
   .code {
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
   }
 
   .link {
@@ -289,14 +289,14 @@
 
   .approved {
     margin-left: 4px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-feedback-success);
   }
 
   .label {
     margin-right: 6px;
     padding: 1px 8px;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: var(--color-surface-hover);
     border-radius: 999px;
@@ -304,7 +304,7 @@
 
   .description {
     padding-top: 18px;
-    font-size: 14px;
+    font-size: var(--font-size-lg);
     color: var(--color-text-normal);
     border-top: 1px solid var(--color-surface-line);
   }
@@ -331,8 +331,8 @@
   }
 
   .talk .open {
-    font-size: 12px;
-    font-weight: normal;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
     color: var(--color-signal-your-turn);
   }
 
@@ -347,6 +347,6 @@
 
   .small {
     padding: 1px 8px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 </style>

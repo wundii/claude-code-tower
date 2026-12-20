@@ -209,7 +209,7 @@
     max-width: var(--conversation-width);
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 8px;
@@ -282,7 +282,7 @@
 
   .name {
     flex: none;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
@@ -358,7 +358,7 @@
   .phase {
     margin: 8px 6px 2px;
     font-family: var(--font-text, inherit);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--color-text-faint);
@@ -437,7 +437,7 @@
   }
 
   .step b {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-normal);
   }
 

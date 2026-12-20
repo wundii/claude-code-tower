@@ -179,7 +179,7 @@
     min-width: 0;
     padding: 0;
     font: inherit;
-    font-size: 13.5px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     background: none;
     border: 0;
@@ -213,8 +213,8 @@
     align-items: center;
     padding: 8px 12px 8px 20px;
     font: inherit;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
     text-align: left;
     cursor: pointer;
@@ -262,8 +262,8 @@
 
   h3 {
     margin: 0 0 4px;
-    font-size: 18px;
-    font-weight: 700;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-strong);
   }
 

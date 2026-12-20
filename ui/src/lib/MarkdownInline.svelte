@@ -75,7 +75,7 @@
   }
 
   strong {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-strong);
   }
 

@@ -127,7 +127,7 @@
     gap: 8px;
     width: 100%;
     margin-bottom: 8px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   .account:hover .name {
@@ -147,14 +147,14 @@
   }
 
   .title {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
   .name {
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -166,7 +166,7 @@
     grid-template-columns: 44px 1fr 44px;
     align-items: center;
     gap: 2px 8px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   .limit + .limit {
@@ -227,7 +227,7 @@
     bottom: calc(100% + 4px);
     z-index: 5;
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-strong);
     white-space: nowrap;
     pointer-events: none;
@@ -248,7 +248,7 @@
   }
 
   .empty {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 1.45;
     color: var(--color-text-faint);
   }

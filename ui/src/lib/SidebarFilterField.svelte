@@ -98,7 +98,7 @@
     min-width: 0;
     padding: 0;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     background: none;
     border: 0;
@@ -110,7 +110,7 @@
     width: 22px;
     height: 22px;
     padding: 0;
-    font-size: 15px;
+    font-size: var(--font-size-lg);
     line-height: 1;
     color: var(--color-text-muted);
     background: none;

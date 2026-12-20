@@ -249,7 +249,7 @@
     align-items: center;
     padding: 8px 16px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     border-bottom: 1px solid var(--color-surface-line);
   }

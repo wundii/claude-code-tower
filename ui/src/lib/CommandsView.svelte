@@ -145,7 +145,7 @@
   .number {
     flex: none;
     width: 22px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
     text-align: right;
   }
@@ -156,13 +156,13 @@
 
   .running {
     flex: none;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-signal-working);
   }
 
   .workflow {
     flex: none;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-signal-done);
   }
 

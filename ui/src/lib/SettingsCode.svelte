@@ -145,13 +145,13 @@
 <style>
   .program {
     margin: 6px 0 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .missing {
     margin: 6px 0 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
   }
 
@@ -160,7 +160,7 @@
     gap: 8px;
     align-items: center;
     margin: 6px 0 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -201,7 +201,7 @@
 
   .failed {
     margin: 6px 0 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
   }
 
@@ -209,7 +209,7 @@
     max-height: 160px;
     margin: 6px 0 0;
     overflow: auto;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     white-space: pre-wrap;
   }

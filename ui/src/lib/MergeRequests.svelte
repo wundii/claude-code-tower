@@ -375,19 +375,19 @@
 
   h2 {
     margin: 0;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   .project {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
   }
 
   .fetched {
     margin-left: auto;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
@@ -397,7 +397,7 @@
     gap: 10px;
     align-items: flex-start;
     padding: 24px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-normal);
   }
 
@@ -410,7 +410,7 @@
     margin: 6px 0 0;
     overflow: auto;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     white-space: pre-wrap;
   }
@@ -431,7 +431,7 @@
     height: 30px;
     padding: 0 10px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     background: var(--color-surface-panel);
     border: 1px solid var(--color-surface-line-strong);
@@ -449,7 +449,7 @@
     height: 28px;
     padding: 0 10px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     cursor: pointer;
     background: none;
@@ -470,8 +470,8 @@
 
   h3 {
     margin: 14px 0 6px;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -529,15 +529,15 @@
   .number {
     flex: none;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .title {
     min-width: 0;
     overflow: hidden;
-    font-size: 13.5px;
-    font-weight: 600;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -567,7 +567,7 @@
   .tag {
     flex: none;
     padding: 1px 7px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 999px;
@@ -586,7 +586,7 @@
   }
 
   .second {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -594,7 +594,7 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -609,7 +609,7 @@
 
   .ticket {
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
   }
 
   .discussions {
@@ -622,7 +622,7 @@
     display: flex;
     gap: 4px;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
   }
 
   .added {

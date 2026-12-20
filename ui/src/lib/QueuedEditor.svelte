@@ -269,7 +269,7 @@
     gap: 8px;
     align-items: center;
     padding: 7px 14px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: color-mix(in srgb, var(--color-brand-secondary) 16%, transparent);
     border-bottom: 1px solid var(--color-surface-line);
@@ -277,7 +277,7 @@
   }
 
   .title strong {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
@@ -308,7 +308,7 @@
     min-width: 0;
     padding: 0;
     font: inherit;
-    font-size: 14px;
+    font-size: var(--font-size-lg);
     line-height: 1.5;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
@@ -338,7 +338,7 @@
     height: 30px;
     padding: 0 14px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     border-radius: 6px;
     cursor: pointer;
   }
@@ -357,7 +357,7 @@
   }
 
   .save {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: linear-gradient(
       90deg,

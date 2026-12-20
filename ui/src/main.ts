@@ -57,6 +57,7 @@ import '@fontsource/fira-sans/800-italic.css';
 import '@fontsource/fira-code/400.css';
 import '@fontsource/fira-code/500.css';
 import '@fontsource/fira-code/600.css';
+import './styles/tokens.css';
 import './styles/global.css';
 import './styles/syntax.css';
 

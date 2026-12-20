@@ -139,7 +139,7 @@
     align-items: center;
     min-height: 42px;
     padding: 3px 4px 3px 3px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
@@ -175,7 +175,7 @@
     align-items: center;
     height: 34px;
     padding: 0 4px 0 8px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     border-radius: 5px;
   }
@@ -206,7 +206,7 @@
     padding: 8px 10px;
     overflow: auto;
     font-family: 'Fira Code', monospace;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 1.45;
     color: var(--color-text-normal);
     white-space: pre-wrap;
@@ -223,7 +223,7 @@
     align-items: center;
     margin: 0;
     padding: 5px 6px 5px 10px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     border: 1px dashed var(--color-feedback-error);
     border-radius: 6px;

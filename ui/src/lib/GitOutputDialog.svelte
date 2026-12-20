@@ -27,7 +27,7 @@
     padding: 12px;
     overflow: auto;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-text);
     white-space: pre-wrap;
     overflow-wrap: anywhere;

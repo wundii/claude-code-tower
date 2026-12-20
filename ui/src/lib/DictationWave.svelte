@@ -133,7 +133,7 @@
     align-items: center;
     height: 38px;
     margin: 0 14px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     white-space: nowrap;
     border-top: 1px dashed var(--color-surface-line-strong);
   }
@@ -185,8 +185,8 @@
     place-items: center;
     width: 16px;
     height: 16px;
-    font-size: 11px;
-    font-weight: 700;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: var(--color-signal-your-turn);
     border-radius: 50%;
@@ -202,7 +202,7 @@
 
   .say {
     flex: none;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -288,21 +288,21 @@
   .time {
     flex: none;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
   }
 
   .keys {
     flex: none;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
   kbd {
     padding: 0 5px;
     font-family: var(--font-code);
-    font-size: 10.5px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 4px;

@@ -191,7 +191,7 @@
     align-items: center;
     height: 38px;
     padding: 0 6px 0 12px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     background: var(--color-surface-raised);
     border-bottom: 1px solid var(--color-surface-line-strong);
     user-select: none;
@@ -203,7 +203,7 @@
   }
 
   .title {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     white-space: nowrap;
   }
@@ -220,7 +220,7 @@
     height: 24px;
     padding: 0 10px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     background: none;
     border: 0;
@@ -309,7 +309,7 @@
     height: 28px;
     padding: 0 14px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
@@ -325,7 +325,7 @@
   .problem p {
     margin: 0;
     padding: 12px 14px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -333,7 +333,7 @@
     margin: 0;
     padding: 0 14px 12px;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-feedback-error);
     white-space: pre-wrap;
   }
@@ -341,7 +341,7 @@
   .failed {
     margin: 0;
     padding: 8px 14px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
   }
 </style>

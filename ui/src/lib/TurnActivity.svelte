@@ -75,7 +75,7 @@
     align-items: center;
     min-width: 0;
     padding: 0 4px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -125,7 +125,7 @@
 
   .what {
     flex: none;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-signal-working);
   }
 
@@ -138,13 +138,13 @@
   }
 
   .background .what {
-    font-weight: 500;
+    font-weight: var(--font-weight-strong);
   }
 
   .time {
     flex: none;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
   }
 
@@ -154,7 +154,7 @@
     gap: 5px;
     align-items: center;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
   }
 

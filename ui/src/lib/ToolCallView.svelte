@@ -283,7 +283,7 @@
     padding: 0;
     list-style: none;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
   }
 
   .steps li {
@@ -307,7 +307,7 @@
 
   .steps li.text {
     font-family: var(--font-text, inherit);
-    font-size: 13.5px;
+    font-size: var(--font-size-md);
     color: var(--color-text-normal);
     background: none;
     border-color: transparent;
@@ -316,7 +316,7 @@
 
   .step-name {
     flex: none;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
@@ -387,7 +387,7 @@
     flex: none;
     padding: 0 12px;
     white-space: nowrap;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
     border-color: color-mix(in srgb, var(--color-feedback-error) 55%, transparent);
   }
@@ -408,7 +408,7 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -428,31 +428,31 @@
     gap: 18px;
     padding: 8px 28px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     border-bottom: 1px solid var(--color-surface-line);
   }
 
   .stats b {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   .agent-note {
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
   }
 
   h2 {
     margin: 0 0 0 6px;
     font-family: var(--font-code);
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   .outcome {
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   .running {
@@ -467,7 +467,7 @@
     margin-left: auto;
     white-space: nowrap;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -500,8 +500,8 @@
   h3 {
     margin: 0;
     font-family: var(--font-code);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 

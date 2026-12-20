@@ -99,7 +99,7 @@
     align-items: center;
     min-height: 34px;
     padding: 0 12px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     white-space: nowrap;
   }
 
@@ -116,7 +116,7 @@
 
   .name {
     flex: none;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
@@ -124,7 +124,7 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     text-overflow: ellipsis;
   }
@@ -139,7 +139,7 @@
     gap: 8px;
     margin-left: auto;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   .added {
@@ -158,7 +158,7 @@
   .foot {
     margin: 0;
     padding: 7px 12px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     border-top: 1px solid var(--color-surface-line);
   }

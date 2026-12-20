@@ -179,13 +179,13 @@
     width: 100%;
     min-height: 28px;
     padding: 0 8px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     text-align: left;
     border-radius: 6px;
   }
 
   .project {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-strong);
   }
 
@@ -236,7 +236,7 @@
 
   .none {
     padding: 10px 8px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 </style>

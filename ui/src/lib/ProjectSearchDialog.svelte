@@ -296,7 +296,7 @@
   .tabs button {
     height: 28px;
     padding: 0 12px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
     background: none;
     border: 0;
@@ -309,7 +309,7 @@
   }
 
   .tabs button[aria-pressed='true'] {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-primary) 24%, transparent);
   }
@@ -339,7 +339,7 @@
 
   .count {
     flex: none;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
@@ -358,7 +358,7 @@
 
   .note {
     margin: 8px 4px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -370,7 +370,7 @@
     min-height: 27px;
     padding: 0 8px;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     text-align: left;
     font-variant-ligatures: none;
@@ -409,7 +409,7 @@
     flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
     text-overflow: ellipsis;
   }
@@ -424,8 +424,8 @@
     margin-left: auto;
     width: 16px;
     height: 16px;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
     line-height: 16px;
     color: var(--tone);
     text-align: center;
@@ -473,7 +473,7 @@
     padding: 0 16px;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 32px;
     color: var(--color-text-muted);
     white-space: nowrap;

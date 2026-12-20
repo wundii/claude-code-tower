@@ -100,7 +100,7 @@
   button {
     min-height: 36px;
     padding: 0 16px;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);

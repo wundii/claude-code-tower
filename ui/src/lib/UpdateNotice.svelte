@@ -186,7 +186,7 @@
     max-width: calc(100vw - 28px);
     padding: 16px;
     font-family: var(--font-text);
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.45;
     color: var(--color-text-normal);
     background: var(--color-surface-raised);
@@ -201,15 +201,15 @@
     gap: 10px;
     align-items: baseline;
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   .own {
     font-family: var(--font-code);
-    font-size: 11.5px;
-    font-weight: 400;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
     color: var(--color-text-faint);
   }
 
@@ -221,8 +221,8 @@
 
   h3 {
     margin: 0 0 6px;
-    font-size: 11px;
-    font-weight: 500;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-faint);
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -250,7 +250,7 @@
     padding: 0 4px;
     margin-top: 2px;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--tone);
     text-align: center;
     background: color-mix(in srgb, var(--tone) 14%, transparent);
@@ -290,7 +290,7 @@
     min-width: 0;
     overflow-x: auto;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     white-space: nowrap;
     user-select: text;
@@ -319,7 +319,7 @@
   .command button {
     flex: none;
     padding: 3px 9px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   .command button.copied {
@@ -327,7 +327,7 @@
   }
 
   .panel button.primary {
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     color: var(--color-surface-ink);
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border-color: transparent;

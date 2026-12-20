@@ -140,8 +140,8 @@
 
   h3 {
     margin: 6px 0 0;
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
@@ -163,8 +163,8 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
@@ -210,7 +210,7 @@
     width: 100%;
     padding: 8px 11px;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
     background: var(--color-surface-ink);
     border: 1px solid var(--color-surface-line-strong);
@@ -231,8 +231,8 @@
   .title {
     min-width: 0;
     overflow: hidden;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -241,7 +241,7 @@
   .badge {
     flex: none;
     padding: 1px 7px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 999px;
@@ -251,14 +251,14 @@
     flex: none;
     margin-left: auto;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
   }
 
   .detail {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -267,7 +267,7 @@
 
   .note {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-muted);
   }
 </style>

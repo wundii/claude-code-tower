@@ -88,7 +88,7 @@
     padding: 8px 10px;
     overflow: auto;
     font-family: 'Fira Code', monospace;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 1.45;
     color: var(--color-text-normal);
     white-space: pre-wrap;

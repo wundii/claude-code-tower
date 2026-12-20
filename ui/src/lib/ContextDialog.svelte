@@ -382,7 +382,7 @@
     flex-direction: column;
     gap: 14px;
     padding: 6px 22px 16px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text);
   }
 
@@ -397,13 +397,13 @@
     gap: 4px 12px;
     margin: 0;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .summary b {
     color: var(--color-text);
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
   }
 
   .bar {
@@ -480,7 +480,7 @@
 
   .number {
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
@@ -498,12 +498,12 @@
 
   .section summary {
     cursor: pointer;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     user-select: none;
   }
 
   .section .count {
-    font-weight: 400;
+    font-weight: var(--font-weight-normal);
     color: var(--color-text-faint);
   }
 
@@ -512,7 +512,7 @@
     padding: 1px 6px;
     border-radius: 999px;
     font-size: 0.85em;
-    font-weight: 400;
+    font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
     background: color-mix(in srgb, var(--color-brand-secondary) 18%, transparent);
   }
@@ -529,12 +529,12 @@
     margin-top: 8px;
     border-collapse: collapse;
     table-layout: fixed;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
   }
 
   th {
     text-align: left;
-    font-weight: 500;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-faint);
     padding: 2px 8px 4px 0;
   }
@@ -642,7 +642,7 @@
   .reason {
     margin: 0;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 

@@ -37,7 +37,7 @@
     max-width: 100%;
     padding: 0 8px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     line-height: 20px;
     color: var(--color-brand-highlight);
     white-space: nowrap;
@@ -57,7 +57,7 @@
 
   b {
     overflow: hidden;
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     text-overflow: ellipsis;
   }
 </style>

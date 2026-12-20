@@ -139,14 +139,14 @@
 
   h3 {
     margin: 0 0 12px;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-strong);
   }
 
   .count {
     margin-left: 4px;
-    font-size: 11px;
-    font-weight: 400;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
   }
 
@@ -206,8 +206,8 @@
     width: 34px;
     height: 38px;
     font-family: var(--font-code);
-    font-size: 10px;
-    font-weight: 600;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-strong);
     text-transform: uppercase;
     color: var(--color-surface-ink);
     background: var(--color-editor-function);
@@ -217,14 +217,14 @@
   .name {
     display: block;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     overflow-wrap: anywhere;
   }
 
   .facts {
     display: block;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     overflow-wrap: anywhere;
   }
@@ -239,7 +239,7 @@
   button {
     padding: 3px 9px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-text);
     background: none;
     border: 1px solid var(--color-editor-line-number);
@@ -260,7 +260,7 @@
 
   .taken p {
     margin: 0;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-text);
     overflow-wrap: anywhere;
   }

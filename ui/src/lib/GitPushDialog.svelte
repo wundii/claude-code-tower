@@ -130,8 +130,8 @@
   }
 
   h3 {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
@@ -144,19 +144,19 @@
 
   code {
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     overflow-wrap: anywhere;
   }
 
   .hint,
   .quiet {
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
   .warning {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-signal-your-turn);
   }
 
@@ -176,7 +176,7 @@
     min-height: 30px;
     padding: 2px 8px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     text-align: left;
     background: none;

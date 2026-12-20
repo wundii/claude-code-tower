@@ -277,7 +277,7 @@
 <style>
   p {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.45;
     color: var(--color-text-muted);
   }
@@ -310,7 +310,7 @@
     flex: 1;
     min-width: 0;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-strong);
     overflow-wrap: anywhere;
     user-select: text;
@@ -378,15 +378,15 @@
 
   .name {
     min-width: 0;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
   }
 
   small {
     display: block;
-    font-size: 12px;
-    font-weight: 400;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
   }
 
@@ -396,13 +396,13 @@
 
   .primary {
     color: var(--color-surface-ink);
-    font-weight: 600;
+    font-weight: var(--font-weight-strong);
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border-color: transparent;
   }
 
   .device {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     color: var(--color-text-normal);
   }
 

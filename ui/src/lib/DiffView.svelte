@@ -309,7 +309,7 @@
     min-width: 100%;
     padding: 0 0 8px;
     font-family: var(--font-code);
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     line-height: 20px;
     background: var(--color-editor-background);
   }
@@ -421,7 +421,7 @@
     align-items: center;
     margin: 6px 0;
     padding: 3px 16px;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-comment);
     background: var(--color-editor-gutter);
     border-block: 1px solid var(--color-editor-line);
@@ -485,7 +485,7 @@
     width: min(100cqw, 860px);
     padding: 6px 16px 8px 64px;
     font-family: var(--font-text, inherit);
-    font-size: 13px;
+    font-size: var(--font-size-md);
     line-height: 1.45;
     white-space: normal;
     background: var(--color-surface-panel);
@@ -498,7 +498,7 @@
     width: 100%;
     padding: 2px 16px 2px 64px;
     font: inherit;
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-editor-comment);
     text-align: left;
     cursor: pointer;

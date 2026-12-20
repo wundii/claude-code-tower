@@ -211,14 +211,14 @@
     min-height: 30px;
     padding: 0 12px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     white-space: nowrap;
   }
 
   .sign {
     flex: none;
     width: 1ch;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--tone);
   }
 
@@ -283,7 +283,7 @@
     display: block;
     width: 100%;
     padding: 5px 12px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     border-top: 1px solid var(--color-surface-line);
   }
@@ -294,7 +294,7 @@
 
   .rest {
     padding: 5px 12px;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 

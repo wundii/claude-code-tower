@@ -231,7 +231,7 @@
     height: 28px;
     padding: 0 12px;
     font: inherit;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-normal);
     white-space: nowrap;
     background: var(--color-surface-panel);
@@ -263,7 +263,7 @@
 
   .share {
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-faint);
   }
 
@@ -330,8 +330,8 @@
     gap: 6px;
     align-items: center;
     margin: 10px 6px 4px;
-    font-size: 11.5px;
-    font-weight: 500;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     letter-spacing: 0.04em;
     color: var(--color-text-faint);
     text-transform: uppercase;
@@ -354,7 +354,7 @@
     align-items: center;
     min-height: 28px;
     padding: 0 6px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     border-radius: 6px;
   }
 
@@ -393,14 +393,14 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     white-space: nowrap;
     text-overflow: ellipsis;
   }
 
   .state b {
-    font-weight: 500;
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-normal);
   }
 
@@ -435,7 +435,7 @@
 
   .runtime {
     font-family: var(--font-code);
-    font-size: 11.5px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-faint);
     text-align: right;

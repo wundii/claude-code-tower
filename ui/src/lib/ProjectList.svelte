@@ -494,7 +494,7 @@
   .none {
     margin: 0;
     padding: 10px 12px;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
 
@@ -513,7 +513,7 @@
     align-self: flex-start;
     min-height: 36px;
     padding: 0 16px;
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     color: var(--color-surface-ink);
     background: linear-gradient(
       90deg,
@@ -631,8 +631,8 @@
     flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-normal);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -648,7 +648,7 @@
     min-width: 0;
     overflow: hidden;
     font-family: var(--font-code);
-    font-size: 10.5px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-faint);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -698,7 +698,7 @@
   .badge {
     flex: none;
     padding: 1px 7px;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: 999px;
@@ -808,7 +808,7 @@
     align-items: center;
     gap: 5px;
     font-family: var(--font-code);
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     color: var(--state);
     transition:
       color 500ms,

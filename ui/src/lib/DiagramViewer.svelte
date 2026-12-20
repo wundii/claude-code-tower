@@ -236,7 +236,7 @@
   .zoom .percent {
     min-width: 58px;
     font-family: var(--font-code);
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     border-inline: 1px solid var(--color-surface-line-strong);
   }
