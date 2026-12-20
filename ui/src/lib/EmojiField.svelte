@@ -276,9 +276,9 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
-      0 12px 30px color-mix(in srgb, var(--color-surface-ink) 70%, transparent),
-      0 0 24px color-mix(in srgb, var(--color-brand-secondary) 25%, transparent);
+      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
+      0 12px 30px color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent),
+      0 0 24px color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   .popup.upward {
@@ -308,7 +308,7 @@
   }
 
   li.active {
-    background: color-mix(in srgb, var(--color-brand-secondary) 28%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   .char {

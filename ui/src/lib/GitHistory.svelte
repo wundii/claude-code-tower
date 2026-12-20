@@ -243,7 +243,7 @@
 
   .commit[aria-selected='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
   }
 
   .history:focus-visible .commit[aria-selected='true'] {
@@ -298,8 +298,8 @@
     line-height: 17px;
     color: var(--tone);
     text-overflow: ellipsis;
-    background: color-mix(in srgb, var(--tone) 13%, transparent);
-    border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
+    border: 1px solid color-mix(in srgb, var(--tone) var(--tint-selected), transparent);
     border-radius: var(--radius-md);
   }
 

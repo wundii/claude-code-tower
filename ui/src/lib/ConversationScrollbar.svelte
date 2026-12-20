@@ -155,7 +155,11 @@
   .track:hover,
   .track.held {
     width: 14px;
-    background: color-mix(in srgb, var(--color-surface-line-strong) 35%, transparent);
+    background: color-mix(
+      in srgb,
+      var(--color-surface-line-strong) var(--tint-selected),
+      transparent
+    );
   }
 
   .thumb {
@@ -172,8 +176,8 @@
   }
 
   .track.held .thumb {
-    background: color-mix(in srgb, var(--color-text-normal) 28%, transparent);
-    outline: 1px solid color-mix(in srgb, var(--color-text-normal) 55%, transparent);
+    background: color-mix(in srgb, var(--color-text-normal) var(--tint-selected), transparent);
+    outline: 1px solid color-mix(in srgb, var(--color-text-normal) var(--tint-strong), transparent);
   }
 
   .marks {

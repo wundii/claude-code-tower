@@ -225,7 +225,7 @@
     font-size: var(--font-size-sm);
     color: var(--tone);
     text-align: center;
-    background: color-mix(in srgb, var(--tone) 12%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
     border-radius: var(--radius-full);
   }
 

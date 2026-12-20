@@ -62,8 +62,9 @@
     font: inherit;
     color: inherit;
     text-align: left;
-    background: color-mix(in srgb, var(--color-surface-ink) 45%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 55%, transparent);
+    background: color-mix(in srgb, var(--color-surface-ink) var(--tint-line), transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
     border-radius: var(--radius-md);
     cursor: pointer;
     transition:
@@ -73,7 +74,7 @@
 
   .paste:hover,
   .paste.open {
-    background: color-mix(in srgb, var(--color-surface-ink) 70%, transparent);
+    background: color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);
     border-color: var(--color-brand-secondary-end);
   }
 

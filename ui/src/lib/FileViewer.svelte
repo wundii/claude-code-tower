@@ -265,7 +265,7 @@
 
   .views button[aria-pressed='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 26%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   h2 {

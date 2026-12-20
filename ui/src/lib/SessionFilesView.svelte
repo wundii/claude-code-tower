@@ -713,7 +713,7 @@
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     color: var(--tone);
-    background: color-mix(in srgb, var(--tone) 15%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
     border-radius: var(--radius-sm);
   }
 
@@ -768,8 +768,9 @@
 
   .notice {
     color: var(--color-signal-your-turn);
-    background: color-mix(in srgb, var(--color-signal-your-turn) 8%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-signal-your-turn) 35%, transparent);
+    background: color-mix(in srgb, var(--color-signal-your-turn) var(--tint-hover), transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-signal-your-turn) var(--tint-selected), transparent);
   }
 
   .hint {

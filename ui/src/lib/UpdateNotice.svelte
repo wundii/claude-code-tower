@@ -154,14 +154,14 @@
     font: inherit;
     color: var(--tone);
     cursor: pointer;
-    background: color-mix(in srgb, var(--tone) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
+    border: 1px solid color-mix(in srgb, var(--tone) var(--tint-line), transparent);
     border-radius: var(--radius-full);
   }
 
   .mark:hover,
   .mark.open {
-    background: color-mix(in srgb, var(--tone) 22%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
   }
 
   .dot {
@@ -253,7 +253,7 @@
     font-size: var(--font-size-xs);
     color: var(--tone);
     text-align: center;
-    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
     border-radius: var(--radius-sm);
   }
 

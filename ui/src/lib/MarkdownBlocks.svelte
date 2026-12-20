@@ -211,7 +211,7 @@
     font-weight: var(--font-weight-strong);
     white-space: nowrap;
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 18%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
     border-bottom: 1px solid var(--color-brand-secondary);
   }
 

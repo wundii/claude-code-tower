@@ -279,7 +279,7 @@
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 25%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     border-radius: var(--radius-full);
   }
 
@@ -341,7 +341,7 @@
   }
 
   .last[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--color-brand-secondary) 30%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   .range {

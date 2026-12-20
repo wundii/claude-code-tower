@@ -193,7 +193,8 @@
 
   .choice:hover:not(:disabled) {
     border-color: var(--color-brand-secondary);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--color-brand-secondary) 45%, transparent);
+    box-shadow: 0 0 12px
+      color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
   }
 
   .choice:disabled {

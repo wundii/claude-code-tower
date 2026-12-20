@@ -214,7 +214,7 @@
 
   .filters button[aria-pressed='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 24%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     border-color: var(--color-brand-secondary);
   }
 
@@ -316,8 +316,8 @@
     line-height: 1.45;
     color: var(--color-text-normal);
     text-align: left;
-    background: color-mix(in srgb, var(--tone) 5%, transparent);
-    border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
+    border: 1px solid color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
     border-left: 2px solid var(--tone);
     border-radius: var(--radius-md);
     cursor: pointer;
@@ -344,8 +344,8 @@
 
   .hit:hover:not(:disabled),
   .hit.selected {
-    background: color-mix(in srgb, var(--tone) 13%, transparent);
-    border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
+    border-color: color-mix(in srgb, var(--tone) var(--tint-strong), transparent);
   }
 
   .hit:focus-visible {
@@ -365,7 +365,7 @@
     font-weight: var(--font-weight-strong);
     color: var(--tone);
     white-space: nowrap;
-    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
     border-radius: var(--radius-full);
   }
 

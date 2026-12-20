@@ -121,7 +121,7 @@
     gap: var(--space-8) var(--space-16);
     align-items: center;
     padding: var(--space-16) var(--space-16);
-    background: color-mix(in srgb, var(--color-surface-panel) 60%, transparent);
+    background: color-mix(in srgb, var(--color-surface-panel) var(--tint-strong), transparent);
     border: 1px solid var(--color-surface-line);
     border-radius: var(--radius-lg);
   }

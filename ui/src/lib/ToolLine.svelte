@@ -217,7 +217,8 @@
     flex: none;
     padding: 0 var(--space-8);
     color: var(--color-signal-background);
-    border: 1px solid color-mix(in srgb, var(--color-signal-background) 45%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-signal-background) var(--tint-line), transparent);
     border-radius: var(--radius-full);
   }
 

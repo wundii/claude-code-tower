@@ -32,7 +32,11 @@
   .link {
     color: var(--color-signal-working);
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--color-signal-working) 50%, transparent);
+    text-decoration-color: color-mix(
+      in srgb,
+      var(--color-signal-working) var(--tint-line),
+      transparent
+    );
     text-underline-offset: 3px;
   }
 </style>

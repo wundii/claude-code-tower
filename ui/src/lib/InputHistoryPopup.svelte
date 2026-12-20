@@ -234,7 +234,7 @@
     /* Above the backdrop, so a click on it closes the popup itself. */
     z-index: 3;
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
     border-color: var(--color-brand-primary);
   }
 
@@ -259,9 +259,9 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),
-      0 -12px 30px color-mix(in srgb, var(--color-surface-ink) 70%, transparent),
-      0 0 24px color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
+      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
+      0 -12px 30px color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent),
+      0 0 24px color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
     transform-origin: bottom center;
   }
 
@@ -289,7 +289,8 @@
   input:focus-visible {
     outline: none;
     border-color: var(--color-brand-primary);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--color-brand-primary) 40%, transparent);
+    box-shadow: 0 0 12px
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
   }
 
   .empty {
@@ -324,8 +325,8 @@
     color: var(--color-text-strong);
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--color-brand-primary) 32%, transparent),
-      color-mix(in srgb, var(--color-brand-primary-end) 12%, transparent)
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
+      color-mix(in srgb, var(--color-brand-primary-end) var(--tint-hover), transparent)
     );
     border-left-color: var(--color-brand-primary);
   }
@@ -350,7 +351,7 @@
 
   mark {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 45%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
     border-radius: var(--radius-xs);
   }
 </style>

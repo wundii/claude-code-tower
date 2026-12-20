@@ -41,8 +41,8 @@
     line-height: 20px;
     color: var(--color-brand-highlight);
     white-space: nowrap;
-    background: color-mix(in srgb, var(--color-brand-highlight) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 38%, transparent);
+    background: color-mix(in srgb, var(--color-brand-highlight) var(--tint-hover), transparent);
+    border: 1px solid color-mix(in srgb, var(--color-brand-highlight) var(--tint-line), transparent);
     border-radius: var(--radius-full);
   }
 

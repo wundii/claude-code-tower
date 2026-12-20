@@ -199,7 +199,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      color-mix(in srgb, var(--color-surface-ink) 60%, transparent) 70%
+      color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent) 70%
     );
   }
 
@@ -212,7 +212,8 @@
     padding-left: var(--space-4);
     background: var(--color-surface-panel);
     outline: none;
-    box-shadow: -30px 0 80px color-mix(in srgb, var(--color-surface-ink) 75%, transparent);
+    box-shadow: -30px 0 80px
+      color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);
   }
 
   header {

@@ -367,7 +367,7 @@
   }
 
   .nothing {
-    background: color-mix(in srgb, var(--color-editor-gutter) 70%, transparent);
+    background: color-mix(in srgb, var(--color-editor-gutter) var(--tint-strong), transparent);
   }
 
   /* As in an editor: the line is tinted, its code keeps the colours of its language. */
@@ -471,8 +471,8 @@
   .line.picked {
     box-shadow: inset 3px 0 var(--color-brand-primary);
     background-image: linear-gradient(
-      color-mix(in srgb, var(--color-brand-primary) 14%, transparent),
-      color-mix(in srgb, var(--color-brand-primary) 14%, transparent)
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-hover), transparent),
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-hover), transparent)
     );
   }
 

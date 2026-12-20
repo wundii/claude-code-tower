@@ -214,7 +214,7 @@
 
   .push {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 35%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     border-color: var(--color-brand-secondary);
   }
 </style>

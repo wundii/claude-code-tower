@@ -75,8 +75,8 @@
     border-radius: var(--radius-lg);
     box-shadow:
       0 0 0 1.5px var(--color-brand-primary),
-      0 0 18px color-mix(in srgb, var(--color-brand-primary) 60%, transparent),
-      inset 0 0 16px color-mix(in srgb, var(--color-brand-primary) 20%, transparent);
+      0 0 18px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent),
+      inset 0 0 16px color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent);
     animation:
       arrive 300ms ease-out both,
       pulse 2600ms 300ms ease-in-out infinite;
@@ -93,8 +93,9 @@
     50% {
       box-shadow:
         0 0 0 1.5px var(--color-brand-primary),
-        0 0 34px color-mix(in srgb, var(--color-brand-primary) 95%, transparent),
-        inset 0 0 26px color-mix(in srgb, var(--color-brand-primary) 35%, transparent);
+        0 0 34px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent),
+        inset 0 0 26px
+          color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
     }
   }
 
@@ -119,7 +120,8 @@
     font-style: italic;
     font-weight: var(--font-weight-display);
     color: var(--color-text-strong);
-    text-shadow: 0 0 14px color-mix(in srgb, var(--color-brand-primary) 90%, transparent);
+    text-shadow: 0 0 14px
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
   }
 
   code {
@@ -156,8 +158,8 @@
     border: 1.5px solid var(--color-signal-working);
     border-radius: var(--radius-lg);
     box-shadow:
-      0 0 14px color-mix(in srgb, var(--color-signal-working) 45%, transparent),
-      inset 0 0 10px color-mix(in srgb, var(--color-signal-working) 20%, transparent);
+      0 0 14px color-mix(in srgb, var(--color-signal-working) var(--tint-line), transparent),
+      inset 0 0 10px color-mix(in srgb, var(--color-signal-working) var(--tint-soft), transparent);
     cursor: pointer;
   }
 
@@ -166,7 +168,8 @@
     color: var(--color-surface-ink);
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border: 0;
-    box-shadow: 0 0 20px color-mix(in srgb, var(--color-brand-primary) 70%, transparent);
+    box-shadow: 0 0 20px
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
   }
 
   .decided {

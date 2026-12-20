@@ -197,7 +197,7 @@
   .remove:hover,
   .remove:focus-visible {
     color: var(--color-feedback-error);
-    background: color-mix(in srgb, var(--color-feedback-error) 18%, transparent);
+    background: color-mix(in srgb, var(--color-feedback-error) var(--tint-soft), transparent);
   }
 
   pre {

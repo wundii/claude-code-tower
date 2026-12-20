@@ -22,6 +22,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Abstände folgen überall einer Skala aus zehn Stufen, statt je Stelle einem eigenen Wert
 - feat: Eigene Nachrichten stehen in der Unterhaltung so groß wie die Antworten und die Eingabe
 - feat: Ecken sind überall in einer von fünf Stufen gerundet, statt je Stelle mit einem eigenen Radius
+- feat: Abgetönte Farben für Maus, Auswahl, Rahmen und Leuchten sind überall gleich stark
 
 ## [0.18.0] - 2026-12-19
 

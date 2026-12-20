@@ -72,6 +72,6 @@
 
   button[aria-checked='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 42%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
   }
 </style>

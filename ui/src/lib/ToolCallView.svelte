@@ -389,7 +389,7 @@
     white-space: nowrap;
     font-size: var(--font-size-sm);
     color: var(--color-feedback-error);
-    border-color: color-mix(in srgb, var(--color-feedback-error) 55%, transparent);
+    border-color: color-mix(in srgb, var(--color-feedback-error) var(--tint-strong), transparent);
   }
 
   .stop-task .square {

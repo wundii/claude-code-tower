@@ -311,7 +311,7 @@
   .tabs button[aria-pressed='true'] {
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) 24%, transparent);
+    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
   }
 
   .spacer {
@@ -386,8 +386,8 @@
   }
 
   .hit[aria-current='true'] {
-    background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
-    border-color: color-mix(in srgb, var(--color-brand-secondary) 70%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
+    border-color: color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
   }
 
   .text {
@@ -434,7 +434,7 @@
 
   .letter.made,
   .letter.changed {
-    background: color-mix(in srgb, var(--tone) 15%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
   }
 
   /* The name says in its colour what the mark at the end of the row says. */
@@ -453,7 +453,7 @@
 
   mark {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-highlight) 38%, transparent);
+    background: color-mix(in srgb, var(--color-brand-highlight) var(--tint-line), transparent);
     border-radius: var(--radius-xs);
   }
 

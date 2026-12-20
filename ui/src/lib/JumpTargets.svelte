@@ -93,7 +93,8 @@
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
-    box-shadow: 0 0 24px color-mix(in srgb, var(--color-brand-secondary) 18%, transparent);
+    box-shadow: 0 0 24px
+      color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
     outline: none;
   }
 
@@ -115,7 +116,7 @@
 
   button[aria-selected='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) 16%, transparent);
+    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent);
   }
 
   .name {

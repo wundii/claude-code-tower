@@ -152,7 +152,7 @@
   }
 
   a:hover {
-    background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
   }
 
   /* The words lie unseen over the picture of the page, each where it is drawn. pdf.js sets
@@ -200,6 +200,6 @@
 
   .words :global(::selection) {
     color: transparent;
-    background: color-mix(in srgb, var(--color-brand-secondary) 45%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
   }
 </style>

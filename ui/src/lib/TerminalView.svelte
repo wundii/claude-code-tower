@@ -86,14 +86,14 @@
     padding: var(--space-6) var(--space-16);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 30%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     border: 1px solid var(--color-brand-secondary);
     border-radius: var(--radius-md);
     cursor: pointer;
   }
 
   button:hover {
-    background: color-mix(in srgb, var(--color-brand-secondary) 50%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
   }
 
   .screen {

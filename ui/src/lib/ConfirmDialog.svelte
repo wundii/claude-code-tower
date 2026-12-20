@@ -64,7 +64,7 @@
     z-index: 60;
     display: grid;
     place-items: center;
-    background: color-mix(in srgb, var(--color-surface-ink) 60%, transparent);
+    background: color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);
   }
 
   .dialog {
@@ -74,7 +74,8 @@
     padding: var(--space-20) var(--space-20) var(--space-16) var(--space-24);
     overflow: auto;
     background: var(--color-surface-panel);
-    box-shadow: 0 24px 80px color-mix(in srgb, var(--color-surface-ink) 85%, transparent);
+    box-shadow: 0 24px 80px
+      color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);
     animation: arrive 200ms ease-out backwards;
   }
 

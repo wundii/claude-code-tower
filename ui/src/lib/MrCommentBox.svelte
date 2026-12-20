@@ -132,6 +132,6 @@
   .main:not(:disabled) {
     color: var(--color-text-strong);
     border-color: var(--color-brand-primary);
-    background: color-mix(in srgb, var(--color-brand-primary) 18%, transparent);
+    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent);
   }
 </style>

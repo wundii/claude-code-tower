@@ -56,7 +56,7 @@
     display: grid;
     padding: var(--space-16);
     pointer-events: none;
-    background: color-mix(in srgb, var(--color-surface-ink) 78%, transparent);
+    background: color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);
   }
 
   .frame {
@@ -66,7 +66,7 @@
     align-items: center;
     justify-content: center;
     color: var(--color-brand-secondary-end);
-    background: color-mix(in srgb, var(--color-brand-secondary) 10%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-hover), transparent);
     border: 2px dashed var(--color-brand-secondary-end);
     border-radius: var(--radius-lg);
   }

@@ -278,13 +278,14 @@
     font-size: var(--font-size-sm);
     color: var(--color-brand-secondary-end);
     background: none;
-    border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
     border-radius: var(--radius-full);
     cursor: pointer;
   }
 
   .branch:hover {
-    background: color-mix(in srgb, var(--color-brand-secondary-end) 15%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-soft), transparent);
   }
 
   .badge {
@@ -320,7 +321,8 @@
       var(--color-brand-secondary-end)
     );
     border-radius: var(--radius-lg);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--color-brand-secondary-end) 45%, transparent);
+    box-shadow: 0 0 18px
+      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
   }
 
   .path {
@@ -400,7 +402,8 @@
   .card.needsYou {
     --state: var(--color-signal-needs-you);
 
-    box-shadow: 0 0 18px color-mix(in srgb, var(--color-signal-needs-you) 22%, transparent);
+    box-shadow: 0 0 18px
+      color-mix(in srgb, var(--color-signal-needs-you) var(--tint-soft), transparent);
   }
 
   .card.inTerminal,

@@ -122,8 +122,8 @@
 
   .stash[aria-current='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 16%, transparent);
-    border-color: color-mix(in srgb, var(--color-brand-secondary) 55%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
+    border-color: color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
   }
 
   .message {

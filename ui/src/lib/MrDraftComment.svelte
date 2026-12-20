@@ -98,7 +98,8 @@
     gap: var(--space-6);
     padding: var(--space-8) var(--space-12);
     background: color-mix(in srgb, var(--color-signal-your-turn) 7%, var(--color-surface-raised));
-    border: 1px dashed color-mix(in srgb, var(--color-signal-your-turn) 55%, transparent);
+    border: 1px dashed
+      color-mix(in srgb, var(--color-signal-your-turn) var(--tint-strong), transparent);
     border-radius: var(--radius-lg);
   }
 

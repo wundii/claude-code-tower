@@ -313,7 +313,7 @@
 
   .session:hover,
   .session[aria-current='true'] {
-    background: color-mix(in srgb, var(--state) 24%, transparent);
+    background: color-mix(in srgb, var(--state) var(--tint-selected), transparent);
   }
 
   .dot {
@@ -321,7 +321,7 @@
     height: 9px;
     background: var(--state);
     border-radius: var(--radius-full);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--state) 70%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--state) var(--tint-strong), transparent);
   }
 
   .session.resting .dot {

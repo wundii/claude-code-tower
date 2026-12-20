@@ -208,7 +208,7 @@
   }
 
   .more.open {
-    background: color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
   }
 
   .backdrop {
@@ -229,9 +229,9 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
       0 12px 30px rgb(0 0 0 / 60%),
-      0 0 24px color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
+      0 0 24px color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
   }
 
   .menu.right {

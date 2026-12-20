@@ -393,8 +393,8 @@
 
   .ref[aria-pressed='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
-    border-color: color-mix(in srgb, var(--color-brand-secondary) 70%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
+    border-color: color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
   }
 
   .current {

@@ -193,14 +193,16 @@
       var(--color-brand-secondary)
     );
     border-radius: var(--radius-sm);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--color-brand-secondary-end) 55%, transparent);
+    box-shadow: 0 0 8px
+      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-strong), transparent);
     transition: width 600ms ease-out;
     animation: fill 700ms ease-out both;
   }
 
   .high .fill {
     background: linear-gradient(90deg, var(--color-brand-primary-end), var(--color-brand-primary));
-    box-shadow: 0 0 8px color-mix(in srgb, var(--color-brand-primary) 60%, transparent);
+    box-shadow: 0 0 8px
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
   }
 
   @keyframes fill {

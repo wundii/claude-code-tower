@@ -218,7 +218,7 @@
     padding: var(--space-6) var(--space-16) var(--space-10) var(--space-16);
     background: linear-gradient(
       270deg,
-      color-mix(in srgb, var(--color-brand-primary) 6%, transparent),
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-hover), transparent),
       transparent 70%
     );
     border: 1px dashed var(--color-surface-line-strong);
@@ -244,10 +244,10 @@
   .message:hover {
     background: linear-gradient(
       270deg,
-      color-mix(in srgb, var(--color-brand-primary) 12%, transparent),
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-hover), transparent),
       transparent 70%
     );
-    border-color: color-mix(in srgb, var(--color-brand-primary) 45%, transparent);
+    border-color: color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
   }
 
   /* The field brings a frame of its own. */
@@ -341,13 +341,13 @@
 
   .actions button:hover,
   .actions button:focus-visible {
-    background: color-mix(in srgb, var(--color-brand-secondary) 30%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   .actions .withdraw:hover,
   .actions .withdraw:focus-visible {
     color: var(--color-feedback-error);
-    background: color-mix(in srgb, var(--color-feedback-error) 18%, transparent);
+    background: color-mix(in srgb, var(--color-feedback-error) var(--tint-soft), transparent);
   }
 
   button {

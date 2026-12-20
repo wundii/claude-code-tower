@@ -86,6 +86,26 @@ describe('the styles of the components', () => {
     expect(strange).toEqual([]);
   });
 
+  it('thin every colour out in a step of the tokens', () => {
+    // A colour mixed with another colour is not meant: only how much of one shows.
+    const thinned =
+      /color-mix\(\s*in\s+srgb\s*,\s*[\w-]+(?:\((?:[^()]|\([^()]*\))*\))?\s+([^,]+?)\s*,\s*transparent\s*\)/g;
+    const mixes = declarations().flatMap((declaration) =>
+      [...declaration.value.matchAll(thinned)].map((match) => ({
+        ...declaration,
+        share: match[1],
+      })),
+    );
+
+    expect(mixes.length).toBeGreaterThan(150);
+
+    const strange = mixes
+      .filter((mix) => !/^var\(--tint-[a-z]+\)$/.test(mix.share ?? ''))
+      .map((mix) => `${mix.file}: ${mix.property}: ${mix.value}`);
+
+    expect(strange).toEqual([]);
+  });
+
   it('take every distance from the tokens', () => {
     // Besides the steps: nothing, a hairline, what is computed, and from 40px on the room
     // that is kept for one certain thing, such as a column beside the text.

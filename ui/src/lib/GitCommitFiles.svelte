@@ -143,7 +143,7 @@
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     color: var(--tone);
-    background: color-mix(in srgb, var(--tone) 15%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
     border-radius: var(--radius-sm);
   }
 

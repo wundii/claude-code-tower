@@ -87,7 +87,7 @@
 
   mark {
     color: inherit;
-    background: color-mix(in srgb, var(--color-signal-your-turn) 35%, transparent);
+    background: color-mix(in srgb, var(--color-signal-your-turn) var(--tint-selected), transparent);
     border-radius: var(--radius-sm);
   }
 

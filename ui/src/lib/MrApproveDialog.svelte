@@ -107,6 +107,6 @@
   .approve:not(:disabled) {
     color: var(--color-text-strong);
     border-color: var(--color-feedback-success);
-    background: color-mix(in srgb, var(--color-feedback-success) 16%, transparent);
+    background: color-mix(in srgb, var(--color-feedback-success) var(--tint-soft), transparent);
   }
 </style>

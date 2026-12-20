@@ -233,7 +233,7 @@
 
   .views button[aria-pressed='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 30%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   .grow {
@@ -270,7 +270,7 @@
     overflow: hidden;
     background-color: var(--color-surface-panel);
     background-image: radial-gradient(
-      color-mix(in srgb, var(--color-text-muted) 16%, transparent) 1px,
+      color-mix(in srgb, var(--color-text-muted) var(--tint-soft), transparent) 1px,
       transparent 1px
     );
     background-size: 16px 16px;

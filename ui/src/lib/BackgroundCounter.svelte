@@ -246,7 +246,7 @@
   .counts:hover,
   .counts:focus-visible,
   .counts[aria-expanded='true'] {
-    background: color-mix(in srgb, var(--color-brand-secondary) 16%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
     border-color: var(--color-brand-secondary);
     outline: none;
   }
@@ -321,7 +321,7 @@
     border-radius: var(--radius-lg);
     transform-origin: bottom right;
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 30%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
       0 20px 60px rgb(0 0 0 / 60%);
   }
 
@@ -476,7 +476,7 @@
   .stop-task:hover,
   .stop-task:focus-visible {
     color: var(--color-feedback-error);
-    background: color-mix(in srgb, var(--color-feedback-error) 18%, transparent);
+    background: color-mix(in srgb, var(--color-feedback-error) var(--tint-soft), transparent);
     outline: none;
   }
 

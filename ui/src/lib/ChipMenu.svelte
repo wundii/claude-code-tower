@@ -79,7 +79,8 @@
   .chip {
     padding: 1px var(--space-8);
     color: var(--color-brand-secondary-end);
-    border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 35%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-selected), transparent);
     border-radius: var(--radius-full);
     transition:
       background-color 150ms,
@@ -88,7 +89,7 @@
 
   .chip:hover,
   .chip.open {
-    background: color-mix(in srgb, var(--color-brand-secondary-end) 16%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-soft), transparent);
     border-color: var(--color-brand-secondary-end);
   }
 
@@ -111,7 +112,8 @@
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
-    box-shadow: 0 -8px 24px color-mix(in srgb, var(--color-surface-ink) 70%, transparent);
+    box-shadow: 0 -8px 24px
+      color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);
   }
 
   .menu button {

@@ -223,7 +223,11 @@
   /* Its own names: the search in the conversation may be open at the same time. */
   :global(::highlight(tower-file-search)) {
     color: var(--color-text-strong);
-    background-color: color-mix(in srgb, var(--color-brand-highlight) 38%, transparent);
+    background-color: color-mix(
+      in srgb,
+      var(--color-brand-highlight) var(--tint-line),
+      transparent
+    );
   }
 
   :global(::highlight(tower-file-search-current)) {

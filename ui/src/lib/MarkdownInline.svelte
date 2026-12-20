@@ -87,7 +87,11 @@
   .link {
     color: var(--color-signal-working);
     text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--color-signal-working) 50%, transparent);
+    text-decoration-color: color-mix(
+      in srgb,
+      var(--color-signal-working) var(--tint-line),
+      transparent
+    );
     text-underline-offset: 3px;
   }
 
@@ -107,8 +111,8 @@
     color: var(--color-brand-secondary);
     vertical-align: -4px;
     cursor: pointer;
-    background: color-mix(in srgb, var(--color-brand-secondary) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 40%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-hover), transparent);
+    border: 1px solid color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
     border-radius: var(--radius-md);
   }
 

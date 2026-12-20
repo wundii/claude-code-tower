@@ -91,7 +91,7 @@ pre {
   align-items: center;
   min-height: 44px;
   padding: var(--space-6) var(--space-12) var(--space-6) var(--space-16);
-  background: color-mix(in srgb, var(--color-surface-panel) 60%, transparent);
+  background: color-mix(in srgb, var(--color-surface-panel) var(--tint-strong), transparent);
   border-bottom: 1px solid var(--color-surface-line);
 }
 
@@ -122,7 +122,7 @@ pre {
 
 .view-chip[aria-pressed='true'] {
   color: var(--color-text-strong);
-  background: color-mix(in srgb, var(--color-brand-secondary) 35%, transparent);
+  background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   border-color: var(--color-brand-secondary);
 }
 
@@ -171,8 +171,8 @@ pre {
 }
 
 .view-row[aria-current='true'] {
-  background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
-  border-color: color-mix(in srgb, var(--color-brand-secondary) 70%, transparent);
+  background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
+  border-color: color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
 }
 
 .view-row .grow {
@@ -246,13 +246,13 @@ pre {
 
 .view-button.jump {
   color: var(--color-brand-secondary-end);
-  border-color: color-mix(in srgb, var(--color-brand-secondary-end) 45%, transparent);
+  border-color: color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
   border-radius: var(--radius-full);
 }
 
 .view-button.danger {
   color: var(--color-feedback-error);
-  border-color: color-mix(in srgb, var(--color-feedback-error) 55%, transparent);
+  border-color: color-mix(in srgb, var(--color-feedback-error) var(--tint-strong), transparent);
 }
 
 .view-scroll {
@@ -277,7 +277,11 @@ pre {
   line-height: 17px;
   color: var(--tone, var(--color-text-normal));
   white-space: nowrap;
-  background: color-mix(in srgb, var(--tone, var(--color-brand-secondary)) 15%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--tone, var(--color-brand-secondary)) var(--tint-soft),
+    transparent
+  );
   border-radius: var(--radius-full);
 }
 
@@ -368,7 +372,7 @@ pre {
   background: linear-gradient(
     90deg,
     transparent,
-    color-mix(in srgb, var(--color-text-faint) 14%, transparent),
+    color-mix(in srgb, var(--color-text-faint) var(--tint-hover), transparent),
     transparent
   );
   transform: translateX(-100%);

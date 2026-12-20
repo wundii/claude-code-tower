@@ -68,9 +68,9 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) 35%, transparent),
-      0 -12px 30px color-mix(in srgb, var(--color-surface-ink) 70%, transparent),
-      0 0 24px color-mix(in srgb, var(--color-brand-secondary) 25%, transparent);
+      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
+      0 -12px 30px color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent),
+      0 0 24px color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   li {
@@ -87,7 +87,7 @@
   }
 
   li.active {
-    background: color-mix(in srgb, var(--color-brand-secondary) 28%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   .command {
@@ -102,13 +102,17 @@
     padding: 0 var(--space-8);
     font-size: var(--font-size-xs);
     color: var(--color-brand-highlight);
-    border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 40%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-brand-highlight) var(--tint-line), transparent);
     border-radius: var(--radius-full);
   }
 
   .terminal {
     color: var(--color-brand-secondary-end);
-    border-color: color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
+    border-color: color-mix(
+      in srgb,
+      var(--color-brand-secondary-end) var(--tint-line),
+      transparent
+    );
   }
 
   .description {

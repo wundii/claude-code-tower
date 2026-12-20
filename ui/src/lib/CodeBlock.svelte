@@ -372,7 +372,7 @@
     width: 200vw;
     pointer-events: none;
     content: '';
-    background: color-mix(in srgb, var(--color-editor-function) 12%, transparent);
+    background: color-mix(in srgb, var(--color-editor-function) var(--tint-hover), transparent);
     box-shadow: inset 3px 0 var(--color-editor-function);
   }
 

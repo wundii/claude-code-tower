@@ -514,7 +514,7 @@
     font-size: 0.85em;
     font-weight: var(--font-weight-normal);
     color: var(--color-text-muted);
-    background: color-mix(in srgb, var(--color-brand-secondary) 18%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
   }
 
   .note {

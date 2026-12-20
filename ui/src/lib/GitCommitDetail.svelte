@@ -216,13 +216,13 @@
     align-items: flex-start;
     margin-bottom: var(--space-16);
     padding: var(--space-10) var(--space-12);
-    background: color-mix(in srgb, var(--color-surface-panel) 70%, transparent);
+    background: color-mix(in srgb, var(--color-surface-panel) var(--tint-strong), transparent);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
   }
 
   .card.reviewer {
-    border-color: color-mix(in srgb, var(--color-signal-your-turn) 60%, transparent);
+    border-color: color-mix(in srgb, var(--color-signal-your-turn) var(--tint-strong), transparent);
   }
 
   .card p {

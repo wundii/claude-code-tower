@@ -80,6 +80,6 @@
 
   button.close:hover {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) 70%, transparent);
+    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
   }
 </style>

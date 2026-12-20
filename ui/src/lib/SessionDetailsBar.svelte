@@ -168,7 +168,8 @@
     background: none;
     cursor: pointer;
     color: var(--color-brand-secondary-end);
-    border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 35%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-selected), transparent);
     border-radius: var(--radius-full);
   }
 
@@ -225,14 +226,15 @@
     padding: 1px var(--space-8);
     font: inherit;
     color: var(--color-signal-your-turn);
-    background: color-mix(in srgb, var(--color-signal-your-turn) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-signal-your-turn) 45%, transparent);
+    background: color-mix(in srgb, var(--color-signal-your-turn) var(--tint-hover), transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-signal-your-turn) var(--tint-line), transparent);
     border-radius: var(--radius-full);
     cursor: pointer;
   }
 
   .compact:hover {
-    background: color-mix(in srgb, var(--color-signal-your-turn) 24%, transparent);
+    background: color-mix(in srgb, var(--color-signal-your-turn) var(--tint-selected), transparent);
   }
 
   .context.high {

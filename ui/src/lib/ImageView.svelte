@@ -287,7 +287,7 @@
   }
 
   .sizes button[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--color-brand-secondary) 35%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   /* The picture lies on a dark ground, whatever the theme of the editor is: its colours

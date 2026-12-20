@@ -85,7 +85,7 @@
     border-radius: var(--radius-lg);
     box-shadow:
       0 12px 30px rgb(0 0 0 / 55%),
-      0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
+      0 0 22px color-mix(in srgb, var(--accent) var(--tint-selected), transparent);
     pointer-events: auto;
   }
 

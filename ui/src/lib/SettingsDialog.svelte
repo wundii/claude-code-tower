@@ -240,7 +240,7 @@
     color: var(--color-text-strong);
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, var(--color-brand-primary) 24%, transparent),
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
       transparent 90%
     );
   }

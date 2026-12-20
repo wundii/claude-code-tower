@@ -36,4 +36,12 @@
   --radius-md: 6px; /* buttons, fields, rows */
   --radius-lg: 10px; /* surfaces: menus, dialogs, cards */
   --radius-full: 999px; /* pills, dots, round buttons */
+
+  /* How much of a colour shows where it is mixed with nothing:
+     color-mix(in srgb, var(--color-…) var(--tint-…), transparent). */
+  --tint-hover: 10%; /* the ground under the pointer */
+  --tint-soft: 20%; /* a quiet ground: a notice, a badge */
+  --tint-selected: 30%; /* chosen, pressed */
+  --tint-line: 45%; /* outlines and lines in a colour */
+  --tint-strong: 70%; /* glow, a strong outline, a veil */
 }

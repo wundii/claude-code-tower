@@ -1149,7 +1149,7 @@
       linear-gradient(
           100deg,
           transparent 44%,
-          color-mix(in srgb, white 90%, transparent) 50%,
+          color-mix(in srgb, white var(--tint-strong), transparent) 50%,
           transparent 56%
         )
         100% 0 / 250% 100% no-repeat,
@@ -1162,7 +1162,9 @@
     -webkit-background-clip: text;
     background-clip: text;
     filter: blur(0)
-      drop-shadow(0 0 10px color-mix(in srgb, var(--color-brand-primary) 75%, transparent));
+      drop-shadow(
+        0 0 10px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
+      );
     /* Once, when the window opens: the name comes into focus out of a haze, its glow flares up and
        settles, and a streak of light runs across the letters. */
     animation:
@@ -1175,21 +1177,27 @@
       opacity: 0;
       transform: translateX(-10px) skewX(-14deg);
       filter: blur(9px)
-        drop-shadow(0 0 0 color-mix(in srgb, var(--color-brand-primary) 0%, transparent));
+        drop-shadow(
+          0 0 0 color-mix(in srgb, var(--color-brand-primary) var(--tint-hover), transparent)
+        );
     }
 
     55% {
       opacity: 1;
       transform: none;
       filter: blur(0)
-        drop-shadow(0 0 24px color-mix(in srgb, var(--color-brand-primary) 100%, transparent));
+        drop-shadow(
+          0 0 24px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
+        );
     }
 
     100% {
       opacity: 1;
       transform: none;
       filter: blur(0)
-        drop-shadow(0 0 10px color-mix(in srgb, var(--color-brand-primary) 75%, transparent));
+        drop-shadow(
+          0 0 10px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
+        );
     }
   }
 
@@ -1258,7 +1266,8 @@
     font-size: var(--font-size-sm);
     color: var(--color-brand-secondary-end);
     background: none;
-    border: 1px solid color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
     border-radius: var(--radius-full);
     cursor: pointer;
   }
@@ -1297,7 +1306,7 @@
   header .branch:hover:not(:disabled) {
     color: var(--color-brand-secondary-end);
     border-color: var(--color-brand-secondary-end);
-    background: color-mix(in srgb, var(--color-brand-secondary-end) 15%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-soft), transparent);
   }
 
   /* What waits to be pulled or pushed: a cloud with its arrow and the number, nothing more. */
@@ -1363,7 +1372,8 @@
       var(--color-brand-primary)
     );
     background-size: 200% 100%;
-    box-shadow: 0 0 10px color-mix(in srgb, var(--color-brand-primary) 45%, transparent);
+    box-shadow: 0 0 10px
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
     animation: drift 45s linear infinite;
   }
 

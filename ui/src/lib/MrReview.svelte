@@ -540,11 +540,11 @@
   .draft-bar .send:not(:disabled) {
     color: var(--color-text-strong);
     border-color: var(--color-signal-your-turn);
-    background: color-mix(in srgb, var(--color-signal-your-turn) 16%, transparent);
+    background: color-mix(in srgb, var(--color-signal-your-turn) var(--tint-soft), transparent);
   }
 
   header .approve {
     color: var(--color-feedback-success);
-    border-color: color-mix(in srgb, var(--color-feedback-success) 55%, transparent);
+    border-color: color-mix(in srgb, var(--color-feedback-success) var(--tint-strong), transparent);
   }
 </style>

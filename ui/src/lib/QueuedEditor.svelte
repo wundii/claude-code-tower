@@ -245,7 +245,8 @@
     background: var(--color-surface-panel);
     border: 1px solid var(--color-brand-secondary);
     border-radius: var(--radius-lg);
-    box-shadow: 0 0 22px color-mix(in srgb, var(--color-brand-secondary) 28%, transparent);
+    box-shadow: 0 0 22px
+      color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     /* Room for its glow at the edge it is scrolled to. */
     scroll-margin: 20px;
     animation: opened 180ms ease-out;
@@ -271,7 +272,7 @@
     padding: var(--space-8) var(--space-16);
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
-    background: color-mix(in srgb, var(--color-brand-secondary) 16%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
     border-bottom: 1px solid var(--color-surface-line);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   }

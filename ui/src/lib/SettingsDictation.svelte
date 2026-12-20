@@ -293,7 +293,8 @@
     margin: var(--space-10) 0 var(--space-4);
     padding: var(--space-10) var(--space-12);
     background: var(--color-surface-raised);
-    border: 1px solid color-mix(in srgb, var(--color-brand-highlight) 55%, transparent);
+    border: 1px solid
+      color-mix(in srgb, var(--color-brand-highlight) var(--tint-strong), transparent);
     border-radius: var(--radius-lg);
   }
 

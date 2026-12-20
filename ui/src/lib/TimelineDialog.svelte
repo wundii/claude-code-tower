@@ -294,7 +294,7 @@
     background: var(--color-surface-panel);
     border: 2px solid var(--tone);
     border-radius: var(--radius-full);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--tone) 70%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--tone) var(--tint-strong), transparent);
   }
 
   .card {
@@ -305,8 +305,8 @@
     min-height: 34px;
     margin-left: var(--space-10);
     padding: var(--space-4) var(--space-8) var(--space-4) var(--space-10);
-    background: color-mix(in srgb, var(--tone) 6%, transparent);
-    border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
+    border: 1px solid color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
     border-left: 2px solid var(--tone);
     border-radius: var(--radius-md);
     transition:
@@ -315,8 +315,8 @@
   }
 
   li:hover .card {
-    background: color-mix(in srgb, var(--tone) 12%, transparent);
-    border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
+    border-color: color-mix(in srgb, var(--tone) var(--tint-line), transparent);
   }
 
   .kind {
@@ -325,7 +325,7 @@
     font-weight: var(--font-weight-strong);
     color: var(--tone);
     white-space: nowrap;
-    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
     border-radius: var(--radius-full);
   }
 
@@ -442,12 +442,12 @@
 
   .filters button[aria-pressed='true'] {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 24%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     border-color: var(--color-brand-secondary);
   }
 
   .filters .failed-filter[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--color-feedback-error) 20%, transparent);
+    background: color-mix(in srgb, var(--color-feedback-error) var(--tint-soft), transparent);
     border-color: var(--color-feedback-error);
   }
 

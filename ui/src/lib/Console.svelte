@@ -1268,13 +1268,18 @@
     outline: 2px solid var(--color-brand-highlight);
     outline-offset: 4px;
     border-radius: var(--radius-md);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--color-brand-highlight) 35%, transparent);
+    box-shadow: 0 0 18px
+      color-mix(in srgb, var(--color-brand-highlight) var(--tint-selected), transparent);
   }
 
   /* The found text itself, in every hit and in the current one. */
   :global(::highlight(tower-search)) {
     color: var(--color-text-strong);
-    background-color: color-mix(in srgb, var(--color-brand-highlight) 38%, transparent);
+    background-color: color-mix(
+      in srgb,
+      var(--color-brand-highlight) var(--tint-line),
+      transparent
+    );
   }
 
   :global(::highlight(tower-search-current)) {
@@ -1331,10 +1336,10 @@
     background:
       linear-gradient(
         270deg,
-        color-mix(in srgb, var(--color-brand-primary) 10%, transparent),
+        color-mix(in srgb, var(--color-brand-primary) var(--tint-hover), transparent),
         transparent 70%
       ),
-      color-mix(in srgb, var(--color-surface-hover) 50%, transparent);
+      color-mix(in srgb, var(--color-surface-hover) var(--tint-line), transparent);
     border: 1px solid var(--color-surface-line-strong);
     border-right: 0;
     border-radius: var(--radius-lg) 0 0 var(--radius-lg);
@@ -1408,7 +1413,7 @@
     height: 30px;
     padding: 0;
     color: var(--color-text-muted);
-    background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
+    background: color-mix(in srgb, var(--color-surface-raised) var(--tint-strong), transparent);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-full);
     box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
@@ -1436,7 +1441,8 @@
 
   .card:focus-within {
     border-color: var(--color-brand-secondary-end);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-brand-secondary-end) 45%, transparent);
+    box-shadow: 0 0 0 1px
+      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
   }
 
   /* The field records: its frame runs from pink to yellow and glows as loud as the voice. */
@@ -1452,7 +1458,7 @@
         border-box;
     border-color: transparent;
     box-shadow: 0 0 calc(6px + 22px * var(--level)) calc(2px * var(--level))
-      color-mix(in srgb, var(--color-brand-primary) 40%, transparent);
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
     transition: box-shadow 90ms linear;
   }
 
@@ -1485,7 +1491,7 @@
     gap: var(--space-8);
     align-items: center;
     color: var(--color-feedback-error);
-    border-color: color-mix(in srgb, var(--color-feedback-error) 55%, transparent);
+    border-color: color-mix(in srgb, var(--color-feedback-error) var(--tint-strong), transparent);
   }
 
   .stop .square {
@@ -1543,7 +1549,7 @@
 
   .tool.icon.on {
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-primary) 30%, transparent);
+    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
     border-color: var(--color-brand-primary);
   }
 
@@ -1559,7 +1565,8 @@
     );
     border: 0;
     border-radius: var(--radius-md);
-    box-shadow: 0 0 14px color-mix(in srgb, var(--color-brand-secondary-end) 40%, transparent);
+    box-shadow: 0 0 14px
+      color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
     cursor: pointer;
   }
 

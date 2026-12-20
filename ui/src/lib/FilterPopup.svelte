@@ -109,7 +109,7 @@
     border-radius: var(--radius-lg);
     transform-origin: top left;
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
       0 12px 30px rgb(0 0 0 / 60%);
   }
 </style>

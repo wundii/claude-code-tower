@@ -97,13 +97,13 @@
   .you {
     align-self: flex-end;
     padding: var(--space-16);
-    background: color-mix(in srgb, var(--color-brand-secondary) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-hover), transparent);
+    border: 1px solid color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
     border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
   }
 
   .you .skeleton-bar {
-    background: color-mix(in srgb, var(--color-brand-secondary) 24%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   /* An answer: lines of text as high as a line of the conversation. */

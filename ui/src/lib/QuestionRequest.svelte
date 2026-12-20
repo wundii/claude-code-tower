@@ -142,8 +142,8 @@
     border-radius: var(--radius-lg);
     box-shadow:
       0 0 0 1.5px var(--color-brand-primary),
-      0 0 18px color-mix(in srgb, var(--color-brand-primary) 60%, transparent),
-      inset 0 0 16px color-mix(in srgb, var(--color-brand-primary) 20%, transparent);
+      0 0 18px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent),
+      inset 0 0 16px color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent);
     animation: arrive 300ms ease-out both;
   }
 
@@ -207,7 +207,8 @@
     text-align: left;
     color: var(--color-text-normal);
     background: var(--color-surface-ink);
-    border: 1.5px solid color-mix(in srgb, var(--color-brand-secondary) 55%, transparent);
+    border: 1.5px solid
+      color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
     border-radius: var(--radius-lg);
     cursor: pointer;
     transition:
@@ -219,7 +220,8 @@
   .option.picked,
   .option:has(input:checked) {
     border-color: var(--color-brand-secondary);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--color-brand-secondary) 45%, transparent);
+    box-shadow: 0 0 12px
+      color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
   }
 
   .label {
@@ -266,7 +268,7 @@
     padding: var(--space-6) var(--space-12) var(--space-6) var(--space-10);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) 22%, transparent);
+    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
     border-left: 3px solid var(--color-brand-secondary);
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
   }
@@ -292,7 +294,8 @@
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border: 0;
     border-radius: var(--radius-lg);
-    box-shadow: 0 0 20px color-mix(in srgb, var(--color-brand-primary) 70%, transparent);
+    box-shadow: 0 0 20px
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
     cursor: pointer;
   }
 

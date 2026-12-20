@@ -229,9 +229,9 @@
     border-radius: var(--radius-lg);
     outline: none;
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) 35%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
       0 12px 30px rgb(0 0 0 / 60%),
-      0 0 24px color-mix(in srgb, var(--color-brand-primary) 25%, transparent);
+      0 0 24px color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
   }
 
   .list.down {
