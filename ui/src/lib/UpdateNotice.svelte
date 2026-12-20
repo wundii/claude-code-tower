@@ -7,7 +7,7 @@
   import type { TextKey, UpdateState } from './bridge';
   import type { Translate } from './i18n';
   import { openLink } from './links';
-  import { MOTION_MEDIUM, pop } from './motion';
+  import MenuPanel from './MenuPanel.svelte';
 
   let {
     found,
@@ -89,68 +89,70 @@
       onmousedown={(event) => event.stopPropagation()}
       ondblclick={(event) => event.stopPropagation()}
     ></div>
-    <div
-      class="panel"
+    <MenuPanel
+      class="update-notice"
+      from="bottom"
       role="dialog"
-      tabindex="-1"
+      tabindex={-1}
       aria-label={t('footer.update_title', { version: found.version })}
-      bind:this={panel}
+      bind:element={panel}
       onkeydown={onKeydown}
-      transition:pop={{ duration: MOTION_MEDIUM }}
     >
-      <h2>
-        {t('footer.update_title', { version: found.version })}
-        <span class="own">{t('footer.update_own', { version: own })}</span>
-      </h2>
+      <div class="inner">
+        <h2>
+          {t('footer.update_title', { version: found.version })}
+          <span class="own">{t('footer.update_own', { version: own })}</span>
+        </h2>
 
-      {#if found.notes.length > 0}
-        <section>
-          <h3>{t('footer.update_news')}</h3>
-          <ul class="notes">
-            {#each found.notes as note, index (index)}
-              <li>
-                <Badge class="kind" tone={NOTE_TONES[note.kind]}>
-                  {t(`footer.update_note.${note.kind}` as TextKey)}
-                </Badge>
-                <span>{note.text}</span>
-              </li>
-            {/each}
-          </ul>
-          {#if found.moreNotes}
-            <p class="more">{t('footer.update_more')}</p>
-          {/if}
-        </section>
-      {/if}
-
-      {#if install !== null}
-        <section>
-          <h3>{t('footer.update_install_title')}</h3>
-          <p class="how">{t(`footer.update_install.${install.kind}` as TextKey)}</p>
-          <div class="command">
-            <code>{install.command}</code>
-            <Button
-              size="sm"
-              tone={copied ? 'success' : undefined}
-              onclick={() => void copy(install.command)}
-            >
-              {copied ? t('console.code.copied') : t('console.code.copy')}
-            </Button>
-          </div>
-        </section>
-      {/if}
-
-      <div class="actions">
-        {#if install?.download != null}
-          {@const download = install.download}
-          <Button variant="primary" size="lg" onclick={() => openLink(download)}>
-            {t('footer.update_download')}
-          </Button>
+        {#if found.notes.length > 0}
+          <section>
+            <h3>{t('footer.update_news')}</h3>
+            <ul class="notes">
+              {#each found.notes as note, index (index)}
+                <li>
+                  <Badge class="kind" tone={NOTE_TONES[note.kind]}>
+                    {t(`footer.update_note.${note.kind}` as TextKey)}
+                  </Badge>
+                  <span>{note.text}</span>
+                </li>
+              {/each}
+            </ul>
+            {#if found.moreNotes}
+              <p class="more">{t('footer.update_more')}</p>
+            {/if}
+          </section>
         {/if}
-        <Button size="lg" onclick={() => openLink(found.url)}>
-          {t('footer.update_open')}
-        </Button>
+
+        {#if install !== null}
+          <section>
+            <h3>{t('footer.update_install_title')}</h3>
+            <p class="how">{t(`footer.update_install.${install.kind}` as TextKey)}</p>
+            <div class="command">
+              <code>{install.command}</code>
+              <Button
+                size="sm"
+                tone={copied ? 'success' : undefined}
+                onclick={() => void copy(install.command)}
+              >
+                {copied ? t('console.code.copied') : t('console.code.copy')}
+              </Button>
+            </div>
+          </section>
+        {/if}
+
+        <div class="actions">
+          {#if install?.download != null}
+            {@const download = install.download}
+            <Button variant="primary" size="lg" onclick={() => openLink(download)}>
+              {t('footer.update_download')}
+            </Button>
+          {/if}
+          <Button size="lg" onclick={() => openLink(found.url)}>
+            {t('footer.update_open')}
+          </Button>
+        </div>
       </div>
-    </div>
+    </MenuPanel>
   {/if}
 </span>
 
@@ -193,23 +195,21 @@
     z-index: var(--layer-menu);
   }
 
-  .panel {
+  :global(.update-notice) {
     position: absolute;
     bottom: calc(100% + 10px);
     left: 0;
     z-index: calc(var(--layer-menu) + 1);
     width: 450px;
     max-width: calc(100vw - 28px);
-    padding: var(--space-16);
-    font-family: var(--font-text);
-    font-size: var(--font-size-md);
-    line-height: 1.45;
-    color: var(--color-text-normal);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
     outline: none;
-    box-shadow: var(--shadow-menu);
+  }
+
+  /* More a note to read than a menu: it keeps more room around its text. */
+  .inner {
+    padding: var(--space-10);
+    font-family: var(--font-text);
+    line-height: 1.45;
   }
 
   h2 {

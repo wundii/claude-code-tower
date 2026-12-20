@@ -4,7 +4,7 @@
   import Button from './Button.svelte';
   import type { BackgroundTask, Entry, Locale } from './bridge';
   import type { Translate } from './i18n';
-  import { MOTION_FAST, pop } from './motion';
+  import MenuPanel from './MenuPanel.svelte';
   import { clockText } from './turnClock';
   import {
     byKind,
@@ -137,11 +137,11 @@
 <div class="background">
   {#if open}
     <div class="backdrop" role="presentation" onclick={() => (open = false)}></div>
-    <div
-      class="list"
+    <MenuPanel
+      class="background-list"
+      from="bottom"
       role="dialog"
       aria-label={t('background.title')}
-      transition:pop={{ duration: MOTION_FAST }}
     >
       {#each groups as group (group.kind)}
         <h3>
@@ -190,7 +190,7 @@
           {/each}
         </ul>
       {/each}
-    </div>
+    </MenuPanel>
   {/if}
 
   <button
@@ -308,22 +308,13 @@
     z-index: 4;
   }
 
-  .list {
+  :global(.background-list) {
     position: absolute;
     right: 0;
     bottom: calc(100% + 8px);
     z-index: 5;
     width: min(760px, calc(100vw - 80px));
     max-height: 360px;
-    padding: var(--space-8) var(--space-10);
-    overflow-y: auto;
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    transform-origin: bottom right;
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
-      var(--shadow-menu);
   }
 
   h3 {

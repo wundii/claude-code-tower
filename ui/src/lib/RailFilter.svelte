@@ -3,7 +3,7 @@
   // rail, with the field and the names of what it finds, which the rail itself has no room for.
   import type { Session } from './bridge';
   import type { Translate } from './i18n';
-  import { MOTION_FAST, pop } from './motion';
+  import MenuPanel from './MenuPanel.svelte';
   import { isFiltering, type FilteredProject } from './projectFilter';
   import { signalOf } from './sessionSignal';
   import SidebarFilterField from './SidebarFilterField.svelte';
@@ -66,11 +66,11 @@
 
   {#if open}
     <div class="backdrop" role="presentation" onclick={close}></div>
-    <div
-      class="panel"
+    <MenuPanel
+      class="rail-filter"
+      from="bottom"
       role="dialog"
       aria-label={t('sidebar.filter.label')}
-      transition:pop={{ duration: MOTION_FAST }}
     >
       <ul>
         {#each found as { project, sessions } (project.path)}
@@ -96,7 +96,7 @@
         {/each}
       </ul>
       <SidebarFilterField bind:query focused {t} onEnter={takeFirst} onLeave={close} />
-    </div>
+    </MenuPanel>
   {/if}
 </div>
 
@@ -143,29 +143,18 @@
     z-index: var(--layer-panel);
   }
 
-  .panel {
+  :global(.rail-filter) {
     position: absolute;
     bottom: 0;
     left: calc(100% + 10px);
     z-index: calc(var(--layer-panel) + 1);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
     width: 300px;
     max-height: min(460px, 70vh);
-    padding: var(--space-8);
-    background: var(--color-surface-raised);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    transform-origin: bottom left;
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent),
-      var(--shadow-menu);
   }
 
   ul {
     min-height: 0;
-    margin: 0;
+    margin: 0 0 var(--space-8);
     padding: 0;
     overflow-y: auto;
     list-style: none;

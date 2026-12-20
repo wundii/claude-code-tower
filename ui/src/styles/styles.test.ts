@@ -82,7 +82,7 @@ describe('the styles of the components', () => {
       /^border(-[a-z]+-[a-z]+)?-radius$/.test(declaration.property),
     );
 
-    expect(corners.length).toBeGreaterThan(200);
+    expect(corners.length).toBeGreaterThan(100);
 
     const strange = corners
       .filter((declaration) =>
@@ -122,7 +122,7 @@ describe('the styles of the components', () => {
       /^(box|text)-shadow$/.test(declaration.property),
     );
 
-    expect(shadows.length).toBeGreaterThan(50);
+    expect(shadows.length).toBeGreaterThan(25);
 
     const strange = shadows
       .filter((declaration) =>
