@@ -321,7 +321,7 @@
       var(--color-brand-secondary-end)
     );
     border-radius: var(--radius-lg);
-    box-shadow: 0 0 18px
+    box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
   }
 
@@ -402,7 +402,7 @@
   .card.needsYou {
     --state: var(--color-signal-needs-you);
 
-    box-shadow: 0 0 18px
+    box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-signal-needs-you) var(--tint-soft), transparent);
   }
 
@@ -431,7 +431,7 @@
     height: 8px;
     background: var(--state);
     border-radius: var(--radius-full);
-    box-shadow: 0 0 10px var(--state);
+    box-shadow: var(--glow-sm) var(--state);
   }
 
   .card.resting .dot,

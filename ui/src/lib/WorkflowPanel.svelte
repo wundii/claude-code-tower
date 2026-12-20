@@ -319,7 +319,7 @@
 
   .status.running {
     color: var(--color-signal-working);
-    text-shadow: 0 0 10px var(--color-signal-working);
+    text-shadow: var(--glow-sm) var(--color-signal-working);
   }
 
   .status.failed {
@@ -471,7 +471,7 @@
   }
 
   .dot.running {
-    box-shadow: 0 0 8px var(--color-signal-working);
+    box-shadow: var(--glow-sm) var(--color-signal-working);
   }
 
   .dashes i.done,

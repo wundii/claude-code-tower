@@ -294,7 +294,7 @@
     background: var(--color-surface-panel);
     border: 2px solid var(--tone);
     border-radius: var(--radius-full);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--tone) var(--tint-strong), transparent);
+    box-shadow: var(--glow-sm) color-mix(in srgb, var(--tone) var(--tint-strong), transparent);
   }
 
   .card {

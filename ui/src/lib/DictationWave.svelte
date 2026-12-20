@@ -144,7 +144,7 @@
     height: 8px;
     background: var(--color-brand-primary);
     border-radius: var(--radius-full);
-    box-shadow: 0 0 10px var(--color-brand-primary);
+    box-shadow: var(--glow-sm) var(--color-brand-primary);
     animation: blink 1.1s ease-in-out infinite;
   }
 
@@ -157,7 +157,7 @@
 
   .recognizing .dot {
     background: var(--color-brand-secondary);
-    box-shadow: 0 0 10px var(--color-brand-secondary);
+    box-shadow: var(--glow-sm) var(--color-brand-secondary);
   }
 
   .status {
@@ -218,7 +218,7 @@
 
   .sending .dot {
     background: var(--color-brand-secondary-end);
-    box-shadow: 0 0 10px var(--color-brand-secondary-end);
+    box-shadow: var(--glow-sm) var(--color-brand-secondary-end);
   }
 
   /* The time to stop the message runs out from left to right. */

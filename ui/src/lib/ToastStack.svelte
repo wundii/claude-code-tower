@@ -84,8 +84,8 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
     box-shadow:
-      0 12px 30px rgb(0 0 0 / 55%),
-      0 0 22px color-mix(in srgb, var(--accent) var(--tint-selected), transparent);
+      var(--shadow-menu),
+      var(--glow-lg) color-mix(in srgb, var(--accent) var(--tint-selected), transparent);
     pointer-events: auto;
   }
 
@@ -96,7 +96,7 @@
     margin-top: var(--space-8);
     border-radius: var(--radius-full);
     background: var(--accent);
-    box-shadow: 0 0 10px var(--accent);
+    box-shadow: var(--glow-sm) var(--accent);
   }
 
   /* Runs out while the toast waits to leave. */

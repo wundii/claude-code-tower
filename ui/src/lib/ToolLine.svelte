@@ -251,7 +251,7 @@
     flex: none;
     margin-left: auto;
     color: var(--state);
-    text-shadow: 0 0 10px var(--state);
+    text-shadow: var(--glow-sm) var(--state);
   }
 
   .progress {

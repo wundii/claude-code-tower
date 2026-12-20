@@ -93,7 +93,7 @@
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
-    box-shadow: 0 0 24px
+    box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
     outline: none;
   }

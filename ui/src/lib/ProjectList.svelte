@@ -521,7 +521,7 @@
       var(--color-brand-secondary-end)
     );
     border-radius: var(--radius-lg);
-    box-shadow: 0 0 18px
+    box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
   }
 
@@ -545,8 +545,9 @@
       color-mix(in srgb, var(--color-brand-primary-end) var(--tint-soft), transparent)
     );
     box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent),
-      0 0 16px color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
+      inset var(--ring)
+        color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent),
+      var(--glow-lg) color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
     transition:
       transform 300ms cubic-bezier(0.3, 0.9, 0.3, 1),
       height 300ms;
@@ -785,7 +786,7 @@
     height: 8px;
     border-radius: var(--radius-full);
     background: var(--state);
-    box-shadow: 0 0 10px var(--state);
+    box-shadow: var(--glow-sm) var(--state);
     transition:
       background 500ms,
       box-shadow 500ms;
@@ -898,7 +899,7 @@
     pointer-events: none;
     background: var(--color-brand-primary);
     border-radius: var(--radius-xs);
-    box-shadow: 0 0 6px var(--color-brand-primary);
+    box-shadow: var(--glow-sm) var(--color-brand-primary);
   }
 
   /* The button of a session's menu stays inside the frame of the session it belongs to. */

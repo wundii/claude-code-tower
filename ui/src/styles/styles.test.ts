@@ -43,6 +43,11 @@ function parts(value: string): string[] {
   return value.match(/(?:[^\s(]+(?:\((?:[^()]|\([^()]*\))*\))?)+/g) ?? [];
 }
 
+/** The layers of a shadow: what commas separate, but not the commas inside brackets. */
+function layers(value: string): string[] {
+  return (value.match(/(?:[^,(]|\((?:[^()]|\([^()]*\))*\))+/g) ?? []).map((layer) => layer.trim());
+}
+
 /** The declarations of a property whose value is none of the allowed ones, as lines to read. */
 function strangers(property: string, allowed: RegExp): string[] {
   return declarations()
@@ -102,6 +107,26 @@ describe('the styles of the components', () => {
     const strange = mixes
       .filter((mix) => !/^var\(--tint-[a-z]+\)$/.test(mix.share ?? ''))
       .map((mix) => `${mix.file}: ${mix.property}: ${mix.value}`);
+
+    expect(strange).toEqual([]);
+  });
+
+  it('take every shadow, glow and ring from the tokens', () => {
+    // A layer is a whole shadow, or a glow or a ring with its colour. What is computed stays
+    // allowed, and so does the edge that marks a line: `inset 3px 0` in a colour.
+    const layer =
+      /^(none|var\(--shadow-[a-z]+\)|(inset )?var\(--(glow|ring)(-[a-z]+)?\) \S.*|inset \dpx 0 \S.*|.*calc\(.*)$/;
+    const shadows = declarations().filter((declaration) =>
+      /^(box|text)-shadow$/.test(declaration.property),
+    );
+
+    expect(shadows.length).toBeGreaterThan(50);
+
+    const strange = shadows
+      .filter((declaration) =>
+        layers(declaration.value).some((part) => !layer.test(part.replace(/\s+/g, ' '))),
+      )
+      .map((declaration) => `${declaration.file}: ${declaration.property}: ${declaration.value}`);
 
     expect(strange).toEqual([]);
   });

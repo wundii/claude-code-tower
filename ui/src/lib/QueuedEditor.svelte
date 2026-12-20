@@ -245,7 +245,7 @@
     background: var(--color-surface-panel);
     border: 1px solid var(--color-brand-secondary);
     border-radius: var(--radius-lg);
-    box-shadow: 0 0 22px
+    box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     /* Room for its glow at the edge it is scrolled to. */
     scroll-margin: 20px;

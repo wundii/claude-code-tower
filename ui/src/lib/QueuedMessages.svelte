@@ -297,7 +297,7 @@
     content: '';
     background: var(--color-brand-primary);
     border-radius: var(--radius-xs);
-    box-shadow: 0 0 6px var(--color-brand-primary);
+    box-shadow: var(--glow-sm) var(--color-brand-primary);
   }
 
   .message.before::before {

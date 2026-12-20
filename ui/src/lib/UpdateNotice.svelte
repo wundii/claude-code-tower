@@ -193,7 +193,7 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
     outline: none;
-    box-shadow: 0 18px 50px rgb(0 0 0 / 55%);
+    box-shadow: var(--shadow-menu);
   }
 
   h2 {

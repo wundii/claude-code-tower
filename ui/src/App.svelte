@@ -1163,7 +1163,8 @@
     background-clip: text;
     filter: blur(0)
       drop-shadow(
-        0 0 10px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
+        var(--glow-sm)
+          color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
       );
     /* Once, when the window opens: the name comes into focus out of a haze, its glow flares up and
        settles, and a streak of light runs across the letters. */
@@ -1187,7 +1188,8 @@
       transform: none;
       filter: blur(0)
         drop-shadow(
-          0 0 24px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
+          var(--glow-lg)
+            color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
         );
     }
 
@@ -1196,7 +1198,8 @@
       transform: none;
       filter: blur(0)
         drop-shadow(
-          0 0 10px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
+          var(--glow-sm)
+            color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
         );
     }
   }
@@ -1372,7 +1375,7 @@
       var(--color-brand-primary)
     );
     background-size: 200% 100%;
-    box-shadow: 0 0 10px
+    box-shadow: var(--glow-sm)
       color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
     animation: drift 45s linear infinite;
   }
@@ -1557,7 +1560,7 @@
     height: 2px;
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border-radius: var(--radius-xs);
-    box-shadow: 0 0 10px var(--color-brand-primary);
+    box-shadow: var(--glow-sm) var(--color-brand-primary);
   }
 
   /* Something new in the conversation while another view is shown. */

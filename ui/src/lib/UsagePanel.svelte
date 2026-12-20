@@ -193,7 +193,7 @@
       var(--color-brand-secondary)
     );
     border-radius: var(--radius-sm);
-    box-shadow: 0 0 8px
+    box-shadow: var(--glow-sm)
       color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-strong), transparent);
     transition: width 600ms ease-out;
     animation: fill 700ms ease-out both;
@@ -201,7 +201,7 @@
 
   .high .fill {
     background: linear-gradient(90deg, var(--color-brand-primary-end), var(--color-brand-primary));
-    box-shadow: 0 0 8px
+    box-shadow: var(--glow-sm)
       color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
   }
 
@@ -236,7 +236,7 @@
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-md);
-    box-shadow: 0 6px 18px rgb(0 0 0 / 50%);
+    box-shadow: var(--shadow-menu);
     opacity: 0;
     transform: translateY(3px);
     transition:

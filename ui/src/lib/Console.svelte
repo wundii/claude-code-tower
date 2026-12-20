@@ -1268,7 +1268,7 @@
     outline: 2px solid var(--color-brand-highlight);
     outline-offset: 4px;
     border-radius: var(--radius-md);
-    box-shadow: 0 0 18px
+    box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-brand-highlight) var(--tint-selected), transparent);
   }
 
@@ -1416,7 +1416,7 @@
     background: color-mix(in srgb, var(--color-surface-raised) var(--tint-strong), transparent);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-full);
-    box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+    box-shadow: var(--shadow-menu);
     cursor: pointer;
   }
 
@@ -1441,7 +1441,7 @@
 
   .card:focus-within {
     border-color: var(--color-brand-secondary-end);
-    box-shadow: 0 0 0 1px
+    box-shadow: var(--ring)
       color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
   }
 
@@ -1565,7 +1565,7 @@
     );
     border: 0;
     border-radius: var(--radius-md);
-    box-shadow: 0 0 14px
+    box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-brand-secondary-end) var(--tint-line), transparent);
     cursor: pointer;
   }

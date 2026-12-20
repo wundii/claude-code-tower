@@ -112,8 +112,7 @@
     background: var(--color-surface-raised);
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
-    box-shadow: 0 -8px 24px
-      color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);
+    box-shadow: var(--shadow-menu);
   }
 
   .menu button {

@@ -121,6 +121,6 @@
   .grip:active span,
   .grip:focus-visible span {
     background: linear-gradient(var(--color-brand-primary), var(--color-brand-primary-end));
-    box-shadow: 0 0 14px var(--color-brand-primary);
+    box-shadow: var(--glow-lg) var(--color-brand-primary);
   }
 </style>

@@ -141,9 +141,8 @@
     border: 0;
     border-radius: var(--radius-lg);
     box-shadow:
-      0 0 0 1.5px var(--color-brand-primary),
-      0 0 18px color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent),
-      inset 0 0 16px color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent);
+      var(--ring) var(--color-brand-primary),
+      var(--glow-lg) color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
     animation: arrive 300ms ease-out both;
   }
 
@@ -220,7 +219,7 @@
   .option.picked,
   .option:has(input:checked) {
     border-color: var(--color-brand-secondary);
-    box-shadow: 0 0 12px
+    box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
   }
 
@@ -294,7 +293,7 @@
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border: 0;
     border-radius: var(--radius-lg);
-    box-shadow: 0 0 20px
+    box-shadow: var(--glow-lg)
       color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
     cursor: pointer;
   }

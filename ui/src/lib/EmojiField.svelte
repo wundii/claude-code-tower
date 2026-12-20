@@ -276,9 +276,10 @@
     border: 1px solid var(--color-surface-line-strong);
     border-radius: var(--radius-lg);
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
-      0 12px 30px color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent),
-      0 0 24px color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
+      var(--ring) color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
+      var(--shadow-menu),
+      var(--glow-lg)
+        color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
   }
 
   .popup.upward {

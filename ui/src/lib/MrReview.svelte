@@ -351,7 +351,7 @@
     height: 2px;
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border-radius: var(--radius-xs);
-    box-shadow: 0 0 10px var(--color-brand-primary);
+    box-shadow: var(--glow-sm) var(--color-brand-primary);
   }
 
   .count {

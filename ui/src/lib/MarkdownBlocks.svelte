@@ -108,7 +108,7 @@
     margin-left: var(--space-4);
     vertical-align: text-bottom;
     background: var(--color-signal-working);
-    box-shadow: 0 0 12px var(--color-signal-working);
+    box-shadow: var(--glow-lg) var(--color-signal-working);
     animation: blink 900ms steps(1) infinite;
   }
 

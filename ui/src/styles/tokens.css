@@ -44,4 +44,15 @@
   --tint-selected: 30%; /* chosen, pressed */
   --tint-line: 45%; /* outlines and lines in a colour */
   --tint-strong: 70%; /* glow, a strong outline, a veil */
+
+  /* Shadows lift a surface off what lies below. They are complete as they are. */
+  --shadow-menu: 0 12px 30px
+    color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent); /* menus, popups, buttons that float */
+  --shadow-dialog: 0 24px 80px
+    color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent); /* dialogs, panels over the window */
+
+  /* Glow and ring show a state. The colour follows: box-shadow: var(--glow-sm) var(--color-…). */
+  --glow-sm: 0 0 8px; /* dots, small states */
+  --glow-lg: 0 0 18px; /* surfaces that need the user */
+  --ring: 0 0 0 1px; /* a fine line in a colour around the outline */
 }

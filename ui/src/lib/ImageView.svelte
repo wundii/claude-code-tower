@@ -357,7 +357,7 @@
 
   .thumb[aria-current='true'] {
     border-color: var(--color-brand-secondary);
-    box-shadow: 0 0 0 1px var(--color-brand-secondary);
+    box-shadow: var(--ring) var(--color-brand-secondary);
   }
 
   .thumb img {

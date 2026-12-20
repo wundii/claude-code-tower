@@ -212,8 +212,7 @@
     padding-left: var(--space-4);
     background: var(--color-surface-panel);
     outline: none;
-    box-shadow: -30px 0 80px
-      color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);
+    box-shadow: var(--shadow-dialog);
   }
 
   header {

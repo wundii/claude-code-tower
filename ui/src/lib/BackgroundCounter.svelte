@@ -321,8 +321,8 @@
     border-radius: var(--radius-lg);
     transform-origin: bottom right;
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
-      0 20px 60px rgb(0 0 0 / 60%);
+      var(--ring) color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
+      var(--shadow-menu);
   }
 
   h3 {
@@ -446,7 +446,7 @@
     height: 8px;
     background: var(--color-signal-working);
     border-radius: var(--radius-full);
-    box-shadow: 0 0 7px var(--color-signal-working);
+    box-shadow: var(--glow-sm) var(--color-signal-working);
     animation: pulse 1.2s ease-in-out infinite;
   }
 
