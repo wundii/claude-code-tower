@@ -70,7 +70,7 @@
             {#if edit.atSeconds != null}
               <span class="time">{timeFormat.format(edit.atSeconds * 1000)}</span>
             {/if}
-            <Button pill onclick={() => onShowCommand(edit.toolId)}>
+            <Button pill tone="info" onclick={() => onShowCommand(edit.toolId)}>
               {t('views.show_command')}
             </Button>
           </div>

@@ -14,12 +14,18 @@
    * - `link`: leads somewhere else instead of doing something; stands within text.
    */
   export type ButtonVariant = 'primary' | 'urgent' | 'default' | 'quiet' | 'danger' | 'link';
+  /**
+   * A colour that says something, for a `default` or a `quiet` button: `info` leads to or tells
+   * of something, `success` is done or approves, `warning` wants a look before it is pressed.
+   */
+  export type ButtonTone = 'info' | 'success' | 'warning';
   /** 24, 28 and 36 pixels high: dense bars and rows, the usual case, the foot of a dialog. */
   export type ButtonSize = 'sm' | 'md' | 'lg';
 
   interface Props extends Omit<HTMLButtonAttributes, 'children'> {
     variant?: ButtonVariant;
     size?: ButtonSize;
+    tone?: ButtonTone;
     /** Round at the ends: one choice out of several in a row, a filter. */
     pill?: boolean;
     /** Only an icon, as wide as high. It needs a `label`. */
@@ -38,6 +44,7 @@
   let {
     variant = 'default',
     size = 'md',
+    tone,
     pill = false,
     icon = false,
     pressed,
@@ -52,7 +59,7 @@
 
 <button
   type="button"
-  class={['button', variant, size, { pill, icon }, place]}
+  class={['button', variant, size, tone && `tone ${tone}`, { pill, icon }, place]}
   aria-pressed={pressed}
   aria-label={label}
   title={label}
@@ -203,7 +210,39 @@
     text-underline-offset: 3px;
   }
 
-  /* On, for a button that stays on: the same in every kind. */
+  /* Tones: the colour of the text, and of the outline where there is one. */
+  .info {
+    --tone: var(--color-brand-secondary-end);
+  }
+
+  .success {
+    --tone: var(--color-feedback-success);
+  }
+
+  .warning {
+    --tone: var(--color-signal-your-turn);
+  }
+
+  .tone,
+  .tone:hover:not(:disabled) {
+    color: var(--tone);
+  }
+
+  .default.tone {
+    border-color: color-mix(in srgb, var(--tone) var(--tint-line), transparent);
+  }
+
+  .default.tone:hover:not(:disabled) {
+    border-color: var(--tone);
+  }
+
+  .quiet.tone:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
+  }
+
+  /* On, for a button that stays on, and open, for one whose popup is open: the same in every
+     kind. */
+  .button[aria-haspopup][aria-expanded='true'],
   .button[aria-pressed='true'] {
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);

@@ -573,6 +573,7 @@
           class="branch"
           pill
           size="sm"
+          tone="info"
           title={t('git_log.open', { name: selectedProject.name })}
           aria-label={t('git_log.open', { name: selectedProject.name })}
           pressed={gitLog.project?.path === selectedProject.path}
@@ -593,6 +594,7 @@
           <Button
             class="distance"
             variant="quiet"
+            tone="info"
             title={label}
             aria-label={label}
             disabled={busy}
@@ -613,6 +615,7 @@
           <Button
             class="distance"
             variant="quiet"
+            tone="warning"
             title={label}
             aria-label={label}
             disabled={busy}

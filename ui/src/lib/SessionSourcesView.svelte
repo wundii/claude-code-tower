@@ -325,7 +325,7 @@
             <span class="what" title={nameOf(selected)}><strong>{nameOf(selected)}</strong></span>
             <span class="spacer"></span>
             {#if toolId}
-              <Button pill onclick={() => onShowCommand(toolId)}>
+              <Button pill tone="info" onclick={() => onShowCommand(toolId)}>
                 {t('views.show_command')}
               </Button>
             {/if}

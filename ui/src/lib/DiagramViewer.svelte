@@ -134,6 +134,7 @@
       <Button
         variant="quiet"
         icon
+        tone={actions.copied ? 'success' : undefined}
         label={actions.copied ? t('diagram.copied') : t('diagram.copy')}
         onclick={() => void actions.copy()}
       >

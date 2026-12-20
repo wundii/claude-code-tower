@@ -268,7 +268,9 @@
             disabled={file.page <= 1}
             onclick={() => goTo(file.page - 1)}
           >
-            ‹
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+              <path d="M8.5 3l-4 4 4 4" stroke="currentColor" stroke-width="1.6" />
+            </svg>
           </Button>
           <span>{t('pdf.place', { number: `${file.page}`, count: `${sizes.length}` })}</span>
           <Button
@@ -279,7 +281,9 @@
             disabled={file.page >= sizes.length}
             onclick={() => goTo(file.page + 1)}
           >
-            ›
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+              <path d="M5.5 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" />
+            </svg>
           </Button>
         </div>
       </div>

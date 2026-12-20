@@ -161,6 +161,7 @@
         variant="quiet"
         size="sm"
         icon
+        tone={copied ? 'success' : undefined}
         label={copied ? t('console.code.copied') : t('console.code.copy')}
         onclick={() => void copy()}
       >

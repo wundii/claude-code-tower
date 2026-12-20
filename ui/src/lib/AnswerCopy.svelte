@@ -43,6 +43,7 @@
   variant="quiet"
   size="sm"
   icon
+  tone={copied ? 'success' : undefined}
   {label}
   {title}
   onclick={() => void copy()}

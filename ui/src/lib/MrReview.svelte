@@ -91,7 +91,7 @@
           {t('mr.unapprove')}
         </Button>
       {:else}
-        <Button onclick={() => (approving = true)}>
+        <Button tone="success" onclick={() => (approving = true)}>
           {t('mr.approve_open')}
         </Button>
       {/if}

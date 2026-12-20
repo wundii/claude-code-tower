@@ -117,7 +117,11 @@
           <p class="how">{t(`footer.update_install.${install.kind}` as TextKey)}</p>
           <div class="command">
             <code>{install.command}</code>
-            <Button size="sm" onclick={() => void copy(install.command)}>
+            <Button
+              size="sm"
+              tone={copied ? 'success' : undefined}
+              onclick={() => void copy(install.command)}
+            >
               {copied ? t('console.code.copied') : t('console.code.copy')}
             </Button>
           </div>

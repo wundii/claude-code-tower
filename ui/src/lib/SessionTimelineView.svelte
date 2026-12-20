@@ -246,11 +246,11 @@
             {/if}
             <span class="spacer"></span>
             {#if pickedFile}
-              <Button pill onclick={() => onShowFile(pickedFile.path)}>
+              <Button pill tone="info" onclick={() => onShowFile(pickedFile.path)}>
                 {t('views.show_in_files')}
               </Button>
             {/if}
-            <Button pill onclick={() => onShowCommand(picked.event.toolId)}>
+            <Button pill tone="info" onclick={() => onShowCommand(picked.event.toolId)}>
               {t('views.show_command')}
             </Button>
           </div>

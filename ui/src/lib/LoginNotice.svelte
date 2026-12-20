@@ -24,7 +24,7 @@
   <p>{t('console.notice.login_needed')}</p>
   <div class="command">
     <code>{command}</code>
-    <Button onclick={() => void copy()}>
+    <Button tone={copied ? 'success' : undefined} onclick={() => void copy()}>
       {copied ? t('console.code.copied') : t('console.code.copy')}
     </Button>
   </div>

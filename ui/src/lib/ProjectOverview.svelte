@@ -78,6 +78,7 @@
       <Button
         pill
         size="sm"
+        tone="info"
         title={t('git_log.open', { name: project.name })}
         aria-label={t('git_log.open', { name: project.name })}
         onclick={onGitLog}

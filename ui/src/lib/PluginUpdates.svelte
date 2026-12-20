@@ -88,7 +88,10 @@
           {#if state.kind === 'available'}
             <div class="command">
               <code>{state.command}</code>
-              <Button onclick={() => void copy(plugin.id, state.command)}>
+              <Button
+                tone={copiedId === plugin.id ? 'success' : undefined}
+                onclick={() => void copy(plugin.id, state.command)}
+              >
                 {copiedId === plugin.id ? t('console.code.copied') : t('console.code.copy')}
               </Button>
             </div>

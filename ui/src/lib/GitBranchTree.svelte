@@ -226,7 +226,9 @@
           disabled={!canPull(ref)}
           onclick={() => pull(ref)}
         >
-          ↓
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+            <path d="M7 2.5v9M3.5 8L7 11.5 10.5 8" stroke="currentColor" stroke-width="1.6" />
+          </svg>
         </Button>
       {/if}
       {#if ref.kind === 'local' && hasToPush(ref)}
@@ -238,7 +240,9 @@
           disabled={!canPush(ref)}
           onclick={() => push(ref)}
         >
-          ↑
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+            <path d="M7 11.5v-9M3.5 6L7 2.5 10.5 6" stroke="currentColor" stroke-width="1.6" />
+          </svg>
         </Button>
       {/if}
     </span>

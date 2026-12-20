@@ -95,7 +95,7 @@
       <p>{t('dictation.setup.install')}</p>
       <div class="command">
         <code>{command}</code>
-        <Button onclick={() => void copy(command)}>
+        <Button tone={copied ? 'success' : undefined} onclick={() => void copy(command)}>
           {copied ? t('console.code.copied') : t('console.code.copy')}
         </Button>
       </div>

@@ -63,6 +63,7 @@
     <Button
       pill
       size="sm"
+      tone={details.model ? 'info' : undefined}
       aria-label={t('console.details.model_menu')}
       title={details.model ?? t('console.details.model_menu')}
       onclick={() => onCommand('/model')}
@@ -120,6 +121,7 @@
       <Button
         pill
         size="sm"
+        tone="warning"
         aria-label={t('console.details.compact_label')}
         title={t('console.details.compact_label')}
         onclick={() => onCommand('/compact')}

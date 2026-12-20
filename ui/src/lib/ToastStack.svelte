@@ -44,7 +44,9 @@
         label={t('toast.dismiss')}
         onclick={() => toasts.dismiss(toast.id)}
       >
-        ×
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+          <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" />
+        </svg>
       </Button>
 
       {#if !toast.stays}
