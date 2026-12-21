@@ -711,6 +711,25 @@ test('the pictures Claude read and changed in the conversation', async ({ page }
   await expect(page.getByText('200 × 200 px')).toBeVisible();
 });
 
+test('a picture of a group in the conversation leafs through the group or the folder', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Zeig mir die Bilder');
+  await field.press('Enter');
+  await page.locator('.strip').scrollIntoViewIfNeeded();
+
+  await page.locator('.strip button').first().click();
+  const group = page.locator('.within').getByRole('button', { name: /^Unterhaltung/ });
+  await expect(group).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveScreenshot('picture-group.png');
+
+  await page.getByRole('button', { name: /^Bilder im Ordner/ }).click();
+  await expect(group).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('switching the files of Bash commands keeps the place in the conversation', async ({
   page,
 }) => {

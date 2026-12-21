@@ -133,13 +133,7 @@
     {/if}
   </header>
 
-  <FileContent
-    {file}
-    {locale}
-    {t}
-    {search}
-    onShow={(shown) => void file.open(shown, file.projectPath)}
-  />
+  <FileContent {file} {locale} {t} {search} onShow={(shown) => void file.leafTo(shown)} />
 </section>
 
 <style>

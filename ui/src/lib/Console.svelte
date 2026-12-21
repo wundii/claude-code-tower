@@ -926,7 +926,10 @@
                       calls={shown}
                       {pictures}
                       {t}
-                      onOpen={(path) => onOpenFile(path)}
+                      onOpen={(path) =>
+                        onOpenFile(path, null, undefined, {
+                          group: shown.map((call) => call.path),
+                        })}
                     />
                   {/if}
                   {#if pdf}

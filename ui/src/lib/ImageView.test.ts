@@ -100,4 +100,57 @@ describe('a picture in the viewer', () => {
     await fireEvent.keyDown(window, { key: 'ArrowRight' });
     await waitFor(() => expect(screen.getByRole('heading', { name: 'zeichen.svg' })).toBeTruthy());
   });
+
+  it('has no choice between group and folder when opened on its own', async () => {
+    await show();
+
+    expect(screen.queryByRole('button', { name: new RegExp(t('views.conversation')) })).toBeNull();
+  });
+});
+
+describe('a picture opened from a group of the conversation', () => {
+  const GROUP = [`${ASSETS}/ablauf.svg`, `${ASSETS}/zeichen.svg`];
+
+  async function showGrouped() {
+    const file = new FileViewState(bridge);
+    await file.open(`${ASSETS}/zeichen.svg`, null, null, { group: GROUP });
+    render(FileViewer, { props: { file, locale: shell.locale, t } });
+
+    return file;
+  }
+
+  const choice = (text: string) => screen.getByRole('button', { name: new RegExp(text) });
+
+  it('shows the group first and leafs through it with the arrow keys', async () => {
+    const file = await showGrouped();
+
+    expect(choice(t('views.conversation')).getAttribute('aria-pressed')).toBe('true');
+    expect(choice(t('views.conversation')).textContent).toContain('2');
+    expect(
+      strip()
+        .getAllByRole('button')
+        .map((thumb) => thumb.getAttribute('title')),
+    ).toEqual(['ablauf.svg', 'zeichen.svg']);
+
+    // The picture between them in the folder is passed over.
+    await fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    await waitFor(() => expect(file.path).toBe(`${ASSETS}/ablauf.svg`));
+    expect(file.group).toEqual(GROUP);
+  });
+
+  it('shows the folder on demand and comes back to the group', async () => {
+    const file = await showGrouped();
+
+    await fireEvent.click(choice(t('file.image.strip')));
+    expect(choice(t('file.image.strip')).getAttribute('aria-pressed')).toBe('true');
+    expect(strip().getAllByRole('button')).toHaveLength(3);
+
+    await fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    await waitFor(() => expect(file.path).toBe(`${ASSETS}/skizze.svg`));
+
+    // From a picture outside of the group, the group starts at its first one.
+    await fireEvent.click(choice(t('views.conversation')));
+    await waitFor(() => expect(file.path).toBe(`${ASSETS}/ablauf.svg`));
+    expect(strip().getAllByRole('button')).toHaveLength(2);
+  });
 });

@@ -126,6 +126,7 @@
       {locale}
       {t}
       {onShow}
+      group={file.group}
       loadThumb={(shown) => file.loadPicture(shown)}
     />
   {:else if view?.kind === 'pdf'}

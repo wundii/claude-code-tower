@@ -33,6 +33,11 @@ export interface JumpPlace {
 export interface OpenOptions {
   /** Called when the user goes back from the file with "Zurück" or Escape. */
   onBack?: () => void;
+  /**
+   * The pictures that stand together in the conversation, this one among them, by their whole
+   * paths. The viewer then leafs through them or through the folder.
+   */
+  group?: string[];
 }
 
 export class FileViewState {
@@ -56,6 +61,8 @@ export class FileViewState {
   backs = $state.raw<JumpPlace[]>([]);
   /** The places gone back from, to go forward to again. */
   forwards = $state.raw<JumpPlace[]>([]);
+  /** The pictures the shown one stands together with in the conversation, or none. */
+  group = $state.raw<string[]>([]);
   /** The colours of the names from a language server, for the text shown (spec 0035). */
   tokens = $state.raw<CodeToken[] | null>(null);
 
@@ -90,7 +97,16 @@ export class FileViewState {
     options: OpenOptions = {},
   ): Promise<void> {
     this.#onBack = options.onBack ?? null;
+    this.group = options.group ?? [];
     await this.#show(path, projectPath, place, { origins: [], page: 1, picked: null });
+  }
+
+  /**
+   * Leafs on to another picture, of the folder or of the group. Where the viewer came from
+   * stays as it is: the group, and what "Zurück" leads back to.
+   */
+  async leafTo(path: string): Promise<void> {
+    await this.#show(path, this.projectPath, null, { origins: [], page: 1, picked: null });
   }
 
   /** Goes to another place of the file, which is read only if it is not shown already. */

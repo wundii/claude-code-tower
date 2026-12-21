@@ -17,6 +17,7 @@
     t,
     onShow,
     loadThumb,
+    group = [],
   }: {
     picture: Picture;
     locale: Locale;
@@ -25,6 +26,11 @@
     onShow: (path: string) => void;
     /** A picture of the folder as a URL to draw, or `null` if it cannot be shown. */
     loadThumb: (path: string) => Promise<string | null>;
+    /**
+     * The pictures this one stands together with in the conversation, by their whole paths.
+     * With more than one the strip shows either them or the folder.
+     */
+    group?: string[];
   } = $props();
 
   const zoom = new ImageZoomState();
@@ -102,11 +108,31 @@
       : `${size} · ${picture.format}`,
   );
 
-  const position = $derived(picture.siblings.indexOf(picture.path));
+  /** Opened from a group of the conversation: the strip can show it instead of the folder. */
+  const grouped = $derived(group.length > 1);
+  /** What the strip shows and the arrows leaf through. A group counts first. */
+  let within = $state<'group' | 'folder'>('group');
+  // Opened anew from the conversation, the strip starts with the group again.
+  $effect(() => {
+    void group;
+    within = 'group';
+  });
+  // A picture of the folder that is not in the group can only be leafed from the folder.
+  const inGroup = $derived(grouped && within === 'group' && group.includes(picture.path));
+  const leafed = $derived(inGroup ? group : picture.siblings);
+
+  const position = $derived(leafed.indexOf(picture.path));
 
   function step(by: -1 | 1) {
-    const next = picture.siblings[position + by];
+    const next = leafed[position + by];
     if (position >= 0 && next !== undefined) onShow(next);
+  }
+
+  /** Back to the group: from a picture outside of it, to the first one of the group. */
+  function showGroup() {
+    within = 'group';
+    const first = group[0];
+    if (!group.includes(picture.path) && first !== undefined) onShow(first);
   }
 
   function nameOf(path: string): string {
@@ -200,9 +226,27 @@
     />
   </div>
 
-  {#if picture.siblings.length > 1}
-    <ul class="strip" aria-label={t('file.image.strip')}>
-      {#each picture.siblings as sibling (sibling)}
+  {#if grouped}
+    <div class="within">
+      <FilterRail>
+        <Button filter size="sm" pressed={inGroup} count={group.length} onclick={showGroup}>
+          {t('views.conversation')}
+        </Button>
+        <Button
+          filter
+          size="sm"
+          pressed={!inGroup}
+          count={picture.siblings.length}
+          onclick={() => (within = 'folder')}
+        >
+          {t('file.image.strip')}
+        </Button>
+      </FilterRail>
+    </div>
+  {/if}
+  {#if leafed.length > 1}
+    <ul class="strip" class:below={grouped} aria-label={t('file.image.strip')}>
+      {#each leafed as sibling (sibling)}
         {@const shown = sibling === picture.path}
         <li>
           {#if shown}
@@ -309,6 +353,18 @@
     overflow-x: auto;
     list-style: none;
     border-top: 1px solid var(--color-surface-line);
+  }
+
+  /* The choice between the group of the conversation and the folder, above the strip. */
+  .within {
+    flex: none;
+    display: flex;
+    padding: var(--space-8) var(--space-8) 0;
+    border-top: 1px solid var(--color-surface-line);
+  }
+
+  .strip.below {
+    border-top: 0;
   }
 
   .thumb {
