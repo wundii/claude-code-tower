@@ -121,6 +121,7 @@
   label={t('console.history.open')}
   aria-haspopup="dialog"
   aria-expanded={open}
+  data-opens="up"
   onclick={() => (open ? close() : show())}
 >
   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -135,6 +136,7 @@
   <MenuPanel
     class="input-history-popup"
     from="bottom"
+    roomy
     role="dialog"
     tabindex={-1}
     aria-label={t('console.history.title')}
@@ -215,12 +217,13 @@
     max-width: 720px;
   }
 
+  /* In one line with the text of the rows. */
   :global(.input-history-popup .search) {
-    margin-top: var(--space-6);
+    margin: 0 var(--space-10);
   }
 
   .title {
-    padding: var(--space-6) var(--space-10);
+    padding: 0 var(--space-10);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     letter-spacing: 0.08em;
@@ -230,7 +233,7 @@
 
   .empty {
     margin: 0;
-    padding: var(--space-6) var(--space-10);
+    padding: 0 var(--space-10);
     color: var(--color-text-muted);
   }
 

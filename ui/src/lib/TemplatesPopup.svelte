@@ -123,6 +123,7 @@
   label={t('console.templates.open')}
   aria-haspopup="dialog"
   aria-expanded={open}
+  data-opens="up"
   onclick={() => (open ? close() : show())}
 >
   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -136,6 +137,7 @@
   <MenuPanel
     class="templates-popup"
     from="bottom"
+    roomy
     role="dialog"
     tabindex={-1}
     aria-label={t('console.templates.open')}
@@ -256,7 +258,7 @@
   }
 
   .title {
-    padding: var(--space-6) var(--space-10);
+    padding: 0 var(--space-10);
     font-size: var(--font-size-md);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
@@ -265,7 +267,7 @@
   .empty,
   .error {
     margin: 0;
-    padding: var(--space-6) var(--space-10);
+    padding: 0 var(--space-10);
     font-size: var(--font-size-md);
     color: var(--color-text-muted);
   }
@@ -291,6 +293,11 @@
     flex: none;
     gap: var(--space-6);
     align-items: center;
+    padding-right: var(--space-6);
+  }
+
+  li + li {
+    margin-top: var(--space-2);
   }
 
   /* The row leaves room for the buttons next to it. */
@@ -300,10 +307,12 @@
     min-width: 0;
   }
 
+  /* In one line with the text of the rows. */
   .new {
     display: flex;
     gap: var(--space-8);
     align-items: center;
+    margin: var(--space-4) var(--space-10) 0;
   }
 
   :global(.templates-popup .name-field) {

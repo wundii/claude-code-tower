@@ -140,6 +140,7 @@
     <MenuPanel
       class="background-list"
       from="bottom"
+      align="end"
       role="dialog"
       aria-label={t('background.title')}
     >
@@ -245,11 +246,18 @@
   }
 
   .counts:hover,
-  .counts:focus-visible,
-  .counts[aria-expanded='true'] {
+  .counts:focus-visible {
     background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
     border-color: var(--color-brand-secondary);
     outline: none;
+  }
+
+  /* Open: the counter takes the ground of the list and hangs below the line of the list. */
+  .counts[aria-expanded='true'] {
+    background: var(--color-surface-raised);
+    border-color: var(--color-surface-line-strong);
+    border-top-color: var(--color-brand-primary);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
 
   .title {
@@ -311,7 +319,8 @@
   :global(.background-list) {
     position: absolute;
     right: 0;
-    bottom: calc(100% + 8px);
+    /* Without a gap: the line of the counter is the line of the list. */
+    bottom: calc(100% - 1px);
     z-index: 5;
     width: min(760px, calc(100vw - 80px));
     max-height: 360px;

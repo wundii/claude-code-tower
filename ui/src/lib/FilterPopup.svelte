@@ -65,6 +65,7 @@
     <div class="backdrop" role="presentation" onclick={close}></div>
     <MenuPanel
       class="popup"
+      roomy
       role="dialog"
       tabindex={-1}
       aria-label={label}
@@ -90,7 +91,8 @@
 
   .anchor :global(.popup) {
     position: absolute;
-    top: 30px;
+    /* Without a gap: the line below the word is the line of the menu. */
+    top: calc(100% - 2px);
     left: 0;
     z-index: 5;
     width: 290px;

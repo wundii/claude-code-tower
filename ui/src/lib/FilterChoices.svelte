@@ -55,7 +55,8 @@
   .find {
     flex: none;
     display: flex;
-    margin-bottom: var(--space-6);
+    /* In one line with the boxes of the rows. */
+    margin: 0 var(--space-6);
   }
 
   .find :global(.field) {

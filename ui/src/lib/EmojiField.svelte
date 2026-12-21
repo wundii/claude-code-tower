@@ -148,6 +148,7 @@
     label={t('emoji.pick')}
     aria-haspopup="dialog"
     aria-expanded={picking}
+    data-opens={upward ? 'up' : undefined}
     onclick={() => void openPicker()}
   >
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
@@ -193,6 +194,7 @@
     <MenuPanel
       class={['picker', { upward }]}
       from={upward ? 'bottom' : 'top'}
+      align="end"
       role="dialog"
       tabindex={-1}
       aria-label={t('emoji.pick')}
@@ -285,9 +287,10 @@
     max-height: 264px;
   }
 
+  /* Without a gap, flush with the button that opens it: its line is the line of the picker. */
   .field :global(.picker) {
-    top: 34px;
-    right: 0;
+    top: 27px;
+    right: 5px;
     width: 300px;
   }
 

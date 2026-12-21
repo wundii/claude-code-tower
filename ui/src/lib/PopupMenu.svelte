@@ -131,6 +131,7 @@
     ></div>
     <MenuPanel
       class="menu {side}"
+      align={side === 'right' ? 'end' : 'start'}
       role="menu"
       aria-label={label}
       bind:element={menu}
@@ -192,8 +193,13 @@
     background: var(--color-surface-hover);
   }
 
+  /* Open: the button takes the ground of the menu and stands on the line the menu hangs from. */
   .more.open {
-    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-selected), transparent);
+    color: var(--color-text-strong);
+    background:
+      linear-gradient(var(--color-brand-primary) 0 0) bottom / 100% 2px no-repeat,
+      var(--color-surface-raised);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
 
   .backdrop {
@@ -204,7 +210,8 @@
 
   .anchor :global(.menu) {
     position: absolute;
-    top: 30px;
+    /* Without a gap: the line of the button is the line of the menu. */
+    top: calc(100% - 2px);
     z-index: 4;
     min-width: 190px;
   }

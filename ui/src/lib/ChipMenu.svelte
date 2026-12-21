@@ -45,6 +45,7 @@
     aria-label={label}
     aria-haspopup="menu"
     aria-expanded={open}
+    data-opens="up"
     onclick={() => (open = !open)}
   >
     {@render children()}
@@ -82,7 +83,8 @@
 
   .chip-menu :global(.menu) {
     position: absolute;
-    bottom: calc(100% + 6px);
+    /* Without a gap: the line of the button is the line of the menu. */
+    bottom: calc(100% - 2px);
     left: 0;
     z-index: 5;
     min-width: 120px;

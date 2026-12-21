@@ -94,6 +94,7 @@
   <button
     class="value"
     class:open
+    class:up={opens === 'up'}
     type="button"
     aria-label={`${label}: ${chosen}`}
     aria-haspopup="listbox"
@@ -112,6 +113,7 @@
     <div class="backdrop" role="presentation" onclick={close}></div>
     <MenuPanel
       class="list {opens}"
+      align="end"
       from={opens === 'up' ? 'bottom' : 'top'}
       role="listbox"
       tabindex={-1}
@@ -164,9 +166,22 @@
     border-radius: var(--radius-lg);
   }
 
-  .value:hover,
-  .value.open {
+  .value:hover {
     border-color: var(--color-brand-secondary);
+  }
+
+  /* Open: the field takes the ground of the list and stands on the line the list hangs from. */
+  .value.open {
+    background: var(--color-surface-raised);
+    border-color: var(--color-surface-line-strong);
+    border-bottom-color: var(--color-brand-primary);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .value.open.up {
+    border-top-color: var(--color-brand-primary);
+    border-bottom-color: var(--color-surface-line-strong);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
 
   .value span {
@@ -195,10 +210,10 @@
   }
 
   .anchor :global(.list.down) {
-    top: calc(100% + 4px);
+    top: calc(100% - 1px);
   }
 
   .anchor :global(.list.up) {
-    bottom: calc(100% + 4px);
+    bottom: calc(100% - 1px);
   }
 </style>

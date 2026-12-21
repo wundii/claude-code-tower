@@ -260,19 +260,34 @@
     background: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
   }
 
-  /* On, for a button that stays on, and open, for one whose popup is open: the same in every
-     kind. */
-  .button[aria-haspopup][aria-expanded='true'],
+  /* On, for a button that stays on: the same in every kind. */
   .button[aria-pressed='true'] {
     color: var(--color-text-strong);
     background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent);
     border-color: var(--color-brand-secondary);
   }
 
-  .soft[aria-haspopup][aria-expanded='true'],
   .soft[aria-pressed='true'] {
     border-color: transparent;
     border-bottom-color: var(--color-brand-secondary);
+  }
+
+  /* Open, for a button whose menu is open: it takes the ground of the menu and stands on the
+     line the menu hangs from. `data-opens="up"` for a menu that opens above the button. */
+  .button[aria-haspopup][aria-expanded='true'] {
+    color: var(--color-text-strong);
+    background:
+      linear-gradient(var(--color-brand-primary) 0 0) bottom / 100% 2px no-repeat,
+      var(--color-surface-raised);
+    border-color: transparent;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .button[aria-haspopup][aria-expanded='true'][data-opens='up'] {
+    background:
+      linear-gradient(var(--color-brand-primary) 0 0) top / 100% 2px no-repeat,
+      var(--color-surface-raised);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
   }
 
   /* A filter: no box, only the word. What is on or open is bright and has the line of the
@@ -296,6 +311,7 @@
   }
 
   .filter[aria-haspopup][aria-expanded='true'],
+  .filter[aria-haspopup][aria-expanded='true'][data-opens='up'],
   .filter[aria-pressed='true'],
   .filter[aria-pressed='true']:hover:not(:disabled) {
     color: var(--color-text-strong);
