@@ -62,7 +62,7 @@
     position: relative;
     display: flex;
     flex: none;
-    border-bottom: 1px solid var(--color-surface-line-strong);
+    border-bottom: 1px solid transparent;
   }
 
   /* The words have no line of their own here: the rail has the one line. */

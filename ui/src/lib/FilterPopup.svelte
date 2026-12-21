@@ -22,7 +22,12 @@
     children: Snippet<[close: () => void]>;
   } = $props();
 
+  /** How wide the panel is: it is flush with the right edge of the word where it would not fit. */
+  const WIDTH = 290;
+
   let open = $state(false);
+  /** The panel ends where the word ends, because it would leave the window to the right. */
+  let atEnd = $state(false);
   let button = $state<HTMLButtonElement>();
   let panel = $state<HTMLDivElement>();
 
@@ -37,7 +42,11 @@
 
   function toggle() {
     open = !open;
-    if (open) onOpen?.();
+    if (!open) return;
+
+    const left = button?.getBoundingClientRect().left ?? 0;
+    atEnd = left + WIDTH > document.documentElement.clientWidth;
+    onOpen?.();
   }
 
   function onKeydown(event: KeyboardEvent) {
@@ -68,7 +77,9 @@
   {#if open}
     <div class="backdrop" role="presentation" onclick={close}></div>
     <MenuPanel
-      class="popup"
+      class={['popup', { end: atEnd }]}
+      align={atEnd ? 'end' : 'start'}
+      style="width: {WIDTH}px"
       roomy
       role="dialog"
       tabindex={-1}
@@ -93,6 +104,11 @@
     z-index: 4;
   }
 
+  .anchor :global(.popup.end) {
+    right: 0;
+    left: auto;
+  }
+
   /* Something is chosen: the word is bright and says how many. The line below it shows only
      while the menu is open and hangs from it. */
   .anchor :global(.set) {
@@ -112,7 +128,6 @@
     top: calc(100% - 2px);
     left: 0;
     z-index: 5;
-    width: 290px;
     max-height: 340px;
   }
 </style>
