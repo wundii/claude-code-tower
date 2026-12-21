@@ -1140,7 +1140,8 @@ const tauriBridge: Bridge = {
   },
 };
 
-function insideTauri(): boolean {
+/** Whether this is Tower's own window, with the core behind it. */
+export function insideTauri(): boolean {
   return '__TAURI_INTERNALS__' in window;
 }
 

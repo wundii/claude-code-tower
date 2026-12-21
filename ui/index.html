@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tower</title>
+    <!-- The ground of the window before the theme is there, so it never shows white: the
+         darkest surface of the default theme (start.test.ts keeps the two alike). -->
+    <style>
+      html {
+        background: #0e0717;
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>

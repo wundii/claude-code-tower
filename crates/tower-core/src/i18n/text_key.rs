@@ -243,6 +243,24 @@ pub enum TextKey {
     /// Things worth knowing, one of them under the board, divided by `|`.
     #[serde(rename = "console.fresh.facts")]
     ConsoleFreshFacts,
+    /// The board of the start: what is being read, in capitals like the board of an airport.
+    #[serde(rename = "start.projects")]
+    StartProjects,
+    #[serde(rename = "start.sessions")]
+    StartSessions,
+    #[serde(rename = "start.limits")]
+    StartLimits,
+    #[serde(rename = "start.conflicts")]
+    StartConflicts,
+    #[serde(rename = "start.favorites")]
+    StartFavorites,
+    #[serde(rename = "start.loading")]
+    StartLoading,
+    #[serde(rename = "start.ready")]
+    StartReady,
+    /// Stands at the head of the board once everything is read.
+    #[serde(rename = "start.cleared")]
+    StartCleared,
     /// Takes `{count}`.
     #[serde(rename = "console.code.more_lines")]
     ConsoleCodeMoreLines,
@@ -2441,7 +2459,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1089] = [
+    pub const ALL: [TextKey; 1097] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2547,6 +2565,14 @@ impl TextKey {
         TextKey::ConsoleFreshDeparted,
         TextKey::ConsoleFreshGoals,
         TextKey::ConsoleFreshFacts,
+        TextKey::StartProjects,
+        TextKey::StartSessions,
+        TextKey::StartLimits,
+        TextKey::StartConflicts,
+        TextKey::StartFavorites,
+        TextKey::StartLoading,
+        TextKey::StartReady,
+        TextKey::StartCleared,
         TextKey::ConsoleCodeMoreLines,
         TextKey::ConsoleCodeShowAll,
         TextKey::ConsoleCodeFewerLines,
@@ -3644,6 +3670,14 @@ impl TextKey {
             TextKey::ConsoleFreshDeparted => "console.fresh.departed",
             TextKey::ConsoleFreshGoals => "console.fresh.goals",
             TextKey::ConsoleFreshFacts => "console.fresh.facts",
+            TextKey::StartProjects => "start.projects",
+            TextKey::StartSessions => "start.sessions",
+            TextKey::StartLimits => "start.limits",
+            TextKey::StartConflicts => "start.conflicts",
+            TextKey::StartFavorites => "start.favorites",
+            TextKey::StartLoading => "start.loading",
+            TextKey::StartReady => "start.ready",
+            TextKey::StartCleared => "start.cleared",
             TextKey::ConsoleCodeMoreLines => "console.code.more_lines",
             TextKey::ConsoleCodeShowAll => "console.code.show_all",
             TextKey::ConsoleCodeFewerLines => "console.code.fewer_lines",

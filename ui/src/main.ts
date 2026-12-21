@@ -1,54 +1,13 @@
-import { mount } from 'svelte';
-import App from './App.svelte';
-import { AccountsState } from './lib/accounts.svelte';
-import { createBridge, type DictationError } from './lib/bridge';
-import { DictationState, dictationErrorText } from './lib/dictation.svelte';
-import { DictationKeyState } from './lib/dictationKey.svelte';
-import { DictationSendingState } from './lib/dictationSending.svelte';
-import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svelte';
-import { favoriteErrorText, FavoritesState } from './lib/favorites.svelte';
-import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
-import { FileConflictsState } from './lib/fileConflicts.svelte';
-import { FileViewState, pdfErrorText, type PdfNews } from './lib/fileView.svelte';
-import { GitLogState } from './lib/gitLog.svelte';
-import { BranchFavoritesState } from './lib/branchFavorites.svelte';
-import { GitRemoteState } from './lib/gitRemote.svelte';
-import { GitLogWidths } from './lib/gitLogWidths.svelte';
-import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
-import { SessionSearchState } from './lib/sessionSearch.svelte';
+// The first thing the window runs. It is small on purpose: it brings the colours, the texts and
+// the board of the start, so something stands in the window at once. The window itself with
+// all its code (app.ts) is loaded behind the board.
+
+import { mount, unmount } from 'svelte';
+import { createBridge, insideTauri } from './lib/bridge';
 import { createTranslate } from './lib/i18n';
-import { keptIn } from './lib/kept';
-import { LanguageServersState } from './lib/languageServers.svelte';
-import { ForgeLoginsState } from './lib/forgeLogins.svelte';
-import { approveFailuresText, forgeErrorText } from './lib/forgeErrors';
-import { mergeRequestNewsText } from './lib/mrNews';
-import { MergeRequestsState } from './lib/mergeRequests.svelte';
-import { LinkSetupState } from './lib/linkSetup.svelte';
-import { SettingsState } from './lib/settings.svelte';
-import { setLinkOpener, setPageOpener, watchLinkKey } from './lib/links';
-import { MemoryState } from './lib/memory.svelte';
-import { NewSessionState } from './lib/newSession.svelte';
-import { projectErrorText } from './lib/projectErrors';
-import { ProjectsState } from './lib/projects.svelte';
-import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
-import { TextSizeState } from './lib/textSize.svelte';
-import { ProjectOverviewState } from './lib/projectOverview.svelte';
-import { ProjectSearchState } from './lib/projectSearch.svelte';
-import { SessionFilesState } from './lib/sessionFiles.svelte';
-import { SessionSourcesState, type SourceNews } from './lib/sessionSources.svelte';
-import { SessionsState } from './lib/sessions.svelte';
-import { SessionViewState } from './lib/sessionView.svelte';
-import { ViewListWidthState } from './lib/viewListWidth.svelte';
-import { StashesState } from './lib/stashes.svelte';
-import { TerminalsState } from './lib/terminals.svelte';
-import { createXtermScreen } from './lib/xtermScreen';
-import { TimelineState } from './lib/timeline.svelte';
-import { UpdateState } from './lib/update.svelte';
-import { PluginUpdatesState } from './lib/pluginUpdates.svelte';
-import { UsageState } from './lib/usage.svelte';
-import { usageErrorText } from './lib/usageErrors';
+import { showsIntro, StartState } from './lib/start.svelte';
+import StartBoard from './lib/StartBoard.svelte';
 import { applyTheme } from './lib/theme';
-import { ToastsState } from './lib/toasts.svelte';
 import '@fontsource/fira-sans/400.css';
 import '@fontsource/fira-sans/500.css';
 import '@fontsource/fira-sans/600.css';
@@ -59,7 +18,6 @@ import '@fontsource/fira-code/500.css';
 import '@fontsource/fira-code/600.css';
 import './styles/tokens.css';
 import './styles/global.css';
-import './styles/syntax.css';
 
 const target = document.getElementById('app');
 if (!target) throw new Error('#app is missing in index.html');
@@ -71,223 +29,23 @@ const bridge = createBridge();
 const shell = await bridge.loadAppShell();
 applyTheme(document.documentElement, shell.theme);
 document.documentElement.lang = shell.locale;
-
-// The window starts in the text size the user chose (spec 0018, M1).
-const kept = keptIn(window.localStorage);
-const textSize = new TextSizeState((factor) => bridge.setWindowZoom(factor), kept);
-
 const t = createTranslate(shell.texts);
-const toasts = new ToastsState();
-const projects = new ProjectsState(bridge, (error) =>
-  toasts.show('error', projectErrorText(t, error)),
-);
-const sessions = new SessionsState(
-  bridge,
-  () => toasts.show('error', t('console.request.error')),
-  kept,
-);
-const terminals = new TerminalsState(bridge, createXtermScreen, (error) => {
-  const failure = error as { kind?: string; reason?: string };
-  toasts.show(
-    'error',
-    failure.kind === 'atWork'
-      ? t('terminal.error.at_work')
-      : t('terminal.error.not_started', { reason: failure.reason ?? failure.kind ?? '' }),
-  );
-});
-// What the user holds to dictate and whether it is sent at once are the UI's own to keep.
-const dictationKey = new DictationKeyState(kept);
-const dictationSending = new DictationSendingState(kept);
-const dictationSetup = new DictationSetupState(
-  bridge,
-  (problem) => {
-    if (problem === null) toasts.show('success', t('dictation.setup.model_ready'));
-    else toasts.show('error', setupProblemText(t, problem));
-  },
-  dictationKey,
-  dictationSending,
-);
-const dictation = new DictationState(
-  bridge,
-  (error) => {
-    // Something is missing: the settings say what and help (spec 0022, E1).
-    if ((error as DictationError).kind === 'notSetUp') settings.open('dictation');
-    const text = dictationErrorText(t, error);
-    if (text !== null) toasts.show('error', text);
-  },
-  (text, sessionId) => sessions.addToDraft(sessionId, text),
-  dictationKey,
-  dictationSending,
-);
-const usage = new UsageState(bridge, (account, error) =>
-  toasts.show('error', usageErrorText(t, account, error)),
-);
-// What is known about the limits of a removed account goes with it.
-const accounts = new AccountsState(bridge, () => void usage.load());
-const settings = new SettingsState({
-  accounts,
-  dictation: dictationSetup,
-  links: new LinkSetupState(bridge),
-  forges: new ForgeLoginsState(bridge),
-  code: new LanguageServersState(bridge),
-});
-const stashes = new StashesState(bridge);
-const timeline = new TimelineState(bridge);
-// The views of the shown session (spec 0019); its timeline is read apart from the dialog's.
-const sessionTimeline = new TimelineState(bridge);
-const views = new SessionViewState(sessions);
-const viewListWidth = new ViewListWidthState(kept);
-// A link of a conversation opens in the user's browser, a file in the program the desktop has
-// for it. A file may be gone, and the user should know.
-setLinkOpener(async (address) => {
-  const opened = await bridge.openLink(address);
-  if (!opened && address.startsWith('file:')) {
-    toasts.show('error', t('links.error.file', { path: address }));
-  }
-});
-// So does a page a session wrote, when the user asks for it at its tool line.
-setPageOpener((path) => void bridge.openPage(path));
-watchLinkKey(window, document.documentElement);
 
-const tellOfPdf = (news: PdfNews) => {
-  if (news.saved) toasts.show('success', t('pdf.saved'));
-  else toasts.show('error', pdfErrorText(t, news.error));
-};
-const file = new FileViewState(bridge, tellOfPdf);
-const gitLog = new GitLogState(bridge);
-const mergeRequests = new MergeRequestsState(
-  bridge,
-  {
-    onFailure: (error) => toasts.show('error', forgeErrorText(t, error)),
-    onNeedsToken: () => settings.open('mergeRequests'),
-    onApproveFailed: (failures) => toasts.show('error', approveFailuresText(t, failures)),
-    onNews: (projectPath, news) =>
-      toasts.show('info', mergeRequestNewsText(t, news), {
-        label: t('mr.news.show'),
-        run: () => void mergeRequests.showNews(projectPath, news),
-      }),
-  },
-  kept,
-);
-const memory = new MemoryState(bridge);
-const update = new UpdateState(bridge);
-const plugins = new PluginUpdatesState(bridge);
-const search = new SessionSearchState();
-// A hit of the search over all sessions opens its session and, unless it is the title, the
-// search in that conversation at this hit.
-const globalSearch = new GlobalSearchState(bridge, (picked) => {
-  void showPicked(picked, { projects, sessions, search }).catch(() =>
-    toasts.show('error', t('search.all.error')),
-  );
-});
-const favorites = new FavoritesState(
-  bridge,
-  { projects, sessions, views, untitled: t('sessions.untitled') },
-  (error) => toasts.show('error', favoriteErrorText(t, error)),
-);
-const sessionFiles = new SessionFilesState(
-  bridge,
-  () => toasts.show('error', t('files.discard.error')),
-  tellOfPdf,
-);
-const projectSearch = new ProjectSearchState(bridge, sessionFiles);
-const SOURCE_NEWS = {
-  saved: ['success', 'sources.saved'],
-  saveFailed: ['error', 'sources.save_error'],
-  folderFailed: ['error', 'sources.folder_error'],
-} as const satisfies Record<SourceNews, unknown>;
-const sessionSources = new SessionSourcesState(bridge, (news) => {
-  const [kind, text] = SOURCE_NEWS[news];
-  toasts.show(kind, t(text));
-});
-const conflicts = new FileConflictsState(bridge);
-const overview = new ProjectOverviewState(bridge);
-// Which projects of the side bar are collapsed is the UI's own to keep.
-const collapsedProjects = new CollapsedProjectsState(kept);
-// After a fetch, pull or push the log, the branch in the title bar and what differs in the
-// files of a session are read anew.
-const gitRemote = new GitRemoteState(bridge, {
-  t,
-  toast: (kind, text, action) => toasts.show(kind, text, action),
-  isAtWork: (path) =>
-    sessions.list.some((session) => session.projectPath === path && session.state === 'working'),
-  onFetched: (path) => void mergeRequests.fetched(path),
-  onChanged: (path) => {
-    void projects.load();
-    if (gitLog.project?.path === path) void gitLog.refresh();
-    if (sessions.selected?.projectPath === path) void sessionFiles.refresh();
-  },
-  openLink: (address) => void bridge.openLink(address),
-});
-// What a session does to files shows when it stops working; then both ask the core again.
-bridge.onSessionChanged((session) => {
-  void sessionFiles.sessionChanged(session);
-  void sessionSources.sessionChanged(session);
-  void conflicts.sessionChanged(session);
-  void gitLog.sessionChanged(session);
-});
-bridge.onSessionClosed((sessionId) => void conflicts.sessionClosed(sessionId));
-await Promise.all([
-  projects.load(),
-  sessions.load(),
-  usage.load(),
-  conflicts.load(),
-  favorites.load(),
-]);
-conflicts.remember(sessions.list);
-// Which links to merge requests can open in Tower; asks hosts, so not in the way of the start.
-void mergeRequests.loadHomes();
+// While the rest is loaded and read, a departure board stands in the window and says how far
+// it is.
+const start = showsIntro({
+  insideTauri: insideTauri(),
+  search: window.location.search,
+  lessMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+})
+  ? new StartState()
+  : null;
+const board = start && mount(StartBoard, { target: document.body, props: { t, start } });
 
-const newSession = new NewSessionState(
-  bridge,
-  (choice) => {
-    projects.select(choice.project.path);
-    void sessions.open(choice);
-  },
-  kept,
-  usage,
-);
+const { startApp } = await import('./app');
+const app = await startApp({ target, bridge, shell, t, start });
 
-export default mount(App, {
-  target,
-  props: {
-    shell,
-    projects,
-    sessions,
-    terminals,
-    toasts,
-    newSession,
-    usage,
-    stashes,
-    timeline,
-    sessionTimeline,
-    views,
-    viewListWidth,
-    sessionFiles,
-    projectSearch,
-    sessionSources,
-    conflicts,
-    file,
-    gitLog,
-    mergeRequests,
-    gitRemote,
-    branchFavorites: new BranchFavoritesState(kept),
-    gitLogWidths: new GitLogWidths(kept),
-    gitLogSplit: new KeptSwitch('git-log-split', false, kept),
-    memory,
-    update,
-    plugins,
-    search,
-    globalSearch,
-    favorites,
-    overview,
-    collapsedProjects,
-    textSize,
-    windowFrame: bridge,
-    dictation,
-    settings,
-    bashChanges: bashChangesSwitch(kept),
-    kept,
-    saveDiagram: (svg: string) => bridge.saveDiagram(svg),
-  },
-});
+// The window is complete behind the board: the board may go.
+if (start && board) void start.finish().then(() => unmount(board));
+
+export default app;

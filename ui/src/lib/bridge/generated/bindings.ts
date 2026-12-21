@@ -3919,6 +3919,10 @@ export type TextKey = "app.name" |
 "console.fresh.goals" | 
 /**  Things worth knowing, one of them under the board, divided by `|`. */
 "console.fresh.facts" | 
+/**  The board of the start: what is being read, in capitals like the board of an airport. */
+"start.projects" | "start.sessions" | "start.limits" | "start.conflicts" | "start.favorites" | "start.loading" | "start.ready" | 
+/**  Stands at the head of the board once everything is read. */
+"start.cleared" | 
 /**  Takes `{count}`. */
 "console.code.more_lines" | "console.code.show_all" | "console.code.fewer_lines" | 
 /**  Takes `{name}`. */
