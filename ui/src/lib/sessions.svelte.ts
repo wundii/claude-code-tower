@@ -199,6 +199,13 @@ export class SessionsState {
     return this.#bridge.loadToolPicture(this.selectedId, id);
   }
 
+  /** An image of a message of the selected session as a `data:` URL, or `null` without one. */
+  async loadMessageImage(id: string): Promise<string | null> {
+    if (this.selectedId === null) return null;
+
+    return this.#bridge.loadMessageImage(this.selectedId, id);
+  }
+
   /** What there is to know about a PDF of the conversation, by its whole path. */
   async loadPdfFacts(path: string): Promise<FileView> {
     return this.#bridge.loadFile(path, null);

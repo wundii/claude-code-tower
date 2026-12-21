@@ -16,6 +16,7 @@
     t,
     locale,
     onDraft,
+    onLook = () => {},
   }: {
     composer: ComposerState;
     sessionId: string;
@@ -25,6 +26,8 @@
     locale: Locale;
     /** Changes the text of the field: a pasted text that is taken away takes its placeholder along. */
     onDraft: (text: string) => void;
+    /** Shows the image at this place large. */
+    onLook?: (index: number) => void;
   } = $props();
 
   const images = $derived(composer.images(sessionId));
@@ -54,7 +57,15 @@
         {#each images as image, index (image.id)}
           {@const number = `${index + 1}`}
           <li class="image">
-            <img src={image.url} alt="" />
+            <button
+              type="button"
+              class="thumb"
+              title={t('console.attachment.image', { number })}
+              aria-label={t('console.attachment.image', { number })}
+              onclick={() => onLook(index)}
+            >
+              <img src={image.url} alt="" />
+            </button>
             <span>{t('console.attachment.image', { number })}</span>
             <Button
               variant="quiet"
@@ -151,12 +162,29 @@
     border-color: var(--color-brand-secondary);
   }
 
-  img {
+  .thumb {
+    display: block;
     width: 34px;
     height: 34px;
-    object-fit: cover;
+    padding: 0;
+    overflow: hidden;
+    cursor: zoom-in;
     background: var(--color-surface-ink);
+    border: 1px solid transparent;
     border-radius: var(--radius-md);
+    transition: border-color var(--motion-fast) var(--ease);
+  }
+
+  .thumb:hover,
+  .thumb:focus-visible {
+    border-color: var(--color-brand-primary);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .look {

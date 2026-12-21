@@ -6,10 +6,15 @@
   import Badge from './Badge.svelte';
   import Button from './Button.svelte';
   import type { Translate } from './i18n';
+  import MessageImages from './MessageImages.svelte';
+  import { MessageImagesState, withoutImageMarks } from './messageImages.svelte';
   import { insertionIndex, positionAfterMove } from './projectDrag';
 
   let {
     messages,
+    imageIds = [],
+    pictures = new MessageImagesState(async () => null),
+    onLook = () => {},
     t,
     onWithdraw,
     onMove,
@@ -18,6 +23,12 @@
     editor,
   }: {
     messages: string[];
+    /** The ids of the images that go along with each of them. */
+    imageIds?: string[][];
+    /** What was loaded of the images. */
+    pictures?: MessageImagesState;
+    /** Shows one of the images of a message large. */
+    onLook?: (ids: string[], at: number) => void;
     t: Translate;
     onWithdraw: (index: number, text: string) => void;
     /** `to` is the place in the line without the message. */
@@ -90,14 +101,6 @@
     rows()[to]?.querySelector<HTMLElement>('.handle')?.focus();
   }
 
-  /** The text of the message, and how many images go along with it. */
-  function parts(message: string): { text: string; images: number } {
-    const marks = /(?:^|\n)\[Image #1\](?: \[Image #\d+\])*$/.exec(message);
-    if (marks === null) return { text: message, images: 0 };
-
-    return { text: message.slice(0, marks.index), images: marks[0].split('#').length - 1 };
-  }
-
   /** Where the line shows the dragged message would land. From the start of the drag on: while
    * it would not move, the line stands right above it, at its own place. */
   const landing = $derived.by(() => {
@@ -109,7 +112,8 @@
 <div class="queue" bind:this={list}>
   <!-- The edited one keeps its field, and the caret in it, when one before it leaves. -->
   {#each messages as message, index (index === edited ? 'edited' : index)}
-    {@const { text, images } = parts(message)}
+    {@const { text, images } = withoutImageMarks(message)}
+    {@const ids = imageIds[index] ?? []}
     <div
       class="message"
       class:edited={index === edited}
@@ -186,7 +190,11 @@
           </span>
         </span>
         {#if text !== ''}<div class="text">{text}</div>{/if}
-        {#if images > 0}
+        {#if ids.length > 0}
+          <div class="images">
+            <MessageImages {ids} {pictures} size="md" {t} onLook={(at) => onLook(ids, at)} />
+          </div>
+        {:else if images > 0}
           <div class="images">
             {#each { length: images } as _, position (position)}
               <Badge>

@@ -470,6 +470,11 @@ export interface Bridge {
   loadWorkflowSteps(sessionId: string, toolId: string, agentId: string): Promise<Step[] | null>;
   /** The picture a tool call read or wrote, or `null` if it is about none. */
   loadToolPicture(sessionId: string, toolId: string): Promise<ToolPicture | null>;
+  /**
+   * An image the user sent along with a message, or one that waits to go, as a `data:` URL.
+   * `null` if the session has no image with this id.
+   */
+  loadMessageImage(sessionId: string, imageId: string): Promise<string | null>;
   /** How much of each account's limits is used. Empty until Claude Code has said so. */
   loadUsage(): Promise<AccountUsage[]>;
   /**
@@ -925,6 +930,7 @@ const tauriBridge: Bridge = {
   loadWorkflowSteps: (sessionId, toolId, agentId) =>
     commands.loadWorkflowSteps(sessionId, toolId, agentId),
   loadToolPicture: (sessionId, toolId) => commands.loadToolPicture(sessionId, toolId),
+  loadMessageImage: (sessionId, imageId) => commands.loadMessageImage(sessionId, imageId),
   loadUsage: () => commands.loadUsage(),
   refreshUsage: (account) => commands.refreshUsage(account),
   sessionContext: (sessionId) => commands.sessionContext(sessionId),

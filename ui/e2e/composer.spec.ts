@@ -86,7 +86,9 @@ test('dropped files are mentioned, a pasted image and a large pasted text go alo
 
   const sent = page.locator('.entry.user').last();
   await expect(sent).toContainText('[Eingefügter Text #1');
-  await expect(sent).toContainText('[Image #1]');
+  // The image stands there as a small picture, not as a mark.
+  await expect(sent).not.toContainText('[Image #1]');
+  await expect(sent.getByRole('button', { name: 'Bild 1' })).toBeVisible();
   await expect(sent).not.toContainText('Zeile 42 des Protokolls');
   await expect(page.locator('.attachments')).toHaveCount(0);
 
@@ -94,6 +96,34 @@ test('dropped files are mentioned, a pasted image and a large pasted text go alo
   await sent.getByRole('button', { name: /\[Eingefügter Text #1/ }).click();
   await expect(sent.locator('pre')).toContainText('Zeile 42 des Protokolls');
   await expect(page).toHaveScreenshot('sent-paste.png');
+});
+
+test('an image of a message can be looked at again, before and after it is sent', async ({
+  page,
+}) => {
+  await openSession(page);
+  const field = page.getByLabel('Nachricht an Claude …');
+
+  await paste(page, { image: true });
+  await page.locator('.attachments').getByRole('button', { name: 'Bild 1', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Bild 1' });
+  await expect(dialog.getByRole('img', { name: 'Bild 1' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+
+  await paste(page, { image: true });
+  await field.fill('Schau dir die beiden Stellen an');
+  await page.getByRole('button', { name: 'Senden' }).click();
+
+  const sent = page.locator('.entry.user').last();
+  await expect(sent.locator('img')).toHaveCount(2);
+  await expect(page).toHaveScreenshot('sent-images.png');
+
+  await sent.getByRole('button', { name: 'Bild 2' }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'Bild 2' }).getByRole('img', { name: 'Bild 2' }),
+  ).toBeVisible();
+  await expect(page).toHaveScreenshot('sent-image-large.png');
 });
 
 test('an image that cannot go along is refused with the reason', async ({ page }) => {

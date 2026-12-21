@@ -51,7 +51,7 @@ function paste(target: HTMLElement, files: File[], text = '') {
 }
 
 describe('the composer of the console', () => {
-  it('sends a pasted image along and shows a mark for it in the conversation', async () => {
+  it('sends a pasted image along and shows it as a small picture in the conversation', async () => {
     const { t, bridge, sessions } = await show(YOUR_TURN);
     const sent = vi.spyOn(bridge, 'sendComposedMessage');
 
@@ -68,8 +68,17 @@ describe('the composer of the console', () => {
         pastes: [],
       }),
     );
-    expect(await screen.findByText(/Welche Farbe\?\s*\[Image #1\]/)).toBeTruthy();
+    const message = (await screen.findByText(/Welche Farbe\?/)).closest('.entry') as HTMLElement;
+    expect(message.textContent).not.toContain('[Image #1]');
+    // The chip of the field is gone, the picture of the message is there and opens large.
     expect(screen.queryByText(t('console.attachment.image', { number: '1' }))).toBeNull();
+    const picture = within(message).getByRole('button', {
+      name: t('console.attachment.image', { number: '1' }),
+    });
+    await fireEvent.click(picture);
+    expect(
+      await screen.findByRole('dialog', { name: t('console.attachment.image', { number: '1' }) }),
+    ).toBeTruthy();
   });
 
   it('can send an image without any text', async () => {

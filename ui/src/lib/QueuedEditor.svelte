@@ -27,6 +27,7 @@
     onSave,
     onLeave,
     onFocus,
+    onLook = () => {},
   }: {
     composer: ComposerState;
     /** Under which the composer keeps the images and pasted texts of this message. */
@@ -44,6 +45,8 @@
     onLeave: () => void;
     /** The user writes here now, and not in the field at the bottom. */
     onFocus: () => void;
+    /** Shows the image at this place large. */
+    onLook?: (index: number) => void;
   } = $props();
 
   let field = $state<HTMLTextAreaElement>();
@@ -184,6 +187,7 @@
     {t}
     {locale}
     onDraft={(written) => (text = written)}
+    {onLook}
   />
   <!-- The text behind the field makes it as large as what is written in it. -->
   <div class="writing">

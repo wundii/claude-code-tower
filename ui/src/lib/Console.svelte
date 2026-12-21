@@ -69,6 +69,9 @@
   import { UndoHistory } from './undoHistory';
   import { DRAWN_EVENT } from './mermaid';
   import { ToolPicturesState } from './toolPicturesState.svelte';
+  import MessageImageDialog from './MessageImageDialog.svelte';
+  import MessageImages from './MessageImages.svelte';
+  import { MessageImagesState, withoutImageMarks, type LookedImage } from './messageImages.svelte';
   import type { SessionsState } from './sessions.svelte';
 
   let {
@@ -138,6 +141,39 @@
     void sessions.selectedId;
     return new ToolPicturesState((id) => sessions.loadToolPicture(id));
   });
+  // The images the user sent along or that wait to go. Another session has its own.
+  const messageImages = $derived.by(() => {
+    void sessions.selectedId;
+    return new MessageImagesState((id) => sessions.loadMessageImage(id));
+  });
+  /** The images that are shown large, and the one to start with. */
+  let looked = $state<{ images: LookedImage[]; start: number } | null>(null);
+  $effect(() => {
+    void sessions.selectedId;
+    looked = null;
+  });
+
+  const imageName = (index: number) => t('console.attachment.image', { number: `${index + 1}` });
+
+  /** Shows an image of a message that was sent or waits. */
+  function lookAtSent(ids: string[], start: number) {
+    const images = messageImages;
+    looked = {
+      images: ids.map((id, index) => ({ name: imageName(index), load: () => images.load(id) })),
+      start,
+    };
+  }
+
+  /** Shows an image that hangs on a message the user is still writing. */
+  function lookAtWritten(id: string, start: number) {
+    looked = {
+      images: sessions.composer
+        .images(id)
+        .map((image, index) => ({ name: imageName(index), load: async () => image.url })),
+      start,
+    };
+  }
+
   const below = $derived(picturesBelow(sessions.conversation));
   const pdfs = $derived(pdfsBelow(sessions.conversation));
 
@@ -708,6 +744,11 @@
   }
 
   /** What a message of the user said in full: its pasted texts in place of their placeholders. */
+  /** What the message says: its images stand below it as pictures, not as marks. */
+  function shownText(entry: Extract<Entry, { kind: 'user' }>): string {
+    return entry.images?.length ? withoutImageMarks(entry.text).text : entry.text;
+  }
+
   function sentText(entry: Extract<Entry, { kind: 'user' }>): string {
     return (entry.pastes ?? []).reduce(
       (text, paste) => text.replace(paste.placeholder, () => paste.text),
@@ -726,6 +767,16 @@
 </script>
 
 <svelte:window onkeydown={onWindowKeydown} />
+
+{#if looked}
+  <MessageImageDialog
+    images={looked.images}
+    start={looked.start}
+    {locale}
+    {t}
+    onClose={() => (looked = null)}
+  />
+{/if}
 
 {#if contextOpen && session}
   <ContextDialog
@@ -789,7 +840,7 @@
                   {:else}
                     <!-- Without blanks around the text, so it stays as it was typed. -->
                     <!-- prettier-ignore -->
-                    <div class="entry user">{#if entry.pastes?.length}<SentPastes text={entry.text} pastes={entry.pastes} {t} />{:else}{entry.text}{/if}</div>
+                    <div class="entry user">{#if entry.pastes?.length}<SentPastes text={shownText(entry)} pastes={entry.pastes} {t} />{:else}{shownText(entry)}{/if}{#if entry.images?.length}<MessageImages ids={entry.images.map((image) => image.id)} pictures={messageImages} {t} onLook={(at) => lookAtSent(entry.images?.map((image) => image.id) ?? [], at)} />{/if}</div>
                   {/if}
                   <div class="sent-by">
                     <AnswerCopy text={sentText(entry)} {t} label={t('console.user.copy')} inline />
@@ -928,6 +979,9 @@
             {#if session && session.queued.length > 0 && !awaited}
               <QueuedMessages
                 messages={session.queued}
+                imageIds={session.queuedImages}
+                pictures={messageImages}
+                onLook={lookAtSent}
                 {t}
                 onWithdraw={(index, text) => void sessions.withdrawQueued(index, text)}
                 onMove={(index, text, to) => sessions.moveQueued(index, text, to)}
@@ -954,6 +1008,7 @@
                       void sessions.leaveQueued();
                     }}
                     onFocus={() => (writesInEditor = true)}
+                    onLook={(at) => lookAtWritten(editOf(session.id), at)}
                   />
                 {/snippet}
               </QueuedMessages>
@@ -1043,6 +1098,7 @@
               {t}
               {locale}
               onDraft={(text) => (sessions.draft = text)}
+              onLook={(at) => lookAtWritten(session.id, at)}
             />
           {/if}
           <textarea
@@ -1355,6 +1411,10 @@
   .user {
     font-size: var(--font-size-lg);
     color: var(--color-text-strong);
+  }
+
+  .user :global(.images) {
+    margin-top: var(--space-8);
   }
 
   .sent-by {

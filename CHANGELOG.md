@@ -31,6 +31,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Marken für Zustand, Art, Branch und Anzahl sehen überall gleich aus: ein Etikett mit farbigem Strich an der Kante und einem Grund in derselben Farbe, der zum Ende hin weicher wird
 - feat: Alle Menüs sehen gleich aus und öffnen sich gleich: Sie hängen an einer pinken Linie und fallen von ihr herab; der Knopf, der ein Menü öffnet, steht auf derselben Linie
 - feat: Zeilen in Listen sehen überall gleich aus: Unter der Maus läuft ein pinker Schimmer von links aus, die gewählte Zeile behält ihn; Bäume zeigen ihre Ebenen mit feinen Linien
+- feat: Bilder einer Nachricht stehen im Verlauf und in wartenden Nachrichten als kleine Vorschaubilder; ein Klick zeigt sie groß mit Zoom, auch schon im Eingabefeld vor dem Senden
 
 ## [0.18.0] - 2026-12-19
 

@@ -717,6 +717,8 @@ export function createExampleBridge(
   };
   /** What went along with the messages that were sent, by what is shown of them. */
   const waitingMessages = new Map<string, Outgoing>();
+  /** The images of the messages, as `data:` URLs by their id. */
+  const messageImages = new Map<string, string>();
   const dictationListeners: (() => void)[] = [];
   const levelListeners: ((level: number) => void)[] = [];
   let speaking: ReturnType<typeof setInterval> | undefined;
@@ -849,7 +851,12 @@ export function createExampleBridge(
     sessionListeners.forEach((listener) => listener(changed));
   }
 
-  function answer(sessionId: string, text: string, pastes: PastedPart[] = []): void {
+  function answer(
+    sessionId: string,
+    text: string,
+    pastes: PastedPart[] = [],
+    images: string[] = [],
+  ): void {
     const session = sessions.find((candidate) => candidate.id === sessionId);
     const conversation = conversations.get(sessionId);
     if (!session || !conversation) throw { kind: 'unknownSession' };
@@ -863,7 +870,7 @@ export function createExampleBridge(
       const waiting: Session = {
         ...session,
         queued: [...session.queued, text],
-        queuedImages: [...session.queuedImages, []],
+        queuedImages: [...session.queuedImages, images],
       };
       sessions = sessions.map((candidate) => (candidate.id === sessionId ? waiting : candidate));
       sessionListeners.forEach((listener) => listener(waiting));
@@ -878,6 +885,7 @@ export function createExampleBridge(
         text,
         sentSeconds: Math.floor(Date.now() / 1000),
         ...(pastes.length > 0 ? { pastes } : {}),
+        ...(images.length > 0 ? { images: images.map((id) => ({ id })) } : {}),
       },
       ...(text === EXAMPLE_PICTURE_REQUEST ? examplePictureCalls() : []),
       ...(text === EXAMPLE_PDF_REQUEST ? examplePdfCalls() : []),
@@ -1146,6 +1154,8 @@ export function createExampleBridge(
     loadWorkflowSteps: async (_sessionId, toolId, agentId) =>
       (exampleWorkflow.steps as Record<string, Step[]>)[`${toolId}/${agentId}`] ?? null,
 
+    loadMessageImage: async (_sessionId, imageId) => messageImages.get(imageId) ?? null,
+
     loadToolPicture: async (sessionId, toolId) => {
       const call = conversations
         .get(sessionId)
@@ -1276,7 +1286,8 @@ export function createExampleBridge(
       if (session.queued[index] !== shown) return;
 
       const queued = session.queued.filter((_, position) => position !== index);
-      const changed: Session = { ...session, queued };
+      const queuedImages = session.queuedImages.filter((_, position) => position !== index);
+      const changed: Session = { ...session, queued, queuedImages };
       sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
       sessionListeners.forEach((listener) => listener(changed));
     },
@@ -1288,7 +1299,9 @@ export function createExampleBridge(
 
       const queued = session.queued.filter((_, position) => position !== index);
       queued.splice(to, 0, shown);
-      const changed: Session = { ...session, queued };
+      const queuedImages = session.queuedImages.filter((_, position) => position !== index);
+      queuedImages.splice(to, 0, session.queuedImages[index] ?? []);
+      const changed: Session = { ...session, queued, queuedImages };
       sessions = sessions.map((candidate) => (candidate.id === sessionId ? changed : candidate));
       sessionListeners.forEach((listener) => listener(changed));
     },
@@ -1498,7 +1511,12 @@ export function createExampleBridge(
 
       const shown = shownOf(message);
       waitingMessages.set(shown, message);
-      answer(sessionId, shown, message.pastes);
+      const images = message.images.map((image) => {
+        const id = `bild-${messageImages.size + 1}`;
+        messageImages.set(id, `data:${image.mediaType};base64,${image.data}`);
+        return id;
+      });
+      answer(sessionId, shown, message.pastes, images);
     },
 
     checkImage: async (mediaType, bytes) => {
