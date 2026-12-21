@@ -300,6 +300,27 @@
     margin-top: var(--space-2);
   }
 
+  /* The whole row is one: the shimmer also shows with the pointer or the keyboard on the pencil
+     or the bin, so the row it belongs to is never in doubt. */
+  li {
+    border-radius: var(--radius-sm);
+  }
+
+  li:hover,
+  li:focus-within {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-soft), transparent),
+      transparent
+    );
+  }
+
+  li :global(.use),
+  li :global(.use:hover),
+  li :global(.use:focus-visible) {
+    background: none;
+  }
+
   /* The row leaves room for the buttons next to it. */
   li :global(.use) {
     flex: 1;
