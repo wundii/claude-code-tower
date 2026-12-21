@@ -597,7 +597,7 @@
         <path d="M6 1v12" stroke="currentColor" stroke-width="1.4" />
       </svg>
     </Button>
-    <span class="wordmark">
+    <span class="wordmark" class:dev={shell.development}>
       {#if shell.development}<span class="development">{t('app.development')}</span>{/if}{t(
         'app.name',
       )}
@@ -1227,6 +1227,10 @@
   }
 
   .wordmark {
+    --wordmark-from: var(--color-brand-primary);
+    --wordmark-via: var(--color-brand-primary-end);
+    --wordmark-to: var(--color-brand-highlight);
+
     padding-right: var(--space-4);
     font-size: var(--font-size-2xl);
     font-style: italic;
@@ -1243,18 +1247,12 @@
           transparent 56%
         )
         100% 0 / 250% 100% no-repeat,
-      linear-gradient(
-        90deg,
-        var(--color-brand-primary),
-        var(--color-brand-primary-end) 60%,
-        var(--color-brand-highlight)
-      );
+      linear-gradient(90deg, var(--wordmark-from), var(--wordmark-via) 60%, var(--wordmark-to));
     -webkit-background-clip: text;
     background-clip: text;
     filter: blur(0)
       drop-shadow(
-        var(--glow-sm)
-          color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
+        var(--glow-sm) color-mix(in srgb, var(--wordmark-from) var(--tint-strong), transparent)
       );
     /* Once, when the window opens: the name comes into focus out of a haze, its glow flares up and
        settles, and a streak of light runs across the letters. */
@@ -1263,14 +1261,20 @@
       glint var(--motion-pulse) var(--ease) 550ms 1 both;
   }
 
+  /* A Tower built for development wears the second brand gradient, like its icon, so that it is
+     not mistaken for the installed one. */
+  .wordmark.dev {
+    --wordmark-from: var(--color-brand-secondary);
+    --wordmark-via: var(--color-brand-secondary-end);
+    --wordmark-to: var(--color-brand-secondary-end);
+  }
+
   @keyframes ignite {
     0% {
       opacity: 0;
       transform: translateX(-10px) skewX(-14deg);
       filter: blur(9px)
-        drop-shadow(
-          0 0 0 color-mix(in srgb, var(--color-brand-primary) var(--tint-hover), transparent)
-        );
+        drop-shadow(0 0 0 color-mix(in srgb, var(--wordmark-from) var(--tint-hover), transparent));
     }
 
     55% {
@@ -1278,8 +1282,7 @@
       transform: none;
       filter: blur(0)
         drop-shadow(
-          var(--glow-lg)
-            color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
+          var(--glow-lg) color-mix(in srgb, var(--wordmark-from) var(--tint-strong), transparent)
         );
     }
 
@@ -1288,8 +1291,7 @@
       transform: none;
       filter: blur(0)
         drop-shadow(
-          var(--glow-sm)
-            color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent)
+          var(--glow-sm) color-mix(in srgb, var(--wordmark-from) var(--tint-strong), transparent)
         );
     }
   }

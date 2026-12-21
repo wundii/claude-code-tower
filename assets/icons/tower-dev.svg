@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The icon of the Tower started with `make dev`: tower.svg, but the T is filled with the second
+     brand gradient (brand secondary, secondary end of the default theme), like the wordmark
+     "dev.Tower" in its header. Only the starter entry of `make desktop-entry` uses it; when
+     tower.svg changes, this file changes with it. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a1840"/>
+      <stop offset="1" stop-color="#0e0717"/>
+    </linearGradient>
+    <radialGradient id="haze" cx="0.5" cy="0.55" r="0.55">
+      <stop offset="0" stop-color="#8a5cff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#8a5cff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand" gradientUnits="userSpaceOnUse" x1="84" y1="0" x2="430" y2="0">
+      <stop offset="0" stop-color="#8a5cff"/>
+      <stop offset="1" stop-color="#29d3ff"/>
+    </linearGradient>
+    <path id="t" d="M92 118 L420 98 L434 240 L366 248 L354 196 L316 198 L338 424 L174 436 L198 202 L158 204 L150 254 L80 250 Z"/>
+  </defs>
+
+  <!-- Background -->
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#night)"/>
+  <rect x="24" y="24" width="464" height="464" rx="108" fill="url(#haze)"/>
+  <rect x="25.5" y="25.5" width="461" height="461" rx="106.5" fill="none" stroke="#3a2358" stroke-width="3"/>
+
+  <!-- The T: hard shadow, white outline, black outline, gradient -->
+  <g transform="rotate(-4 256 256)" stroke-linejoin="miter" stroke-miterlimit="6">
+    <use href="#t" transform="translate(12 16)" fill="#000000" stroke="#000000" stroke-width="40" opacity="0.55"/>
+    <use href="#t" fill="#ffffff" stroke="#ffffff" stroke-width="40"/>
+    <use href="#t" fill="#0e0717" stroke="#0e0717" stroke-width="22"/>
+    <use href="#t" fill="url(#brand)"/>
+  </g>
+</svg>

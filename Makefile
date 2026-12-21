@@ -76,8 +76,10 @@ desktop-entry: ## Eintrag „Tower (dev)“ im Startmenü anlegen, der `make dev
 	@mkdir -p $(dir $(DESKTOP_ENTRY))
 	@printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Tower (dev)' \
 		'Comment=Behält deine Claude-Code-Sessions im Blick' \
-		'Exec=make -C $(CURDIR) dev' 'Icon=$(CURDIR)/assets/icons/tower.svg' \
+		'Exec=make -C $(CURDIR) dev' 'Icon=$(CURDIR)/assets/icons/tower-dev.svg' \
 		'Categories=Development;' 'Terminal=false' > $(DESKTOP_ENTRY)
+	@# Die Taskleiste von KDE liest den Eintrag aus ihrem Zwischenspeicher, nicht aus der Datei.
+	@if command -v kbuildsycoca6 >/dev/null; then kbuildsycoca6 >/dev/null 2>&1 || true; fi
 	@echo "$(DESKTOP_ENTRY) geschrieben: „Tower (dev)“ steht jetzt im Startmenü."
 
 shell: ## Shell im Dev-Container
