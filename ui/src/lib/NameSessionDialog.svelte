@@ -3,9 +3,8 @@
   // one. Enter keeps it, Escape or "Später" leave the name to Claude.
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
-  import { keepTabInside, returnFocus } from './dialogFocus';
   import type { Translate } from './i18n';
-  import { MOTION_FAST, veil } from './motion';
+  import QuestionDialog from './QuestionDialog.svelte';
 
   let {
     t,
@@ -17,11 +16,9 @@
     onSkip: () => void;
   } = $props();
 
-  let dialog = $state<HTMLDivElement>();
   let field = $state<HTMLInputElement>();
   let name = $state('');
 
-  returnFocus();
   $effect(() => field?.focus());
 
   function keep() {
@@ -31,90 +28,23 @@
   }
 </script>
 
-<svelte:window
-  onkeydown={(event) => {
-    if (event.key === 'Escape') onSkip();
-    else keepTabInside(event, dialog);
-  }}
-/>
-
-<div
-  class="backdrop dialog-behind"
-  transition:veil={{ duration: MOTION_FAST }}
-  role="presentation"
-  onclick={(event) => {
-    if (event.target === event.currentTarget) onSkip();
-  }}
->
-  <div
-    class="dialog dialog-line"
-    role="dialog"
-    aria-modal="true"
-    aria-label={t('sessions.cleared.title')}
-    bind:this={dialog}
-  >
-    <p>{t('sessions.cleared.title')}</p>
-    <TextField
-      class="name"
-      size="lg"
-      bind:element={field}
-      bind:value={name}
-      aria-label={t('sessions.rename.field')}
-      placeholder={t('sessions.new.name.placeholder')}
-      onkeydown={(event) => {
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          keep();
-        }
-      }}
-    />
-    <div class="answers">
-      <Button variant="quiet" size="lg" onclick={onSkip}>{t('sessions.cleared.skip')}</Button>
-      <Button variant="primary" size="lg" onclick={keep}>{t('sessions.cleared.keep')}</Button>
-    </div>
-  </div>
-</div>
-
-<style>
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: var(--layer-dialog);
-    display: grid;
-    place-items: center;
-    background: color-mix(in srgb, var(--color-surface-ink) var(--tint-strong), transparent);
-  }
-
-  .dialog {
-    position: relative;
-    width: min(440px, calc(100vw - 48px));
-    padding: var(--space-20) var(--space-20) var(--space-16) var(--space-24);
-    background: var(--color-surface-panel);
-    box-shadow: var(--shadow-dialog);
-    animation: arrive var(--motion-fast) var(--ease) backwards;
-  }
-
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-  }
-
-  p {
-    margin: 0 0 var(--space-12);
-    line-height: 1.5;
-    color: var(--color-text-strong);
-  }
-
-  .dialog :global(.name) {
-    width: 100%;
-    margin-bottom: var(--space-16);
-  }
-
-  .answers {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-8);
-  }
-</style>
+<QuestionDialog text={t('sessions.cleared.title')} onClose={onSkip}>
+  <TextField
+    class="name"
+    size="lg"
+    bind:element={field}
+    bind:value={name}
+    aria-label={t('sessions.rename.field')}
+    placeholder={t('sessions.new.name.placeholder')}
+    onkeydown={(event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        keep();
+      }
+    }}
+  />
+  {#snippet answers()}
+    <Button variant="quiet" size="lg" onclick={onSkip}>{t('sessions.cleared.skip')}</Button>
+    <Button variant="primary" size="lg" onclick={keep}>{t('sessions.cleared.keep')}</Button>
+  {/snippet}
+</QuestionDialog>
