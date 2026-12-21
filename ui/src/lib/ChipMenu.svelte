@@ -84,7 +84,7 @@
   .chip-menu :global(.menu) {
     position: absolute;
     /* Without a gap: the line of the button is the line of the menu. */
-    bottom: calc(100% - 2px);
+    bottom: 100%;
     left: 0;
     z-index: 5;
     min-width: 120px;

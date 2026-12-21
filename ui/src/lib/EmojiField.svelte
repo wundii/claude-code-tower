@@ -289,7 +289,7 @@
 
   /* Without a gap, flush with the button that opens it: its line is the line of the picker. */
   .field :global(.picker) {
-    top: 27px;
+    top: 29px;
     right: 5px;
     width: 300px;
   }

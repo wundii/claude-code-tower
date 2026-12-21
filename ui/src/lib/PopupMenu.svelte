@@ -196,10 +196,18 @@
   /* Open: the button takes the ground of the menu and stands on the line the menu hangs from. */
   .more.open {
     color: var(--color-text-strong);
-    background:
-      linear-gradient(var(--color-brand-primary) 0 0) bottom / 100% 2px no-repeat,
-      var(--color-surface-raised);
+    background: var(--color-surface-raised);
     border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .more.open::after {
+    position: absolute;
+    right: 0;
+    bottom: -2px;
+    left: 0;
+    height: 2px;
+    content: '';
+    background: var(--color-brand-primary);
   }
 
   .backdrop {
@@ -211,7 +219,7 @@
   .anchor :global(.menu) {
     position: absolute;
     /* Without a gap: the line of the button is the line of the menu. */
-    top: calc(100% - 2px);
+    top: 100%;
     z-index: 4;
     min-width: 190px;
   }

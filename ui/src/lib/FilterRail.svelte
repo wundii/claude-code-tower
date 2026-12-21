@@ -62,7 +62,7 @@
     position: relative;
     display: flex;
     flex: none;
-    border-bottom: 1px solid transparent;
+    border-bottom: 2px solid transparent;
   }
 
   /* The words have no line of their own here: the rail has the one line. */
@@ -72,13 +72,17 @@
     border-bottom: 0;
   }
 
+  .rail :global(.button.filter::after) {
+    display: none;
+  }
+
   .rail :global([aria-checked='true']) {
     color: var(--color-text-strong);
   }
 
   .line {
     position: absolute;
-    bottom: -1px;
+    bottom: -4px;
     left: 0;
     height: 2px;
     background: var(--color-brand-primary);

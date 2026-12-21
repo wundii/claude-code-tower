@@ -281,26 +281,46 @@
     border-bottom-color: var(--color-brand-secondary);
   }
 
-  /* Open, for a button whose menu is open: it takes the ground of the menu and stands on the
-     line the menu hangs from. `data-opens="up"` for a menu that opens above the button. */
+  /* Open, for a button whose menu is open: it takes the ground of the menu, and the line the menu
+     hangs from lies just outside it, so the word keeps its air. `data-opens="up"` for a menu
+     that opens above the button. The line says where the focus is, so the ring stays away. */
   .button[aria-haspopup][aria-expanded='true'] {
     color: var(--color-text-strong);
-    background:
-      linear-gradient(var(--color-brand-primary) 0 0) bottom / 100% 2px no-repeat,
-      var(--color-surface-raised);
+    background: var(--color-surface-raised);
     border-color: transparent;
     border-radius: var(--radius-md) var(--radius-md) 0 0;
+    outline: none;
+  }
+
+  .button[aria-haspopup][aria-expanded='true'],
+  .filter:hover:not(:disabled),
+  .filter[aria-pressed='true'] {
+    position: relative;
+  }
+
+  .button[aria-haspopup][aria-expanded='true']::after,
+  .filter:hover:not(:disabled)::after,
+  .filter[aria-pressed='true']::after {
+    position: absolute;
+    right: -1px;
+    bottom: -3px;
+    left: -1px;
+    height: 2px;
+    content: '';
+    background: var(--color-brand-primary);
   }
 
   .button[aria-haspopup][aria-expanded='true'][data-opens='up'] {
-    background:
-      linear-gradient(var(--color-brand-primary) 0 0) top / 100% 2px no-repeat,
-      var(--color-surface-raised);
     border-radius: 0 0 var(--radius-md) var(--radius-md);
   }
 
+  .button[aria-haspopup][aria-expanded='true'][data-opens='up']::after {
+    top: -3px;
+    bottom: auto;
+  }
+
   /* A filter: no box, only the word. What is on or open is bright and has the line of the
-     search below it. */
+     search below it. The line lies below the box, where the line of a menu lies too. */
   .filter,
   .filter:hover:not(:disabled) {
     padding: 0 var(--space-4);
@@ -316,7 +336,19 @@
 
   .filter:hover:not(:disabled) {
     color: var(--color-text-strong);
-    border-bottom-color: var(--color-surface-line-strong);
+  }
+
+  /* A filter has no border at its sides, and a hidden one of 2px below. */
+  .filter[aria-haspopup][aria-expanded='true']::after,
+  .filter:hover:not(:disabled)::after,
+  .filter[aria-pressed='true']::after {
+    right: 0;
+    bottom: -4px;
+    left: 0;
+  }
+
+  .filter:hover:not(:disabled):not([aria-pressed='true'], [aria-expanded='true'])::after {
+    background: var(--color-surface-line-strong);
   }
 
   .filter[aria-haspopup][aria-expanded='true'],
@@ -325,7 +357,6 @@
   .filter[aria-pressed='true']:hover:not(:disabled) {
     color: var(--color-text-strong);
     background: none;
-    border-bottom-color: var(--color-brand-primary);
   }
 
   /* A switch among filters: a word, and in front of it a slider that says whether it is on. No

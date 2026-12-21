@@ -125,7 +125,7 @@
   .anchor :global(.popup) {
     position: absolute;
     /* Without a gap: the line below the word is the line of the menu. */
-    top: calc(100% - 2px);
+    top: 100%;
     left: 0;
     z-index: 5;
     max-height: 340px;
