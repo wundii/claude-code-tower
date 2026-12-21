@@ -4,6 +4,7 @@
   import Badge, { type BadgeTone } from './Badge.svelte';
   import type { Locale, TextKey, TimelineEntry } from './bridge';
   import Button from './Button.svelte';
+  import FilterRail from './FilterRail.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
   import TextField from './TextField.svelte';
@@ -126,19 +127,21 @@
       placeholder={t('timeline.search')}
       aria-label={t('timeline.search')}
     />
-    <div class="filters" role="group" aria-label={t('timeline.filter_label')}>
-      {#each TIMELINE_FILTERS as kind (kind)}
-        {#if kind === 'all' || counts[kind] > 0}
-          <Button
-            filter
-            pressed={filter === kind}
-            count={counts[kind]}
-            onclick={() => (filter = kind)}
-          >
-            {t(FILTER_TEXTS[kind])}
-          </Button>
-        {/if}
-      {/each}
+    <div class="filters">
+      <FilterRail aria-label={t('timeline.filter_label')}>
+        {#each TIMELINE_FILTERS as kind (kind)}
+          {#if kind === 'all' || counts[kind] > 0}
+            <Button
+              filter
+              pressed={filter === kind}
+              count={counts[kind]}
+              onclick={() => (filter = kind)}
+            >
+              {t(FILTER_TEXTS[kind])}
+            </Button>
+          {/if}
+        {/each}
+      </FilterRail>
       <span class="shown" role="status">
         {t('timeline.count', { shown: `${shown.length}`, total: `${counts.all}` })}
       </span>

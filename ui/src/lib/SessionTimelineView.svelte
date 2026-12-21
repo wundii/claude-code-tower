@@ -4,6 +4,7 @@
   // differs now, or the command that made the change.
   import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
+  import FilterRail from './FilterRail.svelte';
   import TextField from './TextField.svelte';
   import type { Locale, TextKey, TimelineEntry, ToolCall } from './bridge';
   import FileChange from './FileChange.svelte';
@@ -176,7 +177,7 @@
         placeholder={t('timeline.search')}
         aria-label={t('timeline.search')}
       />
-      <div class="filters" role="group" aria-label={t('timeline.filter_label')}>
+      <FilterRail aria-label={t('timeline.filter_label')}>
         {#each TIMELINE_FILTERS as kind (kind)}
           {#if kind === 'all' || counts[kind] > 0}
             <Button
@@ -190,7 +191,7 @@
             </Button>
           {/if}
         {/each}
-      </div>
+      </FilterRail>
       <span class="view-count" role="status">
         {t('timeline.count', { shown: `${shown.length}`, total: `${counts.all}` })}
       </span>
@@ -298,12 +299,6 @@
   .view-tools :global(.find) {
     flex: 1 1 180px;
     max-width: 320px;
-  }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-6);
   }
 
   h3 {

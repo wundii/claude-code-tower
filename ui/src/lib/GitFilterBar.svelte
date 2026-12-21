@@ -147,7 +147,11 @@
     oninput={(event) => log.search(event.currentTarget.value)}
   />
 
-  <FilterPopup label={t('git_log.filter.branch')} pressed={filters.refs.length > 0}>
+  <FilterPopup
+    label={t('git_log.filter.branch')}
+    pressed={filters.refs.length > 0}
+    count={filters.refs.length}
+  >
     <FilterChoices
       label={t('git_log.filter.branch')}
       search={refSearch}
@@ -163,6 +167,7 @@
   <FilterPopup
     label={t('git_log.filter.author')}
     pressed={filters.authors.length > 0}
+    count={filters.authors.length}
     onOpen={() => void log.loadAuthors()}
   >
     <FilterChoices
@@ -177,7 +182,11 @@
     />
   </FilterPopup>
 
-  <FilterPopup label={t('git_log.filter.date')} pressed={filters.date !== null}>
+  <FilterPopup
+    label={t('git_log.filter.date')}
+    pressed={filters.date !== null}
+    count={filters.date !== null ? 1 : 0}
+  >
     {#snippet children(close)}
       {#each LAST as choice (choice.days)}
         <MenuItem
@@ -218,7 +227,11 @@
     {/snippet}
   </FilterPopup>
 
-  <FilterPopup label={t('git_log.filter.path')} pressed={filters.paths.length > 0}>
+  <FilterPopup
+    label={t('git_log.filter.path')}
+    pressed={filters.paths.length > 0}
+    count={filters.paths.length}
+  >
     <FilterChoices
       label={t('git_log.filter.path')}
       search={pathSearch}

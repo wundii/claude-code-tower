@@ -3,6 +3,7 @@
   // way to the next and the previous hit, and the lenses that say what of the conversation
   // is searched. The console works out the hits and marks them.
   import Button from './Button.svelte';
+  import FilterRail from './FilterRail.svelte';
   import type { TextKey } from './bridge';
   import type { Translate } from './i18n';
   import { SEARCH_LENSES, type SearchLens } from './sessionSearch';
@@ -103,13 +104,13 @@
       </svg>
     </Button>
   </div>
-  <div class="lenses" role="group" aria-label={t('search.session.lens_label')}>
+  <FilterRail aria-label={t('search.session.lens_label')}>
     {#each SEARCH_LENSES as lens (lens)}
       <Button filter size="sm" pressed={search.lens === lens} onclick={() => search.look(lens)}>
         {t(LENS_TEXTS[lens])}
       </Button>
     {/each}
-  </div>
+  </FilterRail>
 </div>
 
 <style>
@@ -160,12 +161,6 @@
 
   .count.none {
     color: var(--color-feedback-error);
-  }
-
-  .lenses {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-6);
   }
 
   @media (prefers-reduced-motion: reduce) {

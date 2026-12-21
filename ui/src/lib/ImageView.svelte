@@ -4,6 +4,7 @@
   import { byteSize } from './byteSize';
   import type { FileView, Locale } from './bridge';
   import Button from './Button.svelte';
+  import FilterRail from './FilterRail.svelte';
   import type { Translate } from './i18n';
   import { ImageZoomState, ZOOM_STEP } from './imageZoom.svelte';
   import { whenInSight } from './inSight';
@@ -149,14 +150,14 @@
     <span class="info">{info}</span>
     <span class="spacer"></span>
     <span class="percent">{percent}</span>
-    <div class="sizes" role="group">
+    <FilterRail>
       <Button filter pressed={zoom.fitted} onclick={() => zoom.fit()}>
         {t('file.image.fit')}
       </Button>
       <Button filter pressed={zoom.scale === 1} onclick={() => zoom.actual()}>
         {t('file.image.actual')}
       </Button>
-    </div>
+    </FilterRail>
   </div>
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -263,11 +264,6 @@
     min-width: 46px;
     text-align: right;
     font-variant-numeric: tabular-nums;
-  }
-
-  .sizes {
-    display: flex;
-    gap: var(--space-4);
   }
 
   /* The picture lies on a dark ground, whatever the theme of the editor is: its colours

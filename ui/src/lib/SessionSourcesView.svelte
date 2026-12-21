@@ -4,6 +4,7 @@
   // and what became of it. Nothing can be deleted from here.
   import Badge from './Badge.svelte';
   import Button from './Button.svelte';
+  import FilterRail from './FilterRail.svelte';
   import TextField from './TextField.svelte';
   import { byteSize } from './byteSize';
   import type { FilePlace, Locale, OriginLink, PageAnswer, Subagent, TextKey } from './bridge';
@@ -256,17 +257,19 @@
         placeholder={t('sources.search')}
         aria-label={t('sources.search')}
       />
-      {#each SOURCE_FILTERS as filter (filter)}
-        <Button
-          filter
-          size="sm"
-          pressed={sources.filter === filter}
-          count={sources.countOf(filter)}
-          onclick={() => (sources.filter = filter)}
-        >
-          {t(FILTER_TEXTS[filter])}
-        </Button>
-      {/each}
+      <FilterRail>
+        {#each SOURCE_FILTERS as filter (filter)}
+          <Button
+            filter
+            size="sm"
+            pressed={sources.filter === filter}
+            count={sources.countOf(filter)}
+            onclick={() => (sources.filter = filter)}
+          >
+            {t(FILTER_TEXTS[filter])}
+          </Button>
+        {/each}
+      </FilterRail>
       <span class="keeps">{t('sources.keeps')}</span>
     </div>
 

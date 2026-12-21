@@ -95,7 +95,7 @@
     <h2>{t('git_log.title')}</h2>
     <span class="project">{log.project?.name}</span>
     {#if narrow && log.refs !== null}
-      <Button filter size="sm" pressed={treeWanted} onclick={() => (treeWanted = !treeWanted)}>
+      <Button toggle size="sm" pressed={treeWanted} onclick={() => (treeWanted = !treeWanted)}>
         {t('git_log.tree.label')}
       </Button>
     {/if}

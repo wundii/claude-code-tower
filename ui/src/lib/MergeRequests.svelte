@@ -3,6 +3,7 @@
   // the right like the Git log and lies over console or project overview.
   import Badge, { type BadgeTone } from './Badge.svelte';
   import Button from './Button.svelte';
+  import FilterRail from './FilterRail.svelte';
   import TextField from './TextField.svelte';
   import type { Locale, MergeRequestRow, MergeRequestScope, PipelineState } from './bridge';
   import FilterChoices from './FilterChoices.svelte';
@@ -273,20 +274,22 @@
           value={requests.text}
           oninput={(event) => void requests.search(event.currentTarget.value)}
         />
-        <div class="scopes" role="radiogroup" aria-label={t('mr.scope.label')}>
+        <FilterRail role="radiogroup" aria-label={t('mr.scope.label')}>
           {#each SCOPES as { scope, text } (scope)}
-            <button
-              type="button"
+            <Button
+              filter
+              size="sm"
               role="radio"
               aria-checked={filter.scope === scope}
               onclick={() => void requests.narrow({ scope })}
             >
               {t(text)}
-            </button>
+            </Button>
           {/each}
-        </div>
+        </FilterRail>
+        <span class="between" aria-hidden="true"></span>
         <Button
-          filter
+          toggle
           size="sm"
           pressed={filter.failedPipeline}
           onclick={() => void requests.narrow({ failedPipeline: !filter.failedPipeline })}
@@ -294,14 +297,19 @@
           {t('mr.filter.failed')}
         </Button>
         <Button
-          filter
+          toggle
           size="sm"
           pressed={filter.hideDrafts}
           onclick={() => void requests.narrow({ hideDrafts: !filter.hideDrafts })}
         >
           {t('mr.filter.hide_drafts')}
         </Button>
-        <FilterPopup label={t('mr.filter.author')} pressed={filter.author != null}>
+        <span class="between" aria-hidden="true"></span>
+        <FilterPopup
+          label={t('mr.filter.author')}
+          pressed={filter.author != null}
+          count={filter.author != null ? 1 : 0}
+        >
           <FilterChoices
             label={t('mr.filter.author')}
             search={authorSearch}
@@ -314,7 +322,11 @@
             {t}
           />
         </FilterPopup>
-        <FilterPopup label={t('mr.filter.tag')} pressed={filter.label != null}>
+        <FilterPopup
+          label={t('mr.filter.tag')}
+          pressed={filter.label != null}
+          count={filter.label != null ? 1 : 0}
+        >
           <FilterChoices
             label={t('mr.filter.tag')}
             search={labelSearch}
@@ -427,39 +439,17 @@
   }
 
   .bar :global(.search) {
-    flex: 1 1 220px;
+    flex: 1 1 160px;
     min-width: 160px;
   }
 
-  /* One of three: the look of a filter (design patterns, "Knopf", form `filter`). */
-  .scopes {
-    display: flex;
-    gap: var(--space-4);
-  }
-
-  .scopes button {
-    height: 28px;
-    padding: 0 var(--space-4);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    cursor: pointer;
-    background: none;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    transition:
-      color var(--motion-fast) var(--ease),
-      border-color var(--motion-fast) var(--ease);
-  }
-
-  .scopes button:hover {
-    color: var(--color-text-strong);
-    border-bottom-color: var(--color-surface-line-strong);
-  }
-
-  .scopes button[aria-checked='true'] {
-    color: var(--color-text-strong);
-    border-bottom-color: var(--color-brand-primary);
+  /* A fine stroke between the choice, the switches and the menus. */
+  .between {
+    flex: none;
+    width: 1px;
+    height: 16px;
+    margin: 0 var(--space-4);
+    background: var(--color-surface-line-strong);
   }
 
   .list {

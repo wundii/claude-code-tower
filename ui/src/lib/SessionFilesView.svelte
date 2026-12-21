@@ -9,6 +9,7 @@
   import Badge, { type BadgeTone } from './Badge.svelte';
   import ListRow from './ListRow.svelte';
   import Button from './Button.svelte';
+  import FilterRail from './FilterRail.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
   import FileChange from './FileChange.svelte';
@@ -323,21 +324,23 @@
 
 <section class="view" aria-label={t('files.open')}>
   <div class="view-tools" role="group" aria-label={t('files.filter.label')}>
-    {#each filters as choice (choice.filter)}
-      <Button
-        filter
-        size="sm"
-        pressed={files.filter === choice.filter}
-        count={choice.filter === 'project' ? undefined : files.countOf(choice.filter)}
-        onclick={() => void files.choose(choice.filter)}
-      >
-        {t(choice.text, { name: files.branchStart ?? '' })}
-      </Button>
-    {/each}
+    <FilterRail>
+      {#each filters as choice (choice.filter)}
+        <Button
+          filter
+          size="sm"
+          pressed={files.filter === choice.filter}
+          count={choice.filter === 'project' ? undefined : files.countOf(choice.filter)}
+          onclick={() => void files.choose(choice.filter)}
+        >
+          {t(choice.text, { name: files.branchStart ?? '' })}
+        </Button>
+      {/each}
+    </FilterRail>
     {#if ofProject ? files.tree.inRepository : files.ignoredCount > 0}
       <Button
         class="ignored"
-        filter
+        toggle
         size="sm"
         pressed={files.showIgnored}
         count={ofProject ? undefined : files.ignoredCount}

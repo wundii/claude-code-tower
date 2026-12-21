@@ -26,7 +26,7 @@ const OWN: Record<string, number> = {
   'lib/InputHistoryPopup.svelte': 1,
   'lib/MarkdownInline.svelte': 1,
   'lib/MenuItem.svelte': 1,
-  'lib/MergeRequests.svelte': 2,
+  'lib/MergeRequests.svelte': 1,
   'lib/MermaidDiagram.svelte': 2,
   'lib/MrDiscussion.svelte': 1,
   'lib/MrReview.svelte': 3,

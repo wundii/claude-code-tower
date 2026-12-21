@@ -52,7 +52,7 @@
     >
       {#snippet filters()}
         {#if sessionId !== null}
-          <Button filter size="sm" pressed={onlyThis} onclick={() => (onlyThis = !onlyThis)}>
+          <Button toggle size="sm" pressed={onlyThis} onclick={() => (onlyThis = !onlyThis)}>
             {t('favorites.this_session')}
           </Button>
         {/if}

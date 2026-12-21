@@ -142,7 +142,7 @@
   />
   <div class="filters">
     <Button
-      filter
+      toggle
       pressed={search.withTools}
       onclick={() => search.includeTools(!search.withTools)}
     >

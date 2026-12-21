@@ -26,7 +26,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Menüs und Dialoge werfen überall denselben Schatten, Zustände leuchten in zwei festen Stärken
 - feat: Übergänge und Animationen laufen überall in denselben fünf Dauern und mit derselben Kurve
 - feat: Abgeschaltetes und Zurückgenommenes ist überall gleich blass
-- feat: Knöpfe sehen überall gleich aus: sieben Arten nach ihrer Bedeutung in drei Größen, statt je Stelle einem eigenen Knopf; Filter sind keine runden Pillen mehr, sondern Wörter mit einer Linie unter dem Gewählten
+- feat: Knöpfe sehen überall gleich aus: sieben Arten nach ihrer Bedeutung in drei Größen, statt je Stelle einem eigenen Knopf; Filter sind keine runden Pillen mehr, sondern Wörter: Bei einer Auswahl gleitet eine Linie zum Gewählten, ein Schalter hat einen kleinen Schieber, ein Filter-Menü nennt die Anzahl des Gewählten
 - feat: Textfelder sehen überall gleich aus und werden pink, solange man darin schreibt; jede Suche ist eine Linie mit Lupe und lässt sich mit einem Klick leeren
 - feat: Marken für Zustand, Art, Branch und Anzahl sehen überall gleich aus: ein Etikett mit farbigem Strich an der Kante und einem Grund in derselben Farbe, der zum Ende hin weicher wird
 - feat: Alle Menüs sehen gleich aus und öffnen sich gleich: Sie hängen an einer pinken Linie und fallen von ihr herab; der Knopf, der ein Menü öffnet, steht auf derselben Linie

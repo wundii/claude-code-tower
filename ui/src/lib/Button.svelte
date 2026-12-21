@@ -34,6 +34,11 @@
      * below it while it is on or open.
      */
     filter?: boolean;
+    /**
+     * Something that is on or off, in a row of filters: a word with a small slider in front of
+     * it. It needs `pressed`.
+     */
+    toggle?: boolean;
     /** Only an icon, as wide as high. It needs a `label`. */
     icon?: boolean;
     /** A button that stays on until it is pressed again. Leave it out for all others. */
@@ -52,6 +57,7 @@
     size = 'md',
     tone,
     filter = false,
+    toggle = false,
     icon = false,
     pressed,
     count,
@@ -65,14 +71,17 @@
 
 <button
   type="button"
-  class={['button', variant, size, tone && `tone ${tone}`, { filter, icon }, place]}
+  class={['button', variant, size, tone && `tone ${tone}`, { filter, toggle, icon }, place]}
   aria-pressed={pressed}
   aria-label={label}
   title={label}
   bind:this={element}
   {...rest}
 >
-  {@render children()}{#if count !== undefined}<span class="count">{count}</span>{/if}
+  {#if toggle}<span class="slider" aria-hidden="true"
+    ></span>{/if}{@render children()}{#if count !== undefined}<span class="count">
+      {count}
+    </span>{/if}
 </button>
 
 <style>
@@ -317,5 +326,58 @@
     color: var(--color-text-strong);
     background: none;
     border-bottom-color: var(--color-brand-primary);
+  }
+
+  /* A switch among filters: a word, and in front of it a slider that says whether it is on. No
+     line: the line belongs to what is chosen and to what is open. */
+  .toggle,
+  .toggle:hover:not(:disabled),
+  .toggle[aria-pressed='true'] {
+    padding: 0 var(--space-4);
+    background: none;
+    border-color: transparent;
+    border-radius: 0;
+  }
+
+  .toggle:not(.tone) {
+    color: var(--color-text-muted);
+  }
+
+  .toggle:hover:not(:disabled),
+  .toggle[aria-pressed='true'] {
+    color: var(--color-text-strong);
+  }
+
+  .slider {
+    position: relative;
+    flex: none;
+    width: 20px;
+    height: 10px;
+    background: var(--color-surface-line-strong);
+    border-radius: var(--radius-full);
+    transition: background-color var(--motion-fast) var(--ease);
+  }
+
+  .slider::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 8px;
+    height: 8px;
+    background: var(--color-text-muted);
+    border-radius: var(--radius-full);
+    transition:
+      transform var(--motion-fast) var(--ease),
+      background-color var(--motion-fast) var(--ease);
+  }
+
+  .toggle[aria-pressed='true'] .slider {
+    background: color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
+  }
+
+  .toggle[aria-pressed='true'] .slider::after {
+    background: var(--color-brand-primary);
+    transform: translateX(10px);
   }
 </style>
