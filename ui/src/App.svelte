@@ -29,6 +29,7 @@
   import ProjectSearchDialog from './lib/ProjectSearchDialog.svelte';
   import type { ProjectSearchState } from './lib/projectSearch.svelte';
   import type { GlobalSearchState } from './lib/globalSearch.svelte';
+  import SessionSearchBar from './lib/SessionSearchBar.svelte';
   import type { SessionSearchState } from './lib/sessionSearch.svelte';
   import type { FileViewState } from './lib/fileView.svelte';
   import type { MemoryState } from './lib/memory.svelte';
@@ -839,7 +840,7 @@
       {#if sessions.selected}
         {@const session = sessions.selected}
         <div class="session">
-          <div class="place">
+          <div class="place" class:searching={search.shown && views.view === 'conversation'}>
             {#if session.id === renamingId}
               <form
                 class="where"
@@ -902,6 +903,9 @@
                 </button>
               {/each}
             </div>
+            {#if search.shown && views.view === 'conversation'}
+              <SessionSearchBar {search} {t} onClose={() => search.close()} />
+            {/if}
           </div>
           <div class="shown">
             <Console
@@ -1438,6 +1442,22 @@
     min-height: 42px;
     padding: 0 var(--space-12) 0 var(--space-16);
     border-bottom: 1px solid var(--color-surface-line);
+    container-type: inline-size;
+  }
+
+  /* While the conversation is searched and the head is short of room, the tabs make way for
+     the search, as the heading of a list does; in a very narrow one the name does, too.
+     Closing the search brings them back. */
+  @container (width < 1500px) {
+    .place.searching .views {
+      display: none;
+    }
+  }
+
+  @container (width < 680px) {
+    .place.searching .where {
+      display: none;
+    }
   }
 
   .where {

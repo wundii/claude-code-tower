@@ -48,7 +48,6 @@
   import { ContextKept } from './contextKept.svelte';
   import { findMatches, matchWithExcerpt } from './sessionSearch';
   import { SessionSearchState } from './sessionSearch.svelte';
-  import SessionSearchBar from './SessionSearchBar.svelte';
   import SlashCommandPopup from './SlashCommandPopup.svelte';
   import TemplatesPopup from './TemplatesPopup.svelte';
   import SkillName from './SkillName.svelte';
@@ -396,6 +395,18 @@
   });
 
   onDestroy(() => clearMarks(scroller));
+
+  // The bar of the search stands in the head of the session, outside of the console: it gets
+  // the number of hits from here, and the keyboard comes back to the field when it closes.
+  $effect(() => {
+    search.total = matches.length;
+  });
+  let searchWasShown = false;
+  $effect(() => {
+    const shown = search.shown;
+    if (searchWasShown && !shown) field?.focus();
+    searchWasShown = shown;
+  });
 
   function closeSearch() {
     search.close();
@@ -1022,12 +1033,6 @@
         />
       </div>
 
-      {#if search.shown}
-        <div class="search">
-          <SessionSearchBar {search} total={matches.length} {t} onClose={closeSearch} />
-        </div>
-      {/if}
-
       {#if session}
         <ComposerDropTarget
           composer={sessions.composer}
@@ -1291,22 +1296,6 @@
       opacity: 0;
       transform: translateY(8px);
     }
-  }
-
-  /* The search bar lies above the top right corner of the conversation. */
-  .search {
-    position: absolute;
-    top: 12px;
-    right: 22px;
-    left: 22px;
-    z-index: 2;
-    display: flex;
-    justify-content: flex-end;
-    pointer-events: none;
-  }
-
-  .search > :global(*) {
-    pointer-events: auto;
   }
 
   /* Room for the search bar, so it does not lie on the first entries. */

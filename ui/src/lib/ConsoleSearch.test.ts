@@ -5,6 +5,7 @@ import { createExampleBridge } from './bridge';
 import { EXAMPLE_CHANGES_REQUEST } from './bridge/example';
 import { createTranslate } from './i18n';
 import { HIT_ATTRIBUTE } from './searchMarks';
+import SearchBarWhenShown from './SearchBarWhenShown.testing.svelte';
 import { SessionSearchState } from './sessionSearch.svelte';
 import { SessionsState } from './sessions.svelte';
 import { TerminalsState } from './terminals.svelte';
@@ -20,6 +21,8 @@ async function show(sessionId: string, search = new SessionSearchState()) {
 
   const terminals = new TerminalsState(bridge, fakeScreens().create);
   render(Console, { props: { sessions, terminals, t, locale: shell.locale, search } });
+  // The bar stands in the head of the session, outside of the console.
+  render(SearchBarWhenShown, { props: { search, t } });
 
   return { sessions, terminals, search, t };
 }

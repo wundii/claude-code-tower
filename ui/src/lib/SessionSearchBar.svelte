@@ -12,13 +12,11 @@
 
   let {
     search,
-    total,
     t,
     onClose,
   }: {
     search: SessionSearchState;
     /** How many hits there are. */
-    total: number;
     t: Translate;
     /** The user closed the bar. */
     onClose: () => void;
@@ -29,6 +27,8 @@
     prompts: 'search.session.lens.prompts',
     questions: 'search.session.lens.questions',
   };
+
+  const total = $derived(search.total);
 
   let field = $state<HTMLInputElement>();
 
@@ -62,48 +62,6 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div class="bar" role="search" aria-label={t('search.session.open')} onkeydown={onKeydown}>
-  <div class="row">
-    <TextField
-      class="find"
-      search
-      bare
-      placeholder={t('search.session.field')}
-      aria-label={t('search.session.field')}
-      bind:element={field}
-      value={search.query}
-      oninput={(event) => search.type(event.currentTarget.value)}
-    />
-    <span class="count" class:none={total === 0} role="status">
-      {search.query.trim() === '' ? '' : count}
-    </span>
-    <Button
-      variant="quiet"
-      icon
-      label={t('search.session.previous')}
-      disabled={total === 0}
-      onclick={() => search.step(-1, total)}
-    >
-      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-        <path d="M2 8l4-4 4 4" stroke="currentColor" stroke-width="1.6" />
-      </svg>
-    </Button>
-    <Button
-      variant="quiet"
-      icon
-      label={t('search.session.next')}
-      disabled={total === 0}
-      onclick={() => search.step(1, total)}
-    >
-      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-        <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" />
-      </svg>
-    </Button>
-    <Button variant="quiet" icon label={t('dialog.close')} onclick={onClose}>
-      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
-        <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" />
-      </svg>
-    </Button>
-  </div>
   <FilterRail aria-label={t('search.session.lens_label')}>
     {#each SEARCH_LENSES as lens (lens)}
       <Button filter size="sm" pressed={search.lens === lens} onclick={() => search.look(lens)}>
@@ -111,42 +69,72 @@
       </Button>
     {/each}
   </FilterRail>
+  <TextField
+    class="find"
+    search
+    placeholder={t('search.session.field')}
+    aria-label={t('search.session.field')}
+    bind:element={field}
+    value={search.query}
+    oninput={(event) => search.type(event.currentTarget.value)}
+  />
+  <span class="count" class:none={total === 0} role="status">
+    {search.query.trim() === '' ? '' : count}
+  </span>
+  <Button
+    variant="quiet"
+    icon
+    label={t('search.session.previous')}
+    disabled={total === 0}
+    onclick={() => search.step(-1, total)}
+  >
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+      <path d="M2 8l4-4 4 4" stroke="currentColor" stroke-width="1.6" />
+    </svg>
+  </Button>
+  <Button
+    variant="quiet"
+    icon
+    label={t('search.session.next')}
+    disabled={total === 0}
+    onclick={() => search.step(1, total)}
+  >
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+      <path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" />
+    </svg>
+  </Button>
+  <Button variant="quiet" icon label={t('dialog.close')} onclick={onClose}>
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+      <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" />
+    </svg>
+  </Button>
 </div>
 
 <style>
+  /* The search stands in the head of the session, beside its tabs: no ground of its own,
+     nothing is covered. It glides in from the right. */
   .bar {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    width: 420px;
-    max-width: calc(100% - 32px);
-    padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12);
-    background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line-strong);
-    border-radius: var(--radius-lg);
-    box-shadow:
-      var(--ring) color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
-      var(--shadow-menu),
-      var(--glow-lg) color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
-    animation: arrive var(--motion-fast) var(--ease) both;
+    /* It gives way down to its narrowest field, not further: the name of the session does. */
+    flex: 1 1 auto;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: flex-end;
+    color: var(--color-text-muted);
+    animation: arrive var(--motion-medium) var(--ease) both;
   }
 
   @keyframes arrive {
     from {
       opacity: 0;
-      transform: translateY(-6px);
+      transform: translateX(12px);
     }
   }
 
-  .row {
-    display: flex;
-    gap: var(--space-4);
-    align-items: center;
-    color: var(--color-text-muted);
-  }
-
-  .row :global(.find) {
-    flex: 1;
+  .bar :global(.find) {
+    flex: 0 1 220px;
+    min-width: 90px;
+    margin-left: var(--space-8);
   }
 
   .count {

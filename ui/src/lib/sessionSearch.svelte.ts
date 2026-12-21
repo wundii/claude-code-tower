@@ -10,6 +10,8 @@ export class SessionSearchState {
   /** What the user typed. */
   query = $state('');
   lens = $state<SearchLens>('all');
+  /** How many hits the conversation that is shown has. The console counts them. */
+  total = $state(0);
   /** The place of the current hit among the hits, from 0. */
   position = $state(0);
   /**
