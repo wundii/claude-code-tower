@@ -1,6 +1,7 @@
 <script lang="ts">
   // A Mermaid diagram of an answer, on a canvas with a dotted grid. Its head names the kind of
-  // diagram, switches between the diagram and its code, and copies, saves or opens it large.
+  // diagram, switches between the diagram and its code, and copies it as a picture, copies
+  // its code, saves or opens it large.
   // A high diagram is cut and fades out; "Ganz ansehen" opens it large. Until it is drawn,
   // and if it cannot be, its reason stands there.
   import Button from './Button.svelte';
@@ -49,7 +50,11 @@
   /** The diagram is higher than the canvas and cut. */
   let cut = $state(false);
   let canvas = $state<HTMLDivElement>();
-  const actions = new DiagramActions(() => svg?.svg ?? '', diagramSave());
+  const actions = new DiagramActions(
+    () => svg,
+    () => code,
+    diagramSave(),
+  );
 
   $effect(() => {
     const wanted = code;
@@ -104,8 +109,28 @@
           {#if actions.copied}
             <path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" />
           {:else}
-            <rect x="4.5" y="4.5" width="8" height="8" rx="1.5" stroke="currentColor" />
-            <path d="M9.5 2.5h-6a1 1 0 0 0-1 1v6" stroke="currentColor" />
+            <rect x="2" y="2.5" width="10" height="9" rx="1.5" stroke="currentColor" />
+            <path d="M2.5 10l3-3 2.5 2.5 1.5-1.5 2 2" stroke="currentColor" />
+            <circle cx="9.3" cy="5.3" r="0.9" fill="currentColor" />
+          {/if}
+        </svg>
+      </Button>
+      <Button
+        variant="quiet"
+        icon
+        tone={actions.sourceCopied ? 'success' : undefined}
+        label={actions.sourceCopied ? t('diagram.source_copied') : t('diagram.copy_source')}
+        onclick={() => void actions.copySource()}
+      >
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
+          {#if actions.sourceCopied}
+            <path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" />
+          {:else}
+            <path
+              d="M4.5 4L1.5 7l3 3M9.5 4l3 3-3 3M8 2.5l-2 9"
+              stroke="currentColor"
+              stroke-width="1.3"
+            />
           {/if}
         </svg>
       </Button>
@@ -153,8 +178,10 @@
   {:else}
     <p class="drawing" role="status">{t('console.code.drawing')}</p>
   {/if}
-  {#if actions.failed}
-    <p class="failed" role="alert">{t('diagram.save_failed')}</p>
+  {#if actions.failed !== null}
+    <p class="failed" role="alert">
+      {t(actions.failed === 'copy' ? 'diagram.copy_failed' : 'diagram.save_failed')}
+    </p>
   {/if}
 </div>
 

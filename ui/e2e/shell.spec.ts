@@ -921,6 +921,7 @@ test('diffs in an answer are drawn like every other diff', async ({ page }) => {
 });
 
 test('a Mermaid diagram in an answer is drawn, and its code is a click away', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-write']);
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
   const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
@@ -932,6 +933,9 @@ test('a Mermaid diagram in an answer is drawn, and its code is a click away', as
   await expect(diagram.locator('svg')).toBeVisible();
   await expect(diagram).toContainText('Datenbank');
   await expect(page).toHaveScreenshot('answer-mermaid.png');
+
+  await answer.getByRole('button', { name: 'Bild kopieren' }).click();
+  await expect(answer.getByRole('button', { name: 'Bild kopiert' })).toBeVisible();
 
   await answer.getByRole('button', { name: 'Code', exact: true }).click();
   await expect(answer.getByText('flowchart LR')).toBeVisible();

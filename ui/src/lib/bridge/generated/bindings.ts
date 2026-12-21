@@ -4370,7 +4370,7 @@ export type TextKey = "app.name" |
 /**  Takes `program`. */
 "code.missing.installing" | 
 /**  Takes `program`, `reason`. */
-"code.missing.failed" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey";
+"code.missing.failed" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.copy_failed" | "diagram.copy_source" | "diagram.source_copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {

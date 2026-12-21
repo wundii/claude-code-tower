@@ -2401,6 +2401,12 @@ pub enum TextKey {
     DiagramCopy,
     #[serde(rename = "diagram.copied")]
     DiagramCopied,
+    #[serde(rename = "diagram.copy_failed")]
+    DiagramCopyFailed,
+    #[serde(rename = "diagram.copy_source")]
+    DiagramCopySource,
+    #[serde(rename = "diagram.source_copied")]
+    DiagramSourceCopied,
     #[serde(rename = "diagram.save")]
     DiagramSave,
     #[serde(rename = "diagram.save_failed")]
@@ -2435,7 +2441,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1086] = [
+    pub const ALL: [TextKey; 1089] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3507,6 +3513,9 @@ impl TextKey {
         TextKey::DiagramKeyMove,
         TextKey::DiagramCopy,
         TextKey::DiagramCopied,
+        TextKey::DiagramCopyFailed,
+        TextKey::DiagramCopySource,
+        TextKey::DiagramSourceCopied,
         TextKey::DiagramSave,
         TextKey::DiagramSaveFailed,
         TextKey::DiagramActual,
@@ -4601,6 +4610,9 @@ impl TextKey {
             TextKey::DiagramKeyMove => "diagram.key_move",
             TextKey::DiagramCopy => "diagram.copy",
             TextKey::DiagramCopied => "diagram.copied",
+            TextKey::DiagramCopyFailed => "diagram.copy_failed",
+            TextKey::DiagramCopySource => "diagram.copy_source",
+            TextKey::DiagramSourceCopied => "diagram.source_copied",
             TextKey::DiagramSave => "diagram.save",
             TextKey::DiagramSaveFailed => "diagram.save_failed",
             TextKey::DiagramActual => "diagram.actual",
