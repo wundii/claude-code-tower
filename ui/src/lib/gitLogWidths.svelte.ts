@@ -10,6 +10,9 @@ export const DETAIL_MAX = 1200;
 export const FILES_MIN = 160;
 export const FILES_MAX = 600;
 
+export const PUSH_MIN = 240;
+export const PUSH_MAX = 640;
+
 class KeptWidth {
   #width = $state(0);
 
@@ -40,11 +43,14 @@ export class GitLogWidths {
   readonly detail: KeptWidth;
   /** The files beside a diff. */
   readonly files: KeptWidth;
+  /** The commits of a push, beside what the picked one holds. */
+  readonly push: KeptWidth;
 
   /** `kept` is where the widths survive a restart. */
   constructor(kept: Kept = KEEPS_NOTHING) {
     this.tree = new KeptWidth(kept, 'git-log-tree-width', TREE_MIN, TREE_MAX, 230);
     this.detail = new KeptWidth(kept, 'git-log-detail-width', DETAIL_MIN, DETAIL_MAX, 420);
     this.files = new KeptWidth(kept, 'git-log-files-width', FILES_MIN, FILES_MAX, 260);
+    this.push = new KeptWidth(kept, 'git-push-commits-width', PUSH_MIN, PUSH_MAX, 340);
   }
 }

@@ -8,15 +8,18 @@
   import FileChange from './FileChange.svelte';
   import GitCommitFiles from './GitCommitFiles.svelte';
   import GitLineCounts from './GitLineCounts.svelte';
+  import { GitLogWidths, PUSH_MAX, PUSH_MIN } from './gitLogWidths.svelte';
   import { commitTime } from './gitTime';
   import type { Translate } from './i18n';
   import ListRow from './ListRow.svelte';
   import SelectMenu from './SelectMenu.svelte';
+  import Splitter from './Splitter.svelte';
 
   let {
     preview,
     loadCommit,
     loadDiff = async () => null,
+    widths = new GitLogWidths(),
     locale,
     t,
     onRemote,
@@ -27,6 +30,8 @@
     loadCommit: (id: string) => ReturnType<Bridge['gitCommit']>;
     /** How a file differs in a commit of the push. */
     loadDiff?: (id: string, file: CommitFile) => Promise<FileDiff | null>;
+    /** Where the width of the commits is kept. */
+    widths?: GitLogWidths;
     locale: Locale;
     t: Translate;
     /** The user wants the new branch on this remote. */
@@ -48,6 +53,7 @@
   /** The file whose diff is shown, and the diff once it is there. */
   let shown = $state.raw<{ file: CommitFile; diff: FileDiff | null; loaded: boolean } | null>(null);
   let cancelButton = $state<HTMLButtonElement>();
+  let columns = $state<HTMLDivElement>();
 
   // The harmless answer has the focus.
   $effect(() => cancelButton?.focus());
@@ -102,9 +108,9 @@
   }
 </script>
 
-<DialogFrame name="git-push" step="xl" {title} {t} {onClose}>
-  <div class="content">
-    <div class="commits">
+<DialogFrame name="git-push" step="xxl" {title} {t} {onClose}>
+  <div class="content" bind:this={columns}>
+    <div class="commits" style:--commits-width="{widths.push.width}px">
       <p class="way">
         <code>{preview.branch}</code>
         <span aria-hidden="true">→</span>
@@ -155,6 +161,16 @@
           <p class="hint">{t('git_log.remote.push_more', { count: `${unnamed}` })}</p>
         {/if}
       {/if}
+    </div>
+    <div class="between">
+      <Splitter
+        width={widths.push.width}
+        min={PUSH_MIN}
+        max={PUSH_MAX}
+        label={t('git_log.resize_detail')}
+        origin={() => columns?.getBoundingClientRect().left ?? 0}
+        onResize={(to) => widths.push.resize(to)}
+      />
     </div>
 
     {#if detail}
@@ -222,11 +238,16 @@
     flex: none;
     flex-direction: column;
     gap: var(--space-10);
-    width: 340px;
+    width: var(--commits-width);
     min-height: 0;
     padding: var(--space-16) var(--space-8) var(--space-16) var(--space-20);
     overflow-y: auto;
-    border-right: 1px solid var(--color-surface-line);
+  }
+
+  /* The line between the columns: dragging it changes the width of the commits. */
+  .between {
+    flex: none;
+    display: flex;
   }
 
   .commit {
@@ -248,8 +269,11 @@
     .commits {
       width: auto;
       max-height: 45%;
-      border-right: 0;
       border-bottom: 1px solid var(--color-surface-line);
+    }
+
+    .between {
+      display: none;
     }
   }
 

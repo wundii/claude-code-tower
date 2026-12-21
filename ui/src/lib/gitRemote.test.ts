@@ -222,6 +222,16 @@ describe('GitPushDialog', () => {
     expect(on.onPush).toHaveBeenCalledOnce();
   });
 
+  it('lets the commits be made wider with the line beside them', async () => {
+    show();
+    const line = screen.getByRole('button', { name: 'Breite der Details ändern' });
+    const commits = document.querySelector<HTMLElement>('.commits')!;
+    expect(commits.style.getPropertyValue('--commits-width')).toBe('340px');
+
+    await fireEvent.keyDown(line, { key: 'ArrowRight' });
+    expect(commits.style.getPropertyValue('--commits-width')).toBe('356px');
+  });
+
   it('does not push what the remote would refuse', () => {
     show({ behind: true });
 

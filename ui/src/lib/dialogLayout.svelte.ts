@@ -5,7 +5,7 @@ import { getContext, setContext } from 'svelte';
 import { KEEPS_NOTHING, type Kept } from './kept';
 
 /** The widths a dialog starts with, by what it has to show. */
-export const DIALOG_WIDTHS = { m: 560, l: 780, xl: 1040 } as const;
+export const DIALOG_WIDTHS = { m: 560, l: 780, xl: 1040, xxl: 1280 } as const;
 export type DialogStep = keyof typeof DIALOG_WIDTHS;
 
 /** A dialog can be dragged down to this width. */
