@@ -60,6 +60,8 @@
 <style>
   .badge {
     --tone: var(--color-text-muted);
+    /* Where the ground runs out to: a mark without a meaning ends in grey. */
+    --end: var(--color-surface-hover);
 
     box-sizing: border-box;
     display: inline-flex;
@@ -75,11 +77,11 @@
     color: var(--color-text-normal);
     white-space: nowrap;
     vertical-align: middle;
-    /* The ground takes up the stroke: its colour stands at the edge and runs out into grey. */
+    /* The ground takes up the stroke: its colour stands at the edge and gets softer. */
     background: linear-gradient(
       90deg,
       color-mix(in srgb, var(--tone) var(--tint-selected), transparent),
-      var(--color-surface-hover) 85%
+      var(--end)
     );
     border-left: 2px solid var(--tone);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
@@ -103,6 +105,15 @@
 
   .urgent {
     --tone: var(--color-signal-needs-you);
+  }
+
+  /* A mark with a meaning stays in its colour to its end. */
+  .info,
+  .success,
+  .warning,
+  .danger,
+  .urgent {
+    --end: color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
   }
 
   /* A long name is cut where the place of the mark ends. */
@@ -145,7 +156,7 @@
     background: linear-gradient(
       0deg,
       color-mix(in srgb, var(--tone) var(--tint-selected), transparent),
-      var(--color-surface-hover) 85%
+      var(--end)
     );
     border-bottom: 2px solid var(--tone);
     border-left: 0;
