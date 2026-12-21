@@ -28,7 +28,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Abgeschaltetes und Zurückgenommenes ist überall gleich blass
 - feat: Knöpfe sehen überall gleich aus: sieben Arten nach ihrer Bedeutung in drei Größen, statt je Stelle einem eigenen Knopf; Filter sind keine runden Pillen mehr, sondern Wörter mit einer Linie unter dem Gewählten
 - feat: Textfelder sehen überall gleich aus und werden pink, solange man darin schreibt; jede Suche ist eine Linie mit Lupe und lässt sich mit einem Klick leeren
-- feat: Marken für Zustand, Art, Branch und Anzahl sehen überall gleich aus: ein graues Etikett, dessen Bedeutung ein farbiger Strich an der Kante zeigt
+- feat: Marken für Zustand, Art, Branch und Anzahl sehen überall gleich aus: ein Etikett mit farbigem Strich an der Kante, dessen Farbe in den grauen Grund ausläuft
 - feat: Alle Menüs sehen gleich aus und öffnen sich gleich: Sie hängen an einer pinken Linie und fallen von ihr herab
 - feat: Zeilen in Listen sehen überall gleich aus: Unter der Maus läuft ein pinker Schimmer von links aus, die gewählte Zeile behält ihn; Bäume zeigen ihre Ebenen mit feinen Linien
 

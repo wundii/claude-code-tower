@@ -75,7 +75,12 @@
     color: var(--color-text-normal);
     white-space: nowrap;
     vertical-align: middle;
-    background: var(--color-surface-hover);
+    /* The ground takes up the stroke: its colour stands at the edge and runs out into grey. */
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--tone) var(--tint-selected), transparent),
+      var(--color-surface-hover) 85%
+    );
     border-left: 2px solid var(--tone);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   }
@@ -137,6 +142,11 @@
     width: 18px;
     padding: 0;
     font-weight: var(--font-weight-bold);
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--tone) var(--tint-selected), transparent),
+      var(--color-surface-hover) 85%
+    );
     border-bottom: 2px solid var(--tone);
     border-left: 0;
     border-radius: var(--radius-sm) var(--radius-sm) 0 0;
