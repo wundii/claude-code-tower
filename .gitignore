@@ -8,6 +8,7 @@ target/
 
 # Temporäre Daten
 tmp/
+.pnpm-store/
 *.log
 
 # Stellvertreter für die Browser des Hosts (scripts/host-browsers.sh)
