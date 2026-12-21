@@ -1165,6 +1165,7 @@
   <GitPushDialog
     {preview}
     loadCommit={(id) => gitRemote.loadCommit(projectPath, id)}
+    loadDiff={(id, file) => gitRemote.loadCommitDiff(projectPath, id, file)}
     locale={shell.locale}
     {t}
     onRemote={(remote) => void gitRemote.preparePush(projectPath, preview.branch, remote)}

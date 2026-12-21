@@ -1,9 +1,12 @@
 <script lang="ts">
-  // What a push would send, before it goes out (spec 0021, U1 to U3): where to, and each
-  // commit with its files on a click.
+  // What a push would send, before it goes out (spec 0021, U1 to U3): where to, the commits at
+  // the left and what the picked one holds at the right: its message, its files and how a
+  // picked file differs.
   import Button from './Button.svelte';
-  import type { Bridge, CommitFile, Locale, PushPreview } from './bridge';
+  import type { Bridge, CommitDetail, CommitFile, FileDiff, Locale, PushPreview } from './bridge';
   import DialogFrame from './DialogFrame.svelte';
+  import FileChange from './FileChange.svelte';
+  import GitCommitFiles from './GitCommitFiles.svelte';
   import GitLineCounts from './GitLineCounts.svelte';
   import { commitTime } from './gitTime';
   import type { Translate } from './i18n';
@@ -13,6 +16,7 @@
   let {
     preview,
     loadCommit,
+    loadDiff = async () => null,
     locale,
     t,
     onRemote,
@@ -21,6 +25,8 @@
   }: {
     preview: PushPreview;
     loadCommit: (id: string) => ReturnType<Bridge['gitCommit']>;
+    /** How a file differs in a commit of the push. */
+    loadDiff?: (id: string, file: CommitFile) => Promise<FileDiff | null>;
     locale: Locale;
     t: Translate;
     /** The user wants the new branch on this remote. */
@@ -33,76 +39,161 @@
   const target = $derived(`${preview.remote}/${preview.branch}`);
   const unnamed = $derived(preview.count - preview.commits.length);
 
-  let opened = $state<string | null>(null);
-  let files = $state.raw<CommitFile[]>([]);
+  /** So many signs of a commit's id tell it apart. */
+  const SHORT_ID = 7;
+
+  /** The commit whose content stands at the right. The newest one at first. */
+  let picked = $state<string | null>(null);
+  let detail = $state.raw<CommitDetail | null>(null);
+  /** The file whose diff is shown, and the diff once it is there. */
+  let shown = $state.raw<{ file: CommitFile; diff: FileDiff | null; loaded: boolean } | null>(null);
   let cancelButton = $state<HTMLButtonElement>();
 
   // The harmless answer has the focus.
   $effect(() => cancelButton?.focus());
 
-  async function toggle(id: string) {
-    if (opened === id) {
-      opened = null;
+  const chosen = $derived(picked ?? preview.commits[0]?.id ?? null);
+
+  // Another commit: its content is loaded, and no file of the one before stays open.
+  $effect(() => {
+    const id = chosen;
+    detail = null;
+    shown = null;
+    if (id === null) return;
+
+    void loadCommit(id)
+      .catch(() => null)
+      .then((loaded) => {
+        if (chosen === id) detail = loaded;
+      });
+  });
+
+  const message = $derived.by(() => {
+    const text = detail?.message.trim() ?? '';
+    const end = text.indexOf('\n');
+
+    return end < 0
+      ? { subject: text, body: '' }
+      : { subject: text.slice(0, end), body: text.slice(end).trim() };
+  });
+
+  /** All lines that came and went in the commit. */
+  const lines = $derived(
+    (detail?.files ?? []).reduce(
+      (sum, file) => ({
+        added: sum.added + (file.added ?? 0),
+        removed: sum.removed + (file.removed ?? 0),
+      }),
+      { added: 0, removed: 0 },
+    ),
+  );
+
+  async function show(file: CommitFile) {
+    const id = chosen;
+    if (id === null) return;
+    if (shown?.file.path === file.path) {
+      shown = null;
       return;
     }
-    opened = id;
-    files = [];
-    const detail = await loadCommit(id).catch(() => null);
-    if (opened === id) files = detail?.files ?? [];
+
+    shown = { file, diff: null, loaded: false };
+    const diff = await loadDiff(id, file).catch(() => null);
+    if (chosen === id && shown?.file.path === file.path) shown = { file, diff, loaded: true };
   }
 </script>
 
-<DialogFrame name="git-push" step="m" {title} {t} {onClose}>
+<DialogFrame name="git-push" step="xl" {title} {t} {onClose}>
   <div class="content">
-    <p class="way">
-      <code>{preview.branch}</code>
-      <span aria-hidden="true">→</span>
-      <code>{target}</code>
-      {#if preview.remotes.length > 1}
-        <SelectMenu
-          label={t('git_log.remote.push_to')}
-          options={preview.remotes.map((remote) => ({ value: remote, label: remote }))}
-          value={preview.remote}
-          onPick={onRemote}
-        />
+    <div class="commits">
+      <p class="way">
+        <code>{preview.branch}</code>
+        <span aria-hidden="true">→</span>
+        <code>{target}</code>
+        {#if preview.remotes.length > 1}
+          <SelectMenu
+            label={t('git_log.remote.push_to')}
+            options={preview.remotes.map((remote) => ({ value: remote, label: remote }))}
+            value={preview.remote}
+            onPick={onRemote}
+          />
+        {/if}
+      </p>
+      {#if preview.setsUpstream}
+        <p class="hint">{t('git_log.remote.push_follows', { branch: preview.branch, target })}</p>
       {/if}
-    </p>
-    {#if preview.setsUpstream}
-      <p class="hint">{t('git_log.remote.push_follows', { branch: preview.branch, target })}</p>
-    {/if}
-    {#if preview.behind}
-      <p class="warning">{t('git_log.problem.behind', { target })}</p>
-    {/if}
+      {#if preview.behind}
+        <p class="warning">{t('git_log.problem.behind', { target })}</p>
+      {/if}
 
-    {#if preview.count === 0}
-      <p class="hint">{t('git_log.remote.push_none')}</p>
-    {:else}
-      <h3>{t('git_log.remote.push_commits', { count: `${preview.count}` })}</h3>
-      <ul>
-        {#each preview.commits as commit (commit.id)}
-          <li>
-            <ListRow
-              current={opened === commit.id}
-              aria-expanded={opened === commit.id}
-              onclick={() => void toggle(commit.id)}
-            >
-              <span class="grow">{commit.subject}</span>
-              <span class="quiet">{commit.author}</span>
-              <time class="quiet">{commitTime(commit.atSeconds, locale)}</time>
-            </ListRow>
-            {#if opened === commit.id}
-              <ul class="files">
-                {#each files as file (file.path)}
-                  <li><code>{file.path}</code> <GitLineCounts {file} /></li>
-                {/each}
-              </ul>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-      {#if unnamed > 0}
-        <p class="hint">{t('git_log.remote.push_more', { count: `${unnamed}` })}</p>
+      {#if preview.count === 0}
+        <p class="hint">{t('git_log.remote.push_none')}</p>
+      {:else}
+        <h3>{t('git_log.remote.push_commits', { count: `${preview.count}` })}</h3>
+        <ul>
+          {#each preview.commits as commit (commit.id)}
+            <li>
+              <ListRow
+                size="two"
+                current={chosen === commit.id}
+                aria-current={chosen === commit.id}
+                title={commit.subject}
+                onclick={() => (picked = commit.id)}
+              >
+                <span class="lines">
+                  <span class="subject">{commit.subject}</span>
+                  <span class="facts">
+                    <code>{commit.id.slice(0, SHORT_ID)}</code>
+                    · {commit.author} ·
+                    <time>{commitTime(commit.atSeconds, locale)}</time>
+                  </span>
+                </span>
+              </ListRow>
+            </li>
+          {/each}
+        </ul>
+        {#if unnamed > 0}
+          <p class="hint">{t('git_log.remote.push_more', { count: `${unnamed}` })}</p>
+        {/if}
       {/if}
+    </div>
+
+    {#if detail}
+      <section class="commit" aria-label={message.subject}>
+        <h4>{message.subject}</h4>
+        {#if message.body !== ''}<p class="body">{message.body}</p>{/if}
+        <p class="facts">
+          <code>{detail.id.slice(0, SHORT_ID)}</code>
+          <span>{detail.author.name}</span>
+          <time>{commitTime(detail.author.atSeconds, locale)}</time>
+          <span>
+            {detail.files.length === 0
+              ? t('git_log.detail.no_files')
+              : t('git_log.detail.files', { count: `${detail.files.length}` })}
+          </span>
+          <GitLineCounts file={{ path: '', state: 'modified', ...lines }} />
+        </p>
+        <GitCommitFiles
+          files={detail.files}
+          current={shown?.file.path ?? null}
+          onPick={(file) => void show(file)}
+          {t}
+        />
+        {#if shown?.loaded}
+          <!-- Another file starts at its top. -->
+          {#key shown.file.path}
+            <div class="change">
+              <FileChange
+                diff={shown.diff}
+                written={false}
+                split={false}
+                {locale}
+                {t}
+                onShowCommand={() => {}}
+              />
+            </div>
+          {/key}
+        {/if}
+      </section>
     {/if}
   </div>
 
@@ -117,15 +208,53 @@
 </DialogFrame>
 
 <style>
+  /* Two columns: the commits at the left, what the picked one holds at the right. In a narrow
+     dialog they stand below each other. */
   .content {
     display: flex;
+    flex: 1;
+    min-height: 0;
+    container-type: inline-size;
+  }
+
+  .commits {
+    display: flex;
+    flex: none;
     flex-direction: column;
     gap: var(--space-10);
+    width: 340px;
+    min-height: 0;
+    padding: var(--space-16) var(--space-8) var(--space-16) var(--space-20);
+    overflow-y: auto;
+    border-right: 1px solid var(--color-surface-line);
+  }
+
+  .commit {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-10);
+    min-width: 0;
     min-height: 0;
     padding: var(--space-16) var(--space-16) var(--space-16) var(--space-20);
+    overflow-y: auto;
+  }
+
+  @container (width < 700px) {
+    .content {
+      flex-direction: column;
+    }
+
+    .commits {
+      width: auto;
+      max-height: 45%;
+      border-right: 0;
+      border-bottom: 1px solid var(--color-surface-line);
+    }
   }
 
   h3,
+  h4,
   p {
     margin: 0;
   }
@@ -134,6 +263,15 @@
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
+  }
+
+  h4 {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.4;
+    color: var(--color-text-strong);
+    overflow-wrap: anywhere;
+    user-select: text;
   }
 
   .way {
@@ -150,8 +288,7 @@
     overflow-wrap: anywhere;
   }
 
-  .hint,
-  .quiet {
+  .hint {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }
@@ -162,24 +299,71 @@
   }
 
   ul {
-    min-height: 0;
-    margin: 0;
+    /* The rows reach to the edge of the column, their text stands in line with the rest. */
+    margin: 0 0 0 calc(var(--space-8) * -1);
     padding: 0;
-    overflow-y: auto;
     list-style: none;
   }
 
-  .quiet {
-    flex: none;
-  }
-
-  .files {
-    padding: var(--space-4) var(--space-8) var(--space-8) var(--space-20);
-  }
-
-  .files li {
+  /* The row of a commit: its subject, and below it what tells it apart. */
+  .lines {
     display: flex;
-    gap: var(--space-12);
-    padding: var(--space-2) 0;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .lines > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .subject {
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-strong);
+  }
+
+  .lines .facts {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-faint);
+  }
+
+  .lines .facts code {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+
+  .body {
+    max-width: 80ch;
+    font-size: var(--font-size-md);
+    color: var(--color-text-normal);
+    white-space: pre-wrap;
+    user-select: text;
+  }
+
+  p.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-12);
+    align-items: baseline;
+    padding-bottom: var(--space-10);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    border-bottom: 1px solid var(--color-surface-line);
+  }
+
+  p.facts code {
+    color: var(--color-text-muted);
+  }
+
+  /* The diff of the picked file hangs from a line of pink, as what a menu shows does. */
+  .change {
+    flex: none;
+    overflow: hidden;
+    border: 1px solid var(--color-surface-line);
+    border-top: 2px solid var(--color-brand-primary);
+    border-radius: var(--radius-md);
   }
 </style>

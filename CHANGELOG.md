@@ -33,6 +33,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Zeilen in Listen sehen überall gleich aus: Unter der Maus läuft ein pinker Schimmer von links aus, die gewählte Zeile behält ihn; Bäume zeigen ihre Ebenen mit feinen Linien
 - feat: Bilder einer Nachricht stehen im Verlauf und in wartenden Nachrichten als kleine Vorschaubilder; ein Klick zeigt sie groß mit Zoom, auch schon im Eingabefeld vor dem Senden
 - feat: Die Suche in der Unterhaltung steht in der Kopfzeile neben den Reitern statt als schwebende Karte über den Nachrichten; ist die Zeile zu kurz, weichen die Reiter, solange gesucht wird
+- feat: Der Dialog vor einem Push ist breiter und hat zwei Spalten: links die Commits mit Nummer, Autor und Zeit, rechts der gewählte mit ganzem Text, Dateien als Baum und dem Diff einer angeklickten Datei
 
 ## [0.18.0] - 2026-12-19
 

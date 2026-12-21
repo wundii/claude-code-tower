@@ -91,8 +91,10 @@ test('a push shows first what goes out', async ({ page }) => {
   await page.getByRole('button', { name: /^main – ausgecheckt/ }).hover();
   await page.getByRole('button', { name: 'main pushen' }).click();
   const dialog = page.getByRole('dialog', { name: 'main pushen' });
-  await dialog.getByRole('button', { name: /^Projektübersicht zeigt/ }).click();
-  await expect(dialog.getByText('ui/src/lib/RecentChanges.svelte')).toBeVisible();
+  // The newest commit is picked at once; a click on a file shows how it differs.
+  const commit = dialog.getByRole('region', { name: /^Projektübersicht zeigt/ });
+  await commit.getByRole('button', { name: /project\.rs/ }).click();
+  await expect(commit.locator('.change').first()).toBeVisible();
   await expect(page).toHaveScreenshot('git-log-push.png');
 
   // Escape closes the dialog and leaves the log open.

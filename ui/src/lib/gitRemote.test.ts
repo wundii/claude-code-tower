@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge, type Fetched, type PushPreview, type RemoteProblem } from './bridge';
 import GitPushDialog from './GitPushDialog.svelte';
@@ -172,7 +172,12 @@ describe('GitPushDialog', () => {
   };
 
   function show(changes: Partial<PushPreview> = {}) {
-    const on = { onRemote: vi.fn(), onPush: vi.fn(), onClose: vi.fn() };
+    const on = {
+      onRemote: vi.fn(),
+      onPush: vi.fn(),
+      onClose: vi.fn(),
+      loadDiff: vi.fn(async () => null),
+    };
     const loadCommit = vi.fn(async () => ({
       id: 'a',
       parents: [],
@@ -195,8 +200,19 @@ describe('GitPushDialog', () => {
     expect(screen.getByText('origin/neu')).toBeTruthy();
     expect(screen.getByText('neu folgt danach origin/neu.')).toBeTruthy();
     expect(screen.getByText('Weitere Commits: 2')).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: /Etwas Neues/ }));
-    expect(await screen.findByText('src/neu.ts')).toBeTruthy();
+    // The newest commit is picked at once: its content stands at the right.
+    const commit = await screen.findByRole('region', { name: 'Etwas Neues' });
+    expect(await within(commit).findByText('neu.ts')).toBeTruthy();
+    expect(within(commit).getAllByText('+2').length).toBeGreaterThan(0);
+
+    // A click on a file shows how it differs.
+    await fireEvent.click(within(commit).getByRole('button', { name: /neu\.ts/ }));
+    await waitFor(() =>
+      expect(on.loadDiff).toHaveBeenCalledWith(
+        'a',
+        expect.objectContaining({ path: 'src/neu.ts' }),
+      ),
+    );
 
     await fireEvent.click(screen.getByRole('button', { name: 'Remote: origin' }));
     await fireEvent.click(screen.getByRole('option', { name: 'fork' }));

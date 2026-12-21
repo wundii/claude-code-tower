@@ -5,6 +5,8 @@
 import type {
   Bridge,
   CommitDetail,
+  CommitFile,
+  FileDiff,
   GitRef,
   PushPreview,
   RemoteDistance,
@@ -154,6 +156,25 @@ export class GitRemoteState {
   /** A commit of the push, with its files. */
   loadCommit(projectPath: string, id: string): Promise<CommitDetail | null> {
     return this.#bridge.gitCommit(projectPath, id);
+  }
+
+  /** How a file differs in a commit of the push. */
+  async loadCommitDiff(
+    projectPath: string,
+    id: string,
+    file: CommitFile,
+  ): Promise<FileDiff | null> {
+    const refs = await this.#bridge.gitRefs(projectPath);
+    if (refs === null) return null;
+
+    return this.#bridge.gitCommitDiff(
+      projectPath,
+      refs.root,
+      id,
+      id,
+      file.path,
+      file.before ?? null,
+    );
   }
 
   async confirmPush(): Promise<void> {
