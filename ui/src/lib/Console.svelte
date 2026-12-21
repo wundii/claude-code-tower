@@ -1010,7 +1010,6 @@
                     bind:text={sessions.editedText}
                     commands={sessions.commands}
                     onCommands={() => void sessions.loadCommands()}
-                    {history}
                     {locale}
                     {t}
                     onSave={() => {

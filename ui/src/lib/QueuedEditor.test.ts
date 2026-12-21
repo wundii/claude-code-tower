@@ -21,7 +21,6 @@ async function show(text: string) {
         { name: 'clear', description: '', arguments: [] },
       ] as never,
       onCommands: () => {},
-      history: [{ text: 'früher', sentSeconds: null }],
       locale: shell.locale,
       t,
       onSave,

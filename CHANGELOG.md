@@ -35,6 +35,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Suche in der Unterhaltung steht in der Kopfzeile neben den Reitern statt als schwebende Karte über den Nachrichten; ist die Zeile zu kurz, weichen die Reiter, solange gesucht wird
 - feat: Der Dialog vor einem Push ist breiter und hat zwei Spalten: links die Commits mit Nummer, Autor und Zeit, rechts der gewählte mit ganzem Text, Dateien als Baum und dem Diff einer angeklickten Datei; die Breite der linken Spalte lässt sich ziehen
 - feat: Ein Bild aus einer Bildgruppe der Unterhaltung blättert im Betrachter zuerst durch die Gruppe; eine Auswahl über dem Streifen wechselt zu den Bildern des Ordners
+- feat: Beim Bearbeiten einer wartenden Nachricht stehen Vorlagen und frühere Eingaben nicht mehr neben „Abbrechen“ und „Übernehmen“; beides bleibt am Eingabefeld
 
 ## [0.18.0] - 2026-12-19
 

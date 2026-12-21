@@ -1,18 +1,15 @@
 <script lang="ts">
   // A message that waits, while the user edits it (spec 0003, W8 to W13): a field like the one
-  // to write in at the bottom, with its images, its large pasted texts, the commands, the
-  // templates and the earlier inputs.
+  // to write in at the bottom, with its images, its large pasted texts and the commands. The
+  // templates and the earlier inputs stay with the field at the bottom.
   import { tick } from 'svelte';
-  import type { Locale, SlashCommand, Template } from './bridge';
+  import type { Locale, SlashCommand } from './bridge';
   import Button from './Button.svelte';
-  import { insertedAt, pasteLabel, withTemplate, type ComposerState } from './composer.svelte';
+  import { insertedAt, pasteLabel, type ComposerState } from './composer.svelte';
   import ComposerAttachments from './ComposerAttachments.svelte';
   import type { Translate } from './i18n';
-  import type { HistoryEntry } from './inputHistory';
-  import InputHistoryPopup from './InputHistoryPopup.svelte';
   import SlashCommandPopup from './SlashCommandPopup.svelte';
   import { SlashOffer } from './slashOffer.svelte';
-  import TemplatesPopup from './TemplatesPopup.svelte';
   import { UndoHistory } from './undoHistory';
 
   let {
@@ -21,7 +18,6 @@
     text = $bindable(),
     commands,
     onCommands,
-    history,
     locale,
     t,
     onSave,
@@ -37,8 +33,6 @@
     commands: SlashCommand[];
     /** A command begins: the commands should be read anew. */
     onCommands: () => void;
-    /** The earlier inputs, the newest first. */
-    history: HistoryEntry[];
     locale: Locale;
     t: Translate;
     onSave: () => void;
@@ -50,7 +44,6 @@
   } = $props();
 
   let field = $state<HTMLTextAreaElement>();
-  let historySearch = $state<InputHistoryPopup>();
   let composing = false;
   let editor = $state<HTMLDivElement>();
   let height = $state(0);
@@ -150,20 +143,7 @@
     if (key === 'z' || redo) {
       event.preventDefault();
       step(redo ? 'redo' : 'undo');
-    } else if (key === 'r' && !event.shiftKey) {
-      event.preventDefault();
-      historySearch?.show();
     }
-  }
-
-  function takeTemplate(template: Template) {
-    text = withTemplate(text, template);
-    field?.focus();
-  }
-
-  function takeFromHistory(earlier: string) {
-    text = earlier;
-    field?.focus();
   }
 
   function startWriting(node: HTMLTextAreaElement) {
@@ -211,22 +191,7 @@
     </div>
   </div>
   <div class="toolbar">
-    <TemplatesPopup
-      {composer}
-      draft={text}
-      {t}
-      onPick={takeTemplate}
-      onClose={() => field?.focus()}
-    />
-    <InputHistoryPopup
-      bind:this={historySearch}
-      {history}
-      {t}
-      {locale}
-      onPick={takeFromHistory}
-      onClose={() => field?.focus()}
-    />
-    <Button class="leave" onclick={onLeave}>{t('dialog.cancel')}</Button>
+    <Button onclick={onLeave}>{t('dialog.cancel')}</Button>
     <Button variant="primary" disabled={empty} onclick={onSave}>
       {t('console.save_queued')}
     </Button>
@@ -337,9 +302,5 @@
     min-height: 44px;
     padding: var(--space-6) var(--space-8);
     border-top: 1px solid var(--color-surface-line);
-  }
-
-  .toolbar :global(.leave) {
-    margin-left: var(--space-4);
   }
 </style>
