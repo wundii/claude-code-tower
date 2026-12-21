@@ -1395,7 +1395,9 @@
   .projects {
     flex: 1;
     min-height: 0;
-    padding: var(--space-12) var(--space-8);
+    /* More room on the right: the scroll bar lies over the list and widens under the pointer,
+       and must not cover the three dots of a row. */
+    padding: var(--space-12) var(--space-16) var(--space-12) var(--space-8);
     overflow-y: auto;
   }
 

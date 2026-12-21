@@ -117,4 +117,26 @@ describe('PopupMenu', () => {
     expect(choices[0]?.querySelector('.check')).toBeNull();
     expect(choices[1]?.querySelector('.check')).toBeInstanceOf(SVGElement);
   });
+
+  it('opens above its button where what it stands in would cut it off below', async () => {
+    const { button } = show();
+    const list = button.closest('div')!.parentElement!;
+    list.style.overflowY = 'auto';
+    list.getBoundingClientRect = () => ({ top: 0, bottom: 400 }) as DOMRect;
+    button.getBoundingClientRect = () => ({ top: 360, bottom: 386 }) as DOMRect;
+
+    await fireEvent.click(button);
+
+    expect(button.getAttribute('data-opens')).toBe('up');
+    expect(screen.getByRole('menu').classList.contains('upward')).toBe(true);
+  });
+
+  it('opens below its button where there is room', async () => {
+    const { button } = show();
+    button.getBoundingClientRect = () => ({ top: 20, bottom: 46 }) as DOMRect;
+
+    await fireEvent.click(button);
+
+    expect(button.hasAttribute('data-opens')).toBe(false);
+  });
 });

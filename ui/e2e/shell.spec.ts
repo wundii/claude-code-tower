@@ -928,6 +928,8 @@ test('skills in the conversation, run by the user and by Claude', async ({ page 
 
 test('the settings, at their first rubric and searched through', async ({ page }) => {
   await page.goto('/');
+  // The window stands before a key is pressed.
+  await expect(page.getByRole('heading', { name: 'Wohin soll es gehen?' })).toBeVisible();
   await page.keyboard.press('Control+,');
   await expect(page.getByRole('radio', { name: 'Standard' })).toBeVisible();
   await expect(page).toHaveScreenshot('settings.png');

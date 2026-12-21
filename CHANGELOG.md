@@ -44,6 +44,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Liste der Plugins von Claude Code steht in den Einstellungen unter „Plugins“ statt auf der Startseite
 - feat: Die Tafel der leeren Unterhaltung klappt ihre Buchstaben um wie die Tafel beim Start und trägt die Farben von Tower
 - feat: Mit der ersten Nachricht fegen die drei Farbbahnen vom Start die Tafel der leeren Unterhaltung weg, hinter der letzten steht die Unterhaltung
+- fix: Die Scrollleiste der Projektliste überdeckt die drei Punkte einer Zeile nicht mehr, und deren Menü öffnet nach oben, wenn unten der Platz fehlt
 
 ## [0.18.0] - 2026-12-19
 

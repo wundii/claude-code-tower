@@ -41,6 +41,8 @@
   } = $props();
 
   let open = $state(false);
+  /** The menu opens above its button: below, what it stands in would cut it off. */
+  let upward = $state(false);
   let button = $state<HTMLButtonElement>();
   let menu = $state<HTMLDivElement>();
 
@@ -57,6 +59,34 @@
     if (checked === undefined) return 'menuitem';
 
     return toggle ? 'menuitemcheckbox' : 'menuitemradio';
+  }
+
+  /** The heights the menu is built from (design patterns, "Baustein: Menü"). */
+  const ROW = 32;
+  const SEPARATOR = 13;
+  const FRAME = 15;
+
+  /** The box that cuts the menu off: the nearest one that scrolls or clips, else the window. */
+  function room(): { top: number; bottom: number } {
+    for (let box = button?.parentElement; box; box = box.parentElement) {
+      const { overflowY } = getComputedStyle(box);
+      if (overflowY !== 'visible' && overflowY !== '') return box.getBoundingClientRect();
+    }
+
+    return { top: 0, bottom: window.innerHeight };
+  }
+
+  function toggle() {
+    if (!open && button) {
+      const height =
+        items.length * ROW + items.filter((item) => item.separated).length * SEPARATOR + FRAME;
+      const box = button.getBoundingClientRect();
+      const { top, bottom } = room();
+      const below = Math.min(bottom, window.innerHeight) - box.bottom;
+      const above = box.top - Math.max(top, 0);
+      upward = height > below && above > below;
+    }
+    open = !open;
   }
 
   function close() {
@@ -95,8 +125,9 @@
     aria-label={label}
     aria-haspopup="menu"
     aria-expanded={open}
+    data-opens={upward ? 'up' : undefined}
     bind:this={button}
-    onclick={() => (open = !open)}
+    onclick={toggle}
   >
     {#if icon === 'bars'}
       <svg aria-hidden="true" width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
@@ -130,7 +161,8 @@
       ondblclick={(event) => event.stopPropagation()}
     ></div>
     <MenuPanel
-      class="menu {side}"
+      class={['menu', side, { upward }]}
+      from={upward ? 'bottom' : 'top'}
       align={side === 'right' ? 'end' : 'start'}
       role="menu"
       aria-label={label}
@@ -210,6 +242,15 @@
     background: var(--color-brand-primary);
   }
 
+  .more.open[data-opens='up'] {
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+
+  .more.open[data-opens='up']::after {
+    top: -2px;
+    bottom: auto;
+  }
+
   .backdrop {
     position: fixed;
     inset: 0;
@@ -222,6 +263,11 @@
     top: 100%;
     z-index: 4;
     min-width: 190px;
+  }
+
+  .anchor :global(.menu.upward) {
+    top: auto;
+    bottom: 100%;
   }
 
   .anchor :global(.menu.right) {
