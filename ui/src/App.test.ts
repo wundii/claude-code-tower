@@ -168,6 +168,19 @@ describe('App', () => {
     expect(bar.queryByText('Räum die Abhängigkeiten auf')).toBeNull();
   });
 
+  it('opens the filter of the side bar with Ctrl+K and puts the cursor in it', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    const bar = within(screen.getByLabelText(t('projects.title')));
+    expect(bar.queryByRole('searchbox')).toBeNull();
+
+    await fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+
+    const field = await bar.findByRole('searchbox', { name: t('sidebar.filter.label') });
+    await waitFor(() => expect(document.activeElement).toBe(field));
+  });
+
   it('opens the Git log from the branch in the title bar until another project is shown', async () => {
     const all = await props();
     const t = createTranslate(all.shell.texts);

@@ -56,7 +56,7 @@
   import { provideDialogLayout } from './lib/dialogLayout.svelte';
   import { KEEPS_NOTHING, type Kept } from './lib/kept';
   import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import type { SessionState } from './lib/bridge';
   import Splitter from './lib/Splitter.svelte';
   import type { SettingsState } from './lib/settings.svelte';
@@ -409,12 +409,22 @@
   }
 
   /** Ctrl+F searches the project while its files are shown and nothing lies above them, Ctrl+Shift+F
-   *  opens the search over all sessions, Ctrl+comma the settings. */
+   *  opens the search over all sessions, Ctrl+K the filter of the side bar, Ctrl+comma the settings. */
   function onShortcut(event: KeyboardEvent) {
     const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
     if (onlyControl && event.key === ',') {
       event.preventDefault();
       settings.open();
+      return;
+    }
+    if (onlyControl && event.key.toLowerCase() === 'k') {
+      // The filter of the side bar; the narrow rail has none, and a dialog keeps its keys.
+      const head = document.querySelector('.sidebar-head');
+      if (head === null || document.querySelector('[aria-modal="true"]') !== null) return;
+
+      event.preventDefault();
+      sidebarSearching = true;
+      void tick().then(() => head.querySelector('input')?.focus());
       return;
     }
     if (onlyControl && event.key.toLowerCase() === 'f') {

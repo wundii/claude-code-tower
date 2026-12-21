@@ -9,7 +9,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Zwei Finger auf Touchpad oder Touchscreen vergrößern nicht mehr das ganze Fenster, bis nur noch ein Ausschnitt zu sehen ist
 - feat: Ein zweiter Klick auf Branch oder Merge Requests im Kopf schiebt Git-Log bzw. Merge Requests wieder hinaus
 - feat: Ein Knopf am Kopf der Projektliste klappt alle Projekte bis auf das aktive ein und wieder auf
-- feat: Die Suche der Seitenleiste steht am Kopf der Projektliste: Die Lupe blendet eine Linie zum Filtern ein
+- feat: Die Suche der Seitenleiste steht am Kopf der Projektliste: Die Lupe oder Strg+K blendet eine Linie zum Filtern ein
 - fix: Der Knopf nach unten in der Unterhaltung gleitet kurz ans Ende, statt dorthin zu springen
 - feat: Die Scrollleiste der Unterhaltung zeigt im Hintergrund, wo die eigenen Nachrichten stehen: leise immer, hell, solange man sie gedrückt hält
 - feat: Das Menü eines Projekts öffnet seinen Ordner im Dateimanager oder in einem Terminal
