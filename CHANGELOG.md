@@ -38,6 +38,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Beim Bearbeiten einer wartenden Nachricht stehen Vorlagen und frühere Eingaben nicht mehr neben „Abbrechen“ und „Übernehmen“; beides bleibt am Eingabefeld
 - feat: Beim Bearbeiten einer wartenden Nachricht stehen Vorlagen und frühere Eingaben nicht mehr neben „Abbrechen“ und „Übernehmen“; beides bleibt am Eingabefeld
 - feat: Ein Mermaid-Diagramm lässt sich als Bild kopieren statt als SVG-Text, und ein zweiter Knopf kopiert seinen Quelltext; nimmt die Zwischenablage das Bild nicht, steht das unter dem Diagramm
+- fix: Beim Wechsel in eine Session mit langen wartenden Nachrichten steht die Unterhaltung am Ende, und der Knopf nach unten erscheint nur noch, wenn man selbst hochscrollt
 
 ## [0.18.0] - 2026-12-19
 

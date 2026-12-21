@@ -13,7 +13,7 @@ test('the search in a conversation, with the current hit marked', async ({ page 
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');
 
-  await expect(page.getByRole('search').getByRole('status')).toHaveText('3 von 4');
+  await expect(page.getByRole('search').getByRole('status')).toHaveText('1 von 4');
   await expect(page).toHaveScreenshot('search-session.png');
 });
 

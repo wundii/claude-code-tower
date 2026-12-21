@@ -797,6 +797,8 @@ describe('Console, permission mode', () => {
     conversation.scrollTo = scrollTo;
     expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull();
 
+    conversation.scrollTop = 1500;
+    await fireEvent.scroll(conversation);
     conversation.scrollTop = 600;
     await fireEvent.scroll(conversation);
     await fireEvent.click(screen.getByRole('button', { name: t('console.to_end') }));
@@ -805,6 +807,21 @@ describe('Console, permission mode', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull(),
     );
+  });
+
+  it('offers no jump when the conversation grows below the view', async () => {
+    const { t } = await show('beispiel-1');
+    const conversation = document.querySelector<HTMLElement>('.conversation')!;
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(conversation, 'clientHeight', { configurable: true, value: 500 });
+    conversation.scrollTop = 1500;
+    await fireEvent.scroll(conversation);
+
+    // A waiting message got its height late: the end is farther away, the view did not move.
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2400 });
+    await fireEvent.scroll(conversation);
+
+    expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull();
   });
 
   it('offers to copy every answer that is written to the end', async () => {

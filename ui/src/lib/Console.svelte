@@ -13,6 +13,7 @@
   import AnswerText from './AnswerText.svelte';
   import { MOTION_FAST, MOTION_MEDIUM, motionDuration, pop } from './motion';
   import { cubicOut } from 'svelte/easing';
+  import { onContentResize } from './contentResize';
   import ConversationScrollbar from './ConversationScrollbar.svelte';
   import type { Entry, Locale, Notice, PermissionMode, Template } from './bridge';
   import { editOf, insertedAt, pasteLabel, withTemplate } from './composer.svelte';
@@ -181,11 +182,27 @@
   /** The view glides to the end after a click on the jump; on its way it is not behind. */
   let jumping = false;
 
+  /** Where the view stood at its last scroll. */
+  let lastTop = 0;
+
+  /** Whether the end of the conversation is in sight. */
+  function atEnd(view: HTMLElement): boolean {
+    return view.scrollHeight - view.scrollTop - view.clientHeight < 40;
+  }
+
   function onScroll() {
     if (!scroller) return;
-    const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
-    if (distance < 40) jumping = false;
-    following = jumping || distance < 40;
+    const movedUp = scroller.scrollTop < lastTop;
+    lastTop = scroller.scrollTop;
+
+    if (atEnd(scroller)) {
+      jumping = false;
+      following = true;
+    } else if (movedUp && !jumping) {
+      // Only the user moves the view up. Is the end farther away without that, the
+      // conversation has grown below the view, and the view goes after it.
+      following = false;
+    }
   }
 
   /** How long the glide to the end takes. */
@@ -226,7 +243,10 @@
     if (!jumping) return;
     cancelAnimationFrame(glide);
     jumping = false;
-    onScroll();
+    if (scroller) {
+      lastTop = scroller.scrollTop;
+      following = atEnd(scroller);
+    }
   }
 
   $effect(() => {
@@ -244,6 +264,8 @@
   });
 
   // A diagram is drawn after its answer is there, and makes it higher: the end stays in sight.
+  // The same goes for all that gets its height late: an image, a waiting message, the room
+  // the composer leaves.
   $effect(() => {
     const view = scroller;
     if (!view) return;
@@ -251,7 +273,11 @@
       if (following && !jumping && arrived === null) view.scrollTo({ top: view.scrollHeight });
     };
     view.addEventListener(DRAWN_EVENT, follow);
-    return () => view.removeEventListener(DRAWN_EVENT, follow);
+    const stop = onContentResize(view, follow);
+    return () => {
+      view.removeEventListener(DRAWN_EVENT, follow);
+      stop();
+    };
   });
 
   // What Bash commands changed comes or goes all over the conversation at once. What was in
@@ -285,6 +311,7 @@
     void sessions.selectedId;
     following = true;
     arrived = null;
+    lastTop = 0;
   });
 
   // The user wants to see a favorite where it was given.
@@ -378,7 +405,11 @@
       movedTo = hit;
       // In an entry higher than the view the text itself has to come into view.
       const place = current.clientHeight > drawn.clientHeight ? firstPlace(current, query) : null;
+      // The user reads at the hit now; at the end of the conversation the view follows again.
+      following = false;
       (place ?? current).scrollIntoView({ block: 'center' });
+      following = atEnd(drawn);
+      lastTop = drawn.scrollTop;
     };
 
     const entry = found[position] === undefined ? undefined : conversation[found[position]];
