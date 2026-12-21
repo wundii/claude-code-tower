@@ -8,6 +8,7 @@
   import { forgeErrorDetails, forgeErrorText } from './forgeErrors';
   import type { Translate } from './i18n';
   import { ago } from './inputHistory';
+  import ListRow from './ListRow.svelte';
   import { openLink } from './links';
   import MrChanges from './MrChanges.svelte';
   import MrApproveDialog from './MrApproveDialog.svelte';
@@ -210,15 +211,15 @@
         <ul class="commits">
           {#each shown.commits as commit (commit.id)}
             <li>
-              <button type="button" class="commit" onclick={() => void review.showCommit(commit)}>
+              <ListRow onclick={() => void review.showCommit(commit)}>
                 <span class="id">{commit.id.slice(0, 8)}</span>
-                <span class="subject">{commit.subject}</span>
+                <span class="grow subject">{commit.subject}</span>
                 {#if commit.newSinceReview}
                   <Badge tone="warning">{t('mr.commits.new')}</Badge>
                 {/if}
                 <span class="author">{commit.author}</span>
                 <time>{ago(commit.atSeconds, nowSeconds, locale)}</time>
-              </button>
+              </ListRow>
             </li>
           {/each}
         </ul>
@@ -359,30 +360,8 @@
 
   .commits {
     margin: 0;
-    padding: var(--space-10) var(--space-16);
+    padding: var(--space-10) var(--space-8);
     list-style: none;
-  }
-
-  .commits li {
-    border-bottom: 1px solid var(--color-surface-line);
-  }
-
-  .commit {
-    display: flex;
-    gap: var(--space-12);
-    align-items: baseline;
-    width: 100%;
-    padding: var(--space-6) var(--space-4);
-    font: inherit;
-    font-size: var(--font-size-md);
-    text-align: left;
-    cursor: pointer;
-    background: none;
-    border: 0;
-  }
-
-  .commit:hover {
-    background: var(--color-surface-hover);
   }
 
   .overview {
@@ -477,12 +456,7 @@
   }
 
   .subject {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
     color: var(--color-text-strong);
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .author,

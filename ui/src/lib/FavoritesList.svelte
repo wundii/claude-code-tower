@@ -9,6 +9,7 @@
   import Button from './Button.svelte';
   import { firstLine, holds, isSameFavorite, type FavoritesState } from './favorites.svelte';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
   import type { DialogSplit } from './dialogLayout.svelte';
   import SplitPane from './SplitPane.svelte';
   import Splitter from './Splitter.svelte';
@@ -94,9 +95,8 @@
     <ul class="view-list" class:shared={split} style:width={split ? null : `${listWidth.width}px`}>
       {#each shown as favorite (`${favorite.sessionId}\n${favorite.text}`)}
         <li>
-          <button
-            type="button"
-            class="view-row"
+          <ListRow
+            size={places ? 'two' : 'sm'}
             aria-current={favorite === picked}
             onclick={() => (pickedByUser = favorite)}
           >
@@ -107,7 +107,7 @@
               {/if}
             </span>
             <time>{dayFormat.format(favorite.keptSeconds * 1000)}</time>
-          </button>
+          </ListRow>
         </li>
       {/each}
     </ul>
@@ -169,11 +169,6 @@
   .view-tools :global(.find) {
     flex: 1 1 180px;
     max-width: 320px;
-  }
-
-  .view-row {
-    padding-block: var(--space-6);
-    font-family: var(--font-text);
   }
 
   .line,

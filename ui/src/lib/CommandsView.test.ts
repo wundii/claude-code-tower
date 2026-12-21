@@ -83,7 +83,7 @@ describe('CommandsView', () => {
     sessions.loadingConversation = true;
 
     const waiting = await screen.findByRole('status', { name: t('views.commands_loading') });
-    expect(waiting.querySelectorAll('.view-row').length).toBeGreaterThan(0);
+    expect(waiting.querySelectorAll('.row').length).toBeGreaterThan(0);
     expect(screen.queryByText(t('views.commands_empty'))).toBeNull();
   });
 });

@@ -7,6 +7,7 @@
   import DialogFrame from './DialogFrame.svelte';
   import type { GlobalSearchState } from './globalSearch.svelte';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
   import TextField from './TextField.svelte';
 
   let {
@@ -63,7 +64,7 @@
   $effect(() => {
     void selected;
     void rows;
-    list?.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
+    list?.querySelector('.hit.current')?.scrollIntoView({ block: 'nearest' });
   });
 
   const dayFormat = $derived(
@@ -168,10 +169,10 @@
           <ol>
             {#each session.hits as hit, position (position)}
               <li>
-                <button
-                  type="button"
-                  class="hit {hit.who}"
-                  class:selected={isSelected(hit)}
+                <ListRow
+                  class={['hit', hit.who]}
+                  current={isSelected(hit)}
+                  still={!open}
                   disabled={!open}
                   onclick={() => search.pick(session, hit)}
                 >
@@ -181,7 +182,7 @@
                   <time>
                     {hit.atSeconds != null ? timeFormat.format(hit.atSeconds * 1000) : ''}
                   </time>
-                </button>
+                </ListRow>
               </li>
             {/each}
           </ol>
@@ -225,7 +226,7 @@
   .list {
     flex: 1;
     min-height: 0;
-    padding: var(--space-4) var(--space-16) var(--space-16);
+    padding: var(--space-4) var(--space-8) var(--space-16);
     overflow-y: auto;
     transition: opacity var(--motion-fast) var(--ease);
   }
@@ -243,7 +244,7 @@
     gap: var(--space-8);
     align-items: baseline;
     margin: 0;
-    padding: var(--space-12) var(--space-2) var(--space-6);
+    padding: var(--space-12) var(--space-8) var(--space-6);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-normal);
     background: var(--color-surface-panel);
@@ -278,79 +279,34 @@
   }
 
   ol {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .hit {
-    --tone: var(--color-brand-secondary-end);
-
+  /* Who said it, what was said, and when: three columns. What was said may take a second
+     line, so the row has some air above and below. */
+  .list :global(.hit) {
     display: grid;
     grid-template-columns: 58px minmax(0, 1fr) auto;
-    gap: var(--space-10);
     align-items: baseline;
-    width: 100%;
-    padding: var(--space-8) var(--space-10);
-    font: inherit;
-    font-size: var(--font-size-md);
-    line-height: 1.45;
-    color: var(--color-text-normal);
-    text-align: left;
-    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
-    border: 1px solid color-mix(in srgb, var(--tone) var(--tint-soft), transparent);
-    border-left: 2px solid var(--tone);
-    border-radius: var(--radius-md);
-    cursor: pointer;
-    transition:
-      background var(--motion-fast) var(--ease),
-      border-color var(--motion-fast) var(--ease);
+    padding-block: var(--space-4);
   }
 
-  .hit.you {
-    --tone: var(--color-brand-secondary);
-  }
-
-  .hit.claude {
-    --tone: var(--color-brand-primary);
-  }
-
-  .hit.title {
-    --tone: var(--color-brand-highlight);
-  }
-
-  .hit.tool {
-    --tone: var(--color-feedback-success);
-  }
-
-  .hit:hover:not(:disabled),
-  .hit.selected {
-    background: color-mix(in srgb, var(--tone) var(--tint-hover), transparent);
-    border-color: color-mix(in srgb, var(--tone) var(--tint-strong), transparent);
-  }
-
-  .hit:focus-visible {
-    outline: 1px solid var(--tone);
-    outline-offset: 1px;
-  }
-
-  .hit:disabled {
-    cursor: default;
+  .list :global(.hit:disabled) {
     opacity: var(--opacity-muted);
   }
 
-  .hit :global(.who) {
+  .list :global(.hit .who) {
     justify-self: start;
   }
 
   .excerpt {
+    line-height: 1.45;
     overflow-wrap: anywhere;
   }
 
-  .tool .excerpt {
+  :global(.hit.tool) .excerpt {
     font-family: var(--font-code);
     font-size: var(--font-size-sm);
   }
@@ -364,7 +320,7 @@
 
   .hidden,
   .more {
-    margin: var(--space-6) var(--space-2) 0;
+    margin: var(--space-6) var(--space-8) 0;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
   }

@@ -6,6 +6,7 @@
   import { fileTree, type TreeRow } from './fileTree';
   import GitLineCounts from './GitLineCounts.svelte';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
 
   let {
     files,
@@ -63,11 +64,12 @@
 
 <ul>
   {#each rows as row (row.kind === 'folder' ? `folder ${row.path}` : row.file.path)}
-    <li style:--depth={row.depth}>
+    <li>
       {#if row.kind === 'folder'}
-        <button
-          type="button"
-          class="view-row folder"
+        <ListRow
+          code
+          depth={row.depth}
+          class="folder"
           aria-expanded={!closed.includes(row.path)}
           onclick={() => toggle(row.path)}
         >
@@ -75,12 +77,13 @@
             <path d="M2 1l3.5 3L2 7" fill="none" stroke="currentColor" stroke-width="1.4" />
           </svg>
           <span class="grow">{row.name}</span>
-        </button>
+        </ListRow>
       {:else}
         {@const look = lookOf(row.file)}
-        <button
-          type="button"
-          class="view-row file {look.tone}"
+        <ListRow
+          code
+          depth={row.depth}
+          class="file {look.tone}"
           title="{row.file.path} – {look.text}"
           aria-current={row.file.path === current}
           onclick={() => onPick(row.file)}
@@ -90,7 +93,7 @@
           <span class="view-spoken">{look.text}</span>
           <GitLineCounts file={row.file} />
           <Badge letter tone={LETTER_TONES[look.tone]} aria-hidden="true">{look.letter}</Badge>
-        </button>
+        </ListRow>
       {/if}
     </li>
   {/each}
@@ -103,16 +106,7 @@
     list-style: none;
   }
 
-  li {
-    padding-left: calc(var(--depth, 0) * 14px);
-  }
-
-  .view-row {
-    min-height: 26px;
-    font-size: var(--font-size-sm);
-  }
-
-  .folder {
+  ul :global(.folder) {
     color: var(--color-text-muted);
   }
 
@@ -122,34 +116,34 @@
     transition: transform var(--motion-fast) var(--ease);
   }
 
-  .folder[aria-expanded='true'] .chevron {
+  :global(.folder[aria-expanded='true']) .chevron {
     transform: rotate(90deg);
   }
 
-  .made {
+  ul :global(.made) {
     --tone: var(--color-feedback-success);
   }
 
-  .changed {
+  ul :global(.changed) {
     --tone: var(--color-signal-working);
   }
 
-  .moved {
+  ul :global(.moved) {
     --tone: var(--color-brand-secondary-end);
   }
 
-  .gone {
+  ul :global(.gone) {
     --tone: var(--color-feedback-error);
   }
 
   /* The name says in its colour what the mark at the end of the row says. */
-  .made .name,
-  .changed .name,
-  .moved .name {
+  :global(.made) .name,
+  :global(.changed) .name,
+  :global(.moved) .name {
     color: var(--tone);
   }
 
-  .gone .name {
+  :global(.gone) .name {
     color: var(--color-feedback-error);
     text-decoration: line-through;
   }

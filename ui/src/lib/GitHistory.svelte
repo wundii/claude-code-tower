@@ -8,6 +8,7 @@
   import { graphWidth, ROW_HEIGHT } from './gitGraph';
   import GitGraphCell from './GitGraphCell.svelte';
   import { isFiltered, type GitLogState } from './gitLog.svelte';
+  import ListRow from './ListRow.svelte';
   import { marksOf, requestsByCommit, type RefMark } from './gitMarks';
   import { commitTime } from './gitTime';
   import type { Translate } from './i18n';
@@ -169,16 +170,14 @@
   <div class="all" role="presentation" style:height="{commits.length * ROW_HEIGHT}px">
     {#each shown as commit, index (commit.id)}
       <!-- The keyboard is the list's: it moves over the rows with the arrow keys. -->
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <div
-        class="commit"
-        class:remote={remoteOnly.has(commit.id)}
+      <ListRow
+        tag="div"
+        class={['commit', { remote: remoteOnly.has(commit.id) }]}
         id="commit-{commit.id}"
         role="option"
-        tabindex="-1"
+        tabindex={-1}
         aria-selected={selected.has(commit.id)}
-        style:top="{(first + index) * ROW_HEIGHT}px"
-        style:height="{ROW_HEIGHT}px"
+        style="top: {(first + index) * ROW_HEIGHT}px; height: {ROW_HEIGHT}px"
         onclick={(event) => onPick(event, commit.id)}
       >
         {#if commit.graph}
@@ -207,7 +206,7 @@
         <span class="author" title="{commit.author} <{commit.email}>">{commit.author}</span>
         <time>{commitTime(commit.atSeconds, locale)}</time>
         <span class="id">{commit.id.slice(0, 7)}</span>
-      </div>
+      </ListRow>
     {/each}
   </div>
 </div>
@@ -233,36 +232,23 @@
     transition: opacity var(--motion-fast) var(--ease) 150ms;
   }
 
-  .commit {
+  /* The rows lie from edge to edge and without corners: the lines of the graph run through
+     them, and picked rows that touch are one block. */
+  .history :global(.commit) {
     position: absolute;
     right: 0;
     left: 0;
-    display: flex;
-    gap: var(--space-8);
-    align-items: center;
-    padding: 0 var(--space-12) 0 var(--space-10);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-normal);
     white-space: nowrap;
-    cursor: pointer;
+    border-radius: 0;
     user-select: none;
   }
 
-  .commit:hover {
-    background: var(--color-surface-hover);
-  }
-
-  .commit[aria-selected='true'] {
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
-  }
-
-  .history:focus-visible .commit[aria-selected='true'] {
+  .history:focus-visible :global(.commit[aria-selected='true']) {
     box-shadow: inset 2px 0 var(--color-brand-primary);
   }
 
-  .commit.remote .subject,
-  .commit.remote .author {
+  :global(.commit.remote) .subject,
+  :global(.commit.remote) .author {
     opacity: var(--opacity-muted);
   }
 
@@ -277,6 +263,7 @@
     flex: none;
     width: 110px;
     overflow: hidden;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
     text-overflow: ellipsis;
   }
@@ -284,6 +271,7 @@
   time {
     flex: none;
     width: 112px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
     text-align: right;
@@ -297,18 +285,18 @@
   }
 
   /* A long name of a branch gives way to the subject. */
-  .commit :global(.mark) {
+  .history :global(.commit .mark) {
     flex: 0 1 auto;
     min-width: 40px;
     max-width: 220px;
   }
 
-  .commit :global(.mark.request) {
+  .history :global(.commit .mark.request) {
     flex: none;
     min-width: 0;
   }
 
-  .commit :global(.mark.unpushed) {
+  .history :global(.commit .mark.unpushed) {
     flex: none;
   }
 
@@ -322,7 +310,7 @@
       display: none;
     }
 
-    .commit :global(.mark) {
+    .history :global(.commit .mark) {
       max-width: 150px;
     }
   }
@@ -337,11 +325,11 @@
       display: inline;
     }
 
-    .commit :global(.mark) {
+    .history :global(.commit .mark) {
       max-width: 110px;
     }
 
-    .commit :global(.mark.unpushed) {
+    .history :global(.commit .mark.unpushed) {
       min-width: 0;
     }
   }

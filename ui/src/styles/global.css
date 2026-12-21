@@ -119,40 +119,6 @@ pre {
   list-style: none;
 }
 
-.view-row {
-  display: flex;
-  gap: var(--space-8);
-  align-items: center;
-  width: 100%;
-  min-height: 28px;
-  padding: var(--space-2) var(--space-8);
-  font-family: var(--font-code);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-normal);
-  text-align: left;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-}
-
-.view-row:hover {
-  background: var(--color-surface-hover);
-}
-
-.view-row[aria-current='true'] {
-  background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
-  border-color: color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
-}
-
-.view-row .grow {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .view-detail {
   flex: 1;
   display: flex;

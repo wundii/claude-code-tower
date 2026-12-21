@@ -5,6 +5,7 @@
   import Button from './Button.svelte';
   import TextField from './TextField.svelte';
   import EmptyState from './EmptyState.svelte';
+  import ListRow from './ListRow.svelte';
   import PopupMenu, { type MenuItem } from './PopupMenu.svelte';
   import type { Project, Session } from './bridge';
   import { CollapsedProjectsState } from './collapsedProjects.svelte';
@@ -447,10 +448,9 @@
                     />
                   </form>
                 {:else}
-                  <button
-                    class="session {signalOf(session)}"
-                    class:muted={session.muted}
-                    type="button"
+                  <ListRow
+                    size="md"
+                    class={['session', signalOf(session), { muted: session.muted }]}
                     aria-current={session.id === sessions.selectedId}
                     onclick={() => {
                       projects.select(project.path);
@@ -479,7 +479,7 @@
                       {/if}
                       {t(signalText(signalOf(session)))}
                     </span>
-                  </button>
+                  </ListRow>
                 {/if}
                 {#if session.id !== renamingId}
                   <span class="session-menu">
@@ -689,7 +689,9 @@
     margin-top: var(--space-2);
   }
 
-  .session {
+  /* A session is a row of a list; while it is renamed, a form stands in its place. */
+  .session,
+  .list :global(.session) {
     --state: var(--color-signal-ended);
 
     position: relative;
@@ -703,40 +705,41 @@
     padding: 0 var(--space-10) 0 var(--space-24);
     text-align: left;
     color: var(--color-text-normal);
-    border-radius: var(--radius-md);
   }
 
-  .session.resting {
+  .list :global(.session.resting) {
     color: var(--color-text-muted);
   }
 
-  .session.working {
+  .session.working,
+  .list :global(.session.working) {
     --state: var(--color-signal-working);
   }
 
-  .session.yourTurn {
+  .session.yourTurn,
+  .list :global(.session.yourTurn) {
     --state: var(--color-signal-your-turn);
   }
 
-  .session.needsYou {
+  .session.needsYou,
+  .list :global(.session.needsYou) {
     --state: var(--color-signal-needs-you);
   }
 
   .session.inTerminal,
-  .session.background {
+  .session.background,
+  .list :global(.session.inTerminal),
+  .list :global(.session.background) {
     --state: var(--color-signal-background);
   }
 
-  .session:hover:not([aria-current='true']) {
-    background: var(--color-surface-hover);
-  }
-
-  .session[aria-current='true'] {
-    color: var(--color-text-strong);
+  /* The marker shows which session is picked: the row adds no shimmer of its own to it. */
+  .list :global(.session[aria-current='true']) {
+    background-image: none;
   }
 
   /* A light runs through the row of a session that works and is not on screen. */
-  .session.working:not([aria-current='true'], :hover) {
+  .list :global(.session.working:not([aria-current='true'], :hover)) {
     background: linear-gradient(
       90deg,
       transparent 0%,
@@ -797,16 +800,17 @@
   }
 
   /* A muted session does not ask for attention: no colour of its state, no glow, no light. */
-  .session.muted {
+  .session.muted,
+  .list :global(.session.muted) {
     --state: var(--color-text-muted);
   }
 
-  .session.muted .dot {
+  :global(.session.muted) .dot {
     box-shadow: none;
     opacity: var(--opacity-muted);
   }
 
-  .session.muted.working:not([aria-current='true'], :hover) {
+  .list :global(.session.muted.working:not([aria-current='true'], :hover)) {
     background: none;
     animation: none;
   }

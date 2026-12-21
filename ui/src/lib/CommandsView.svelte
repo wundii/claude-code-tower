@@ -4,6 +4,7 @@
   import Badge from './Badge.svelte';
   import type { Locale } from './bridge';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
   import type { SessionsState } from './sessions.svelte';
   import ToolCallView from './ToolCallView.svelte';
   import Splitter from './Splitter.svelte';
@@ -51,11 +52,11 @@
     <div class="view-columns waiting" role="status" aria-label={t('views.commands_loading')}>
       <ol class="view-list" style:width="{listWidth.width}px" aria-hidden="true">
         {#each PLACEHOLDERS as width, index (index)}
-          <li class="view-row">
+          <ListRow tag="li" code still>
             <span class="number"><i class="skeleton-bar" style:width="12px"></i></span>
             <i class="skeleton-bar pill"></i>
             <i class="skeleton-bar" style:width="{width}%"></i>
-          </li>
+          </ListRow>
         {/each}
       </ol>
     </div>
@@ -66,10 +67,9 @@
       <ol class="view-list" style:width="{listWidth.width}px" bind:this={list}>
         {#each calls as call, index (call.id)}
           <li>
-            <button
-              type="button"
-              class="view-row"
-              class:failed={call.outcome === 'failed'}
+            <ListRow
+              code
+              class={{ failed: call.outcome === 'failed' }}
               title={call.summary}
               aria-current={call.id === sessions.toolCallId}
               onclick={() => sessions.showToolCall(call.id)}
@@ -87,7 +87,7 @@
               {:else if call.outcome === 'failed'}
                 <span class="view-failed">{t('console.tool.failed')}</span>
               {/if}
-            </button>
+            </ListRow>
           </li>
         {/each}
       </ol>
@@ -123,10 +123,6 @@
     }
   }
 
-  .waiting .view-row {
-    cursor: default;
-  }
-
   .waiting .skeleton-bar {
     height: 9px;
   }
@@ -151,7 +147,7 @@
     text-align: right;
   }
 
-  .failed .summary {
+  :global(.row.failed) .summary {
     color: var(--color-text-muted);
   }
 

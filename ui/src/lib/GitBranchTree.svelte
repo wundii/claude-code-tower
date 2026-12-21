@@ -10,6 +10,7 @@
   import { refName } from './gitMarks';
   import type { GitRemoteState } from './gitRemote.svelte';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
   import PopupMenu, { type MenuItem } from './PopupMenu.svelte';
   import TextField from './TextField.svelte';
 
@@ -185,10 +186,10 @@
 {/snippet}
 
 {#snippet line(ref: GitRef, name: string, depth: number)}
-  <li class="entry" style:--depth={depth}>
+  <ListRow tag="li" code {depth} class="entry" current={log.filters.refs.includes(ref.id)}>
     <button
       type="button"
-      class="view-row ref"
+      class="ref"
       class:current={ref.current}
       title={tip(ref)}
       aria-label={tip(ref)}
@@ -250,7 +251,7 @@
     <span class="more">
       <PopupMenu label={t('git_log.tree.menu', { name: refName(ref) })} items={entriesOf(ref)} />
     </span>
-  </li>
+  </ListRow>
 {/snippet}
 
 <nav class="branches" aria-label={t('git_log.tree.label')}>
@@ -267,20 +268,21 @@
   <ul>
     {#if search.trim() === '' && head !== null}
       <li>
-        <button type="button" class="view-row group" onclick={() => void log.jump(head)}>
+        <ListRow code class="group" onclick={() => void log.jump(head)}>
           <span class="grow">HEAD</span>
           <span class="where">{current?.name ?? head.slice(0, 7)}</span>
-        </button>
+        </ListRow>
       </li>
     {/if}
     {#each rows as row (row.key)}
       {#if row.kind === 'ref'}
         {@render line(row.ref, row.name, row.depth)}
       {:else}
-        <li style:--depth={row.depth}>
-          <button
-            type="button"
-            class="view-row {row.kind}"
+        <li>
+          <ListRow
+            code
+            depth={row.depth}
+            class={row.kind}
             aria-expanded={search.trim() !== '' || !closed.has(row.key)}
             onclick={() => toggle(row.key)}
           >
@@ -288,7 +290,7 @@
               <path d="M2 1l3.5 3L2 7" fill="none" stroke="currentColor" stroke-width="1.4" />
             </svg>
             <span class="grow">{row.kind === 'group' ? t(GROUPS[row.group]) : row.name}</span>
-          </button>
+          </ListRow>
         </li>
       {/if}
     {:else}
@@ -325,14 +327,10 @@
     list-style: none;
   }
 
-  li {
-    padding-left: calc(var(--depth, 0) * 13px);
-  }
-
   /* Over the end of the row while the pointer or the focus is on it. */
   .quick {
     position: absolute;
-    right: 30px;
+    right: 38px;
     display: flex;
     gap: var(--space-2);
     background: var(--color-surface-raised);
@@ -346,29 +344,30 @@
     color: var(--color-brand-highlight);
   }
 
-  .entry {
-    position: relative;
-    display: flex;
+  /* A branch with its buttons: the name is the button; the row around it shows what is picked. */
+  ul :global(.entry) {
     gap: var(--space-2);
-    align-items: center;
-  }
-
-  .view-row {
-    min-height: 26px;
-    padding: 1px var(--space-6);
-    gap: var(--space-6);
-    font-size: var(--font-size-sm);
   }
 
   .ref {
     flex: 1;
+    align-self: stretch;
+    display: flex;
+    gap: var(--space-8);
+    align-items: center;
     min-width: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
   }
 
-  .ref[aria-pressed='true'] {
-    color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
-    border-color: color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
+  .ref:focus-visible {
+    outline: none;
+    box-shadow: var(--ring) var(--color-brand-primary);
   }
 
   .current {
@@ -401,14 +400,14 @@
     }
   }
 
-  .group {
+  ul :global(.group) {
     margin-top: var(--space-4);
     font-family: var(--font-text);
     font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
-  .folder {
+  ul :global(.folder) {
     color: var(--color-text-muted);
   }
 
@@ -430,7 +429,7 @@
     transition: transform var(--motion-fast) var(--ease);
   }
 
-  [aria-expanded='true'] .chevron {
+  :global(.row[aria-expanded='true']) .chevron {
     transform: rotate(90deg);
   }
 
@@ -439,10 +438,10 @@
     opacity: 0;
   }
 
-  .entry:hover .quick,
-  .entry:focus-within .quick,
-  .entry:hover .more,
-  .entry:focus-within .more,
+  :global(.entry:hover) .quick,
+  :global(.entry:focus-within) .quick,
+  :global(.entry:hover) .more,
+  :global(.entry:focus-within) .more,
   .more:has(:global([aria-expanded='true'])) {
     opacity: 1;
   }

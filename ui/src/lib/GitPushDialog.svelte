@@ -7,6 +7,7 @@
   import GitLineCounts from './GitLineCounts.svelte';
   import { commitTime } from './gitTime';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
   import SelectMenu from './SelectMenu.svelte';
 
   let {
@@ -80,16 +81,15 @@
       <ul>
         {#each preview.commits as commit (commit.id)}
           <li>
-            <button
-              type="button"
-              class="commit"
+            <ListRow
+              current={opened === commit.id}
               aria-expanded={opened === commit.id}
               onclick={() => void toggle(commit.id)}
             >
-              <span class="subject">{commit.subject}</span>
+              <span class="grow">{commit.subject}</span>
               <span class="quiet">{commit.author}</span>
               <time class="quiet">{commitTime(commit.atSeconds, locale)}</time>
-            </button>
+            </ListRow>
             {#if opened === commit.id}
               <ul class="files">
                 {#each files as file (file.path)}
@@ -167,36 +167,6 @@
     padding: 0;
     overflow-y: auto;
     list-style: none;
-  }
-
-  .commit {
-    display: flex;
-    gap: var(--space-10);
-    align-items: center;
-    width: 100%;
-    min-height: 30px;
-    padding: var(--space-2) var(--space-8);
-    font: inherit;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-normal);
-    text-align: left;
-    background: none;
-    border: 0;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .commit:hover,
-  .commit[aria-expanded='true'] {
-    background: var(--color-surface-hover);
-  }
-
-  .subject {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .quiet {

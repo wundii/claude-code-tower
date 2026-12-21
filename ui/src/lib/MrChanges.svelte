@@ -12,6 +12,7 @@
   import FileIcon from './FileIcon.svelte';
   import { fileTree } from './fileTree';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
   import MrCommentBox from './MrCommentBox.svelte';
   import MrDiscussion from './MrDiscussion.svelte';
   import MrDraftComment from './MrDraftComment.svelte';
@@ -232,14 +233,14 @@
 
 {#snippet tree(rows: ReturnType<typeof fileTree<ReviewFile>>)}
   {#each rows as row (row.kind === 'folder' ? `folder ${row.path}` : row.file.path)}
-    <li style:padding-left="{row.depth * 14}px" class:file={row.kind === 'file'}>
+    <li class:file={row.kind === 'file'}>
       {#if row.kind === 'folder'}
-        <span class="folder">{row.name}/</span>
+        <ListRow tag="span" still code depth={row.depth} class="folder">{row.name}/</ListRow>
       {:else}
         {@const fact = facts(row.file)}
-        <button
-          type="button"
-          class="view-row"
+        <ListRow
+          code
+          depth={row.depth}
           data-review-file={row.file.path}
           aria-current={review.file?.path === row.file.path}
           title={fact ? `${row.file.path} · ${fact}` : row.file.path}
@@ -261,7 +262,7 @@
             <span class="added">+{row.file.added}</span>
             <span class="removed">−{row.file.removed}</span>
           {/if}
-        </button>
+        </ListRow>
         {#if !review.commit && !own}
           <Checkbox
             tone="success"
@@ -441,7 +442,7 @@
     align-items: center;
   }
 
-  li.file .view-row {
+  li.file :global(.row) {
     flex: 1;
     min-width: 0;
   }
@@ -467,11 +468,7 @@
     border-bottom: 1px solid var(--color-surface-line);
   }
 
-  .folder {
-    display: block;
-    padding: var(--space-4) var(--space-8) var(--space-2);
-    font-family: var(--font-code);
-    font-size: var(--font-size-sm);
+  .files :global(.folder) {
     color: var(--color-text-faint);
   }
 

@@ -129,7 +129,7 @@ describe('GlobalSearchDialog', () => {
     await fireEvent.keyDown(field(), { key: 'ArrowDown' });
     await fireEvent.keyDown(field(), { key: 'ArrowDown' });
     await fireEvent.keyDown(field(), { key: 'ArrowUp' });
-    expect(document.querySelectorAll('.hit.selected')).toHaveLength(1);
+    expect(document.querySelectorAll('.hit.current')).toHaveLength(1);
     await fireEvent.keyDown(field(), { key: 'Enter' });
 
     const session = search.result!.sessions[0]!;

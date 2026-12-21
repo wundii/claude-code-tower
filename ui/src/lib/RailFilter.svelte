@@ -3,6 +3,7 @@
   // rail, with the field and the names of what it finds, which the rail itself has no room for.
   import type { Session } from './bridge';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
   import MenuPanel from './MenuPanel.svelte';
   import { isFiltering, type FilteredProject } from './projectFilter';
   import { signalOf } from './sessionSignal';
@@ -85,10 +86,10 @@
           </li>
           {#each sessions as session (session.id)}
             <li>
-              <button type="button" class="session" onclick={() => take(() => onSession(session))}>
+              <ListRow size="md" onclick={() => take(() => onSession(session))}>
                 <span class="dot {signalOf(session)}" aria-hidden="true"></span>
-                <span class="title">{session.title ?? t('sessions.untitled')}</span>
-              </button>
+                <span class="grow">{session.title ?? t('sessions.untitled')}</span>
+              </ListRow>
             </li>
           {/each}
         {:else}
@@ -160,8 +161,7 @@
     list-style: none;
   }
 
-  .project,
-  .session {
+  .project {
     display: flex;
     gap: var(--space-8);
     align-items: center;
@@ -169,31 +169,14 @@
     min-height: 28px;
     padding: 0 var(--space-8);
     font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-strong);
     text-align: left;
     border-radius: var(--radius-md);
   }
 
-  .project {
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-strong);
-  }
-
-  .session {
-    padding-left: var(--space-16);
-    color: var(--color-text-normal);
-  }
-
-  .project:hover,
-  .session:hover {
-    color: var(--color-text-strong);
+  .project:hover {
     background: var(--color-surface-hover);
-  }
-
-  .title {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 
   .dot {

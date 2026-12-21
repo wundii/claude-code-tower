@@ -12,6 +12,7 @@
   import FileIcon from './FileIcon.svelte';
   import type { Translate } from './i18n';
   import { KeptSwitch } from './keptSwitch.svelte';
+  import ListRow from './ListRow.svelte';
   import type { ProjectSearchState, SearchBy } from './projectSearch.svelte';
   import SplitPane from './SplitPane.svelte';
   import TextField from './TextField.svelte';
@@ -218,10 +219,10 @@
           {/if}
         {:else if byText}
           {#each search.lines?.lines ?? [] as hit, index (`${hit.path}:${hit.line}`)}
-            <button
-              type="button"
+            <ListRow
+              code
               class="hit"
-              tabindex="-1"
+              tabindex={-1}
               title={hit.path}
               aria-current={index === search.selected}
               onmousedown={(event) => event.preventDefault()}
@@ -230,15 +231,15 @@
             >
               <span class="text">{@render marked(hit.text)}</span>
               <span class="where">{nameOf(hit.path)}:{hit.line}</span>
-            </button>
+            </ListRow>
           {/each}
         {:else}
           {#each search.files?.files ?? [] as hit, index (hit.path)}
             {@const sign = LETTERS[hit.git]}
-            <button
-              type="button"
+            <ListRow
+              code
               class="hit"
-              tabindex="-1"
+              tabindex={-1}
               title={hit.path}
               aria-current={index === search.selected}
               onmousedown={(event) => event.preventDefault()}
@@ -256,7 +257,7 @@
                   {t(hit.git === 'modified' ? 'files.git.modified' : 'files.git.added')}
                 </span>
               {/if}
-            </button>
+            </ListRow>
           {/each}
         {/if}
         {#if more}
@@ -338,7 +339,7 @@
   .list {
     flex: 1 1 0;
     min-height: 0;
-    padding: var(--space-8) var(--space-12) var(--space-8) var(--space-12);
+    padding: var(--space-8);
     overflow-y: auto;
     transition: opacity var(--motion-fast) var(--ease);
   }
@@ -354,32 +355,10 @@
     color: var(--color-text-muted);
   }
 
-  .hit {
-    display: flex;
-    gap: var(--space-8);
-    align-items: center;
-    width: 100%;
-    min-height: 27px;
-    padding: 0 var(--space-8);
-    font-family: var(--font-code);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-normal);
-    text-align: left;
+  /* A line of a file stands as it is written. */
+  .list :global(.hit) {
     font-variant-ligatures: none;
     white-space: pre;
-    background: none;
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    cursor: pointer;
-  }
-
-  .hit:hover {
-    background: var(--color-surface-hover);
-  }
-
-  .hit[aria-current='true'] {
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
-    border-color: color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
   }
 
   .text {
@@ -411,7 +390,7 @@
     max-width: 40%;
   }
 
-  .hit :global(.letter) {
+  .list :global(.hit .letter) {
     margin-left: auto;
   }
 

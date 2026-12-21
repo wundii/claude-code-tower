@@ -25,11 +25,11 @@ async function show(sessionId = 'beispiel-1') {
 }
 
 function names(container: HTMLElement): (string | null)[] {
-  return [...container.querySelectorAll('.view-row .name')].map((name) => name.textContent);
+  return [...container.querySelectorAll('.row .name')].map((name) => name.textContent);
 }
 
 async function pick(name: string) {
-  await fireEvent.click(screen.getByText(name, { selector: '.view-row .name' }));
+  await fireEvent.click(screen.getByText(name, { selector: '.row .name' }));
 }
 
 async function filterBy(text: string) {
@@ -61,7 +61,7 @@ describe('SessionSourcesView', () => {
   it('marks what failed, what is temporary and what is gone', async () => {
     await show();
     const row = (name: string) =>
-      screen.getByText(name, { selector: '.view-row .name' }).closest('button')!.textContent;
+      screen.getByText(name, { selector: '.row .name' }).closest('button')!.textContent;
 
     expect(row('Was das Wochenlimit bedeutet')).toContain(t('sources.mark.failed'));
     expect(row('preise-2026.pdf')).toContain(t('sources.mark.temporary'));
@@ -200,7 +200,7 @@ describe('SessionSourcesView', () => {
       props: { sources, locale: 'de', t, onOpenFile: vi.fn(), onShowCommand: vi.fn() },
     });
 
-    const searches = container.querySelectorAll('.view-row').length;
+    const searches = container.querySelectorAll('.row').length;
     expect(searches).toBe(sources.entries.length);
     expect(new Set(sources.entries.map((entry) => entry.id)).size).toBe(sources.entries.length);
   });

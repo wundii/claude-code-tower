@@ -7,6 +7,7 @@
   import { tick } from 'svelte';
   import type { FileAction, GitState, Locale, SessionFile, TextKey } from './bridge';
   import Badge, { type BadgeTone } from './Badge.svelte';
+  import ListRow from './ListRow.svelte';
   import Button from './Button.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { diffLines } from './diffLines';
@@ -356,7 +357,13 @@
       onkeydown={(event) => void onListKeydown(event)}
     >
       {#if files.projectPath}
-        <li class="view-row root" class:head={ofProject} title={files.projectPath}>
+        <ListRow
+          tag="li"
+          still
+          code
+          class={['root', { head: ofProject }]}
+          title={files.projectPath}
+        >
           {@render folderIcon()}
           <span class="grow">{files.projectPath.split('/').filter(Boolean).pop()}</span>
           {#if ofProject}
@@ -372,14 +379,15 @@
               <kbd>{t('files.search_key')}</kbd>
             </button>
           {/if}
-        </li>
+        </ListRow>
       {/if}
       {#each rows as row (row.key)}
         {#if row.kind === 'folder'}
-          <li style:--depth={row.depth + 1}>
-            <button
-              type="button"
-              class="view-row folder"
+          <li>
+            <ListRow
+              code
+              depth={row.depth + 1}
+              class="folder"
               aria-expanded={row.open}
               onclick={row.toggle}
             >
@@ -395,23 +403,36 @@
               </svg>
               {@render folderIcon()}
               <span class="grow">{row.name}</span>
-            </button>
+            </ListRow>
           </li>
         {:else if row.kind === 'link'}
-          <li style:--depth={row.depth + 1}>
-            <span class="view-row folder link" title={t('files.linked_folder')}>
+          <li>
+            <ListRow
+              tag="span"
+              still
+              code
+              depth={row.depth + 1}
+              class="folder link"
+              title={t('files.linked_folder')}
+            >
               <span class="chevron-room"></span>
               {@render folderIcon()}
               <span class="grow">{row.name}</span>
               <span aria-hidden="true">↗</span>
               <span class="view-spoken">{t('files.linked_folder')}</span>
-            </span>
+            </ListRow>
           </li>
         {:else}
-          <li class="entry" style:--depth={row.depth + 1}>
+          <ListRow
+            tag="li"
+            code
+            depth={row.depth + 1}
+            current={row.path === files.selectedPath}
+            class="entry"
+          >
             <button
               type="button"
-              class="view-row file {row.tone ?? 'plain'}"
+              class="file {row.tone ?? 'plain'}"
               title={[row.path, ...row.facts].join(' – ')}
               aria-current={row.path === files.selectedPath}
               onclick={row.pick}
@@ -448,7 +469,7 @@
                 />
               </span>
             </span>
-          </li>
+          </ListRow>
         {/if}
       {/each}
       {#if listLoaded && rows.length === 0}
@@ -583,21 +604,31 @@
     margin-left: auto;
   }
 
-  li {
-    padding-left: calc(var(--depth, 0) * 16px);
-  }
-
   /* A file with its menu: the three dots show while the pointer or the focus is on the row,
-     and while the menu is open. */
-  .entry {
-    display: flex;
+     and while the menu is open. The name is the button; the row around it shows what is picked. */
+  .view-list :global(.entry) {
     gap: var(--space-2);
-    align-items: center;
   }
 
-  .entry .file {
+  .file {
     flex: 1;
+    align-self: stretch;
+    display: flex;
+    gap: var(--space-8);
+    align-items: center;
     min-width: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .file:focus-visible {
+    outline: none;
+    box-shadow: var(--ring) var(--color-brand-primary);
   }
 
   .end {
@@ -614,30 +645,26 @@
     opacity: 0;
   }
 
-  .entry:hover .more,
-  .entry:focus-within .more,
+  :global(.entry:hover) .more,
+  :global(.entry:focus-within) .more,
   .more:has(:global([aria-expanded='true'])) {
     opacity: 1;
   }
 
-  .entry:hover :global(.letter),
-  .entry:focus-within :global(.letter),
+  .view-list :global(.entry:hover .letter),
+  .view-list :global(.entry:focus-within .letter),
   .end:has(:global([aria-expanded='true'])) :global(.letter) {
     opacity: 0;
   }
 
-  .root {
+  .view-list :global(.root) {
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
     cursor: default;
   }
 
-  .root:hover {
-    background: none;
-  }
-
   /* Stays in sight with the button of the search while the tree scrolls below it. */
-  .root.head {
+  .view-list :global(.root.head) {
     position: sticky;
     top: -10px;
     z-index: 1;
@@ -660,12 +687,8 @@
     color: var(--color-text-faint);
   }
 
-  .folder {
+  .view-list :global(.folder) {
     color: var(--color-text-muted);
-  }
-
-  .link {
-    cursor: default;
   }
 
   .chevron-room {
@@ -684,7 +707,7 @@
     transition: transform var(--motion-fast) var(--ease);
   }
 
-  .folder[aria-expanded='true'] .chevron {
+  :global(.folder[aria-expanded='true']) .chevron {
     transform: rotate(90deg);
   }
 

@@ -8,6 +8,7 @@
   import type { Locale, TextKey, TimelineEntry, ToolCall } from './bridge';
   import FileChange from './FileChange.svelte';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
   import type { SessionFilesState } from './sessionFiles.svelte';
   import type { SessionsState } from './sessions.svelte';
   import type { TimelineState } from './timeline.svelte';
@@ -209,10 +210,9 @@
               {@const kind = TIMELINE_KINDS[entry.event.kind]}
               {@const parts = pathParts(entry)}
               <li>
-                <button
-                  type="button"
-                  class="view-row"
-                  class:failed={entry.event.failed}
+                <ListRow
+                  code
+                  class={{ failed: entry.event.failed }}
                   title={entry.event.subject}
                   aria-current={entry === picked}
                   onclick={() => (pickedByUser = entry)}
@@ -229,7 +229,7 @@
                   {#if entry.event.failed}
                     <span class="view-failed">{t('console.tool.failed')}</span>
                   {/if}
-                </button>
+                </ListRow>
               </li>
             {/each}
           </ol>
@@ -330,7 +330,7 @@
     color: var(--color-text-faint);
   }
 
-  .failed .subject {
+  :global(.row.failed) .subject {
     color: var(--color-text-muted);
     text-decoration: line-through;
   }

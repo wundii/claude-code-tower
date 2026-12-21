@@ -9,6 +9,7 @@
   import type { FilePlace, Locale, OriginLink, PageAnswer, Subagent, TextKey } from './bridge';
   import CodeBlock from './CodeBlock.svelte';
   import type { Translate } from './i18n';
+  import ListRow from './ListRow.svelte';
   import { openLink } from './links';
   import {
     isGone,
@@ -276,10 +277,9 @@
           <ul>
             {#each entries as entry (entry.id)}
               <li>
-                <button
-                  type="button"
-                  class="view-row"
-                  class:missing={'file' in entry && isGone(entry.file)}
+                <ListRow
+                  code
+                  class={{ missing: 'file' in entry && isGone(entry.file) }}
                   title={nameOf(entry)}
                   aria-current={entry.id === selected?.id}
                   onclick={() => sources.pick(entry)}
@@ -303,7 +303,7 @@
                   <span class="name grow">{nameOf(entry)}</span>
                   {@render marks(entry)}
                   <span class="about">{aboutOf(entry)}</span>
-                </button>
+                </ListRow>
               </li>
             {/each}
           </ul>
@@ -581,12 +581,12 @@
   }
 
   /* A long name gives way last: what stands behind it gets shorter before. */
-  .view-row .name {
+  .view-list .name {
     flex: 1 1 auto;
     min-width: 9em;
   }
 
-  .view-row .about {
+  .view-list .about {
     flex: 0 4 auto;
     min-width: 3em;
     text-align: right;
@@ -603,7 +603,7 @@
     white-space: nowrap;
   }
 
-  .view-row.missing .name,
+  :global(.row.missing) .name,
   .path.missing {
     color: var(--color-text-muted);
     text-decoration: line-through;
