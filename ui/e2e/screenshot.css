@@ -14,3 +14,11 @@
 .background .runtime {
   visibility: hidden;
 }
+
+/* What the board of the start page picks by luck and flaps through by the clock: its
+   destination, its status and the fact below. One test shows them, with the luck held still. */
+.start-page .board .goal,
+.start-page .board .status,
+.start-page .fact {
+  visibility: hidden;
+}

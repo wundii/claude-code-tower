@@ -7,6 +7,7 @@ import { ForgeLoginsState } from './forgeLogins.svelte';
 import { createTranslate } from './i18n';
 import { KeptSwitch } from './keptSwitch.svelte';
 import { LinkSetupState } from './linkSetup.svelte';
+import { PluginUpdatesState } from './pluginUpdates.svelte';
 import { SettingsState } from './settings.svelte';
 import type { Rubric } from './settingsIndex';
 import SettingsDialog from './SettingsDialog.svelte';
@@ -17,11 +18,14 @@ async function show(rubric?: Rubric) {
   const t = createTranslate((await bridge.loadAppShell()).texts);
   const told = vi.fn();
   const dictation = new DictationSetupState(bridge, told);
+  const plugins = new PluginUpdatesState(bridge);
+  await plugins.check();
   const settings = new SettingsState({
     accounts: new AccountsState(bridge),
     dictation,
     links: new LinkSetupState(bridge),
     forges: new ForgeLoginsState(bridge),
+    plugins,
   });
   const apply = vi.fn();
   const bashChanges = new KeptSwitch('bash', true);
@@ -159,5 +163,15 @@ describe('SettingsDialog', () => {
     await search('token');
 
     expect(headings(3)).toContain(t('settings.rubric.merge_requests'));
+  });
+
+  it('lists the plugins of Claude Code with the command that updates one', async () => {
+    await show('plugins');
+
+    expect(screen.getByText('phoenix-framework')).toBeTruthy();
+    expect(screen.getByText('esdb')).toBeTruthy();
+    expect(
+      screen.getByText('claude plugin update phoenix-framework@fastbill-internal'),
+    ).toBeTruthy();
   });
 });

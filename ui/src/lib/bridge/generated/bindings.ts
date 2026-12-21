@@ -3924,6 +3924,14 @@ export type TextKey = "app.name" |
 /**  Stands at the head of the board once everything is read. */
 "start.cleared" | 
 /**  Takes `{count}`. */
+"start_page.word.plugins" | 
+/**  Takes `{percent}`. */
+"start_page.word.limit" | 
+/**  Takes `{count}`. */
+"start_page.word.merge_requests" | 
+/**  Takes `{version}`. */
+"start_page.word.update" | "start_page.show" | 
+/**  Takes `{count}`. */
 "console.code.more_lines" | "console.code.show_all" | "console.code.fewer_lines" | 
 /**  Takes `{name}`. */
 "console.tool.open" | "console.tool.back" | "console.tool.previous" | "console.tool.next" | 
@@ -4354,7 +4362,7 @@ export type TextKey = "app.name" |
 /**  Takes `when`. */
 "sessions.new.model.used_up" | 
 /**  Takes `number`. */
-"mr.link.open" | "sessions.cleared.title" | "sessions.cleared.keep" | "sessions.cleared.skip" | "settings.rubric.code" | "code.php.title" | "code.php.hint" | 
+"mr.link.open" | "sessions.cleared.title" | "sessions.cleared.keep" | "sessions.cleared.skip" | "settings.rubric.code" | "settings.rubric.plugins" | "code.php.title" | "code.php.hint" | 
 /**  Takes `percent`. */
 "code.loading" | "code.checking" | 
 /**  Takes `version`. */

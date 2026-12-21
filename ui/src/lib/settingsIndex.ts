@@ -3,7 +3,8 @@
 import type { TextKey } from './bridge';
 import type { Translate } from './i18n';
 
-export type Rubric = 'display' | 'dictation' | 'links' | 'accounts' | 'mergeRequests' | 'code';
+export type Rubric =
+  'display' | 'dictation' | 'links' | 'accounts' | 'mergeRequests' | 'code' | 'plugins';
 
 /** The rubrics in their order, with their names. */
 export const RUBRICS: { rubric: Rubric; title: TextKey }[] = [
@@ -13,6 +14,7 @@ export const RUBRICS: { rubric: Rubric; title: TextKey }[] = [
   { rubric: 'accounts', title: 'accounts.title' },
   { rubric: 'mergeRequests', title: 'settings.rubric.merge_requests' },
   { rubric: 'code', title: 'settings.rubric.code' },
+  { rubric: 'plugins', title: 'settings.rubric.plugins' },
 ];
 
 export type SettingId =
@@ -30,7 +32,8 @@ export type SettingId =
   | 'domains'
   | 'accounts'
   | 'forges'
-  | 'languageServers';
+  | 'languageServers'
+  | 'plugins';
 
 /** Each setting with the texts it shows, and words a user might look for instead. */
 const SETTINGS: { id: SettingId; rubric: Rubric; texts: TextKey[]; words: string }[] = [
@@ -123,6 +126,12 @@ const SETTINGS: { id: SettingId; rubric: Rubric; texts: TextKey[]; words: string
     rubric: 'code',
     texts: ['code.php.title', 'code.php.hint'],
     words: 'phpantom lsp language server sprachserver syntax highlighting farben definition',
+  },
+  {
+    id: 'plugins',
+    rubric: 'plugins',
+    texts: ['plugins.title', 'plugins.update_hint'],
+    words: 'update marketplace version skills',
   },
 ];
 

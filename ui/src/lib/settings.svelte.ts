@@ -6,6 +6,7 @@ import type { DictationSetupState } from './dictationSetup.svelte';
 import type { ForgeLoginsState } from './forgeLogins.svelte';
 import type { LanguageServersState } from './languageServers.svelte';
 import type { LinkSetupState } from './linkSetup.svelte';
+import type { PluginUpdatesState } from './pluginUpdates.svelte';
 import { RUBRICS, type Rubric } from './settingsIndex';
 
 export interface SettingsParts {
@@ -17,6 +18,8 @@ export interface SettingsParts {
   forges?: ForgeLoginsState;
   /** The language servers the user can switch on (spec 0035). */
   code?: LanguageServersState;
+  /** The plugins of Claude Code and whether they are up to date (spec 0020). */
+  plugins?: PluginUpdatesState;
 }
 
 export class SettingsState {
@@ -38,7 +41,8 @@ export class SettingsState {
         (rubric !== 'dictation' || this.parts.dictation !== undefined) &&
         (rubric !== 'links' || this.parts.links !== undefined) &&
         (rubric !== 'mergeRequests' || this.parts.forges !== undefined) &&
-        (rubric !== 'code' || this.parts.code !== undefined),
+        (rubric !== 'code' || this.parts.code !== undefined) &&
+        (rubric !== 'plugins' || this.parts.plugins !== undefined),
     );
   }
 

@@ -120,7 +120,9 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
   );
   // What is known about the limits of a removed account goes with it.
   const accounts = new AccountsState(bridge, () => void usage.load());
+  const plugins = new PluginUpdatesState(bridge);
   const settings = new SettingsState({
+    plugins,
     accounts,
     dictation: dictationSetup,
     links: new LinkSetupState(bridge),
@@ -167,7 +169,6 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
   );
   const memory = new MemoryState(bridge);
   const update = new UpdateState(bridge);
-  const plugins = new PluginUpdatesState(bridge);
   const search = new SessionSearchState();
   // A hit of the search over all sessions opens its session and, unless it is the title, the
   // search in that conversation at this hit.

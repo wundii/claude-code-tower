@@ -7,8 +7,9 @@
   import { onMount } from 'svelte';
   import type { TextKey } from './bridge';
   import type { Translate } from './i18n';
+  import ColourSheets from './ColourSheets.svelte';
   import SplitFlap from './SplitFlap.svelte';
-  import { SHEET_GAP, SHEETS, START_PARTS, type StartPart, type StartState } from './start.svelte';
+  import { START_PARTS, type StartPart, type StartState } from './start.svelte';
 
   let { t, start }: { t: Translate; start: StartState } = $props();
 
@@ -83,7 +84,7 @@
   const leaving = $derived(start.phase === 'leaving' || start.phase === 'gone');
 </script>
 
-<div class="start" class:leaving style:--sheet-gap="{SHEET_GAP}ms" aria-hidden="true">
+<div class="start" class:leaving aria-hidden="true">
   <div class="ground"></div>
   <div class="board" class:shown>
     <div class="head">
@@ -122,12 +123,7 @@
       {/each}
     </div>
   </div>
-  <div class="sheets">
-    <!-- eslint-disable-next-line @typescript-eslint/no-unused-vars -->
-    {#each { length: SHEETS } as _, sheet (sheet)}
-      <i style:--sheet={sheet}></i>
-    {/each}
-  </div>
+  <ColourSheets sweeping={leaving} />
 </div>
 
 <style>
@@ -271,41 +267,6 @@
   @keyframes blink {
     50% {
       opacity: var(--opacity-disabled);
-    }
-  }
-
-  .sheets {
-    position: absolute;
-    inset: 0;
-  }
-
-  /* Each sheet is wider than the window and slanted like the wordmark. It waits beyond the
-     left edge and leaves over the right one. */
-  .sheets i {
-    position: absolute;
-    top: -15%;
-    bottom: -15%;
-    left: -35vw;
-    width: 170vw;
-    background: var(--color-brand-primary);
-    transform: translateX(-165vw) skewX(-12deg);
-  }
-
-  .sheets i:nth-child(2) {
-    background: var(--color-brand-primary-end);
-  }
-
-  .sheets i:nth-child(3) {
-    background: var(--color-brand-highlight);
-  }
-
-  .leaving .sheets i {
-    animation: sweep var(--motion-slow) ease-in-out calc(var(--sheet) * var(--sheet-gap)) forwards;
-  }
-
-  @keyframes sweep {
-    to {
-      transform: translateX(165vw) skewX(-12deg);
     }
   }
 </style>

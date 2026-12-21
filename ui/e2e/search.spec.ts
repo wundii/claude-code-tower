@@ -20,6 +20,8 @@ test('the search in a conversation, with the current hit marked', async ({ page 
 test('the search over all sessions, with hits in two sessions', async ({ page }) => {
   await page.goto('/');
 
+  // The window stands before a key is pressed.
+  await expect(page.getByRole('heading', { name: 'Wohin soll es gehen?' })).toBeVisible();
   await page.keyboard.press('Control+Shift+F');
   await page.getByLabel('Alle Sessions durchsuchen …').fill('limit');
 

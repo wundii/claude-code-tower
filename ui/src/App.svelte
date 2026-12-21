@@ -7,7 +7,6 @@
   import Badge from './lib/Badge.svelte';
   import Button from './lib/Button.svelte';
   import TextField from './lib/TextField.svelte';
-  import EmptyState from './lib/EmptyState.svelte';
   import type { FileConflictsState } from './lib/fileConflicts.svelte';
   import FileViewer from './lib/FileViewer.svelte';
   import { findMergeRequest, provideMergeRequestLinks } from './lib/mergeRequestLinks';
@@ -35,7 +34,6 @@
   import type { MemoryState } from './lib/memory.svelte';
   import type { UpdateState } from './lib/update.svelte';
   import type { PluginUpdatesState } from './lib/pluginUpdates.svelte';
-  import PluginUpdates from './lib/PluginUpdates.svelte';
   import UpdateNotice from './lib/UpdateNotice.svelte';
   import { MOTION_MEDIUM, slideFromRight, slideSideways } from './lib/motion';
   import { createTranslate } from './lib/i18n';
@@ -58,6 +56,8 @@
   import { KEEPS_NOTHING, type Kept } from './lib/kept';
   import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
   import { tick, untrack } from 'svelte';
+  import { startNews } from './lib/startNews';
+  import StartPage from './lib/StartPage.svelte';
   import type { SessionState } from './lib/bridge';
   import Splitter from './lib/Splitter.svelte';
   import type { SettingsState } from './lib/settings.svelte';
@@ -212,6 +212,27 @@
   $effect(() => void plugins.check());
 
   const t = $derived(createTranslate(shell.texts));
+
+  // What the start page reports (see `startNews`). What waits in the merge requests is asked
+  // for every project once: the core answers from what it fetched last.
+  $effect(() => {
+    const paths = projects.list.map((project) => project.path);
+    untrack(() => {
+      for (const path of paths) void mergeRequests?.loadBadge(path).catch(() => {});
+    });
+  });
+  const news = $derived(
+    startNews({
+      plugins: plugins.found,
+      accounts: usage.accounts,
+      projects: projects.list,
+      badges: mergeRequests?.badges ?? {},
+      update: update.found,
+      own: shell.version,
+      locale: shell.locale,
+      t,
+    }),
+  );
 
   // A link in the conversation to a merge request Tower can review opens it, too (over the
   // place the log or a file takes, like a card of the log).
@@ -1008,12 +1029,17 @@
           />
         </div>
       {:else}
-        <div class="start">
-          <div class="centered">
-            <EmptyState title={t('console.empty.title')} hint={t('console.empty.hint')} />
-          </div>
-          <PluginUpdates {plugins} {t} />
-        </div>
+        <StartPage
+          {news}
+          {t}
+          onMergeRequests={(path) => {
+            const project = projects.list.find((one) => one.path === path);
+            if (!project) return;
+            projects.select(path);
+            void openMergeRequests(project);
+          }}
+          onUpdate={() => (updateShown = true)}
+        />
       {/if}
       {#if gitLog.project !== null}
         <div class="file" transition:slideFromRight={{ duration: MOTION_MEDIUM }}>
@@ -1581,25 +1607,6 @@
   main.empty {
     display: grid;
     place-items: center;
-  }
-
-  /* The start page: the hint that no session is chosen, below it the plugins. */
-  .start {
-    display: grid;
-    gap: var(--space-24);
-    justify-items: center;
-    width: min(520px, 100% - 48px);
-    max-height: 100%;
-    padding: var(--space-24) 0;
-    overflow-y: auto;
-  }
-
-  .start > :global(section) {
-    width: 100%;
-  }
-
-  .centered {
-    max-width: 360px;
   }
 
   footer {

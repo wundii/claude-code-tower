@@ -78,7 +78,7 @@ title = "Resume"
 empty = "This folder has no earlier sessions yet."
 
 [console.empty]
-title = "No session selected"
+title = "Where to?"
 hint = "Pick a session on the left to see its console."
 
 [console]
@@ -112,6 +112,15 @@ favorites = "FAVORITES"
 loading = "LOADING"
 ready = "READY"
 cleared = "CLEARED"
+
+[start_page]
+show = "Show"
+
+[start_page.word]
+plugins = "PLUGINS: {count} NEW"
+limit = "LIMIT {percent} %"
+merge_requests = "MRS WAITING: {count}"
+update = "UPDATE {version}"
 
 [console.composer]
 stop = "Stop"
@@ -1018,6 +1027,7 @@ display = "Display"
 links = "Links"
 merge_requests = "Merge Requests"
 code = "Code"
+plugins = "Plugins"
 
 [pdf]
 one_page = "1 page"

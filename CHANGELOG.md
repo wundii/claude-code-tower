@@ -40,6 +40,10 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Beim Wechsel in eine Session mit langen wartenden Nachrichten steht die Unterhaltung am Ende, und der Knopf nach unten erscheint nur noch, wenn man selbst hochscrollt
 - feat: Beim Start steht eine Abflugtafel im Fenster und zeigt, was gelesen wird; drei Farbbahnen fegen sie weg, dahinter steht die fertige Oberfläche
 - fix: Das Fenster zeigt beim Start nicht mehr erst Weiß und dann eine leere Fläche
+- feat: Die Startseite fragt „Wohin soll es gehen?“ und zeigt eine Abflugtafel, deren Status meldet, was nach dem Start zählt: Plugin-Updates, ein Limit ab 80 %, wartende Merge Requests, eine neue Version von Tower
+- feat: Die Liste der Plugins von Claude Code steht in den Einstellungen unter „Plugins“ statt auf der Startseite
+- feat: Die Tafel der leeren Unterhaltung klappt ihre Buchstaben um wie die Tafel beim Start und trägt die Farben von Tower
+- feat: Mit der ersten Nachricht fegen die drei Farbbahnen vom Start die Tafel der leeren Unterhaltung weg, hinter der letzten steht die Unterhaltung
 
 ## [0.18.0] - 2026-12-19
 

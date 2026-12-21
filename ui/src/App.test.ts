@@ -620,10 +620,13 @@ describe('App', () => {
       moreNotes: false,
     };
 
-    render(App, { props: all });
+    const { container } = render(App, { props: all });
 
     const t = createTranslate(all.shell.texts);
-    expect(screen.getByText(t('footer.update_available', { version: '9.9.9' }))).toBeTruthy();
+    const footer = within(container.querySelector('footer')!);
+    expect(footer.getByText(t('footer.update_available', { version: '9.9.9' }))).toBeTruthy();
+    // The start page reports it too, and leads to what is new.
+    expect(screen.getByRole('button', { name: t('footer.update_news') })).toBeTruthy();
   });
 
   it('looks for a newer version on a click on its own and opens what is new', async () => {

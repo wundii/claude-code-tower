@@ -262,6 +262,20 @@ pub enum TextKey {
     #[serde(rename = "start.cleared")]
     StartCleared,
     /// Takes `{count}`.
+    #[serde(rename = "start_page.word.plugins")]
+    StartPageWordPlugins,
+    /// Takes `{percent}`.
+    #[serde(rename = "start_page.word.limit")]
+    StartPageWordLimit,
+    /// Takes `{count}`.
+    #[serde(rename = "start_page.word.merge_requests")]
+    StartPageWordMergeRequests,
+    /// Takes `{version}`.
+    #[serde(rename = "start_page.word.update")]
+    StartPageWordUpdate,
+    #[serde(rename = "start_page.show")]
+    StartPageShow,
+    /// Takes `{count}`.
     #[serde(rename = "console.code.more_lines")]
     ConsoleCodeMoreLines,
     #[serde(rename = "console.code.show_all")]
@@ -2325,6 +2339,8 @@ pub enum TextKey {
     SessionsClearedSkip,
     #[serde(rename = "settings.rubric.code")]
     SettingsRubricCode,
+    #[serde(rename = "settings.rubric.plugins")]
+    SettingsRubricPlugins,
     #[serde(rename = "code.php.title")]
     CodePhpTitle,
     #[serde(rename = "code.php.hint")]
@@ -2459,7 +2475,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1097] = [
+    pub const ALL: [TextKey; 1103] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2573,6 +2589,11 @@ impl TextKey {
         TextKey::StartLoading,
         TextKey::StartReady,
         TextKey::StartCleared,
+        TextKey::StartPageWordPlugins,
+        TextKey::StartPageWordLimit,
+        TextKey::StartPageWordMergeRequests,
+        TextKey::StartPageWordUpdate,
+        TextKey::StartPageShow,
         TextKey::ConsoleCodeMoreLines,
         TextKey::ConsoleCodeShowAll,
         TextKey::ConsoleCodeFewerLines,
@@ -3497,6 +3518,7 @@ impl TextKey {
         TextKey::SessionsClearedKeep,
         TextKey::SessionsClearedSkip,
         TextKey::SettingsRubricCode,
+        TextKey::SettingsRubricPlugins,
         TextKey::CodePhpTitle,
         TextKey::CodePhpHint,
         TextKey::CodeLoading,
@@ -3678,6 +3700,11 @@ impl TextKey {
             TextKey::StartLoading => "start.loading",
             TextKey::StartReady => "start.ready",
             TextKey::StartCleared => "start.cleared",
+            TextKey::StartPageWordPlugins => "start_page.word.plugins",
+            TextKey::StartPageWordLimit => "start_page.word.limit",
+            TextKey::StartPageWordMergeRequests => "start_page.word.merge_requests",
+            TextKey::StartPageWordUpdate => "start_page.word.update",
+            TextKey::StartPageShow => "start_page.show",
             TextKey::ConsoleCodeMoreLines => "console.code.more_lines",
             TextKey::ConsoleCodeShowAll => "console.code.show_all",
             TextKey::ConsoleCodeFewerLines => "console.code.fewer_lines",
@@ -4602,6 +4629,7 @@ impl TextKey {
             TextKey::SessionsClearedKeep => "sessions.cleared.keep",
             TextKey::SessionsClearedSkip => "sessions.cleared.skip",
             TextKey::SettingsRubricCode => "settings.rubric.code",
+            TextKey::SettingsRubricPlugins => "settings.rubric.plugins",
             TextKey::CodePhpTitle => "code.php.title",
             TextKey::CodePhpHint => "code.php.hint",
             TextKey::CodeLoading => "code.loading",

@@ -4,7 +4,19 @@
   // on the old one. `column` lets a row turn one flap after the other.
   import { untrack } from 'svelte';
 
-  let { letter, column = 0 }: { letter: string; column?: number } = $props();
+  let {
+    letter,
+    column = 0,
+    next,
+  }: {
+    letter: string;
+    column?: number;
+    /**
+     * The letter the flap turns to by itself as soon as something around it carries the class
+     * `flaps-next`. No state changes for that: it also works while Svelte lets the board leave.
+     */
+    next?: string;
+  } = $props();
 
   let previous = untrack(() => letter);
   /** The letter the flap turns away from, and how often it has turned. */
@@ -20,9 +32,12 @@
 </script>
 
 <span class="flap" style:--column={column}>
-  <span class="half top"><b>{letter}</b></span>
+  <span class="half top"><b>{next ?? letter}</b></span>
   <span class="half bottom"><b>{letter}</b></span>
-  {#if turns > 0}
+  {#if next !== undefined}
+    <span class="half top falls waits"><b>{letter}</b></span>
+    <span class="half bottom lands waits"><b>{next}</b></span>
+  {:else if turns > 0}
     {#key turns}
       <span class="half bottom"><b>{was}</b></span>
       <span class="half top falls"><b>{was}</b></span>
@@ -92,6 +107,15 @@
       calc(var(--motion-fast) / 2 + var(--column) * 30ms) forwards;
   }
 
+  /* The turn to `next` is ready and waits for the class around it. */
+  .waits {
+    animation-play-state: paused;
+  }
+
+  :global(.flaps-next) .waits {
+    animation-play-state: running;
+  }
+
   @keyframes fall {
     to {
       transform: rotateX(-90deg);
@@ -112,6 +136,16 @@
     .lands {
       transform: none;
       animation: none;
+    }
+
+    /* Nothing turns by itself: the letter it has stays. */
+    .falls.waits {
+      display: block;
+      animation: none;
+    }
+
+    .lands.waits {
+      display: none;
     }
   }
 </style>

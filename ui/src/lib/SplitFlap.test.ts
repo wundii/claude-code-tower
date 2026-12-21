@@ -51,4 +51,15 @@ describe('SplitFlap', () => {
       '3',
     );
   });
+
+  it('holds the letter it turns to by itself, until something around it says so', () => {
+    const { container } = render(SplitFlap, { props: { letter: 'B', next: 'A' } });
+
+    expect(halves(container)).toEqual([
+      'top:A',
+      'bottom:B',
+      'top falls waits:B',
+      'bottom lands waits:A',
+    ]);
+  });
 });

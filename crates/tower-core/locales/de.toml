@@ -79,7 +79,7 @@ title = "Fortsetzen"
 empty = "In diesem Ordner gibt es noch keine früheren Sessions."
 
 [console.empty]
-title = "Keine Session ausgewählt"
+title = "Wohin soll es gehen?"
 hint = "Wähle links eine Session, um ihre Konsole zu sehen."
 
 [console]
@@ -113,6 +113,15 @@ favorites = "FAVORITEN"
 loading = "LÄDT"
 ready = "BEREIT"
 cleared = "START FREI"
+
+[start_page]
+show = "Zeigen"
+
+[start_page.word]
+plugins = "PLUGINS: {count} NEU"
+limit = "LIMIT {percent} %"
+merge_requests = "MRS WARTEN: {count}"
+update = "UPDATE {version}"
 
 [console.composer]
 stop = "Stopp"
@@ -1019,6 +1028,7 @@ display = "Anzeige"
 links = "Links"
 merge_requests = "Merge Requests"
 code = "Code"
+plugins = "Plugins"
 
 [pdf]
 one_page = "1 Seite"

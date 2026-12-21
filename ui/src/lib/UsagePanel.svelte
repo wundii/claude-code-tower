@@ -4,6 +4,7 @@
   // for its values as they are now.
   import type { AccountUsage, Limit, Locale } from './bridge';
   import type { Translate } from './i18n';
+  import { HIGH_PERCENT } from './startNews';
   import { resetsAt } from './usageTime';
 
   let {
@@ -24,9 +25,6 @@
     /** Nothing is known yet, and the user wants the values of all accounts. */
     onRefreshAll?: () => void;
   } = $props();
-
-  /** From here on a bar warns that the limit is close. */
-  const HIGH_PERCENT = 80;
 
   function when(limit: Limit): string {
     return resetsAt(limit, locale);

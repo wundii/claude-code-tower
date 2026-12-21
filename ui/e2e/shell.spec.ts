@@ -513,8 +513,35 @@ test('a click on the version looks for a newer Tower and opens what is new', asy
   await expect(page.getByRole('dialog', { name: 'Tower 0.6.0' })).toBeVisible();
 });
 
-test('the start page stands in for the plugins while they are checked', async ({ page }) => {
+test('the start page reports what counts right after the start', async ({ page }) => {
+  // The board picks its destinations and its fact by luck: the same luck for this picture.
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+  });
+  await page.goto('/?update=available');
+
+  await expect(page.getByRole('heading', { name: 'Wohin soll es gehen?' })).toBeVisible();
+  await expect(page.getByText('phoenix-framework 3.6.0 → 3.7.0')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Was ist neu' })).toBeVisible();
+  // With everything on it: the other pictures leave out what the board picks by luck.
+  await expect(page).toHaveScreenshot('start-page.png', { stylePath: [] });
+});
+
+test('the settings list the plugins of Claude Code', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('navigation', { name: 'Rubriken' }).getByText('Plugins').click();
+
+  await expect(page.getByText('esdb')).toBeVisible();
+  await expect(page).toHaveScreenshot('settings-plugins.png');
+});
+
+test('the settings stand in for the plugins while they are checked', async ({ page }) => {
   await page.goto('/?plugins=checking');
+
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('navigation', { name: 'Rubriken' }).getByText('Plugins').click();
 
   await expect(page.getByRole('status')).toHaveText('Plugins werden geprüft …');
   await expect(page).toHaveScreenshot('plugins-checking.png');
@@ -994,6 +1021,8 @@ test('after /clear Tower asks for the name of the session', async ({ page }) => 
 
 test('the settings switch PHP on, which loads PHPantom, and offer Rust', async ({ page }) => {
   await page.goto('/');
+  // The window stands before a key is pressed.
+  await expect(page.getByRole('heading', { name: 'Wohin soll es gehen?' })).toBeVisible();
   await page.keyboard.press('Control+,');
   await page
     .getByRole('navigation', { name: 'Rubriken' })

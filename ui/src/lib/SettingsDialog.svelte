@@ -12,6 +12,7 @@
   import SettingsDisplay from './SettingsDisplay.svelte';
   import SettingsLinks from './SettingsLinks.svelte';
   import SettingsMergeRequests from './SettingsMergeRequests.svelte';
+  import SettingsPlugins from './SettingsPlugins.svelte';
   import TextField from './TextField.svelte';
   import type { TextSizeState } from './textSize.svelte';
 
@@ -31,7 +32,7 @@
 
   let field = $state<HTMLInputElement>();
 
-  const { accounts, dictation, links, forges, code } = $derived(settings.parts);
+  const { accounts, dictation, links, forges, code, plugins } = $derived(settings.parts);
   const searching = $derived(settings.query.trim() !== '');
   const found = $derived(searching ? findSettings(settings.query, t) : []);
   /** The rubrics to show: the one that is picked, or all with a hit. */
@@ -69,6 +70,8 @@
       />
     {:else if rubric === 'code'}
       <path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5M9 3l-2 10" />
+    {:else if rubric === 'plugins'}
+      <path d="M6 1.5v3M10 1.5v3M3.5 4.5h9v3a4.5 4.5 0 0 1-9 0zM8 12v2.5" />
     {:else if rubric === 'mergeRequests'}
       <circle cx="4.5" cy="3.5" r="1.8" />
       <circle cx="4.5" cy="12.5" r="1.8" />
@@ -94,6 +97,8 @@
     <SettingsMergeRequests {forges} {query} {t} />
   {:else if rubric === 'code' && code}
     <SettingsCode servers={code} {shows} {query} {t} />
+  {:else if rubric === 'plugins' && plugins}
+    <SettingsPlugins {plugins} {t} />
   {/if}
 {/snippet}
 
