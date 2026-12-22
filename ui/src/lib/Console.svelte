@@ -313,6 +313,8 @@
       byHand();
     };
     const up = () => {
+      // A click elsewhere in the window, as on another session, does not move the view.
+      if (!handDown) return;
       handDown = false;
       byHand();
     };
@@ -499,8 +501,9 @@
 
   /** Ctrl+F opens the search, unless a dialog lies above the console. */
   function onWindowKeydown(event: KeyboardEvent) {
-    // These keys move the view up when it has the keyboard.
-    if (['PageUp', 'ArrowUp', 'Home', 'Tab'].includes(event.key)) byHand();
+    // These keys move the view up when it has the keyboard. In a field they move the caret.
+    const inField = event.target instanceof HTMLElement && event.target.matches('textarea, input');
+    if (!inField && ['PageUp', 'ArrowUp', 'Home', 'Tab'].includes(event.key)) byHand();
 
     const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
     if (!onlyControl || event.key.toLowerCase() !== 'f' || !searchable) return;

@@ -859,6 +859,29 @@ describe('Console, permission mode', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 2600 });
   });
 
+  it('goes after the end when the layout pushes the view up right after a click elsewhere', async () => {
+    const { t } = await show('beispiel-1');
+    const conversation = document.querySelector<HTMLElement>('.conversation')!;
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(conversation, 'clientHeight', { configurable: true, value: 500 });
+    const scrollTo = vi.fn();
+    conversation.scrollTo = scrollTo;
+    conversation.scrollTop = 1500;
+    await fireEvent.scroll(conversation);
+
+    // The user picked the session in the list beside the conversation, or wrote in the field:
+    // neither moves the view.
+    await fireEvent.pointerDown(document.body);
+    await fireEvent.pointerUp(window);
+    await fireEvent.keyDown(composer(t), { key: 'ArrowUp' });
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2600 });
+    conversation.scrollTop = 1300;
+    await fireEvent.scroll(conversation);
+
+    expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull();
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2600 });
+  });
+
   it('offers to copy every answer that is written to the end', async () => {
     const { t } = await show('beispiel-1');
 
