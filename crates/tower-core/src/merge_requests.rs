@@ -258,6 +258,8 @@ pub struct MergeRequestMark {
     pub review: MyReview,
     /// The user is a reviewer of it: its mark is yellow (O3).
     pub reviewer: bool,
+    /// It waits for the user (L4): the overview of the project lists it first.
+    pub waiting: bool,
 }
 
 /// What was fetched for a project.

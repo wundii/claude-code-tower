@@ -344,6 +344,13 @@ export class SessionsState {
     await this.select(found.sessionId);
   }
 
+  /** Sends a message to a session that need not be the shown one. Blank text is not sent. */
+  async sendTo(sessionId: string, text: string): Promise<void> {
+    if (text.trim() === '') return;
+
+    await this.#bridge.sendMessage(sessionId, text);
+  }
+
   /** Sends a message to the selected session. Blank text is not sent. */
   async send(text: string): Promise<void> {
     if (this.selectedId === null || text.trim() === '') return;

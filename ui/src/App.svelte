@@ -1049,9 +1049,23 @@
             sessions={sessions.ofProject(project.path)}
             {overview}
             {conflicts}
+            requests={mergeRequests?.marks[project.path] ?? []}
+            forge={mergeRequests?.badges[project.path] != null}
+            distance={gitRemote.distance[project.path]}
+            remoteBusy={gitRemote.running[project.path] !== undefined}
             locale={shell.locale}
             {t}
             onOpenSession={(session) => void sessions.select(session.id)}
+            onSendSuggestion={(session) =>
+              void sessions.sendTo(session.id, session.suggestion ?? '')}
+            onOpenReview={(number) =>
+              void openMergeRequests(project).then(() => mergeRequests?.openReview(number))}
+            onMergeRequests={() => void openMergeRequests(project)}
+            onPull={() => void gitRemote.pull(project.path, project.branch ?? '', true)}
+            onPush={() => void gitRemote.preparePush(project.path, project.branch ?? '')}
+            onFetch={() => void gitRemote.fetch(project.path)}
+            onOpenFolder={() => void projects.openFolder(project.path)}
+            onOpenTerminal={() => void projects.openTerminal(project.path)}
             onResume={(session) => void sessions.open({ kind: 'resume', project, session })}
             onNewSession={() => newSession.open(project)}
             onTimeline={() => void timeline.openProject(project)}

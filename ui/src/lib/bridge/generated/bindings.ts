@@ -2232,6 +2232,8 @@ export type MergeRequestMark_Deserialize = {
 	review: MyReview,
 	/**  The user is a reviewer of it: its mark is yellow (O3). */
 	reviewer: boolean,
+	/**  It waits for the user (L4): the overview of the project lists it first. */
+	waiting: boolean,
 };
 
 /**
@@ -2250,6 +2252,8 @@ export type MergeRequestMark_Serialize = {
 	review: MyReview,
 	/**  The user is a reviewer of it: its mark is yellow (O3). */
 	reviewer: boolean,
+	/**  It waits for the user (L4): the overview of the project lists it first. */
+	waiting: boolean,
 };
 
 /**  One piece of news of a fetch, about one merge request (N4). */
@@ -4265,7 +4269,15 @@ export type TextKey = "app.name" |
 /**  Takes `{when}`. */
 "projects.overview.last_active" | 
 /**  Takes `{count}`. */
-"projects.overview.changed_files" | "git_log.title" | 
+"projects.overview.changed_files" | "projects.overview.waiting" | "projects.overview.nothing_waits" | "projects.overview.nothing_waits_detail" | "projects.overview.working" | "projects.overview.resting" | "projects.overview.answer_wanted" | "projects.overview.send_suggestion" | "projects.overview.open" | "projects.overview.review" | 
+/**  Takes `{count}`. */
+"projects.overview.queued" | 
+/**  Takes `{count}`. */
+"projects.overview.in_background" | "projects.overview.repository" | 
+/**  Takes `{count}`. */
+"projects.overview.to_pull" | 
+/**  Takes `{count}`. */
+"projects.overview.to_push" | "projects.overview.in_sync" | "projects.overview.stashes" | "projects.overview.none" | "git_log.title" | 
 /**  Takes `{name}`. */
 "git_log.open" | "git_log.to_pull" | "git_log.to_push" | "git_log.failed" | "git_log.empty" | "git_log.none" | "git_log.history" | "git_log.not_pushed" | "git_log.resize_tree" | "git_log.resize_detail" | "git_log.copy_id" | "git_log.copy_name" | "git_log.tree.label" | "git_log.tree.search" | "git_log.tree.local" | "git_log.tree.remote" | "git_log.tree.tags" | "git_log.tree.nothing" | "git_log.tree.current" | "git_log.tree.no_upstream" | 
 /**  Takes `{count}`. */

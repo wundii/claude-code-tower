@@ -1574,6 +1574,44 @@ pub enum TextKey {
     /// Takes `{count}`.
     #[serde(rename = "projects.overview.changed_files")]
     ProjectsOverviewChangedFiles,
+    #[serde(rename = "projects.overview.waiting")]
+    ProjectsOverviewWaiting,
+    #[serde(rename = "projects.overview.nothing_waits")]
+    ProjectsOverviewNothingWaits,
+    #[serde(rename = "projects.overview.nothing_waits_detail")]
+    ProjectsOverviewNothingWaitsDetail,
+    #[serde(rename = "projects.overview.working")]
+    ProjectsOverviewWorking,
+    #[serde(rename = "projects.overview.resting")]
+    ProjectsOverviewResting,
+    #[serde(rename = "projects.overview.answer_wanted")]
+    ProjectsOverviewAnswerWanted,
+    #[serde(rename = "projects.overview.send_suggestion")]
+    ProjectsOverviewSendSuggestion,
+    #[serde(rename = "projects.overview.open")]
+    ProjectsOverviewOpen,
+    #[serde(rename = "projects.overview.review")]
+    ProjectsOverviewReview,
+    /// Takes `{count}`.
+    #[serde(rename = "projects.overview.queued")]
+    ProjectsOverviewQueued,
+    /// Takes `{count}`.
+    #[serde(rename = "projects.overview.in_background")]
+    ProjectsOverviewInBackground,
+    #[serde(rename = "projects.overview.repository")]
+    ProjectsOverviewRepository,
+    /// Takes `{count}`.
+    #[serde(rename = "projects.overview.to_pull")]
+    ProjectsOverviewToPull,
+    /// Takes `{count}`.
+    #[serde(rename = "projects.overview.to_push")]
+    ProjectsOverviewToPush,
+    #[serde(rename = "projects.overview.in_sync")]
+    ProjectsOverviewInSync,
+    #[serde(rename = "projects.overview.stashes")]
+    ProjectsOverviewStashes,
+    #[serde(rename = "projects.overview.none")]
+    ProjectsOverviewNone,
     #[serde(rename = "git_log.title")]
     GitLogTitle,
     /// Takes `{name}`.
@@ -2505,7 +2543,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1116] = [
+    pub const ALL: [TextKey; 1133] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3208,6 +3246,23 @@ impl TextKey {
         TextKey::ProjectsOverviewSuggestion,
         TextKey::ProjectsOverviewLastActive,
         TextKey::ProjectsOverviewChangedFiles,
+        TextKey::ProjectsOverviewWaiting,
+        TextKey::ProjectsOverviewNothingWaits,
+        TextKey::ProjectsOverviewNothingWaitsDetail,
+        TextKey::ProjectsOverviewWorking,
+        TextKey::ProjectsOverviewResting,
+        TextKey::ProjectsOverviewAnswerWanted,
+        TextKey::ProjectsOverviewSendSuggestion,
+        TextKey::ProjectsOverviewOpen,
+        TextKey::ProjectsOverviewReview,
+        TextKey::ProjectsOverviewQueued,
+        TextKey::ProjectsOverviewInBackground,
+        TextKey::ProjectsOverviewRepository,
+        TextKey::ProjectsOverviewToPull,
+        TextKey::ProjectsOverviewToPush,
+        TextKey::ProjectsOverviewInSync,
+        TextKey::ProjectsOverviewStashes,
+        TextKey::ProjectsOverviewNone,
         TextKey::GitLogTitle,
         TextKey::GitLogOpen,
         TextKey::GitLogToPull,
@@ -4332,6 +4387,23 @@ impl TextKey {
             TextKey::ProjectsOverviewSuggestion => "projects.overview.suggestion",
             TextKey::ProjectsOverviewLastActive => "projects.overview.last_active",
             TextKey::ProjectsOverviewChangedFiles => "projects.overview.changed_files",
+            TextKey::ProjectsOverviewWaiting => "projects.overview.waiting",
+            TextKey::ProjectsOverviewNothingWaits => "projects.overview.nothing_waits",
+            TextKey::ProjectsOverviewNothingWaitsDetail => "projects.overview.nothing_waits_detail",
+            TextKey::ProjectsOverviewWorking => "projects.overview.working",
+            TextKey::ProjectsOverviewResting => "projects.overview.resting",
+            TextKey::ProjectsOverviewAnswerWanted => "projects.overview.answer_wanted",
+            TextKey::ProjectsOverviewSendSuggestion => "projects.overview.send_suggestion",
+            TextKey::ProjectsOverviewOpen => "projects.overview.open",
+            TextKey::ProjectsOverviewReview => "projects.overview.review",
+            TextKey::ProjectsOverviewQueued => "projects.overview.queued",
+            TextKey::ProjectsOverviewInBackground => "projects.overview.in_background",
+            TextKey::ProjectsOverviewRepository => "projects.overview.repository",
+            TextKey::ProjectsOverviewToPull => "projects.overview.to_pull",
+            TextKey::ProjectsOverviewToPush => "projects.overview.to_push",
+            TextKey::ProjectsOverviewInSync => "projects.overview.in_sync",
+            TextKey::ProjectsOverviewStashes => "projects.overview.stashes",
+            TextKey::ProjectsOverviewNone => "projects.overview.none",
             TextKey::GitLogTitle => "git_log.title",
             TextKey::GitLogOpen => "git_log.open",
             TextKey::GitLogToPull => "git_log.to_pull",

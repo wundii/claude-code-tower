@@ -238,6 +238,7 @@ export function exampleMergeRequests(): Pick<
             ticket: row.ticket,
             review: row.review,
             reviewer: row.review.kind === 'toReview' || row.review.kind === 'approved',
+            waiting: list.waiting.some((known) => known.number === number),
           },
         ];
       });

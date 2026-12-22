@@ -2,13 +2,17 @@ import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import ProjectOverview from './ProjectOverview.svelte';
 import { createExampleBridge } from './bridge';
-import type { Bridge, Project } from './bridge';
+import type { Bridge, Project, RemoteDistance } from './bridge';
 import { FileConflictsState } from './fileConflicts.svelte';
 import { createTranslate } from './i18n';
 import { ProjectOverviewState } from './projectOverview.svelte';
 import { SessionsState } from './sessions.svelte';
 
-async function show(name: string, bridge: Bridge = createExampleBridge()) {
+async function show(
+  name: string,
+  bridge: Bridge = createExampleBridge(),
+  more: { distance?: RemoteDistance } = {},
+) {
   const shell = await bridge.loadAppShell();
   const t = createTranslate(shell.texts);
   const project = (await bridge.listProjects()).find((candidate) => candidate.name === name);
@@ -21,11 +25,19 @@ async function show(name: string, bridge: Bridge = createExampleBridge()) {
   await overview.show(project);
   const on = {
     onOpenSession: vi.fn(),
+    onSendSuggestion: vi.fn(),
     onResume: vi.fn(),
     onNewSession: vi.fn(),
     onTimeline: vi.fn(),
     onStashes: vi.fn(),
     onGitLog: vi.fn(),
+    onOpenReview: vi.fn(),
+    onMergeRequests: vi.fn(),
+    onPull: vi.fn(),
+    onPush: vi.fn(),
+    onFetch: vi.fn(),
+    onOpenFolder: vi.fn(),
+    onOpenTerminal: vi.fn(),
   };
 
   render(ProjectOverview, {
@@ -34,6 +46,9 @@ async function show(name: string, bridge: Bridge = createExampleBridge()) {
       sessions: sessions.ofProject(project.path),
       overview,
       conflicts,
+      requests: await bridge.mergeRequestMarks(project.path),
+      forge: (await bridge.mergeRequestBadge(project.path)) !== null,
+      distance: more.distance,
       locale: shell.locale,
       t,
       ...on,
@@ -55,10 +70,15 @@ describe('ProjectOverview', () => {
     expect(within(overview).getByText('/home/beispiel/Projekte/fb-dashboard')).toBeTruthy();
   });
 
-  it('opens the stashes, the timeline and a new session from its head', async () => {
+  it('opens the timeline, a new session and the folder from its head', async () => {
     const { t, on } = await show('fb-dashboard');
 
-    await fireEvent.click(screen.getByText(t('stashes.open', { count: '2' })));
+    await fireEvent.click(screen.getByLabelText(t('projects.open_folder')));
+    await fireEvent.click(screen.getByLabelText(t('projects.open_terminal')));
+    expect(on.onOpenFolder).toHaveBeenCalledOnce();
+    expect(on.onOpenTerminal).toHaveBeenCalledOnce();
+
+    await fireEvent.click(screen.getByLabelText(t('stashes.open', { count: '2' })));
     await fireEvent.click(screen.getByText(t('timeline.open')));
     await fireEvent.click(screen.getByText(t('sessions.new.open')));
 
@@ -70,52 +90,105 @@ describe('ProjectOverview', () => {
   it('does not offer stashes a project does not have', async () => {
     const { t } = await show('claude-code-tower');
 
-    expect(screen.queryByText(t('stashes.open', { count: '0' }))).toBeNull();
+    expect(screen.queryByLabelText(t('stashes.open', { count: '0' }))).toBeNull();
   });
 
-  it('shows the sessions as cards in the order of the side bar, each with its state', async () => {
+  it('tells what there is to pull and to push, and does it', async () => {
+    const { t, on } = await show('claude-code-tower', createExampleBridge(), {
+      distance: { toPull: 2, toPush: 1 },
+    });
+
+    expect(screen.getByText(t('projects.overview.to_pull', { count: '2' }))).toBeTruthy();
+    expect(screen.getByText(t('projects.overview.to_push', { count: '1' }))).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: t('git_log.remote.pull') }));
+    await fireEvent.click(screen.getByRole('button', { name: t('git_log.remote.push') }));
+
+    expect(on.onPull).toHaveBeenCalledOnce();
+    expect(on.onPush).toHaveBeenCalledOnce();
+    expect(screen.queryByText(t('git_log.remote.fetch'))).toBeNull();
+  });
+
+  it('offers to fetch when nothing is to pull or push, and leads to the merge requests', async () => {
+    const { t, on } = await show('claude-code-tower');
+
+    await fireEvent.click(screen.getByText(t('git_log.remote.fetch')));
+    await fireEvent.click(screen.getByLabelText(t('mr.open', { name: 'claude-code-tower' })));
+
+    expect(on.onFetch).toHaveBeenCalledOnce();
+    expect(on.onMergeRequests).toHaveBeenCalledOnce();
+  });
+
+  it('lists first what waits for the user, in the order of the side bar', async () => {
     const { t } = await show('fb-dashboard');
 
-    const cards = [...document.querySelectorAll('.card')];
-    expect(cards.map((card) => card.querySelector('.title')?.textContent)).toEqual([
-      'Räum die Abhängigkeiten auf',
+    const notes = [...document.querySelectorAll('.note')];
+    expect(notes.map((note) => note.querySelector('.name')?.textContent?.trim())).toEqual([
       'Aktualisiere die Abhängigkeiten',
       'Richte das Linting ein',
     ]);
-    expect(cards[1]?.classList.contains('needsYou')).toBe(true);
-    expect(cards[1]?.textContent).toContain(t('sessions.state.needs_you'));
+    expect(notes[0]?.classList.contains('needsYou')).toBe(true);
+    expect(notes[0]?.textContent).toContain(t('projects.overview.answer_wanted'));
+    expect(screen.getByText(t('projects.overview.waiting')).textContent).toContain('2');
   });
 
-  it('marks the card of a muted session and takes its colour away', async () => {
+  it('puts a muted session under those at rest, with its mark and without its colour', async () => {
     const { t } = await show('fb-dashboard');
 
-    const card = screen.getByText('Räum die Abhängigkeiten auf').closest('.card') as HTMLElement;
-    expect(card.classList.contains('muted')).toBe(true);
-    expect(within(card).getByLabelText(t('sessions.mute.mark'))).toBeTruthy();
+    const row = screen.getByText('Räum die Abhängigkeiten auf').closest('button') as HTMLElement;
+    expect(row.closest('.note')).toBeNull();
+    expect(row.closest('li')?.classList.contains('muted')).toBe(true);
+    expect(within(row).getByLabelText(t('sessions.mute.mark'))).toBeTruthy();
   });
 
-  it('marks the card of a pinned session', async () => {
+  it('lists the sessions at work with what they have been doing, and marks a pinned one', async () => {
     const { t } = await show('claude-code-tower');
 
-    const card = screen.getByText('Schreib Tests für die Projektliste').closest('.card');
-    expect(within(card as HTMLElement).getByLabelText(t('sessions.pin.mark'))).toBeTruthy();
+    const row = screen.getByText('Schreib Tests für die Projektliste').closest('button')!;
+    expect(row.closest('li')?.classList.contains('working')).toBe(true);
+    expect(within(row).getByLabelText(t('sessions.pin.mark'))).toBeTruthy();
+    expect(row.textContent).toContain(t('projects.overview.changed_files', { count: '2' }));
   });
 
-  it('shows what Claude Code suggests as the next message', async () => {
-    const { t } = await show('claude-code-tower');
+  it('shows what Claude Code suggests and sends it from the note', async () => {
+    const { t, on } = await show('claude-code-tower');
 
     expect(
       screen.getByText(t('projects.overview.suggestion', { text: 'Starte die App mit make dev' })),
     ).toBeTruthy();
+    await fireEvent.click(screen.getByText(t('projects.overview.send_suggestion')));
+
+    expect(on.onSendSuggestion).toHaveBeenCalledWith(expect.objectContaining({ id: 'beispiel-1' }));
   });
 
-  it('tells what a session without a suggestion has been doing', async () => {
-    const { t } = await show('claude-code-tower');
+  it('lists a merge request that waits for the user and opens its review', async () => {
+    const { t, on } = await show('claude-code-tower');
 
-    const card = screen.getByText('Schreib Tests für die Projektliste').closest('button')!;
+    const note = document.querySelector('.note.request') as HTMLElement;
+    expect(note.textContent).toContain('!482');
+    expect(within(note).getByText(t('mr.review.to_review'))).toBeTruthy();
+    await fireEvent.click(within(note).getByText(t('projects.overview.review')));
 
-    expect(card.textContent).toMatch(/Zuletzt aktiv .*2026/);
-    expect(card.textContent).toContain(t('projects.overview.changed_files', { count: '2' }));
+    expect(on.onOpenReview).toHaveBeenCalledWith(482);
+  });
+
+  it('says that nothing waits when no session and no merge request does', async () => {
+    const bridge = createExampleBridge();
+    const sessions = (await bridge.listSessions()).map((session) => ({
+      ...session,
+      state: 'resting' as const,
+    }));
+    const { t } = await show('fb-dashboard', { ...bridge, listSessions: async () => sessions });
+
+    expect(screen.getByText(t('projects.overview.nothing_waits'))).toBeTruthy();
+    expect(screen.getByText(t('projects.overview.waiting')).textContent).toContain('0');
+  });
+
+  it('tells when a session at rest was last active', async () => {
+    await show('claude-code-tower');
+
+    const row = screen.getByText('Grundgerüst für Tauri und Svelte').closest('button')!;
+
+    expect(row.querySelector('time')?.getAttribute('title')).toMatch(/Zuletzt aktiv .*2026/);
   });
 
   it('shows the model, how full the context is and the cost of a session', async () => {
@@ -125,6 +198,7 @@ describe('ProjectOverview', () => {
       session.id === 'beispiel-1'
         ? {
             ...session,
+            state: 'working' as const,
             details: {
               ...session.details,
               model: 'claude-fable-5-2',
@@ -140,22 +214,24 @@ describe('ProjectOverview', () => {
       listSessions: async () => withFigures,
     });
 
-    const card = screen.getByText('Welche Befehle hat das Makefile?').closest('.card');
-    const inCard = within(card as HTMLElement);
-    expect(inCard.getByText('Fable 5.2')).toBeTruthy();
-    const context = inCard.getByText(t('console.details.context', { percent: '82' }));
+    const row = screen.getByText('Welche Befehle hat das Makefile?').closest('button')!;
+    expect(row.textContent).toContain('Fable 5.2');
+    const context = within(row).getByText(t('console.details.context', { percent: '82' }));
     expect(context.classList.contains('high')).toBe(true);
     const cost = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(1.84);
     // The amount holds a no-break space, so it is compared as it stands.
-    expect((card as HTMLElement).querySelector('.cost')?.textContent).toBe(cost);
+    expect(row.querySelector('.cost')?.textContent).toBe(cost);
   });
 
-  it('opens the session whose card is clicked', async () => {
+  it('opens the session whose name or row is clicked', async () => {
     const { on } = await show('fb-dashboard');
 
     await fireEvent.click(screen.getByText('Richte das Linting ein'));
 
+    await fireEvent.click(screen.getByText('Räum die Abhängigkeiten auf'));
+
     expect(on.onOpenSession).toHaveBeenCalledWith(expect.objectContaining({ id: 'beispiel-5' }));
+    expect(on.onOpenSession).toHaveBeenCalledTimes(2);
   });
 
   it('says that a project has no session yet', async () => {
@@ -184,7 +260,7 @@ describe('ProjectOverview', () => {
     const rows = [...document.querySelectorAll('.change')];
     expect(rows.length).toBe(Math.min(changes.length, 8));
     expect(rows[0]?.querySelector('.subject')?.getAttribute('title')).toBe(newest.event.subject);
-    expect(rows[0]?.textContent).toContain(newest.sessionTitle ?? t('sessions.untitled'));
+    expect(rows[0]?.getAttribute('title')).toBe(newest.sessionTitle ?? t('sessions.untitled'));
   });
 
   it('says that a project has no changes and no earlier sessions', async () => {
@@ -231,11 +307,19 @@ describe('ProjectOverview', () => {
         locale: shell.locale,
         t,
         onOpenSession: vi.fn(),
+        onSendSuggestion: vi.fn(),
         onResume: vi.fn(),
         onNewSession: vi.fn(),
         onTimeline: vi.fn(),
         onStashes: vi.fn(),
         onGitLog: vi.fn(),
+        onOpenReview: vi.fn(),
+        onMergeRequests: vi.fn(),
+        onPull: vi.fn(),
+        onPush: vi.fn(),
+        onFetch: vi.fn(),
+        onOpenFolder: vi.fn(),
+        onOpenTerminal: vi.fn(),
       },
     });
 

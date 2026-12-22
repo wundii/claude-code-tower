@@ -411,21 +411,25 @@ impl Core {
         let nothing = Words::of("");
         kept.requests
             .iter()
-            .map(|request| MergeRequestMark {
-                number: request.number,
-                reference: reference(found.instance.kind, request.number),
-                title: request.title.clone(),
-                source_branch: request.source_branch.clone(),
-                head: request.head.clone(),
-                pipeline: request.pipeline.clone(),
-                ticket: ticket(request, jira.as_deref(), &nothing),
-                review: self.review_in_list(project, request, me.as_deref()),
-                reviewer: me.as_deref().is_some_and(|me| {
-                    request
-                        .reviewers
-                        .iter()
-                        .any(|reviewer| reviewer.user.user == me)
-                }),
+            .map(|request| {
+                let review = self.review_in_list(project, request, me.as_deref());
+                MergeRequestMark {
+                    number: request.number,
+                    reference: reference(found.instance.kind, request.number),
+                    title: request.title.clone(),
+                    source_branch: request.source_branch.clone(),
+                    head: request.head.clone(),
+                    pipeline: request.pipeline.clone(),
+                    ticket: ticket(request, jira.as_deref(), &nothing),
+                    review,
+                    reviewer: me.as_deref().is_some_and(|me| {
+                        request
+                            .reviewers
+                            .iter()
+                            .any(|reviewer| reviewer.user.user == me)
+                    }),
+                    waiting: waits(review),
+                }
             })
             .collect()
     }
@@ -1140,6 +1144,7 @@ mod tests {
         assert_eq!(marks[0].source_branch, "feature/pdf");
         assert_eq!(marks[0].head, "head1");
         assert!(marks[0].reviewer);
+        assert!(marks[0].waiting);
         assert_eq!(marks[0].review, MyReview::ToReview);
     }
 
