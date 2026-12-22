@@ -55,7 +55,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Die Scrollleiste der Projektliste überdeckt die drei Punkte einer Zeile nicht mehr, und deren Menü öffnet nach oben, wenn unten der Platz fehlt
 - feat: Die Startseite meldet ein neueres Claude Code und aktualisiert es auf Knopfdruck
 - feat: Im Dateibaum öffnet das Menü einer HTML-Datei sie im Browser
-- feat: Nennt eine Antwort eine HTML- oder PDF-Datei, die es gibt, öffnet ein Klick auf ihren Namen die Seite im Browser und das PDF im PDF-Betrachter
+- feat: Nennt eine Antwort eine HTML-, PDF- oder Markdown-Datei, die es gibt, öffnet ein Klick auf ihren Namen die Seite im Browser, das PDF im PDF-Betrachter und das Markdown im Datei-Betrachter
 - feat: Der Dateibaum unter „Projekt“ zeigt neue, gelöschte und geänderte Dateien von selbst, ohne Wechsel der Session oder des Fensters; ein Knopf in „Dateien“ liest auf Wunsch neu
 - feat: Die Übersicht eines Projekts zeigt zuerst, was dort auf dich wartet: Sessions mit Rückfrage, fertige Sessions mit ihrem Vorschlag zum Absenden und Merge Requests zum Reviewen; darunter, was arbeitet und ruht, daneben der Stand des Repositorys mit Pull, Push, Stashes und Merge Requests
 - feat: Fragen und kurze Eingaben stehen überall im selben kleinen Dialog in der Mitte des Fensters

@@ -16,7 +16,7 @@ export type Inline =
   | { kind: 'code'; text: string }
   | { kind: 'strong' | 'emphasis' | 'strike'; inline: Inline[] }
   | { kind: 'link'; href: string; inline: Inline[] }
-  /** The name of a page or a PDF (spec 0042); `code` if it was set as code. */
+  /** The name of a page, a PDF or a Markdown file (spec 0042); `code` if it was set as code. */
   | { kind: 'document'; name: string; code: boolean }
   | { kind: 'image'; source: string; description: string }
   | { kind: 'break' };
@@ -53,11 +53,11 @@ const FILE_ADDRESS = /file:\/\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]}*…]/g;
 /** What a name of a file is made of, apart from the `/` between its folders. */
 const NAME = String.raw`[\p{L}\p{N}_.@%+-]`;
 /**
- * The name of a page or a PDF as it stands in a text (spec 0042, DT1): no blanks, with or
- * without folders, ending in `.html`, `.htm` or `.pdf`. A longer ending (`.html.twig`) is
- * none of them.
+ * The name of a page, a PDF or a Markdown file as it stands in a text (spec 0042, DT1): no
+ * blanks, with or without folders, ending in `.html`, `.htm`, `.pdf` or `.md`. A longer
+ * ending (`.html.twig`) is none of them.
  */
-const DOCUMENT = String.raw`(?:~/|/)?${NAME}+(?:/${NAME}+)*\.(?:html?|pdf)`;
+const DOCUMENT = String.raw`(?:~/|/)?${NAME}+(?:/${NAME}+)*\.(?:html?|pdf|md)`;
 const DOCUMENT_NAME = new RegExp(
   String.raw`(?<![\p{L}\p{N}_/.~:-])${DOCUMENT}(?!\.?[\p{L}\p{N}_/-])`,
   'giu',

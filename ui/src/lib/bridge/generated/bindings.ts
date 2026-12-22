@@ -1139,7 +1139,9 @@ export type DocumentKind =
 /**  An `.htm` or `.html` file: opens in the browser. */
 "page" | 
 /**  A `.pdf` file: opens in the viewer for PDFs. */
-"pdf";
+"pdf" | 
+/**  An `.md` file: opens in the viewer for files, read as a document. */
+"markdown";
 
 /**  A domain whose links open in a profile of their own. It stands for its subdomains, too. */
 export type DomainProfile = {

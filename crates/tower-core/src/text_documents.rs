@@ -1,5 +1,6 @@
 //! The documents the text of an answer names that Tower can open from there (spec 0042): a
-//! page for the browser, a PDF for the viewer. Only what is there as a file counts.
+//! page for the browser, a PDF and a Markdown file for the viewers. Only what is there as a
+//! file counts.
 
 use std::path::{Path, PathBuf};
 
@@ -16,6 +17,8 @@ pub enum DocumentKind {
     Page,
     /// A `.pdf` file: opens in the viewer for PDFs.
     Pdf,
+    /// An `.md` file: opens in the viewer for files, read as a document.
+    Markdown,
 }
 
 /// A document a text names, found as a file.
@@ -45,6 +48,7 @@ pub fn kind_of(name: &str) -> Option<DocumentKind> {
     match extension.as_str() {
         "htm" | "html" => Some(DocumentKind::Page),
         "pdf" => Some(DocumentKind::Pdf),
+        "md" => Some(DocumentKind::Markdown),
         _ => None,
     }
 }
@@ -96,6 +100,7 @@ mod tests {
             "/work/tower/tmp/rechnung.PDF",
             "/home/me/berichte/alt.htm",
             "/work/tower/README.md",
+            "/work/tower/Cargo.toml",
         ] {
             file_system.write_text(Path::new(file), "x").unwrap();
         }
@@ -163,13 +168,25 @@ mod tests {
     }
 
     #[test]
+    fn a_markdown_file_is_found_like_a_page() {
+        assert_eq!(
+            found(Some("/work/tower"), &["README.md"]),
+            vec![one(
+                "README.md",
+                "/work/tower/README.md",
+                DocumentKind::Markdown
+            )]
+        );
+    }
+
+    #[test]
     fn what_is_not_there_or_no_document_is_left_out() {
         assert_eq!(
             found(
                 Some("/work/tower"),
                 &[
                     "docs/fehlt.html",
-                    "README.md",
+                    "Cargo.toml",
                     "ordner.pdf",
                     "docs/entwurf.html\n",
                     "html",
@@ -184,7 +201,9 @@ mod tests {
         assert_eq!(kind_of("a.HTML"), Some(DocumentKind::Page));
         assert_eq!(kind_of("a.htm"), Some(DocumentKind::Page));
         assert_eq!(kind_of("a.Pdf"), Some(DocumentKind::Pdf));
+        assert_eq!(kind_of("docs/README.MD"), Some(DocumentKind::Markdown));
         assert_eq!(kind_of("a.html.txt"), None);
+        assert_eq!(kind_of("a.markdown"), None);
         assert_eq!(kind_of("pdf"), None);
     }
 }

@@ -1,7 +1,8 @@
 <script lang="ts">
-  // The name of a page or a PDF in an answer (spec 0042). If there is such a file, the name
-  // and a small sign behind it are a button that opens it: the page in the browser, the PDF
-  // in the viewer. Otherwise the name stands there as it would without this.
+  // The name of a page, a PDF or a Markdown file in an answer (spec 0042). If there is such a
+  // file, the name and a small sign behind it are a button that opens it: the page in the
+  // browser, the others in their viewer. Otherwise the name stands there as it would without
+  // this.
   import { documentLinks } from './documentLinks';
 
   let {
@@ -41,6 +42,17 @@
               d="M1.8 8h12.4M8 1.8c2 1.9 2.9 3.9 2.9 6.2S10 12.3 8 14.2C6 12.3 5.1 10.3 5.1 8S6 3.7 8 1.8z"
               stroke="currentColor"
               stroke-width="1.4"
+            />{:else if document.kind === 'markdown'}<path
+              d="M1.8 4h12.4v8H1.8z"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linejoin="round"
+            /><path
+              d="M4.2 10V6.2l1.8 2 1.8-2V10M11.2 6.2V10m-1.5-1.5 1.5 1.5 1.5-1.5"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             />{:else}<path
               d="M4 1.8h5.2L12.6 5v9.2H4z"
               stroke="currentColor"

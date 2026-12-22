@@ -58,7 +58,8 @@ impl Core {
         self.links.open_terminal_in(folder)
     }
 
-    /// Those of the names from the text of an answer that are a page or a PDF and there as
+    /// Those of the names from the text of an answer that are a page, a PDF or a Markdown
+    /// file and there as
     /// a file (spec 0042, DT2). A name without a root is looked for in the folder.
     pub fn text_documents(&self, folder: Option<&Path>, names: &[String]) -> Vec<TextDocument> {
         let places = Places {

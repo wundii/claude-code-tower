@@ -38,6 +38,15 @@ describe('DocumentMark', () => {
     expect(button.classList.contains('code')).toBe(false);
   });
 
+  it('makes the name of a Markdown file a button, too', async () => {
+    const README: TextDocument = { name: 'README.md', path: '/work/README.md', kind: 'markdown' };
+    const { links } = show({ name: 'README.md', code: true }, [README]);
+
+    await fireEvent.click(await screen.findByRole('button', { name: 'README.md: Betrachter' }));
+
+    expect(links.open).toHaveBeenCalledWith(README);
+  });
+
   it('leaves a name without a file as it was', async () => {
     const { container, links } = show({ name: 'docs/fehlt.html', code: true }, []);
 

@@ -258,8 +258,8 @@
     label: ({ number }) => t('mr.link.open', { number: `${number}` }),
   });
 
-  // A page or a PDF an answer names opens from its name (spec 0042): the page in the
-  // browser, the PDF in the viewer. A name without a root lies in the project of the session.
+  // A page, a PDF or a Markdown file an answer names opens from its name (spec 0042): the
+  // page in the browser, the others in their viewer. A name without a root lies in the project of the session.
   untrack(() => {
     if (!documents) return;
     const finder = documents;
@@ -269,7 +269,10 @@
         if (document.kind === 'page') openPage(document.path);
         else void file.open(document.path, sessions.selected?.projectPath ?? null);
       },
-      label: (document) => t(document.kind === 'page' ? 'console.tool.browse' : 'pdf.view'),
+      label: (document) => {
+        if (document.kind === 'page') return t('console.tool.browse');
+        return t(document.kind === 'pdf' ? 'pdf.view' : 'console.picture.open');
+      },
     });
   });
 

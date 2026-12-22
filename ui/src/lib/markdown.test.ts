@@ -139,6 +139,13 @@ describe('parseMarkdown', () => {
       { kind: 'text', text: '.' },
     ]);
     expect(inlineOf('`/tmp/seite.htm`')).toEqual([document('/tmp/seite.htm', true)]);
+    expect(inlineOf('Siehe README.md und `docs/claude.md`.')).toEqual([
+      { kind: 'text', text: 'Siehe ' },
+      document('README.md'),
+      { kind: 'text', text: ' und ' },
+      document('docs/claude.md', true),
+      { kind: 'text', text: '.' },
+    ]);
     expect(inlineOf('(siehe bericht.pdf)')).toEqual([
       { kind: 'text', text: '(siehe ' },
       document('bericht.pdf'),
@@ -151,7 +158,7 @@ describe('parseMarkdown', () => {
       const [block] = parseMarkdown(source);
       return block?.kind === 'paragraph' ? block.inline : null;
     };
-    for (const plain of ['README.md', 'seite.html.twig', 'html', 'a.pdfx', 'x.html/y']) {
+    for (const plain of ['Cargo.toml', 'seite.html.twig', 'html', 'a.pdfx', 'a.md5', 'x.html/y']) {
       expect(inlineOf(plain)).toEqual([{ kind: 'text', text: plain }]);
     }
     expect(inlineOf('`cat a.html`')).toEqual([{ kind: 'code', text: 'cat a.html' }]);
