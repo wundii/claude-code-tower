@@ -22,20 +22,46 @@ async function shown(found: PluginCheck | null, checking = false) {
 describe('PluginUpdates', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lists the plugins with version and state, and counts the updates', async () => {
+  it('names the update on top and lists all plugins by name below', async () => {
     const t = await shown(EXAMPLE_PLUGINS);
 
     expect(screen.getByRole('region', { name: t('plugins.title') })).toBeTruthy();
-    expect(screen.getByText('phoenix-framework')).toBeTruthy();
-    expect(screen.getByText('3.6.0')).toBeTruthy();
-    expect(screen.getByText(t('plugins.available', { version: '3.7.0' }))).toBeTruthy();
-    expect(screen.getAllByText(t('plugins.current'))).toHaveLength(2);
-    expect(screen.getByText(t('plugins.summary_updates', { count: '1' }))).toBeTruthy();
+    expect(screen.getByText(t('plugins.summary_update'))).toBeTruthy();
+    expect(screen.getByTitle(t('plugins.available', { version: '3.7.0' })).textContent).toContain(
+      '3.6.0',
+    );
     expect(screen.getByText(t('plugins.update_hint'))).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('plugins.copy_all') })).toBeNull();
+    expect([...document.querySelectorAll('li .name')].map((name) => name.textContent)).toEqual([
+      'esdb',
+      'frontend-design',
+      'phoenix-framework',
+    ]);
+    expect(document.querySelector('li.available .version')?.textContent?.trim()).toBe('3.6.0');
     expect(
       screen.queryByText(t('plugins.stale', { marketplaces: '' }), { exact: false }),
     ).toBeNull();
-    expect(screen.queryByText(/m, n/)).toBeNull();
+  });
+
+  it('copies the commands of all updates at once when there are several', async () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    const update = (name: string) => ({
+      id: `${name}@m`,
+      name,
+      marketplace: 'm',
+      version: '1.0.0',
+      state: { kind: 'available', version: '1.1.0', command: `claude plugin update ${name}@m` },
+    });
+    const t = await shown({
+      unreachable: [],
+      plugins: [update('a'), update('b')] as PluginCheck['plugins'],
+    });
+
+    expect(screen.getByText(t('plugins.summary_updates', { count: '2' }))).toBeTruthy();
+    await fireEvent.click(screen.getByRole('button', { name: t('plugins.copy_all') }));
+
+    expect(writeText).toHaveBeenCalledWith('claude plugin update a@m && claude plugin update b@m');
   });
 
   it('copies the command that updates a plugin', async () => {
@@ -43,7 +69,7 @@ describe('PluginUpdates', () => {
     vi.stubGlobal('navigator', { clipboard: { writeText } });
     const t = await shown(EXAMPLE_PLUGINS);
 
-    await fireEvent.click(screen.getByRole('button', { name: t('console.code.copy') }));
+    await fireEvent.click(screen.getByRole('button', { name: t('plugins.copy_command') }));
 
     expect(writeText).toHaveBeenCalledWith(
       'claude plugin update phoenix-framework@fastbill-internal',
@@ -68,7 +94,7 @@ describe('PluginUpdates', () => {
     });
 
     expect(screen.getByText(t('plugins.summary_current', { count: '2' }))).toBeTruthy();
-    expect(screen.getByText(t('plugins.unknown'))).toBeTruthy();
+    expect(screen.getByTitle(t('plugins.unknown')).textContent?.trim()).toBe('1.0.0');
     expect(screen.getByText(t('plugins.stale', { marketplaces: 'm, n' }))).toBeTruthy();
     expect(screen.queryByText(t('plugins.update_hint'))).toBeNull();
   });

@@ -4189,7 +4189,7 @@ export type TextKey = "app.name" |
 /**  Takes `{version}`. */
 "footer.update_title" | 
 /**  Takes `{version}`. */
-"footer.update_own" | "footer.update_news" | "footer.update_more" | "footer.update_install_title" | "footer.update_download" | "footer.update_open" | "footer.update_install.deb" | "footer.update_note.feat" | "footer.update_note.fix" | "footer.update_note.chore" | "footer.update_note.other" | "plugins.title" | "plugins.checking" | "plugins.current" | 
+"footer.update_own" | "footer.update_news" | "footer.update_more" | "footer.update_install_title" | "footer.update_download" | "footer.update_open" | "footer.update_install.deb" | "footer.update_note.feat" | "footer.update_note.fix" | "footer.update_note.chore" | "footer.update_note.other" | "plugins.title" | "plugins.checking" | 
 /**  Takes `{version}`. */
 "plugins.available" | "plugins.available_unnamed" | "plugins.unknown" | 
 /**  Takes `{count}`. */
@@ -4197,7 +4197,7 @@ export type TextKey = "app.name" |
 /**  Takes `{count}`. */
 "plugins.summary_updates" | 
 /**  Takes `{marketplaces}`. */
-"plugins.stale" | "plugins.update_hint" | "accounts.title" | "accounts.hint" | 
+"plugins.stale" | "plugins.update_hint" | "plugins.summary_update" | "plugins.installed" | "plugins.copy_command" | "plugins.copy_all" | "accounts.title" | "accounts.hint" | 
 /**  Takes `{name}`. */
 "accounts.remove" | "accounts.name" | "accounts.add" | "accounts.pick" | "accounts.error.blank_name" | "accounts.error.name_taken" | 
 /**  Takes `{path}`. */

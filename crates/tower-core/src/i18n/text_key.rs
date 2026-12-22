@@ -1143,8 +1143,6 @@ pub enum TextKey {
     PluginsTitle,
     #[serde(rename = "plugins.checking")]
     PluginsChecking,
-    #[serde(rename = "plugins.current")]
-    PluginsCurrent,
     /// Takes `{version}`.
     #[serde(rename = "plugins.available")]
     PluginsAvailable,
@@ -1163,6 +1161,14 @@ pub enum TextKey {
     PluginsStale,
     #[serde(rename = "plugins.update_hint")]
     PluginsUpdateHint,
+    #[serde(rename = "plugins.summary_update")]
+    PluginsSummaryUpdate,
+    #[serde(rename = "plugins.installed")]
+    PluginsInstalled,
+    #[serde(rename = "plugins.copy_command")]
+    PluginsCopyCommand,
+    #[serde(rename = "plugins.copy_all")]
+    PluginsCopyAll,
     #[serde(rename = "accounts.title")]
     AccountsTitle,
     #[serde(rename = "accounts.hint")]
@@ -2547,7 +2553,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1135] = [
+    pub const ALL: [TextKey; 1138] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3056,7 +3062,6 @@ impl TextKey {
         TextKey::FooterUpdateNoteOther,
         TextKey::PluginsTitle,
         TextKey::PluginsChecking,
-        TextKey::PluginsCurrent,
         TextKey::PluginsAvailable,
         TextKey::PluginsAvailableUnnamed,
         TextKey::PluginsUnknown,
@@ -3064,6 +3069,10 @@ impl TextKey {
         TextKey::PluginsSummaryUpdates,
         TextKey::PluginsStale,
         TextKey::PluginsUpdateHint,
+        TextKey::PluginsSummaryUpdate,
+        TextKey::PluginsInstalled,
+        TextKey::PluginsCopyCommand,
+        TextKey::PluginsCopyAll,
         TextKey::AccountsTitle,
         TextKey::AccountsHint,
         TextKey::AccountsRemove,
@@ -4199,7 +4208,6 @@ impl TextKey {
             TextKey::FooterUpdateNoteOther => "footer.update_note.other",
             TextKey::PluginsTitle => "plugins.title",
             TextKey::PluginsChecking => "plugins.checking",
-            TextKey::PluginsCurrent => "plugins.current",
             TextKey::PluginsAvailable => "plugins.available",
             TextKey::PluginsAvailableUnnamed => "plugins.available_unnamed",
             TextKey::PluginsUnknown => "plugins.unknown",
@@ -4207,6 +4215,10 @@ impl TextKey {
             TextKey::PluginsSummaryUpdates => "plugins.summary_updates",
             TextKey::PluginsStale => "plugins.stale",
             TextKey::PluginsUpdateHint => "plugins.update_hint",
+            TextKey::PluginsSummaryUpdate => "plugins.summary_update",
+            TextKey::PluginsInstalled => "plugins.installed",
+            TextKey::PluginsCopyCommand => "plugins.copy_command",
+            TextKey::PluginsCopyAll => "plugins.copy_all",
             TextKey::AccountsTitle => "accounts.title",
             TextKey::AccountsHint => "accounts.hint",
             TextKey::AccountsRemove => "accounts.remove",

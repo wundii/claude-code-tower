@@ -10,6 +10,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Suche in der Unterhaltung steht als eigene Leiste unter den Reitern und blendet sie nicht mehr aus
 - fix: Der Sprung zu einem Favoriten zeigt eine lange Antwort von ihrem Anfang an, statt ihn oben zu verdecken
 - fix: Die Unterhaltung bleibt am Ende, während eine andere Session etwas ausgibt oder kurz nach einem Klick außerhalb, statt nach oben zu springen und den Knopf nach unten zu zeigen
+- feat: Die Plugins in den Einstellungen nennen oben, was ein Update hat, mit einem Knopf, der den Befehl kopiert; darunter stehen alle Plugins als ruhige Liste
 
 ## [0.19.0] - 2026-12-22
 

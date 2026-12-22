@@ -165,13 +165,13 @@ describe('SettingsDialog', () => {
     expect(headings(3)).toContain(t('settings.rubric.merge_requests'));
   });
 
-  it('lists the plugins of Claude Code with the command that updates one', async () => {
+  it('lists the plugins of Claude Code with a button that copies the command of an update', async () => {
     await show('plugins');
 
-    expect(screen.getByText('phoenix-framework')).toBeTruthy();
+    expect(screen.getAllByText('phoenix-framework')).toHaveLength(2);
     expect(screen.getByText('esdb')).toBeTruthy();
     expect(
-      screen.getByText('claude plugin update phoenix-framework@fastbill-internal'),
+      screen.getByTitle('claude plugin update phoenix-framework@fastbill-internal'),
     ).toBeTruthy();
   });
 });
