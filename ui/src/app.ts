@@ -226,6 +226,8 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
     void gitLog.sessionChanged(session);
   });
   bridge.onSessionClosed((sessionId) => void conflicts.sessionClosed(sessionId));
+  // Something changed in a folder of the tree that is shown (spec 0043): it is read again.
+  bridge.onProjectFilesChanged(() => void sessionFiles.refresh());
   await Promise.all([
     row('projects', projects.load()),
     row('sessions', sessions.load()),

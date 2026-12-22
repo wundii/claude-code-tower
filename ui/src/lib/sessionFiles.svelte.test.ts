@@ -360,4 +360,36 @@ describe('SessionFilesState', () => {
     expect(files.content.path).toBe(before);
     expect(files.diff).not.toBeUndefined();
   });
+
+  it('lets the core watch the open folders of the project tree while it is seen', async () => {
+    const bridge = createExampleBridge();
+    const watchProjectFolders = vi.spyOn(bridge, 'watchProjectFolders');
+    const files = await opened(bridge);
+
+    files.watch(true);
+    await files.choose('project');
+    files.watch(true);
+    await files.toggleFolder('docs');
+    files.watch(true);
+    files.watch(true);
+    files.watch(false);
+
+    expect(watchProjectFolders.mock.calls).toEqual([
+      ['beispiel-1', [...files.tree.openFolders].filter((folder) => folder !== 'docs')],
+      ['beispiel-1', [...files.tree.openFolders]],
+      [null, []],
+    ]);
+    expect(files.tree.openFolders).toContain('docs');
+  });
+
+  it('lets the core watch nothing under another filter', async () => {
+    const bridge = createExampleBridge();
+    const watchProjectFolders = vi.spyOn(bridge, 'watchProjectFolders');
+    const files = await opened(bridge);
+
+    files.watch(true);
+
+    expect(files.filter).not.toBe('project');
+    expect(watchProjectFolders).not.toHaveBeenCalled();
+  });
 });

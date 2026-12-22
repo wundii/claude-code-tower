@@ -30,6 +30,9 @@ pub const DICTATION_MODEL_PROGRESS: &str = "dictation-model-progress";
 /// checked.
 pub const LANGUAGE_SERVER_PROGRESS: &str = "language-server-progress";
 
+/// Something changed in a folder of the tree of files that is watched (spec 0043).
+pub const PROJECT_FILES_CHANGED: &str = "project-files-changed";
+
 /// What a terminal wrote, as the UI gets it. The bytes are text with control sequences,
 /// cut anywhere, so they go as they are.
 #[derive(Debug, Clone, serde::Serialize, specta::Type)]

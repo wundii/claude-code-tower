@@ -169,6 +169,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             git_commit_diff,
             load_session_files,
             load_project_tree,
+            watch_project_folders,
             find_project_files,
             find_project_text,
             cancel_project_search,
@@ -1243,6 +1244,20 @@ pub fn load_project_tree(
     with_ignored: bool,
 ) -> Option<ProjectTree> {
     core.project_tree(&session_id, &paths, with_ignored)
+}
+
+/// Watches the project folder of the session and these folders of its tree, and nothing else
+/// (spec 0043). Without a session nothing is watched any more. A change is told with the
+/// event `project-files-changed`.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn watch_project_folders(
+    core: State<'_, Core>,
+    session_id: Option<String>,
+    paths: Vec<String>,
+) {
+    core.watch_project_folders(session_id.as_deref(), &paths);
 }
 
 /// Looks for files of the session's project by name; without a text those the session touched.

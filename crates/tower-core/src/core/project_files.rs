@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use super::Core;
 use super::files::touches_of;
 use crate::file_view;
+use crate::folder_watch::{self, FolderWatch};
 use crate::git_changes::{self, GitState, GitStatus};
 use crate::project_files::{
     self, FoundFile, FoundFiles, FoundLines, MOST_FILES, Project, ProjectTree, Words,
@@ -38,6 +39,25 @@ impl Core {
             &self.project(&folder, &status, with_ignored),
             paths,
         ))
+    }
+
+    /// Gives the core what watches the folders of the tree that is shown (spec 0043).
+    #[must_use]
+    pub fn with_folder_watch(mut self, watch: Arc<dyn FolderWatch>) -> Self {
+        self.folder_watch = watch;
+        self
+    }
+
+    /// Watches the project folder of the session and these folders of its tree (each named
+    /// from the project folder on), and nothing else (spec 0043, BA3 and BA6). Without a
+    /// session, or with one Tower does not have, nothing is watched any more.
+    pub fn watch_project_folders(&self, session_id: Option<&str>, paths: &[String]) {
+        let folder = session_id
+            .and_then(|session_id| self.place_of(session_id))
+            .map(|place| place.folder);
+
+        self.folder_watch
+            .watch(&folder_watch::folders_of_tree(folder.as_deref(), paths));
     }
 
     /// Looks for files by name. Without a text it gives those the session touched, the one

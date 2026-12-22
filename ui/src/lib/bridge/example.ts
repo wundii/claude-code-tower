@@ -1796,6 +1796,9 @@ export function createExampleBridge(
 
     // The example's usage never changes.
     onUsageChanged: () => {},
+    // The example watches no folders: its files never change.
+    watchProjectFolders: async () => {},
+    onProjectFilesChanged: () => {},
 
     onConversationChanged: (listener) => {
       conversationListeners.push(listener);

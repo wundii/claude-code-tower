@@ -309,6 +309,12 @@ export const commands = {
 	 */
 	loadProjectTree: (sessionId: string, paths: string[], withIgnored: boolean, options?: InvokeOptions) => __TAURI_INVOKE<ProjectTree | null>("load_project_tree", { sessionId, paths, withIgnored }, options),
 	/**
+	 *  Watches the project folder of the session and these folders of its tree, and nothing else
+	 *  (spec 0043). Without a session nothing is watched any more. A change is told with the
+	 *  event `project-files-changed`.
+	 */
+	watchProjectFolders: (sessionId: string | null, paths: string[], options?: InvokeOptions) => __TAURI_INVOKE<void>("watch_project_folders", { sessionId, paths }, options),
+	/**
 	 *  Looks for files of the session's project by name; without a text those the session touched.
 	 *  `None` if another search was started in the meantime.
 	 */
@@ -4145,7 +4151,7 @@ export type TextKey = "app.name" |
 /**  What a click on a PDF named in an answer does. */
 "pdf.view" | "pdf.save" | "pdf.zoom" | "pdf.fit_width" | "pdf.fit_page" | "pdf.smaller" | "pdf.larger" | "pdf.pages" | "pdf.go_to_page" | "pdf.previous" | "pdf.next" | "pdf.place" | "pdf.files" | "pdf.file_view" | "pdf.file_save" | "pdf.file_open" | "pdf.file_program" | "pdf.more_files" | "pdf.save_all" | "pdf.taken" | "pdf.overwrite" | "pdf.skip" | "pdf.cancel" | "pdf.saved" | "pdf.from" | "pdf.loading" | "pdf.missing" | "pdf.not_shown" | "pdf.reason.damaged" | "pdf.reason.locked" | "pdf.reason.too_large" | "pdf.error.not_there" | "pdf.error.not_written" | "pdf.error.not_opened" | "views.news" | "views.uncommitted" | "views.show_in_files" | "views.show_command" | "views.resize" | 
 /**  Takes `{name}`. */
-"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.branch" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | "files.filter.project" | "files.search" | "files.search_key" | "files.show_content" | "files.show_diff" | "files.content_or_diff" | "files.pick" | "files.linked_folder" | "search.project.title" | "search.project.by" | "search.project.by_name" | "search.project.by_text" | "search.project.name_field" | "search.project.text_field" | "search.project.hint" | "search.project.touched" | 
+"files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.branch" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | "files.filter.project" | "files.search" | "files.search_key" | "files.reload" | "files.show_content" | "files.show_diff" | "files.content_or_diff" | "files.pick" | "files.linked_folder" | "search.project.title" | "search.project.by" | "search.project.by_name" | "search.project.by_text" | "search.project.name_field" | "search.project.text_field" | "search.project.hint" | "search.project.touched" | 
 /**  Takes `{count}`. */
 "search.project.files" | "search.project.one_file" | 
 /**  Takes `{hits}` and `{files}`. */

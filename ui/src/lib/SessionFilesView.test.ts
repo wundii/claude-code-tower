@@ -408,4 +408,13 @@ describe('SessionFilesView', () => {
     );
     expect(screen.queryByRole('radiogroup', { name: t('files.content_or_diff') })).toBeNull();
   });
+
+  it('reads the files again with the button for it', async () => {
+    const { bridge } = await show();
+    const loadSessionFiles = vi.spyOn(bridge, 'loadSessionFiles');
+
+    await fireEvent.click(screen.getByRole('button', { name: t('files.reload') }));
+
+    expect(loadSessionFiles).toHaveBeenCalledWith('beispiel-1');
+  });
 });

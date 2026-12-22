@@ -1003,6 +1003,8 @@ pub enum TextKey {
     FilesSearch,
     #[serde(rename = "files.search_key")]
     FilesSearchKey,
+    #[serde(rename = "files.reload")]
+    FilesReload,
     #[serde(rename = "files.show_content")]
     FilesShowContent,
     #[serde(rename = "files.show_diff")]
@@ -2503,7 +2505,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1115] = [
+    pub const ALL: [TextKey; 1116] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2949,6 +2951,7 @@ impl TextKey {
         TextKey::FilesFilterProject,
         TextKey::FilesSearch,
         TextKey::FilesSearchKey,
+        TextKey::FilesReload,
         TextKey::FilesShowContent,
         TextKey::FilesShowDiff,
         TextKey::FilesContentOrDiff,
@@ -4072,6 +4075,7 @@ impl TextKey {
             TextKey::FilesFilterProject => "files.filter.project",
             TextKey::FilesSearch => "files.search",
             TextKey::FilesSearchKey => "files.search_key",
+            TextKey::FilesReload => "files.reload",
             TextKey::FilesShowContent => "files.show_content",
             TextKey::FilesShowDiff => "files.show_diff",
             TextKey::FilesContentOrDiff => "files.content_or_diff",

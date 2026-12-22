@@ -83,6 +83,8 @@ export class SessionFilesState {
   showContent = $state(false);
 
   readonly #bridge: Bridge;
+  /** What the core was last told to watch, to tell it only what changes. */
+  #watched = '';
   readonly #reportError: () => void;
   /** The state the session had when its files were last read. */
   #seenState: Session['state'] | null = null;
@@ -173,6 +175,22 @@ export class SessionFilesState {
 
     this.#seenState = session.state;
     await this.#load();
+  }
+
+  /**
+   * Tells the core which folders to watch (spec 0043, BA3 and BA6): the open ones of the
+   * project's tree while it is `seen`, none otherwise. The core says when something in them
+   * changes; who listens reads the files again.
+   */
+  watch(seen: boolean): void {
+    const sessionId = seen && this.filter === 'project' ? this.sessionId : null;
+    const folders = sessionId === null ? [] : [...this.tree.openFolders];
+    const watched = sessionId === null ? '' : [sessionId, ...folders].join('\n');
+    if (watched === this.#watched) return;
+
+    this.#watched = watched;
+    // A core that cannot watch leaves the tree as up to date as it was before.
+    void this.#bridge.watchProjectFolders(sessionId, folders).catch(() => {});
   }
 
   /** Reads the files again, as they may have changed outside the session, e.g. by hand. */

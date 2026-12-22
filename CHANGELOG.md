@@ -48,6 +48,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Startseite meldet ein neueres Claude Code und aktualisiert es auf Knopfdruck
 - feat: Im Dateibaum öffnet das Menü einer HTML-Datei sie im Browser
 - feat: Nennt eine Antwort eine HTML- oder PDF-Datei, die es gibt, öffnet ein Klick auf ihren Namen die Seite im Browser und das PDF im PDF-Betrachter
+- feat: Der Dateibaum unter „Projekt“ zeigt neue, gelöschte und geänderte Dateien von selbst, ohne Wechsel der Session oder des Fensters; ein Knopf in „Dateien“ liest auf Wunsch neu
 
 ## [0.18.0] - 2026-12-19
 

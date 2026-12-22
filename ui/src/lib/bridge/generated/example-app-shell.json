@@ -448,6 +448,7 @@
     "files.filter.project": "Projekt",
     "files.search": "Suchen",
     "files.search_key": "Strg+F",
+    "files.reload": "Neu laden",
     "files.show_content": "Inhalt",
     "files.show_diff": "Diff",
     "files.content_or_diff": "Inhalt der Datei oder Unterschied zum letzten Commit",

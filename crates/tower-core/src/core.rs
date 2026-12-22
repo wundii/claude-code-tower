@@ -15,6 +15,7 @@ use crate::environment::Environment;
 use crate::favorites::KeptFavorites;
 use crate::file_system::FileSystem;
 use crate::file_view::{self, FileView};
+use crate::folder_watch::{FolderWatch, NoFolderWatch};
 use crate::git_remote::RunningChanges;
 use crate::git_stash::{self, GitRunner, Stash, StashContent};
 use crate::i18n::{CatalogError, Locale, Texts, locale_from_environment};
@@ -104,6 +105,8 @@ pub struct Core {
     dictation: Option<Dictation>,
     /// Not there where nothing may reach GitLab or GitHub, e.g. in tests.
     forges: Option<forges::Forges>,
+    /// Watches the folders of the tree of files that is shown (spec 0043).
+    folder_watch: Arc<dyn FolderWatch>,
     /// The language servers the user can switch on (spec 0035).
     language_servers: LanguageServers,
 }
@@ -235,6 +238,7 @@ impl Core {
             temporary,
             dictation: None,
             forges: None,
+            folder_watch: Arc::new(NoFolderWatch),
         })
     }
 

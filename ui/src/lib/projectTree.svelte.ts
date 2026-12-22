@@ -43,6 +43,11 @@ export class ProjectTreeState {
   /** The files and folders that are to be seen. */
   readonly rows: ProjectRow[] = $derived(this.#rowsIn('', 0));
 
+  /** The folders that are open, each named from the project folder on. */
+  get openFolders(): readonly string[] {
+    return this.#open;
+  }
+
   isOpen(path: string): boolean {
     return this.#open.includes(path);
   }

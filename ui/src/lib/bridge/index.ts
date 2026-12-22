@@ -863,6 +863,13 @@ export interface Bridge {
   onSessionChanged(listener: (session: Session) => void): void;
   /** Calls `listener` whenever Claude Code says how much of an account's limits is used. */
   onUsageChanged(listener: (usage: AccountUsage) => void): void;
+  /**
+   * Watches the project folder of the session and these folders of its tree (each named from
+   * the project folder on), and nothing else. Without a session nothing is watched any more.
+   */
+  watchProjectFolders(sessionId: string | null, paths: string[]): Promise<void>;
+  /** Something changed in a folder that is watched. */
+  onProjectFilesChanged(listener: () => void): void;
   /** Calls `listener` whenever a part of a conversation changes. */
   onConversationChanged(listener: (change: ConversationChange) => void): void;
 }
@@ -1160,6 +1167,12 @@ const tauriBridge: Bridge = {
   },
   onUsageChanged: (listener) => {
     void listen<AccountUsage>('usage-changed', (event) => listener(event.payload));
+  },
+  watchProjectFolders: async (sessionId, paths) => {
+    await commands.watchProjectFolders(sessionId, paths);
+  },
+  onProjectFilesChanged: (listener) => {
+    void listen('project-files-changed', () => listener());
   },
   onConversationChanged: (listener) => {
     void listen<ConversationChange>('conversation-changed', (event) => listener(event.payload));

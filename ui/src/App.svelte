@@ -420,6 +420,10 @@
   // files change without the session, too.
   const shownId = $derived(sessions.selectedId);
   const shownView = $derived(views.view);
+  // The tree of the project keeps itself up to date while it is to be seen (spec 0043): the
+  // core watches its open folders. What is watched follows the session, the filter and the
+  // folders that are open.
+  $effect(() => sessionFiles.watch(sessions.selected !== null && views.view === 'files'));
   /** How many files of the shown session are not committed, for the tab of the files. */
   const uncommittedCount = $derived(
     sessionFiles.sessionId === shownId ? sessionFiles.countOf('uncommitted') : 0,

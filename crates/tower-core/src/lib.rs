@@ -20,6 +20,7 @@ pub mod environment;
 pub mod favorites;
 pub mod file_system;
 pub mod file_view;
+pub mod folder_watch;
 pub mod forge;
 pub mod forge_auth;
 pub mod forge_client;

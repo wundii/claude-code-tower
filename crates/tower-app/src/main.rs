@@ -29,6 +29,8 @@ use tower_core::dictation::{
 };
 use tower_core::environment::ProcessEnvironment;
 use tower_core::file_system::LocalFileSystem;
+#[cfg(target_os = "linux")]
+use tower_core::folder_watch::SystemFolderWatch;
 use tower_core::forge_auth::ForgeOutside;
 use tower_core::forge_http::NetworkHttp;
 use tower_core::forge_secrets::Keyring;
@@ -148,6 +150,14 @@ fn main() -> ExitCode {
                     secrets: Arc::new(Keyring),
                     tools: Arc::new(LocalTools),
                 });
+            #[cfg(target_os = "linux")]
+            let core = {
+                let window = app.handle().clone();
+                core.with_folder_watch(Arc::new(SystemFolderWatch::new(Arc::new(move || {
+                    // An event that cannot be delivered means the window is gone.
+                    let _ = window.emit(events::PROJECT_FILES_CHANGED, ());
+                }))))
+            };
             // A Tower started with `make dev` says so at its name.
             let core = if cfg!(debug_assertions) {
                 core.in_development()

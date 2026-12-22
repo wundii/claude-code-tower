@@ -350,6 +350,24 @@
         {t('files.filter.ignored')}
       </Button>
     {/if}
+    <Button
+      class="reload"
+      variant="quiet"
+      size="sm"
+      icon
+      label={t('files.reload')}
+      onclick={() => void files.refresh()}
+    >
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+        <path
+          d="M11.6 7a4.6 4.6 0 1 1-1.4-3.3M11.6 1.8v2.6H9"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </Button>
   </div>
 
   <div class="view-columns" bind:this={columns}>
@@ -601,6 +619,15 @@
   /* Stands apart from the three filters: it adds files instead of choosing among them. */
   .view-tools :global(.ignored) {
     margin-left: auto;
+  }
+
+  /* The button that reads again stands at the right end, behind the switch if there is one. */
+  .view-tools :global(.reload) {
+    margin-left: auto;
+  }
+
+  .view-tools :global(.ignored + .reload) {
+    margin-left: 0;
   }
 
   /* A file with its menu: the three dots show while the pointer or the focus is on the row,
