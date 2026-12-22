@@ -478,10 +478,19 @@
   ],
   "slashCommands": [
     {
+      "name": "claude:account",
+      "description": "Öffnet dein Konto bei Claude im Browser",
+      "skill": false,
+      "terminal": false,
+      "tower": true,
+      "arguments": []
+    },
+    {
       "name": "compact",
       "description": null,
       "skill": false,
       "terminal": false,
+      "tower": false,
       "arguments": []
     },
     {
@@ -489,6 +498,7 @@
       "description": null,
       "skill": false,
       "terminal": false,
+      "tower": false,
       "arguments": []
     },
     {
@@ -496,6 +506,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -503,6 +514,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": [
         "fable",
         "opus",
@@ -515,6 +527,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -522,6 +535,7 @@
       "description": "Prüft einen Pull Request auf Fehler und Stil",
       "skill": true,
       "terminal": false,
+      "tower": false,
       "arguments": [],
       "file": "/home/beispiel/.claude/skills/review-pr/SKILL.md"
     },
@@ -530,6 +544,7 @@
       "description": "Schreibt die Release Notes aus den Commits seit dem letzten Tag",
       "skill": true,
       "terminal": false,
+      "tower": false,
       "arguments": [],
       "file": "/home/beispiel/Projekte/claude-code-tower/.claude/skills/release-notes/SKILL.md"
     },
@@ -538,6 +553,7 @@
       "description": "Prüft, ob die EventSourcingDB erreichbar ist",
       "skill": true,
       "terminal": false,
+      "tower": false,
       "arguments": [],
       "file": "/home/beispiel/.claude/plugins/esdb/skills/ping/SKILL.md"
     },
@@ -546,6 +562,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -553,6 +570,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -560,6 +578,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -567,6 +586,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -574,6 +594,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -581,6 +602,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -588,6 +610,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -595,6 +618,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -602,6 +626,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -609,6 +634,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -616,6 +642,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -623,6 +650,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     },
     {
@@ -630,6 +658,7 @@
       "description": null,
       "skill": false,
       "terminal": true,
+      "tower": false,
       "arguments": []
     }
   ],

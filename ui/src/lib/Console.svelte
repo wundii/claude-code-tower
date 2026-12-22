@@ -52,7 +52,8 @@
   import SlashCommandPopup from './SlashCommandPopup.svelte';
   import TemplatesPopup from './TemplatesPopup.svelte';
   import SkillName from './SkillName.svelte';
-  import { commandOf, needsTerminal, splitCommand } from './slashCommands';
+  import { placeInView } from './scrollPlace';
+  import { commandOf, needsTerminal, splitCommand, towerCommand } from './slashCommands';
   import { SlashOffer } from './slashOffer.svelte';
   import type { TerminalsState } from './terminals.svelte';
   import TerminalView from './TerminalView.svelte';
@@ -378,7 +379,9 @@
 
     following = false;
     arrived = place;
-    scroller.querySelectorAll(':scope > *')[place]?.scrollIntoView({ block: 'center' });
+    const entry = scroller.querySelectorAll(':scope > *')[place];
+    // A long answer is shown from its beginning, not from its middle.
+    entry?.scrollIntoView({ block: placeInView(entry.clientHeight, scroller.clientHeight) });
   });
 
   // Another session has its own earlier inputs.
@@ -698,8 +701,17 @@
     field?.focus();
   }
 
-  /** Hands a message to the session, or to its real terminal if it needs one. */
+  /**
+   * Hands a message to the session, or to its real terminal if it needs one. A command of
+   * Tower's own goes to neither: Tower runs it.
+   */
   async function run(text: string) {
+    const own = towerCommand(text, sessions.commands);
+    if (own) {
+      await sessions.runTowerCommand(own);
+      return;
+    }
+
     // A command with a menu of its own runs in a real terminal.
     const session = sessions.selected;
     if (session && needsTerminal(text, sessions.commands)) {
@@ -1421,6 +1433,8 @@
   /* Its star stands in the margin. A blank between the two must not become a line. */
   .entry.assistant {
     position: relative;
+    /* Air above an answer the view has gone to, when it starts at the top. */
+    scroll-margin-top: var(--space-16);
     white-space: normal;
   }
 

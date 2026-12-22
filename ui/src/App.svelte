@@ -892,7 +892,7 @@
       {#if sessions.selected}
         {@const session = sessions.selected}
         <div class="session">
-          <div class="place" class:searching={search.shown && views.view === 'conversation'}>
+          <div class="place">
             {#if session.id === renamingId}
               <form
                 class="where"
@@ -955,10 +955,10 @@
                 </button>
               {/each}
             </div>
-            {#if search.shown && views.view === 'conversation'}
-              <SessionSearchBar {search} {t} onClose={() => search.close()} />
-            {/if}
           </div>
+          {#if search.shown && views.view === 'conversation'}
+            <SessionSearchBar {search} {t} onClose={() => search.close()} />
+          {/if}
           <div class="shown">
             <Console
               {sessions}
@@ -1520,22 +1520,6 @@
     min-height: 42px;
     padding: 0 var(--space-12) 0 var(--space-16);
     border-bottom: 1px solid var(--color-surface-line);
-    container-type: inline-size;
-  }
-
-  /* While the conversation is searched and the head is short of room, the tabs make way for
-     the search, as the heading of a list does; in a very narrow one the name does, too.
-     Closing the search brings them back. */
-  @container (width < 1500px) {
-    .place.searching .views {
-      display: none;
-    }
-  }
-
-  @container (width < 680px) {
-    .place.searching .where {
-      display: none;
-    }
   }
 
   .where {

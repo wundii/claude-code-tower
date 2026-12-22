@@ -111,28 +111,28 @@
 </div>
 
 <style>
-  /* The search stands in the head of the session, beside its tabs: no ground of its own,
-     nothing is covered. It glides in from the right. */
+  /* The search is a bar of its own below the head of the session: the name and the tabs
+     stay as they are, and no message is covered. It comes down from the head. */
   .bar {
     display: flex;
-    /* It gives way down to its narrowest field, not further: the name of the session does. */
-    flex: 1 1 auto;
+    flex: none;
     gap: var(--space-4);
     align-items: center;
-    justify-content: flex-end;
+    padding: var(--space-4) var(--space-12) var(--space-4) var(--space-16);
     color: var(--color-text-muted);
+    border-bottom: 1px solid var(--color-surface-line);
     animation: arrive var(--motion-medium) var(--ease) both;
   }
 
   @keyframes arrive {
     from {
       opacity: 0;
-      transform: translateX(12px);
+      transform: translateY(-8px);
     }
   }
 
   .bar :global(.find) {
-    flex: 0 1 220px;
+    flex: 1 1 220px;
     min-width: 90px;
     margin-left: var(--space-8);
   }

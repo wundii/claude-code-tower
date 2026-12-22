@@ -547,6 +547,8 @@ bypass_permissions = "Berechtigungen umgehen"
 [console.commands]
 label = "Befehle und Skills"
 skill = "Skill"
+tower = "Tower"
+claude_account = "Öffnet dein Konto bei Claude im Browser"
 
 [terminal]
 open = "Terminal"

@@ -111,6 +111,8 @@ export const commands = {
 	loadConversation: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<Entry_Serialize[] | null>("load_conversation", { sessionId }, options),
 	/**  The commands the session takes when a message starts with `/`. */
 	loadSlashCommands: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SlashCommand_Serialize[]>("load_slash_commands", { sessionId }, options),
+	/**  Runs a command of Tower's own, named without its slash. Says whether that worked. */
+	runTowerCommand: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("run_tower_command", { name }, options),
 	/**  Gives the session a name of the user's; a blank one brings Claude Code's title back. */
 	renameSession: (sessionId: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<Session_Serialize>("rename_session", { sessionId, name }, options),
 	/**  Pins the session before the others of its project, or takes the pin away. */
@@ -3674,6 +3676,8 @@ export type SlashCommand_Deserialize = {
 	skill: boolean,
 	/**  It needs a real terminal: Tower hands the session to one to run it. */
 	terminal?: boolean,
+	/**  It is a command of Tower's own: Tower runs it itself, Claude Code never sees it. */
+	tower?: boolean,
 	/**
 	 *  What can follow the name, if that is a fixed choice: the models of `model`, the
 	 *  levels of `effort`.
@@ -3696,6 +3700,8 @@ export type SlashCommand_Serialize = {
 	skill: boolean,
 	/**  It needs a real terminal: Tower hands the session to one to run it. */
 	terminal: boolean,
+	/**  It is a command of Tower's own: Tower runs it itself, Claude Code never sees it. */
+	tower: boolean,
 	/**
 	 *  What can follow the name, if that is a fixed choice: the models of `model`, the
 	 *  levels of `effort`.
@@ -4061,7 +4067,7 @@ export type TextKey = "app.name" |
 /**  Takes `{tokens}`. */
 "console.details.tokens" | 
 /**  Takes `{amount}`. */
-"console.details.cost" | "console.commands.label" | "console.commands.skill" | "console.notice.compacted" | "console.notice.compacted_summary" | "sessions.state.in_terminal" | "sessions.state.background" | "terminal.open" | "terminal.open_label" | "terminal.title" | "terminal.hint" | "terminal.back" | "terminal.error.at_work" | 
+"console.details.cost" | "console.commands.label" | "console.commands.skill" | "console.commands.tower" | "console.commands.claude_account" | "console.notice.compacted" | "console.notice.compacted_summary" | "sessions.state.in_terminal" | "sessions.state.background" | "terminal.open" | "terminal.open_label" | "terminal.title" | "terminal.hint" | "terminal.back" | "terminal.error.at_work" | 
 /**  Takes `{reason}`. */
 "terminal.error.not_started" | "console.details.model_menu" | "console.details.effort" | "console.details.effort_menu" | "console.details.compact" | "console.details.compact_label" | "console.details.model_unknown" | 
 /**  Takes `{mode}` and `{reason}`. */

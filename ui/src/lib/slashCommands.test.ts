@@ -4,13 +4,21 @@ import {
   commandOf,
   matching,
   needsTerminal,
+  towerCommand,
   typedCommand,
   withCommand,
   splitCommand,
 } from './slashCommands';
 
 function command(name: string, description: string | null = null): SlashCommand {
-  return { name, description, skill: description !== null, terminal: false, arguments: [] };
+  return {
+    name,
+    description,
+    skill: description !== null,
+    terminal: false,
+    tower: false,
+    arguments: [],
+  };
 }
 
 const commands = [
@@ -96,6 +104,20 @@ describe('needsTerminal', () => {
     expect(needsTerminal('/model opus', withMenu)).toBe(false);
     expect(needsTerminal('/compact', withMenu)).toBe(false);
     expect(needsTerminal('Hallo', withMenu)).toBe(false);
+  });
+});
+
+describe('towerCommand', () => {
+  const withOwn = [{ ...command('claude:account'), tower: true }, command('compact')];
+
+  it('finds the command of Tower a message runs', () => {
+    expect(towerCommand('/claude:account', withOwn)?.name).toBe('claude:account');
+    expect(towerCommand('/claude:account ', withOwn)?.name).toBe('claude:account');
+  });
+
+  it('leaves every other command and message to the session', () => {
+    expect(towerCommand('/compact', withOwn)).toBeNull();
+    expect(towerCommand('Zeig mir /claude:account', withOwn)).toBeNull();
   });
 });
 

@@ -1159,6 +1159,8 @@ export function createExampleBridge(
 
     // Every example session takes the same commands.
     loadSlashCommands: async () => exampleSessions.slashCommands as SlashCommand[],
+    // The example runs no command of Tower's own.
+    runTowerCommand: async () => false,
 
     loadToolCall: async (_sessionId, toolId) =>
       (exampleSessions.toolCalls as Record<string, ToolCall>)[toolId] ??

@@ -542,6 +542,21 @@ describe('Console', () => {
     expect(sessions.selected?.state).toBe('inTerminal');
   });
 
+  it('runs a command of Tower itself and sends it to no session', async () => {
+    const { sessions, t } = await show('beispiel-1');
+    await sessions.loadCommands();
+    const run = vi.spyOn(sessions, 'runTowerCommand');
+    const sent = vi.spyOn(sessions, 'send');
+
+    await fireEvent.input(composer(t), { target: { value: '/claude:account' } });
+    await fireEvent.keyDown(composer(t), { key: 'Enter' });
+
+    await waitFor(() => expect(run).toHaveBeenCalledTimes(1));
+    expect(run.mock.calls[0]![0].name).toBe('claude:account');
+    expect(sent).not.toHaveBeenCalled();
+    expect(composer(t).value).toBe('');
+  });
+
   it('shows the file a tool call names', async () => {
     const bridge = createExampleBridge();
     const shell = await bridge.loadAppShell();

@@ -6,6 +6,10 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- feat: Der Befehl /claude:account öffnet dein Konto bei Claude im Browser, ohne dass eine Session ihn bekommt
+- feat: Die Suche in der Unterhaltung steht als eigene Leiste unter den Reitern und blendet sie nicht mehr aus
+- fix: Der Sprung zu einem Favoriten zeigt eine lange Antwort von ihrem Anfang an, statt ihn oben zu verdecken
+
 ## [0.19.0] - 2026-12-22
 
 - fix: Zwei Finger auf Touchpad oder Touchscreen vergrößern nicht mehr das ganze Fenster, bis nur noch ein Ausschnitt zu sehen ist

@@ -67,6 +67,13 @@ export function needsTerminal(text: string, commands: SlashCommand[]): boolean {
   return !((command.arguments ?? []).length > 0 && hasChoice);
 }
 
+/** The command of Tower's own a message runs: Tower does it itself, no session gets it. */
+export function towerCommand(text: string, commands: SlashCommand[]): SlashCommand | null {
+  const command = commandOf(text, commands);
+
+  return command?.tower ? command : null;
+}
+
 /** The message with the command picked: its name, ready for arguments. */
 export function withCommand(command: SlashCommand): string {
   return `/${command.name} `;

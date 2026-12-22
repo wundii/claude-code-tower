@@ -8,15 +8,31 @@ const shell = await createExampleBridge().loadAppShell();
 const t = createTranslate(shell.texts);
 
 const commands: SlashCommand[] = [
-  { name: 'compact', description: null, skill: false, terminal: false, arguments: [] },
+  {
+    name: 'compact',
+    description: null,
+    skill: false,
+    terminal: false,
+    tower: false,
+    arguments: [],
+  },
   {
     name: 'review-pr',
     description: 'Prüft einen Pull Request',
     skill: true,
     terminal: false,
+    tower: false,
     arguments: [],
   },
-  { name: 'mcp', description: null, skill: false, terminal: true, arguments: [] },
+  { name: 'mcp', description: null, skill: false, terminal: true, tower: false, arguments: [] },
+  {
+    name: 'claude:account',
+    description: 'Öffnet dein Konto',
+    skill: false,
+    terminal: false,
+    tower: true,
+    arguments: [],
+  },
 ];
 
 describe('SlashCommandPopup', () => {
@@ -27,6 +43,7 @@ describe('SlashCommandPopup', () => {
     expect(screen.getByText('Prüft einen Pull Request')).toBeTruthy();
     expect(screen.getAllByText(t('console.commands.skill'))).toHaveLength(1);
     expect(screen.getAllByText(t('terminal.open'))).toHaveLength(1);
+    expect(screen.getAllByText(t('console.commands.tower'))).toHaveLength(1);
   });
 
   it('marks the active command', () => {

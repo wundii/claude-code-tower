@@ -1,6 +1,7 @@
 //! The core's front door: built once at start, then asked by the bridge.
 
 use std::fmt;
+use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -37,6 +38,7 @@ use crate::templates::KeptTemplates;
 use crate::terminal::{TerminalLauncher, TerminalSize};
 use crate::theme::{Theme, ThemeError, default_theme};
 use crate::tool_picture::ToolPicture;
+use crate::tower_commands::{self, Effect, TowerCommand};
 use crate::usage::AccountUsage;
 use crate::wall_clock::{NoWallClock, WallClock};
 use crate::window_size::{KeptWindowSize, WindowSize};
@@ -525,10 +527,24 @@ impl Core {
         self.sessions.close_terminal(session_id)
     }
 
-    /// The commands the session takes when a message starts with `/`: those of Claude Code
-    /// and the skills of the user, the project and plugins.
+    /// The commands the session takes when a message starts with `/`: Tower's own, those of
+    /// Claude Code and the skills of the user, the project and plugins.
     pub fn slash_commands(&self, session_id: &str) -> Vec<SlashCommand> {
-        self.sessions.slash_commands(session_id)
+        tower_commands::before(&self.texts, self.sessions.slash_commands(session_id))
+    }
+
+    /// Runs a command of Tower's own, named without its slash.
+    ///
+    /// # Errors
+    ///
+    /// Fails if Tower has no such command or cannot do what it says.
+    pub fn run_tower_command(&self, name: &str) -> io::Result<()> {
+        let command =
+            TowerCommand::named(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
+
+        match command.effect() {
+            Effect::OpenLink(address) => self.open_link(address),
+        }
     }
 
     /// The conversation of a session, or `None` if Tower has no such session.
@@ -799,6 +815,48 @@ mod tests {
 
     fn german() -> Core {
         start("de_DE.UTF-8", &Arc::new(MemoryFileSystem::new()))
+    }
+
+    /// A core on a machine that has these programs, and what it started there.
+    fn with_programs(installed: &[&str]) -> (Core, Arc<crate::programs::RecordingPrograms>) {
+        let programs = Arc::new(crate::programs::RecordingPrograms::with(installed));
+        let outside = Outside {
+            programs: programs.clone(),
+            ..outside(&Arc::new(MemoryFileSystem::new()))
+        };
+        let core = Core::start(&Language("de_DE.UTF-8"), outside, "1.2.3").unwrap();
+
+        (core, programs)
+    }
+
+    #[test]
+    fn offers_towers_own_commands_to_a_session_that_named_none() {
+        let commands = german().slash_commands("no-such-session");
+
+        assert_eq!(commands[0].name, "claude:account");
+        assert!(commands[0].tower);
+    }
+
+    #[test]
+    fn the_account_command_opens_the_account_at_claude_in_the_browser() {
+        let (core, programs) = with_programs(&["xdg-open"]);
+
+        core.run_tower_command("claude:account").unwrap();
+
+        assert_eq!(
+            programs.started(),
+            ["xdg-open https://claude.ai/new#settings/account"]
+        );
+    }
+
+    #[test]
+    fn runs_no_command_that_is_not_towers() {
+        let (core, programs) = with_programs(&["xdg-open"]);
+
+        let error = core.run_tower_command("compact").unwrap_err();
+
+        assert_eq!(error.kind(), io::ErrorKind::NotFound);
+        assert_eq!(programs.started(), Vec::<String>::new());
     }
 
     #[test]

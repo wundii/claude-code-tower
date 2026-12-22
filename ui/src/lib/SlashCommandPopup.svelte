@@ -50,6 +50,9 @@
     >
       <span class="line">
         <span class="command">/{command.name}</span>
+        {#if command.tower}
+          <Badge tone="info">{t('console.commands.tower')}</Badge>
+        {/if}
         {#if command.skill}
           <Badge tone="info">{t('console.commands.skill')}</Badge>
         {/if}

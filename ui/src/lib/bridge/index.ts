@@ -472,6 +472,8 @@ export interface Bridge {
   loadConversation(sessionId: string): Promise<Entry[] | null>;
   /** The commands and skills the session takes when a message starts with `/`. */
   loadSlashCommands(sessionId: string): Promise<SlashCommand[]>;
+  /** Runs a command of Tower's own, named without its slash. `false` if that did not work. */
+  runTowerCommand(name: string): Promise<boolean>;
   /** One tool call with all of its input and output, or `null` if it is not known. */
   loadToolCall(sessionId: string, toolId: string): Promise<ToolCall | null>;
   /**
@@ -956,6 +958,7 @@ const tauriBridge: Bridge = {
   },
   loadConversation: (sessionId) => commands.loadConversation(sessionId),
   loadSlashCommands: (sessionId) => commands.loadSlashCommands(sessionId),
+  runTowerCommand: (name) => commands.runTowerCommand(name),
   loadToolCall: (sessionId, toolId) => commands.loadToolCall(sessionId, toolId),
   loadWorkflowSteps: (sessionId, toolId, agentId) =>
     commands.loadWorkflowSteps(sessionId, toolId, agentId),

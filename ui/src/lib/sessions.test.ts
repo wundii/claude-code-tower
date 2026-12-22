@@ -329,6 +329,25 @@ describe('SessionsState', () => {
     expect(quits).toBe(1);
   });
 
+  it('hands a command of Tower to the core by its name', async () => {
+    const run: string[] = [];
+    const bridge: Bridge = {
+      ...createExampleBridge(),
+      runTowerCommand: async (name) => {
+        run.push(name);
+        return true;
+      },
+    };
+    const sessions = await loaded(bridge);
+    await sessions.select('beispiel-1');
+    await sessions.loadCommands();
+    const account = sessions.commands.find((command) => command.tower)!;
+
+    await sessions.runTowerCommand(account);
+
+    expect(run).toEqual(['claude:account']);
+  });
+
   it('sends nothing without a selected session or without text', async () => {
     let sent = 0;
     const bridge: Bridge = {

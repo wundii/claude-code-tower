@@ -299,6 +299,11 @@ export class SessionsState {
     if (this.selectedId === id) this.commands = commands;
   }
 
+  /** Runs a command of Tower's own. It goes to no session. */
+  async runTowerCommand(command: SlashCommand): Promise<void> {
+    await this.#bridge.runTowerCommand(command.name);
+  }
+
   /** Opens what the user picked in the "new session" dialog and shows it. */
   async open(choice: NewSessionChoice): Promise<void> {
     let session =

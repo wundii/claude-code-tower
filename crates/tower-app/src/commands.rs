@@ -104,6 +104,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             resume_session,
             load_conversation,
             load_slash_commands,
+            run_tower_command,
             rename_session,
             pin_session,
             mute_session,
@@ -812,6 +813,14 @@ pub fn load_conversation(core: State<'_, Core>, session_id: String) -> Option<Ve
 #[specta::specta]
 pub fn load_slash_commands(core: State<'_, Core>, session_id: String) -> Vec<SlashCommand> {
     core.slash_commands(&session_id)
+}
+
+/// Runs a command of Tower's own, named without its slash. Says whether that worked.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn run_tower_command(core: State<'_, Core>, name: String) -> bool {
+    core.run_tower_command(&name).is_ok()
 }
 
 /// Gives the session a name of the user's; a blank one brings Claude Code's title back.

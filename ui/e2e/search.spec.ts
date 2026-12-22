@@ -10,7 +10,8 @@ test('the search in a conversation, with the current hit marked', async ({ page 
 
   await page.keyboard.press('Control+f');
   await page.getByLabel('Unterhaltung durchsuchen …').fill('make');
-  await page.keyboard.press('Enter');
+  // The bar takes a line from the conversation: the last hit is the first one in sight.
+  await expect(page.getByRole('search').getByRole('status')).toHaveText('4 von 4');
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1 von 4');

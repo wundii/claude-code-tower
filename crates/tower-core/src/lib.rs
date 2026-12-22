@@ -67,6 +67,7 @@ pub mod text_documents;
 pub mod theme;
 pub mod timeline;
 pub mod tool_picture;
+pub mod tower_commands;
 pub mod update_check;
 pub mod usage;
 pub mod usage_text;

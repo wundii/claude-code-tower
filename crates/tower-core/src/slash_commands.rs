@@ -51,6 +51,9 @@ pub struct SlashCommand {
     /// It needs a real terminal: Tower hands the session to one to run it.
     #[serde(default)]
     pub terminal: bool,
+    /// It is a command of Tower's own: Tower runs it itself, Claude Code never sees it.
+    #[serde(default)]
+    pub tower: bool,
     /// What can follow the name, if that is a fixed choice: the models of `model`, the
     /// levels of `effort`.
     #[serde(default)]
@@ -148,6 +151,7 @@ pub fn described(
             skill: named.skills.contains(name),
             terminal: named.terminal_only.contains(name)
                 || NEED_A_TERMINAL.contains(&name.as_str()),
+            tower: false,
             arguments: arguments_of(name),
         })
         .collect()
