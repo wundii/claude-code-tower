@@ -17,6 +17,7 @@ const OWN: Record<string, number> = {
   'lib/DiagramViewer.svelte': 3,
   'lib/DictationControl.svelte': 1,
   'lib/DiffView.svelte': 3,
+  'lib/DocumentMark.svelte': 1,
   'lib/EmojiField.svelte': 1,
   'lib/FavoriteStar.svelte': 1,
   'lib/FileViewer.svelte': 2,

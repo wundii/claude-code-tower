@@ -34,6 +34,8 @@
   import type { MemoryState } from './lib/memory.svelte';
   import type { UpdateState } from './lib/update.svelte';
   import type { ClaudeUpdateState } from './lib/claudeUpdate.svelte';
+  import { provideDocumentLinks, type DocumentFinder } from './lib/documentLinks';
+  import { openPage } from './lib/links';
   import type { PluginUpdatesState } from './lib/pluginUpdates.svelte';
   import UpdateNotice from './lib/UpdateNotice.svelte';
   import { MOTION_MEDIUM, slideFromRight, slideSideways } from './lib/motion';
@@ -111,6 +113,7 @@
     update,
     plugins,
     claudeUpdate,
+    documents,
     search,
     globalSearch,
     favorites,
@@ -163,6 +166,8 @@
     plugins: PluginUpdatesState;
     /** Whether there is a newer Claude Code, and its update, on the start page. */
     claudeUpdate: ClaudeUpdateState;
+    /** Finds the pages and PDFs an answer names. Without it, their names stay plain. */
+    documents?: DocumentFinder;
     /** The search in the conversation of the shown session. */
     search: SessionSearchState;
     /** The search over all sessions. */
@@ -251,6 +256,21 @@
       void mergeRequests?.openFromLog({ path: home.projectPath, name: home.projectName }, number);
     },
     label: ({ number }) => t('mr.link.open', { number: `${number}` }),
+  });
+
+  // A page or a PDF an answer names opens from its name (spec 0042): the page in the
+  // browser, the PDF in the viewer. A name without a root lies in the project of the session.
+  untrack(() => {
+    if (!documents) return;
+    const finder = documents;
+    provideDocumentLinks({
+      find: (name) => finder.find(sessions.selected?.projectPath ?? null, name),
+      open: (document) => {
+        if (document.kind === 'page') openPage(document.path);
+        else void file.open(document.path, sessions.selected?.projectPath ?? null);
+      },
+      label: (document) => t(document.kind === 'page' ? 'console.tool.browse' : 'pdf.view'),
+    });
   });
 
   // A diagram of an answer is saved where the user says.

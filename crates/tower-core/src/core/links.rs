@@ -7,6 +7,7 @@ use std::path::Path;
 use super::Core;
 use crate::browser::{LinkSettings, LinkSettingsError, LinkSetup};
 use crate::links;
+use crate::text_documents::{self, Places, TextDocument};
 
 impl Core {
     /// The browsers and profiles a link can open in, and what is set.
@@ -55,6 +56,18 @@ impl Core {
         }
 
         self.links.open_terminal_in(folder)
+    }
+
+    /// Those of the names from the text of an answer that are a page or a PDF and there as
+    /// a file (spec 0042, DT2). A name without a root is looked for in the folder.
+    pub fn text_documents(&self, folder: Option<&Path>, names: &[String]) -> Vec<TextDocument> {
+        let places = Places {
+            file_system: self.file_system.as_ref(),
+            folder,
+            home: self.home.as_deref(),
+        };
+
+        text_documents::find(&places, names)
     }
 
     /// Opens a page a session wrote in the user's browser.

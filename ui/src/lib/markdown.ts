@@ -16,6 +16,8 @@ export type Inline =
   | { kind: 'code'; text: string }
   | { kind: 'strong' | 'emphasis' | 'strike'; inline: Inline[] }
   | { kind: 'link'; href: string; inline: Inline[] }
+  /** The name of a page or a PDF (spec 0042); `code` if it was set as code. */
+  | { kind: 'document'; name: string; code: boolean }
   | { kind: 'image'; source: string; description: string }
   | { kind: 'break' };
 
@@ -48,17 +50,51 @@ function text(value: string): Inline[] {
 /** An address of a file as it stands in a text. What ends a sentence is not part of it. */
 const FILE_ADDRESS = /file:\/\/\/[^\s<>"'`]*[^\s<>"'`.,;:!?)\]}*…]/g;
 
-/** A text with the addresses of files in it as links. Those on the web the library finds. */
+/** What a name of a file is made of, apart from the `/` between its folders. */
+const NAME = String.raw`[\p{L}\p{N}_.@%+-]`;
+/**
+ * The name of a page or a PDF as it stands in a text (spec 0042, DT1): no blanks, with or
+ * without folders, ending in `.html`, `.htm` or `.pdf`. A longer ending (`.html.twig`) is
+ * none of them.
+ */
+const DOCUMENT = String.raw`(?:~/|/)?${NAME}+(?:/${NAME}+)*\.(?:html?|pdf)`;
+const DOCUMENT_NAME = new RegExp(
+  String.raw`(?<![\p{L}\p{N}_/.~:-])${DOCUMENT}(?!\.?[\p{L}\p{N}_/-])`,
+  'giu',
+);
+const WHOLE_DOCUMENT_NAME = new RegExp(`^${DOCUMENT}$`, 'iu');
+
+/** A text with the names of pages and PDFs in it marked as such. */
+function withDocuments(value: string): Inline[] {
+  const parts: Inline[] = [];
+  let at = 0;
+  for (const found of value.matchAll(DOCUMENT_NAME)) {
+    const [name] = found;
+    parts.push(...text(value.slice(at, found.index)), { kind: 'document', name, code: false });
+    at = found.index + name.length;
+  }
+
+  return [...parts, ...text(value.slice(at))];
+}
+
+/**
+ * A text with the addresses of files in it as links, and the names of pages and PDFs marked.
+ * The addresses on the web the library finds.
+ */
 function withFileLinks(value: string): Inline[] {
   const parts: Inline[] = [];
   let at = 0;
   for (const found of value.matchAll(FILE_ADDRESS)) {
     const [href] = found;
-    parts.push(...text(value.slice(at, found.index)), { kind: 'link', href, inline: text(href) });
+    parts.push(...withDocuments(value.slice(at, found.index)), {
+      kind: 'link',
+      href,
+      inline: text(href),
+    });
     at = found.index + href.length;
   }
 
-  return [...parts, ...text(value.slice(at))];
+  return [...parts, ...withDocuments(value.slice(at))];
 }
 
 /** `inLink`: the parts stand in a link already, so nothing in them is another one. */
@@ -100,9 +136,15 @@ function inlines(tokens: Token[] | undefined, inLink = false): Inline[] {
   });
 }
 
-/** Code that is nothing but the address of a file leads to it, too. */
+/**
+ * Code that is nothing but the address of a file leads to it, too. Code that is nothing but
+ * the name of a page or a PDF is marked as one.
+ */
 function codeOrLink(code: string, inLink: boolean): Inline {
   const part: Inline = { kind: 'code', text: code };
+  if (!inLink && WHOLE_DOCUMENT_NAME.test(code)) {
+    return { kind: 'document', name: code, code: true };
+  }
   const isFile = !inLink && /^file:\/\/\/\S+$/.test(code);
 
   return isFile ? { kind: 'link', href: code, inline: [part] } : part;

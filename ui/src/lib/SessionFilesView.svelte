@@ -16,6 +16,7 @@
   import FileContent from './FileContent.svelte';
   import { fileTree, type TreeRow } from './fileTree';
   import type { Translate } from './i18n';
+  import { fileMenuItems } from './fileMenu';
   import PopupMenu from './PopupMenu.svelte';
   import ProjectFileDetail from './ProjectFileDetail.svelte';
   import type { ProjectRow } from './projectTree.svelte';
@@ -463,12 +464,7 @@
               <span class="more">
                 <PopupMenu
                   label={t('files.menu', { name: row.name })}
-                  items={[
-                    {
-                      label: t('files.copy_path'),
-                      run: () => void navigator.clipboard.writeText(row.path),
-                    },
-                  ]}
+                  items={fileMenuItems(row.path, t)}
                 />
               </span>
             </span>

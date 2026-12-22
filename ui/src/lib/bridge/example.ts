@@ -1258,6 +1258,8 @@ export function createExampleBridge(
     // The example opens no browser.
     openLink: async () => false,
     openPage: async () => false,
+    // The example has no files: no name of an answer leads to one.
+    findTextDocuments: async () => [],
 
     // The example asks nobody: the footer says nothing about a newer version.
     checkForUpdate: async () => (options.update ? EXAMPLE_UPDATE : null),

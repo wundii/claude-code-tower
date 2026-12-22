@@ -50,6 +50,7 @@ import { TimelineState } from './lib/timeline.svelte';
 import { UpdateState } from './lib/update.svelte';
 import { PluginUpdatesState } from './lib/pluginUpdates.svelte';
 import { ClaudeUpdateState } from './lib/claudeUpdate.svelte';
+import { DocumentFinder } from './lib/documentLinks';
 import { UsageState } from './lib/usage.svelte';
 import { usageErrorText } from './lib/usageErrors';
 import { ToastsState } from './lib/toasts.svelte';
@@ -276,6 +277,7 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
       update,
       plugins,
       claudeUpdate: new ClaudeUpdateState(bridge),
+      documents: new DocumentFinder(bridge),
       search,
       globalSearch,
       favorites,

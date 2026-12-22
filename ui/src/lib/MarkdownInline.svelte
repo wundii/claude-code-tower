@@ -1,5 +1,6 @@
 <script lang="ts">
   // The parts of a line of Markdown: text, bold, italic, code, links, pictures.
+  import DocumentMark from './DocumentMark.svelte';
   import { openOnCtrlClick } from './links';
   import MarkdownImage from './MarkdownImage.svelte';
   import MarkdownInline from './MarkdownInline.svelte';
@@ -24,7 +25,11 @@
         text={part.text}
       />{:else}{part.text}{/if}{:else if part.kind === 'code'}<code>
       {part.text}
-    </code>{:else if part.kind === 'strong'}<strong>
+    </code>{:else if part.kind === 'document'}<DocumentMark
+      name={part.name}
+      code={part.code}
+      {streaming}
+    />{:else if part.kind === 'strong'}<strong>
       <MarkdownInline inline={part.inline} {streaming} />
     </strong>{:else if part.kind === 'emphasis'}<em>
       <MarkdownInline inline={part.inline} {streaming} />

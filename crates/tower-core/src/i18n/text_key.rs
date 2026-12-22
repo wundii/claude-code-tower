@@ -899,6 +899,9 @@ pub enum TextKey {
     PdfPageCount,
     #[serde(rename = "pdf.open_with")]
     PdfOpenWith,
+    /// What a click on a PDF named in an answer does.
+    #[serde(rename = "pdf.view")]
+    PdfView,
     #[serde(rename = "pdf.save")]
     PdfSave,
     #[serde(rename = "pdf.zoom")]
@@ -2500,7 +2503,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1114] = [
+    pub const ALL: [TextKey; 1115] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2895,6 +2898,7 @@ impl TextKey {
         TextKey::PdfOnePage,
         TextKey::PdfPageCount,
         TextKey::PdfOpenWith,
+        TextKey::PdfView,
         TextKey::PdfSave,
         TextKey::PdfZoom,
         TextKey::PdfFitWidth,
@@ -4017,6 +4021,7 @@ impl TextKey {
             TextKey::PdfOnePage => "pdf.one_page",
             TextKey::PdfPageCount => "pdf.page_count",
             TextKey::PdfOpenWith => "pdf.open_with",
+            TextKey::PdfView => "pdf.view",
             TextKey::PdfSave => "pdf.save",
             TextKey::PdfZoom => "pdf.zoom",
             TextKey::PdfFitWidth => "pdf.fit_width",

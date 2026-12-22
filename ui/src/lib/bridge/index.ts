@@ -64,6 +64,7 @@ import type {
   PluginCheck,
   ClaudeUpdateOutcome,
   ClaudeUpdateState,
+  TextDocument,
   FileDiff,
   SessionActivity,
   SessionConflict,
@@ -177,6 +178,7 @@ export type {
   PluginCheck,
   ClaudeUpdateOutcome,
   ClaudeUpdateState,
+  TextDocument,
   TimelineEntry,
   TimelineEvent,
   TimelineKind,
@@ -533,6 +535,11 @@ export interface Bridge {
    * if that did not work.
    */
   openPage(path: string): Promise<boolean>;
+  /**
+   * Those of the names from the text of an answer that are a page or a PDF and there as a
+   * file. A name without a root is looked for in the folder.
+   */
+  findTextDocuments(folder: string | null, names: string[]): Promise<TextDocument[]>;
   /** Whether there is a newer Tower than this one. `null` if that cannot be found out. */
   checkForUpdate(): Promise<UpdateState | null>;
   /**
@@ -963,6 +970,7 @@ const tauriBridge: Bridge = {
   savePdf: (path) => commands.savePdf(path),
   openLink: (address) => commands.openLink(address),
   openPage: (path) => commands.openPage(path),
+  findTextDocuments: (folder, names) => commands.findTextDocuments(folder, names),
   checkForUpdate: () => commands.checkForUpdate(),
   checkPluginUpdates: () => commands.checkPluginUpdates(),
   checkClaudeUpdate: () => commands.checkClaudeUpdate(),

@@ -62,6 +62,7 @@ pub mod sources;
 pub mod stash_origin;
 pub mod templates;
 pub mod terminal;
+pub mod text_documents;
 pub mod theme;
 pub mod timeline;
 pub mod tool_picture;

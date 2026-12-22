@@ -124,6 +124,40 @@ describe('parseMarkdown', () => {
     ]);
   });
 
+  it('marks the names of pages and PDFs, in a text and as code', () => {
+    const inlineOf = (source: string) => {
+      const [block] = parseMarkdown(source);
+      return block?.kind === 'paragraph' ? block.inline : null;
+    };
+    const document = (name: string, code = false) => ({ kind: 'document', name, code });
+
+    expect(inlineOf('Liegt in docs/entwürfe/a-b_c.html und ~/x/Rechnung.PDF.')).toEqual([
+      { kind: 'text', text: 'Liegt in ' },
+      document('docs/entwürfe/a-b_c.html'),
+      { kind: 'text', text: ' und ' },
+      document('~/x/Rechnung.PDF'),
+      { kind: 'text', text: '.' },
+    ]);
+    expect(inlineOf('`/tmp/seite.htm`')).toEqual([document('/tmp/seite.htm', true)]);
+    expect(inlineOf('(siehe bericht.pdf)')).toEqual([
+      { kind: 'text', text: '(siehe ' },
+      document('bericht.pdf'),
+      { kind: 'text', text: ')' },
+    ]);
+  });
+
+  it('takes nothing else for the name of a page or a PDF', () => {
+    const inlineOf = (source: string) => {
+      const [block] = parseMarkdown(source);
+      return block?.kind === 'paragraph' ? block.inline : null;
+    };
+    for (const plain of ['README.md', 'seite.html.twig', 'html', 'a.pdfx', 'x.html/y']) {
+      expect(inlineOf(plain)).toEqual([{ kind: 'text', text: plain }]);
+    }
+    expect(inlineOf('`cat a.html`')).toEqual([{ kind: 'code', text: 'cat a.html' }]);
+    expect(inlineOf('`open a.pdf b.pdf`')).toEqual([{ kind: 'code', text: 'open a.pdf b.pdf' }]);
+  });
+
   it('makes a link of the address of a file, in the text and as code', () => {
     const link = (href: string) => ({ kind: 'link', href, inline: [{ kind: 'text', text: href }] });
     const inlineOf = (source: string) => {

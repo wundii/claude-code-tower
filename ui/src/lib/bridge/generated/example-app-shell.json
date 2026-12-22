@@ -397,6 +397,7 @@
     "pdf.one_page": "1 Seite",
     "pdf.page_count": "{count} Seiten",
     "pdf.open_with": "Im PDF-Viewer öffnen",
+    "pdf.view": "Im PDF-Betrachter öffnen",
     "pdf.save": "Speichern unter …",
     "pdf.zoom": "Größe der Seiten",
     "pdf.fit_width": "Breite",

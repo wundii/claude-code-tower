@@ -130,6 +130,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             save_pdf,
             open_link,
             open_page,
+            find_text_documents,
             check_for_update,
             check_plugin_updates,
             check_claude_update,
@@ -985,6 +986,19 @@ pub fn open_link(core: State<'_, Core>, address: String) -> bool {
 #[specta::specta]
 pub fn open_page(core: State<'_, Core>, path: String) -> bool {
     core.open_page(&path).is_ok()
+}
+
+/// Those of the names from the text of an answer that are a page or a PDF and there as a
+/// file (spec 0042). A name without a root is looked for in the folder.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn find_text_documents(
+    core: State<'_, Core>,
+    folder: Option<String>,
+    names: Vec<String>,
+) -> Vec<tower_core::text_documents::TextDocument> {
+    core.text_documents(folder.as_deref().map(Path::new), &names)
 }
 
 /// The browsers and profiles a link can open in, and what is set.

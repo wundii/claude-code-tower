@@ -46,6 +46,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Mit der ersten Nachricht fegen die drei Farbbahnen vom Start die Tafel der leeren Unterhaltung weg, hinter der letzten steht die Unterhaltung
 - fix: Die Scrollleiste der Projektliste überdeckt die drei Punkte einer Zeile nicht mehr, und deren Menü öffnet nach oben, wenn unten der Platz fehlt
 - feat: Die Startseite meldet ein neueres Claude Code und aktualisiert es auf Knopfdruck
+- feat: Im Dateibaum öffnet das Menü einer HTML-Datei sie im Browser
+- feat: Nennt eine Antwort eine HTML- oder PDF-Datei, die es gibt, öffnet ein Klick auf ihren Namen die Seite im Browser und das PDF im PDF-Betrachter
 
 ## [0.18.0] - 2026-12-19
 

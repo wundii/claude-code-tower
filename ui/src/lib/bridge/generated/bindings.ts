@@ -198,6 +198,11 @@ export const commands = {
 	 */
 	openPage: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("open_page", { path }, options),
 	/**
+	 *  Those of the names from the text of an answer that are a page or a PDF and there as a
+	 *  file (spec 0042). A name without a root is looked for in the folder.
+	 */
+	findTextDocuments: (folder: string | null, names: string[], options?: InvokeOptions) => __TAURI_INVOKE<TextDocument[]>("find_text_documents", { folder, names }, options),
+	/**
 	 *  Whether there is a newer Tower than this one (spec 0002, U1 and U7). `None` if that
 	 *  cannot be found out. Runs beside everything else; nothing waits for it.
 	 */
@@ -1120,6 +1125,13 @@ export type Discussion_Serialize = {
 	position: LinePosition_Serialize | null,
 	notes: Note_Serialize[],
 };
+
+/**  What kind of document a file is, by the ending of its name. */
+export type DocumentKind = 
+/**  An `.htm` or `.html` file: opens in the browser. */
+"page" | 
+/**  A `.pdf` file: opens in the viewer for PDFs. */
+"pdf";
 
 /**  A domain whose links open in a profile of their own. It stands for its subdomains, too. */
 export type DomainProfile = {
@@ -3910,6 +3922,15 @@ export type TextColors = {
 	faint: Color,
 };
 
+/**  A document a text names, found as a file. */
+export type TextDocument = {
+	/**  The name as it stands in the text. */
+	name: string,
+	/**  Where the file is, in full from the root. */
+	path: string,
+	kind: DocumentKind,
+};
+
 /**
  *  One text of the user interface. The catalogs in `locales/` hold its wording per language.
  * 
@@ -4120,7 +4141,9 @@ export type TextKey = "app.name" |
 /**  Takes `{time}`. */
 "console.activity.spoken" | 
 /**  Takes `{count}`, e.g. `2,3k`. */
-"console.activity.tokens" | "views.label" | "views.conversation" | "views.commands" | "views.commands_empty" | "views.commands_loading" | "pdf.one_page" | "pdf.page_count" | "pdf.open_with" | "pdf.save" | "pdf.zoom" | "pdf.fit_width" | "pdf.fit_page" | "pdf.smaller" | "pdf.larger" | "pdf.pages" | "pdf.go_to_page" | "pdf.previous" | "pdf.next" | "pdf.place" | "pdf.files" | "pdf.file_view" | "pdf.file_save" | "pdf.file_open" | "pdf.file_program" | "pdf.more_files" | "pdf.save_all" | "pdf.taken" | "pdf.overwrite" | "pdf.skip" | "pdf.cancel" | "pdf.saved" | "pdf.from" | "pdf.loading" | "pdf.missing" | "pdf.not_shown" | "pdf.reason.damaged" | "pdf.reason.locked" | "pdf.reason.too_large" | "pdf.error.not_there" | "pdf.error.not_written" | "pdf.error.not_opened" | "views.news" | "views.uncommitted" | "views.show_in_files" | "views.show_command" | "views.resize" | 
+"console.activity.tokens" | "views.label" | "views.conversation" | "views.commands" | "views.commands_empty" | "views.commands_loading" | "pdf.one_page" | "pdf.page_count" | "pdf.open_with" | 
+/**  What a click on a PDF named in an answer does. */
+"pdf.view" | "pdf.save" | "pdf.zoom" | "pdf.fit_width" | "pdf.fit_page" | "pdf.smaller" | "pdf.larger" | "pdf.pages" | "pdf.go_to_page" | "pdf.previous" | "pdf.next" | "pdf.place" | "pdf.files" | "pdf.file_view" | "pdf.file_save" | "pdf.file_open" | "pdf.file_program" | "pdf.more_files" | "pdf.save_all" | "pdf.taken" | "pdf.overwrite" | "pdf.skip" | "pdf.cancel" | "pdf.saved" | "pdf.from" | "pdf.loading" | "pdf.missing" | "pdf.not_shown" | "pdf.reason.damaged" | "pdf.reason.locked" | "pdf.reason.too_large" | "pdf.error.not_there" | "pdf.error.not_written" | "pdf.error.not_opened" | "views.news" | "views.uncommitted" | "views.show_in_files" | "views.show_command" | "views.resize" | 
 /**  Takes `{name}`. */
 "files.menu" | "files.copy_path" | "files.diff.committed" | "files.edits.title" | "files.filter.label" | "files.filter.branch" | "files.filter.uncommitted" | "files.filter.changed" | "files.filter.read" | "files.filter.project" | "files.search" | "files.search_key" | "files.show_content" | "files.show_diff" | "files.content_or_diff" | "files.pick" | "files.linked_folder" | "search.project.title" | "search.project.by" | "search.project.by_name" | "search.project.by_text" | "search.project.name_field" | "search.project.text_field" | "search.project.hint" | "search.project.touched" | 
 /**  Takes `{count}`. */
