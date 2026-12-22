@@ -9,7 +9,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Der Befehl /claude:account öffnet dein Konto bei Claude im Browser, ohne dass eine Session ihn bekommt
 - feat: Die Suche in der Unterhaltung steht als eigene Leiste unter den Reitern und blendet sie nicht mehr aus
 - fix: Der Sprung zu einem Favoriten zeigt eine lange Antwort von ihrem Anfang an, statt ihn oben zu verdecken
-- fix: Die Unterhaltung bleibt am Ende, wenn sie kurz nach dem Wechsel in eine arbeitende Session oder nach einer Taste im Eingabefeld wächst, statt stehen zu bleiben und den Knopf nach unten zu zeigen
+- fix: Die Unterhaltung bleibt am Ende, während eine andere Session etwas ausgibt oder kurz nach einem Klick außerhalb, statt nach oben zu springen und den Knopf nach unten zu zeigen
 
 ## [0.19.0] - 2026-12-22
 

@@ -814,6 +814,7 @@ describe('Console, permission mode', () => {
 
     conversation.scrollTop = 1500;
     await fireEvent.scroll(conversation);
+    await fireEvent.wheel(conversation);
     conversation.scrollTop = 600;
     await fireEvent.scroll(conversation);
     await fireEvent.click(screen.getByRole('button', { name: t('console.to_end') }));
@@ -857,6 +858,57 @@ describe('Console, permission mode', () => {
 
     expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull();
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 2600 });
+  });
+
+  it('lets the user leave the end with a swipe that glides on, and with Shift+Space', async () => {
+    const { t } = await show('beispiel-1');
+    const conversation = document.querySelector<HTMLElement>('.conversation')!;
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(conversation, 'clientHeight', { configurable: true, value: 500 });
+    conversation.scrollTo = vi.fn();
+    conversation.scrollTop = 1500;
+    await fireEvent.scroll(conversation);
+
+    // The finger is gone for two seconds, the view still glides.
+    const now = vi.spyOn(performance, 'now').mockReturnValue(10_000);
+    await fireEvent.touchStart(conversation, { touches: [{}] });
+    await fireEvent.touchMove(conversation, { touches: [{}] });
+    await fireEvent.touchEnd(conversation, { touches: [] });
+    now.mockReturnValue(12_000);
+    conversation.scrollTop = 900;
+    await fireEvent.scroll(conversation);
+    const toEnd = await screen.findByRole('button', { name: t('console.to_end') });
+
+    // Back at the end, long after: Shift+Space pages up.
+    now.mockReturnValue(60_000);
+    conversation.scrollTop = 1500;
+    await fireEvent.scroll(conversation);
+    await waitFor(() => expect(toEnd.isConnected).toBe(false));
+    await fireEvent.keyDown(window, { key: ' ', shiftKey: true });
+    conversation.scrollTop = 1100;
+    await fireEvent.scroll(conversation);
+
+    expect(await screen.findByRole('button', { name: t('console.to_end') })).toBeTruthy();
+    now.mockRestore();
+  });
+
+  it('goes after the end when the view was pushed up and all is as high as before', async () => {
+    const { t } = await show('beispiel-1');
+    const conversation = document.querySelector<HTMLElement>('.conversation')!;
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(conversation, 'clientHeight', { configurable: true, value: 500 });
+    const scrollTo = vi.fn();
+    conversation.scrollTo = scrollTo;
+    conversation.scrollTop = 1500;
+    await fireEvent.scroll(conversation);
+
+    // Another session said something: the room around the conversation was drawn anew, the
+    // view was higher for a moment and is as high as before when the scroll is told.
+    conversation.scrollTop = 1350;
+    await fireEvent.scroll(conversation);
+
+    expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull();
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2000 });
   });
 
   it('goes after the end when the layout pushes the view up right after a click elsewhere', async () => {

@@ -188,20 +188,22 @@
 
   /** How long after a wheel, a key or a pointer a move of the view counts as the user's. */
   const BY_HAND_MILLISECONDS = 1000;
-  /** When the user last reached for the view, and whether the pointer is still down in it. */
-  let handAt = -Infinity;
+  /** How long the view may glide on after a finger swiped it and let go. */
+  const SWIPE_GLIDE_MILLISECONDS = 3000;
+  /** Until when a move of the view counts as the user's. */
+  let handUntil = -Infinity;
+  /** The pointer is down in the view, or a finger lies on it and whether it has moved. */
   let handDown = false;
+  let fingerDown = false;
+  let fingerMoved = false;
 
-  function byHand() {
-    handAt = performance.now();
+  function byHand(milliseconds = BY_HAND_MILLISECONDS) {
+    handUntil = Math.max(handUntil, performance.now() + milliseconds);
   }
-
-  /** How high the conversation and the view were at the last scroll. */
-  let lastSize = '';
 
   /** Whether the user moves the view right now, and not a layout that changed under it. */
   function movedByHand(): boolean {
-    return handDown || performance.now() - handAt < BY_HAND_MILLISECONDS;
+    return handDown || fingerDown || performance.now() < handUntil;
   }
 
   /** Whether the end of the conversation is in sight. */
@@ -213,16 +215,14 @@
     if (!scroller) return;
     const movedUp = scroller.scrollTop < lastTop;
     lastTop = scroller.scrollTop;
-    // Only a layout that changed can push the view up by itself.
-    const size = `${scroller.scrollHeight}/${scroller.clientHeight}`;
-    const pushed = size !== lastSize && !movedByHand();
-    lastSize = size;
 
     if (atEnd(scroller)) {
       jumping = false;
       following = true;
-    } else if (movedUp && !jumping && !pushed) {
-      // The user left the end, or a search or a key took the view to another place.
+    } else if (movedUp && !jumping && movedByHand()) {
+      // Only the user leaves the end. A layout that pushes the view up does not, even if
+      // all is as high as before by now: the room around the conversation is drawn anew
+      // whenever any session says something. A search or a favorite says so itself.
       following = false;
     } else if (following && !jumping && arrived === null) {
       // The end is farther away without that: the conversation has grown below the view, or
@@ -318,13 +318,34 @@
       handDown = false;
       byHand();
     };
+    // A finger: the pointer is taken away as soon as it scrolls, so the touch itself tells.
+    const touch = () => {
+      fingerDown = true;
+      fingerMoved = false;
+      stopJumping();
+    };
+    const swipe = () => (fingerMoved = true);
+    const lift = (event: TouchEvent) => {
+      if (event.touches.length > 0) return;
+      fingerDown = false;
+      // After a swipe the view glides on by itself; a tap moves nothing.
+      byHand(fingerMoved ? SWIPE_GLIDE_MILLISECONDS : BY_HAND_MILLISECONDS);
+    };
     view.addEventListener('wheel', wheel, { passive: true });
+    view.addEventListener('touchstart', touch, { passive: true });
+    view.addEventListener('touchmove', swipe, { passive: true });
+    view.addEventListener('touchend', lift);
+    view.addEventListener('touchcancel', lift);
     room.addEventListener('pointerdown', down);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
     return () => {
       view.removeEventListener(DRAWN_EVENT, follow);
       view.removeEventListener('wheel', wheel);
+      view.removeEventListener('touchstart', touch);
+      view.removeEventListener('touchmove', swipe);
+      view.removeEventListener('touchend', lift);
+      view.removeEventListener('touchcancel', lift);
       room.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
@@ -364,7 +385,6 @@
     following = true;
     arrived = null;
     lastTop = 0;
-    lastSize = '';
   });
 
   // The user wants to see a favorite where it was given.
@@ -503,7 +523,8 @@
   function onWindowKeydown(event: KeyboardEvent) {
     // These keys move the view up when it has the keyboard. In a field they move the caret.
     const inField = event.target instanceof HTMLElement && event.target.matches('textarea, input');
-    if (!inField && ['PageUp', 'ArrowUp', 'Home', 'Tab'].includes(event.key)) byHand();
+    const pageUp = event.key === ' ' && event.shiftKey;
+    if (!inField && (pageUp || ['PageUp', 'ArrowUp', 'Home', 'Tab'].includes(event.key))) byHand();
 
     const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
     if (!onlyControl || event.key.toLowerCase() !== 'f' || !searchable) return;
