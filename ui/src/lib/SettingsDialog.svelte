@@ -35,9 +35,13 @@
   const { accounts, dictation, links, forges, code, plugins } = $derived(settings.parts);
   const searching = $derived(settings.query.trim() !== '');
   const found = $derived(searching ? findSettings(settings.query, t) : []);
+  /** The rubrics by their name in the language of Tower (spec 0025, A2a). */
+  const rubrics = $derived(
+    [...settings.rubrics].sort((one, other) => t(one.title).localeCompare(t(other.title))),
+  );
   /** The rubrics to show: the one that is picked, or all with a hit. */
   const shown = $derived(
-    settings.rubrics.filter(({ rubric }) =>
+    rubrics.filter(({ rubric }) =>
       searching ? found.some((hit) => hit.rubric === rubric) : rubric === settings.rubric,
     ),
   );
@@ -125,7 +129,7 @@
 
   <div class="columns">
     <nav aria-label={t('settings.rubrics')}>
-      {#each settings.rubrics as { rubric, title } (rubric)}
+      {#each rubrics as { rubric, title } (rubric)}
         <button
           type="button"
           aria-current={!searching && rubric === settings.rubric}

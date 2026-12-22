@@ -77,6 +77,22 @@ describe('SettingsDialog', () => {
     expect(settings.rubric).toBe('accounts');
   });
 
+  it('lists the rubrics by their name', async () => {
+    const { t } = await show();
+
+    const nav = within(screen.getByRole('navigation', { name: t('settings.rubrics') }));
+    const names = nav.getAllByRole('button').map((button) => button.textContent?.trim());
+
+    expect(names).toEqual([
+      'Accounts',
+      'Anzeige',
+      'Diktieren',
+      'Links',
+      'Merge Requests',
+      'Plugins',
+    ]);
+  });
+
   it('finds settings in all rubrics, also by other words', async () => {
     const { t, search, headings } = await show();
 

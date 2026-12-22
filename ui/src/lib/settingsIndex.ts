@@ -6,7 +6,7 @@ import type { Translate } from './i18n';
 export type Rubric =
   'display' | 'dictation' | 'links' | 'accounts' | 'mergeRequests' | 'code' | 'plugins';
 
-/** The rubrics in their order, with their names. */
+/** The rubrics with their names; the dialog sorts them by name. */
 export const RUBRICS: { rubric: Rubric; title: TextKey }[] = [
   { rubric: 'display', title: 'settings.rubric.display' },
   { rubric: 'dictation', title: 'dictation.setup.title' },
