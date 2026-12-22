@@ -185,6 +185,24 @@
   /** Where the view stood at its last scroll. */
   let lastTop = 0;
 
+  /** How long after a wheel, a key or a pointer a move of the view counts as the user's. */
+  const BY_HAND_MILLISECONDS = 1000;
+  /** When the user last reached for the view, and whether the pointer is still down in it. */
+  let handAt = -Infinity;
+  let handDown = false;
+
+  function byHand() {
+    handAt = performance.now();
+  }
+
+  /** How high the conversation and the view were at the last scroll. */
+  let lastSize = '';
+
+  /** Whether the user moves the view right now, and not a layout that changed under it. */
+  function movedByHand(): boolean {
+    return handDown || performance.now() - handAt < BY_HAND_MILLISECONDS;
+  }
+
   /** Whether the end of the conversation is in sight. */
   function atEnd(view: HTMLElement): boolean {
     return view.scrollHeight - view.scrollTop - view.clientHeight < 40;
@@ -194,14 +212,21 @@
     if (!scroller) return;
     const movedUp = scroller.scrollTop < lastTop;
     lastTop = scroller.scrollTop;
+    // Only a layout that changed can push the view up by itself.
+    const size = `${scroller.scrollHeight}/${scroller.clientHeight}`;
+    const pushed = size !== lastSize && !movedByHand();
+    lastSize = size;
 
     if (atEnd(scroller)) {
       jumping = false;
       following = true;
-    } else if (movedUp && !jumping) {
-      // Only the user moves the view up. Is the end farther away without that, the
-      // conversation has grown below the view, and the view goes after it.
+    } else if (movedUp && !jumping && !pushed) {
+      // The user left the end, or a search or a key took the view to another place.
       following = false;
+    } else if (following && !jumping && arrived === null) {
+      // The end is farther away without that: the conversation has grown below the view, or
+      // the layout pushed the view up. The view goes after it.
+      scroller.scrollTo({ top: scroller.scrollHeight });
     }
   }
 
@@ -274,8 +299,32 @@
     };
     view.addEventListener(DRAWN_EVENT, follow);
     const stop = onContentResize(view, follow);
+
+    // What tells a move of the user from one of the layout. The scroll bar lies beside the
+    // view, in the room around it.
+    const room = view.parentElement ?? view;
+    const wheel = () => {
+      byHand();
+      stopJumping();
+    };
+    const down = () => {
+      handDown = true;
+      byHand();
+    };
+    const up = () => {
+      handDown = false;
+      byHand();
+    };
+    view.addEventListener('wheel', wheel, { passive: true });
+    room.addEventListener('pointerdown', down);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
     return () => {
       view.removeEventListener(DRAWN_EVENT, follow);
+      view.removeEventListener('wheel', wheel);
+      room.removeEventListener('pointerdown', down);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
       stop();
     };
   });
@@ -312,6 +361,7 @@
     following = true;
     arrived = null;
     lastTop = 0;
+    lastSize = '';
   });
 
   // The user wants to see a favorite where it was given.
@@ -446,6 +496,9 @@
 
   /** Ctrl+F opens the search, unless a dialog lies above the console. */
   function onWindowKeydown(event: KeyboardEvent) {
+    // These keys move the view up when it has the keyboard.
+    if (['PageUp', 'ArrowUp', 'Home', 'Tab'].includes(event.key)) byHand();
+
     const onlyControl = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
     if (!onlyControl || event.key.toLowerCase() !== 'f' || !searchable) return;
     if (document.querySelector('[aria-modal="true"]') !== null) return;
@@ -854,7 +907,6 @@
             class:searching={search.shown}
             bind:this={scroller}
             onscroll={onScroll}
-            onwheel={stopJumping}
           >
             {#if awaited}
               <ConversationSkeleton {t} />
