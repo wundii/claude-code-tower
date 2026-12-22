@@ -132,6 +132,8 @@ pub fn bridge() -> Builder<tauri::Wry> {
             open_page,
             check_for_update,
             check_plugin_updates,
+            check_claude_update,
+            update_claude_code,
             link_setup,
             set_links,
             load_session_timeline,
@@ -944,6 +946,26 @@ pub fn check_plugin_updates(
     core: State<'_, Core>,
 ) -> Option<tower_core::plugin_updates::PluginCheck> {
     core.plugin_updates()
+}
+
+/// Whether there is a newer Claude Code than the installed one (spec 0041). `None` if that
+/// cannot be found out. Runs beside the start; nothing waits for it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn check_claude_update(
+    core: State<'_, Core>,
+) -> Option<tower_core::claude_update::ClaudeUpdateState> {
+    core.claude_update_state()
+}
+
+/// Lets Claude Code update itself and says how that ended (spec 0041). Takes as long as the
+/// update does; nothing waits for it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn update_claude_code(core: State<'_, Core>) -> tower_core::claude_update::ClaudeUpdateOutcome {
+    core.update_claude_code()
 }
 
 /// Opens an address on the web in the user's browser, and the file of a `file://` address in

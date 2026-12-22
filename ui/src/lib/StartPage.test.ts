@@ -39,8 +39,11 @@ const NEWS: StartNews[] = [
 function show(news: StartNews[]) {
   const onMergeRequests = vi.fn();
   const onUpdate = vi.fn();
-  const shown = render(StartPage, { props: { news, t, onMergeRequests, onUpdate } });
-  return { ...shown, onMergeRequests, onUpdate };
+  const onClaudeUpdate = vi.fn();
+  const shown = render(StartPage, {
+    props: { news, t, onMergeRequests, onUpdate, onClaudeUpdate },
+  });
+  return { ...shown, onMergeRequests, onUpdate, onClaudeUpdate };
 }
 
 describe('StartPage', () => {
@@ -81,5 +84,39 @@ describe('StartPage', () => {
 
     expect(onMergeRequests).toHaveBeenCalledWith('/a');
     expect(onUpdate).toHaveBeenCalledOnce();
+  });
+
+  it('lets Claude Code update itself, and offers to try again after a failure', async () => {
+    const claude = (retry: boolean): StartNews => ({
+      id: 'claude',
+      tone: 'action',
+      title: 'Claude Code',
+      detail: 'alt',
+      action: { kind: 'claudeUpdate', retry },
+    });
+    const { onClaudeUpdate, rerender } = show([claude(false)]);
+
+    await fireEvent.click(screen.getByRole('button', { name: t('start_page.claude.update') }));
+    await rerender({ news: [claude(true)] });
+    await fireEvent.click(screen.getByRole('button', { name: t('start_page.claude.retry') }));
+
+    expect(onClaudeUpdate).toHaveBeenCalledTimes(2);
+  });
+
+  it('holds the button and lets the lamp pulse while a row is busy', () => {
+    const { container } = show([
+      {
+        id: 'claude',
+        tone: 'info',
+        title: 'Läuft',
+        detail: '1 → 2',
+        busy: true,
+        action: { kind: 'claudeUpdate', retry: false },
+      },
+    ]);
+
+    expect(screen.getByRole('button')).toHaveProperty('disabled', true);
+    expect(screen.getByRole('listitem').getAttribute('aria-busy')).toBe('true');
+    expect(container.querySelector('.lamp.busy')).toBeTruthy();
   });
 });

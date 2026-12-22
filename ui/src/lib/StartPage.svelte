@@ -13,11 +13,14 @@
     t,
     onMergeRequests,
     onUpdate,
+    onClaudeUpdate,
   }: {
     news: StartNews[];
     t: Translate;
     onMergeRequests: (path: string) => void;
     onUpdate: () => void;
+    /** The user wants Claude Code to update itself. */
+    onClaudeUpdate: () => void;
   } = $props();
 
   /** How long a button says that its command was copied. */
@@ -33,6 +36,7 @@
   async function act(id: string, action: NewsAction) {
     if (action.kind === 'mergeRequests') onMergeRequests(action.path);
     else if (action.kind === 'update') onUpdate();
+    else if (action.kind === 'claudeUpdate') onClaudeUpdate();
     else {
       await navigator.clipboard.writeText(action.command);
       copied = id;
@@ -45,6 +49,9 @@
   function label(id: string, action: NewsAction): string {
     if (action.kind === 'mergeRequests') return t('start_page.show');
     if (action.kind === 'update') return t('footer.update_news');
+    if (action.kind === 'claudeUpdate') {
+      return action.retry ? t('start_page.claude.retry') : t('start_page.claude.update');
+    }
     return copied === id ? t('console.code.copied') : t('console.code.copy');
   }
 </script>
@@ -58,9 +65,9 @@
   <div class="below">
     {#if news.length > 0}
       <ul>
-        {#each news as { id, tone, title, detail, code, action } (id)}
-          <li>
-            <i class="lamp {tone}"></i>
+        {#each news as { id, tone, title, detail, code, busy, action } (id)}
+          <li aria-busy={busy}>
+            <i class="lamp {tone}" class:busy></i>
             <div class="text">
               <b>{title}</b>
               <span class:code title={detail}>{detail}</span>
@@ -68,6 +75,7 @@
             {#if action}
               <Button
                 tone={copied === id ? 'success' : undefined}
+                disabled={busy}
                 onclick={() => void act(id, action)}
               >
                 {label(id, action)}
@@ -204,5 +212,26 @@
 
   .info {
     color: var(--color-feedback-info);
+  }
+
+  .done {
+    color: var(--color-signal-done);
+  }
+
+  /* It pulses while what the row reports is under way. */
+  .lamp.busy {
+    animation: blink var(--motion-pulse) ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: var(--opacity-disabled);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lamp.busy {
+      animation: none;
+    }
   }
 </style>

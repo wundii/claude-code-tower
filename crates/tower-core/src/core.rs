@@ -258,6 +258,17 @@ impl Core {
         crate::plugin_updates::check(self.file_system.as_ref(), &self.claude_folder)
     }
 
+    /// Whether there is a newer Claude Code than the installed one (spec 0041). `None` if
+    /// that cannot be found out. Asks Claude Code and the npm registry, so it takes a moment.
+    pub fn claude_update_state(&self) -> Option<crate::claude_update::ClaudeUpdateState> {
+        crate::claude_update::check()
+    }
+
+    /// Lets Claude Code update itself (spec 0041, C5 to C7). Takes as long as the update.
+    pub fn update_claude_code(&self) -> crate::claude_update::ClaudeUpdateOutcome {
+        crate::claude_update::update()
+    }
+
     /// What the UI needs before it can draw anything.
     pub fn app_shell(&self) -> AppShell {
         AppShell {

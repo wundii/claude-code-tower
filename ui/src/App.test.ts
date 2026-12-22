@@ -13,6 +13,7 @@ import { createTranslate } from './lib/i18n';
 import { MemoryState } from './lib/memory.svelte';
 import { UpdateState } from './lib/update.svelte';
 import { PluginUpdatesState } from './lib/pluginUpdates.svelte';
+import { ClaudeUpdateState } from './lib/claudeUpdate.svelte';
 import { NewSessionState } from './lib/newSession.svelte';
 import { ProjectsState } from './lib/projects.svelte';
 import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
@@ -98,6 +99,7 @@ async function props(adjust: (bridge: Bridge) => void = () => {}) {
     memory,
     update,
     plugins,
+    claudeUpdate: new ClaudeUpdateState(bridge),
     search,
     globalSearch,
     overview: new ProjectOverviewState(bridge),

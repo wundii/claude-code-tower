@@ -1,9 +1,12 @@
-// What Tower can report right after its start, when every session still rests: plugins with
-// an update, a limit that runs short, merge requests that wait, a newer Tower. The board of
+// What Tower can report right after its start, when every session still rests: a newer
+// Claude Code, plugins with an update, a limit that runs short, merge requests that wait, a
+// newer Tower. The board of
 // the start page flaps through the words, the rows below say what can be done.
 
 import type {
   AccountUsage,
+  ClaudeUpdateOutcome,
+  ClaudeUpdateState,
   Limit,
   Locale,
   MergeRequestBadge,
@@ -18,21 +21,38 @@ import { resetsAt } from './usageTime';
 export const HIGH_PERCENT = 80;
 
 export type NewsAction =
-  { kind: 'copy'; command: string } | { kind: 'mergeRequests'; path: string } | { kind: 'update' };
+  | { kind: 'copy'; command: string }
+  | { kind: 'mergeRequests'; path: string }
+  | { kind: 'update' }
+  /** Lets Claude Code update itself; `retry` after an update that failed. */
+  | { kind: 'claudeUpdate'; retry: boolean };
+
+/** What a row means: what the board can say, or something that went well. */
+export type NewsTone = BoardTone | 'done';
 
 export interface StartNews {
   id: string;
-  tone: BoardTone;
-  /** What the board says, shared by all rows of one kind. */
-  word: string;
+  tone: NewsTone;
+  /** What the board says, shared by all rows of one kind. A row without one is not told there. */
+  word?: string;
   title: string;
   detail: string;
   /** The detail is a command. */
   code?: boolean;
+  /** What the row reports is under way: its lamp pulses, its button waits. */
+  busy?: boolean;
   action?: NewsAction;
 }
 
+/** What is known about a newer Claude Code and its update (spec 0041). */
+export interface ClaudeFacts {
+  found: ClaudeUpdateState | null;
+  running: boolean;
+  outcome: ClaudeUpdateOutcome | null;
+}
+
 export interface StartFacts {
+  claude: ClaudeFacts;
   plugins: PluginCheck | null;
   accounts: AccountUsage[];
   /** The projects with what waits in their merge requests, as far as it is known. */
@@ -48,6 +68,9 @@ export interface StartFacts {
 export function startNews(facts: StartFacts): StartNews[] {
   const { t } = facts;
   const news: StartNews[] = [];
+
+  const claude = claudeNews(facts.claude, t);
+  if (claude !== null) news.push(claude);
 
   const updates = (facts.plugins?.plugins ?? []).flatMap((plugin) =>
     plugin.state.kind === 'available' ? [{ plugin, state: plugin.state }] : [],
@@ -119,10 +142,61 @@ export function startNews(facts: StartFacts): StartNews[] {
   return news;
 }
 
+/**
+ * The row about a newer Claude Code: that there is one, that it is being installed, or how
+ * that ended. `null` if there is none.
+ */
+function claudeNews({ found, running, outcome }: ClaudeFacts, t: Translate): StartNews | null {
+  if (found?.kind !== 'available') return null;
+
+  const { installed, latest } = found;
+  const id = 'claude';
+
+  if (running) {
+    return {
+      id,
+      tone: 'info',
+      word: t('start_page.word.claude_running'),
+      title: t('start_page.claude.running'),
+      detail: `${installed} → ${latest}`,
+      busy: true,
+      action: { kind: 'claudeUpdate', retry: false },
+    };
+  }
+  if (outcome?.kind === 'updated') {
+    return {
+      id,
+      tone: 'done',
+      title: t('start_page.claude.done', { version: outcome.version }),
+      detail: t('start_page.claude.restart'),
+    };
+  }
+  if (outcome?.kind === 'failed') {
+    return {
+      id,
+      tone: 'tight',
+      word: t('start_page.word.claude_failed'),
+      title: t('start_page.claude.failed'),
+      detail: outcome.detail ?? t('start_page.claude.no_reason'),
+      action: { kind: 'claudeUpdate', retry: true },
+    };
+  }
+
+  return {
+    id,
+    tone: 'action',
+    word: t('start_page.word.claude', { version: latest }),
+    title: t('start_page.claude.available', { version: latest }),
+    detail: t('footer.update_own', { version: installed }),
+    action: { kind: 'claudeUpdate', retry: false },
+  };
+}
+
 /** What the board flaps through: each word once, in the order of the rows. */
 export function boardWords(news: StartNews[]): BoardWord[] {
   const words: BoardWord[] = [];
   for (const { word, tone } of news) {
+    if (word === undefined || tone === 'done') continue;
     if (!words.some((one) => one.word === word)) words.push({ word, tone });
   }
   return words;

@@ -121,6 +121,19 @@ plugins = "PLUGINS: {count} NEW"
 limit = "LIMIT {percent} %"
 merge_requests = "MRS WAITING: {count}"
 update = "UPDATE {version}"
+claude = "CLAUDE {version}"
+claude_running = "UPDATE RUNNING"
+claude_failed = "UPDATE FAILED"
+
+[start_page.claude]
+available = "Claude Code {version} available"
+update = "Update"
+running = "Updating Claude Code …"
+done = "Claude Code {version} installed"
+restart = "Running sessions use it after a restart"
+failed = "Updating Claude Code failed"
+no_reason = "Claude Code gave no reason"
+retry = "Try again"
 
 [console.composer]
 stop = "Stop"

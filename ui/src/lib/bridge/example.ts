@@ -26,6 +26,7 @@ import type {
   Stash,
   PluginCheck,
   UpdateState,
+  ClaudeUpdateState,
   StashContent,
   AppShell,
   BackgroundTask,
@@ -608,6 +609,13 @@ export const EXAMPLE_UPDATE: Extract<UpdateState, { kind: 'available' }> = {
   moreNotes: false,
 };
 
+/** A newer Claude Code, as the check finds it, for tests and screenshots. */
+export const EXAMPLE_CLAUDE_UPDATE: Extract<ClaudeUpdateState, { kind: 'available' }> = {
+  kind: 'available',
+  installed: '2.1.354',
+  latest: '2.1.360',
+};
+
 /** The plugins of Claude Code as the check finds them, for tests and screenshots. */
 export const EXAMPLE_PLUGINS: PluginCheck = {
   unreachable: [],
@@ -641,7 +649,13 @@ export const EXAMPLE_PLUGINS: PluginCheck = {
 };
 
 export function createExampleBridge(
-  options: { empty?: boolean; folder?: string; update?: boolean; pluginsChecking?: boolean } = {},
+  options: {
+    empty?: boolean;
+    folder?: string;
+    update?: boolean;
+    claudeUpdate?: boolean;
+    pluginsChecking?: boolean;
+  } = {},
 ): Bridge {
   let projects: Project[] = options.empty ? [] : (exampleProjects as Project[]);
 
@@ -1251,6 +1265,10 @@ export function createExampleBridge(
       options.pluginsChecking
         ? new Promise<never>(() => {})
         : Promise.resolve(options.empty ? null : EXAMPLE_PLUGINS),
+
+    // The example updates nothing: it says at once that the newer one is installed.
+    checkClaudeUpdate: async () => (options.claudeUpdate ? EXAMPLE_CLAUDE_UPDATE : null),
+    updateClaudeCode: async () => ({ kind: 'updated', version: EXAMPLE_CLAUDE_UPDATE.latest }),
 
     loadLinkSetup: async () => linkSetup,
     setLinks: async (settings) => {

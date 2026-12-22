@@ -207,6 +207,16 @@ export const commands = {
 	 *  installed. Runs beside the start; nothing waits for it.
 	 */
 	checkPluginUpdates: (options?: InvokeOptions) => __TAURI_INVOKE<PluginCheck_Serialize | null>("check_plugin_updates", undefined, options),
+	/**
+	 *  Whether there is a newer Claude Code than the installed one (spec 0041). `None` if that
+	 *  cannot be found out. Runs beside the start; nothing waits for it.
+	 */
+	checkClaudeUpdate: (options?: InvokeOptions) => __TAURI_INVOKE<ClaudeUpdateState | null>("check_claude_update", undefined, options),
+	/**
+	 *  Lets Claude Code update itself and says how that ended (spec 0041). Takes as long as the
+	 *  update does; nothing waits for it.
+	 */
+	updateClaudeCode: (options?: InvokeOptions) => __TAURI_INVOKE<ClaudeUpdateOutcome_Serialize>("update_claude_code", undefined, options),
 	/**  The browsers and profiles a link can open in, and what is set. */
 	linkSetup: (options?: InvokeOptions) => __TAURI_INVOKE<LinkSetup_Serialize>("link_setup", undefined, options),
 	/**  Sets the browser and the profiles links open in. */
@@ -701,6 +711,42 @@ export type CheckedOut = {
 	/**  It was made just now, to follow the remote branch that was chosen. */
 	created: boolean,
 };
+
+/**  How an update ended. */
+export type ClaudeUpdateOutcome = ClaudeUpdateOutcome_Serialize | ClaudeUpdateOutcome_Deserialize;
+
+/**  How an update ended. */
+export type ClaudeUpdateOutcome_Deserialize = 
+/**  A newer Claude Code is installed now. */
+{ kind: "updated"; 
+/**  Its version. */
+version: string } | 
+/**  The installed Claude Code is no newer than before. */
+{ kind: "failed"; 
+/**  The last thing Claude Code said about it, if it said anything. */
+detail?: string | null };
+
+/**  How an update ended. */
+export type ClaudeUpdateOutcome_Serialize = 
+/**  A newer Claude Code is installed now. */
+{ kind: "updated"; 
+/**  Its version. */
+version: string } | 
+/**  The installed Claude Code is no newer than before. */
+{ kind: "failed"; 
+/**  The last thing Claude Code said about it, if it said anything. */
+detail: string | null };
+
+/**  What the check found. */
+export type ClaudeUpdateState = 
+/**  The installed Claude Code is the newest one. */
+{ kind: "current" } | 
+/**  There is a newer one. */
+{ kind: "available"; 
+/**  The version on this machine, e.g. `2.1.354`. */
+installed: string; 
+/**  The newest version. */
+latest: string };
 
 /**  Where a name is defined or used. Lines and columns count from 0, columns in UTF-16 units. */
 export type CodePlace = {
@@ -3931,6 +3977,12 @@ export type TextKey = "app.name" |
 "start_page.word.merge_requests" | 
 /**  Takes `{version}`. */
 "start_page.word.update" | "start_page.show" | 
+/**  Takes `{version}`. */
+"start_page.word.claude" | "start_page.word.claude_running" | "start_page.word.claude_failed" | 
+/**  Takes `{version}`. */
+"start_page.claude.available" | "start_page.claude.update" | "start_page.claude.running" | 
+/**  Takes `{version}`. */
+"start_page.claude.done" | "start_page.claude.restart" | "start_page.claude.failed" | "start_page.claude.no_reason" | "start_page.claude.retry" | 
 /**  Takes `{count}`. */
 "console.code.more_lines" | "console.code.show_all" | "console.code.fewer_lines" | 
 /**  Takes `{name}`. */

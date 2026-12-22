@@ -62,6 +62,8 @@ import type {
   FileView,
   UpdateState,
   PluginCheck,
+  ClaudeUpdateOutcome,
+  ClaudeUpdateState,
   FileDiff,
   SessionActivity,
   SessionConflict,
@@ -173,6 +175,8 @@ export type {
   PdfFile,
   UpdateState,
   PluginCheck,
+  ClaudeUpdateOutcome,
+  ClaudeUpdateState,
   TimelineEntry,
   TimelineEvent,
   TimelineKind,
@@ -248,7 +252,12 @@ export type {
   ThemeColors,
 } from './generated/bindings';
 
-export { createExampleBridge, EXAMPLE_PLUGINS, EXAMPLE_UPDATE } from './example';
+export {
+  createExampleBridge,
+  EXAMPLE_CLAUDE_UPDATE,
+  EXAMPLE_PLUGINS,
+  EXAMPLE_UPDATE,
+} from './example';
 
 /** What the title bar does with the window. */
 export type WindowFrame = Pick<
@@ -531,6 +540,13 @@ export interface Bridge {
    * a while: Claude Code refreshes its catalogs first.
    */
   checkPluginUpdates(): Promise<PluginCheck | null>;
+  /**
+   * Whether there is a newer Claude Code than the installed one. `null` if that cannot be
+   * found out.
+   */
+  checkClaudeUpdate(): Promise<ClaudeUpdateState | null>;
+  /** Lets Claude Code update itself and says how that ended. Takes as long as the update. */
+  updateClaudeCode(): Promise<ClaudeUpdateOutcome>;
   /** The browsers and profiles a link can open in, and what is set. */
   loadLinkSetup(): Promise<LinkSetup>;
   /** Sets how links open. Rejects with a `LinkSettingsError`. */
@@ -949,6 +965,8 @@ const tauriBridge: Bridge = {
   openPage: (path) => commands.openPage(path),
   checkForUpdate: () => commands.checkForUpdate(),
   checkPluginUpdates: () => commands.checkPluginUpdates(),
+  checkClaudeUpdate: () => commands.checkClaudeUpdate(),
+  updateClaudeCode: () => commands.updateClaudeCode(),
   loadLinkSetup: () => commands.linkSetup(),
   setLinks: async (settings) => {
     await commands.setLinks(settings);
@@ -1152,13 +1170,14 @@ export function createBridge(): Bridge {
   }
 
   // For screenshots: `?example=empty` starts without projects, `?folder=…` is what the folder
-  // dialog "picks", `?update=available` finds a newer Tower, `?plugins=checking` never ends the
-  // check of the plugins.
+  // dialog "picks", `?update=available` finds a newer Tower, `?claude=available` a newer
+  // Claude Code, `?plugins=checking` never ends the check of the plugins.
   const query = new URLSearchParams(window.location.search);
   return createExampleBridge({
     empty: query.get('example') === 'empty',
     folder: query.get('folder') ?? undefined,
     update: query.get('update') === 'available',
+    claudeUpdate: query.get('claude') === 'available',
     pluginsChecking: query.get('plugins') === 'checking',
   });
 }

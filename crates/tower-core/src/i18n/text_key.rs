@@ -275,6 +275,31 @@ pub enum TextKey {
     StartPageWordUpdate,
     #[serde(rename = "start_page.show")]
     StartPageShow,
+    /// Takes `{version}`.
+    #[serde(rename = "start_page.word.claude")]
+    StartPageWordClaude,
+    #[serde(rename = "start_page.word.claude_running")]
+    StartPageWordClaudeRunning,
+    #[serde(rename = "start_page.word.claude_failed")]
+    StartPageWordClaudeFailed,
+    /// Takes `{version}`.
+    #[serde(rename = "start_page.claude.available")]
+    StartPageClaudeAvailable,
+    #[serde(rename = "start_page.claude.update")]
+    StartPageClaudeUpdate,
+    #[serde(rename = "start_page.claude.running")]
+    StartPageClaudeRunning,
+    /// Takes `{version}`.
+    #[serde(rename = "start_page.claude.done")]
+    StartPageClaudeDone,
+    #[serde(rename = "start_page.claude.restart")]
+    StartPageClaudeRestart,
+    #[serde(rename = "start_page.claude.failed")]
+    StartPageClaudeFailed,
+    #[serde(rename = "start_page.claude.no_reason")]
+    StartPageClaudeNoReason,
+    #[serde(rename = "start_page.claude.retry")]
+    StartPageClaudeRetry,
     /// Takes `{count}`.
     #[serde(rename = "console.code.more_lines")]
     ConsoleCodeMoreLines,
@@ -2475,7 +2500,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1103] = [
+    pub const ALL: [TextKey; 1114] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2594,6 +2619,17 @@ impl TextKey {
         TextKey::StartPageWordMergeRequests,
         TextKey::StartPageWordUpdate,
         TextKey::StartPageShow,
+        TextKey::StartPageWordClaude,
+        TextKey::StartPageWordClaudeRunning,
+        TextKey::StartPageWordClaudeFailed,
+        TextKey::StartPageClaudeAvailable,
+        TextKey::StartPageClaudeUpdate,
+        TextKey::StartPageClaudeRunning,
+        TextKey::StartPageClaudeDone,
+        TextKey::StartPageClaudeRestart,
+        TextKey::StartPageClaudeFailed,
+        TextKey::StartPageClaudeNoReason,
+        TextKey::StartPageClaudeRetry,
         TextKey::ConsoleCodeMoreLines,
         TextKey::ConsoleCodeShowAll,
         TextKey::ConsoleCodeFewerLines,
@@ -3705,6 +3741,17 @@ impl TextKey {
             TextKey::StartPageWordMergeRequests => "start_page.word.merge_requests",
             TextKey::StartPageWordUpdate => "start_page.word.update",
             TextKey::StartPageShow => "start_page.show",
+            TextKey::StartPageWordClaude => "start_page.word.claude",
+            TextKey::StartPageWordClaudeRunning => "start_page.word.claude_running",
+            TextKey::StartPageWordClaudeFailed => "start_page.word.claude_failed",
+            TextKey::StartPageClaudeAvailable => "start_page.claude.available",
+            TextKey::StartPageClaudeUpdate => "start_page.claude.update",
+            TextKey::StartPageClaudeRunning => "start_page.claude.running",
+            TextKey::StartPageClaudeDone => "start_page.claude.done",
+            TextKey::StartPageClaudeRestart => "start_page.claude.restart",
+            TextKey::StartPageClaudeFailed => "start_page.claude.failed",
+            TextKey::StartPageClaudeNoReason => "start_page.claude.no_reason",
+            TextKey::StartPageClaudeRetry => "start_page.claude.retry",
             TextKey::ConsoleCodeMoreLines => "console.code.more_lines",
             TextKey::ConsoleCodeShowAll => "console.code.show_all",
             TextKey::ConsoleCodeFewerLines => "console.code.fewer_lines",

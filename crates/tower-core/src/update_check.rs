@@ -153,7 +153,7 @@ fn note(item: &str) -> ReleaseNote {
 /// Asks GitHub for the newest release and compares it with `own`. `None` if that is not
 /// possible: offline, no program to ask with, an answer that is not understood.
 pub fn check(own: &str) -> Option<UpdateState> {
-    state_of(own, &fetch()?)
+    state_of(own, &fetch(LATEST_RELEASE)?)
 }
 
 /// What GitHub's answer about the newest release means for a Tower of version `own`.
@@ -187,7 +187,7 @@ pub fn state_of(own: &str, answer: &str) -> Option<UpdateState> {
 }
 
 /// The three numbers of a version. What follows them (`-rc.1`) is left out.
-fn numbers(version: &str) -> Option<(u32, u32, u32)> {
+pub(crate) fn numbers(version: &str) -> Option<(u32, u32, u32)> {
     let plain = version.split(['-', '+']).next()?;
     let mut parts = plain.split('.').map(str::parse::<u32>);
     let numbers = (
@@ -199,8 +199,9 @@ fn numbers(version: &str) -> Option<(u32, u32, u32)> {
     parts.next().is_none().then_some(numbers)
 }
 
-/// GitHub's answer, read with a program the system has. `None` if none of them gets one.
-fn fetch() -> Option<String> {
+/// What the `address` answers, read with a program the system has. `None` if none of them
+/// gets an answer.
+pub(crate) fn fetch(address: &str) -> Option<String> {
     let attempts: [(&str, &[&str]); 2] = [
         (
             "curl",
@@ -212,7 +213,7 @@ fn fetch() -> Option<String> {
                 TIME_LIMIT,
                 "--user-agent",
                 "Tower",
-                LATEST_RELEASE,
+                address,
             ],
         ),
         (
@@ -224,7 +225,7 @@ fn fetch() -> Option<String> {
                 TIME_LIMIT,
                 "--tries=1",
                 "--user-agent=Tower",
-                LATEST_RELEASE,
+                address,
             ],
         ),
     ];

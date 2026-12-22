@@ -33,6 +33,7 @@
   import type { FileViewState } from './lib/fileView.svelte';
   import type { MemoryState } from './lib/memory.svelte';
   import type { UpdateState } from './lib/update.svelte';
+  import type { ClaudeUpdateState } from './lib/claudeUpdate.svelte';
   import type { PluginUpdatesState } from './lib/pluginUpdates.svelte';
   import UpdateNotice from './lib/UpdateNotice.svelte';
   import { MOTION_MEDIUM, slideFromRight, slideSideways } from './lib/motion';
@@ -109,6 +110,7 @@
     memory,
     update,
     plugins,
+    claudeUpdate,
     search,
     globalSearch,
     favorites,
@@ -159,6 +161,8 @@
     update: UpdateState;
     /** Whether the plugins of Claude Code are up to date, shown on the start page. */
     plugins: PluginUpdatesState;
+    /** Whether there is a newer Claude Code, and its update, on the start page. */
+    claudeUpdate: ClaudeUpdateState;
     /** The search in the conversation of the shown session. */
     search: SessionSearchState;
     /** The search over all sessions. */
@@ -210,6 +214,8 @@
   }
 
   $effect(() => void plugins.check());
+  // Once, at the start: is there a newer Claude Code?
+  $effect(() => void claudeUpdate.check());
 
   const t = $derived(createTranslate(shell.texts));
 
@@ -223,6 +229,7 @@
   });
   const news = $derived(
     startNews({
+      claude: claudeUpdate,
       plugins: plugins.found,
       accounts: usage.accounts,
       projects: projects.list,
@@ -1039,6 +1046,7 @@
             void openMergeRequests(project);
           }}
           onUpdate={() => (updateShown = true)}
+          onClaudeUpdate={() => void claudeUpdate.update()}
         />
       {/if}
       {#if gitLog.project !== null}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createExampleBridge, EXAMPLE_PLUGINS } from './bridge';
+import { createExampleBridge, EXAMPLE_CLAUDE_UPDATE, EXAMPLE_PLUGINS } from './bridge';
 import { createTranslate } from './i18n';
 import { boardWords, startNews, type StartFacts } from './startNews';
 
@@ -7,6 +7,7 @@ const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
 
 function facts(some: Partial<StartFacts> = {}): StartFacts {
   return {
+    claude: { found: null, running: false, outcome: null },
     plugins: null,
     accounts: [],
     projects: [],
@@ -26,6 +27,7 @@ describe('startNews', () => {
       startNews(
         facts({
           accounts: [{ account: 'main', fiveHour: { usedPercent: 79, resetsAtSeconds: 0 } }],
+          claude: { found: { kind: 'current' }, running: false, outcome: null },
           update: { kind: 'current' },
           projects: [{ path: '/a', name: 'a' }],
           badges: { '/a': { kind: 'gitLab', waiting: 0 } },
@@ -96,8 +98,102 @@ describe('startNews', () => {
     ]);
   });
 
+  it('reports a newer Claude Code first, with a button that updates it', () => {
+    const news = startNews(
+      facts({
+        claude: { found: EXAMPLE_CLAUDE_UPDATE, running: false, outcome: null },
+        plugins: EXAMPLE_PLUGINS,
+      }),
+    );
+
+    expect(news[0]).toEqual({
+      id: 'claude',
+      tone: 'action',
+      word: t('start_page.word.claude', { version: '2.1.360' }),
+      title: t('start_page.claude.available', { version: '2.1.360' }),
+      detail: t('footer.update_own', { version: '2.1.354' }),
+      action: { kind: 'claudeUpdate', retry: false },
+    });
+    expect(news).toHaveLength(2);
+  });
+
+  it('says that Claude Code is being updated, and the button waits', () => {
+    const [row] = startNews(
+      facts({ claude: { found: EXAMPLE_CLAUDE_UPDATE, running: true, outcome: null } }),
+    );
+
+    expect(row).toMatchObject({
+      tone: 'info',
+      word: t('start_page.word.claude_running'),
+      title: t('start_page.claude.running'),
+      detail: '2.1.354 → 2.1.360',
+      busy: true,
+    });
+  });
+
+  it('says that the newer Claude Code is installed, without a button and off the board', () => {
+    const news = startNews(
+      facts({
+        claude: {
+          found: EXAMPLE_CLAUDE_UPDATE,
+          running: false,
+          outcome: { kind: 'updated', version: '2.1.361' },
+        },
+      }),
+    );
+
+    expect(news).toEqual([
+      {
+        id: 'claude',
+        tone: 'done',
+        title: t('start_page.claude.done', { version: '2.1.361' }),
+        detail: t('start_page.claude.restart'),
+      },
+    ]);
+    expect(boardWords(news)).toEqual([]);
+  });
+
+  it('says why an update of Claude Code failed and offers to try again', () => {
+    const failed = (detail: string | null) =>
+      startNews(
+        facts({
+          claude: {
+            found: EXAMPLE_CLAUDE_UPDATE,
+            running: false,
+            outcome: { kind: 'failed', detail },
+          },
+        }),
+      )[0];
+
+    expect(failed('No connection')).toMatchObject({
+      tone: 'tight',
+      word: t('start_page.word.claude_failed'),
+      title: t('start_page.claude.failed'),
+      detail: 'No connection',
+      action: { kind: 'claudeUpdate', retry: true },
+    });
+    expect(failed(null)?.detail).toBe(t('start_page.claude.no_reason'));
+  });
+
+  it('says that a retry is running, not that the update failed', () => {
+    const [row] = startNews(
+      facts({
+        claude: {
+          found: EXAMPLE_CLAUDE_UPDATE,
+          running: true,
+          outcome: { kind: 'failed', detail: null },
+        },
+      }),
+    );
+
+    expect(row?.title).toBe(t('start_page.claude.running'));
+  });
+
   it('keeps every word short enough for the board', () => {
     for (const word of [
+      t('start_page.word.claude', { version: '2.1.360' }),
+      t('start_page.word.claude_running'),
+      t('start_page.word.claude_failed'),
       t('start_page.word.plugins', { count: '12' }),
       t('start_page.word.limit', { percent: '100' }),
       t('start_page.word.merge_requests', { count: '12' }),

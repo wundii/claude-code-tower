@@ -11,6 +11,7 @@ pub mod browser;
 pub mod claude_process;
 pub mod claude_question;
 pub mod claude_stream;
+pub mod claude_update;
 pub mod composer;
 pub mod context_usage;
 pub mod conversation;

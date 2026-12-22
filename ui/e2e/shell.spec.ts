@@ -518,9 +518,10 @@ test('the start page reports what counts right after the start', async ({ page }
   await page.addInitScript(() => {
     Math.random = () => 0;
   });
-  await page.goto('/?update=available');
+  await page.goto('/?update=available&claude=available');
 
   await expect(page.getByRole('heading', { name: 'Wohin soll es gehen?' })).toBeVisible();
+  await expect(page.getByText('Claude Code 2.1.360 verfügbar')).toBeVisible();
   await expect(page.getByText('phoenix-framework 3.6.0 → 3.7.0')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Was ist neu' })).toBeVisible();
   // With everything on it: the other pictures leave out what the board picks by luck.
