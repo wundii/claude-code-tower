@@ -1067,7 +1067,7 @@ export function createExampleBridge(
       forgeLogin(host);
     },
 
-    startFreshSession: async (projectPath, account) =>
+    startFreshSession: async (projectPath, account, model) =>
       onAccount(
         open({
           id: `beispiel-neu-${++newSessions}`,
@@ -1077,7 +1077,7 @@ export function createExampleBridge(
           queued: [],
           queuedImages: [],
           edited: null,
-          details: NO_DETAILS,
+          details: { ...NO_DETAILS, model: model ?? null },
           background: [],
           turnTokens: 0,
           pinned: false,

@@ -13,6 +13,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Plugins in den Einstellungen nennen oben, was ein Update hat, mit einem Knopf, der den Befehl kopiert; darunter stehen alle Plugins als ruhige Liste
 - feat: Nennt eine Antwort eine Markdown-Datei, die es gibt, öffnet ein Klick auf ihren Namen sie im Datei-Betrachter
 - feat: Die Rubriken der Einstellungen stehen in alphabetischer Reihenfolge
+- fix: Eine neue Session zeigt unter dem Eingabefeld sofort das im Dialog gewählte Modell, statt bis zur ersten Antwort nur „Modell“
 
 ## [0.19.0] - 2026-12-22
 

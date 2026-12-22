@@ -330,9 +330,10 @@ impl Sessions {
                 let mut live = Live::restored(stored);
                 // Its model and context stand at the end of its transcript.
                 if live.has_transcript {
-                    live.session.details = transcripts
+                    let said = transcripts
                         .for_account(&live.account)
                         .details(&live.folder, &live.session.id);
+                    live.session.details.update(&said);
                 }
                 live
             })
@@ -425,22 +426,15 @@ impl Sessions {
     pub fn start_fresh_on(&self, account: &str, project: &Path, model: Option<&str>) -> Session {
         let id = (self.shared.new_id)();
 
-        let session = self.open(
+        self.open(
             account,
             project,
             id,
             None,
             Conversation::in_folder(project),
             false,
-        );
-        if let Some(model) = model {
-            let mut all = self.shared.lock();
-            if let Some(live) = find(&mut all, &session.id) {
-                live.model = Some(model.to_string());
-            }
-            self.shared.persist(&all);
-        }
-        session
+            model,
+        )
     }
 
     /// Opens an earlier session of the account `main` with its conversation so far. No
@@ -480,9 +474,11 @@ impl Sessions {
             Some(title.to_string()),
             conversation,
             true,
+            None,
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn open(
         &self,
         account: &str,
@@ -491,6 +487,7 @@ impl Sessions {
         title: Option<String>,
         conversation: Conversation,
         has_transcript: bool,
+        model: Option<&str>,
     ) -> Session {
         let details = if has_transcript {
             self.shared
@@ -498,7 +495,11 @@ impl Sessions {
                 .for_account(account)
                 .details(project, &id)
         } else {
-            SessionDetails::default()
+            // Until Claude Code names its model, the session shows the chosen one.
+            SessionDetails {
+                model: model.map(str::to_string),
+                ..SessionDetails::default()
+            }
         };
         let session = Session {
             id,
@@ -536,7 +537,7 @@ impl Sessions {
             tasks: Vec::new(),
             refused_modes: Vec::new(),
             worktree_bases: HashMap::new(),
-            model: None,
+            model: model.map(str::to_string),
         });
         self.shared.persist(&all);
         drop(all);
@@ -1982,7 +1983,10 @@ impl Live {
                 queued: Vec::new(),
                 queued_images: Vec::new(),
                 edited: None,
-                details: SessionDetails::default(),
+                details: SessionDetails {
+                    model: stored.model.clone(),
+                    ..SessionDetails::default()
+                },
                 background: Vec::new(),
                 turn_tokens: 0,
                 pinned: stored.pinned,
@@ -3922,6 +3926,20 @@ mod tests {
         setup.sessions.send(&session.id, "Hello").unwrap();
 
         assert_eq!(setup.claude.launches()[0].model.as_deref(), Some("opus"));
+    }
+
+    #[test]
+    fn a_fresh_session_shows_the_chosen_model_before_it_answers_also_after_a_restart() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let claude = Arc::new(FakeClaude::new());
+        let before = started_with(&files, &claude);
+
+        let session = before.start_fresh_on(MAIN_ACCOUNT, Path::new("/work/tower"), Some("opus"));
+
+        assert_eq!(session.details.model.as_deref(), Some("opus"));
+        drop(before);
+        let after = started_with(&files, &claude);
+        assert_eq!(after.list()[0].details.model.as_deref(), Some("opus"));
     }
 
     #[test]
