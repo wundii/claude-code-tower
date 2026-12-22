@@ -1022,7 +1022,7 @@ test('after /clear Tower asks for the name of the session', async ({ page }) => 
   await expect(page.getByText('Neuer Anlauf').first()).toBeVisible();
 });
 
-test('the settings switch PHP on, which loads PHPantom, and offer Rust', async ({ page }) => {
+test('the settings set PHP up, and Rust, whose cargo is missing', async ({ page }) => {
   await page.goto('/');
   // The window stands before a key is pressed.
   await expect(page.getByRole('heading', { name: 'Wohin soll es gehen?' })).toBeVisible();
@@ -1032,7 +1032,7 @@ test('the settings switch PHP on, which loads PHPantom, and offer Rust', async (
     .getByRole('button', { name: 'Code' })
     .click();
 
-  await page.getByRole('switch', { name: 'PHP verstehen' }).click();
-  await expect(page.getByText('Version 1.1.0')).toBeVisible();
+  await page.getByRole('button', { name: 'Installieren: PHP verstehen' }).click();
+  await expect(page.getByRole('switch', { name: 'PHP verstehen' })).toBeChecked();
   await expect(page).toHaveScreenshot('settings-code.png');
 });

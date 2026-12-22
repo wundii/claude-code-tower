@@ -124,8 +124,9 @@ const SETTINGS: { id: SettingId; rubric: Rubric; texts: TextKey[]; words: string
   {
     id: 'languageServers',
     rubric: 'code',
-    texts: ['code.php.title', 'code.php.hint'],
-    words: 'phpantom lsp language server sprachserver syntax highlighting farben definition',
+    texts: ['code.php.title', 'code.php.hint', 'code.rust.title', 'code.rust.hint'],
+    words:
+      'phpantom rust-analyzer cargo rustup lsp language server sprachserver syntax highlighting farben definition',
   },
   {
     id: 'plugins',

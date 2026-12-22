@@ -4464,26 +4464,32 @@ export type TextKey = "app.name" |
 "sessions.new.model.used_up" | 
 /**  Takes `number`. */
 "mr.link.open" | "sessions.cleared.title" | "sessions.cleared.keep" | "sessions.cleared.skip" | "settings.rubric.code" | "settings.rubric.plugins" | "code.php.title" | "code.php.hint" | 
-/**  Takes `percent`. */
-"code.loading" | "code.checking" | 
+/**  Takes `name`. */
+"code.loading" | 
+/**  Takes `name`. */
+"code.checking" | 
 /**  Takes `version`. */
 "code.installed" | 
-/**  Takes `size`. */
-"code.not_installed" | "code.remove" | 
 /**  Takes `name`. */
-"code.remove_label" | "code.failed.damaged" | "code.failed.no_loader" | "code.failed.busy" | 
-/**  Takes `reason`. */
-"code.failed.other" | "code.jump.choose" | "code.jump.places" | "code.jump.back" | "code.jump.forward" | "code.not_running" | "code.rust.title" | "code.rust.hint" | 
+"code.remove_label" | "code.failed.damaged" | "code.failed.no_loader" | "code.failed.busy" | "code.jump.choose" | "code.jump.places" | "code.jump.back" | "code.jump.forward" | 
+/**  Takes `name`. */
+"code.not_running" | "code.ready" | "code.off" | "code.none" | 
+/**  Takes `size`. */
+"code.size" | 
+/**  Takes `name`, `program`. */
+"code.size_with_program" | "code.setup" | 
+/**  Takes `program`. */
+"code.finish" | "code.retry" | "code.restart" | 
+/**  Takes `name`. */
+"code.menu" | 
+/**  Takes `step`, `steps`. */
+"code.step" | "code.goes_on" | "code.setup_failed" | "code.show_message" | "code.not_running_hint" | "code.missing.size" | "code.rust.title" | "code.rust.hint" | 
 /**  Takes `program`. */
 "code.missing.program" | 
 /**  Takes `program`. */
-"code.missing.install" | "code.missing.install_hint" | 
-/**  Takes `program`, `percent`. */
 "code.missing.loading" | 
 /**  Takes `program`. */
-"code.missing.installing" | 
-/**  Takes `program`, `reason`. */
-"code.missing.failed" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.copy_failed" | "diagram.copy_source" | "diagram.source_copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey";
+"code.missing.installing" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.copy_failed" | "diagram.copy_source" | "diagram.source_copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {

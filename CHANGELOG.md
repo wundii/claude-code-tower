@@ -14,6 +14,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Nennt eine Antwort eine Markdown-Datei, die es gibt, öffnet ein Klick auf ihren Namen sie im Datei-Betrachter
 - feat: Die Rubriken der Einstellungen stehen in alphabetischer Reihenfolge
 - fix: Eine neue Session zeigt unter dem Eingabefeld sofort das im Dialog gewählte Modell, statt bis zur ersten Antwort nur „Modell“
+- feat: „PHP verstehen“ und „Rust verstehen“ zeigen in den Einstellungen mit einer Lampe, was ist, und bieten nur an, was gerade geht: „Installieren“ holt alles Fehlende in einem Zug, auch cargo, und den Schalter gibt es erst, wenn alles da ist
 
 ## [0.19.0] - 2026-12-22
 

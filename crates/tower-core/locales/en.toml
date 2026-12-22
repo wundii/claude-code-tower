@@ -1368,22 +1368,34 @@ skip = "Later"
 
 [code.php]
 title = "Understand PHP"
-hint = "Colours and Ctrl+click to the definition, with PHPantom"
+hint = "Colours and Ctrl+click to the definition"
 
 [code]
-loading = "Downloading … {percent} %"
-checking = "Checking …"
+loading = "Downloading {name} …"
+checking = "Checking {name} …"
 installed = "Version {version}"
-not_installed = "Downloads {size} MB when switched on"
-remove = "Remove"
 remove_label = "Remove {name}"
-not_running = "Not running, Tower starts it again when a file is opened"
+not_running = "{name} is not running"
+ready = "Ready"
+off = "Switched off"
+none = "Not installed"
+size = "Downloads {size} MB once"
+size_with_program = "Downloads {name} and {program}, takes about 700 MB on the disk"
+setup = "Install"
+finish = "Install {program}"
+retry = "Try again"
+restart = "Restart"
+menu = "More about {name}"
+step = "Step {step} of {steps}. Goes on when you close the settings"
+goes_on = "Goes on when you close the settings"
+setup_failed = "Installing did not work"
+show_message = "Show message"
+not_running_hint = "No colours and no Ctrl+click until then"
 
 [code.failed]
 damaged = "The program did not arrive as Tower knows it. It has been deleted again."
 no_loader = "Tower needs curl to download."
 busy = "A program is being downloaded already."
-other = "Downloading failed: {reason}"
 
 [code.jump]
 choose = "Choose a place"
@@ -1393,15 +1405,13 @@ forward = "Forward to the next place (Alt+→)"
 
 [code.rust]
 title = "Understand Rust"
-hint = "Colours and Ctrl+click to the definition, with rust-analyzer. Runs no code of the project"
+hint = "Colours and Ctrl+click to the definition"
 
 [code.missing]
-program = "Does not run until {program} is on this computer"
-install = "Install {program}"
-install_hint = "Downloads about 130 MB with rustup into ~/.cargo, changes no shell files"
-loading = "Downloading {program} … {percent} %"
-installing = "Setting up {program} … this takes a few minutes"
-failed = "{program} could not be installed: {reason}"
+program = "Rust with {program} is not on this computer yet"
+size = "Downloads about 130 MB, takes about 700 MB on the disk"
+loading = "Downloading Rust with {program} …"
+installing = "Installing Rust with {program} … this takes a few minutes"
 
 [file.search]
 label = "Search in the file"

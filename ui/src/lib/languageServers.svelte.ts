@@ -1,22 +1,35 @@
-// The language servers in the settings (spec 0035, E1 to E5): which are on, which programs are
-// on the disk, and loading one, which goes on while the settings are closed.
+// The language servers in the settings (spec 0035, E1 to E5; spec 0036, R2 and R6): in what
+// state each is, and setting one up, which goes on while the settings are closed.
 
 import type { Bridge, InstallError, LanguageServerKind, LanguageServerState } from './bridge';
 
+/** What setting one up is at: which of its programs, the how manieth of how many. */
+export interface Setup {
+  kind: LanguageServerKind;
+  /** The language server itself, or the program it needs, e.g. cargo. */
+  part: 'server' | 'program';
+  step: number;
+  steps: number;
+}
+
+/**
+ * The one state a language server is in. Only `ready` and `off` can be switched: in all
+ * others it could not run.
+ */
+export type ServerStage =
+  'none' | 'missing' | 'settingUp' | 'failed' | 'notRunning' | 'ready' | 'off';
+
 export class LanguageServersState {
   list = $state<LanguageServerState[]>([]);
-  /** The one whose program is being loaded. */
-  loading = $state<LanguageServerKind | null>(null);
-  /** How far it is loaded, in percent. At 100 it is checked. */
+  /** The one that is being set up. */
+  setup = $state<Setup | null>(null);
+  /** How far the program is loaded, in percent. At 100 it is checked or installed. */
   percent = $state(0);
-  /** Why the last switch did not work, by language server. */
+  /** Why the last change did not work, by language server. */
   failed = $state<{ kind: LanguageServerKind; error: InstallError } | null>(null);
-  /** The one whose missing program is being installed (spec 0036, R6); shares `percent`. */
-  installing = $state<LanguageServerKind | null>(null);
-  /** Why installing the missing program did not work. */
-  installFailed = $state<{ kind: LanguageServerKind; error: InstallError } | null>(null);
 
   readonly #bridge: Bridge;
+  #givenUp = false;
 
   constructor(bridge: Bridge) {
     this.#bridge = bridge;
@@ -27,56 +40,77 @@ export class LanguageServersState {
     this.list = await this.#bridge.languageServers();
   }
 
-  /** Switches one on, loading its program if needed, or off. */
-  async toggle(kind: LanguageServerKind): Promise<void> {
-    const server = this.list.find((one) => one.kind === kind);
-    if (!server || this.#busy()) return;
+  stageOf(server: LanguageServerState): ServerStage {
+    if (this.setup?.kind === server.kind) return 'settingUp';
+    if (!server.installed || server.missing != null) {
+      if (this.failed?.kind === server.kind) return 'failed';
+      return server.installed ? 'missing' : 'none';
+    }
+    if (!server.enabled) return 'off';
+    return server.problem == null ? 'ready' : 'notRunning';
+  }
+
+  /** Gets everything one still lacks, its own program and what that needs, and switches it on. */
+  async setUp(kind: LanguageServerKind): Promise<void> {
+    const server = this.#find(kind);
+    if (!server || this.setup) return;
+    const loads = !server.installed;
+    const steps = (loads ? 1 : 0) + (server.missing == null ? 0 : 1);
     this.failed = null;
-    if (server.enabled) {
-      await this.#run(kind, () => this.#bridge.disableLanguageServer(kind));
-      return;
-    }
-
-    this.loading = kind;
+    this.#givenUp = false;
     this.percent = 0;
+    this.setup = { kind, part: loads ? 'server' : 'program', step: 1, steps };
     try {
-      await this.#run(kind, () => this.#bridge.enableLanguageServer(kind));
+      await this.#run(kind, async () => {
+        const list = await this.#bridge.enableLanguageServer(kind);
+        if (server.missing == null || this.#givenUp) return list;
+
+        this.list = list;
+        this.percent = 0;
+        this.setup = { kind, part: 'program', step: steps, steps };
+        return this.#bridge.installMissingProgram(kind);
+      });
     } finally {
-      this.loading = null;
+      this.setup = null;
     }
   }
 
-  /** Installs the program a language server needs, e.g. cargo. */
-  async installMissing(kind: LanguageServerKind): Promise<void> {
-    if (this.#busy()) return;
-    this.installFailed = null;
-    this.installing = kind;
-    this.percent = 0;
-    try {
-      this.list = await this.#bridge.installMissingProgram(kind);
-    } catch (error) {
-      const failure = error as InstallError;
-      if (failure.kind !== 'cancelled') this.installFailed = { kind, error: failure };
-      this.list = await this.#bridge.languageServers();
-    } finally {
-      this.installing = null;
-    }
+  /** Switches one on or off that has everything it needs. */
+  async toggle(kind: LanguageServerKind): Promise<void> {
+    const server = this.#find(kind);
+    if (!server || this.setup || !server.installed || server.missing != null) return;
+    await this.#run(kind, () =>
+      server.enabled
+        ? this.#bridge.disableLanguageServer(kind)
+        : this.#bridge.enableLanguageServer(kind),
+    );
   }
 
-  #busy(): boolean {
-    return this.loading !== null || this.installing !== null;
+  /** Forgets that one broke off, so that it starts anew at the next file. */
+  async restart(kind: LanguageServerKind): Promise<void> {
+    if (this.setup) return;
+    await this.#run(kind, async () => {
+      await this.#bridge.disableLanguageServer(kind);
+      return this.#bridge.enableLanguageServer(kind);
+    });
   }
 
   async cancel(): Promise<void> {
+    this.#givenUp = true;
     await this.#bridge.cancelLanguageServer();
   }
 
   async remove(kind: LanguageServerKind): Promise<void> {
-    this.failed = null;
+    if (this.setup) return;
     await this.#run(kind, () => this.#bridge.removeLanguageServer(kind));
   }
 
+  #find(kind: LanguageServerKind): LanguageServerState | undefined {
+    return this.list.find((one) => one.kind === kind);
+  }
+
   async #run(kind: LanguageServerKind, change: () => Promise<LanguageServerState[]>) {
+    this.failed = null;
     try {
       this.list = await change();
     } catch (error) {

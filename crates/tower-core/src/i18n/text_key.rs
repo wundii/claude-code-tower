@@ -2423,19 +2423,15 @@ pub enum TextKey {
     CodePhpTitle,
     #[serde(rename = "code.php.hint")]
     CodePhpHint,
-    /// Takes `percent`.
+    /// Takes `name`.
     #[serde(rename = "code.loading")]
     CodeLoading,
+    /// Takes `name`.
     #[serde(rename = "code.checking")]
     CodeChecking,
     /// Takes `version`.
     #[serde(rename = "code.installed")]
     CodeInstalled,
-    /// Takes `size`.
-    #[serde(rename = "code.not_installed")]
-    CodeNotInstalled,
-    #[serde(rename = "code.remove")]
-    CodeRemove,
     /// Takes `name`.
     #[serde(rename = "code.remove_label")]
     CodeRemoveLabel,
@@ -2445,9 +2441,6 @@ pub enum TextKey {
     CodeFailedNoLoader,
     #[serde(rename = "code.failed.busy")]
     CodeFailedBusy,
-    /// Takes `reason`.
-    #[serde(rename = "code.failed.other")]
-    CodeFailedOther,
     #[serde(rename = "code.jump.choose")]
     CodeJumpChoose,
     #[serde(rename = "code.jump.places")]
@@ -2456,8 +2449,46 @@ pub enum TextKey {
     CodeJumpBack,
     #[serde(rename = "code.jump.forward")]
     CodeJumpForward,
+    /// Takes `name`.
     #[serde(rename = "code.not_running")]
     CodeNotRunning,
+    #[serde(rename = "code.ready")]
+    CodeReady,
+    #[serde(rename = "code.off")]
+    CodeOff,
+    #[serde(rename = "code.none")]
+    CodeNone,
+    /// Takes `size`.
+    #[serde(rename = "code.size")]
+    CodeSize,
+    /// Takes `name`, `program`.
+    #[serde(rename = "code.size_with_program")]
+    CodeSizeWithProgram,
+    #[serde(rename = "code.setup")]
+    CodeSetup,
+    /// Takes `program`.
+    #[serde(rename = "code.finish")]
+    CodeFinish,
+    #[serde(rename = "code.retry")]
+    CodeRetry,
+    #[serde(rename = "code.restart")]
+    CodeRestart,
+    /// Takes `name`.
+    #[serde(rename = "code.menu")]
+    CodeMenu,
+    /// Takes `step`, `steps`.
+    #[serde(rename = "code.step")]
+    CodeStep,
+    #[serde(rename = "code.goes_on")]
+    CodeGoesOn,
+    #[serde(rename = "code.setup_failed")]
+    CodeSetupFailed,
+    #[serde(rename = "code.show_message")]
+    CodeShowMessage,
+    #[serde(rename = "code.not_running_hint")]
+    CodeNotRunningHint,
+    #[serde(rename = "code.missing.size")]
+    CodeMissingSize,
     #[serde(rename = "code.rust.title")]
     CodeRustTitle,
     #[serde(rename = "code.rust.hint")]
@@ -2466,19 +2497,11 @@ pub enum TextKey {
     #[serde(rename = "code.missing.program")]
     CodeMissingProgram,
     /// Takes `program`.
-    #[serde(rename = "code.missing.install")]
-    CodeMissingInstall,
-    #[serde(rename = "code.missing.install_hint")]
-    CodeMissingInstallHint,
-    /// Takes `program`, `percent`.
     #[serde(rename = "code.missing.loading")]
     CodeMissingLoading,
     /// Takes `program`.
     #[serde(rename = "code.missing.installing")]
     CodeMissingInstalling,
-    /// Takes `program`, `reason`.
-    #[serde(rename = "code.missing.failed")]
-    CodeMissingFailed,
     #[serde(rename = "file.search.label")]
     FileSearchLabel,
     #[serde(rename = "file.search.field")]
@@ -2553,7 +2576,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1138] = [
+    pub const ALL: [TextKey; 1148] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3637,26 +3660,36 @@ impl TextKey {
         TextKey::CodeLoading,
         TextKey::CodeChecking,
         TextKey::CodeInstalled,
-        TextKey::CodeNotInstalled,
-        TextKey::CodeRemove,
         TextKey::CodeRemoveLabel,
         TextKey::CodeFailedDamaged,
         TextKey::CodeFailedNoLoader,
         TextKey::CodeFailedBusy,
-        TextKey::CodeFailedOther,
         TextKey::CodeJumpChoose,
         TextKey::CodeJumpPlaces,
         TextKey::CodeJumpBack,
         TextKey::CodeJumpForward,
         TextKey::CodeNotRunning,
+        TextKey::CodeReady,
+        TextKey::CodeOff,
+        TextKey::CodeNone,
+        TextKey::CodeSize,
+        TextKey::CodeSizeWithProgram,
+        TextKey::CodeSetup,
+        TextKey::CodeFinish,
+        TextKey::CodeRetry,
+        TextKey::CodeRestart,
+        TextKey::CodeMenu,
+        TextKey::CodeStep,
+        TextKey::CodeGoesOn,
+        TextKey::CodeSetupFailed,
+        TextKey::CodeShowMessage,
+        TextKey::CodeNotRunningHint,
+        TextKey::CodeMissingSize,
         TextKey::CodeRustTitle,
         TextKey::CodeRustHint,
         TextKey::CodeMissingProgram,
-        TextKey::CodeMissingInstall,
-        TextKey::CodeMissingInstallHint,
         TextKey::CodeMissingLoading,
         TextKey::CodeMissingInstalling,
-        TextKey::CodeMissingFailed,
         TextKey::FileSearchLabel,
         TextKey::FileSearchField,
         TextKey::ConsoleCodeCode,
@@ -4783,26 +4816,36 @@ impl TextKey {
             TextKey::CodeLoading => "code.loading",
             TextKey::CodeChecking => "code.checking",
             TextKey::CodeInstalled => "code.installed",
-            TextKey::CodeNotInstalled => "code.not_installed",
-            TextKey::CodeRemove => "code.remove",
             TextKey::CodeRemoveLabel => "code.remove_label",
             TextKey::CodeFailedDamaged => "code.failed.damaged",
             TextKey::CodeFailedNoLoader => "code.failed.no_loader",
             TextKey::CodeFailedBusy => "code.failed.busy",
-            TextKey::CodeFailedOther => "code.failed.other",
             TextKey::CodeJumpChoose => "code.jump.choose",
             TextKey::CodeJumpPlaces => "code.jump.places",
             TextKey::CodeJumpBack => "code.jump.back",
             TextKey::CodeJumpForward => "code.jump.forward",
             TextKey::CodeNotRunning => "code.not_running",
+            TextKey::CodeReady => "code.ready",
+            TextKey::CodeOff => "code.off",
+            TextKey::CodeNone => "code.none",
+            TextKey::CodeSize => "code.size",
+            TextKey::CodeSizeWithProgram => "code.size_with_program",
+            TextKey::CodeSetup => "code.setup",
+            TextKey::CodeFinish => "code.finish",
+            TextKey::CodeRetry => "code.retry",
+            TextKey::CodeRestart => "code.restart",
+            TextKey::CodeMenu => "code.menu",
+            TextKey::CodeStep => "code.step",
+            TextKey::CodeGoesOn => "code.goes_on",
+            TextKey::CodeSetupFailed => "code.setup_failed",
+            TextKey::CodeShowMessage => "code.show_message",
+            TextKey::CodeNotRunningHint => "code.not_running_hint",
+            TextKey::CodeMissingSize => "code.missing.size",
             TextKey::CodeRustTitle => "code.rust.title",
             TextKey::CodeRustHint => "code.rust.hint",
             TextKey::CodeMissingProgram => "code.missing.program",
-            TextKey::CodeMissingInstall => "code.missing.install",
-            TextKey::CodeMissingInstallHint => "code.missing.install_hint",
             TextKey::CodeMissingLoading => "code.missing.loading",
             TextKey::CodeMissingInstalling => "code.missing.installing",
-            TextKey::CodeMissingFailed => "code.missing.failed",
             TextKey::FileSearchLabel => "file.search.label",
             TextKey::FileSearchField => "file.search.field",
             TextKey::ConsoleCodeCode => "console.code.code",

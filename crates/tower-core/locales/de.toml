@@ -1369,22 +1369,34 @@ skip = "Später"
 
 [code.php]
 title = "PHP verstehen"
-hint = "Farben und Strg+Klick zur Definition, mit PHPantom"
+hint = "Farben und Strg+Klick zur Definition"
 
 [code]
-loading = "Wird geladen … {percent} %"
-checking = "Wird geprüft …"
+loading = "{name} wird geladen …"
+checking = "{name} wird geprüft …"
 installed = "Version {version}"
-not_installed = "Lädt beim Einschalten {size} MB"
-remove = "Entfernen"
 remove_label = "{name} entfernen"
-not_running = "Läuft nicht, Tower startet es beim nächsten Öffnen einer Datei neu"
+not_running = "{name} läuft nicht"
+ready = "Bereit"
+off = "Ausgeschaltet"
+none = "Nicht installiert"
+size = "Lädt einmalig {size} MB"
+size_with_program = "Lädt {name} und {program}, belegt danach rund 700 MB"
+setup = "Installieren"
+finish = "{program} installieren"
+retry = "Nochmal versuchen"
+restart = "Neu starten"
+menu = "Mehr zu {name}"
+step = "Schritt {step} von {steps}. Läuft weiter, wenn du die Einstellungen schließt"
+goes_on = "Läuft weiter, wenn du die Einstellungen schließt"
+setup_failed = "Installieren hat nicht geklappt"
+show_message = "Meldung zeigen"
+not_running_hint = "Farben und Strg+Klick fehlen so lange"
 
 [code.failed]
 damaged = "Das Programm kam nicht so an, wie Tower es kennt. Es ist wieder gelöscht."
 no_loader = "Zum Herunterladen braucht Tower curl."
 busy = "Es wird schon ein Programm geladen."
-other = "Herunterladen ging nicht: {reason}"
 
 [code.jump]
 choose = "Stelle wählen"
@@ -1394,15 +1406,13 @@ forward = "Zur nächsten Stelle (Alt+→)"
 
 [code.rust]
 title = "Rust verstehen"
-hint = "Farben und Strg+Klick zur Definition, mit rust-analyzer. Führt keinen Code des Projekts aus"
+hint = "Farben und Strg+Klick zur Definition"
 
 [code.missing]
-program = "Läuft erst, wenn {program} auf diesem Rechner ist"
-install = "{program} installieren"
-install_hint = "Lädt rund 130 MB mit rustup nach ~/.cargo, ändert keine Dateien der Shell"
-loading = "{program} wird geladen … {percent} %"
-installing = "{program} wird eingerichtet … das dauert ein paar Minuten"
-failed = "{program} ließ sich nicht installieren: {reason}"
+program = "Rust mit {program} fehlt noch auf diesem Rechner"
+size = "Lädt rund 130 MB, belegt danach rund 700 MB"
+loading = "Rust mit {program} wird geladen …"
+installing = "Rust mit {program} wird installiert … das dauert ein paar Minuten"
 
 [file.search]
 label = "Suche in der Datei"

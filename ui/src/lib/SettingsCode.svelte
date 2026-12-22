@@ -1,12 +1,12 @@
 <script lang="ts">
-  // Language servers (spec 0035, E1 to E5): a switch for each, which loads its program the
-  // first time, with progress, "Abbrechen", its version and "Entfernen". One that needs a
-  // program the computer lacks says that it does not run and offers to install it (spec 0036,
-  // R2, R6).
+  // Language servers (spec 0035, E1 to E5; spec 0036, R2 and R6): for each a lamp and a
+  // sentence that say in what state it is, and beside them the one thing to do now. The switch
+  // is there only when it has something to switch: until then "Installieren" gets all it lacks.
   import Button from './Button.svelte';
-  import type { InstallError, LanguageServerKind, TextKey } from './bridge';
+  import type { InstallError, LanguageServerKind, LanguageServerState, TextKey } from './bridge';
   import type { Translate } from './i18n';
-  import type { LanguageServersState } from './languageServers.svelte';
+  import type { LanguageServersState, ServerStage } from './languageServers.svelte';
+  import PopupMenu, { type MenuItem } from './PopupMenu.svelte';
   import SettingRow from './SettingRow.svelte';
   import type { SettingId } from './settingsIndex';
   import Switch from './Switch.svelte';
@@ -31,8 +31,65 @@
     php: 'code.php.hint',
     rust: 'code.rust.hint',
   };
+  /** The buttons that lead on from a state. */
+  const ACTIONS: Partial<Record<ServerStage, TextKey>> = {
+    none: 'code.setup',
+    missing: 'code.finish',
+    failed: 'code.retry',
+    notRunning: 'code.restart',
+  };
 
-  function problem(error: InstallError): string {
+  function sentence(server: LanguageServerState, stage: ServerStage): string {
+    const program = server.missing ?? '';
+    switch (stage) {
+      case 'none':
+        return t('code.none');
+      case 'missing':
+        return t('code.missing.program', { program });
+      case 'failed':
+        return t('code.setup_failed');
+      case 'notRunning':
+        return t('code.not_running', { name: server.name });
+      case 'ready':
+        return t('code.ready');
+      case 'off':
+        return t('code.off');
+      case 'settingUp':
+        if (servers.setup?.part === 'program') {
+          return t(servers.percent < 100 ? 'code.missing.loading' : 'code.missing.installing', {
+            program,
+          });
+        }
+        return t(servers.percent < 100 ? 'code.loading' : 'code.checking', { name: server.name });
+    }
+  }
+
+  /** What more there is to say, in small print below the sentence. */
+  function note(server: LanguageServerState, stage: ServerStage): string | null {
+    const { name, missing: program } = server;
+    const size = String(server.megabytes);
+    switch (stage) {
+      case 'none':
+        return program == null
+          ? t('code.size', { size })
+          : t('code.size_with_program', { name, program });
+      case 'missing':
+        return t('code.missing.size');
+      case 'notRunning':
+        return t('code.not_running_hint');
+      case 'settingUp': {
+        const { step, steps } = servers.setup!;
+        return steps > 1
+          ? t('code.step', { step: String(step), steps: String(steps) })
+          : t('code.goes_on');
+      }
+      default:
+        return null;
+    }
+  }
+
+  /** Why it did not work, unless a program said so itself: its words stand in a message. */
+  function reason(error: InstallError): string | null {
     switch (error.kind) {
       case 'damaged':
         return t('code.failed.damaged');
@@ -40,138 +97,181 @@
         return t('code.failed.no_loader');
       case 'busy':
         return t('code.failed.busy');
-      case 'failed':
-        return t('code.failed.other', { reason: error.reason });
       default:
-        return '';
+        return null;
     }
+  }
+
+  function act(kind: LanguageServerKind, stage: ServerStage) {
+    void (stage === 'notRunning' ? servers.restart(kind) : servers.setUp(kind));
+  }
+
+  function menuOf(server: LanguageServerState): MenuItem[] {
+    return [
+      { label: t('code.installed', { version: server.version }), disabled: true, run: () => {} },
+      {
+        label: t('code.remove_label', { name: server.name }),
+        separated: true,
+        danger: true,
+        disabled: servers.setup !== null,
+        run: () => void servers.remove(server.kind),
+      },
+    ];
   }
 </script>
 
+{#snippet message(text: string)}
+  <details>
+    <summary>{t('code.show_message')}</summary>
+    <pre>{text}</pre>
+  </details>
+{/snippet}
+
 {#if shows('languageServers')}
   {#each servers.list as server (server.kind)}
-    {@const loading = servers.loading === server.kind}
-    {@const failed = servers.failed?.kind === server.kind ? servers.failed.error : null}
-    <SettingRow title={t(TITLES[server.kind])} hint={t(HINTS[server.kind])} {query}>
+    {@const title = t(TITLES[server.kind])}
+    {@const stage = servers.stageOf(server)}
+    {@const more = note(server, stage)}
+    {@const error = servers.failed?.kind === server.kind ? servers.failed.error : null}
+    {@const action = ACTIONS[stage]}
+    <SettingRow {title} hint={t(HINTS[server.kind])} {query}>
       {#snippet below()}
-        <p class="program" role={loading ? 'status' : undefined}>
-          {#if loading}
-            <span>
-              {servers.percent < 100
-                ? t('code.loading', { percent: String(servers.percent) })
-                : t('code.checking')}
-            </span>
-            <Button class="aside" variant="link" onclick={() => void servers.cancel()}>
-              {t('dialog.cancel')}
-            </Button>
-          {:else if server.installed}
-            <span>{t('code.installed', { version: server.version })}</span>
-            <Button
-              class="aside"
-              variant="link"
-              aria-label={t('code.remove_label', { name: server.name })}
-              onclick={() => void servers.remove(server.kind)}
-            >
-              {t('code.remove')}
-            </Button>
-          {:else}
-            <span>{t('code.not_installed', { size: String(server.megabytes) })}</span>
-          {/if}
-        </p>
-        {#if loading}
-          <progress max="100" value={servers.percent} aria-label={server.name}></progress>
-        {/if}
-        {#if server.missing}
-          {@const program = server.missing}
-          {@const installing = servers.installing === server.kind}
-          {@const installFailed =
-            servers.installFailed?.kind === server.kind ? servers.installFailed.error : null}
-          <p class="missing">{t('code.missing.program', { program })}</p>
-          {#if installing}
-            <p class="program" role="status">
-              <span>
-                {servers.percent < 100
-                  ? t('code.missing.loading', { program, percent: String(servers.percent) })
-                  : t('code.missing.installing', { program })}
-              </span>
-              <Button class="aside" variant="link" onclick={() => void servers.cancel()}>
-                {t('dialog.cancel')}
-              </Button>
-            </p>
-            <progress
-              max="100"
-              value={servers.percent < 100 ? servers.percent : undefined}
-              aria-label={program}
-            ></progress>
-          {:else}
-            <p class="install">
-              <Button
-                disabled={servers.loading !== null || servers.installing !== null}
-                onclick={() => void servers.installMissing(server.kind)}
-              >
-                {t('code.missing.install', { program })}
-              </Button>
-              <span>{t('code.missing.install_hint')}</span>
-            </p>
-          {/if}
-          {#if installFailed}
-            <p class="failed" role="alert">
-              {installFailed.kind === 'failed'
-                ? t('code.missing.failed', { program, reason: installFailed.reason })
-                : problem(installFailed)}
-            </p>
-          {/if}
-        {/if}
-        {#if failed}
-          <p class="failed" role="alert">{problem(failed)}</p>
-        {/if}
-        {#if server.enabled && server.problem !== null}
-          <details class="failed">
-            <summary>{t('code.not_running')}</summary>
-            <pre>{server.problem}</pre>
-          </details>
-        {/if}
+        <div class="state" class:wide={stage === 'settingUp'}>
+          <p class="sentence {stage}" role={stage === 'settingUp' ? 'status' : undefined}>
+            <i class="lamp"></i>{sentence(server, stage)}
+          </p>
+          <div class="more">
+            {#if stage === 'settingUp'}
+              <progress
+                max="100"
+                value={servers.percent < 100 ? servers.percent : undefined}
+                aria-label={title}
+              ></progress>
+            {/if}
+            {#if more}<p>{more}</p>{/if}
+            {#if error}
+              {@const why = reason(error)}
+              {#if why}<p role="alert">{why}</p>{/if}
+              {#if error.kind === 'failed'}{@render message(error.reason)}{/if}
+            {/if}
+            {#if stage === 'notRunning' && server.problem}{@render message(server.problem)}{/if}
+          </div>
+        </div>
       {/snippet}
-      <Switch
-        label={t(TITLES[server.kind])}
-        on={server.enabled || loading}
-        onToggle={() => void servers.toggle(server.kind)}
-      />
+      {#if server.installed && stage !== 'settingUp'}
+        <PopupMenu label={t('code.menu', { name: server.name })} items={menuOf(server)} />
+      {/if}
+      {#if stage === 'settingUp'}
+        <Button onclick={() => void servers.cancel()}>{t('dialog.cancel')}</Button>
+      {:else if action}
+        <Button
+          aria-label="{t(action, { program: server.missing ?? '' })}: {title}"
+          disabled={servers.setup !== null}
+          onclick={() => act(server.kind, stage)}
+        >
+          {t(action, { program: server.missing ?? '' })}
+        </Button>
+      {:else}
+        <Switch
+          label={title}
+          on={server.enabled}
+          onToggle={() => void servers.toggle(server.kind)}
+        />
+      {/if}
     </SettingRow>
   {/each}
 {/if}
 
 <style>
-  .program {
-    margin: var(--space-6) 0 0;
+  .state {
+    margin-top: var(--space-8);
     font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
   }
 
-  .missing {
-    margin: var(--space-6) 0 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-feedback-error);
+  /* The bar keeps its length while the sentence above it changes. */
+  .wide {
+    width: 420px;
+    max-width: 100%;
   }
 
-  .install {
+  .state p {
+    margin: 0;
+  }
+
+  .sentence {
     display: flex;
     gap: var(--space-8);
     align-items: center;
-    margin: var(--space-6) 0 0;
-    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
     color: var(--color-text-muted);
   }
 
-  .program :global(.aside) {
-    margin-left: var(--space-8);
+  .lamp {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: currentcolor;
+    border-radius: var(--radius-full);
+  }
+
+  .ready,
+  .missing,
+  .settingUp,
+  .failed,
+  .notRunning {
+    .lamp {
+      box-shadow: var(--glow-sm) currentcolor;
+    }
+  }
+
+  .ready {
+    color: var(--color-signal-done);
+  }
+
+  .missing {
+    color: var(--color-signal-your-turn);
+  }
+
+  .settingUp {
+    color: var(--color-signal-working);
+  }
+
+  .failed,
+  .notRunning {
+    color: var(--color-feedback-error);
+  }
+
+  .settingUp .lamp {
+    animation: blink var(--motion-pulse) ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    50% {
+      opacity: var(--opacity-disabled);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .settingUp .lamp {
+      animation: none;
+    }
+  }
+
+  /* In line with the sentence, behind the lamp. */
+  .more {
+    padding-left: var(--space-16);
+    color: var(--color-text-muted);
+  }
+
+  .more > :global(*) {
+    margin-top: var(--space-4);
   }
 
   progress {
     display: block;
     width: 100%;
     height: 4px;
-    margin-top: var(--space-6);
+    margin: var(--space-6) 0;
     overflow: hidden;
     appearance: none;
     background: var(--color-surface-raised);
@@ -187,10 +287,8 @@
     background: var(--color-brand-primary);
   }
 
-  .failed {
-    margin: var(--space-6) 0 0;
-    font-size: var(--font-size-sm);
-    color: var(--color-feedback-error);
+  summary {
+    cursor: pointer;
   }
 
   pre {
@@ -198,7 +296,6 @@
     margin: var(--space-6) 0 0;
     overflow: auto;
     font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
     white-space: pre-wrap;
   }
 </style>
