@@ -10,7 +10,9 @@ use crate::file_view;
 use crate::git_base;
 use crate::git_changes::{self, DiscardError, FileDiff, GitState, GitStatus};
 use crate::session::SessionPlace;
-use crate::session_files::{self, SessionActivity, SessionConflict, SessionFiles, SessionTouches};
+use crate::session_files::{
+    self, RecentSession, SessionActivity, SessionConflict, SessionFiles, SessionTouches,
+};
 
 impl Core {
     /// The files a session read, created, changed or deleted, the one touched last first,
@@ -142,6 +144,29 @@ impl Core {
                 changed_files: touches_of(place).changed_files(),
             })
             .collect()
+    }
+
+    /// Where every open session was left, the one active last first. Those in which nothing
+    /// was said yet come at the end, in the order of the list of sessions.
+    pub fn recent_sessions(&self) -> Vec<RecentSession> {
+        let mut recent: Vec<RecentSession> = self
+            .sessions
+            .places()
+            .iter()
+            .map(|place| RecentSession {
+                session_id: place.session_id.clone(),
+                account: place.account.clone(),
+                last_active_seconds: place
+                    .transcripts
+                    .last_active(&place.folder, &place.session_id),
+                last_prompt: place
+                    .transcripts
+                    .last_prompt(&place.folder, &place.session_id),
+            })
+            .collect();
+        recent.sort_by_key(|session| std::cmp::Reverse(session.last_active_seconds));
+
+        recent
     }
 
     /// The open sessions that wrote to files another open session in the same folder wrote
@@ -581,6 +606,32 @@ mod tests {
         assert_eq!(activity[0].changed_files, 2);
         assert!(activity[0].last_active_seconds.is_some());
         assert_eq!(setup.core.session_activity(Path::new("/elsewhere")), []);
+    }
+
+    #[test]
+    fn tells_where_the_sessions_were_left_the_latest_first() {
+        let setup = setup(git_with_status(&[]));
+        let at =
+            |seconds| std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(seconds);
+        let [unused, older, newer] =
+            [(); 3].map(|()| setup.core.start_fresh_session(Path::new(FOLDER)).id);
+        for (id, prompt, seconds) in [(&older, "erst", 1_000), (&newer, "dann", 2_000)] {
+            setup.files.add_file_modified(
+                format!("/home/me/.claude/projects/-work-tower/{id}.jsonl"),
+                &json!({"type": "last-prompt", "lastPrompt": prompt}).to_string(),
+                at(seconds),
+            );
+        }
+
+        let recent = setup.core.recent_sessions();
+
+        let ids: Vec<&String> = recent.iter().map(|session| &session.session_id).collect();
+        assert_eq!(ids, [&newer, &older, &unused]);
+        assert_eq!(recent[0].last_prompt.as_deref(), Some("dann"));
+        assert_eq!(recent[0].last_active_seconds, Some(2_000));
+        assert_eq!(recent[0].account, "main");
+        assert_eq!(recent[2].last_prompt, None);
+        assert_eq!(recent[2].last_active_seconds, None);
     }
 
     #[test]

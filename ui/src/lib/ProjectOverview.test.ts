@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import ProjectOverview from './ProjectOverview.svelte';
 import { createExampleBridge } from './bridge';
-import type { Bridge, Project, RemoteDistance } from './bridge';
+import type { Bridge, Project, RecentSession, RemoteDistance } from './bridge';
 import { FileConflictsState } from './fileConflicts.svelte';
 import { createTranslate } from './i18n';
 import { ProjectOverviewState } from './projectOverview.svelte';
@@ -11,7 +11,7 @@ import { SessionsState } from './sessions.svelte';
 async function show(
   name: string,
   bridge: Bridge = createExampleBridge(),
-  more: { distance?: RemoteDistance } = {},
+  more: { distance?: RemoteDistance; recent?: RecentSession[]; now?: Date } = {},
 ) {
   const shell = await bridge.loadAppShell();
   const t = createTranslate(shell.texts);
@@ -49,6 +49,8 @@ async function show(
       requests: await bridge.mergeRequestMarks(project.path),
       forge: (await bridge.mergeRequestBadge(project.path)) !== null,
       distance: more.distance,
+      recent: more.recent,
+      now: more.now ?? new Date(),
       locale: shell.locale,
       t,
       ...on,
@@ -58,6 +60,21 @@ async function show(
   return { t, project, on, locale: shell.locale };
 }
 
+/** The row of the board that holds this name. */
+function rowOf(title: string): HTMLElement {
+  return screen.getByRole('button', { name: title }).closest('li') as HTMLElement;
+}
+
+/** The names on the board, from the top. */
+function names(): (string | undefined)[] {
+  return [...document.querySelectorAll('.name')].map((name) => name.textContent?.trim());
+}
+
+/** What the status of a row says. */
+function statusOf(row: HTMLElement): string | null | undefined {
+  return row.querySelector('.gate .spoken')?.textContent;
+}
+
 describe('ProjectOverview', () => {
   it('names the project with its branch and its folder', async () => {
     const { t } = await show('fb-dashboard');
@@ -65,7 +82,7 @@ describe('ProjectOverview', () => {
     const overview = screen.getByRole('region', {
       name: t('projects.overview.label', { name: 'fb-dashboard' }),
     });
-    expect(within(overview).getByRole('heading', { level: 2 }).textContent).toBe('fb-dashboard');
+    expect(within(overview).getByRole('heading', { level: 2, name: 'fb-dashboard' })).toBeTruthy();
     expect(within(overview).getByText('feature/usage')).toBeTruthy();
     expect(within(overview).getByText('/home/beispiel/Projekte/fb-dashboard')).toBeTruthy();
   });
@@ -118,38 +135,39 @@ describe('ProjectOverview', () => {
     expect(on.onMergeRequests).toHaveBeenCalledOnce();
   });
 
-  it('lists first what waits for the user, in the order of the side bar', async () => {
-    const { t } = await show('fb-dashboard');
+  it('puts on top what needs the user, then what is ready, each with its status', async () => {
+    const { t, on } = await show('fb-dashboard');
 
-    const notes = [...document.querySelectorAll('.note')];
-    expect(notes.map((note) => note.querySelector('.name')?.textContent?.trim())).toEqual([
+    expect(names().slice(0, 2)).toEqual([
       'Aktualisiere die Abhängigkeiten',
       'Richte das Linting ein',
     ]);
-    expect(notes[0]?.classList.contains('needsYou')).toBe(true);
-    expect(notes[0]?.textContent).toContain(t('projects.overview.answer_wanted'));
-    expect(screen.getByText(t('projects.overview.waiting')).textContent).toContain('2');
+    const row = rowOf('Aktualisiere die Abhängigkeiten');
+    expect(statusOf(row)).toBe(t('start_page.status.needs_you'));
+    expect(row.textContent).toContain(t('projects.overview.answer_wanted'));
+    await fireEvent.click(within(row).getByText(t('console.question.submit')));
+    expect(on.onOpenSession).toHaveBeenCalledOnce();
   });
 
-  it('puts a muted session under those at rest, with its mark and without its colour', async () => {
+  it('puts a muted session below the others, with its mark and without a colour', async () => {
     const { t } = await show('fb-dashboard');
 
-    const row = screen.getByText('Räum die Abhängigkeiten auf').closest('button') as HTMLElement;
-    expect(row.closest('.note')).toBeNull();
-    expect(row.closest('li')?.classList.contains('muted')).toBe(true);
+    const row = rowOf('Räum die Abhängigkeiten auf');
+    expect(names().at(-1)).toBe('Räum die Abhängigkeiten auf');
+    expect(row.querySelector('.gate .cell')?.classList.contains('resting')).toBe(true);
     expect(within(row).getByLabelText(t('sessions.mute.mark'))).toBeTruthy();
   });
 
   it('lists the sessions at work with what they have been doing, and marks a pinned one', async () => {
     const { t } = await show('claude-code-tower');
 
-    const row = screen.getByText('Schreib Tests für die Projektliste').closest('button')!;
-    expect(row.closest('li')?.classList.contains('working')).toBe(true);
+    const row = rowOf('Schreib Tests für die Projektliste');
+    expect(statusOf(row)).toBe(t('start_page.status.working'));
     expect(within(row).getByLabelText(t('sessions.pin.mark'))).toBeTruthy();
     expect(row.textContent).toContain(t('projects.overview.changed_files', { count: '2' }));
   });
 
-  it('shows what Claude Code suggests and sends it from the note', async () => {
+  it('shows what Claude Code suggests and sends it from the row', async () => {
     const { t, on } = await show('claude-code-tower');
 
     expect(
@@ -163,32 +181,78 @@ describe('ProjectOverview', () => {
   it('lists a merge request that waits for the user and opens its review', async () => {
     const { t, on } = await show('claude-code-tower');
 
-    const note = document.querySelector('.note.request') as HTMLElement;
-    expect(note.textContent).toContain('!482');
-    expect(within(note).getByText(t('mr.review.to_review'))).toBeTruthy();
-    await fireEvent.click(within(note).getByText(t('projects.overview.review')));
+    const row = document.querySelector('.request') as HTMLElement;
+    expect(row.textContent).toContain('!482');
+    expect(statusOf(row)).toBe(t('mr.review.to_review'));
+    await fireEvent.click(within(row).getByText(t('projects.overview.review')));
 
     expect(on.onOpenReview).toHaveBeenCalledWith(482);
   });
 
-  it('says that nothing waits when no session and no merge request does', async () => {
+  it('folds the sessions at rest away when there are many', async () => {
     const bridge = createExampleBridge();
-    const sessions = (await bridge.listSessions()).map((session) => ({
-      ...session,
+    const [first] = (await bridge.listSessions()).filter((one) => one.id === 'beispiel-1');
+    if (!first) throw new Error('no example session');
+    const sessions = ['A', 'B', 'C', 'D', 'E'].map((title) => ({
+      ...first,
+      id: title,
+      title,
+      muted: false,
+      suggestion: null,
       state: 'resting' as const,
     }));
-    const { t } = await show('fb-dashboard', { ...bridge, listSessions: async () => sessions });
+    const { t } = await show('claude-code-tower', {
+      ...bridge,
+      listSessions: async () => sessions,
+    });
+    const shown = () => names().filter((name) => name?.length === 1);
 
-    expect(screen.getByText(t('projects.overview.nothing_waits'))).toBeTruthy();
-    expect(screen.getByText(t('projects.overview.waiting')).textContent).toContain('0');
+    expect(shown()).toEqual(['A', 'B', 'C']);
+    const more = screen.getByRole('button', {
+      name: t('projects.overview.more_resting', { count: '2' }),
+    });
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    await fireEvent.click(more);
+
+    expect(shown()).toEqual(['A', 'B', 'C', 'D', 'E']);
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('says at a session at rest what the user wrote last', async () => {
+    const recent = [
+      { sessionId: 'beispiel-1', lastActiveSeconds: null, lastPrompt: 'mach weiter', account: 'x' },
+    ];
+    const bridge = createExampleBridge();
+    const sessions = (await bridge.listSessions()).map((one) => ({
+      ...one,
+      suggestion: null,
+      state: 'resting' as const,
+    }));
+    const { t } = await show(
+      'claude-code-tower',
+      { ...bridge, listSessions: async () => sessions },
+      { recent: recent as RecentSession[] },
+    );
+
+    expect(screen.getByText(t('start_page.you', { text: 'mach weiter' }))).toBeTruthy();
+  });
+
+  it('sets a long name of a project like the wordmark instead of on flaps', async () => {
+    const bridge = createExampleBridge();
+    const long = 'ein-projekt-mit-einem-sehr-langen-namen';
+    const projects = (await bridge.listProjects()).map((one) => ({ ...one, name: long }));
+    await show(long, { ...bridge, listProjects: async () => projects });
+
+    const heading = screen.getByRole('heading', { level: 2, name: long });
+    expect(heading.querySelector('.flaps')).toBeNull();
   });
 
   it('tells when a session at rest was last active', async () => {
     await show('claude-code-tower');
 
-    const row = screen.getByText('Grundgerüst für Tauri und Svelte').closest('button')!;
+    const row = rowOf('Grundgerüst für Tauri und Svelte');
 
-    expect(row.querySelector('time')?.getAttribute('title')).toMatch(/Zuletzt aktiv .*2026/);
+    expect(row.querySelector('.when')?.getAttribute('title')).toMatch(/Zuletzt aktiv .*2026/);
   });
 
   it('shows the model, how full the context is and the cost of a session', async () => {
@@ -214,24 +278,25 @@ describe('ProjectOverview', () => {
       listSessions: async () => withFigures,
     });
 
-    const row = screen.getByText('Welche Befehle hat das Makefile?').closest('button')!;
+    const row = rowOf('Welche Befehle hat das Makefile?');
     expect(row.textContent).toContain('Fable 5.2');
-    const context = within(row).getByText(t('console.details.context', { percent: '82' }));
-    expect(context.classList.contains('high')).toBe(true);
+    const context = within(row).getByTitle(t('console.details.context', { percent: '82' }));
+    expect(context.closest('.high')).toBeTruthy();
     const cost = new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(1.84);
     // The amount holds a no-break space, so it is compared as it stands.
     expect(row.querySelector('.cost')?.textContent).toBe(cost);
   });
 
-  it('opens the session whose name or row is clicked', async () => {
-    const { on } = await show('fb-dashboard');
+  it('opens the session that is clicked, once, and turns its status to boarding', async () => {
+    const { t, on } = await show('fb-dashboard');
 
     await fireEvent.click(screen.getByText('Richte das Linting ein'));
-
     await fireEvent.click(screen.getByText('Räum die Abhängigkeiten auf'));
 
-    expect(on.onOpenSession).toHaveBeenCalledWith(expect.objectContaining({ id: 'beispiel-5' }));
-    expect(on.onOpenSession).toHaveBeenCalledTimes(2);
+    expect(on.onOpenSession).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: 'beispiel-5' }),
+    );
+    expect(statusOf(rowOf('Richte das Linting ein'))).toBe(t('console.fresh.boarding'));
   });
 
   it('says that a project has no session yet', async () => {
@@ -303,6 +368,7 @@ describe('ProjectOverview', () => {
         project,
         sessions: [],
         overview,
+        now: new Date(),
         conflicts: new FileConflictsState(bridge),
         locale: shell.locale,
         t,

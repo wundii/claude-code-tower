@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /** Has Claude read the example's PDF in the conversation. */
 async function readPdf(page: Page) {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('textbox', { name: /Nachricht/ }).fill('Prüf die Rechnung');
   await page.keyboard.press('Enter');
   await expect(page.getByText(/2 Seiten · A4/)).toBeVisible();

@@ -39,6 +39,7 @@ import { ProjectsState } from './lib/projects.svelte';
 import { CollapsedProjectsState } from './lib/collapsedProjects.svelte';
 import { TextSizeState } from './lib/textSize.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
+import { RecentSessionsState } from './lib/recentSessions.svelte';
 import { ProjectSearchState } from './lib/projectSearch.svelte';
 import { SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionSourcesState, type SourceNews } from './lib/sessionSources.svelte';
@@ -250,6 +251,7 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
   });
   const conflicts = new FileConflictsState(bridge);
   const overview = new ProjectOverviewState(bridge);
+  const recentSessions = new RecentSessionsState(bridge);
   // Which projects of the side bar are collapsed is the UI's own to keep.
   const collapsedProjects = new CollapsedProjectsState(kept);
   // After a fetch, pull or push the log, the branch in the title bar and what differs in the
@@ -297,6 +299,8 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
     kept,
     usage,
   );
+  // The settings set the model new sessions start with; the dialog is made after them.
+  settings.parts.newSession = newSession;
 
   return mount(App, {
     target,
@@ -334,6 +338,7 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
       globalSearch,
       favorites,
       overview,
+      recentSessions,
       collapsedProjects,
       textSize,
       windowFrame: bridge,

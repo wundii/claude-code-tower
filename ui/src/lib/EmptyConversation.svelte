@@ -1,24 +1,32 @@
 <script lang="ts">
-  // What stands behind a conversation nobody has written in yet (spec 0003, LD2): a small
-  // departure board like the ones at an airport, and under it something worth knowing. With
-  // the first message the flight departs: the status flaps over and the board lifts off. It
-  // is decoration: out of the way of the mouse, moved by transform and opacity.
+  // What stands behind a conversation nobody has written in yet (spec 0003, LD2): a boarding
+  // pass with what the session starts with, and under it something worth knowing. With the
+  // first message the flight departs: the status flaps over and the stub is torn off. It is
+  // decoration: out of the way of the mouse, moved by transform and opacity.
+  import type { ComponentProps } from 'svelte';
   import type { TransitionConfig } from 'svelte/transition';
+  import BoardingPass from './BoardingPass.svelte';
   import ColourSheets from './ColourSheets.svelte';
-  import DepartureBoard from './DepartureBoard.svelte';
   import FunFact from './FunFact.svelte';
   import type { Translate } from './i18n';
   import { MOTION_SLOW } from './motion';
   import { SHEET_GAP, SHEETS } from './start.svelte';
 
-  let { t }: { t: Translate } = $props();
+  let {
+    t,
+    pass,
+  }: {
+    t: Translate;
+    /** What the boarding pass of the session says. */
+    pass: Omit<ComponentProps<typeof BoardingPass>, 't'>;
+  } = $props();
 
-  /** How long the status has to flap over to "departed" before the sheets come. */
-  const DEPARTED_FOR = 450;
+  /** How long the status and the stub have before the sheets come. */
+  const DEPARTED_FOR = 550;
 
   /**
    * The first message is there: the status flaps over to "departed", then the sheets of the
-   * start sweep through the conversation. The board goes behind the first one, and behind the
+   * start sweep through the conversation. The pass goes behind the first one, and behind the
    * last one stands the conversation.
    */
   function depart(node: HTMLElement): TransitionConfig {
@@ -33,7 +41,7 @@
 <div class="empty" out:depart>
   <div class="ground"></div>
   <div class="stage">
-    <DepartureBoard {t} departs />
+    <BoardingPass {t} {...pass} />
     <FunFact {t} />
   </div>
   <ColourSheets />
@@ -46,6 +54,7 @@
     position: absolute;
     inset: 0;
     overflow: hidden;
+    container-type: inline-size;
     pointer-events: none;
     user-select: none;
     opacity: 0;
@@ -75,10 +84,11 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-16);
+    gap: var(--space-24);
+    padding: 0 var(--space-24);
   }
 
-  /* Board and ground go the moment the first sheet covers the conversation: halfway. */
+  /* Pass and ground go the moment the first sheet covers the conversation: halfway. */
   .empty:global(.sweeps) .ground,
   .empty:global(.sweeps) .stage {
     opacity: 0;

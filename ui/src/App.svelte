@@ -61,6 +61,8 @@
   import { KEEPS_NOTHING, type Kept } from './lib/kept';
   import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
   import { tick, untrack } from 'svelte';
+  import { departures } from './lib/departures';
+  import type { RecentSessionsState } from './lib/recentSessions.svelte';
   import { startNews } from './lib/startNews';
   import StartPage from './lib/StartPage.svelte';
   import type { SessionState } from './lib/bridge';
@@ -121,6 +123,7 @@
     globalSearch,
     favorites,
     overview,
+    recentSessions,
     collapsedProjects,
     textSize,
     windowFrame,
@@ -181,6 +184,8 @@
     favorites: FavoritesState;
     /** What the overview of a project shows besides its sessions. */
     overview: ProjectOverviewState;
+    /** Where the open sessions were left. */
+    recentSessions: RecentSessionsState;
     /** Which projects of the side bar are collapsed. */
     collapsedProjects: CollapsedProjectsState;
     textSize: TextSizeState;
@@ -246,6 +251,35 @@
       badges: mergeRequests?.badges ?? {},
       update: update.found,
       own: shell.version,
+      locale: shell.locale,
+      t,
+    }),
+  );
+
+  // Where the sessions were left, for the board of the start page and the boarding pass of a
+  // new session. Read again when a session comes or goes, and when the start page shows.
+  $effect(() => {
+    void sessions.list.map((session) => session.id).join();
+    void (sessions.selected === null);
+    untrack(() => void recentSessions.load());
+  });
+  /** The clock of the boards. It only runs while the start page or an overview is shown. */
+  let now = $state(new Date());
+  $effect(() => {
+    if (sessions.selected) return;
+    now = new Date();
+    const ticking = setInterval(() => {
+      // Only a new minute is something to show.
+      if (new Date().getMinutes() !== now.getMinutes()) now = new Date();
+    }, 1000);
+    return () => clearInterval(ticking);
+  });
+  const flights = $derived(
+    departures({
+      recent: recentSessions.list,
+      sessions: sessions.list,
+      projects: projects.list,
+      now,
       locale: shell.locale,
       t,
     }),
@@ -924,9 +958,10 @@
       />
     {/if}
 
-    <main class:empty={!sessions.selected && !overviewProject}>
+    <main>
       {#if sessions.selected}
         {@const session = sessions.selected}
+        {@const project = projects.list.find((one) => one.path === session.projectPath)}
         <div class="session">
           <div class="place">
             {#if session.id === renamingId}
@@ -1007,6 +1042,12 @@
               aside={views.view !== 'conversation'}
               {dictation}
               bashChanges={bashChanges.on}
+              pass={{
+                project: project?.name ?? '',
+                branch: project?.branch,
+                account: recentSessions.accountOf(session.id),
+                number: sessions.list.length,
+              }}
               onOpenFile={(path, place, pdfFile, options) =>
                 void (pdfFile !== undefined
                   ? file.openWithFile(path, session.projectPath, pdfFile)
@@ -1096,40 +1137,43 @@
         </div>
       {:else if overviewProject}
         {@const project = overviewProject}
-        <div class="overview">
-          <ProjectOverview
-            {project}
-            sessions={sessions.ofProject(project.path)}
-            {overview}
-            {conflicts}
-            requests={mergeRequests?.marks[project.path] ?? []}
-            forge={mergeRequests?.badges[project.path] != null}
-            distance={gitRemote.distance[project.path]}
-            remoteBusy={gitRemote.running[project.path] !== undefined}
-            locale={shell.locale}
-            {t}
-            onOpenSession={(session) => void sessions.select(session.id)}
-            onSendSuggestion={(session) =>
-              void sessions.sendTo(session.id, session.suggestion ?? '')}
-            onOpenReview={(number) =>
-              void openMergeRequests(project).then(() => mergeRequests?.openReview(number))}
-            onMergeRequests={() => void openMergeRequests(project)}
-            onPull={() => void gitRemote.pull(project.path, project.branch ?? '', true)}
-            onPush={() => void gitRemote.preparePush(project.path, project.branch ?? '')}
-            onFetch={() => void gitRemote.fetch(project.path)}
-            onOpenFolder={() => void projects.openFolder(project.path)}
-            onOpenTerminal={() => void projects.openTerminal(project.path)}
-            onResume={(session) => void sessions.open({ kind: 'resume', project, session })}
-            onNewSession={() => newSession.open(project)}
-            onTimeline={() => void timeline.openProject(project)}
-            onStashes={() => void stashes.open(project)}
-            onGitLog={() => void openGitLog(project)}
-          />
-        </div>
+        <ProjectOverview
+          {project}
+          sessions={sessions.ofProject(project.path)}
+          {overview}
+          recent={recentSessions.list}
+          {now}
+          {conflicts}
+          requests={mergeRequests?.marks[project.path] ?? []}
+          forge={mergeRequests?.badges[project.path] != null}
+          distance={gitRemote.distance[project.path]}
+          remoteBusy={gitRemote.running[project.path] !== undefined}
+          locale={shell.locale}
+          {t}
+          onOpenSession={(session) => void sessions.select(session.id)}
+          onSendSuggestion={(session) => void sessions.sendTo(session.id, session.suggestion ?? '')}
+          onOpenReview={(number) =>
+            void openMergeRequests(project).then(() => mergeRequests?.openReview(number))}
+          onMergeRequests={() => void openMergeRequests(project)}
+          onPull={() => void gitRemote.pull(project.path, project.branch ?? '', true)}
+          onPush={() => void gitRemote.preparePush(project.path, project.branch ?? '')}
+          onFetch={() => void gitRemote.fetch(project.path)}
+          onOpenFolder={() => void projects.openFolder(project.path)}
+          onOpenTerminal={() => void projects.openTerminal(project.path)}
+          onResume={(session) => void sessions.open({ kind: 'resume', project, session })}
+          onNewSession={() => newSession.open(project)}
+          onTimeline={() => void timeline.openProject(project)}
+          onStashes={() => void stashes.open(project)}
+          onGitLog={() => void openGitLog(project)}
+        />
       {:else}
         <StartPage
+          {flights}
           {news}
+          {now}
+          locale={shell.locale}
           {t}
+          onOpen={(id) => void sessions.select(id)}
           onMergeRequests={(path) => {
             const project = projects.list.find((one) => one.path === path);
             if (!project) return;
@@ -1708,16 +1752,6 @@
   }
 
   /* The overview of a project scrolls on its own, like the conversation. */
-  .overview {
-    height: 100%;
-    overflow-y: auto;
-  }
-
-  main.empty {
-    display: grid;
-    place-items: center;
-  }
-
   footer {
     flex: none;
     display: flex;

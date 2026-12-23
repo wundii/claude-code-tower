@@ -3,10 +3,11 @@
   // (spec 0001, K1 to K9).
   import Button from './Button.svelte';
   import ConversationSkeleton from './ConversationSkeleton.svelte';
+  import type BoardingPass from './BoardingPass.svelte';
   import EmptyConversation from './EmptyConversation.svelte';
   import CompactedNotice from './CompactedNotice.svelte';
   import LoginNotice from './LoginNotice.svelte';
-  import { onDestroy, tick, untrack, type Snippet } from 'svelte';
+  import { onDestroy, tick, untrack, type ComponentProps, type Snippet } from 'svelte';
   import AnswerCopy from './AnswerCopy.svelte';
   import SentPastes from './SentPastes.svelte';
   import { commitTime } from './gitTime';
@@ -86,6 +87,7 @@
     dictation,
     favorites,
     bashChanges = true,
+    pass,
     onOpenFile = () => {},
     over,
     covered = false,
@@ -106,6 +108,8 @@
     dictation?: DictationState;
     /** What a Bash command changed stands below its line. */
     bashChanges?: boolean;
+    /** What the boarding pass of a new session says besides its details. */
+    pass?: Omit<ComponentProps<typeof BoardingPass>, 't' | 'details'>;
     /** Shows a file of the session in the viewer. */
     /** `pdfFile` picks one of the files that lie in a PDF. */
     onOpenFile?: (
@@ -966,7 +970,7 @@
             <!-- A block of its own: the board leaves with a transition when the first message
                comes, and that plays only if its own block goes. -->
             {#if sessions.conversation.length === 0 && !sessions.loadingConversation}
-              <EmptyConversation {t} />
+              <EmptyConversation {t} pass={{ project: '', ...pass, details: session?.details }} />
             {/if}
             {#each sessions.conversation as entry, index (key(entry, index))}
               {#if entry.kind === 'user'}

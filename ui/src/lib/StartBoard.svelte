@@ -1,14 +1,15 @@
 <script lang="ts">
-  // What the window shows while Tower starts: a departure board like the one behind an empty
-  // conversation, large. Each row is something Tower reads and flaps over to "ready" when it
-  // is there. Then the head says the start is cleared, and three slanted sheets in Tower's
+  // What the window shows while Tower starts: a wall of flaps that fills it, and in its middle a
+  // departure board. Each row is something Tower reads and flaps over to "ready" when it is
+  // there. Then the head says the start is cleared, and three slanted sheets in Tower's
   // colours sweep through the window; behind the last one stands the finished window.
   // It is decoration and lies above everything.
   import { onMount } from 'svelte';
   import type { TextKey } from './bridge';
   import type { Translate } from './i18n';
   import ColourSheets from './ColourSheets.svelte';
-  import SplitFlap from './SplitFlap.svelte';
+  import { FlapWall, type WallWords } from './flapWall';
+  import { type WallColors, wallGrid, WallPainter } from './flapWallPaint';
   import { START_PARTS, type StartPart, type StartState } from './start.svelte';
 
   let { t, start }: { t: Translate; start: StartState } = $props();
@@ -20,109 +21,153 @@
     conflicts: 'start.conflicts',
     favorites: 'start.favorites',
   };
-  /** How far one row is written behind the one above it, in milliseconds. */
-  const ROW_GAP = 60;
 
-  /** The faces of the board are there, so it does not show in another one first. */
-  let shown = $state(false);
-  /** How many rows have their words. The board comes empty and writes them one by one. */
-  let written = $state(0);
+  let canvas: HTMLCanvasElement;
+  let wall: FlapWall | undefined;
+  let painter: WallPainter | undefined;
+  /** When the wall began to write, and what happened since: a new size writes it again. */
+  let began = $state<number>();
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- only remembered, never shown
+  const readyAt = new Map<StartPart, number>();
+  let clearedAt: number | undefined;
+
+  const leaving = $derived(start.phase === 'leaving' || start.phase === 'gone');
+
+  function each(value: (part: StartPart, row: number) => string): Record<StartPart, string> {
+    return Object.fromEntries(START_PARTS.map((part, row) => [part, value(part, row)])) as Record<
+      StartPart,
+      string
+    >;
+  }
+
+  function words(): WallWords {
+    // The flights count on from the one of the empty conversation: "TWR 101", "TWR 102", …
+    const airline = t('console.fresh.number').split(' ')[0] ?? '';
+    return {
+      numbers: each((_, row) => `${airline} ${101 + row}`),
+      names: each((part) => t(NAMES[part])),
+      loading: t('start.loading'),
+      ready: t('start.ready'),
+      boarding: t('console.fresh.boarding'),
+      cleared: t('start.cleared'),
+    };
+  }
+
+  function colors(style: CSSStyleDeclaration): WallColors {
+    const color = (name: string) => style.getPropertyValue(`--color-${name}`).trim();
+    return {
+      ground: color('surface-ink'),
+      upper: [color('surface-line-strong'), color('surface-line')],
+      lower: [color('surface-raised'), color('surface-line')],
+      shine: color('text-strong'),
+      label: color('text-muted'),
+      mark: [color('brand-primary'), color('brand-primary-end'), color('brand-highlight')],
+      tones: {
+        number: color('text-faint'),
+        name: color('text-normal'),
+        loading: color('signal-working'),
+        ready: color('signal-done'),
+        call: color('brand-highlight'),
+      },
+    };
+  }
+
+  /** Cuts the window into flaps and writes on them what the board knows so far. */
+  function build() {
+    const context = canvas.getContext('2d', { alpha: false });
+    if (!context) return;
+    const { innerWidth, innerHeight } = window;
+    const density = window.devicePixelRatio || 1;
+    const grid = wallGrid(innerWidth, innerHeight);
+    canvas.width = Math.round(innerWidth * density);
+    canvas.height = Math.round(innerHeight * density);
+
+    wall = new FlapWall(grid.columns, grid.rows, words());
+    for (const [part, time] of readyAt) wall.ready(part, time);
+    if (clearedAt !== undefined) wall.clear(clearedAt);
+
+    const style = getComputedStyle(document.documentElement);
+    painter = new WallPainter(
+      canvas,
+      context,
+      wall,
+      grid.flapWidth * density,
+      grid.flapHeight * density,
+      colors(style),
+      {
+        text: style.getPropertyValue('--font-text'),
+        code: style.getPropertyValue('--font-code'),
+      },
+      {
+        mark: t('app.name'),
+        number: t('console.fresh.flight'),
+        name: t('console.fresh.destination'),
+        state: t('console.fresh.status'),
+      },
+    );
+  }
 
   onMount(() => {
-    let writing: ReturnType<typeof setInterval> | undefined;
+    let frame = 0;
     let gone = false;
+
+    const draw = () => {
+      const time = performance.now() - (began ?? 0);
+      wall?.advance(time);
+      painter?.draw(time);
+      // Under the sheets nothing turns any more.
+      if (!leaving) frame = requestAnimationFrame(draw);
+    };
+    const resized = () => {
+      if (began === undefined) return;
+      build();
+      cancelAnimationFrame(frame);
+      draw();
+    };
+
+    // The faces of the board are there first, so it does not show in another one.
     const faces = document.fonts?.load
       ? Promise.all([
           document.fonts.load('600 15px "Fira Code"'),
+          document.fonts.load('600 15px "Fira Sans"'),
           document.fonts.load('italic 800 22px "Fira Sans"'),
         ])
       : Promise.resolve();
-
     void faces
       .catch(() => undefined)
       .then(() => {
         if (gone) return;
-        shown = true;
-        writing = setInterval(() => {
-          written += 1;
-          if (written > START_PARTS.length) clearInterval(writing);
-        }, ROW_GAP);
+        began = performance.now();
+        build();
+        draw();
       });
 
+    window.addEventListener('resize', resized);
     return () => {
       gone = true;
-      clearInterval(writing);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resized);
     };
   });
 
-  /** A word cut into the letters of its flaps, filled up to their number. */
-  function letters(word: string, length: number): string[] {
-    return [...word.padEnd(length)];
-  }
-
-  function longest(...words: string[]): number {
-    return Math.max(...words.map((word) => word.length));
-  }
-
-  // The flights count on from the one of the empty conversation: "TWR 101", "TWR 102", …
-  const airline = $derived(t('console.fresh.number').split(' ')[0] ?? '');
-  const flight = (row: number) => `${airline} ${101 + row}`;
-
-  const loading = $derived(t('start.loading'));
-  const ready = $derived(t('start.ready'));
-  const boarding = $derived(t('console.fresh.boarding'));
-  const cleared = $derived(t('start.cleared'));
-
-  const nameLength = $derived(longest(...START_PARTS.map((part) => t(NAMES[part]))));
-  const stateLength = $derived(longest(loading, ready));
-  const callLength = $derived(longest(boarding, cleared));
-
-  const call = $derived.by(() => {
-    if (start.phase !== 'boarding') return cleared;
-    return written > 0 ? boarding : '';
+  // What the start reports goes onto the wall as soon as the wall is there.
+  $effect(() => {
+    if (began === undefined) return;
+    const time = performance.now() - began;
+    for (const part of START_PARTS) {
+      if (!start.isReady(part) || readyAt.has(part)) continue;
+      readyAt.set(part, time);
+      wall?.ready(part, time);
+    }
+    if (start.phase !== 'boarding' && clearedAt === undefined) {
+      clearedAt = time;
+      wall?.clear(time);
+    }
   });
-  const leaving = $derived(start.phase === 'leaving' || start.phase === 'gone');
 </script>
 
 <div class="start" class:leaving aria-hidden="true">
-  <div class="ground"></div>
-  <div class="board" class:shown>
-    <div class="head">
-      <span class="wordmark">{t('app.name')}</span>
-      <span class="flaps call">
-        {#each letters(call, callLength) as letter, column (column)}
-          <SplitFlap {letter} {column} />
-        {/each}
-      </span>
-    </div>
-    <div class="rows">
-      <small>{t('console.fresh.flight')}</small>
-      <small>{t('console.fresh.destination')}</small>
-      <small>{t('console.fresh.status')}</small>
-      {#each START_PARTS as part, row (part)}
-        {@const there = row < written}
-        {@const done = start.isReady(part)}
-        <span class="flaps number" data-part={part}>
-          {#each letters(there ? flight(row) : '', flight(row).length) as letter, column (column)}
-            <SplitFlap {letter} {column} />
-          {/each}
-        </span>
-        <span class="flaps name">
-          {#each letters(there ? t(NAMES[part]) : '', nameLength) as letter, column (column)}
-            <SplitFlap {letter} {column} />
-          {/each}
-        </span>
-        <span class="state" class:there class:done>
-          <i class="lamp"></i>
-          <span class="flaps">
-            {#each letters(there ? (done ? ready : loading) : '', stateLength) as letter, column (column)}
-              <SplitFlap {letter} {column} />
-            {/each}
-          </span>
-        </span>
-      {/each}
-    </div>
-  </div>
+  <canvas bind:this={canvas} class:shown={began !== undefined}></canvas>
   <ColourSheets sweeping={leaving} />
 </div>
 
@@ -131,142 +176,32 @@
     position: fixed;
     inset: 0;
     z-index: calc(var(--layer-toast) + 1);
-    display: grid;
-    place-items: center;
     overflow: hidden;
+    background: var(--color-surface-ink);
     user-select: none;
   }
 
+  /* The wall goes the moment the first sheet covers the whole window: halfway. */
   .start.leaving {
+    background: transparent;
+    transition: background 0s linear calc(var(--motion-slow) / 2);
     pointer-events: none;
   }
 
-  .ground {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(
-        closest-side,
-        color-mix(in srgb, var(--color-brand-secondary) var(--tint-selected), transparent),
-        transparent
-      ),
-      var(--color-surface-ink);
-  }
-
-  .board {
-    position: relative;
-    padding: var(--space-20) var(--space-24) var(--space-24);
-    background: color-mix(in srgb, var(--color-surface-panel) var(--tint-strong), transparent);
-    border: 1px solid var(--color-surface-line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-dialog);
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
     opacity: 0;
-    transform: translateY(12px);
-    transition:
-      opacity var(--motion-medium) var(--ease),
-      transform var(--motion-medium) var(--ease);
+    transition: opacity var(--motion-medium) var(--ease);
   }
 
-  .board.shown {
+  canvas.shown {
     opacity: 1;
-    transform: none;
   }
 
-  /* Board and ground go the moment the first sheet covers the whole window: halfway. */
-  .leaving .ground,
-  .leaving .board {
+  .leaving canvas {
     opacity: 0;
     transition: opacity 0s linear calc(var(--motion-slow) / 2);
-  }
-
-  .head {
-    display: flex;
-    gap: var(--space-32);
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--space-16);
-  }
-
-  .wordmark {
-    padding-right: var(--space-4);
-    font-size: var(--font-size-2xl);
-    font-style: italic;
-    font-weight: var(--font-weight-display);
-    letter-spacing: -0.02em;
-    color: transparent;
-    background: linear-gradient(
-      90deg,
-      var(--color-brand-primary),
-      var(--color-brand-primary-end) 60%,
-      var(--color-brand-highlight)
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-
-  .rows {
-    display: grid;
-    grid-template-columns: auto auto auto;
-    gap: var(--space-6) var(--space-24);
-    align-items: center;
-  }
-
-  small {
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-faint);
-  }
-
-  .flaps {
-    display: flex;
-    gap: var(--space-2);
-    color: var(--color-text-muted);
-  }
-
-  .number {
-    color: var(--color-text-faint);
-  }
-
-  .call {
-    color: var(--color-brand-highlight);
-  }
-
-  .state {
-    display: flex;
-    gap: var(--space-8);
-    align-items: center;
-    color: var(--color-signal-working);
-  }
-
-  .state.done {
-    color: var(--color-signal-done);
-  }
-
-  .state .flaps {
-    color: inherit;
-  }
-
-  .lamp {
-    width: 8px;
-    height: 8px;
-    background: currentcolor;
-    border-radius: var(--radius-full);
-    box-shadow: var(--glow-sm) currentcolor;
-    opacity: 0;
-  }
-
-  .there .lamp {
-    opacity: 1;
-    animation: blink var(--motion-pulse) ease-in-out infinite;
-  }
-
-  .done .lamp {
-    animation: none;
-  }
-
-  @keyframes blink {
-    50% {
-      opacity: var(--opacity-disabled);
-    }
   }
 </style>

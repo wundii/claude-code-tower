@@ -363,6 +363,8 @@ export const commands = {
 	 *  how many files it changed.
 	 */
 	loadSessionActivity: (projectPath: string, options?: InvokeOptions) => __TAURI_INVOKE<SessionActivity_Serialize[]>("load_session_activity", { projectPath }, options),
+	/**  Where every open session was left, the one active last first. */
+	loadRecentSessions: (options?: InvokeOptions) => __TAURI_INVOKE<RecentSession_Serialize[]>("load_recent_sessions", undefined, options),
 	/**  Puts a file of a session back to the state of the last commit. */
 	discardFileChange: (sessionId: string, path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("discard_file_change", { sessionId, path }, options),
 	/**  The sessions that wrote to files another session in the same folder wrote to as well. */
@@ -3337,6 +3339,37 @@ export type QuestionOption = {
 	description: string,
 };
 
+/**  Where an open session was left, for the board of the start page and the boarding pass. */
+export type RecentSession = RecentSession_Serialize | RecentSession_Deserialize;
+
+/**  Where an open session was left, for the board of the start page and the boarding pass. */
+export type RecentSession_Deserialize = {
+	sessionId: string,
+	/**  The name of the account the session runs on. */
+	account: string,
+	/**
+	 *  When its transcript was last written, in seconds since 1970 (UTC). `None` for a
+	 *  session in which nothing was said yet.
+	 */
+	lastActiveSeconds?: number | null,
+	/**  The user's last message, shortened. */
+	lastPrompt?: string | null,
+};
+
+/**  Where an open session was left, for the board of the start page and the boarding pass. */
+export type RecentSession_Serialize = {
+	sessionId: string,
+	/**  The name of the account the session runs on. */
+	account: string,
+	/**
+	 *  When its transcript was last written, in seconds since 1970 (UTC). `None` for a
+	 *  session in which nothing was said yet.
+	 */
+	lastActiveSeconds: number | null,
+	/**  The user's last message, shortened. */
+	lastPrompt: string | null,
+};
+
 /**  How long after the last dictation the model is freed (W5). */
 export type Release = 
 /**  Not before Tower ends. */
@@ -4439,29 +4472,25 @@ export type TextKey = "app.name" |
 /**  Takes `{title}`. */
 "sessions.close.label" | "sessions.close.confirm" | "sessions.close.yes" | 
 /**  Takes `{count}`. */
-"app.quit.confirm" | "app.quit.yes" | "dialog.cancel" | "console.empty.title" | "console.empty.hint" | 
+"app.quit.confirm" | "app.quit.yes" | "dialog.cancel" | "console.empty.title" | 
 /**  Takes `{name}`. */
 "projects.menu" | "console.code.copy" | 
 /**  The button in the margin of an answer that copies it as Markdown. */
 "console.answer.copy" | "console.user.copy" | "console.code.copied" | "console.loading" | "console.fresh.title" | "console.fresh.flight" | "console.fresh.number" | "console.fresh.destination" | "console.fresh.status" | "console.fresh.boarding" | "console.fresh.departed" | 
-/**  Destinations for the board, at most ten letters each, divided by `|`. */
+/**  Destinations for the boarding pass, at most ten letters each, divided by `|`. */
 "console.fresh.goals" | 
-/**  Things worth knowing, one of them under the board, divided by `|`. */
+/**  Things worth knowing, one of them under the board or the pass, divided by `|`. */
 "console.fresh.facts" | 
 /**  The board of the start: what is being read, in capitals like the board of an airport. */
 "start.projects" | "start.sessions" | "start.limits" | "start.conflicts" | "start.favorites" | "start.loading" | "start.ready" | 
 /**  Stands at the head of the board once everything is read. */
-"start.cleared" | 
-/**  Takes `{count}`. */
-"start_page.word.plugins" | 
+"start.cleared" | "start_page.last" | "start_page.project" | "start_page.news" | "start_page.no_sessions" | 
+/**  Takes `{text}`, the last message the user wrote. */
+"start_page.you" | 
+/**  What a flight on the board of the start page says, at most twelve letters each. */
+"start_page.status.needs_you" | "start_page.status.your_turn" | "start_page.status.working" | "start_page.status.background" | "start_page.status.in_terminal" | "start_page.status.suggestion" | 
 /**  Takes `{percent}`. */
-"start_page.word.limit" | 
-/**  Takes `{count}`. */
-"start_page.word.merge_requests" | 
-/**  Takes `{version}`. */
-"start_page.word.update" | "start_page.show" | 
-/**  Takes `{version}`. */
-"start_page.word.claude" | "start_page.word.claude_running" | "start_page.word.claude_failed" | 
+"start_page.status.context" | "start_page.status.resting" | "console.fresh.pass" | "console.fresh.from" | "console.fresh.to" | "start_page.show" | 
 /**  Takes `{version}`. */
 "start_page.claude.available" | "start_page.claude.update" | "start_page.claude.running" | 
 /**  Takes `{version}`. */
@@ -4755,15 +4784,17 @@ export type TextKey = "app.name" |
 /**  Takes `{when}`. */
 "projects.overview.last_active" | 
 /**  Takes `{count}`. */
-"projects.overview.changed_files" | "projects.overview.waiting" | "projects.overview.nothing_waits" | "projects.overview.nothing_waits_detail" | "projects.overview.working" | "projects.overview.resting" | "projects.overview.answer_wanted" | "projects.overview.send_suggestion" | "projects.overview.open" | "projects.overview.review" | 
+"projects.overview.changed_files" | "projects.overview.answer_wanted" | "projects.overview.send_suggestion" | "projects.overview.review" | 
 /**  Takes `{count}`. */
 "projects.overview.queued" | 
 /**  Takes `{count}`. */
-"projects.overview.in_background" | "projects.overview.repository" | 
+"projects.overview.in_background" | 
 /**  Takes `{count}`. */
 "projects.overview.to_pull" | 
 /**  Takes `{count}`. */
-"projects.overview.to_push" | "projects.overview.in_sync" | "projects.overview.stashes" | "projects.overview.none" | "git_log.title" | 
+"projects.overview.to_push" | "projects.overview.in_sync" | "projects.overview.stashes" | "projects.overview.none" | 
+/**  Takes `{count}`. */
+"projects.overview.more_resting" | "git_log.title" | 
 /**  Takes `{name}`. */
 "git_log.open" | "git_log.to_pull" | "git_log.to_push" | "git_log.failed" | "git_log.empty" | "git_log.none" | "git_log.history" | "git_log.not_pushed" | "git_log.resize_tree" | "git_log.resize_detail" | "git_log.copy_id" | "git_log.copy_name" | "git_log.tree.label" | "git_log.tree.search" | "git_log.tree.local" | "git_log.tree.remote" | "git_log.tree.tags" | "git_log.tree.nothing" | "git_log.tree.current" | "git_log.tree.no_upstream" | 
 /**  Takes `{count}`. */
@@ -4941,7 +4972,7 @@ export type TextKey = "app.name" |
 /**  Takes `when`. */
 "sessions.new.model.used_up" | 
 /**  Takes `number`. */
-"mr.link.open" | "sessions.cleared.title" | "sessions.cleared.keep" | "sessions.cleared.skip" | "settings.rubric.code" | "settings.rubric.plugins" | "settings.rubric.hooks" | "hooks.hint" | "hooks.reading" | "hooks.none" | "hooks.not_found" | "hooks.version_unknown" | "hooks.current" | 
+"mr.link.open" | "sessions.cleared.title" | "sessions.cleared.keep" | "sessions.cleared.skip" | "settings.rubric.code" | "settings.rubric.plugins" | "settings.rubric.hooks" | "settings.rubric.sessions" | "settings.default_model" | "settings.default_model_hint" | "hooks.hint" | "hooks.reading" | "hooks.none" | "hooks.not_found" | "hooks.version_unknown" | "hooks.current" | 
 /**  Takes `{version}`. */
 "hooks.available" | 
 /**  Takes `{name}`. */

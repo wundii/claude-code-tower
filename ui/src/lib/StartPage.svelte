@@ -1,22 +1,39 @@
 <script lang="ts">
-  // The page behind a window in which no session is chosen: a question, a departure board
-  // and, below it, what Tower has to report right after its start. Nothing to report: the
-  // board says "boarding", and the page stays calm.
+  // The page behind a window in which no session is chosen: a departure board with the
+  // sessions of all projects, the one active last first, and below it what Tower has to
+  // report right after its start. A click on a flight opens its session: the status flaps
+  // over to "boarding", and the sheets of the start sweep the page away.
+  import { tick } from 'svelte';
+  import type { Locale } from './bridge';
   import Button from './Button.svelte';
-  import DepartureBoard from './DepartureBoard.svelte';
+  import DeparturePage from './DeparturePage.svelte';
+  import { clockText, type Flight, STATUS_LENGTH, whenLength } from './departures';
+  import FlapCell from './FlapCell.svelte';
+  import FlapWord from './FlapWord.svelte';
+  import FlightBoard from './FlightBoard.svelte';
   import FunFact from './FunFact.svelte';
   import type { Translate } from './i18n';
-  import { boardWords, type NewsAction, type StartNews } from './startNews';
+  import ListRow from './ListRow.svelte';
+  import type { NewsAction, StartNews } from './startNews';
 
   let {
+    flights,
     news,
+    now,
+    locale,
     t,
+    onOpen,
     onMergeRequests,
     onUpdate,
     onClaudeUpdate,
   }: {
+    flights: Flight[];
     news: StartNews[];
+    now: Date;
+    locale: Locale;
     t: Translate;
+    /** The user wants to go on in this session. */
+    onOpen: (id: string) => void;
     onMergeRequests: (path: string) => void;
     onUpdate: () => void;
     /** The user wants Claude Code to update itself. */
@@ -25,13 +42,25 @@
 
   /** How long a button says that its command was copied. */
   const COPIED_MS = 1500;
-  /** The widest word the board can say: its rows have that many flaps. */
-  const WIDTH = 15;
 
   /** The row whose command was just copied. */
   let copied = $state<string | null>(null);
+  /** The flight the user boards. */
+  let boarding = $state<string | null>(null);
 
-  const words = $derived(boardWords(news));
+  const timeLength = $derived(whenLength(locale));
+
+  async function open(id: string) {
+    if (boarding !== null) return;
+    boarding = id;
+    // Once the page leaves, nothing on it is drawn anew: the status has to turn before.
+    await tick();
+    onOpen(id);
+  }
+
+  function statusOf(flight: Flight): string {
+    return boarding === flight.id ? t('console.fresh.boarding') : flight.status;
+  }
 
   async function act(id: string, action: NewsAction) {
     if (action.kind === 'mergeRequests') onMergeRequests(action.path);
@@ -56,20 +85,62 @@
   }
 </script>
 
-<div class="start-page">
-  <div class="top">
+<DeparturePage class="start-page" boarding={boarding !== null}>
+  <header>
     <h2>{t('console.empty.title')}</h2>
-    <p class="hint">{t('console.empty.hint')}</p>
-    <DepartureBoard {t} news={words} width={WIDTH} />
-  </div>
-  <div class="below">
-    {#if news.length > 0}
-      <ul>
+    <span class="clock"><FlapWord word={clockText(now, locale)} length={5} /></span>
+  </header>
+
+  {#if flights.length > 0}
+    <FlightBoard label={t('start_page.last')}>
+      {#snippet captions()}
+        <FlapCell caption class="when" text={t('start_page.last')} length={timeLength} />
+        <span class="to">{t('console.fresh.destination')}</span>
+        <span class="project">{t('start_page.project')}</span>
+        <FlapCell caption text={t('console.fresh.status')} length={STATUS_LENGTH} />
+      {/snippet}
+      {#each flights as flight (flight.id)}
+        <li>
+          <ListRow
+            class="flight"
+            size="two"
+            title={flight.title}
+            onclick={() => void open(flight.id)}
+          >
+            <FlapCell class="when" text={flight.when} length={timeLength} />
+            <span class="to">
+              <b>{flight.title}</b>
+              <span class="line">
+                <span class="near">{flight.project}</span>
+                {flight.line}
+              </span>
+            </span>
+            <span class="project">
+              {flight.project}
+              {#if flight.branch}<span class="branch">{flight.branch}</span>{/if}
+            </span>
+            <FlapCell
+              text={statusOf(flight)}
+              length={STATUS_LENGTH}
+              tone={boarding === flight.id ? 'boarding' : flight.tone}
+            />
+          </ListRow>
+        </li>
+      {/each}
+    </FlightBoard>
+  {:else}
+    <p class="none">{t('start_page.no_sessions')}</p>
+  {/if}
+
+  {#if news.length > 0}
+    <section>
+      <h3>{t('start_page.news')}</h3>
+      <ul class="news">
         {#each news as { id, tone, title, detail, code, busy, action } (id)}
           <li aria-busy={busy}>
             <i class="lamp {tone}" class:busy></i>
             <div class="text">
-              <b>{title}</b>
+              <b {title}>{title}</b>
               <span class:code title={detail}>{detail}</span>
             </div>
             {#if action}
@@ -84,39 +155,18 @@
           </li>
         {/each}
       </ul>
-    {/if}
-    <FunFact {t} />
-  </div>
-</div>
+    </section>
+  {/if}
+
+  <div class="fact"><FunFact {t} /></div>
+</DeparturePage>
 
 <style>
-  /* The board stands in the middle whatever there is to report: the news grow below it. */
-  .start-page {
-    display: grid;
-    grid-template-rows: 1fr auto 1fr;
-    gap: var(--space-24);
-    justify-items: center;
-    width: min(520px, 100% - 48px);
-    height: 100%;
-    padding: var(--space-24) 0;
-    overflow-y: auto;
-  }
-
-  .top {
-    grid-row: 2;
+  header {
     display: flex;
-    flex-direction: column;
+    gap: var(--space-16);
     align-items: center;
-    text-align: center;
-  }
-
-  .below {
-    grid-row: 3;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-24);
-    align-items: center;
-    width: 100%;
+    justify-content: space-between;
   }
 
   /* Set like the wordmark. */
@@ -137,25 +187,74 @@
     background-clip: text;
   }
 
-  .hint {
-    margin: var(--space-4) 0 var(--space-24);
-    color: var(--color-text-muted);
+  .clock {
+    color: var(--color-brand-highlight);
   }
 
   ul {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    width: 100%;
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
-  li {
+  .project,
+  .branch {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .project {
+    flex: none;
+    width: 150px;
+  }
+
+  .branch {
+    font-family: var(--font-code);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-faint);
+  }
+
+  /* Without room for a column of its own the project stands before the line. */
+  .near {
+    display: none;
+    color: var(--color-text-muted);
+  }
+
+  @container (max-width: 900px) {
+    .project {
+      display: none;
+    }
+
+    .near {
+      display: inline;
+    }
+  }
+
+  .none {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  h3 {
+    margin: 0 0 var(--space-8);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-strong);
+    color: var(--color-text-muted);
+  }
+
+  .news {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+    gap: var(--space-8);
+  }
+
+  .news li {
     display: flex;
     gap: var(--space-10);
     align-items: center;
+    min-width: 0;
     padding: var(--space-8) var(--space-8) var(--space-8) var(--space-12);
     background: color-mix(in srgb, var(--color-surface-panel) var(--tint-strong), transparent);
     border: 1px solid var(--color-surface-line);
@@ -165,7 +264,6 @@
   .text {
     flex: 1;
     min-width: 0;
-    text-align: left;
   }
 
   .text b,
@@ -221,6 +319,12 @@
   /* It pulses while what the row reports is under way. */
   .lamp.busy {
     animation: blink var(--motion-pulse) ease-in-out infinite;
+  }
+
+  .fact {
+    display: grid;
+    flex: 1;
+    place-items: end center;
   }
 
   @keyframes blink {

@@ -111,7 +111,7 @@ describe('NewSessionState', () => {
     expect(onChoose).not.toHaveBeenCalled();
   });
 
-  it('starts a fresh session with the chosen model and keeps the choice', async () => {
+  it('starts a fresh session with the chosen model, the next one with the default again', async () => {
     const all: Record<string, string> = {};
     const kept: Kept = {
       read: (name) => all[name] ?? null,
@@ -128,7 +128,29 @@ describe('NewSessionState', () => {
     dialog.startFresh();
 
     expect(onChoose).toHaveBeenCalledWith(expect.objectContaining({ model: 'opus' }));
-    expect(new NewSessionState(createExampleBridge(), vi.fn(), kept).model).toBe('opus');
+    await dialog.open(project);
+    expect(dialog.model).toBe('fable');
+    expect(new NewSessionState(createExampleBridge(), vi.fn(), kept).model).toBe('fable');
+  });
+
+  it('starts new sessions with the model set as default and keeps it', async () => {
+    const all: Record<string, string> = {};
+    const kept: Kept = {
+      read: (name) => all[name] ?? null,
+      write: (name, value) => {
+        all[name] = value;
+      },
+    };
+    const onChoose = vi.fn();
+    const dialog = new NewSessionState(createExampleBridge(), onChoose, kept);
+
+    dialog.setDefaultModel('sonnet');
+    dialog.setDefaultModel('no such model');
+    await dialog.open(project);
+    dialog.startFresh();
+
+    expect(onChoose).toHaveBeenCalledWith(expect.objectContaining({ model: 'sonnet' }));
+    expect(new NewSessionState(createExampleBridge(), vi.fn(), kept).defaultModel).toBe('sonnet');
   });
 
   it('does not offer a model whose weekly limit is used up and starts with the next', async () => {

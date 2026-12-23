@@ -587,6 +587,19 @@ impl ResumableSessions {
             .map(|file| seconds(file.modified))
     }
 
+    /// The last message the user wrote in a session, shortened. `None` if its transcript
+    /// names none.
+    pub fn last_prompt(&self, project: &Path, session_id: &str) -> Option<String> {
+        let path = self
+            .transcript_folder(project)
+            .join(format!("{session_id}.jsonl"));
+        let end = self.file_system.read_end(&path, EDGE_BYTES).ok()?;
+
+        TranscriptSummary::from_edges("", &end)
+            .last_prompt
+            .map(|prompt| shorten(&prompt, PROMPT_LENGTH))
+    }
+
     /// What a session itself wrote to a file, edit by edit, oldest first. Empty if its
     /// transcript cannot be read.
     pub fn file_edits(

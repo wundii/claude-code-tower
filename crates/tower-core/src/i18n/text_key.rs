@@ -207,8 +207,6 @@ pub enum TextKey {
     DialogCancel,
     #[serde(rename = "console.empty.title")]
     ConsoleEmptyTitle,
-    #[serde(rename = "console.empty.hint")]
-    ConsoleEmptyHint,
     /// Takes `{name}`.
     #[serde(rename = "projects.menu")]
     ProjectsMenu,
@@ -237,10 +235,10 @@ pub enum TextKey {
     ConsoleFreshBoarding,
     #[serde(rename = "console.fresh.departed")]
     ConsoleFreshDeparted,
-    /// Destinations for the board, at most ten letters each, divided by `|`.
+    /// Destinations for the boarding pass, at most ten letters each, divided by `|`.
     #[serde(rename = "console.fresh.goals")]
     ConsoleFreshGoals,
-    /// Things worth knowing, one of them under the board, divided by `|`.
+    /// Things worth knowing, one of them under the board or the pass, divided by `|`.
     #[serde(rename = "console.fresh.facts")]
     ConsoleFreshFacts,
     /// The board of the start: what is being read, in capitals like the board of an airport.
@@ -261,27 +259,43 @@ pub enum TextKey {
     /// Stands at the head of the board once everything is read.
     #[serde(rename = "start.cleared")]
     StartCleared,
-    /// Takes `{count}`.
-    #[serde(rename = "start_page.word.plugins")]
-    StartPageWordPlugins,
+    #[serde(rename = "start_page.last")]
+    StartPageLast,
+    #[serde(rename = "start_page.project")]
+    StartPageProject,
+    #[serde(rename = "start_page.news")]
+    StartPageNews,
+    #[serde(rename = "start_page.no_sessions")]
+    StartPageNoSessions,
+    /// Takes `{text}`, the last message the user wrote.
+    #[serde(rename = "start_page.you")]
+    StartPageYou,
+    /// What a flight on the board of the start page says, at most twelve letters each.
+    #[serde(rename = "start_page.status.needs_you")]
+    StartPageStatusNeedsYou,
+    #[serde(rename = "start_page.status.your_turn")]
+    StartPageStatusYourTurn,
+    #[serde(rename = "start_page.status.working")]
+    StartPageStatusWorking,
+    #[serde(rename = "start_page.status.background")]
+    StartPageStatusBackground,
+    #[serde(rename = "start_page.status.in_terminal")]
+    StartPageStatusInTerminal,
+    #[serde(rename = "start_page.status.suggestion")]
+    StartPageStatusSuggestion,
     /// Takes `{percent}`.
-    #[serde(rename = "start_page.word.limit")]
-    StartPageWordLimit,
-    /// Takes `{count}`.
-    #[serde(rename = "start_page.word.merge_requests")]
-    StartPageWordMergeRequests,
-    /// Takes `{version}`.
-    #[serde(rename = "start_page.word.update")]
-    StartPageWordUpdate,
+    #[serde(rename = "start_page.status.context")]
+    StartPageStatusContext,
+    #[serde(rename = "start_page.status.resting")]
+    StartPageStatusResting,
+    #[serde(rename = "console.fresh.pass")]
+    ConsoleFreshPass,
+    #[serde(rename = "console.fresh.from")]
+    ConsoleFreshFrom,
+    #[serde(rename = "console.fresh.to")]
+    ConsoleFreshTo,
     #[serde(rename = "start_page.show")]
     StartPageShow,
-    /// Takes `{version}`.
-    #[serde(rename = "start_page.word.claude")]
-    StartPageWordClaude,
-    #[serde(rename = "start_page.word.claude_running")]
-    StartPageWordClaudeRunning,
-    #[serde(rename = "start_page.word.claude_failed")]
-    StartPageWordClaudeFailed,
     /// Takes `{version}`.
     #[serde(rename = "start_page.claude.available")]
     StartPageClaudeAvailable,
@@ -1719,22 +1733,10 @@ pub enum TextKey {
     /// Takes `{count}`.
     #[serde(rename = "projects.overview.changed_files")]
     ProjectsOverviewChangedFiles,
-    #[serde(rename = "projects.overview.waiting")]
-    ProjectsOverviewWaiting,
-    #[serde(rename = "projects.overview.nothing_waits")]
-    ProjectsOverviewNothingWaits,
-    #[serde(rename = "projects.overview.nothing_waits_detail")]
-    ProjectsOverviewNothingWaitsDetail,
-    #[serde(rename = "projects.overview.working")]
-    ProjectsOverviewWorking,
-    #[serde(rename = "projects.overview.resting")]
-    ProjectsOverviewResting,
     #[serde(rename = "projects.overview.answer_wanted")]
     ProjectsOverviewAnswerWanted,
     #[serde(rename = "projects.overview.send_suggestion")]
     ProjectsOverviewSendSuggestion,
-    #[serde(rename = "projects.overview.open")]
-    ProjectsOverviewOpen,
     #[serde(rename = "projects.overview.review")]
     ProjectsOverviewReview,
     /// Takes `{count}`.
@@ -1743,8 +1745,6 @@ pub enum TextKey {
     /// Takes `{count}`.
     #[serde(rename = "projects.overview.in_background")]
     ProjectsOverviewInBackground,
-    #[serde(rename = "projects.overview.repository")]
-    ProjectsOverviewRepository,
     /// Takes `{count}`.
     #[serde(rename = "projects.overview.to_pull")]
     ProjectsOverviewToPull,
@@ -1757,6 +1757,9 @@ pub enum TextKey {
     ProjectsOverviewStashes,
     #[serde(rename = "projects.overview.none")]
     ProjectsOverviewNone,
+    /// Takes `{count}`.
+    #[serde(rename = "projects.overview.more_resting")]
+    ProjectsOverviewMoreResting,
     #[serde(rename = "git_log.title")]
     GitLogTitle,
     /// Takes `{name}`.
@@ -2556,6 +2559,12 @@ pub enum TextKey {
     SettingsRubricPlugins,
     #[serde(rename = "settings.rubric.hooks")]
     SettingsRubricHooks,
+    #[serde(rename = "settings.rubric.sessions")]
+    SettingsRubricSessions,
+    #[serde(rename = "settings.default_model")]
+    SettingsDefaultModel,
+    #[serde(rename = "settings.default_model_hint")]
+    SettingsDefaultModelHint,
     #[serde(rename = "hooks.hint")]
     HooksHint,
     #[serde(rename = "hooks.reading")]
@@ -2760,7 +2769,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1229] = [
+    pub const ALL: [TextKey; 1234] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2850,7 +2859,6 @@ impl TextKey {
         TextKey::AppQuitYes,
         TextKey::DialogCancel,
         TextKey::ConsoleEmptyTitle,
-        TextKey::ConsoleEmptyHint,
         TextKey::ProjectsMenu,
         TextKey::ConsoleCodeCopy,
         TextKey::ConsoleAnswerCopy,
@@ -2874,14 +2882,23 @@ impl TextKey {
         TextKey::StartLoading,
         TextKey::StartReady,
         TextKey::StartCleared,
-        TextKey::StartPageWordPlugins,
-        TextKey::StartPageWordLimit,
-        TextKey::StartPageWordMergeRequests,
-        TextKey::StartPageWordUpdate,
+        TextKey::StartPageLast,
+        TextKey::StartPageProject,
+        TextKey::StartPageNews,
+        TextKey::StartPageNoSessions,
+        TextKey::StartPageYou,
+        TextKey::StartPageStatusNeedsYou,
+        TextKey::StartPageStatusYourTurn,
+        TextKey::StartPageStatusWorking,
+        TextKey::StartPageStatusBackground,
+        TextKey::StartPageStatusInTerminal,
+        TextKey::StartPageStatusSuggestion,
+        TextKey::StartPageStatusContext,
+        TextKey::StartPageStatusResting,
+        TextKey::ConsoleFreshPass,
+        TextKey::ConsoleFreshFrom,
+        TextKey::ConsoleFreshTo,
         TextKey::StartPageShow,
-        TextKey::StartPageWordClaude,
-        TextKey::StartPageWordClaudeRunning,
-        TextKey::StartPageWordClaudeFailed,
         TextKey::StartPageClaudeAvailable,
         TextKey::StartPageClaudeUpdate,
         TextKey::StartPageClaudeRunning,
@@ -3527,23 +3544,17 @@ impl TextKey {
         TextKey::ProjectsOverviewSuggestion,
         TextKey::ProjectsOverviewLastActive,
         TextKey::ProjectsOverviewChangedFiles,
-        TextKey::ProjectsOverviewWaiting,
-        TextKey::ProjectsOverviewNothingWaits,
-        TextKey::ProjectsOverviewNothingWaitsDetail,
-        TextKey::ProjectsOverviewWorking,
-        TextKey::ProjectsOverviewResting,
         TextKey::ProjectsOverviewAnswerWanted,
         TextKey::ProjectsOverviewSendSuggestion,
-        TextKey::ProjectsOverviewOpen,
         TextKey::ProjectsOverviewReview,
         TextKey::ProjectsOverviewQueued,
         TextKey::ProjectsOverviewInBackground,
-        TextKey::ProjectsOverviewRepository,
         TextKey::ProjectsOverviewToPull,
         TextKey::ProjectsOverviewToPush,
         TextKey::ProjectsOverviewInSync,
         TextKey::ProjectsOverviewStashes,
         TextKey::ProjectsOverviewNone,
+        TextKey::ProjectsOverviewMoreResting,
         TextKey::GitLogTitle,
         TextKey::GitLogOpen,
         TextKey::GitLogToPull,
@@ -3899,6 +3910,9 @@ impl TextKey {
         TextKey::SettingsRubricCode,
         TextKey::SettingsRubricPlugins,
         TextKey::SettingsRubricHooks,
+        TextKey::SettingsRubricSessions,
+        TextKey::SettingsDefaultModel,
+        TextKey::SettingsDefaultModelHint,
         TextKey::HooksHint,
         TextKey::HooksReading,
         TextKey::HooksNone,
@@ -4087,7 +4101,6 @@ impl TextKey {
             TextKey::AppQuitYes => "app.quit.yes",
             TextKey::DialogCancel => "dialog.cancel",
             TextKey::ConsoleEmptyTitle => "console.empty.title",
-            TextKey::ConsoleEmptyHint => "console.empty.hint",
             TextKey::ProjectsMenu => "projects.menu",
             TextKey::ConsoleCodeCopy => "console.code.copy",
             TextKey::ConsoleAnswerCopy => "console.answer.copy",
@@ -4111,14 +4124,23 @@ impl TextKey {
             TextKey::StartLoading => "start.loading",
             TextKey::StartReady => "start.ready",
             TextKey::StartCleared => "start.cleared",
-            TextKey::StartPageWordPlugins => "start_page.word.plugins",
-            TextKey::StartPageWordLimit => "start_page.word.limit",
-            TextKey::StartPageWordMergeRequests => "start_page.word.merge_requests",
-            TextKey::StartPageWordUpdate => "start_page.word.update",
+            TextKey::StartPageLast => "start_page.last",
+            TextKey::StartPageProject => "start_page.project",
+            TextKey::StartPageNews => "start_page.news",
+            TextKey::StartPageNoSessions => "start_page.no_sessions",
+            TextKey::StartPageYou => "start_page.you",
+            TextKey::StartPageStatusNeedsYou => "start_page.status.needs_you",
+            TextKey::StartPageStatusYourTurn => "start_page.status.your_turn",
+            TextKey::StartPageStatusWorking => "start_page.status.working",
+            TextKey::StartPageStatusBackground => "start_page.status.background",
+            TextKey::StartPageStatusInTerminal => "start_page.status.in_terminal",
+            TextKey::StartPageStatusSuggestion => "start_page.status.suggestion",
+            TextKey::StartPageStatusContext => "start_page.status.context",
+            TextKey::StartPageStatusResting => "start_page.status.resting",
+            TextKey::ConsoleFreshPass => "console.fresh.pass",
+            TextKey::ConsoleFreshFrom => "console.fresh.from",
+            TextKey::ConsoleFreshTo => "console.fresh.to",
             TextKey::StartPageShow => "start_page.show",
-            TextKey::StartPageWordClaude => "start_page.word.claude",
-            TextKey::StartPageWordClaudeRunning => "start_page.word.claude_running",
-            TextKey::StartPageWordClaudeFailed => "start_page.word.claude_failed",
             TextKey::StartPageClaudeAvailable => "start_page.claude.available",
             TextKey::StartPageClaudeUpdate => "start_page.claude.update",
             TextKey::StartPageClaudeRunning => "start_page.claude.running",
@@ -4764,23 +4786,17 @@ impl TextKey {
             TextKey::ProjectsOverviewSuggestion => "projects.overview.suggestion",
             TextKey::ProjectsOverviewLastActive => "projects.overview.last_active",
             TextKey::ProjectsOverviewChangedFiles => "projects.overview.changed_files",
-            TextKey::ProjectsOverviewWaiting => "projects.overview.waiting",
-            TextKey::ProjectsOverviewNothingWaits => "projects.overview.nothing_waits",
-            TextKey::ProjectsOverviewNothingWaitsDetail => "projects.overview.nothing_waits_detail",
-            TextKey::ProjectsOverviewWorking => "projects.overview.working",
-            TextKey::ProjectsOverviewResting => "projects.overview.resting",
             TextKey::ProjectsOverviewAnswerWanted => "projects.overview.answer_wanted",
             TextKey::ProjectsOverviewSendSuggestion => "projects.overview.send_suggestion",
-            TextKey::ProjectsOverviewOpen => "projects.overview.open",
             TextKey::ProjectsOverviewReview => "projects.overview.review",
             TextKey::ProjectsOverviewQueued => "projects.overview.queued",
             TextKey::ProjectsOverviewInBackground => "projects.overview.in_background",
-            TextKey::ProjectsOverviewRepository => "projects.overview.repository",
             TextKey::ProjectsOverviewToPull => "projects.overview.to_pull",
             TextKey::ProjectsOverviewToPush => "projects.overview.to_push",
             TextKey::ProjectsOverviewInSync => "projects.overview.in_sync",
             TextKey::ProjectsOverviewStashes => "projects.overview.stashes",
             TextKey::ProjectsOverviewNone => "projects.overview.none",
+            TextKey::ProjectsOverviewMoreResting => "projects.overview.more_resting",
             TextKey::GitLogTitle => "git_log.title",
             TextKey::GitLogOpen => "git_log.open",
             TextKey::GitLogToPull => "git_log.to_pull",
@@ -5136,6 +5152,9 @@ impl TextKey {
             TextKey::SettingsRubricCode => "settings.rubric.code",
             TextKey::SettingsRubricPlugins => "settings.rubric.plugins",
             TextKey::SettingsRubricHooks => "settings.rubric.hooks",
+            TextKey::SettingsRubricSessions => "settings.rubric.sessions",
+            TextKey::SettingsDefaultModel => "settings.default_model",
+            TextKey::SettingsDefaultModelHint => "settings.default_model_hint",
             TextKey::HooksHint => "hooks.hint",
             TextKey::HooksReading => "hooks.reading",
             TextKey::HooksNone => "hooks.none",

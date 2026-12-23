@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createExampleBridge, EXAMPLE_CLAUDE_UPDATE, EXAMPLE_PLUGINS } from './bridge';
 import { createTranslate } from './i18n';
-import { boardWords, startNews, type StartFacts } from './startNews';
+import { startNews, type StartFacts } from './startNews';
 
 const t = createTranslate((await createExampleBridge().loadAppShell()).texts);
 
@@ -42,13 +42,12 @@ describe('startNews', () => {
     expect(news).toHaveLength(1);
     expect(news[0]).toMatchObject({
       tone: 'action',
-      word: t('start_page.word.plugins', { count: '1' }),
       title: 'phoenix-framework 3.6.0 → 3.7.0',
       action: { kind: 'copy', command: 'claude plugin update phoenix-framework@fastbill-internal' },
     });
   });
 
-  it('reports a limit from 80 percent on, and the board names the highest', () => {
+  it('reports a limit from 80 percent on', () => {
     const news = startNews(
       facts({
         accounts: [
@@ -64,9 +63,6 @@ describe('startNews', () => {
     expect(news.map((one) => one.title)).toEqual([
       t('usage.ring', { limit: t('usage.five_hour'), percent: '80' }),
       t('usage.ring', { limit: t('usage.seven_day'), percent: '91' }),
-    ]);
-    expect(boardWords(news)).toEqual([
-      { word: t('start_page.word.limit', { percent: '91' }), tone: 'tight' },
     ]);
   });
 
@@ -92,10 +88,6 @@ describe('startNews', () => {
       { kind: 'mergeRequests', path: '/c' },
       { kind: 'update' },
     ]);
-    expect(boardWords(news).map((one) => one.word)).toEqual([
-      t('start_page.word.merge_requests', { count: '3' }),
-      t('start_page.word.update', { version: '0.19.0' }),
-    ]);
   });
 
   it('reports a newer Claude Code first, with a button that updates it', () => {
@@ -109,7 +101,6 @@ describe('startNews', () => {
     expect(news[0]).toEqual({
       id: 'claude',
       tone: 'action',
-      word: t('start_page.word.claude', { version: '2.1.360' }),
       title: t('start_page.claude.available', { version: '2.1.360' }),
       detail: t('footer.update_own', { version: '2.1.354' }),
       action: { kind: 'claudeUpdate', retry: false },
@@ -124,14 +115,13 @@ describe('startNews', () => {
 
     expect(row).toMatchObject({
       tone: 'info',
-      word: t('start_page.word.claude_running'),
       title: t('start_page.claude.running'),
       detail: '2.1.354 → 2.1.360',
       busy: true,
     });
   });
 
-  it('says that the newer Claude Code is installed, without a button and off the board', () => {
+  it('says that the newer Claude Code is installed, without a button', () => {
     const news = startNews(
       facts({
         claude: {
@@ -150,7 +140,6 @@ describe('startNews', () => {
         detail: t('start_page.claude.restart'),
       },
     ]);
-    expect(boardWords(news)).toEqual([]);
   });
 
   it('says why an update of Claude Code failed and offers to try again', () => {
@@ -167,7 +156,6 @@ describe('startNews', () => {
 
     expect(failed('No connection')).toMatchObject({
       tone: 'tight',
-      word: t('start_page.word.claude_failed'),
       title: t('start_page.claude.failed'),
       detail: 'No connection',
       action: { kind: 'claudeUpdate', retry: true },
@@ -187,19 +175,5 @@ describe('startNews', () => {
     );
 
     expect(row?.title).toBe(t('start_page.claude.running'));
-  });
-
-  it('keeps every word short enough for the board', () => {
-    for (const word of [
-      t('start_page.word.claude', { version: '2.1.360' }),
-      t('start_page.word.claude_running'),
-      t('start_page.word.claude_failed'),
-      t('start_page.word.plugins', { count: '12' }),
-      t('start_page.word.limit', { percent: '100' }),
-      t('start_page.word.merge_requests', { count: '12' }),
-      t('start_page.word.update', { version: '10.19.10' }),
-    ]) {
-      expect(word.length).toBeLessThanOrEqual(15);
-    }
   });
 });

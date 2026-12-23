@@ -404,5 +404,43 @@
       "lastActiveSeconds": 1796115600,
       "changedFiles": 0
     }
+  ],
+  "recent": [
+    {
+      "sessionId": "beispiel-2",
+      "account": "main",
+      "lastActiveSeconds": 1796563207,
+      "lastPrompt": null
+    },
+    {
+      "sessionId": "beispiel-1",
+      "account": "main",
+      "lastActiveSeconds": 1796562605,
+      "lastPrompt": null
+    },
+    {
+      "sessionId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      "account": "main",
+      "lastActiveSeconds": 1796115600,
+      "lastPrompt": "ja, namen passen, weiter mit schritt 3"
+    },
+    {
+      "sessionId": "beispiel-3",
+      "account": "main",
+      "lastActiveSeconds": null,
+      "lastPrompt": null
+    },
+    {
+      "sessionId": "beispiel-4",
+      "account": "main",
+      "lastActiveSeconds": null,
+      "lastPrompt": null
+    },
+    {
+      "sessionId": "beispiel-5",
+      "account": "main",
+      "lastActiveSeconds": null,
+      "lastPrompt": null
+    }
   ]
 }

@@ -67,6 +67,7 @@ import type {
   ClaudeUpdateState,
   TextDocument,
   FileDiff,
+  RecentSession,
   SessionActivity,
   SessionConflict,
   SessionFiles,
@@ -162,6 +163,7 @@ export type {
   DiscardError,
   FileAction,
   FileDiff,
+  RecentSession,
   SessionActivity,
   GitState,
   OtherSession,
@@ -771,6 +773,8 @@ export interface Bridge {
    * how many files it changed.
    */
   loadSessionActivity(projectPath: string): Promise<SessionActivity[]>;
+  /** Where every open session was left, the one active last first. */
+  loadRecentSessions(): Promise<RecentSession[]>;
   /** How a file of a session differs from the last commit, or `null` if Git cannot say. */
   loadFileDiff(sessionId: string, path: string, sinceBranch: boolean): Promise<FileDiff | null>;
   /**
@@ -1152,6 +1156,7 @@ const tauriBridge: Bridge = {
   loadFileDiff: (sessionId, path, sinceBranch) =>
     commands.loadFileDiff(sessionId, path, sinceBranch),
   loadSessionActivity: (projectPath) => commands.loadSessionActivity(projectPath),
+  loadRecentSessions: () => commands.loadRecentSessions(),
   discardFileChange: async (sessionId, path) => {
     await commands.discardFileChange(sessionId, path);
   },

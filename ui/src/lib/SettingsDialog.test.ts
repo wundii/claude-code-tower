@@ -8,6 +8,7 @@ import { HookToolsState } from './hookTools.svelte';
 import { createTranslate } from './i18n';
 import { KeptSwitch } from './keptSwitch.svelte';
 import { LinkSetupState } from './linkSetup.svelte';
+import { NewSessionState } from './newSession.svelte';
 import { PluginUpdatesState } from './pluginUpdates.svelte';
 import { SettingsState } from './settings.svelte';
 import type { Rubric } from './settingsIndex';
@@ -19,6 +20,7 @@ async function show(rubric?: Rubric) {
   const t = createTranslate((await bridge.loadAppShell()).texts);
   const told = vi.fn();
   const dictation = new DictationSetupState(bridge, told);
+  const newSession = new NewSessionState(bridge, vi.fn());
   const plugins = new PluginUpdatesState(bridge);
   await plugins.check();
   const settings = new SettingsState({
@@ -28,6 +30,7 @@ async function show(rubric?: Rubric) {
     forges: new ForgeLoginsState(bridge),
     plugins,
     hooks: new HookToolsState(bridge),
+    newSession,
   });
   const apply = vi.fn();
   const bashChanges = new KeptSwitch('bash', true);
@@ -44,7 +47,18 @@ async function show(rubric?: Rubric) {
   const headings = (level: number) =>
     screen.queryAllByRole('heading', { level }).map((heading) => heading.textContent?.trim());
 
-  return { t, settings, dictation, told, apply, bashChanges, gitLogSplit, search, headings };
+  return {
+    t,
+    settings,
+    dictation,
+    told,
+    apply,
+    bashChanges,
+    gitLogSplit,
+    newSession,
+    search,
+    headings,
+  };
 }
 
 describe('SettingsDialog', () => {
@@ -93,6 +107,7 @@ describe('SettingsDialog', () => {
       'Links',
       'Merge Requests',
       'Plugins',
+      'Sessions',
     ]);
   });
 
@@ -116,6 +131,17 @@ describe('SettingsDialog', () => {
 
     await search('gibt es nicht');
     expect(screen.getByText(t('settings.none'))).toBeTruthy();
+  });
+
+  it('sets the model new sessions start with', async () => {
+    const { t, newSession } = await show('sessions');
+    const label = t('settings.default_model');
+
+    await fireEvent.click(screen.getByRole('button', { name: `${label}: Fable` }));
+    await fireEvent.click(screen.getByRole('option', { name: 'Sonnet' }));
+
+    expect(newSession.defaultModel).toBe('sonnet');
+    expect(newSession.model).toBe('sonnet');
   });
 
   it('empties the search with Escape before it closes', async () => {

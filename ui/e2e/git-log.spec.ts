@@ -5,7 +5,7 @@ const PROJECT = 'claude-code-tower';
 /** Opens the log of the first project from the branch in its overview. */
 async function openLog(page: Page) {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page
     .getByRole('button', { name: `Git-Log von ${PROJECT} öffnen` })
     .first()

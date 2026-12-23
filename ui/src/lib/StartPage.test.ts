@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
 import { createTranslate } from './i18n';
+import type { Flight } from './departures';
 import type { StartNews } from './startNews';
 import StartPage from './StartPage.svelte';
 
@@ -11,17 +12,15 @@ const NEWS: StartNews[] = [
   {
     id: 'plugin:a',
     tone: 'action',
-    word: 'PLUGINS: 1 NEU',
     title: 'a 1.0.0 → 1.1.0',
     detail: 'claude plugin update a',
     code: true,
     action: { kind: 'copy', command: 'claude plugin update a' },
   },
-  { id: 'limit', tone: 'tight', word: 'LIMIT 86 %', title: 'Limit', detail: 'bald' },
+  { id: 'limit', tone: 'tight', title: 'Limit', detail: 'bald' },
   {
     id: 'mr:/a',
     tone: 'action',
-    word: 'MRS WARTEN: 2',
     title: 'projekt',
     detail: 'warten',
     action: { kind: 'mergeRequests', path: '/a' },
@@ -29,21 +28,54 @@ const NEWS: StartNews[] = [
   {
     id: 'update',
     tone: 'info',
-    word: 'UPDATE 1',
     title: 'Neu',
     detail: 'alt',
     action: { kind: 'update' },
   },
 ];
 
-function show(news: StartNews[]) {
+const FLIGHTS: Flight[] = [
+  {
+    id: 'a',
+    title: 'Startseite',
+    line: 'Du: weiter',
+    project: 'tower',
+    branch: 'main',
+    when: '14:05',
+    status: 'DU BIST DRAN',
+    tone: 'yourTurn',
+  },
+  {
+    id: 'b',
+    title: 'Tests',
+    line: '',
+    project: 'dash',
+    branch: null,
+    when: 'GESTERN',
+    status: 'RUHT',
+    tone: 'resting',
+  },
+];
+
+function show(news: StartNews[], flights: Flight[] = []) {
+  const onOpen = vi.fn();
   const onMergeRequests = vi.fn();
   const onUpdate = vi.fn();
   const onClaudeUpdate = vi.fn();
   const shown = render(StartPage, {
-    props: { news, t, onMergeRequests, onUpdate, onClaudeUpdate },
+    props: {
+      flights,
+      news,
+      now: new Date(2026, 11, 23, 9, 5),
+      locale: 'de',
+      t,
+      onOpen,
+      onMergeRequests,
+      onUpdate,
+      onClaudeUpdate,
+    },
   });
-  return { ...shown, onMergeRequests, onUpdate, onClaudeUpdate };
+  return { ...shown, onOpen, onMergeRequests, onUpdate, onClaudeUpdate };
 }
 
 describe('StartPage', () => {
@@ -51,10 +83,23 @@ describe('StartPage', () => {
     const { container } = show([]);
 
     expect(screen.getByRole('heading', { name: t('console.empty.title') })).toBeTruthy();
-    expect(screen.getByText(t('console.empty.hint'))).toBeTruthy();
-    expect(container.querySelector('.board')).toBeTruthy();
+    expect(screen.getByText(t('start_page.no_sessions'))).toBeTruthy();
+    expect(container.querySelector('.board')).toBeNull();
     expect(screen.queryByRole('listitem')).toBeNull();
     expect(screen.getByText(t('console.fresh.title'))).toBeTruthy();
+  });
+
+  it('opens the session of a flight, whose status turns to boarding', async () => {
+    const { onOpen } = show([], FLIGHTS);
+
+    const row = screen.getByRole('button', { name: /Startseite/ });
+    expect(row.textContent).toContain('14:05');
+    expect(row.textContent).toContain('DU BIST DRAN');
+    await fireEvent.click(row);
+
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith('a');
+    expect(row.querySelector('.boarding .spoken')?.textContent).toBe(t('console.fresh.boarding'));
+    expect(screen.getByRole('button', { name: /Tests/ }).textContent).toContain('RUHT');
   });
 
   it('lists what there is to report, with a button only where something can be done', () => {

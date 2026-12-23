@@ -20,6 +20,11 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Ein Klick auf den Namen einer geänderten Datei markiert im Datei-Betrachter alle Stellen der Änderung, nicht nur die erste
 - feat: Klick auf eine geänderte Datei in der Unterhaltung öffnet einen Editor, das Eingabefeld bleibt dabei stehen; auch „Öffnen“ unter „Dateien“ und im Git-Log führt dorthin; Getipptes speichert Tower von selbst, und ändert Claude dieselben Stellen, entscheidest du; er bearbeitet Spalten, schlägt beim Tippen vor, benennt mit Umschalt+F6 im ganzen Projekt um und markiert, was Claude inzwischen geändert hat
 - feat: Die Einstellungen zeigen unter „Hooks“, welche Werkzeuge in den Hooks von Claude Code hängen, woran, in welcher Version und ob es eine neuere gibt
+- feat: Beim Start füllt eine Wand aus Klappen das ganze Fenster: Der Schriftzug klappt sich groß zusammen, und die Klappen blättern durch andere Buchstaben, bis sie einrasten
+- feat: In den Einstellungen lässt sich unter „Sessions“ das Modell wählen, das bei neuen Sessions vorgewählt ist; eine andere Wahl im Dialog gilt nur noch für diese eine Session
+- feat: Die Startseite zeigt eine Abflugtafel mit den Sessions aller Projekte, die letzte zuerst: wann du dort zuletzt warst, was offen ist und wie sie steht; ein Klick öffnet die Session, darunter stehen die Meldungen
+- feat: Eine neue Session zeigt eine Bordkarte mit Branch, Projekt, Modell und Account; mit der ersten Nachricht reißt der Abschnitt ab
+- feat: Die Übersicht eines Projekts ist eine Abflugtafel: oben steht, was dich braucht, Sessions wie Merge Requests, mit dem Knopf, der es erledigt; darüber stehen Pull, Push, Stashes und Merge Requests, und viele ruhende Sessions sind eingeklappt
 
 ## [0.19.0] - 2026-12-22
 

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function openSources(page: Page) {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Quellen' }).click();
 
   return page.getByRole('region', { name: 'Quellen' });

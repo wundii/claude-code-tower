@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('the files of a session, with the diff of a changed one', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
 
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
@@ -14,7 +14,7 @@ test('the files of a session, with the diff of a changed one', async ({ page }) 
 
 test('a changed Markdown file read as a document instead of its diff', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
   await files.getByRole('button', { name: /^befehle\.md/ }).click();
@@ -27,7 +27,7 @@ test('a changed Markdown file read as a document instead of its diff', async ({ 
 
 test('a file of the session opens in the editor over its view', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
   await files.getByRole('button', { name: /^README\.md/ }).click();
@@ -43,7 +43,7 @@ test('a file of the session opens in the editor over its view', async ({ page })
 
 test('everything the branch changed, also what is committed', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
 
@@ -56,7 +56,7 @@ test('everything the branch changed, also what is committed', async ({ page }) =
 
 test('a file without a diff shows what the session wrote to it', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
   await files.getByRole('button', { name: /^Geändert/ }).click();
@@ -68,7 +68,7 @@ test('a file without a diff shows what the session wrote to it', async ({ page }
 
 test('discarding a change asks first and names the file', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
   await files.getByRole('button', { name: /^notizen\.txt/ }).click();

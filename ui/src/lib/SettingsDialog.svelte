@@ -14,6 +14,7 @@
   import SettingsLinks from './SettingsLinks.svelte';
   import SettingsMergeRequests from './SettingsMergeRequests.svelte';
   import SettingsPlugins from './SettingsPlugins.svelte';
+  import SettingsSessions from './SettingsSessions.svelte';
   import TextField from './TextField.svelte';
   import type { TextSizeState } from './textSize.svelte';
 
@@ -33,7 +34,9 @@
 
   let field = $state<HTMLInputElement>();
 
-  const { accounts, dictation, links, forges, code, plugins, hooks } = $derived(settings.parts);
+  const { accounts, dictation, links, forges, code, plugins, hooks, newSession } = $derived(
+    settings.parts,
+  );
   const searching = $derived(settings.query.trim() !== '');
   const found = $derived(searching ? findSettings(settings.query, t) : []);
   /** The rubrics by their name in the language of Tower (spec 0025, A2a). */
@@ -77,6 +80,8 @@
       <path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5M9 3l-2 10" />
     {:else if rubric === 'plugins'}
       <path d="M6 1.5v3M10 1.5v3M3.5 4.5h9v3a4.5 4.5 0 0 1-9 0zM8 12v2.5" />
+    {:else if rubric === 'sessions'}
+      <path d="M2.5 3.5h11v7.5H7l-3 2.5v-2.5H2.5z" />
     {:else if rubric === 'hooks'}
       <circle cx="8" cy="3" r="1.5" />
       <path d="M8 4.5v6.5a2.5 2.5 0 0 1-5 0V9.5" />
@@ -109,6 +114,8 @@
     <SettingsPlugins {plugins} {t} />
   {:else if rubric === 'hooks' && hooks}
     <SettingsHooks {hooks} {shows} {t} />
+  {:else if rubric === 'sessions' && newSession}
+    <SettingsSessions {newSession} {shows} {query} {t} />
   {/if}
 {/snippet}
 

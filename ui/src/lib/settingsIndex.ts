@@ -4,7 +4,15 @@ import type { TextKey } from './bridge';
 import type { Translate } from './i18n';
 
 export type Rubric =
-  'display' | 'dictation' | 'links' | 'accounts' | 'mergeRequests' | 'code' | 'plugins' | 'hooks';
+  | 'display'
+  | 'dictation'
+  | 'links'
+  | 'accounts'
+  | 'mergeRequests'
+  | 'code'
+  | 'plugins'
+  | 'hooks'
+  | 'sessions';
 
 /** The rubrics with their names; the dialog sorts them by name. */
 export const RUBRICS: { rubric: Rubric; title: TextKey }[] = [
@@ -16,6 +24,7 @@ export const RUBRICS: { rubric: Rubric; title: TextKey }[] = [
   { rubric: 'code', title: 'settings.rubric.code' },
   { rubric: 'plugins', title: 'settings.rubric.plugins' },
   { rubric: 'hooks', title: 'settings.rubric.hooks' },
+  { rubric: 'sessions', title: 'settings.rubric.sessions' },
 ];
 
 export type SettingId =
@@ -35,7 +44,8 @@ export type SettingId =
   | 'forges'
   | 'languageServers'
   | 'plugins'
-  | 'hooks';
+  | 'hooks'
+  | 'defaultModel';
 
 /** Each setting with the texts it shows, and words a user might look for instead. */
 const SETTINGS: { id: SettingId; rubric: Rubric; texts: TextKey[]; words: string }[] = [
@@ -135,6 +145,12 @@ const SETTINGS: { id: SettingId; rubric: Rubric; texts: TextKey[]; words: string
     rubric: 'plugins',
     texts: ['plugins.title', 'plugins.update_hint'],
     words: 'update marketplace version skills',
+  },
+  {
+    id: 'defaultModel',
+    rubric: 'sessions',
+    texts: ['settings.default_model', 'settings.default_model_hint'],
+    words: 'model standard default fable opus sonnet haiku',
   },
   {
     id: 'hooks',

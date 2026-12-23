@@ -9,7 +9,7 @@ import type { UsageState } from './usage.svelte';
 
 /** The models a fresh session can start with, as `--model` takes them. */
 export const START_MODELS = ['fable', 'opus', 'sonnet', 'haiku'];
-/** The name the chosen model is kept under. */
+/** The name the model for new sessions is kept under. */
 const KEPT_MODEL = 'new-session-model';
 
 /**
@@ -31,8 +31,12 @@ export class NewSessionState {
   accounts = $state<Account[]>([]);
   /** The name of the account the user picked, or `undefined` for Claude Code's own. */
   account = $state<string | undefined>(undefined);
-  /** The model the user picked last; kept for the next time, also over a restart. A fresh
-   * session starts with it unless its limit is used up (see `startModel`). */
+  /** The model every new session starts with, set in the settings (spec 0038, M6); kept
+   * over a restart. */
+  defaultModel = $state(START_MODELS[0]!);
+  /** The model picked for the session the dialog is open for: the default, until the user
+   * picks another one there. A fresh session starts with it unless its limit is used up (see
+   * `startModel`). */
   model = $state(START_MODELS[0]!);
   /** The name a fresh session gets, typed before it starts; empty for Claude Code's title. */
   name = $state('');
@@ -57,12 +61,21 @@ export class NewSessionState {
     this.#kept = kept;
     this.#usage = usage;
     const model = kept.read(KEPT_MODEL) ?? '';
-    if (START_MODELS.includes(model)) this.model = model;
+    if (START_MODELS.includes(model)) this.defaultModel = model;
+    this.model = this.defaultModel;
   }
 
-  /** Picks the model a fresh session starts with. */
+  /** Picks the model this one fresh session starts with. The next dialog starts with the
+   * default again. */
   pickModel(model: string): void {
     if (!START_MODELS.includes(model) || this.blockedUntil(model) !== null) return;
+    this.model = model;
+  }
+
+  /** Sets the model every new session starts with, and keeps it. */
+  setDefaultModel(model: string): void {
+    if (!START_MODELS.includes(model)) return;
+    this.defaultModel = model;
     this.model = model;
     this.#kept.write(KEPT_MODEL, model);
   }
@@ -94,6 +107,7 @@ export class NewSessionState {
     this.project = project;
     this.account = undefined;
     this.name = '';
+    this.model = this.defaultModel;
     void this.#loadAccounts().then(() => this.#usage?.refresh(this.accountName));
 
     await this.#loadSessions(project);

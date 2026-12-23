@@ -9,6 +9,7 @@ import type {
   LinkSetup,
   DiscardError,
   FileDiff,
+  RecentSession,
   SessionActivity,
   SessionConflict,
   SessionFiles,
@@ -1543,6 +1544,22 @@ export function createExampleBridge(
       return (exampleSessionFiles.activity as SessionActivity[]).filter((activity) =>
         ofProject.has(activity.sessionId),
       );
+    },
+
+    loadRecentSessions: async () => {
+      const known = exampleSessionFiles.recent as RecentSession[];
+      const open = new Set(sessions.map(({ id }) => id));
+      const listed = new Set(known.map(({ sessionId }) => sessionId));
+      // A session started in the example has not been said anything in yet.
+      const fresh = sessions
+        .filter(({ id }) => !listed.has(id))
+        .map(({ id }) => ({
+          sessionId: id,
+          account: 'main',
+          lastActiveSeconds: null,
+          lastPrompt: null,
+        }));
+      return [...known.filter(({ sessionId }) => open.has(sessionId)), ...fresh];
     },
 
     // The example has no Git: the file just counts as unchanged from now on.

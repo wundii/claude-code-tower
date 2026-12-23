@@ -24,7 +24,7 @@ use tower_core::resume::{TimelineEntry, ToolCall};
 use tower_core::running_sessions::FixedRunningSessions;
 use tower_core::session::Session;
 use tower_core::session::testing::{FakeClaude, RecordedEvents};
-use tower_core::session_files::{SessionActivity, SessionConflict, SessionFiles};
+use tower_core::session_files::{RecentSession, SessionActivity, SessionConflict, SessionFiles};
 use tower_core::slash_commands::SlashCommand;
 use tower_core::sources::SessionSources;
 use tower_core::usage::{AccountUsage, Limit, ModelLimit};
@@ -847,6 +847,8 @@ struct ExampleSessionFiles {
     conflicts: Vec<SessionConflict>,
     /// What the sessions of the first example project have been doing.
     activity: Vec<SessionActivity>,
+    /// Where every open session was left.
+    recent: Vec<RecentSession>,
 }
 
 fn example_session_files() -> String {
@@ -882,6 +884,7 @@ fn example_session_files() -> String {
         branch_diffs,
         conflicts: core.file_conflicts(),
         activity: core.session_activity(&Path::new(EXAMPLE_WORK).join("claude-code-tower")),
+        recent: core.recent_sessions(),
     })
 }
 

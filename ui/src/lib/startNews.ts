@@ -1,7 +1,6 @@
 // What Tower can report right after its start, when every session still rests: a newer
 // Claude Code, plugins with an update, a limit that runs short, merge requests that wait, a
-// newer Tower. The board of
-// the start page flaps through the words, the rows below say what can be done.
+// newer Tower. Each is a row of the start page and says what can be done.
 
 import type {
   AccountUsage,
@@ -13,7 +12,6 @@ import type {
   PluginCheck,
   UpdateState,
 } from './bridge';
-import type { BoardTone, BoardWord } from './DepartureBoard.svelte';
 import type { Translate } from './i18n';
 import { resetsAt } from './usageTime';
 
@@ -27,14 +25,12 @@ export type NewsAction =
   /** Lets Claude Code update itself; `retry` after an update that failed. */
   | { kind: 'claudeUpdate'; retry: boolean };
 
-/** What a row means: what the board can say, or something that went well. */
-export type NewsTone = BoardTone | 'done';
+/** What a row means: something to do, something that runs short, good to know, or done. */
+export type NewsTone = 'action' | 'tight' | 'info' | 'done';
 
 export interface StartNews {
   id: string;
   tone: NewsTone;
-  /** What the board says, shared by all rows of one kind. A row without one is not told there. */
-  word?: string;
   title: string;
   detail: string;
   /** The detail is a command. */
@@ -79,7 +75,6 @@ export function startNews(facts: StartFacts): StartNews[] {
     news.push({
       id: `plugin:${plugin.id}`,
       tone: 'action',
-      word: t('start_page.word.plugins', { count: `${updates.length}` }),
       title:
         state.version != null
           ? `${plugin.name} ${plugin.version} → ${state.version}`
@@ -99,13 +94,11 @@ export function startNews(facts: StartFacts): StartNews[] {
       limit && limit.usedPercent >= HIGH_PERCENT ? [{ account, name, limit: limit as Limit }] : [],
     ),
   );
-  const highest = Math.max(0, ...short.map(({ limit }) => limit.usedPercent));
   for (const { account, name, limit } of short) {
     const used = t('usage.ring', { limit: name, percent: `${limit.usedPercent}` });
     news.push({
       id: `limit:${account}:${name}`,
       tone: 'tight',
-      word: t('start_page.word.limit', { percent: `${highest}` }),
       title: several ? `${account} · ${used}` : used,
       detail: t('usage.resets', { when: resetsAt(limit, facts.locale) }),
     });
@@ -115,12 +108,10 @@ export function startNews(facts: StartFacts): StartNews[] {
     const count = facts.badges[path]?.waiting ?? 0;
     return count > 0 ? [{ path, name, count }] : [];
   });
-  const all = waiting.reduce((sum, { count }) => sum + count, 0);
   for (const { path, name, count } of waiting) {
     news.push({
       id: `mr:${path}`,
       tone: 'action',
-      word: t('start_page.word.merge_requests', { count: `${all}` }),
       title: name,
       detail: `${t('settings.rubric.merge_requests')}: ${t('mr.waiting', { count: `${count}` })}`,
       action: { kind: 'mergeRequests', path },
@@ -132,7 +123,6 @@ export function startNews(facts: StartFacts): StartNews[] {
     news.push({
       id: 'update',
       tone: 'info',
-      word: t('start_page.word.update', { version }),
       title: t('footer.update_available', { version }),
       detail: t('footer.update_own', { version: facts.own }),
       action: { kind: 'update' },
@@ -156,7 +146,6 @@ function claudeNews({ found, running, outcome }: ClaudeFacts, t: Translate): Sta
     return {
       id,
       tone: 'info',
-      word: t('start_page.word.claude_running'),
       title: t('start_page.claude.running'),
       detail: `${installed} → ${latest}`,
       busy: true,
@@ -175,7 +164,6 @@ function claudeNews({ found, running, outcome }: ClaudeFacts, t: Translate): Sta
     return {
       id,
       tone: 'tight',
-      word: t('start_page.word.claude_failed'),
       title: t('start_page.claude.failed'),
       detail: outcome.detail ?? t('start_page.claude.no_reason'),
       action: { kind: 'claudeUpdate', retry: true },
@@ -185,19 +173,8 @@ function claudeNews({ found, running, outcome }: ClaudeFacts, t: Translate): Sta
   return {
     id,
     tone: 'action',
-    word: t('start_page.word.claude', { version: latest }),
     title: t('start_page.claude.available', { version: latest }),
     detail: t('footer.update_own', { version: installed }),
     action: { kind: 'claudeUpdate', retry: false },
   };
-}
-
-/** What the board flaps through: each word once, in the order of the rows. */
-export function boardWords(news: StartNews[]): BoardWord[] {
-  const words: BoardWord[] = [];
-  for (const { word, tone } of news) {
-    if (word === undefined || tone === 'done') continue;
-    if (!words.some((one) => one.word === word)) words.push({ word, tone });
-  }
-  return words;
 }

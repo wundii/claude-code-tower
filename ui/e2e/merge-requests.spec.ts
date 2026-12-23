@@ -14,7 +14,7 @@ test('the sign-ins at GitLab and GitHub, with a token asked for', async ({ page 
 
 test('the merge requests of a project, those waiting for the user first', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
 
   await page.getByRole('button', { name: /^Merge Requests von claude-code-tower/ }).click();
   await expect(page.getByRole('region', { name: 'Merge Requests' })).toBeVisible();
@@ -25,7 +25,7 @@ test('the merge requests of a project, those waiting for the user first', async 
 
 test('the merge requests searched for a word', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
 
   await page.getByRole('button', { name: /^Merge Requests von claude-code-tower/ }).click();
   await page.getByRole('searchbox', { name: 'Nummer, Titel, Branch, Autor, Ticket' }).fill('fb-11');
@@ -36,7 +36,7 @@ test('the merge requests searched for a word', async ({ page }) => {
 
 test('the review of a merge request: overview', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: /^Merge Requests von claude-code-tower/ }).click();
 
   await page.getByText('FB-1234: Rechnungen als PDF exportieren').click();
@@ -47,7 +47,7 @@ test('the review of a merge request: overview', async ({ page }) => {
 
 test('approving a merge request', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: /^Merge Requests von claude-code-tower/ }).click();
   await page.getByText('FB-1234: Rechnungen als PDF exportieren').click();
 
@@ -61,7 +61,7 @@ test('approving a merge request', async ({ page }) => {
 
 test('a comment at lines of a merge request', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: /^Merge Requests von claude-code-tower/ }).click();
   await page.getByText('FB-1234: Rechnungen als PDF exportieren').click();
   await page.getByRole('button', { name: /^Änderungen/ }).click();
@@ -83,7 +83,7 @@ test('a comment at lines of a merge request', async ({ page }) => {
 
 test('emoji in the comment of a merge request', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: /^Merge Requests von claude-code-tower/ }).click();
   await page.getByText('FB-1234: Rechnungen als PDF exportieren').click();
   await page.getByRole('button', { name: 'Kommentar schreiben' }).click();
@@ -105,7 +105,7 @@ for (const [way, name] of [
 ] as const) {
   test(`the changes of a merge request, ${way}`, async ({ page }) => {
     await page.goto('/');
-    await page.getByText('Welche Befehle hat das Makefile?').click();
+    await page.getByText('Welche Befehle hat das Makefile?').first().click();
     await page.getByRole('button', { name: /^Merge Requests von claude-code-tower/ }).click();
     await page.getByText('FB-1234: Rechnungen als PDF exportieren').click();
 
@@ -120,7 +120,7 @@ for (const [way, name] of [
 
 test('a merge request in the Git log, with its card and review over the log', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Git-Log von claude-code-tower öffnen' }).first().click();
   const log = page.getByRole('region', { name: 'Git-Log' });
   await expect(log).toBeVisible();

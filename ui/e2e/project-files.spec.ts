@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 async function openProject(page: Page) {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
   await files.getByRole('button', { name: 'Projekt', exact: true }).click();

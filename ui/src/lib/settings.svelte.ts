@@ -7,6 +7,7 @@ import type { ForgeLoginsState } from './forgeLogins.svelte';
 import type { HookToolsState } from './hookTools.svelte';
 import type { LanguageServersState } from './languageServers.svelte';
 import type { LinkSetupState } from './linkSetup.svelte';
+import type { NewSessionState } from './newSession.svelte';
 import type { PluginUpdatesState } from './pluginUpdates.svelte';
 import { RUBRICS, type Rubric } from './settingsIndex';
 
@@ -23,6 +24,8 @@ export interface SettingsParts {
   plugins?: PluginUpdatesState;
   /** The tools in the hooks of Claude Code (spec 0046). */
   hooks?: HookToolsState;
+  /** The dialog "new session", which knows the model new sessions start with (spec 0038). */
+  newSession?: NewSessionState;
 }
 
 export class SettingsState {
@@ -46,7 +49,8 @@ export class SettingsState {
         (rubric !== 'mergeRequests' || this.parts.forges !== undefined) &&
         (rubric !== 'code' || this.parts.code !== undefined) &&
         (rubric !== 'plugins' || this.parts.plugins !== undefined) &&
-        (rubric !== 'hooks' || this.parts.hooks !== undefined),
+        (rubric !== 'hooks' || this.parts.hooks !== undefined) &&
+        (rubric !== 'sessions' || this.parts.newSession !== undefined),
     );
   }
 

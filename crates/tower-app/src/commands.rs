@@ -50,7 +50,7 @@ use tower_core::resume::search::SearchResult;
 use tower_core::resume::{ResumableSession, TimelineEntry, ToolCall};
 use tower_core::session::{ConversationChange, Session, SessionError};
 use tower_core::session_details::PermissionMode;
-use tower_core::session_files::{SessionActivity, SessionConflict, SessionFiles};
+use tower_core::session_files::{RecentSession, SessionActivity, SessionConflict, SessionFiles};
 use tower_core::slash_commands::SlashCommand;
 use tower_core::sources::SessionSources;
 use tower_core::templates::{Template, TemplateError};
@@ -187,6 +187,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             save_source_copy,
             load_file_diff,
             load_session_activity,
+            load_recent_sessions,
             discard_file_change,
             load_file_conflicts,
             send_message,
@@ -1491,6 +1492,14 @@ pub fn save_source_copy(
 #[specta::specta]
 pub fn load_session_activity(core: State<'_, Core>, project_path: String) -> Vec<SessionActivity> {
     core.session_activity(Path::new(&project_path))
+}
+
+/// Where every open session was left, the one active last first.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_recent_sessions(core: State<'_, Core>) -> Vec<RecentSession> {
+    core.recent_sessions()
 }
 
 /// How a file of a session differs from the last commit, or `None` if Git cannot say.

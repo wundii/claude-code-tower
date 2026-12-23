@@ -75,6 +75,20 @@ pub struct SessionActivity {
     pub changed_files: u32,
 }
 
+/// Where an open session was left, for the board of the start page and the boarding pass.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RecentSession {
+    pub session_id: String,
+    /// The name of the account the session runs on.
+    pub account: String,
+    /// When its transcript was last written, in seconds since 1970 (UTC). `None` for a
+    /// session in which nothing was said yet.
+    pub last_active_seconds: Option<u32>,
+    /// The user's last message, shortened.
+    pub last_prompt: Option<String>,
+}
+
 /// Another session open in Tower.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Type)]
 #[serde(rename_all = "camelCase")]

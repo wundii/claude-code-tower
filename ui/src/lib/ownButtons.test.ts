@@ -37,7 +37,7 @@ const OWN: Record<string, number> = {
   'lib/PdfView.svelte': 5,
   'lib/PopupMenu.svelte': 1,
   'lib/ProjectList.svelte': 1,
-  'lib/ProjectOverview.svelte': 2,
+  'lib/ProjectOverview.svelte': 1,
   'lib/ProjectSearchDialog.svelte': 1,
   'lib/QuestionRequest.svelte': 1,
   'lib/QueuedMessages.svelte': 1,

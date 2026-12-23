@@ -22,6 +22,7 @@ import { TextSizeState } from './lib/textSize.svelte';
 import { SessionViewState } from './lib/sessionView.svelte';
 import { ViewListWidthState } from './lib/viewListWidth.svelte';
 import { ProjectOverviewState } from './lib/projectOverview.svelte';
+import { RecentSessionsState } from './lib/recentSessions.svelte';
 import { ProjectSearchState } from './lib/projectSearch.svelte';
 import { passes, SessionFilesState } from './lib/sessionFiles.svelte';
 import { SessionSourcesState } from './lib/sessionSources.svelte';
@@ -115,6 +116,7 @@ async function props(adjust: (bridge: Bridge) => void = () => {}) {
     search,
     globalSearch,
     overview: new ProjectOverviewState(bridge),
+    recentSessions: new RecentSessionsState(bridge),
     collapsedProjects: new CollapsedProjectsState(),
     sessionTimeline: new TimelineState(bridge),
     views,
@@ -126,6 +128,18 @@ async function props(adjust: (bridge: Bridge) => void = () => {}) {
 }
 
 describe('App', () => {
+  it('opens a session from the board of the start page', async () => {
+    const all = await props();
+    render(App, { props: all });
+
+    const board = await screen.findByRole('list', {
+      name: createTranslate(all.shell.texts)('start_page.last'),
+    });
+    await fireEvent.click(within(board).getAllByRole('button')[0] as HTMLElement);
+
+    await waitFor(() => expect(all.sessions.selected?.id).toBe('beispiel-2'));
+  });
+
   it('shows the window in the language of the app shell', async () => {
     const all = await props();
     const t = createTranslate(all.shell.texts);
@@ -317,7 +331,10 @@ describe('App', () => {
     await fireEvent.click(within(overview).getByText('Richte das Linting ein'));
 
     await waitFor(() => expect(all.sessions.selected?.title).toBe('Richte das Linting ein'));
-    expect(screen.queryByRole('region', { name: /fb-dashboard/ })).toBeNull();
+    // The page is seen off first: the status turns, then the sheets sweep.
+    await waitFor(() => expect(screen.queryByRole('region', { name: /fb-dashboard/ })).toBeNull(), {
+      timeout: 3000,
+    });
   });
 
   it('shows the overview of its project when the shown session is closed', async () => {

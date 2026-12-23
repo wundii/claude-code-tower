@@ -513,18 +513,35 @@ test('a click on the version looks for a newer Tower and opens what is new', asy
 });
 
 test('the start page reports what counts right after the start', async ({ page }) => {
-  // The board picks its destinations and its fact by luck: the same luck for this picture.
+  // The page picks its fact by luck and shows the time: the same for every picture.
   await page.addInitScript(() => {
     Math.random = () => 0;
   });
+  await page.clock.setFixedTime('2026-12-06T14:05:00+01:00');
   await page.goto('/?update=available&claude=available');
 
   await expect(page.getByRole('heading', { name: 'Wohin soll es gehen?' })).toBeVisible();
   await expect(page.getByText('Claude Code 2.1.360 verfügbar')).toBeVisible();
   await expect(page.getByText('phoenix-framework 3.6.0 → 3.7.0')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Was ist neu' })).toBeVisible();
-  // With everything on it: the other pictures leave out what the board picks by luck.
+  // With everything on it: the other pictures leave out the clock and the fact.
   await expect(page).toHaveScreenshot('start-page.png', { stylePath: [] });
+});
+
+test('a click on the board of the start page opens the session', async ({ page }) => {
+  await page.goto('/');
+  const flights = page.getByRole('list', { name: 'Zuletzt' }).getByRole('button');
+
+  const title = await flights.first().getAttribute('title');
+  await flights.first().click();
+
+  await expect(page.getByRole('heading', { name: 'Wohin soll es gehen?' })).toBeHidden();
+  await expect(
+    page
+      .locator('main')
+      .getByText(title ?? '')
+      .first(),
+  ).toBeVisible();
 });
 
 test('the settings list the plugins of Claude Code', async ({ page }) => {
@@ -576,8 +593,8 @@ test('a project is dragged to another place in the side bar', async ({ page }) =
   await expect(names).toHaveText(['fb-dashboard', 'claude-code-tower', 'altes-experiment']);
 });
 
-test('a conversation nobody has written in yet shows the departure board', async ({ page }) => {
-  // The board picks its destinations and its fact by luck: the same luck for every run.
+test('a conversation nobody has written in yet shows its boarding pass', async ({ page }) => {
+  // The pass picks its destinations and its fact by luck: the same luck for every run.
   await page.addInitScript(() => {
     Math.random = () => 0;
   });
@@ -945,7 +962,7 @@ test('the side bar filtered by a text, wide and narrow', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Projekte und Sessions filtern' }).click();
   await page.getByRole('searchbox', { name: 'Projekte und Sessions filtern' }).fill('die');
-  await expect(page.getByText('Richte das Linting ein')).toBeHidden();
+  await expect(page.locator('.list').getByText('Richte das Linting ein')).toBeHidden();
   await expect(page).toHaveScreenshot('sidebar-filter.png');
 
   // The text stays when the side bar gets narrow.
