@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { diffLines } from './diffLines';
-import { findPlace, placeOfSection } from './linePlace';
+import { findPlace, placeOfChange, placeOfSection } from './linePlace';
 
 const ROWS = diffLines(
   '@@ -3,2 +3,3 @@\n eins\n+zwei\n drei\n@@ -20,2 +21,2 @@\n-alt\n+neu\n ende\n',
@@ -21,6 +21,30 @@ describe('placeOfSection', () => {
     expect(placeOfSection(diffLines('@@ -0,0 +1 @@\n+neu\n')!.rows)).toBeNull();
     expect(placeOfSection(diffLines('@@ -3 +2,0 @@\n-alt\n')!.rows)).toBeNull();
     expect(placeOfSection([])).toBeNull();
+  });
+});
+
+describe('placeOfChange', () => {
+  it('begins at the first section and names the others', () => {
+    expect(placeOfChange(ROWS)).toEqual({
+      from: 3,
+      lines: ['eins', 'zwei', 'drei'],
+      others: [{ from: 21, lines: ['neu', 'ende'] }],
+    });
+  });
+
+  it('is the one section of a change with one, and nothing where nothing is left', () => {
+    expect(placeOfChange(diffLines('@@ -3,1 +3,2 @@\n eins\n+zwei\n')!.rows)).toEqual({
+      from: 3,
+      lines: ['eins', 'zwei'],
+    });
+    expect(placeOfChange(diffLines('@@ -0,0 +1 @@\n+neu\n')!.rows)).toBeNull();
+  });
+
+  it('leaves out a section of which nothing is left', () => {
+    const rows = diffLines('@@ -3 +2,0 @@\n-alt\n@@ -20,2 +19,2 @@\n-alt\n+neu\n ende\n')!.rows;
+
+    expect(placeOfChange(rows)).toEqual({ from: 19, lines: ['neu', 'ende'] });
   });
 });
 

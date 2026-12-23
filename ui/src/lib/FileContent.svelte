@@ -59,6 +59,13 @@
   const marked = $derived(
     view?.kind === 'text' && file.place !== null ? findPlace(view.text, file.place) : null,
   );
+  /** The other places of the same change, marked as well. */
+  const alsoMarked = $derived.by(() => {
+    if (view?.kind !== 'text') return [];
+    const text = view.text;
+
+    return (file.place?.others ?? []).map((place) => findPlace(text, place));
+  });
   let body = $state<HTMLDivElement>();
 
   // Brings the lines into view, with some of what stands before them. Not with
@@ -151,6 +158,7 @@
       language={view.language}
       numbered
       {marked}
+      {alsoMarked}
       tokens={file.tokens}
       jumpFrom={jump && file.tokens
         ? (line, column) => jump.definitions(view.path, line, column)

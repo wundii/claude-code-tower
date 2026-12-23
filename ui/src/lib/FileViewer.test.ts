@@ -78,6 +78,30 @@ describe('FileViewer', () => {
     expect(screen.queryByRole('button', { name: t('file.preview') })).toBeNull();
   });
 
+  it('marks all places of a change and begins at the first', async () => {
+    const bridge = createExampleBridge();
+    vi.spyOn(bridge, 'loadFile').mockResolvedValue({
+      kind: 'text',
+      path: '/work/a.txt',
+      text: 'a\nb\nc\nd\ne\nf\ng\n',
+      language: '',
+      shortened: false,
+    });
+    const file = new FileViewState(bridge);
+    await file.open('/work/a.txt', null, {
+      from: 2,
+      lines: ['b'],
+      others: [{ from: 5, lines: ['e', 'f'] }],
+    });
+
+    render(FileViewer, { props: { file, locale: 'de', t } });
+
+    await waitFor(() => expect(document.querySelectorAll('.marked')).toHaveLength(2));
+    const marked = [...document.querySelectorAll('.marked')].map((band) => band.textContent);
+    expect(marked).toEqual(['2', '5\n6']);
+    expect(document.querySelector('.numbers')?.textContent).toBe('123\n45\n67');
+  });
+
   it('marks the lines it was opened at, also in a Markdown file', async () => {
     const bridge = createExampleBridge();
     vi.spyOn(bridge, 'loadFile').mockResolvedValue({

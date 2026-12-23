@@ -16,6 +16,7 @@
     t,
     numbered = false,
     marked = null,
+    alsoMarked = [],
     foldAt,
     wrapped = false,
     flush = false,
@@ -32,6 +33,8 @@
     numbered?: boolean;
     /** The numbered lines to mark, the first and the last one. */
     marked?: { from: number; to: number } | null;
+    /** More lines to mark, e.g. the other places of a change. The view begins at `marked`. */
+    alsoMarked?: { from: number; to: number }[];
     /**
      * Shows only this many lines of longer code, with a button below for the others.
      * Copying always takes all of it.
@@ -73,13 +76,33 @@
   let copied = $state(false);
 
   const lineCount = $derived(shownCode.replace(/\n$/, '').split('\n').length);
-  const first = $derived(marked?.from ?? lineCount + 1);
-  const last = $derived(marked?.to ?? lineCount);
 
   /** The numbers from one line to another, each on its own line. */
   function numbers(from: number, to: number): string {
     return Array.from({ length: Math.max(0, to - from + 1) }, (_, line) => from + line).join('\n');
   }
+
+  /** The numbers of all lines in pieces, by turns not marked and marked. */
+  const numberPieces = $derived.by(() => {
+    const bands = [...(marked ? [marked] : []), ...alsoMarked].sort(
+      (one, other) => one.from - other.from,
+    );
+    const pieces: { marked: boolean; text: string }[] = [];
+    let next = 1;
+    for (const band of bands) {
+      const from = Math.max(band.from, next);
+      const to = Math.min(band.to, lineCount);
+      // It lies in a band before it, or behind the lines that are shown.
+      if (from > to) continue;
+
+      if (from > next) pieces.push({ marked: false, text: numbers(next, from - 1) });
+      pieces.push({ marked: true, text: numbers(from, to) });
+      next = to + 1;
+    }
+    if (next <= lineCount) pieces.push({ marked: false, text: numbers(next, lineCount) });
+
+    return pieces;
+  });
 
   /** The name under the pointer, of those a language server coloured. */
   let hovered: HTMLElement | null = null;
@@ -194,13 +217,8 @@
     >
       {#if numbered}
         <!-- Without a break between the elements: in a <pre> it would be seen. -->
-        <pre class="numbers" class:marking={marked !== null} aria-hidden="true">{numbers(
-            1,
-            first - 1,
-          )}{#if marked}<span class="marked">{numbers(first, last)}</span>{numbers(
-              last + 1,
-              lineCount,
-            )}{/if}</pre>
+        <!-- prettier-ignore -->
+        <pre class="numbers" class:marking={marked !== null} aria-hidden="true">{#each numberPieces as piece, index (index)}{#if piece.marked}<span class="marked">{piece.text}</span>{:else}{piece.text}{/if}{/each}</pre>
       {/if}
       {#if wrapped}
         <!-- Without a break between the elements: in a <pre> it would be seen. -->

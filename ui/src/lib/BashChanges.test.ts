@@ -122,12 +122,17 @@ describe('BashChanges', () => {
     expect(screen.getByText(t('console.changes.not_named', { count: '7' }))).toBeTruthy();
   });
 
-  it('opens a file at the lines that changed, and at those of a section', async () => {
+  it('opens a file at all the lines that changed, or at those of one section', async () => {
     const diff = '@@ -3,2 +3,2 @@\n-alt\n+neu\n ende\n@@ -20,1 +20,2 @@\n da\n+dazu\n';
     const { onOpenFile } = show([file('/work/a.txt', 1, { diff })]);
 
     await fireEvent.click(screen.getByRole('button', { name: 'a.txt' }));
-    expect(onOpenFile).toHaveBeenLastCalledWith('/work/a.txt', { from: 3, lines: ['neu', 'ende'] });
+    // The name stands for the whole change: all its places are marked.
+    expect(onOpenFile).toHaveBeenLastCalledWith('/work/a.txt', {
+      from: 3,
+      lines: ['neu', 'ende'],
+      others: [{ from: 20, lines: ['da', 'dazu'] }],
+    });
 
     await fireEvent.click(
       await screen.findByRole('button', { name: t('diff.lines', { from: '20', to: '21' }) }),

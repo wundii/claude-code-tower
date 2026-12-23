@@ -7,6 +7,8 @@ import type { DiffRow } from './diffLines';
 export interface LinePlace {
   from: number;
   lines: string[];
+  /** The other places of the same change: they are marked as well, the view begins here. */
+  others?: LinePlace[];
 }
 
 /**
@@ -24,6 +26,21 @@ export function placeOfSection(rows: DiffRow[], at = 0): LinePlace | null {
   );
 
   return left[0] ? { from: left[0].newLine, lines: left.map((row) => row.text) } : null;
+}
+
+/**
+ * The place of the first section that is left in the file, with the places of all the other
+ * sections: a change may touch lines that lie far apart. `null` as for one section.
+ */
+export function placeOfChange(rows: DiffRow[]): LinePlace | null {
+  const places = rows.flatMap((row, at) => {
+    const place = row.kind === 'section' ? placeOfSection(rows, at) : null;
+    return place ? [place] : [];
+  });
+  const [first, ...others] = places;
+  if (!first) return null;
+
+  return others.length > 0 ? { ...first, others } : first;
 }
 
 /**

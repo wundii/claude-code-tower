@@ -7,7 +7,7 @@
   import { diffLines, firstLines, heightOf } from './diffLines';
   import type { Translate } from './i18n';
   import { whenInSight } from './inSight';
-  import { placeOfSection, type LinePlace } from './linePlace';
+  import { placeOfChange, type LinePlace } from './linePlace';
   import { changedLines } from './sessionSearch';
   import { pathInProject } from './timelineKinds';
 
@@ -91,7 +91,7 @@
             class="path"
             type="button"
             title={t('file.open', { path: file.path })}
-            onclick={() => onOpenFile(file.path, placeOfSection(file.rows))}
+            onclick={() => onOpenFile(file.path, placeOfChange(file.rows))}
           >
             {file.shownPath}
           </button>
