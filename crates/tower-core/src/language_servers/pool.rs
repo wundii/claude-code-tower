@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 
 use super::catalog::LanguageServerKind;
 use super::client::{LspClient, Talk};
+use super::disk::ProjectFiles;
 
 /// How long a language server runs without being needed (spec 0035, L4). To be set more
 /// exactly later.
@@ -128,6 +129,16 @@ impl Pool {
         }
     }
 
+    /// The language server of `kind` for the project at `root`, if it is running.
+    pub fn running_client(&self, kind: LanguageServerKind, root: &Path) -> Option<Arc<LspClient>> {
+        let key = (root.to_path_buf(), kind);
+        let state = lock(&self.state);
+        state
+            .running
+            .get(&key)
+            .map(|entry| entry.running.client.clone())
+    }
+
     /// Ends every language server of `kind` (spec 0035, E4), and forgets how often they
     /// started.
     pub fn stop(&self, kind: LanguageServerKind) {
@@ -235,6 +246,7 @@ impl Starter for ProgramStarter {
         match LspClient::connect(output, input, root, &talk) {
             Ok(client) => {
                 client.listen_to(errors);
+                client.remember_files(ProjectFiles::read(root, kind.endings()));
                 Ok(Running {
                     client: Arc::new(client),
                     process: Some(process),

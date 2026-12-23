@@ -155,13 +155,17 @@ describe('SessionFilesView', () => {
     expect(ignored.getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('shows the picked file in Tower', async () => {
+  it('opens the picked file at the change that is looked at', async () => {
     const { onOpenFile } = await show();
     await fireEvent.click(row('README.md'));
 
-    await fireEvent.click(screen.getByRole('button', { name: t('files.view') }));
+    await fireEvent.click(screen.getByRole('button', { name: t('files.edit') }));
 
-    expect(onOpenFile).toHaveBeenCalledWith(README, PROJECT);
+    expect(onOpenFile).toHaveBeenCalledWith(
+      README,
+      PROJECT,
+      expect.objectContaining({ from: expect.any(Number) }),
+    );
   });
 
   it('asks before it discards a change and names the file', async () => {

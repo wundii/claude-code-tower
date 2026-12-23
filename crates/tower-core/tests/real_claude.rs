@@ -7,18 +7,21 @@
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use tower_core::claude_process::{ClaudeCommand, ClaudeLauncher};
 use tower_core::claude_question::Question;
 use tower_core::conversation::{Answer, Decision, Entry};
+use tower_core::dictation::ThreadTimer;
+use tower_core::editing::{EditStatus, EditedFile, Editing, EditingEvents, OpenedFile};
 use tower_core::environment::ProcessEnvironment;
 use tower_core::file_system::LocalFileSystem;
 use tower_core::resume::{ResumableSessions, claude_folder};
 use tower_core::running_sessions::ClaudeAgentsCommand;
 use tower_core::session::testing::RecordedEvents;
 use tower_core::session::{SessionState, Sessions};
+use tower_core::session_details::PermissionMode;
 use tower_core::usage_text;
 use tower_core::wall_clock::local_clock;
 
@@ -278,6 +281,70 @@ fn the_real_claude_code_gets_the_answer_to_its_question() {
         "Claude did not repeat {picked}: {:#?}",
         sessions.conversation(&session.id)
     );
+}
+
+/// Remembers how the file in the editor stood.
+#[derive(Default)]
+struct Seen(Mutex<Vec<EditedFile>>);
+
+impl EditingEvents for Seen {
+    fn edited_file_changed(&self, file: &EditedFile) {
+        self.0.lock().unwrap().push(file.clone());
+    }
+}
+
+/// The promise of ADR 0023: what the user typed is in the file before Claude writes, both
+/// changes are there afterwards, and saving goes on.
+#[test]
+#[ignore = "needs the real Claude Code; run with `make test-claude`"]
+fn the_real_claude_code_lets_the_editor_save_before_it_writes() {
+    let project = TestProject::new("editing");
+    let file = project.folder.canonicalize().unwrap().join("zahlen.txt");
+    std::fs::write(&file, "eins\nzwei\ndrei\nvier\nfünf\n").unwrap();
+    let sessions = project.sessions();
+    let seen = Arc::new(Seen::default());
+    let editing = Editing::new(
+        Arc::new(LocalFileSystem),
+        seen.clone(),
+        Arc::new(ThreadTimer),
+        project.folder.join("drafts"),
+    );
+    sessions.tell_when_claude_writes(Arc::new(editing.clone()));
+    let session = sessions.start_fresh(&project.folder);
+    sessions
+        .set_permission_mode(&session.id, PermissionMode::AcceptEdits)
+        .unwrap();
+    let OpenedFile::Text { file: opened, .. } = editing.open(&file) else {
+        panic!("the file can be edited");
+    };
+
+    sessions
+        .send(
+            &session.id,
+            "Lies zahlen.txt und ersetze dann mit dem Edit-Werkzeug fünf durch FÜNF. Sonst nichts.",
+        )
+        .unwrap();
+    editing.edit(
+        &file,
+        opened.generation,
+        1,
+        "EINS\nzwei\ndrei\nvier\nfünf\n".to_string(),
+    );
+    wait_for(&sessions, &session.id, SessionState::YourTurn);
+
+    assert_eq!(
+        std::fs::read_to_string(&file).unwrap(),
+        "EINS\nzwei\ndrei\nvier\nFÜNF\n"
+    );
+    let seen = seen.0.lock().unwrap();
+    assert!(
+        seen.iter()
+            .any(|file| file.status == EditStatus::ClaudeWrites),
+        "Claude Code did not ask before it wrote: {seen:#?}"
+    );
+    let last = seen.last().unwrap();
+    assert_eq!(last.status, EditStatus::Saved);
+    assert_eq!(last.text.as_deref(), Some("EINS\nzwei\ndrei\nvier\nFÜNF\n"));
 }
 
 /// Unlike the tests above this one uses none of the account's quota: Claude Code answers

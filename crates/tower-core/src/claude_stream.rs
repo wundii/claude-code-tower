@@ -4,6 +4,8 @@
 //! Only this module knows that format. The rest of the core sees [`StreamEvent`]. Lines of a
 //! kind Tower does not use, or does not know, yield nothing.
 
+use std::path::{Path, PathBuf};
+
 use serde_json::Value;
 
 use crate::bash_changes::{self, BashChanges};
@@ -86,6 +88,101 @@ pub enum StreamEvent {
     /// Claude Code began a new conversation (`/clear`). Its id comes with the next
     /// `Started`; the line itself still names the old one (seen 2026-12-12).
     ConversationReset,
+}
+
+/// Claude Code says that a tool is about to run or that it ran, and waits for the answer that
+/// names `request_id` (ADR 0023).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Hook {
+    pub request_id: String,
+    pub moment: HookMoment,
+    /// The id of the tool call.
+    pub call: String,
+    /// The file the tool writes. `None` for a tool that does not name it, like Bash.
+    pub file: Option<PathBuf>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HookMoment {
+    Before,
+    After,
+}
+
+/// The ids Tower gives its hooks. Claude Code names them when it calls.
+const HOOK_BEFORE: &str = "tower-before-write";
+const HOOK_AFTER: &str = "tower-after-write";
+/// The tools that change files.
+const WRITING_TOOLS: &str = "Edit|Write|MultiEdit|NotebookEdit|Bash";
+/// How long Claude Code waits for Tower, in seconds. Tower answers at once; if it does not,
+/// the tool does not run (seen 2026-12-23).
+const HOOK_PATIENCE: u32 = 30;
+
+/// The first line for a new process: asks Claude Code to say when a tool that writes is about
+/// to run and when it is done. This is in no settings of the user's.
+///
+/// Seen 2026-12-23, version 2.1.357: with this line there are suggestions for the next
+/// message only if it asks for them, whatever the arguments say.
+pub fn hello_line() -> String {
+    let hook = |id: &str| {
+        serde_json::json!([{
+            "matcher": WRITING_TOOLS,
+            "hookCallbackIds": [id],
+            "timeout": HOOK_PATIENCE,
+        }])
+    };
+
+    serde_json::json!({
+        "type": "control_request",
+        "request_id": "tower-hello",
+        "request": {
+            "subtype": "initialize",
+            "promptSuggestions": true,
+            "hooks": {
+                "PreToolUse": hook(HOOK_BEFORE),
+                "PostToolUse": hook(HOOK_AFTER),
+                "PostToolUseFailure": hook(HOOK_AFTER),
+            },
+        },
+    })
+    .to_string()
+}
+
+/// The call of a hook in the line, if it is one.
+pub fn hook(line: &str) -> Option<Hook> {
+    // Most lines are none; they are not read twice for that.
+    if !line.contains("hook_callback") {
+        return None;
+    }
+    let entry: Value = serde_json::from_str(line).ok()?;
+    let request = &entry["request"];
+    if entry["type"] != "control_request" || request["subtype"] != "hook_callback" {
+        return None;
+    }
+
+    let input = &request["input"];
+    let file = ["file_path", "notebook_path"]
+        .iter()
+        .find_map(|name| input["tool_input"][*name].as_str())
+        .map(|file| Path::new(input["cwd"].as_str().unwrap_or_default()).join(file));
+    Some(Hook {
+        request_id: entry["request_id"].as_str()?.to_string(),
+        moment: if request["callback_id"] == HOOK_BEFORE {
+            HookMoment::Before
+        } else {
+            HookMoment::After
+        },
+        call: request["tool_use_id"]
+            .as_str()
+            .or_else(|| input["tool_use_id"].as_str())
+            .unwrap_or_default()
+            .to_string(),
+        file,
+    })
+}
+
+/// The line that lets Claude Code go on after a hook.
+pub fn hook_answer_line(request_id: &str) -> String {
+    response_line(request_id, &serde_json::json!({}))
 }
 
 /// The events of one line. Most lines have none or one.
@@ -507,6 +604,46 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+
+    #[test]
+    fn a_hook_names_the_call_and_the_file_that_is_written() {
+        let line = serde_json::json!({
+            "type": "control_request", "request_id": "h1",
+            "request": {"subtype": "hook_callback", "callback_id": HOOK_BEFORE,
+                "tool_use_id": "t1", "input": {"cwd": "/work", "tool_name": "Edit",
+                "tool_input": {"file_path": "src/a.php"}}}
+        });
+
+        let hook = hook(&line.to_string()).unwrap();
+
+        assert_eq!(hook.moment, HookMoment::Before);
+        assert_eq!(hook.call, "t1");
+        assert_eq!(hook.file, Some(PathBuf::from("/work/src/a.php")));
+    }
+
+    #[test]
+    fn a_hook_of_bash_names_no_file_and_other_requests_are_no_hooks() {
+        let bash = r#"{"type":"control_request","request_id":"h1","request":{"subtype":"hook_callback","callback_id":"tower-after-write","tool_use_id":"t1","input":{"tool_name":"Bash","tool_input":{"command":"ls"}}}}"#;
+        let request = r#"{"type":"control_request","request_id":"r1","request":{"subtype":"can_use_tool","tool_name":"Bash","input":{"command":"grep hook_callback"}}}"#;
+
+        assert_eq!(hook(bash).unwrap().file, None);
+        assert_eq!(hook(bash).unwrap().moment, HookMoment::After);
+        assert_eq!(hook(request), None);
+    }
+
+    #[test]
+    fn the_first_line_asks_for_the_hooks_and_keeps_the_suggestions() {
+        let hello: Value = serde_json::from_str(&hello_line()).unwrap();
+
+        let request = &hello["request"];
+        assert_eq!(request["subtype"], "initialize");
+        assert_eq!(request["promptSuggestions"], true);
+        assert_eq!(
+            request["hooks"]["PreToolUse"][0]["hookCallbackIds"][0],
+            HOOK_BEFORE
+        );
+        assert_eq!(request["hooks"]["PostToolUseFailure"][0]["timeout"], 30);
+    }
 
     #[test]
     fn the_end_of_a_turn_gives_the_details_before_it_ends_the_turn() {

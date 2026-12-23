@@ -137,6 +137,11 @@ describe('BashChanges', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: t('diff.lines', { from: '20', to: '21' }) }),
     );
-    expect(onOpenFile).toHaveBeenLastCalledWith('/work/a.txt', { from: 20, lines: ['da', 'dazu'] });
+    // The other place of the change is marked in the file, too.
+    expect(onOpenFile).toHaveBeenLastCalledWith('/work/a.txt', {
+      from: 20,
+      lines: ['da', 'dazu'],
+      others: [{ from: 3, lines: ['neu', 'ende'] }],
+    });
   });
 });

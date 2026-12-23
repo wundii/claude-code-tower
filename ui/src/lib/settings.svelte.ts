@@ -4,6 +4,7 @@
 import type { AccountsState } from './accounts.svelte';
 import type { DictationSetupState } from './dictationSetup.svelte';
 import type { ForgeLoginsState } from './forgeLogins.svelte';
+import type { HookToolsState } from './hookTools.svelte';
 import type { LanguageServersState } from './languageServers.svelte';
 import type { LinkSetupState } from './linkSetup.svelte';
 import type { PluginUpdatesState } from './pluginUpdates.svelte';
@@ -20,6 +21,8 @@ export interface SettingsParts {
   code?: LanguageServersState;
   /** The plugins of Claude Code and whether they are up to date (spec 0020). */
   plugins?: PluginUpdatesState;
+  /** The tools in the hooks of Claude Code (spec 0046). */
+  hooks?: HookToolsState;
 }
 
 export class SettingsState {
@@ -42,7 +45,8 @@ export class SettingsState {
         (rubric !== 'links' || this.parts.links !== undefined) &&
         (rubric !== 'mergeRequests' || this.parts.forges !== undefined) &&
         (rubric !== 'code' || this.parts.code !== undefined) &&
-        (rubric !== 'plugins' || this.parts.plugins !== undefined),
+        (rubric !== 'plugins' || this.parts.plugins !== undefined) &&
+        (rubric !== 'hooks' || this.parts.hooks !== undefined),
     );
   }
 
@@ -53,6 +57,7 @@ export class SettingsState {
     void this.parts.links?.show();
     void this.parts.forges?.show();
     void this.parts.code?.show();
+    void this.parts.hooks?.show();
     void this.parts.dictation?.check();
     this.go(rubric);
   }

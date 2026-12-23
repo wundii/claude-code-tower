@@ -25,6 +25,22 @@ test('a changed Markdown file read as a document instead of its diff', async ({ 
   await expect(page).toHaveScreenshot('session-files-content.png');
 });
 
+test('a file of the session opens in the editor over its view', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
+  const files = page.getByRole('region', { name: 'Dateien' });
+  await files.getByRole('button', { name: /^README\.md/ }).click();
+  await files.getByRole('button', { name: 'Öffnen', exact: true }).click();
+
+  await expect(page.locator('.cm-content')).toBeFocused();
+  await expect(page).toHaveScreenshot('session-files-editor.png');
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cm-content')).toBeHidden();
+  await expect(files.getByRole('button', { name: 'Öffnen', exact: true })).toBeVisible();
+});
+
 test('everything the branch changed, also what is committed', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').click();

@@ -215,6 +215,13 @@ export const commands = {
 	 */
 	checkPluginUpdates: (options?: InvokeOptions) => __TAURI_INVOKE<PluginCheck_Serialize | null>("check_plugin_updates", undefined, options),
 	/**
+	 *  The tools in the hooks of Claude Code, each with its version (spec 0046). Runs beside
+	 *  everything else: every tool is asked for its version.
+	 */
+	hookTools: (options?: InvokeOptions) => __TAURI_INVOKE<HookTool_Serialize[]>("hook_tools", undefined, options),
+	/**  Keeps the repository at GitHub a tool of the hooks comes from; an empty text forgets it. */
+	setHookToolRepository: (tool: string, repository: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("set_hook_tool_repository", { tool, repository }, options),
+	/**
 	 *  Whether there is a newer Claude Code than the installed one (spec 0041). `None` if that
 	 *  cannot be found out. Runs beside the start; nothing waits for it.
 	 */
@@ -420,6 +427,29 @@ export const commands = {
 	/**  Removes the program of a language server and switches it off. */
 	removeLanguageServer: (kind: LanguageServerKind, options?: InvokeOptions) => __TAURI_INVOKE<LanguageServerState_Serialize[]>("remove_language_server", { kind }, options),
 	/**
+	 *  Opens a file in the editor (spec 0044). A relative path is taken from `base`. How it
+	 *  stands from then on is told with the event `edited-file-changed`.
+	 */
+	openForEditing: (base: string | null, path: string, options?: InvokeOptions) => __TAURI_INVOKE<OpenedFile_Serialize>("open_for_editing", { base, path }, options),
+	/**
+	 *  The user typed: `text` is all of the file now, typed on the text with this `generation`.
+	 *  `revision` counts on with each change.
+	 */
+	editFile: (path: string, generation: number, revision: number, text: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("edit_file", { path, generation, revision, text }, options),
+	/**  Saves a file of the editor now instead of in a moment. */
+	saveEditedFile: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("save_edited_file", { path }, options),
+	/**  The editor of the file is closed; it is saved before. */
+	closeEditedFile: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<void>("close_edited_file", { path }, options),
+	/**
+	 *  Both texts of a conflict brought together, with the places that need a choice. `None` if
+	 *  there is another conflict by now, or none.
+	 */
+	loadEditConflict: (path: string, number: number, options?: InvokeOptions) => __TAURI_INVOKE<MergePart[] | null>("load_edit_conflict", { path, number }, options),
+	/**  The user decided a conflict between their text and what someone else wrote. */
+	decideEditConflict: (path: string, number: number, decision: EditDecision, options?: InvokeOptions) => __TAURI_INVOKE<null>("decide_edit_conflict", { path, number, decision }, options),
+	/**  Takes the last decision in a conflict back. */
+	takeBackEditDecision: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("take_back_edit_decision", { path }, options),
+	/**
 	 *  The colours of the names in a file of a project from its language server, or `null`
 	 *  where highlight.js colours alone (spec 0035, F1).
 	 */
@@ -429,6 +459,20 @@ export const commands = {
 	 *  (spec 0035, S1 to S5).
 	 */
 	codeDefinitions: (path: string, line: number, column: number, options?: InvokeOptions) => __TAURI_INVOKE<CodePlace[]>("code_definitions", { path, line, column }, options),
+	/**  What could stand at a place of a file, whose text is `text`, saved or not. */
+	codeCompletions: (path: string, text: string, line: number, column: number, options?: InvokeOptions) => __TAURI_INVOKE<CodeCompletions_Serialize>("code_completions", { path, text, line, column }, options),
+	/**  More about a completion. */
+	codeCompletionInfo: (path: string, raw: string, options?: InvokeOptions) => __TAURI_INVOKE<CodeCompletionInfo>("code_completion_info", { path, raw }, options),
+	/**  Whether a language server can say something about a file, and why not. */
+	codeSupport: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<CodeSupport>("code_support", { path }, options),
+	/**  The name at a place, if it can be renamed. */
+	codeName: (path: string, text: string, line: number, column: number, options?: InvokeOptions) => __TAURI_INVOKE<CodeName | null>("code_name", { path, text, line, column }, options),
+	/**  What renaming a name changes in all files. Nothing is written yet. */
+	previewRename: (path: string, line: number, column: number, newName: string, options?: InvokeOptions) => __TAURI_INVOKE<RenamePreview_Serialize>("preview_rename", { path, line, column, newName }, options),
+	/**  Carries out the rename that was looked at last. */
+	renameCode: (plan: number, options?: InvokeOptions) => __TAURI_INVOKE<null>("rename_code", { plan }, options),
+	/**  Undoes the last rename. */
+	undoRename: (options?: InvokeOptions) => __TAURI_INVOKE<null>("undo_rename", undefined, options),
 	/**
 	 *  Asks with the system's dialog where to save a diagram as SVG, and writes it there.
 	 *  `Some(false)` if the user cancels, `None` if it could not be written.
@@ -718,6 +762,17 @@ export type ChangedFile_Serialize = {
 	removed: number,
 };
 
+/**
+ *  Lines of a text that others stand for in the next one. Counted from 0, the end not
+ *  included; an empty stretch says where lines came or went.
+ */
+export type ChangedLines = {
+	oldFrom: number,
+	oldTo: number,
+	newFrom: number,
+	newTo: number,
+};
+
 export type CheckedOut = {
 	/**  The local branch that is checked out now. */
 	branch: string,
@@ -761,6 +816,86 @@ installed: string;
 /**  The newest version. */
 latest: string };
 
+/**  Something that could stand where the cursor is. */
+export type CodeCompletion = CodeCompletion_Serialize | CodeCompletion_Deserialize;
+
+/**  More about a completion, asked for when it is picked. */
+export type CodeCompletionInfo = {
+	/**  Markdown; empty if there is nothing to say. */
+	text: string,
+	edits: CodeEdit[],
+};
+
+/**  Something that could stand where the cursor is. */
+export type CodeCompletion_Deserialize = {
+	label: string,
+	/**  What it is looked up by when the user types on. The label may say more. */
+	filter: string,
+	/**  Its type or where it comes from. */
+	detail: string,
+	kind: CodeKind,
+	/**  What to put in. In a snippet `$1` or `${1:name}` are places to fill in. */
+	insert: string,
+	snippet: boolean,
+	/**  What is replaced, or `None` for the word before the cursor. */
+	range?: CodeRange | null,
+	/**  What else changes in the file, like a missing import. */
+	edits: CodeEdit[],
+	/**  What the server wants back to say more about it. */
+	raw: string,
+};
+
+/**  Something that could stand where the cursor is. */
+export type CodeCompletion_Serialize = {
+	label: string,
+	/**  What it is looked up by when the user types on. The label may say more. */
+	filter: string,
+	/**  Its type or where it comes from. */
+	detail: string,
+	kind: CodeKind,
+	/**  What to put in. In a snippet `$1` or `${1:name}` are places to fill in. */
+	insert: string,
+	snippet: boolean,
+	/**  What is replaced, or `None` for the word before the cursor. */
+	range: CodeRange | null,
+	/**  What else changes in the file, like a missing import. */
+	edits: CodeEdit[],
+	/**  What the server wants back to say more about it. */
+	raw: string,
+};
+
+/**  What could stand where the cursor is, the best first. */
+export type CodeCompletions = CodeCompletions_Serialize | CodeCompletions_Deserialize;
+
+/**  What could stand where the cursor is, the best first. */
+export type CodeCompletions_Deserialize = {
+	items: CodeCompletion_Deserialize[],
+	/**  There are more: with each further letter the server has to be asked again. */
+	incomplete: boolean,
+};
+
+/**  What could stand where the cursor is, the best first. */
+export type CodeCompletions_Serialize = {
+	items: CodeCompletion_Serialize[],
+	/**  There are more: with each further letter the server has to be asked again. */
+	incomplete: boolean,
+};
+
+/**  A stretch of a file and what is to stand there instead. */
+export type CodeEdit = {
+	range: CodeRange,
+	text: string,
+};
+
+/**  What a name in the code is, as far as signs and lists tell them apart. */
+export type CodeKind = "type" | "function" | "variable" | "constant" | "keyword" | "other";
+
+/**  The name at a place that can be renamed. */
+export type CodeName = {
+	name: string,
+	range: CodeRange,
+};
+
 /**  Where a name is defined or used. Lines and columns count from 0, columns in UTF-16 units. */
 export type CodePlace = {
 	path: string,
@@ -769,6 +904,27 @@ export type CodePlace = {
 	/**  The text of that line, without the spaces around it; empty until it is read. */
 	lineText: string,
 };
+
+/**  A stretch of a file. Lines and columns count from 0, columns in UTF-16 units. */
+export type CodeRange = {
+	fromLine: number,
+	fromColumn: number,
+	toLine: number,
+	toColumn: number,
+};
+
+/**  Whether a language server can say something about a file, and why not. */
+export type CodeSupport = 
+/**  It is switched on and there is all it needs. */
+"ready" | 
+/**  It still reads the project and cannot say anything yet. */
+"reading" | 
+/**  There is one for the language, but the user has not switched it on. */
+"off" | 
+/**  It is switched on, but its program or what that needs is not on the computer. */
+"incomplete" | 
+/**  Tower knows none for the language. */
+"unknown";
 
 /**
  *  A name in a file with what it is. Lines and columns count from 0, columns in UTF-16
@@ -1187,6 +1343,82 @@ export type DraftInReview_Serialize = {
 	comment: DraftComment_Serialize,
 	/**  Its lines are gone since it was written; its place is where it was written. */
 	gone: boolean,
+};
+
+/**  What the user decided in a conflict. */
+export type EditDecision = { kind: "mine" } | { kind: "theirs" } | 
+/**  Both, with a choice for each place both changed. */
+{ kind: "together"; choices: MergeSide[] };
+
+/**  Why a decision does not count. */
+export type EditDecisionError = 
+/**  The file is not open in the editor. */
+"notOpen" | 
+/**  There is no conflict, or another one by now (K6). */
+"outdated" | 
+/**  The choices do not fit the places. */
+"choicesMissing" | 
+/**  The last decision cannot be taken back any more (K5). */
+"nothingToTakeBack";
+
+/**  How a file in the editor stands. */
+export type EditStatus = { kind: "saved" } | 
+/**  It will be saved within a second. */
+{ kind: "unsaved" } | 
+/**  Claude was let to the file; saving waits (C2). */
+{ kind: "claudeWrites" } | 
+/**  The user has to decide (K2). */
+{ kind: "conflict"; 
+/**  Names the conflict when the user decides, so the choice is for what they saw. */
+number: number; 
+/**  How many places need a choice if both are brought together. */
+overlaps: number; 
+/**  The file is gone. */
+deleted: boolean } | { kind: "notSaved"; reason: NotSaved } | 
+/**  The file was deleted, and nothing of the user is lost by that. */
+{ kind: "gone" };
+
+/**  A file in the editor, as the UI gets it. */
+export type EditedFile = EditedFile_Serialize | EditedFile_Deserialize;
+
+/**  A file in the editor, as the UI gets it. */
+export type EditedFile_Deserialize = {
+	/**  Names the file in all commands of the editor. */
+	path: string,
+	/**
+	 *  Counts on with each text the core puts into the editor. What the user types names
+	 *  the one it was typed on.
+	 */
+	generation: number,
+	status: EditStatus,
+	/**  The last decision in a conflict can be taken back. */
+	canTakeBack: boolean,
+	/**  The text for the editor, if it is a new one. */
+	text?: string | null,
+	/**  What is different in it from the one before. */
+	changes: ChangedLines[],
+	/**  Something of that was written by someone else, like Claude. */
+	byOthers: boolean,
+};
+
+/**  A file in the editor, as the UI gets it. */
+export type EditedFile_Serialize = {
+	/**  Names the file in all commands of the editor. */
+	path: string,
+	/**
+	 *  Counts on with each text the core puts into the editor. What the user types names
+	 *  the one it was typed on.
+	 */
+	generation: number,
+	status: EditStatus,
+	/**  The last decision in a conflict can be taken back. */
+	canTakeBack: boolean,
+	/**  The text for the editor, if it is a new one. */
+	text: string | null,
+	/**  What is different in it from the one before. */
+	changes: ChangedLines[],
+	/**  Something of that was written by someone else, like Claude. */
+	byOthers: boolean,
 };
 
 /**  The waiting message the user is writing anew. */
@@ -1880,6 +2112,75 @@ export type GraphRow = {
 	below: GraphLine[],
 };
 
+/**  Why a repository could not be kept for a tool. */
+export type HookSourceError = 
+/**  What the user wrote names no repository at GitHub. */
+{ kind: "notARepository" } | 
+/**  The file of the repositories could not be written. Nothing has changed. */
+{ kind: "storage" };
+
+/**  One tool that hooks of Claude Code start. */
+export type HookTool = HookTool_Serialize | HookTool_Deserialize;
+
+/**  One tool that hooks of Claude Code start. */
+export type HookTool_Deserialize = {
+	/**  Its file name, without a folder. */
+	name: string,
+	/**  Where it lies. `None` if it is not found. */
+	path?: string | null,
+	/**  The version it tells of itself. `None` if it tells none or is a script. */
+	version?: string | null,
+	/**  The hooks it hangs in, in the order of their events. */
+	uses: HookUse_Deserialize[],
+	/**  Where it comes from. `None` if that cannot be told and the user named no repository. */
+	source?: ToolSource | null,
+	/**  The page that shows its source, e.g. its repository at GitHub. */
+	sourcePage?: string | null,
+	/**  The page that shows the newest version of its source. */
+	releasePage?: string | null,
+	/**  Whether its source has a newer version. */
+	state: ToolState,
+};
+
+/**  One tool that hooks of Claude Code start. */
+export type HookTool_Serialize = {
+	/**  Its file name, without a folder. */
+	name: string,
+	/**  Where it lies. `None` if it is not found. */
+	path: string | null,
+	/**  The version it tells of itself. `None` if it tells none or is a script. */
+	version: string | null,
+	/**  The hooks it hangs in, in the order of their events. */
+	uses: HookUse_Serialize[],
+	/**  Where it comes from. `None` if that cannot be told and the user named no repository. */
+	source: ToolSource | null,
+	/**  The page that shows its source, e.g. its repository at GitHub. */
+	sourcePage: string | null,
+	/**  The page that shows the newest version of its source. */
+	releasePage: string | null,
+	/**  Whether its source has a newer version. */
+	state: ToolState,
+};
+
+/**  One hook: when Claude Code runs it. */
+export type HookUse = HookUse_Serialize | HookUse_Deserialize;
+
+/**  One hook: when Claude Code runs it. */
+export type HookUse_Deserialize = {
+	/**  The event, e.g. `PreToolUse`. */
+	event: string,
+	/**  What the event must concern, e.g. the tool `Bash`. `None` if the hook runs always. */
+	matcher?: string | null,
+};
+
+/**  One hook: when Claude Code runs it. */
+export type HookUse_Serialize = {
+	/**  The event, e.g. `PreToolUse`. */
+	event: string,
+	/**  What the event must concern, e.g. the tool `Bash`. `None` if the hook runs always. */
+	matcher: string | null,
+};
+
 /**  An image that goes along with a message. */
 export type ImageAttachment = {
 	/**  E.g. `image/png`. */
@@ -2114,6 +2415,13 @@ export type LinkSetup_Serialize = {
 /**  A language Tower has a catalog for. For the UI it is the two-letter language code. */
 export type Locale = "de" | "en";
 
+/**  Why a file can only be looked at (SP6). */
+export type Locked = 
+/**  It lies in no project, or in Git's own folder. */
+"outside" | "tooLarge" | "notText" | 
+/**  Some lines end with `\r\n` and some do not: the editor could not keep that. */
+"mixedLineEnds";
+
 /**  How Tower got its token (Z6). */
 export type LoginWay = 
 /**  Over the ssh access the project has anyway (Z2). */
@@ -2122,6 +2430,13 @@ export type LoginWay =
 "gh" | 
 /**  Pasted by the user (Z3). */
 "manual";
+
+/**  A piece of the text both changes make together. */
+export type MergePart = 
+/**  Needs no choice. */
+{ kind: "settled"; text: string } | 
+/**  Both changed it, and not to the same. */
+{ kind: "overlap"; mine: string; theirs: string };
 
 /**  What the button in the title bar shows (O1). */
 export type MergeRequestBadge = {
@@ -2424,6 +2739,9 @@ export type MergeRequestScope =
 /**  The user's own. */
 "mine" | "all";
 
+/**  Whose lines the user wants where both changed the same. */
+export type MergeSide = "mine" | "theirs";
+
 /**
  *  An image that went along with a message, kept so the user can look at it again. The UI
  *  gets only its `id` and asks for the picture when it shows it: a conversation with many
@@ -2492,6 +2810,11 @@ export type NewsKind =
 { kind: "newReplies"; count: number } | 
 /**  The pipeline failed after the user approved. */
 { kind: "pipelineFailed" };
+
+/**  Why the text is not in the file. */
+export type NotSaved = { kind: "writeFailed"; reason: string } | 
+/**  The file became one that can only be looked at. */
+{ kind: "locked"; reason: Locked };
 
 /**  The settings could not be written. Nothing has changed. */
 export type NotStored = null;
@@ -2581,6 +2904,19 @@ summary: string | null } |
 { kind: "turnStopped" } | 
 /**  Claude Code did not change to the permission mode the user picked. */
 { kind: "modeRefused"; mode: PermissionMode; reason: string };
+
+/**  What came of opening a file. */
+export type OpenedFile = OpenedFile_Serialize | OpenedFile_Deserialize;
+
+/**  What came of opening a file. */
+export type OpenedFile_Deserialize = { kind: "text"; file: EditedFile_Deserialize; language: string } | 
+/**  It can only be looked at. */
+{ kind: "locked"; reason: Locked } | { kind: "missing" };
+
+/**  What came of opening a file. */
+export type OpenedFile_Serialize = { kind: "text"; file: EditedFile_Serialize; language: string } | 
+/**  It can only be looked at. */
+{ kind: "locked"; reason: Locked } | { kind: "missing" };
 
 export type OriginKind = 
 /**  A page on the web. */
@@ -3050,6 +3386,106 @@ export type RemoteProblem =
 { kind: "refused" } | 
 /**  The remote wants to know who is there and Tower cannot answer. */
 { kind: "authentication" } | { kind: "unreachable" } | { kind: "timedOut" } | { kind: "cancelled" } | { kind: "failed" };
+
+/**  Why something was not renamed. Unless it says otherwise, no file changed. */
+export type RenameError = RenameError_Serialize | RenameError_Deserialize;
+
+/**  Why something was not renamed. Unless it says otherwise, no file changed. */
+export type RenameError_Deserialize = 
+/**  The language server says why the name cannot be that, or `None` if it says nothing. */
+{ kind: "notPossible"; reason?: string | null } | 
+/**  No language server runs, or it does not answer in time. */
+{ kind: "noAnswer" } | 
+/**  A file outside of the project's own code would have to change. */
+{ kind: "foreign"; path: string } | 
+/**
+ *  A file changed since the preview, or holds something else than the language server
+ *  thinks.
+ */
+{ kind: "outdated"; path: string } | 
+/**  The file is open and holds something that cannot be saved, like a conflict. */
+{ kind: "unsaved"; path: string } | 
+/**  Claude is writing the file. */
+{ kind: "claudeWrites"; path: string } | 
+/**
+ *  A file could not be written. The others are as before, except for `left`: someone
+ *  changed those in the same moment.
+ */
+{ kind: "notWritten"; reason: string; left: string[] };
+
+/**  Why something was not renamed. Unless it says otherwise, no file changed. */
+export type RenameError_Serialize = 
+/**  The language server says why the name cannot be that, or `None` if it says nothing. */
+{ kind: "notPossible"; reason: string | null } | 
+/**  No language server runs, or it does not answer in time. */
+{ kind: "noAnswer" } | 
+/**  A file outside of the project's own code would have to change. */
+{ kind: "foreign"; path: string } | 
+/**
+ *  A file changed since the preview, or holds something else than the language server
+ *  thinks.
+ */
+{ kind: "outdated"; path: string } | 
+/**  The file is open and holds something that cannot be saved, like a conflict. */
+{ kind: "unsaved"; path: string } | 
+/**  Claude is writing the file. */
+{ kind: "claudeWrites"; path: string } | 
+/**
+ *  A file could not be written. The others are as before, except for `left`: someone
+ *  changed those in the same moment.
+ */
+{ kind: "notWritten"; reason: string; left: string[] };
+
+/**  What a rename changes, to look at before. */
+export type RenamePreview = RenamePreview_Serialize | RenamePreview_Deserialize;
+
+/**  What a rename changes, to look at before. */
+export type RenamePreview_Deserialize = {
+	/**  Names the plan when it is carried out. */
+	plan: number,
+	files: RenamedFile_Deserialize[],
+	/**  Folders that get another path with all that is in them, like the one of a module. */
+	folders: RenamedFolder[],
+};
+
+/**  What a rename changes, to look at before. */
+export type RenamePreview_Serialize = {
+	/**  Names the plan when it is carried out. */
+	plan: number,
+	files: RenamedFile_Serialize[],
+	/**  Folders that get another path with all that is in them, like the one of a module. */
+	folders: RenamedFolder[],
+};
+
+export type RenamedFile = RenamedFile_Serialize | RenamedFile_Deserialize;
+
+export type RenamedFile_Deserialize = {
+	path: string,
+	/**  The path the file gets, if it is renamed itself. */
+	newPath?: string | null,
+	places: RenamedPlace[],
+};
+
+export type RenamedFile_Serialize = {
+	path: string,
+	/**  The path the file gets, if it is renamed itself. */
+	newPath: string | null,
+	places: RenamedPlace[],
+};
+
+export type RenamedFolder = {
+	path: string,
+	newPath: string,
+};
+
+export type RenamedPlace = {
+	/**  Counted from 0. */
+	line: number,
+	before: string,
+	old: string,
+	new: string,
+	after: string,
+};
 
 export type ResumableSession = ResumableSession_Serialize | ResumableSession_Deserialize;
 
@@ -4058,6 +4494,40 @@ export type TextKey = "app.name" |
 "timeline.title.session" | 
 /**  Takes `{name}`. */
 "timeline.title.project" | "timeline.empty" | "timeline.kind.file_created" | "timeline.kind.file_changed" | "timeline.kind.file_deleted" | "timeline.kind.branch_created" | "timeline.kind.branch_updated" | "timeline.kind.branch_deleted" | "timeline.kind.commit" | "timeline.kind.push" | "timeline.kind.stash_created" | "timeline.kind.stash_updated" | "timeline.kind.stash_deleted" | "timeline.kind.question" | 
+/**  Takes `{name}`. */
+"editor.text" | 
+/**  Takes `{line}` and `{column}`. */
+"editor.place" | 
+/**  Takes `{count}`. */
+"editor.selected" | "editor.search" | "editor.take_back" | "editor.decided" | "editor.error" | "editor.status.saved" | "editor.status.unsaved" | "editor.status.claude" | "editor.status.conflict" | 
+/**  Takes `{reason}`. */
+"editor.status.failed" | "editor.status.locked" | "editor.status.gone" | "editor.locked.outside" | "editor.locked.too_large" | "editor.locked.line_ends" | 
+/**  Takes `{current}` and `{total}`. */
+"editor.change.count" | "editor.change.previous" | "editor.change.next" | "editor.conflict.title" | "editor.conflict.deleted" | "editor.conflict.hint" | "editor.conflict.mine" | "editor.conflict.theirs" | "editor.conflict.together" | "editor.conflict.delete" | "editor.conflict.choose" | 
+/**  Takes `{number}` and `{total}`. */
+"editor.conflict.spot" | "editor.conflict.my_lines" | "editor.conflict.their_lines" | "editor.conflict.no_lines" | "editor.conflict.apply" | "editor.conflict.back" | "editor.server.off" | "editor.server.incomplete" | "editor.server.reading" | "editor.server.unknown" | "editor.server.settings" | 
+/**  Takes `{name}`. */
+"editor.rename.title" | "editor.rename.field" | "editor.rename.run" | "editor.rename.searching" | 
+/**  Takes `{places}` and `{files}`. */
+"editor.rename.count" | 
+/**  Takes `{name}`. */
+"editor.rename.file" | 
+/**  Takes `{name}`. */
+"editor.rename.folder" | "editor.rename.none" | "editor.rename.no_answer" | "editor.rename.failed" | 
+/**  Takes `{path}`. */
+"editor.rename.foreign" | 
+/**  Takes `{name}`. */
+"editor.rename.outdated" | 
+/**  Takes `{name}`. */
+"editor.rename.unsaved" | 
+/**  Takes `{name}`. */
+"editor.rename.claude" | 
+/**  Takes `{reason}`. */
+"editor.rename.not_written" | 
+/**  Takes `{files}`. */
+"editor.rename.left" | 
+/**  Takes `{old}` and `{new}`. */
+"editor.rename.done" | "editor.rename.undo" | "editor.rename.undone" | 
 /**  Takes `{path}`. */
 "file.open" | "file.missing" | "file.not_text" | 
 /**  Takes `{width}`, `{height}`, `{size}` and `{format}`. */
@@ -4233,7 +4703,7 @@ export type TextKey = "app.name" |
 /**  Takes `{title}`. */
 "files.title" | "files.empty" | 
 /**  Takes `{sessions}`. */
-"files.conflict" | "files.view" | "files.action.read" | "files.action.created" | "files.action.changed" | "files.action.deleted" | "files.action.other" | "files.other_hint" | "files.filter.none" | "sources.open" | "sources.empty" | "sources.keeps" | 
+"files.conflict" | "files.view" | "files.edit" | "files.action.read" | "files.action.created" | "files.action.changed" | "files.action.deleted" | "files.action.other" | "files.other_hint" | "files.filter.none" | "sources.open" | "sources.empty" | "sources.keeps" | 
 /**  Takes `{count}`. */
 "sources.count" | "sources.search" | "sources.filter.label" | "sources.filter.all" | "sources.filter.web" | "sources.filter.files" | "sources.filter.temporary" | "sources.filter.none" | "sources.group.searches" | "sources.group.pages" | "sources.group.downloads" | "sources.group.derived" | 
 /**  Takes `{count}`. */
@@ -4471,7 +4941,17 @@ export type TextKey = "app.name" |
 /**  Takes `when`. */
 "sessions.new.model.used_up" | 
 /**  Takes `number`. */
-"mr.link.open" | "sessions.cleared.title" | "sessions.cleared.keep" | "sessions.cleared.skip" | "settings.rubric.code" | "settings.rubric.plugins" | "code.php.title" | "code.php.hint" | 
+"mr.link.open" | "sessions.cleared.title" | "sessions.cleared.keep" | "sessions.cleared.skip" | "settings.rubric.code" | "settings.rubric.plugins" | "settings.rubric.hooks" | "hooks.hint" | "hooks.reading" | "hooks.none" | "hooks.not_found" | "hooks.version_unknown" | "hooks.current" | 
+/**  Takes `{version}`. */
+"hooks.available" | 
+/**  Takes `{name}`. */
+"hooks.source.crate" | 
+/**  Takes `{name}`. */
+"hooks.source.npm" | 
+/**  Takes `{name}`. */
+"hooks.source.system" | "hooks.repository" | "hooks.repository_placeholder" | "hooks.error.not_a_repository" | "hooks.error.storage" | "hooks.summary_update" | 
+/**  Takes `{count}`. */
+"hooks.summary_updates" | "hooks.release" | "hooks.tools" | "hooks.script" | "hooks.name_source" | "hooks.change_source" | "code.php.title" | "code.php.hint" | 
 /**  Takes `name`. */
 "code.loading" | 
 /**  Takes `name`. */
@@ -4725,6 +5205,28 @@ format: string } |
 { kind: "missing" } | 
 /**  The file is there, but Tower cannot show it: it is too big or cannot be read. */
 { kind: "notShown" };
+
+/**  Where a tool comes from, so its newest version can be asked for. */
+export type ToolSource = 
+/**  A crate of crates.io that cargo installed. */
+{ kind: "crate"; name: string } | 
+/**  A package of the npm registry. */
+{ kind: "npm"; name: string } | 
+/**  A package of the system. */
+{ kind: "system"; name: string } | 
+/**  A repository at GitHub the user named, as `owner/name`. */
+{ kind: "repository"; name: string };
+
+/**  How the installed version of a tool stands against the newest one. */
+export type ToolState = 
+/**  It cannot be told: no version, no source, or the source did not answer. */
+{ kind: "unknown" } | 
+/**  The installed version is the newest one. */
+{ kind: "current" } | 
+/**  There is a newer one. */
+{ kind: "available"; 
+/**  The newest version. */
+version: string };
 
 /**  What the check found. */
 export type UpdateState = UpdateState_Serialize | UpdateState_Deserialize;

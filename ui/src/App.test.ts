@@ -5,6 +5,7 @@ import App from './App.svelte';
 import { AccountsState } from './lib/accounts.svelte';
 import { createExampleBridge, EXAMPLE_UPDATE, type Bridge } from './lib/bridge';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
+import { FileEditorState } from './lib/editor/fileEditor.svelte';
 import { FileViewState } from './lib/fileView.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { FavoritesState } from './lib/favorites.svelte';
@@ -54,6 +55,16 @@ async function props(adjust: (bridge: Bridge) => void = () => {}) {
   const stashes = new StashesState(bridge);
   const timeline = new TimelineState(bridge);
   const file = new FileViewState(bridge);
+  const editor = new FileEditorState(bridge, {
+    onOnlyToSee: () => {},
+    onFailure: () => {},
+    label: (path) => path,
+    draw: () => () => {},
+    onNoName: () => {},
+    onNoServer: () => {},
+    onRenamed: () => {},
+    onRenameUndone: () => {},
+  });
   const sessionFiles = new SessionFilesState(bridge);
   const projectSearch = new ProjectSearchState(bridge, sessionFiles, 0);
   const sessionSources = new SessionSourcesState(bridge);
@@ -88,6 +99,7 @@ async function props(adjust: (bridge: Bridge) => void = () => {}) {
     sessionSources,
     conflicts,
     file,
+    editor,
     gitLog: new GitLogState(bridge),
     gitRemote: new GitRemoteState(bridge, {
       t: createTranslate(shell.texts),
@@ -729,10 +741,47 @@ describe('App', () => {
 
     await fireEvent.click(tabs.getByRole('button', { name: t('files.open') }));
     const files = within(await screen.findByRole('region', { name: t('files.open') }));
-    await fireEvent.click(await files.findByRole('button', { name: t('files.view') }));
+    await fireEvent.click(await files.findByRole('button', { name: t('files.edit') }));
 
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(await screen.findByRole('heading', { name: 'README.md' })).toBeTruthy();
+    const editor = await screen.findByRole('region', { name: /README\.md$/ });
+    expect(all.editor.origin).toBe('files');
+    // What lies under it is out of reach, and it stays with its view.
+    expect(editor.closest('.shown')!.querySelector('.other')!.hasAttribute('inert')).toBe(true);
+    await fireEvent.click(tabs.getByRole('button', { name: t('views.conversation') }));
+    await waitFor(() => expect(screen.queryByRole('region', { name: /README\.md$/ })).toBeNull());
+    await fireEvent.click(tabs.getByRole('button', { name: t('files.open') }));
+    await screen.findByRole('region', { name: /README\.md$/ });
+
+    const refresh = vi.spyOn(all.sessionFiles, 'refresh');
+    await all.editor.close();
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it('opens a file of the Git log over it, and closes it with the log', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await fireEvent.click(screen.getByText('Welche Befehle hat das Makefile?'));
+    const { path, name } = all.projects.list.find(
+      (project) => project.path === all.sessions.selected?.projectPath,
+    )!;
+    await all.gitLog.show({ path, name });
+    const log = within(await screen.findByRole('region', { name: t('git_log.title') }));
+    await fireEvent.click(await log.findByText('project.rs'));
+    await fireEvent.click(await log.findByRole('button', { name: t('files.edit') }));
+
+    const editor = await screen.findByRole('region', {
+      name: `${path}/crates/tower-core/src/project.rs`,
+    });
+    expect(all.editor.origin).toBe('gitLog');
+    // Escape belongs to the editor, then to the diff, then to the log.
+    await fireEvent.keyDown(editor, { key: 'Escape' });
+    expect(all.editor.shown).toBe(false);
+    expect(all.gitLog.open).not.toBeNull();
+
+    await all.editor.open(`${path}/a.rs`, path, null, 'gitLog');
+    all.gitLog.close();
+    await waitFor(() => expect(all.editor.shown).toBe(false));
   });
 
   it('opens the search over all sessions from the menu and with Ctrl+Shift+F', async () => {

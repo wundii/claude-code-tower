@@ -81,7 +81,7 @@ impl Core {
 
 impl Core {
     /// The project folder a file lies in: the deepest one, if several hold it.
-    fn project_root_of(&self, path: &Path) -> Option<PathBuf> {
+    pub(super) fn project_root_of(&self, path: &Path) -> Option<PathBuf> {
         self.projects()
             .into_iter()
             .map(|project| PathBuf::from(project.path))

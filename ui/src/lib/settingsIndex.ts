@@ -4,7 +4,7 @@ import type { TextKey } from './bridge';
 import type { Translate } from './i18n';
 
 export type Rubric =
-  'display' | 'dictation' | 'links' | 'accounts' | 'mergeRequests' | 'code' | 'plugins';
+  'display' | 'dictation' | 'links' | 'accounts' | 'mergeRequests' | 'code' | 'plugins' | 'hooks';
 
 /** The rubrics with their names; the dialog sorts them by name. */
 export const RUBRICS: { rubric: Rubric; title: TextKey }[] = [
@@ -15,6 +15,7 @@ export const RUBRICS: { rubric: Rubric; title: TextKey }[] = [
   { rubric: 'mergeRequests', title: 'settings.rubric.merge_requests' },
   { rubric: 'code', title: 'settings.rubric.code' },
   { rubric: 'plugins', title: 'settings.rubric.plugins' },
+  { rubric: 'hooks', title: 'settings.rubric.hooks' },
 ];
 
 export type SettingId =
@@ -33,7 +34,8 @@ export type SettingId =
   | 'accounts'
   | 'forges'
   | 'languageServers'
-  | 'plugins';
+  | 'plugins'
+  | 'hooks';
 
 /** Each setting with the texts it shows, and words a user might look for instead. */
 const SETTINGS: { id: SettingId; rubric: Rubric; texts: TextKey[]; words: string }[] = [
@@ -133,6 +135,13 @@ const SETTINGS: { id: SettingId; rubric: Rubric; texts: TextKey[]; words: string
     rubric: 'plugins',
     texts: ['plugins.title', 'plugins.update_hint'],
     words: 'update marketplace version skills',
+  },
+  {
+    id: 'hooks',
+    rubric: 'hooks',
+    texts: ['hooks.hint', 'hooks.tools', 'hooks.name_source', 'hooks.repository'],
+    words:
+      'hook tool werkzeug version update github quelle source rtk pretooluse posttooluse skript script',
   },
 ];
 

@@ -48,6 +48,19 @@ test('the Git log shows how a file differs in a commit', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Git-Log' })).toBeHidden();
 });
 
+test('a file of the Git log opens in the editor and leads back', async ({ page }) => {
+  await openLog(page);
+  await page.getByRole('button', { name: /project\.rs/ }).click();
+  await page.getByRole('button', { name: 'Öffnen', exact: true }).click();
+
+  await expect(page.locator('.cm-content')).toBeFocused();
+  await expect(page).toHaveScreenshot('git-log-editor.png');
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.cm-content')).toBeHidden();
+  await expect(page.getByText('changes.truncate(count);')).toBeVisible();
+});
+
 test('the menu of a branch', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 });
   await openLog(page);

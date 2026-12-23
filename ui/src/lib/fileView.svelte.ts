@@ -262,6 +262,11 @@ export class FileViewState {
     return this.#bridge.loadFileImage(source, document);
   }
 
+  /** A picture the document at this path names, as a URL the UI can draw. */
+  async loadImageOf(source: string, document: string): Promise<string | null> {
+    return this.#bridge.loadFileImage(source, document);
+  }
+
   /** A picture by its whole path, as a URL the UI can draw. `null` if it cannot be shown. */
   async loadPicture(path: string): Promise<string | null> {
     return this.#bridge.loadFileImage(path, null);

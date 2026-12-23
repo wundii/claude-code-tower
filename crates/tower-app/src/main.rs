@@ -158,6 +158,19 @@ fn main() -> ExitCode {
                     let _ = window.emit(events::PROJECT_FILES_CHANGED, ());
                 }))))
             };
+            #[cfg(target_os = "linux")]
+            let core = {
+                let window = app.handle().clone();
+                core.with_editing(
+                    Arc::new(events::WindowEvents::new(app.handle().clone())),
+                    Arc::new(ThreadTimer),
+                    Arc::new(SystemFolderWatch::new(Arc::new(move || {
+                        if let Some(core) = window.try_state::<Core>() {
+                            core.refresh_edited_files();
+                        }
+                    }))),
+                )
+            };
             // A Tower started with `make dev` says so at its name.
             let core = if cfg!(debug_assertions) {
                 core.in_development()

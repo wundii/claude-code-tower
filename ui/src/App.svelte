@@ -31,6 +31,8 @@
   import SessionSearchBar from './lib/SessionSearchBar.svelte';
   import type { SessionSearchState } from './lib/sessionSearch.svelte';
   import type { FileViewState } from './lib/fileView.svelte';
+  import FileEditor from './lib/editor/FileEditor.svelte';
+  import type { FileEditorState } from './lib/editor/fileEditor.svelte';
   import type { MemoryState } from './lib/memory.svelte';
   import type { UpdateState } from './lib/update.svelte';
   import type { ClaudeUpdateState } from './lib/claudeUpdate.svelte';
@@ -103,6 +105,7 @@
     sessionSources,
     conflicts,
     file,
+    editor,
     gitLog,
     mergeRequests,
     gitRemote,
@@ -149,6 +152,8 @@
     sessionSources: SessionSourcesState;
     conflicts: FileConflictsState;
     file: FileViewState;
+    /** The editor over the conversation (spec 0045). */
+    editor: FileEditorState;
     /** The branches and the history of a project. */
     gitLog: GitLogState;
     /** The merge requests of a project on GitLab or GitHub (spec 0027). */
@@ -514,6 +519,7 @@
     mergeRequests?.close();
     gitLog.close();
     file.close();
+    void editor.close();
   }
 
   /** The log takes the place of a file that is shown. */
@@ -557,6 +563,33 @@
 
   $effect(() => {
     if (gitLog.project !== null) untrack(() => file.close());
+  });
+
+  // The editor belongs to the session it was opened in.
+  $effect(() => {
+    void shownId;
+    return () => untrack(() => void editor.close());
+  });
+
+  // Over the log it goes with the log.
+  $effect(() => {
+    if (gitLog.project !== null) return;
+    untrack(() => {
+      if (editor.origin === 'gitLog') void editor.close();
+    });
+  });
+
+  /** Where the editor lies, or `null` while it is closed. */
+  const editorOver = $derived(editor.shown ? editor.origin : null);
+
+  // What was typed over the files of the session is a change there, too.
+  let wasOverFiles = false;
+  $effect(() => {
+    const over = editorOver === 'files';
+    if (wasOverFiles && !over) {
+      untrack(() => void editor.atRest().then(() => sessionFiles.refresh()));
+    }
+    wasOverFiles = over;
   });
 
   // The log belongs to its project: another one closes it (spec 0021, O4).
@@ -975,14 +1008,27 @@
               {dictation}
               bashChanges={bashChanges.on}
               onOpenFile={(path, place, pdfFile, options) =>
-                void (pdfFile === undefined
-                  ? file.open(path, session.projectPath, place, options)
-                  : file.openWithFile(path, session.projectPath, pdfFile))}
-            />
+                void (pdfFile !== undefined
+                  ? file.openWithFile(path, session.projectPath, pdfFile)
+                  : options === undefined
+                    ? editor.open(path, session.projectPath, place ?? null)
+                    : file.open(path, session.projectPath, place, options))}
+              covered={editorOver === 'conversation'}
+            >
+              {#snippet over()}
+                {#if editorOver === 'conversation'}
+                  {@render fileEditor(
+                    views.view === 'conversation' && gitLog.project === null,
+                    session.state === 'needsYou',
+                  )}
+                {/if}
+              {/snippet}
+            </Console>
             {#if views.view !== 'conversation'}
               {#key views.view}
                 <div
                   class="other"
+                  inert={views.view === 'files' && editorOver === 'files'}
                   in:slideSideways={{ duration: VIEW_SLIDE_MS, side: viewSide }}
                   out:slideSideways={{ duration: VIEW_SLIDE_MS, side: viewSide === 1 ? -1 : 1 }}
                 >
@@ -1007,7 +1053,8 @@
                       {t}
                       listWidth={viewListWidth}
                       onShowCommand={(toolId) => sessions.showToolCall(toolId)}
-                      onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
+                      onOpenFile={(path, projectPath, place) =>
+                        void editor.open(path, projectPath, place, 'files')}
                       onSearch={() => projectSearch.open()}
                     />
                   {:else if views.view === 'sources'}
@@ -1041,6 +1088,9 @@
                   {/if}
                 </div>
               {/key}
+              {#if views.view === 'files' && editorOver === 'files'}
+                {@render fileEditor(gitLog.project === null, session.state === 'needsYou')}
+              {/if}
             {/if}
           </div>
         </div>
@@ -1100,7 +1150,8 @@
             split={gitLogSplit}
             locale={shell.locale}
             {t}
-            onOpenFile={(path, projectPath) => void file.open(path, projectPath)}
+            onOpenFile={(path, projectPath, place) =>
+              void editor.open(path, projectPath, place, 'gitLog')}
             requests={mergeRequests?.marks[gitLog.project.path] ?? []}
             onOpenReview={mergeRequests
               ? (number) => {
@@ -1108,9 +1159,12 @@
                   if (project) void mergeRequests.openFromLog(project, number);
                 }
               : undefined}
-            covered={mergeRequests?.project != null}
+            covered={mergeRequests?.project != null || editorOver === 'gitLog'}
           />
         </div>
+      {/if}
+      {#if editorOver === 'gitLog'}
+        {@render fileEditor(true, sessions.selected?.state === 'needsYou')}
       {/if}
       {#if mergeRequests && mergeRequests.project !== null}
         <div class="file" transition:slideFromRight={{ duration: MOTION_MEDIUM }}>
@@ -1153,6 +1207,18 @@
     </span>
   </footer>
 </div>
+
+{#snippet fileEditor(inFront: boolean, needsYou: boolean)}
+  <div class="editor" transition:slideFromRight={{ duration: MOTION_MEDIUM }}>
+    <FileEditor
+      {editor}
+      active={inFront && file.path === null && mergeRequests?.project == null}
+      {needsYou}
+      loadImage={(source, document) => file.loadImageOf(source, document)}
+      {t}
+    />
+  </div>
+{/snippet}
 
 <NewSessionDialog dialog={newSession} {t} locale={shell.locale} />
 
@@ -1499,6 +1565,12 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+  }
+
+  .editor {
+    position: absolute;
+    inset: 0;
+    z-index: var(--layer-panel);
   }
 
   .file {

@@ -467,6 +467,78 @@ stash_updated = "Stash angewendet"
 stash_deleted = "Stash gelöscht"
 question = "Rückfrage"
 
+[editor]
+text = "Text von {name}"
+place = "Zeile {line}, Spalte {column}"
+selected = "{count} markiert"
+search = "Suchen (Strg+F)"
+take_back = "Wahl zurücknehmen"
+decided = "Deine Wahl steht in der Datei."
+error = "Das hat nicht geklappt. Deine Änderungen sind noch da."
+
+[editor.status]
+saved = "Gespeichert"
+unsaved = "Wird gespeichert …"
+claude = "Claude ändert diese Datei"
+conflict = "Wartet auf deine Wahl"
+failed = "Nicht gespeichert: {reason}"
+locked = "Nicht gespeichert, die Datei lässt sich nicht mehr bearbeiten"
+gone = "Datei gelöscht"
+
+[editor.locked]
+outside = "Nur ansehen: Die Datei liegt in keinem Projekt."
+too_large = "Nur ansehen: Die Datei ist größer als 5 MB."
+line_ends = "Nur ansehen: Die Datei hat gemischte Zeilenenden."
+
+[editor.change]
+count = "Änderung {current} von {total}"
+previous = "Vorige Änderung (Umschalt+F7)"
+next = "Nächste Änderung (F7)"
+
+[editor.conflict]
+title = "Diese Datei wurde auch von anderer Seite geändert."
+deleted = "Diese Datei wurde gelöscht, während du sie bearbeitet hast."
+hint = "Dein Stand ist noch nicht gespeichert."
+mine = "Meine behalten"
+theirs = "Claudes übernehmen"
+together = "Beide zusammenführen"
+delete = "Gelöscht lassen"
+choose = "Hier habt ihr dieselben Zeilen geändert. Wähle an jeder Stelle:"
+spot = "Stelle {number} von {total}"
+my_lines = "Meine"
+their_lines = "Claudes"
+no_lines = "Zeilen gelöscht"
+apply = "Zusammenführen"
+back = "Zurück"
+
+[editor.server]
+off = "Vorschläge und Umbenennen brauchen den Sprachserver, und der ist aus."
+incomplete = "Dem Sprachserver fehlt noch ein Programm."
+reading = "Der Sprachserver liest das Projekt noch. Versuch es gleich noch einmal."
+unknown = "Für diese Sprache kennt Tower keinen Sprachserver. Vorschläge und Umbenennen gibt es hier nicht."
+settings = "Einstellungen"
+
+[editor.rename]
+title = "„{name}“ umbenennen"
+field = "Neuer Name"
+run = "Umbenennen"
+searching = "Stellen werden gesucht …"
+count = "Stellen: {places}, Dateien: {files}"
+file = "Die Datei heißt danach {name}"
+folder = "Der Ordner heißt danach {name}"
+none = "Hier steht kein Name, der sich umbenennen lässt."
+no_answer = "Der Sprachserver antwortet gerade nicht. Es wurde nichts umbenannt."
+failed = "Dieser Name geht hier nicht."
+foreign = "{path} gehört nicht zum eigenen Code. Deshalb wird nichts umbenannt."
+outdated = "{name} hat sich gerade geändert. Es wurde nichts umbenannt, versuch es noch einmal."
+unsaved = "{name} ist nicht gespeichert und wartet auf deine Wahl. Danach geht das Umbenennen."
+claude = "Claude ändert gerade {name}. Danach geht das Umbenennen."
+not_written = "Es wurde nichts umbenannt: {reason}"
+left = "Das Umbenennen ist abgebrochen. Diese Dateien haben schon den neuen Namen, bitte sieh sie dir an: {files}"
+done = "„{old}“ heißt jetzt „{new}“"
+undo = "Rückgängig"
+undone = "Umbenennen zurückgenommen"
+
 [file]
 preview = "Vorschau"
 source = "Quelltext"
@@ -712,6 +784,7 @@ title = "Dateien von {title}"
 empty = "Diese Session hat noch keine Datei angefasst."
 conflict = "Auch bearbeitet von: {sessions}"
 view = "Ansehen"
+edit = "Öffnen"
 other_hint = "Tower weiß nicht, ob diese Session die Datei geändert hat: Git meldet sie als geändert, im Verlauf der Session steht dazu kein Datei-Werkzeug. Das kann ein Skript der Session gewesen sein, eine andere Session oder du."
 search = "Suchen"
 search_key = "Strg+F"
@@ -1065,6 +1138,34 @@ links = "Links"
 merge_requests = "Merge Requests"
 code = "Code"
 plugins = "Plugins"
+hooks = "Hooks"
+
+[hooks]
+hint = "Werkzeuge, die Claude Code über einen Hook startet. Sie können Befehle umschreiben oder sperren, bevor Claude sie ausführt."
+reading = "Hooks werden gelesen …"
+none = "Keine Hooks eingerichtet"
+not_found = "nicht gefunden"
+version_unknown = "Version unbekannt"
+current = "aktuell"
+available = "Update auf {version}"
+repository = "Repository bei GitHub"
+repository_placeholder = "Repository bei GitHub, z. B. besitzer/name"
+summary_update = "1 Update verfügbar"
+summary_updates = "{count} Updates verfügbar"
+release = "Release ansehen"
+tools = "Werkzeuge"
+script = "Skript"
+name_source = "Quelle angeben"
+change_source = "ändern"
+
+[hooks.source]
+crate = "crates.io: {name}"
+npm = "npm: {name}"
+system = "Paket des Systems: {name}"
+
+[hooks.error]
+not_a_repository = "Das ist kein Repository bei GitHub. Erwartet wird besitzer/name."
+storage = "Das Repository konnte nicht gespeichert werden."
 
 [pdf]
 one_page = "1 Seite"

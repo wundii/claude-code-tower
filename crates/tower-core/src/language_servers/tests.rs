@@ -911,3 +911,239 @@ fn the_real_phpantom_leads_from_a_declaration_to_its_uses() {
     let lines: Vec<u32> = places.iter().map(|place| place.line).collect();
     assert_eq!(lines, [13, 18, 18]);
 }
+
+/// With the real `PHPantom` (`TOWER_PHPANTOM` names the program) and a project of its own:
+/// what the editor of spec 0045 asks for. Run by hand.
+#[test]
+#[ignore = "needs the real PHPantom"]
+fn the_real_phpantom_completes_and_renames() {
+    let folder = Folder::new("editor");
+    let programs = folder.programs().join("phpantom-1.1.0");
+    fs::create_dir_all(&programs).unwrap();
+    fs::copy(
+        std::env::var("TOWER_PHPANTOM").unwrap(),
+        programs.join("phpantom_lsp"),
+    )
+    .unwrap();
+    let settings = folder.0.join("settings.json");
+    fs::write(&settings, r#"{ "enabled": ["php"] }"#).unwrap();
+    let servers = LanguageServers::new(folder.programs(), settings);
+
+    let root = folder.0.join("shop");
+    let src = root.join("src");
+    fs::create_dir_all(&src).unwrap();
+    fs::write(
+        root.join("composer.json"),
+        r#"{ "autoload": { "psr-4": { "App\\": "src/" } } }"#,
+    )
+    .unwrap();
+    let invoice = src.join("Invoice.php");
+    let text = "<?php\nnamespace App;\nclass Invoice\n{\n    \
+                public function sum(): int { return 1; }\n}\n";
+    fs::write(&invoice, text).unwrap();
+    let service = src.join("Service.php");
+    let using = "<?php\nnamespace App;\nclass Service\n{\n    \
+                 public function run(Invoice $i): int { return $i->sum(); }\n    \
+                 public function now(): mixed { return new DateTimeImmutable(); }\n}\n";
+    fs::write(&service, using).unwrap();
+    let code = Code {
+        root: &root,
+        path: &invoice,
+        text,
+    };
+    let in_service = Code {
+        root: &root,
+        path: &service,
+        text: using,
+    };
+
+    let column = |line: usize, name: &str| {
+        u32::try_from(using.lines().nth(line).unwrap().find(name).unwrap()).unwrap()
+    };
+    let completions = servers.completions(&in_service, 4, column(4, "sum()"));
+    let before = servers.rename(&code, 4, 21, "total").unwrap();
+    // As a session of Claude Code would: without telling anyone.
+    fs::write(
+        src.join("Report.php"),
+        "<?php\nnamespace App;\nclass Report\n{\n    \
+         public function all(Invoice $i): int { return $i->sum() + $i->sum(); }\n}\n",
+    )
+    .unwrap();
+    let after = servers.rename(&code, 4, 21, "total").unwrap();
+    let class = servers.rename(&code, 2, 7, "Bill").unwrap();
+    let variable = servers
+        .name_at(&in_service, 4, column(4, "$i)") + 1)
+        .unwrap()
+        .unwrap();
+    let renamed = servers
+        .rename(&in_service, 4, column(4, "$i)") + 1, "$bill")
+        .unwrap();
+
+    assert!(
+        completions
+            .items
+            .iter()
+            .any(|one| one.label.starts_with("sum"))
+    );
+    let count = |change: &WorkspaceChange| -> usize {
+        change.edits.iter().map(|(_, edits)| edits.len()).sum()
+    };
+    assert_eq!((before.edits.len(), count(&before)), (2, 2));
+    assert_eq!((after.edits.len(), count(&after)), (3, 4));
+    assert_eq!(class.moves, [(invoice.clone(), src.join("Bill.php"))]);
+    // Whether the server counts the sign of a variable in: the edits have to fit the name.
+    assert_eq!(variable.name, "$i");
+    assert_eq!(count(&renamed), 2);
+    for edit in &renamed.edits[0].1 {
+        let line = using.lines().nth(edit.range.from_line as usize).unwrap();
+        let stretch = edit.range.from_column as usize..edit.range.to_column as usize;
+        assert_eq!((&line[stretch], edit.text.as_str()), ("$i", "$bill"));
+    }
+}
+
+#[test]
+fn says_whether_a_file_has_a_language_server_and_why_not() {
+    let folder = Folder::new("support");
+    let settings = folder.0.join("settings.json");
+    let support = |enabled: &str, path: &str| {
+        fs::write(&settings, enabled).unwrap();
+        LanguageServers::new(folder.programs(), settings.clone()).support(None, Path::new(path))
+    };
+    let on = r#"{ "enabled": ["php"] }"#;
+    let off = r#"{ "enabled": [] }"#;
+
+    assert_eq!(support(on, "/shop/notes.md"), CodeSupport::Unknown);
+    assert_eq!(support(off, "/shop/a.php"), CodeSupport::Off);
+    // Its program was never loaded.
+    assert_eq!(support(on, "/shop/a.php"), CodeSupport::Incomplete);
+
+    let programs = folder.programs().join("phpantom-1.1.0");
+    fs::create_dir_all(&programs).unwrap();
+    fs::write(programs.join("phpantom_lsp"), "").unwrap();
+    assert_eq!(support(on, "/shop/a.php"), CodeSupport::Ready);
+    assert_eq!(support(off, "/shop/a.php"), CodeSupport::Off);
+}
+
+#[test]
+fn asking_without_a_running_language_server_is_no_answer_instead_of_no_name() {
+    let folder = Folder::new("nobody");
+    let settings = folder.0.join("settings.json");
+    let servers = LanguageServers::new(folder.programs(), settings);
+    let code = Code {
+        root: Path::new("/shop"),
+        path: Path::new("/shop/a.php"),
+        text: "<?php\n",
+    };
+
+    assert_eq!(servers.name_at(&code, 0, 0), Err(ClientError::Gone));
+    assert_eq!(servers.rename(&code, 0, 0, "b"), Err(ClientError::Gone));
+    assert_eq!(
+        servers.completions(&code, 0, 0),
+        editing::CodeCompletions::default()
+    );
+}
+
+/// With the real `rust-analyzer` (`TOWER_RUST_ANALYZER` names the program) and a project of
+/// its own: what the editor of spec 0045 asks for. Needs cargo. Run by hand.
+#[test]
+#[ignore = "needs the real rust-analyzer and cargo"]
+fn the_real_rust_analyzer_completes_and_renames() {
+    let folder = Folder::new("editor-rust");
+    let programs = folder.programs().join("rust-analyzer-2026-12-14");
+    fs::create_dir_all(&programs).unwrap();
+    fs::copy(
+        std::env::var("TOWER_RUST_ANALYZER").unwrap(),
+        programs.join("rust-analyzer"),
+    )
+    .unwrap();
+    let settings = folder.0.join("settings.json");
+    fs::write(&settings, r#"{ "enabled": ["rust"] }"#).unwrap();
+    let servers = LanguageServers::new(folder.programs(), settings);
+
+    let root = folder.0.join("shop");
+    let src = root.join("src");
+    fs::create_dir_all(src.join("shapes")).unwrap();
+    let write = |path: &str, text: &str| fs::write(root.join(path), text).unwrap();
+    write(
+        "Cargo.toml",
+        "[package]\nname = \"shop\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+    );
+    write(
+        "src/shapes.rs",
+        "pub mod round;\npub struct Square {\n    pub size: u32,\n}\n\
+         impl Square {\n    pub fn area(&self, factor: u32) -> u32 { self.size * factor }\n}\n",
+    );
+    write(
+        "src/shapes/round.rs",
+        "pub fn first() -> crate::shapes::Square { todo!() }\n",
+    );
+    let text = "mod report;\nmod shapes;\n\nstruct Bill<'a>(&'a str);\n\n\
+                fn make(size: u32) -> shapes::Square {\n    shapes::Square { size }\n}\n\n\
+                fn main() {\n    let one = make(2);\n    one.area(3);\n    one.ar;\n    \
+                let two = Squ;\n}\n";
+    write("src/main.rs", text);
+    let main = src.join("main.rs");
+    let code = Code {
+        root: &root,
+        path: &main,
+        text,
+    };
+
+    let method = loop {
+        // As long as the project is read there is nothing.
+        let found = servers.completions(&code, 12, 10);
+        if servers.support(Some(&root), &main) == CodeSupport::Ready {
+            break if found.items.is_empty() {
+                servers.completions(&code, 12, 10)
+            } else {
+                found
+            };
+        }
+        thread::sleep(Duration::from_millis(100));
+    };
+    let import = servers.completions(&code, 13, 17);
+    // As a session of Claude Code would: without telling anyone.
+    write(
+        "src/report.rs",
+        "pub fn all(one: crate::shapes::Square) -> u32 { one.area(1) + one.area(2) }\n",
+    );
+    let after = servers.rename(&code, 11, 9, "surface").unwrap();
+    let field = servers.rename(&code, 5, 9, "width").unwrap();
+    let module = servers.rename(&code, 1, 5, "forms").unwrap();
+    let lifetime = servers.name_at(&code, 3, 13).unwrap().unwrap();
+    let lifetimes = servers.rename(&code, 3, 13, "'b").unwrap();
+    let foreign = servers.rename(&code, 5, 15, "u64");
+
+    let named = |found: &editing::CodeCompletions, name: &str| {
+        let mut items = found.items.iter();
+        items.find(|one| one.filter == name).unwrap().clone()
+    };
+    let area = named(&method, "area");
+    assert_eq!(
+        (area.insert.as_str(), area.snippet),
+        ("area(${1:factor})$0", true)
+    );
+    let square = named(&import, "Square");
+    let info = servers.completion_info(&root, &main, &square.raw);
+    assert!(
+        info.edits[0].text.contains("use crate::shapes::Square;"),
+        "{info:?}"
+    );
+
+    let count = |change: &WorkspaceChange| -> usize {
+        change.edits.iter().map(|(_, edits)| edits.len()).sum()
+    };
+    assert_eq!((after.edits.len(), count(&after)), (3, 4));
+    // `Square { size }` becomes `Square { size: width }`.
+    assert!(field.edits[0].1.iter().any(|edit| edit.text == ": width"));
+    assert_eq!(
+        module.moves,
+        [
+            (src.join("shapes.rs"), src.join("forms.rs")),
+            (src.join("shapes"), src.join("forms")),
+        ]
+    );
+    assert_eq!(lifetime.name, "'a");
+    assert_eq!(count(&lifetimes), 2);
+    assert!(matches!(foreign, Err(ClientError::Refused(_))));
+}

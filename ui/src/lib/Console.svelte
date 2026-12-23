@@ -6,7 +6,7 @@
   import EmptyConversation from './EmptyConversation.svelte';
   import CompactedNotice from './CompactedNotice.svelte';
   import LoginNotice from './LoginNotice.svelte';
-  import { onDestroy, tick, untrack } from 'svelte';
+  import { onDestroy, tick, untrack, type Snippet } from 'svelte';
   import AnswerCopy from './AnswerCopy.svelte';
   import SentPastes from './SentPastes.svelte';
   import { commitTime } from './gitTime';
@@ -14,7 +14,7 @@
   import { MOTION_FAST, MOTION_MEDIUM, motionDuration, pop } from './motion';
   import { cubicOut } from 'svelte/easing';
   import { onContentResize } from './contentResize';
-  import ConversationScrollbar from './ConversationScrollbar.svelte';
+  import MarkedScrollbar from './MarkedScrollbar.svelte';
   import type { Entry, Locale, Notice, PermissionMode, Template } from './bridge';
   import { editOf, insertedAt, pasteLabel, withTemplate } from './composer.svelte';
   import ComposerAttachments from './ComposerAttachments.svelte';
@@ -87,6 +87,8 @@
     favorites,
     bashChanges = true,
     onOpenFile = () => {},
+    over,
+    covered = false,
   }: {
     sessions: SessionsState;
     terminals: TerminalsState;
@@ -112,6 +114,10 @@
       pdfFile?: number,
       options?: OpenOptions,
     ) => void;
+    /** Lies over the conversation; the field for the message stays. */
+    over?: Snippet;
+    /** Something does lie over it: the conversation cannot be reached meanwhile. */
+    covered?: boolean;
   } = $props();
 
   let scroller = $state<HTMLDivElement>();
@@ -950,6 +956,7 @@
           <div
             class="conversation"
             class:searching={search.shown}
+            inert={covered}
             bind:this={scroller}
             onscroll={onScroll}
           >
@@ -1156,11 +1163,8 @@
             {/if}
           </div>
         {/key}
-        <ConversationScrollbar
-          view={scroller}
-          changes={sessions.conversation}
-          onGrab={stopJumping}
-        />
+        <MarkedScrollbar view={scroller} changes={sessions.conversation} onGrab={stopJumping} />
+        {@render over?.()}
       </div>
 
       {#if session}

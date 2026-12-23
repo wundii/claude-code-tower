@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
-import ConversationScrollbar from './ConversationScrollbar.svelte';
+import MarkedScrollbar from './MarkedScrollbar.svelte';
 
 /** A view of 1000 px of content, 200 px of it in sight, with two own messages. */
 function conversation(): HTMLElement {
@@ -28,10 +28,24 @@ function trackOf(container: HTMLElement): HTMLElement {
   return track;
 }
 
-describe('ConversationScrollbar', () => {
+describe('MarkedScrollbar', () => {
+  it('marks what it is told to instead, by what it stands for', async () => {
+    const view = conversation();
+    const marksOf = () => [{ top: 500, height: 100, kind: 'change' as const }];
+    const { container, rerender } = render(MarkedScrollbar, {
+      props: { view: undefined, changes: 0, marksOf },
+    });
+    trackOf(container);
+    await rerender({ view, changes: 1, marksOf });
+
+    const marks = [...container.querySelectorAll<HTMLElement>('.mark')];
+    expect(marks.map((mark) => mark.style.cssText)).toEqual(['top: 250px; height: 50px;']);
+    expect(marks[0]?.classList.contains('change')).toBe(true);
+  });
+
   it('marks where the own messages stand, at least a few pixels high', async () => {
     const view = conversation();
-    const { container, rerender } = render(ConversationScrollbar, {
+    const { container, rerender } = render(MarkedScrollbar, {
       props: { view: undefined, changes: 0 },
     });
     trackOf(container);
@@ -46,7 +60,7 @@ describe('ConversationScrollbar', () => {
 
   it('is bright while held and lets go again', async () => {
     const view = conversation();
-    const { container, rerender } = render(ConversationScrollbar, {
+    const { container, rerender } = render(MarkedScrollbar, {
       props: { view: undefined, changes: 0 },
     });
     const track = trackOf(container);
@@ -62,7 +76,7 @@ describe('ConversationScrollbar', () => {
 
   it('pages with a press beside the thumb', async () => {
     const view = conversation();
-    const { container, rerender } = render(ConversationScrollbar, {
+    const { container, rerender } = render(MarkedScrollbar, {
       props: { view: undefined, changes: 0 },
     });
     const track = trackOf(container);

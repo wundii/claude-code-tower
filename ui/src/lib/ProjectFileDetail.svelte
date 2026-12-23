@@ -7,6 +7,7 @@
   import FileChange from './FileChange.svelte';
   import FileContent from './FileContent.svelte';
   import type { Translate } from './i18n';
+  import { placeOfDiff, type LinePlace } from './linePlace';
   import Segments from './Segments.svelte';
   import type { SessionFilesState } from './sessionFiles.svelte';
 
@@ -22,8 +23,9 @@
     t: Translate;
     /** Shows the tool call of an edit the session made. */
     onShowCommand: (toolId: string) => void;
-    /** Shows the file in the viewer. `projectPath` is where relative paths start. */
-    onOpenFile: (path: string, projectPath: string | null) => void;
+    /** Opens the file, at the change that is looked at. `projectPath` is where relative paths
+     *  start. */
+    onOpenFile: (path: string, projectPath: string | null, place: LinePlace | null) => void;
   } = $props();
 
   const content = $derived(files.content);
@@ -88,8 +90,10 @@
         onPick={(value) => (files.showDiff = value === 'diff')}
       />
     {/if}
-    <Button onclick={() => onOpenFile(path, files.projectPath)}>
-      {t('files.view')}
+    <Button
+      onclick={() => onOpenFile(path, files.projectPath, asDiff ? placeOfDiff(files.diff) : null)}
+    >
+      {t('files.edit')}
     </Button>
   </div>
   {#if asDiff}

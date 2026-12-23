@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
 
 use crate::claude_question::{self, Question};
+use crate::claude_stream;
 use crate::session_details::PermissionMode;
 
 /// What a process is started for.
@@ -154,7 +155,11 @@ impl ClaudeLauncher for ClaudeCommand {
                 on_output(Output::Ended);
             })?;
 
-        Ok(Box::new(RunningClaude { child, input }))
+        let mut process = RunningClaude { child, input };
+        // Before any message, so Tower is asked from the first tool on (ADR 0023).
+        process.send_line(&claude_stream::hello_line())?;
+
+        Ok(Box::new(process))
     }
 
     fn ask(&self, question: &Question) -> io::Result<String> {

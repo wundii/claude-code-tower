@@ -1,6 +1,7 @@
 //! Starts programs of the user's desktop that live on after Tower, like the browser.
 
 use std::io;
+use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::sync::{Mutex, PoisonError};
 
@@ -19,8 +20,23 @@ pub trait Programs: Send + Sync {
 
 /// Whether the system finds a program of this name.
 pub(crate) fn has_program(name: &str) -> bool {
-    std::env::var_os("PATH")
-        .is_some_and(|path| std::env::split_paths(&path).any(|folder| folder.join(name).is_file()))
+    find_program(name).is_some()
+}
+
+/// Where the program lies: the file itself if `name` has a folder, else the first file of
+/// this name in the folders of `PATH`.
+pub(crate) fn find_program(name: &str) -> Option<PathBuf> {
+    if name.contains('/') {
+        let path = PathBuf::from(name);
+
+        return path.is_file().then_some(path);
+    }
+
+    let folders = std::env::var_os("PATH")?;
+
+    std::env::split_paths(&folders)
+        .map(|folder| folder.join(name))
+        .find(|path| path.is_file())
 }
 
 /// The programs on this machine.
@@ -95,5 +111,14 @@ mod tests {
     fn finds_only_programs_that_are_there() {
         assert!(has_program("sh"));
         assert!(!has_program("tower-test-no-such-program"));
+    }
+
+    #[test]
+    fn tells_where_a_program_lies_by_name_or_by_path() {
+        let found = find_program("sh").unwrap();
+
+        assert!(found.is_absolute());
+        assert_eq!(find_program(&found.to_string_lossy()), Some(found));
+        assert_eq!(find_program("/tower-test/no-such-program"), None);
     }
 }

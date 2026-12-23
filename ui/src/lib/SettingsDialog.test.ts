@@ -4,6 +4,7 @@ import { AccountsState } from './accounts.svelte';
 import { createExampleBridge } from './bridge';
 import { DictationSetupState } from './dictationSetup.svelte';
 import { ForgeLoginsState } from './forgeLogins.svelte';
+import { HookToolsState } from './hookTools.svelte';
 import { createTranslate } from './i18n';
 import { KeptSwitch } from './keptSwitch.svelte';
 import { LinkSetupState } from './linkSetup.svelte';
@@ -26,6 +27,7 @@ async function show(rubric?: Rubric) {
     links: new LinkSetupState(bridge),
     forges: new ForgeLoginsState(bridge),
     plugins,
+    hooks: new HookToolsState(bridge),
   });
   const apply = vi.fn();
   const bashChanges = new KeptSwitch('bash', true);
@@ -87,6 +89,7 @@ describe('SettingsDialog', () => {
       'Accounts',
       'Anzeige',
       'Diktieren',
+      'Hooks',
       'Links',
       'Merge Requests',
       'Plugins',
@@ -106,6 +109,10 @@ describe('SettingsDialog', () => {
 
     await search('github');
     expect(screen.getByText(t('settings.links_need_browser'))).toBeTruthy();
+
+    await search('werkzeug');
+    expect(headings(3)).toEqual([t('settings.rubric.hooks')]);
+    expect(await screen.findByTitle('/home/beispiel/.local/bin/rtk')).toBeTruthy();
 
     await search('gibt es nicht');
     expect(screen.getByText(t('settings.none'))).toBeTruthy();

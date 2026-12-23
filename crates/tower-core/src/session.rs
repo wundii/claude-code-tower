@@ -15,9 +15,10 @@ use specta::Type;
 
 use crate::claude_process::{ClaudeLauncher, ClaudeProcess, Launch, Output};
 use crate::claude_question::Question;
-use crate::claude_stream::{self, BackgroundTask, StreamEvent};
+use crate::claude_stream::{self, BackgroundTask, HookMoment, StreamEvent};
 use crate::composer::{ImageAttachment, MessageImage, Outgoing};
 use crate::conversation::{Conversation, Entry, Notice, Step, ToolOutcome};
+use crate::editing::ClaudeWrites;
 use crate::file_system::FileSystem;
 use crate::resume::{ResumableSessions, TimelineEntry, ToolCall};
 use crate::session::session_file::StoredSession;
@@ -225,6 +226,8 @@ struct Shared {
     latest_commands: Mutex<Vec<SlashCommand>>,
     /// Reads the worktrees the sessions make (spec 0034). Without it they are not read.
     worktree_reader: OnceLock<WorktreeReader>,
+    /// Is told when Claude writes (spec 0044). Without it nobody is.
+    claude_writes: OnceLock<Arc<dyn ClaudeWrites>>,
 }
 
 /// A worktree of a session that is to be read, outside of the lock.
@@ -376,6 +379,7 @@ impl Sessions {
                 usage: Mutex::new(usage),
                 latest_commands: Mutex::new(latest_commands),
                 worktree_reader: OnceLock::new(),
+                claude_writes: OnceLock::new(),
             }),
             terminals: Arc::new(NoTerminals),
         }
@@ -822,6 +826,11 @@ impl Sessions {
     pub fn with_worktree_reader(self, reader: WorktreeReader) -> Self {
         let _ = self.shared.worktree_reader.set(reader);
         self
+    }
+
+    /// Tells this from now on when Claude writes (spec 0044). Only the first one counts.
+    pub fn tell_when_claude_writes(&self, editor: Arc<dyn ClaudeWrites>) {
+        let _ = self.shared.claude_writes.set(editor);
     }
 
     /// Starts real terminals with this from now on. Without it none can be started.
@@ -1654,11 +1663,21 @@ impl Shared {
         let Some(shared) = shared.upgrade() else {
             return;
         };
+        // Without the lock: the editor may have to save first.
+        let answer = shared.tell_who_edits(session_id, output);
+
         let mut all = shared.lock();
         let Some(live) = find_running(&mut all, session_id) else {
             return;
         };
         if live.process_number != process_number {
+            return;
+        }
+        if let Some(answer) = answer {
+            // A process that takes no answer is about to end, and says so itself.
+            if let Some(process) = live.process.as_mut() {
+                let _ = process.send_line(&answer);
+            }
             return;
         }
         // What the process says happens now: a tool call notes when it began and ended.
@@ -1697,6 +1716,54 @@ impl Shared {
         if let Some(from) = show_worktrees(live, read) {
             shared.announce_from(live, from);
         }
+    }
+
+    /// Tells the editor when Claude is about to write and when it is done. Gives the answer
+    /// Claude Code waits for, if the output is such a question.
+    fn tell_who_edits(&self, session_id: &str, output: &Output) -> Option<String> {
+        let editor = self.claude_writes.get();
+        let line = match output {
+            Output::Line(line) => line,
+            Output::Ended => {
+                if let Some(editor) = editor {
+                    editor.over(session_id);
+                }
+                return None;
+            }
+        };
+
+        if let Some(hook) = claude_stream::hook(line) {
+            if let Some(editor) = editor {
+                match hook.moment {
+                    HookMoment::Before => {
+                        editor.before(session_id, &hook.call, hook.file.as_deref());
+                    }
+                    HookMoment::After => editor.after(session_id, &hook.call),
+                }
+            }
+            return Some(claude_stream::hook_answer_line(&hook.request_id));
+        }
+
+        // Most lines are pieces of an answer; those are not read twice.
+        let may_end_a_call = line.contains("tool_result") || line.contains("aborted");
+        if let Some(editor) = editor
+            && may_end_a_call
+        {
+            for event in claude_stream::parse(line) {
+                match event {
+                    // Also for a call the user refused: no hook comes after that.
+                    StreamEvent::ToolResult { id, .. } => editor.after(session_id, &id),
+                    StreamEvent::Subagent { event, .. } => {
+                        if let StreamEvent::ToolResult { id, .. } = *event {
+                            editor.after(session_id, &id);
+                        }
+                    }
+                    StreamEvent::TurnStopped => editor.over(session_id),
+                    _ => {}
+                }
+            }
+        }
+        None
     }
 
     /// Reads the worktrees, without holding the lock.
@@ -2372,6 +2439,94 @@ mod tests {
             .find(|session| session.id == id)
             .unwrap()
             .state
+    }
+
+    /// Writes down what the editor is told about Claude's writing.
+    #[derive(Default)]
+    struct WatchedWrites(Mutex<Vec<String>>);
+
+    impl ClaudeWrites for WatchedWrites {
+        fn before(&self, session: &str, call: &str, file: Option<&Path>) {
+            let file = file.map_or("any".into(), Path::to_string_lossy);
+            self.note(format!("before {session} {call} {file}"));
+        }
+
+        fn after(&self, session: &str, call: &str) {
+            self.note(format!("after {session} {call}"));
+        }
+
+        fn over(&self, session: &str) {
+            self.note(format!("over {session}"));
+        }
+    }
+
+    impl WatchedWrites {
+        fn note(&self, what: String) {
+            self.0.lock().unwrap().push(what);
+        }
+    }
+
+    /// A session at work whose writing is watched.
+    fn writing() -> (Setup, Arc<WatchedWrites>) {
+        let setup = setup();
+        let writes = Arc::new(WatchedWrites::default());
+        setup.sessions.tell_when_claude_writes(writes.clone());
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "Los").unwrap();
+        (setup, writes)
+    }
+
+    const BEFORE_EDIT: &str = r#"{"type":"control_request","request_id":"h1","request":{"subtype":"hook_callback","callback_id":"tower-before-write","tool_use_id":"t1","input":{"cwd":"/work/tower","tool_name":"Edit","tool_input":{"file_path":"/work/tower/a.rs"}}}}"#;
+
+    #[test]
+    fn claude_is_let_to_a_file_after_the_editor_was_told() {
+        let (setup, writes) = writing();
+
+        setup.claude.print(BEFORE_EDIT);
+
+        assert_eq!(
+            *writes.0.lock().unwrap(),
+            ["before id-1 t1 /work/tower/a.rs"]
+        );
+        let answer = last_sent(&setup);
+        assert_eq!(answer["type"], "control_response");
+        assert_eq!(answer["response"]["request_id"], "h1");
+        assert_eq!(answer["response"]["response"], serde_json::json!({}));
+        assert_eq!(state(&setup, "id-1"), SessionState::Working);
+    }
+
+    #[test]
+    fn claude_is_answered_without_an_editor_too() {
+        let setup = setup();
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+        setup.sessions.send(&session.id, "Los").unwrap();
+
+        setup.claude.print(BEFORE_EDIT);
+
+        assert_eq!(last_sent(&setup)["response"]["request_id"], "h1");
+    }
+
+    #[test]
+    fn the_editor_hears_of_the_end_of_a_call_also_if_it_was_refused_or_a_subagents() {
+        let (setup, writes) = writing();
+
+        setup.claude.print(r#"{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","is_error":true,"content":"nein"}]}}"#);
+        setup.claude.print(r#"{"type":"user","parent_tool_use_id":"a1","message":{"content":[{"type":"tool_result","tool_use_id":"t2","content":"ok"}]}}"#);
+
+        assert_eq!(
+            *writes.0.lock().unwrap(),
+            ["after id-1 t1", "after id-1 t2"]
+        );
+    }
+
+    #[test]
+    fn the_editor_hears_when_a_process_is_gone_also_of_a_closed_session() {
+        let (setup, writes) = writing();
+        setup.sessions.close("id-1", true).unwrap();
+
+        setup.claude.end();
+
+        assert_eq!(*writes.0.lock().unwrap(), ["over id-1"]);
     }
 
     #[test]

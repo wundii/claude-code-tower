@@ -7,7 +7,7 @@
   import { diffLines, firstLines, heightOf } from './diffLines';
   import type { Translate } from './i18n';
   import { whenInSight } from './inSight';
-  import { placeOfChange, type LinePlace } from './linePlace';
+  import { amongChange, placeOfChange, type LinePlace } from './linePlace';
   import { changedLines } from './sessionSearch';
   import { pathInProject } from './timelineKinds';
 
@@ -120,7 +120,7 @@
               {most}
               onPlace={file.change === 'deleted'
                 ? undefined
-                : (place) => onOpenFile(file.path, place)}
+                : (place) => onOpenFile(file.path, amongChange(file.rows, place))}
               {t}
             />
           {/if}

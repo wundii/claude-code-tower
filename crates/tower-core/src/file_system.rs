@@ -3,8 +3,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io;
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::SystemTime;
 
@@ -36,6 +37,14 @@ pub enum EntryKind {
     LinkedFolder,
 }
 
+/// What became of replacing a text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Replaced {
+    Written,
+    /// The file holds something else than expected, so nothing was written.
+    OtherText,
+}
+
 /// The file operations Tower needs.
 pub trait FileSystem: Send + Sync {
     /// The file's text, or `None` if there is no such file.
@@ -52,6 +61,36 @@ pub trait FileSystem: Send + Sync {
     ///
     /// Fails if the file or a folder cannot be written.
     fn write_text(&self, path: &Path, text: &str) -> io::Result<()>;
+
+    /// Puts `new` in the place of `expected`, or makes the file where `expected` is `None`.
+    /// Does nothing if the file holds something else by now. A reader sees either the old or
+    /// the new text. The file keeps its permissions.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file cannot be read or may not be written.
+    fn replace_text(&self, path: &Path, expected: Option<&str>, new: &str) -> io::Result<Replaced>;
+
+    /// Takes the file away. One that is not there is fine.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the file is there and cannot be taken away.
+    fn remove(&self, path: &Path) -> io::Result<()>;
+
+    /// Gives the file another path, but never one that is taken.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is no such file, if something lies at `to`, or if it may not be moved.
+    fn move_file(&self, from: &Path, to: &Path) -> io::Result<()>;
+
+    /// The path without links in it.
+    ///
+    /// # Errors
+    ///
+    /// Fails if there is nothing at the path.
+    fn resolve(&self, path: &Path) -> io::Result<PathBuf>;
 
     /// Whether the path is an existing folder.
     fn is_folder(&self, path: &Path) -> bool;
@@ -132,6 +171,64 @@ impl FileSystem for LocalFileSystem {
 
         std::fs::write(&draft, text)?;
         std::fs::rename(&draft, path)
+    }
+
+    fn replace_text(&self, path: &Path, expected: Option<&str>, new: &str) -> io::Result<Replaced> {
+        let Some(expected) = expected else {
+            return create(path, new);
+        };
+        // Replacing would get around a file that may not be written: it only needs the folder.
+        let file = match std::fs::OpenOptions::new().write(true).open(path) {
+            Ok(file) => file,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {
+                return Ok(Replaced::OtherText);
+            }
+            Err(error) => return Err(error),
+        };
+        let permissions = file.metadata()?.permissions();
+        drop(file);
+
+        let draft = draft_beside(path);
+        let replaced = write_whole(&draft, new, Some(permissions)).and_then(|()| {
+            // Last of all before the file is replaced, so as little as possible can happen
+            // in between.
+            if std::fs::read(path)? != expected.as_bytes() {
+                return Ok(Replaced::OtherText);
+            }
+            std::fs::rename(&draft, path)?;
+            Ok(Replaced::Written)
+        });
+        if !matches!(replaced, Ok(Replaced::Written)) {
+            // It is of no use any more; one that was never made cannot be removed.
+            let _ = std::fs::remove_file(&draft);
+        }
+
+        match replaced {
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Replaced::OtherText),
+            other => other,
+        }
+    }
+
+    fn remove(&self, path: &Path) -> io::Result<()> {
+        match std::fs::remove_file(path) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        }
+    }
+
+    fn move_file(&self, from: &Path, to: &Path) -> io::Result<()> {
+        // A second name fails where a file lies already; a rename would replace it.
+        match std::fs::hard_link(from, to) {
+            Ok(()) => std::fs::remove_file(from),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Err(error),
+            // Not every disk knows second names.
+            Err(_) if to.exists() => Err(io::ErrorKind::AlreadyExists.into()),
+            Err(_) => std::fs::rename(from, to),
+        }
+    }
+
+    fn resolve(&self, path: &Path) -> io::Result<PathBuf> {
+        std::fs::canonicalize(path)
     }
 
     fn is_folder(&self, path: &Path) -> bool {
@@ -216,6 +313,43 @@ impl FileSystem for LocalFileSystem {
     }
 }
 
+/// Makes a file that is not there yet.
+fn create(path: &Path, text: &str) -> io::Result<Replaced> {
+    match write_whole(path, text, None) {
+        Ok(()) => Ok(Replaced::Written),
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(Replaced::OtherText),
+        Err(error) => Err(error),
+    }
+}
+
+/// Writes a new file and waits until it is on the disk. Fails if there is one already.
+fn write_whole(
+    path: &Path,
+    text: &str,
+    permissions: Option<std::fs::Permissions>,
+) -> io::Result<()> {
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)?;
+    if let Some(permissions) = permissions {
+        file.set_permissions(permissions)?;
+    }
+    file.write_all(text.as_bytes())?;
+    file.sync_all()
+}
+
+/// A name beside the file that nothing else uses.
+fn draft_beside(path: &Path) -> PathBuf {
+    static COUNT: AtomicU32 = AtomicU32::new(0);
+
+    let name = path
+        .file_name()
+        .map_or_default(|name| name.to_string_lossy().into_owned());
+    let count = COUNT.fetch_add(1, Ordering::Relaxed);
+    path.with_file_name(format!(".{name}.tower-{}-{count}", std::process::id()))
+}
+
 /// Files and folders that exist only in memory: for tests and for the UI's example data.
 #[derive(Debug, Default)]
 pub struct MemoryFileSystem {
@@ -269,6 +403,11 @@ impl MemoryFileSystem {
     pub fn refuse_writes(&self) {
         *lock(&self.read_only) = true;
     }
+
+    /// Writes work again.
+    pub fn allow_writes(&self) {
+        *lock(&self.read_only) = false;
+    }
 }
 
 impl FileSystem for MemoryFileSystem {
@@ -286,6 +425,56 @@ impl FileSystem for MemoryFileSystem {
 
         lock(&self.files).insert(path.to_path_buf(), text.to_string());
         Ok(())
+    }
+
+    fn replace_text(&self, path: &Path, expected: Option<&str>, new: &str) -> io::Result<Replaced> {
+        if *lock(&self.read_only) {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "writes are refused",
+            ));
+        }
+        let mut files = lock(&self.files);
+        if files.get(path).map(String::as_str) != expected {
+            return Ok(Replaced::OtherText);
+        }
+
+        files.insert(path.to_path_buf(), new.to_string());
+        Ok(Replaced::Written)
+    }
+
+    fn remove(&self, path: &Path) -> io::Result<()> {
+        lock(&self.files).remove(path);
+        Ok(())
+    }
+
+    fn move_file(&self, from: &Path, to: &Path) -> io::Result<()> {
+        let mut files = lock(&self.files);
+        let mut folders = lock(&self.folders);
+        if files.contains_key(to) || folders.contains(to) {
+            return Err(io::ErrorKind::AlreadyExists.into());
+        }
+        if folders.remove(from) {
+            folders.insert(to.to_path_buf());
+            let inside: Vec<PathBuf> = files
+                .keys()
+                .filter(|path| path.starts_with(from))
+                .cloned()
+                .collect();
+            for path in inside {
+                if let (Some(text), Ok(rest)) = (files.remove(&path), path.strip_prefix(from)) {
+                    files.insert(to.join(rest), text);
+                }
+            }
+            return Ok(());
+        }
+        let text = files.remove(from).ok_or(io::ErrorKind::NotFound)?;
+        files.insert(to.to_path_buf(), text);
+        Ok(())
+    }
+
+    fn resolve(&self, path: &Path) -> io::Result<PathBuf> {
+        Ok(path.to_path_buf())
     }
 
     fn is_folder(&self, path: &Path) -> bool {
@@ -413,6 +602,62 @@ mod tests {
     }
 
     #[test]
+    fn local_replaces_only_the_text_that_is_expected() {
+        let scratch = Scratch::new("replace");
+        let file = scratch.0.join("file.txt");
+        std::fs::write(&file, "old").unwrap();
+
+        let other = LocalFileSystem.replace_text(&file, Some("else"), "new");
+        let gone = LocalFileSystem.replace_text(&scratch.0.join("no.txt"), Some("old"), "new");
+        let there = LocalFileSystem.replace_text(&file, None, "new");
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "old");
+        let written = LocalFileSystem.replace_text(&file, Some("old"), "new");
+
+        assert_eq!(other.unwrap(), Replaced::OtherText);
+        assert_eq!(gone.unwrap(), Replaced::OtherText);
+        assert_eq!(there.unwrap(), Replaced::OtherText);
+        assert_eq!(written.unwrap(), Replaced::Written);
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "new");
+        // Nothing but the file is left.
+        assert_eq!(std::fs::read_dir(&scratch.0).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn local_does_not_get_around_a_file_that_may_not_be_written() {
+        let scratch = Scratch::new("replace-locked");
+        let file = scratch.0.join("file.txt");
+        std::fs::write(&file, "old").unwrap();
+        let mut permissions = std::fs::metadata(&file).unwrap().permissions();
+        permissions.set_readonly(true);
+        std::fs::set_permissions(&file, permissions.clone()).unwrap();
+
+        let result = LocalFileSystem.replace_text(&file, Some("old"), "new");
+
+        assert_eq!(
+            result.map_err(|error| error.kind()),
+            Err(io::ErrorKind::PermissionDenied)
+        );
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "old");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn local_keeps_the_permissions_of_a_file_it_replaces() {
+        use std::os::unix::fs::PermissionsExt;
+        let scratch = Scratch::new("replace-mode");
+        let file = scratch.0.join("run.sh");
+        std::fs::write(&file, "old").unwrap();
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o751)).unwrap();
+
+        LocalFileSystem
+            .replace_text(&file, Some("old"), "new")
+            .unwrap();
+
+        let mode = std::fs::metadata(&file).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o751);
+    }
+
+    #[test]
     fn local_leaves_no_draft_behind() {
         let scratch = Scratch::new("no-draft");
         let file = scratch.0.join("file.txt");
@@ -432,6 +677,25 @@ mod tests {
                 .unwrap(),
             None
         );
+    }
+
+    #[test]
+    fn local_moves_a_file_but_never_over_another() {
+        let scratch = Scratch::new("move");
+        let (from, to) = (scratch.0.join("Old.php"), scratch.0.join("New.php"));
+        std::fs::write(&from, "mine").unwrap();
+        std::fs::write(&to, "theirs").unwrap();
+
+        let refused = LocalFileSystem.move_file(&from, &to);
+        std::fs::remove_file(&to).unwrap();
+        LocalFileSystem.move_file(&from, &to).unwrap();
+
+        assert_eq!(
+            refused.map_err(|error| error.kind()),
+            Err(io::ErrorKind::AlreadyExists)
+        );
+        assert_eq!(std::fs::read_to_string(&to).unwrap(), "mine");
+        assert!(!from.exists());
     }
 
     #[test]

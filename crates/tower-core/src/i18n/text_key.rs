@@ -418,6 +418,139 @@ pub enum TextKey {
     TimelineKindStashDeleted,
     #[serde(rename = "timeline.kind.question")]
     TimelineKindQuestion,
+    /// Takes `{name}`.
+    #[serde(rename = "editor.text")]
+    EditorText,
+    /// Takes `{line}` and `{column}`.
+    #[serde(rename = "editor.place")]
+    EditorPlace,
+    /// Takes `{count}`.
+    #[serde(rename = "editor.selected")]
+    EditorSelected,
+    #[serde(rename = "editor.search")]
+    EditorSearch,
+    #[serde(rename = "editor.take_back")]
+    EditorTakeBack,
+    #[serde(rename = "editor.decided")]
+    EditorDecided,
+    #[serde(rename = "editor.error")]
+    EditorError,
+    #[serde(rename = "editor.status.saved")]
+    EditorStatusSaved,
+    #[serde(rename = "editor.status.unsaved")]
+    EditorStatusUnsaved,
+    #[serde(rename = "editor.status.claude")]
+    EditorStatusClaude,
+    #[serde(rename = "editor.status.conflict")]
+    EditorStatusConflict,
+    /// Takes `{reason}`.
+    #[serde(rename = "editor.status.failed")]
+    EditorStatusFailed,
+    #[serde(rename = "editor.status.locked")]
+    EditorStatusLocked,
+    #[serde(rename = "editor.status.gone")]
+    EditorStatusGone,
+    #[serde(rename = "editor.locked.outside")]
+    EditorLockedOutside,
+    #[serde(rename = "editor.locked.too_large")]
+    EditorLockedTooLarge,
+    #[serde(rename = "editor.locked.line_ends")]
+    EditorLockedLineEnds,
+    /// Takes `{current}` and `{total}`.
+    #[serde(rename = "editor.change.count")]
+    EditorChangeCount,
+    #[serde(rename = "editor.change.previous")]
+    EditorChangePrevious,
+    #[serde(rename = "editor.change.next")]
+    EditorChangeNext,
+    #[serde(rename = "editor.conflict.title")]
+    EditorConflictTitle,
+    #[serde(rename = "editor.conflict.deleted")]
+    EditorConflictDeleted,
+    #[serde(rename = "editor.conflict.hint")]
+    EditorConflictHint,
+    #[serde(rename = "editor.conflict.mine")]
+    EditorConflictMine,
+    #[serde(rename = "editor.conflict.theirs")]
+    EditorConflictTheirs,
+    #[serde(rename = "editor.conflict.together")]
+    EditorConflictTogether,
+    #[serde(rename = "editor.conflict.delete")]
+    EditorConflictDelete,
+    #[serde(rename = "editor.conflict.choose")]
+    EditorConflictChoose,
+    /// Takes `{number}` and `{total}`.
+    #[serde(rename = "editor.conflict.spot")]
+    EditorConflictSpot,
+    #[serde(rename = "editor.conflict.my_lines")]
+    EditorConflictMyLines,
+    #[serde(rename = "editor.conflict.their_lines")]
+    EditorConflictTheirLines,
+    #[serde(rename = "editor.conflict.no_lines")]
+    EditorConflictNoLines,
+    #[serde(rename = "editor.conflict.apply")]
+    EditorConflictApply,
+    #[serde(rename = "editor.conflict.back")]
+    EditorConflictBack,
+    #[serde(rename = "editor.server.off")]
+    EditorServerOff,
+    #[serde(rename = "editor.server.incomplete")]
+    EditorServerIncomplete,
+    #[serde(rename = "editor.server.reading")]
+    EditorServerReading,
+    #[serde(rename = "editor.server.unknown")]
+    EditorServerUnknown,
+    #[serde(rename = "editor.server.settings")]
+    EditorServerSettings,
+    /// Takes `{name}`.
+    #[serde(rename = "editor.rename.title")]
+    EditorRenameTitle,
+    #[serde(rename = "editor.rename.field")]
+    EditorRenameField,
+    #[serde(rename = "editor.rename.run")]
+    EditorRenameRun,
+    #[serde(rename = "editor.rename.searching")]
+    EditorRenameSearching,
+    /// Takes `{places}` and `{files}`.
+    #[serde(rename = "editor.rename.count")]
+    EditorRenameCount,
+    /// Takes `{name}`.
+    #[serde(rename = "editor.rename.file")]
+    EditorRenameFile,
+    /// Takes `{name}`.
+    #[serde(rename = "editor.rename.folder")]
+    EditorRenameFolder,
+    #[serde(rename = "editor.rename.none")]
+    EditorRenameNone,
+    #[serde(rename = "editor.rename.no_answer")]
+    EditorRenameNoAnswer,
+    #[serde(rename = "editor.rename.failed")]
+    EditorRenameFailed,
+    /// Takes `{path}`.
+    #[serde(rename = "editor.rename.foreign")]
+    EditorRenameForeign,
+    /// Takes `{name}`.
+    #[serde(rename = "editor.rename.outdated")]
+    EditorRenameOutdated,
+    /// Takes `{name}`.
+    #[serde(rename = "editor.rename.unsaved")]
+    EditorRenameUnsaved,
+    /// Takes `{name}`.
+    #[serde(rename = "editor.rename.claude")]
+    EditorRenameClaude,
+    /// Takes `{reason}`.
+    #[serde(rename = "editor.rename.not_written")]
+    EditorRenameNotWritten,
+    /// Takes `{files}`.
+    #[serde(rename = "editor.rename.left")]
+    EditorRenameLeft,
+    /// Takes `{old}` and `{new}`.
+    #[serde(rename = "editor.rename.done")]
+    EditorRenameDone,
+    #[serde(rename = "editor.rename.undo")]
+    EditorRenameUndo,
+    #[serde(rename = "editor.rename.undone")]
+    EditorRenameUndone,
     /// Takes `{path}`.
     #[serde(rename = "file.open")]
     FileOpen,
@@ -1310,6 +1443,8 @@ pub enum TextKey {
     FilesConflict,
     #[serde(rename = "files.view")]
     FilesView,
+    #[serde(rename = "files.edit")]
+    FilesEdit,
     #[serde(rename = "files.action.read")]
     FilesActionRead,
     #[serde(rename = "files.action.created")]
@@ -2419,6 +2554,55 @@ pub enum TextKey {
     SettingsRubricCode,
     #[serde(rename = "settings.rubric.plugins")]
     SettingsRubricPlugins,
+    #[serde(rename = "settings.rubric.hooks")]
+    SettingsRubricHooks,
+    #[serde(rename = "hooks.hint")]
+    HooksHint,
+    #[serde(rename = "hooks.reading")]
+    HooksReading,
+    #[serde(rename = "hooks.none")]
+    HooksNone,
+    #[serde(rename = "hooks.not_found")]
+    HooksNotFound,
+    #[serde(rename = "hooks.version_unknown")]
+    HooksVersionUnknown,
+    #[serde(rename = "hooks.current")]
+    HooksCurrent,
+    /// Takes `{version}`.
+    #[serde(rename = "hooks.available")]
+    HooksAvailable,
+    /// Takes `{name}`.
+    #[serde(rename = "hooks.source.crate")]
+    HooksSourceCrate,
+    /// Takes `{name}`.
+    #[serde(rename = "hooks.source.npm")]
+    HooksSourceNpm,
+    /// Takes `{name}`.
+    #[serde(rename = "hooks.source.system")]
+    HooksSourceSystem,
+    #[serde(rename = "hooks.repository")]
+    HooksRepository,
+    #[serde(rename = "hooks.repository_placeholder")]
+    HooksRepositoryPlaceholder,
+    #[serde(rename = "hooks.error.not_a_repository")]
+    HooksErrorNotARepository,
+    #[serde(rename = "hooks.error.storage")]
+    HooksErrorStorage,
+    #[serde(rename = "hooks.summary_update")]
+    HooksSummaryUpdate,
+    /// Takes `{count}`.
+    #[serde(rename = "hooks.summary_updates")]
+    HooksSummaryUpdates,
+    #[serde(rename = "hooks.release")]
+    HooksRelease,
+    #[serde(rename = "hooks.tools")]
+    HooksTools,
+    #[serde(rename = "hooks.script")]
+    HooksScript,
+    #[serde(rename = "hooks.name_source")]
+    HooksNameSource,
+    #[serde(rename = "hooks.change_source")]
+    HooksChangeSource,
     #[serde(rename = "code.php.title")]
     CodePhpTitle,
     #[serde(rename = "code.php.hint")]
@@ -2576,7 +2760,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1148] = [
+    pub const ALL: [TextKey; 1229] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2758,6 +2942,64 @@ impl TextKey {
         TextKey::TimelineKindStashUpdated,
         TextKey::TimelineKindStashDeleted,
         TextKey::TimelineKindQuestion,
+        TextKey::EditorText,
+        TextKey::EditorPlace,
+        TextKey::EditorSelected,
+        TextKey::EditorSearch,
+        TextKey::EditorTakeBack,
+        TextKey::EditorDecided,
+        TextKey::EditorError,
+        TextKey::EditorStatusSaved,
+        TextKey::EditorStatusUnsaved,
+        TextKey::EditorStatusClaude,
+        TextKey::EditorStatusConflict,
+        TextKey::EditorStatusFailed,
+        TextKey::EditorStatusLocked,
+        TextKey::EditorStatusGone,
+        TextKey::EditorLockedOutside,
+        TextKey::EditorLockedTooLarge,
+        TextKey::EditorLockedLineEnds,
+        TextKey::EditorChangeCount,
+        TextKey::EditorChangePrevious,
+        TextKey::EditorChangeNext,
+        TextKey::EditorConflictTitle,
+        TextKey::EditorConflictDeleted,
+        TextKey::EditorConflictHint,
+        TextKey::EditorConflictMine,
+        TextKey::EditorConflictTheirs,
+        TextKey::EditorConflictTogether,
+        TextKey::EditorConflictDelete,
+        TextKey::EditorConflictChoose,
+        TextKey::EditorConflictSpot,
+        TextKey::EditorConflictMyLines,
+        TextKey::EditorConflictTheirLines,
+        TextKey::EditorConflictNoLines,
+        TextKey::EditorConflictApply,
+        TextKey::EditorConflictBack,
+        TextKey::EditorServerOff,
+        TextKey::EditorServerIncomplete,
+        TextKey::EditorServerReading,
+        TextKey::EditorServerUnknown,
+        TextKey::EditorServerSettings,
+        TextKey::EditorRenameTitle,
+        TextKey::EditorRenameField,
+        TextKey::EditorRenameRun,
+        TextKey::EditorRenameSearching,
+        TextKey::EditorRenameCount,
+        TextKey::EditorRenameFile,
+        TextKey::EditorRenameFolder,
+        TextKey::EditorRenameNone,
+        TextKey::EditorRenameNoAnswer,
+        TextKey::EditorRenameFailed,
+        TextKey::EditorRenameForeign,
+        TextKey::EditorRenameOutdated,
+        TextKey::EditorRenameUnsaved,
+        TextKey::EditorRenameClaude,
+        TextKey::EditorRenameNotWritten,
+        TextKey::EditorRenameLeft,
+        TextKey::EditorRenameDone,
+        TextKey::EditorRenameUndo,
+        TextKey::EditorRenameUndone,
         TextKey::FileOpen,
         TextKey::FileMissing,
         TextKey::FileNotText,
@@ -3160,6 +3402,7 @@ impl TextKey {
         TextKey::FilesEmpty,
         TextKey::FilesConflict,
         TextKey::FilesView,
+        TextKey::FilesEdit,
         TextKey::FilesActionRead,
         TextKey::FilesActionCreated,
         TextKey::FilesActionChanged,
@@ -3655,6 +3898,28 @@ impl TextKey {
         TextKey::SessionsClearedSkip,
         TextKey::SettingsRubricCode,
         TextKey::SettingsRubricPlugins,
+        TextKey::SettingsRubricHooks,
+        TextKey::HooksHint,
+        TextKey::HooksReading,
+        TextKey::HooksNone,
+        TextKey::HooksNotFound,
+        TextKey::HooksVersionUnknown,
+        TextKey::HooksCurrent,
+        TextKey::HooksAvailable,
+        TextKey::HooksSourceCrate,
+        TextKey::HooksSourceNpm,
+        TextKey::HooksSourceSystem,
+        TextKey::HooksRepository,
+        TextKey::HooksRepositoryPlaceholder,
+        TextKey::HooksErrorNotARepository,
+        TextKey::HooksErrorStorage,
+        TextKey::HooksSummaryUpdate,
+        TextKey::HooksSummaryUpdates,
+        TextKey::HooksRelease,
+        TextKey::HooksTools,
+        TextKey::HooksScript,
+        TextKey::HooksNameSource,
+        TextKey::HooksChangeSource,
         TextKey::CodePhpTitle,
         TextKey::CodePhpHint,
         TextKey::CodeLoading,
@@ -3914,6 +4179,64 @@ impl TextKey {
             TextKey::TimelineKindStashUpdated => "timeline.kind.stash_updated",
             TextKey::TimelineKindStashDeleted => "timeline.kind.stash_deleted",
             TextKey::TimelineKindQuestion => "timeline.kind.question",
+            TextKey::EditorText => "editor.text",
+            TextKey::EditorPlace => "editor.place",
+            TextKey::EditorSelected => "editor.selected",
+            TextKey::EditorSearch => "editor.search",
+            TextKey::EditorTakeBack => "editor.take_back",
+            TextKey::EditorDecided => "editor.decided",
+            TextKey::EditorError => "editor.error",
+            TextKey::EditorStatusSaved => "editor.status.saved",
+            TextKey::EditorStatusUnsaved => "editor.status.unsaved",
+            TextKey::EditorStatusClaude => "editor.status.claude",
+            TextKey::EditorStatusConflict => "editor.status.conflict",
+            TextKey::EditorStatusFailed => "editor.status.failed",
+            TextKey::EditorStatusLocked => "editor.status.locked",
+            TextKey::EditorStatusGone => "editor.status.gone",
+            TextKey::EditorLockedOutside => "editor.locked.outside",
+            TextKey::EditorLockedTooLarge => "editor.locked.too_large",
+            TextKey::EditorLockedLineEnds => "editor.locked.line_ends",
+            TextKey::EditorChangeCount => "editor.change.count",
+            TextKey::EditorChangePrevious => "editor.change.previous",
+            TextKey::EditorChangeNext => "editor.change.next",
+            TextKey::EditorConflictTitle => "editor.conflict.title",
+            TextKey::EditorConflictDeleted => "editor.conflict.deleted",
+            TextKey::EditorConflictHint => "editor.conflict.hint",
+            TextKey::EditorConflictMine => "editor.conflict.mine",
+            TextKey::EditorConflictTheirs => "editor.conflict.theirs",
+            TextKey::EditorConflictTogether => "editor.conflict.together",
+            TextKey::EditorConflictDelete => "editor.conflict.delete",
+            TextKey::EditorConflictChoose => "editor.conflict.choose",
+            TextKey::EditorConflictSpot => "editor.conflict.spot",
+            TextKey::EditorConflictMyLines => "editor.conflict.my_lines",
+            TextKey::EditorConflictTheirLines => "editor.conflict.their_lines",
+            TextKey::EditorConflictNoLines => "editor.conflict.no_lines",
+            TextKey::EditorConflictApply => "editor.conflict.apply",
+            TextKey::EditorConflictBack => "editor.conflict.back",
+            TextKey::EditorServerOff => "editor.server.off",
+            TextKey::EditorServerIncomplete => "editor.server.incomplete",
+            TextKey::EditorServerReading => "editor.server.reading",
+            TextKey::EditorServerUnknown => "editor.server.unknown",
+            TextKey::EditorServerSettings => "editor.server.settings",
+            TextKey::EditorRenameTitle => "editor.rename.title",
+            TextKey::EditorRenameField => "editor.rename.field",
+            TextKey::EditorRenameRun => "editor.rename.run",
+            TextKey::EditorRenameSearching => "editor.rename.searching",
+            TextKey::EditorRenameCount => "editor.rename.count",
+            TextKey::EditorRenameFile => "editor.rename.file",
+            TextKey::EditorRenameFolder => "editor.rename.folder",
+            TextKey::EditorRenameNone => "editor.rename.none",
+            TextKey::EditorRenameNoAnswer => "editor.rename.no_answer",
+            TextKey::EditorRenameFailed => "editor.rename.failed",
+            TextKey::EditorRenameForeign => "editor.rename.foreign",
+            TextKey::EditorRenameOutdated => "editor.rename.outdated",
+            TextKey::EditorRenameUnsaved => "editor.rename.unsaved",
+            TextKey::EditorRenameClaude => "editor.rename.claude",
+            TextKey::EditorRenameNotWritten => "editor.rename.not_written",
+            TextKey::EditorRenameLeft => "editor.rename.left",
+            TextKey::EditorRenameDone => "editor.rename.done",
+            TextKey::EditorRenameUndo => "editor.rename.undo",
+            TextKey::EditorRenameUndone => "editor.rename.undone",
             TextKey::FileOpen => "file.open",
             TextKey::FileMissing => "file.missing",
             TextKey::FileNotText => "file.not_text",
@@ -4316,6 +4639,7 @@ impl TextKey {
             TextKey::FilesEmpty => "files.empty",
             TextKey::FilesConflict => "files.conflict",
             TextKey::FilesView => "files.view",
+            TextKey::FilesEdit => "files.edit",
             TextKey::FilesActionRead => "files.action.read",
             TextKey::FilesActionCreated => "files.action.created",
             TextKey::FilesActionChanged => "files.action.changed",
@@ -4811,6 +5135,28 @@ impl TextKey {
             TextKey::SessionsClearedSkip => "sessions.cleared.skip",
             TextKey::SettingsRubricCode => "settings.rubric.code",
             TextKey::SettingsRubricPlugins => "settings.rubric.plugins",
+            TextKey::SettingsRubricHooks => "settings.rubric.hooks",
+            TextKey::HooksHint => "hooks.hint",
+            TextKey::HooksReading => "hooks.reading",
+            TextKey::HooksNone => "hooks.none",
+            TextKey::HooksNotFound => "hooks.not_found",
+            TextKey::HooksVersionUnknown => "hooks.version_unknown",
+            TextKey::HooksCurrent => "hooks.current",
+            TextKey::HooksAvailable => "hooks.available",
+            TextKey::HooksSourceCrate => "hooks.source.crate",
+            TextKey::HooksSourceNpm => "hooks.source.npm",
+            TextKey::HooksSourceSystem => "hooks.source.system",
+            TextKey::HooksRepository => "hooks.repository",
+            TextKey::HooksRepositoryPlaceholder => "hooks.repository_placeholder",
+            TextKey::HooksErrorNotARepository => "hooks.error.not_a_repository",
+            TextKey::HooksErrorStorage => "hooks.error.storage",
+            TextKey::HooksSummaryUpdate => "hooks.summary_update",
+            TextKey::HooksSummaryUpdates => "hooks.summary_updates",
+            TextKey::HooksRelease => "hooks.release",
+            TextKey::HooksTools => "hooks.tools",
+            TextKey::HooksScript => "hooks.script",
+            TextKey::HooksNameSource => "hooks.name_source",
+            TextKey::HooksChangeSource => "hooks.change_source",
             TextKey::CodePhpTitle => "code.php.title",
             TextKey::CodePhpHint => "code.php.hint",
             TextKey::CodeLoading => "code.loading",

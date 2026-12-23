@@ -12,6 +12,7 @@ use crate::claude_process::ClaudeLauncher;
 use crate::composer::Outgoing;
 use crate::conversation::Entry;
 use crate::dictation::Dictation;
+use crate::editing::Editing;
 use crate::environment::Environment;
 use crate::favorites::KeptFavorites;
 use crate::file_system::FileSystem;
@@ -19,6 +20,7 @@ use crate::file_view::{self, FileView};
 use crate::folder_watch::{FolderWatch, NoFolderWatch};
 use crate::git_remote::RunningChanges;
 use crate::git_stash::{self, GitRunner, Stash, StashContent};
+use crate::hook_sources::HookSources;
 use crate::i18n::{CatalogError, Locale, Texts, locale_from_environment};
 use crate::language_servers::LanguageServers;
 use crate::memory;
@@ -49,6 +51,7 @@ mod composer;
 mod context;
 mod diagrams;
 mod dictation;
+mod editing;
 mod favorites;
 mod files;
 mod forges;
@@ -62,6 +65,7 @@ mod merge_requests;
 mod pdf;
 mod project_files;
 use project_files::SearchedStatus;
+mod renaming;
 mod search;
 mod sources;
 mod usage;
@@ -109,8 +113,15 @@ pub struct Core {
     forges: Option<forges::Forges>,
     /// Watches the folders of the tree of files that is shown (spec 0043).
     folder_watch: Arc<dyn FolderWatch>,
+    /// The files in the editor (spec 0044). Not there where none can be edited.
+    editing: Option<Editing>,
+    renames: renaming::Renames,
+    /// Watches the folders of the files in the editor.
+    edit_watch: Arc<dyn FolderWatch>,
     /// The language servers the user can switch on (spec 0035).
     language_servers: LanguageServers,
+    /// Where the tools in the hooks come from and what their newest versions are (spec 0046).
+    hook_sources: HookSources,
 }
 
 /// Everything outside of Tower the core reaches for. The bridge hands in the real things,
@@ -200,6 +211,7 @@ impl Core {
             folder.join(LINKS_FILE),
         );
         let favorites = KeptFavorites::load(file_system.clone(), &folder.join(FAVORITES_FILE));
+        let hook_sources = HookSources::in_folder(file_system.clone(), home.clone(), &folder);
 
         let language_servers = LanguageServers::new(
             data_folder(environment)
@@ -211,6 +223,7 @@ impl Core {
         Ok(Core {
             claude,
             language_servers,
+            hook_sources,
             review_worktrees: data_folder(environment)
                 .unwrap_or_else(|| folder.clone())
                 .join("worktrees"),
@@ -241,6 +254,9 @@ impl Core {
             dictation: None,
             forges: None,
             folder_watch: Arc::new(NoFolderWatch),
+            editing: None,
+            renames: renaming::Renames::default(),
+            edit_watch: Arc::new(NoFolderWatch),
         })
     }
 
@@ -262,6 +278,31 @@ impl Core {
     /// installed. Lets Claude Code refresh its catalogs first, so it takes a while.
     pub fn plugin_updates(&self) -> Option<crate::plugin_updates::PluginCheck> {
         crate::plugin_updates::check(self.file_system.as_ref(), &self.claude_folder)
+    }
+
+    /// The tools in the hooks of Claude Code, each with its version (spec 0046). Asks every
+    /// tool for its version, so it takes a moment.
+    pub fn hook_tools(&self) -> Vec<crate::hook_tools::HookTool> {
+        crate::hook_tools::read(
+            self.file_system.as_ref(),
+            &self.claude_folder,
+            self.home.as_deref(),
+            &self.hook_sources,
+        )
+    }
+
+    /// Keeps the repository at GitHub a tool of the hooks comes from (spec 0046, H10). An
+    /// empty text forgets it.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the text names no repository or the file cannot be written.
+    pub fn set_hook_tool_repository(
+        &self,
+        tool: &str,
+        repository: &str,
+    ) -> Result<(), crate::hook_sources::HookSourceError> {
+        self.hook_sources.set_repository(tool, repository)
     }
 
     /// Whether there is a newer Claude Code than the installed one (spec 0041). `None` if
@@ -679,6 +720,10 @@ impl Core {
     /// Ends all processes Tower started, for when it quits.
     pub fn end_processes(&self) {
         self.sessions.end_processes();
+        // After Claude is gone nothing holds a file back any more.
+        if let Some(editing) = &self.editing {
+            editing.save_all();
+        }
         if let Some(dictation) = &self.dictation {
             dictation.end();
         }

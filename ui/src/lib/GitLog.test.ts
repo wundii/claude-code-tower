@@ -91,10 +91,12 @@ describe('GitLog', () => {
     await fireEvent.click(await detail.findByText('project.rs'));
     const diff = within(await screen.findByRole('region', { name: /project\.rs/ }));
     expect(diff.getByText(/truncate/)).toBeTruthy();
-    await fireEvent.click(diff.getByRole('button', { name: t('files.view') }));
+    await fireEvent.click(diff.getByRole('button', { name: t('files.edit') }));
     expect(onOpenFile).toHaveBeenCalledWith(
       '/home/beispiel/Projekte/claude-code-tower/crates/tower-core/src/project.rs',
       '/home/beispiel/Projekte/claude-code-tower',
+      // The commit may be long ago: only lines that still stand there count as changed.
+      expect.objectContaining({ from: expect.any(Number), old: true }),
     );
 
     await fireEvent.keyDown(document.body, { key: 'Escape' });
@@ -110,7 +112,7 @@ describe('GitLog', () => {
     await fireEvent.click(await detail.findByText('oldChanges.ts'));
 
     expect(await screen.findByText(t('files.diff.none'))).toBeTruthy();
-    expect(screen.queryByRole('button', { name: t('files.view') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('files.edit') })).toBeNull();
   });
 
   it('goes from file to file in the diff and shows it side by side on request', async () => {

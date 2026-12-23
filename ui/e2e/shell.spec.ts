@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('the empty window', async ({ page }) => {
   await page.goto('/?example=empty');
@@ -249,27 +249,26 @@ test('the timeline of a session', async ({ page }) => {
   await expect(page).toHaveScreenshot('timeline.png');
 });
 
-test('a file to look at, in the colours of an editor', async ({ page }) => {
+/** Shows a file only to look at: that of a skill lies outside of the project. */
+async function openViewer(page: Page) {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
-  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
-  const files = page.getByRole('region', { name: 'Dateien' });
-  await files.getByRole('button', { name: /^README\.md/ }).click();
+  await page.getByRole('button', { name: /Kontext 82/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Kontext' });
+  await dialog.getByRole('button', { name: 'Skills' }).click();
+  await dialog.getByRole('button', { name: 'review-pr' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'SKILL.md' })).toBeVisible();
+}
 
-  await files.getByRole('button', { name: 'Ansehen' }).click();
+test('a file to look at, in the colours of an editor', async ({ page }) => {
+  await openViewer(page);
 
-  await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
   await expect(page).toHaveScreenshot('file-viewer.png');
 });
 
 test('Strg+F searches in the file the viewer shows', async ({ page }) => {
-  await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').first().click();
-  await page.getByRole('button', { name: 'Dateien', exact: true }).click();
-  const files = page.getByRole('region', { name: 'Dateien' });
-  await files.getByRole('button', { name: /^README\.md/ }).click();
-  await files.getByRole('button', { name: 'Ansehen' }).click();
-  await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
+  await openViewer(page);
 
   await page.keyboard.press('Control+f');
   const field = page.getByRole('searchbox', { name: 'In der Datei suchen …' });
@@ -281,20 +280,20 @@ test('Strg+F searches in the file the viewer shows', async ({ page }) => {
   await expect(page).toHaveScreenshot('file-search.png');
   await field.press('Escape');
   await expect(page.getByRole('search')).toBeHidden();
-  await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'SKILL.md' })).toBeVisible();
 });
 
-test('a session clicked in the side bar slides the viewer out again', async ({ page }) => {
+test('a session clicked in the side bar slides the file out again', async ({ page }) => {
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
   await files.getByRole('button', { name: /^README\.md/ }).click();
-  await files.getByRole('button', { name: 'Ansehen' }).click();
-  await expect(page.getByRole('heading', { name: 'README.md' })).toBeVisible();
+  await files.getByRole('button', { name: 'Öffnen', exact: true }).click();
+  await expect(page.locator('.cm-content')).toBeVisible();
 
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
-  await expect(page.getByRole('heading', { name: 'README.md' })).toBeHidden();
+  await expect(page.locator('.cm-content')).toBeHidden();
 });
 
 test('a picture to look at, with the pictures of its folder below', async ({ page }) => {
@@ -305,7 +304,7 @@ test('a picture to look at, with the pictures of its folder below', async ({ pag
   await files.getByRole('button', { name: /^Nicht committet/ }).click();
   await files.getByRole('button', { name: /^skizze\.svg/ }).click();
 
-  await files.getByRole('button', { name: 'Ansehen' }).click();
+  await files.getByRole('button', { name: 'Öffnen', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'skizze.svg' })).toBeVisible();
   await expect(page.getByRole('list', { name: 'Bilder im Ordner' }).locator('img')).toHaveCount(3);
@@ -536,6 +535,16 @@ test('the settings list the plugins of Claude Code', async ({ page }) => {
 
   await expect(page.getByText('esdb')).toBeVisible();
   await expect(page).toHaveScreenshot('settings-plugins.png');
+});
+
+test('the settings show the tools in the hooks of Claude Code', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Einstellungen' }).click();
+  await page.getByRole('navigation', { name: 'Rubriken' }).getByText('Hooks').click();
+
+  await expect(page.getByText('PreToolUse · Bash')).toBeVisible();
+  await expect(page).toHaveScreenshot('settings-hooks.png');
 });
 
 test('the settings stand in for the plugins while they are checked', async ({ page }) => {
@@ -906,8 +915,30 @@ test('a file opens at the lines a Bash command changed', async ({ page }) => {
   await page.locator('.conversation').dispatchEvent('wheel', { deltaY: -100 });
   await page.getByRole('button', { name: 'compose.yaml', exact: true }).click();
 
-  await expect(page.locator('.viewer .marked')).toBeInViewport();
+  await expect(page.locator('.cm-line.changed').first()).toBeInViewport();
   await expect(page).toHaveScreenshot('file-at-lines.png');
+
+  // Every place is shown before a name gets another one.
+  await page.keyboard.press('Shift+F6');
+  await page.getByRole('textbox', { name: 'Neuer Name' }).fill('dienste');
+  await expect(page.getByText('Stellen: 3, Dateien: 2')).toBeVisible();
+  await expect(page).toHaveScreenshot('editor-rename.png');
+  await page.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(page.getByRole('textbox', { name: 'Neuer Name' })).toBeHidden();
+
+  await page.keyboard.type(' ser');
+  await page.keyboard.press('Control+Shift+Space');
+  await expect(page.getByRole('option', { name: 'servicesOf' })).toBeVisible();
+  await expect(page.getByText('Alle Dienste aus')).toBeVisible();
+  await expect(page).toHaveScreenshot('editor-suggestions.png');
+  await page.keyboard.press('Escape');
+  for (let sign = 0; sign < ' ser'.length; sign += 1) await page.keyboard.press('Backspace');
+
+  // Both changed the same lines: the bar asks, and each place needs a choice.
+  await page.keyboard.type('Konflikt');
+  await page.getByRole('button', { name: 'Beide zusammenführen' }).click();
+  await expect(page.getByRole('group', { name: 'Stelle 1 von 1' })).toBeVisible();
+  await expect(page).toHaveScreenshot('editor-conflict.png');
 });
 
 test('the side bar filtered by a text, wide and narrow', async ({ page }) => {

@@ -15,6 +15,7 @@
   import type { GitRemoteState } from './gitRemote.svelte';
   import type { Translate } from './i18n';
   import { KeptSwitch } from './keptSwitch.svelte';
+  import { placeOfDiff, type LinePlace } from './linePlace';
   import { MOTION_MEDIUM, slideFromRight } from './motion';
   import Splitter from './Splitter.svelte';
 
@@ -41,7 +42,8 @@
     split?: KeptSwitch;
     locale: Locale;
     t: Translate;
-    onOpenFile: (path: string, projectPath: string | null) => void;
+    /** Opens a file as it is today, at the lines the shown diff changed. */
+    onOpenFile: (path: string, projectPath: string | null, place: LinePlace | null) => void;
     /** The open merge requests of the project, marked in the history (spec 0027, O3, O4). */
     requests?: MergeRequestMark[];
     /** Opens the review of a merge request over the log (O5). */
@@ -67,6 +69,13 @@
 
   // See FileViewer: the browser must not scroll to what still slides in.
   $effect(() => backButton?.focus({ preventScroll: true }));
+
+  function openFile(path: string) {
+    const place = placeOfDiff(log.open?.diff);
+    // The commit may be long ago.
+    const old = place && { ...place, old: true };
+    onOpenFile(`${log.refs?.root}/${path}`, log.project?.path ?? null, old);
+  }
 
   function onKeydown(event: KeyboardEvent) {
     if (event.key !== 'Escape' || event.defaultPrevented || covered) return;
@@ -155,8 +164,7 @@
         {locale}
         {t}
         onPick={(file) => void log.openDiff(file)}
-        onOpenFile={(file) =>
-          onOpenFile(`${log.refs?.root}/${file.path}`, log.project?.path ?? null)}
+        onOpenFile={(file) => openFile(file.path)}
         onClose={() => log.closeDiff()}
       />
     </div>

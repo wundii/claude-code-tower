@@ -1,6 +1,6 @@
 //! Talks to one language server over the Language Server Protocol (spec 0035, L2): framed
 //! JSON-RPC over its stdin and stdout. Tower only asks; it never lets the server change a
-//! file.
+//! file. What the server proposes for the editor, Tower writes itself (spec 0045).
 
 use std::collections::{HashMap, VecDeque};
 use std::fmt::Write as _;
@@ -10,11 +10,13 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::{Value, json};
 use specta::Type;
+
+use super::disk::{Change, ProjectFiles};
 
 /// How long an answer may take before Tower gives up on it.
 const ANSWER_TIME: Duration = Duration::from_secs(10);
@@ -22,6 +24,12 @@ const ANSWER_TIME: Duration = Duration::from_secs(10);
 const START_TIME: Duration = Duration::from_secs(30);
 /// How long Tower waits for a server that reads the project before it asks anyway.
 const READ_TIME: Duration = Duration::from_secs(90);
+/// How often Tower asks again when the server gave up on a question because a file changed
+/// meanwhile, and how long it waits before.
+const CHANGED_TRIES: u32 = 20;
+const CHANGED_PAUSE: Duration = Duration::from_millis(100);
+/// The errors `ContentModified` and `ServerCancelled` of the protocol.
+const CHANGED_ERRORS: [i64; 2] = [-32801, -32802];
 /// How many lines of what the server wrote to stderr Tower keeps.
 const KEPT_LINES: usize = 20;
 
@@ -70,6 +78,8 @@ pub enum ClientError {
     Gone,
     /// It took too long.
     Late,
+    /// It gave up because a file changed while it worked on the answer.
+    Changed,
     /// It answered with an error.
     Refused(String),
 }
@@ -107,6 +117,11 @@ pub struct LspClient {
     /// The last lines the server wrote to stderr.
     said: Arc<Mutex<VecDeque<String>>>,
     quiet: Quiet,
+    started: Instant,
+    /// It reads the files by itself, some time after it is told of a change.
+    reads_later: bool,
+    /// The files of the project as the server knows them.
+    files: Mutex<ProjectFiles>,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -149,6 +164,9 @@ impl LspClient {
             opened: Mutex::default(),
             said: Arc::default(),
             quiet,
+            started: Instant::now(),
+            reads_later: talk.reports_status,
+            files: Mutex::default(),
         };
         let root_uri = uri_of(root);
         let answer = client.request_within(
@@ -171,7 +189,19 @@ impl LspClient {
                         },
                         "definition": { "linkSupport": true },
                         "references": {},
+                        "completion": { "completionItem": {
+                            "snippetSupport": true,
+                            "documentationFormat": ["markdown", "plaintext"],
+                            "resolveSupport": {
+                                "properties": ["documentation", "additionalTextEdits"],
+                            },
+                        } },
+                        "rename": { "prepareSupport": true },
                     },
+                    "workspace": { "workspaceEdit": {
+                        "documentChanges": true,
+                        "resourceOperations": ["rename"],
+                    } },
                 },
             }),
             START_TIME,
@@ -259,6 +289,109 @@ impl LspClient {
             }),
         )?;
         Ok(places(&uses))
+    }
+
+    /// Asks something about a file whose text is `text`, which may not be saved yet. The
+    /// parameters get the file added.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the server is gone, late or refuses.
+    pub fn ask(
+        &self,
+        path: &Path,
+        text: &str,
+        method: &str,
+        mut params: Value,
+    ) -> Result<Value, ClientError> {
+        self.wait_until_read();
+        let uri = self.open(path, text)?;
+        params["textDocument"] = json!({ "uri": uri });
+        self.request(method, &params)
+    }
+
+    /// Asks something that belongs to no file, like more about an item it gave before.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the server is gone, late or refuses.
+    pub fn ask_plainly(&self, method: &str, params: &Value) -> Result<Value, ClientError> {
+        self.request(method, params)
+    }
+
+    /// Remembers how the files of the project are on the disk, to find out later what
+    /// changed without the server knowing.
+    pub fn remember_files(&self, files: ProjectFiles) {
+        *lock(&self.files) = files;
+    }
+
+    /// Tells the server which files came, changed or went since the last time, and the text
+    /// the files it was told before have now. `true` if there was something to tell.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the server is gone.
+    pub fn catch_up(&self, now: ProjectFiles) -> Result<bool, ClientError> {
+        let changes = {
+            let mut files = lock(&self.files);
+            let changes = files.changes_to(&now);
+            *files = now;
+            changes
+        };
+        let known: Vec<String> = lock(&self.opened).keys().cloned().collect();
+        for uri in known {
+            let Some(path) = path_of(&uri) else { continue };
+            if let Ok(text) = std::fs::read_to_string(&path) {
+                self.open(&path, &text)?;
+            } else {
+                self.close(&uri)?;
+            }
+        }
+        if changes.is_empty() {
+            return Ok(false);
+        }
+        if self.reads_later {
+            self.show_texts(&changes)?;
+        }
+        let changes: Vec<Value> = changes
+            .into_iter()
+            .map(|(path, change)| json!({ "uri": uri_of(&path), "type": change as u8 }))
+            .collect();
+        self.notify(
+            "workspace/didChangeWatchedFiles",
+            &json!({ "changes": changes }),
+        )?;
+        Ok(true)
+    }
+
+    /// Opens and closes files that came or changed: the server knows their text at once and
+    /// not only when it gets to reading them.
+    fn show_texts(&self, changes: &[(PathBuf, Change)]) -> Result<(), ClientError> {
+        for (path, change) in changes {
+            let uri = uri_of(path);
+            if *change == Change::Deleted || lock(&self.opened).contains_key(&uri) {
+                continue;
+            }
+            let Ok(text) = std::fs::read_to_string(path) else {
+                continue;
+            };
+            self.open(path, &text)?;
+            self.close(&uri)?;
+        }
+        Ok(())
+    }
+
+    fn close(&self, uri: &str) -> Result<(), ClientError> {
+        lock(&self.opened).remove(uri);
+        self.notify(
+            "textDocument/didClose",
+            &json!({ "textDocument": { "uri": uri } }),
+        )
+    }
+
+    /// Whether the server still reads the project, so that a question would have to wait.
+    pub fn is_reading(&self) -> bool {
+        !*lock(&self.quiet.0) && self.is_alive() && self.started.elapsed() < READ_TIME
     }
 
     /// Waits, up to a limit, until the server has read the project. Asked before, it would
@@ -354,7 +487,13 @@ impl LspClient {
     }
 
     fn request(&self, method: &str, params: &Value) -> Result<Value, ClientError> {
-        self.request_within(method, params, ANSWER_TIME)
+        for _ in 0..CHANGED_TRIES {
+            match self.request_within(method, params, ANSWER_TIME) {
+                Err(ClientError::Changed) => thread::sleep(CHANGED_PAUSE),
+                answer => return answer,
+            }
+        }
+        Err(ClientError::Late)
     }
 
     fn request_within(
@@ -577,6 +716,13 @@ fn read_messages(reader: impl Read, talking: &Talking) {
                     continue;
                 };
                 let result = match message.get("error") {
+                    Some(error)
+                        if error["code"]
+                            .as_i64()
+                            .is_some_and(|code| CHANGED_ERRORS.contains(&code)) =>
+                    {
+                        Err(ClientError::Changed)
+                    }
                     Some(error) => Err(ClientError::Refused(
                         error["message"].as_str().unwrap_or_default().to_string(),
                     )),

@@ -466,6 +466,78 @@ stash_updated = "Stash applied"
 stash_deleted = "Stash dropped"
 question = "Question"
 
+[editor]
+text = "Text of {name}"
+place = "Line {line}, column {column}"
+selected = "{count} selected"
+search = "Search (Ctrl+F)"
+take_back = "Take the choice back"
+decided = "Your choice is in the file."
+error = "That did not work. Your changes are still here."
+
+[editor.status]
+saved = "Saved"
+unsaved = "Saving …"
+claude = "Claude is changing this file"
+conflict = "Waits for your choice"
+failed = "Not saved: {reason}"
+locked = "Not saved, the file cannot be edited any more"
+gone = "File deleted"
+
+[editor.locked]
+outside = "Only to look at: the file lies in no project."
+too_large = "Only to look at: the file is larger than 5 MB."
+line_ends = "Only to look at: the file has mixed line ends."
+
+[editor.change]
+count = "Change {current} of {total}"
+previous = "Previous change (Shift+F7)"
+next = "Next change (F7)"
+
+[editor.conflict]
+title = "Someone else changed this file, too."
+deleted = "This file was deleted while you edited it."
+hint = "Your version is not saved yet."
+mine = "Keep mine"
+theirs = "Take Claude's"
+together = "Merge both"
+delete = "Leave it deleted"
+choose = "You both changed the same lines here. Choose for each place:"
+spot = "Place {number} of {total}"
+my_lines = "Mine"
+their_lines = "Claude's"
+no_lines = "Lines deleted"
+apply = "Merge"
+back = "Back"
+
+[editor.server]
+off = "Suggestions and renaming need the language server, and it is off."
+incomplete = "The language server still lacks a program."
+reading = "The language server is still reading the project. Please try again in a moment."
+unknown = "Tower knows no language server for this language. There are no suggestions and no renaming here."
+settings = "Settings"
+
+[editor.rename]
+title = "Rename “{name}”"
+field = "New name"
+run = "Rename"
+searching = "Looking for the places …"
+count = "Places: {places}, files: {files}"
+file = "The file will be called {name}"
+folder = "The folder will be called {name}"
+none = "There is no name here that can be renamed."
+no_answer = "The language server does not answer right now. Nothing was renamed."
+failed = "This name is not possible here."
+foreign = "{path} is not the project’s own code. So nothing is renamed."
+outdated = "{name} has just changed. Nothing was renamed, please try again."
+unsaved = "{name} is not saved and waits for your choice. After that it can be renamed."
+claude = "Claude is changing {name}. After that it can be renamed."
+not_written = "Nothing was renamed: {reason}"
+left = "Renaming stopped. These files already have the new name, please look at them: {files}"
+done = "“{old}” is now called “{new}”"
+undo = "Undo"
+undone = "Rename undone"
+
 [file]
 preview = "Preview"
 source = "Source"
@@ -711,6 +783,7 @@ title = "Files of {title}"
 empty = "This session has not touched a file yet."
 conflict = "Also edited by: {sessions}"
 view = "View"
+edit = "Open"
 other_hint = "Tower cannot tell whether this session changed the file: Git reports it as changed, but the session used no file tool on it. It may have been a script of the session, another session, or you."
 search = "Search"
 search_key = "Ctrl+F"
@@ -1064,6 +1137,34 @@ links = "Links"
 merge_requests = "Merge Requests"
 code = "Code"
 plugins = "Plugins"
+hooks = "Hooks"
+
+[hooks]
+hint = "Tools that Claude Code starts through a hook. They can rewrite or block commands before Claude runs them."
+reading = "Reading hooks …"
+none = "No hooks set up"
+not_found = "not found"
+version_unknown = "Version unknown"
+current = "up to date"
+available = "Update to {version}"
+repository = "Repository at GitHub"
+repository_placeholder = "Repository at GitHub, e.g. owner/name"
+summary_update = "1 update available"
+summary_updates = "{count} updates available"
+release = "See the release"
+tools = "Tools"
+script = "Script"
+name_source = "Name the source"
+change_source = "change"
+
+[hooks.source]
+crate = "crates.io: {name}"
+npm = "npm: {name}"
+system = "System package: {name}"
+
+[hooks.error]
+not_a_repository = "That is no repository at GitHub. Expected is owner/name."
+storage = "The repository could not be saved."
 
 [pdf]
 one_page = "1 page"

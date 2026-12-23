@@ -18,6 +18,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Im Push-Dialog öffnet ein Klick auf eine Datei ihren Diff oder ihr Bild in einem eigenen Bereich unter der Liste, der auch bei vielen Dateien sofort zu sehen ist; seine Höhe lässt sich ziehen, ein Kreuz schließt ihn
 - feat: Der Reiter „Befehle“ zeigt bei einem laufenden Befehl, wie lange er schon läuft, und bei einem fertigen, wie lange er gebraucht hat
 - fix: Ein Klick auf den Namen einer geänderten Datei markiert im Datei-Betrachter alle Stellen der Änderung, nicht nur die erste
+- feat: Klick auf eine geänderte Datei in der Unterhaltung öffnet einen Editor, das Eingabefeld bleibt dabei stehen; auch „Öffnen“ unter „Dateien“ und im Git-Log führt dorthin; Getipptes speichert Tower von selbst, und ändert Claude dieselben Stellen, entscheidest du; er bearbeitet Spalten, schlägt beim Tippen vor, benennt mit Umschalt+F6 im ganzen Projekt um und markiert, was Claude inzwischen geändert hat
+- feat: Die Einstellungen zeigen unter „Hooks“, welche Werkzeuge in den Hooks von Claude Code hängen, woran, in welcher Version und ob es eine neuere gibt
 
 ## [0.19.0] - 2026-12-22
 

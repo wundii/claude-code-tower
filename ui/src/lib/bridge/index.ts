@@ -62,6 +62,7 @@ import type {
   FileView,
   UpdateState,
   PluginCheck,
+  HookTool,
   ClaudeUpdateOutcome,
   ClaudeUpdateState,
   TextDocument,
@@ -79,10 +80,37 @@ import type {
   ToolCall,
   ToolPicture,
   SearchResult,
+  EditDecision,
+  EditedFile,
+  MergePart,
+  OpenedFile,
+  CodeCompletionInfo,
+  CodeCompletions,
+  CodeName,
+  RenamePreview,
+  CodeSupport,
   Step,
 } from './generated/bindings';
 
 export type {
+  ChangedLines,
+  CodeSupport,
+  CodeCompletion,
+  CodeCompletionInfo,
+  CodeCompletions,
+  CodeEdit,
+  CodeName,
+  CodeRange,
+  RenameError,
+  RenamePreview,
+  EditDecision,
+  EditDecisionError,
+  EditStatus,
+  EditedFile,
+  Locked,
+  MergePart,
+  MergeSide,
+  OpenedFile,
   PastedPart,
   Fetched,
   CheckedOut,
@@ -176,6 +204,11 @@ export type {
   PdfFile,
   UpdateState,
   PluginCheck,
+  HookSourceError,
+  HookTool,
+  HookUse,
+  ToolSource,
+  ToolState,
   ClaudeUpdateOutcome,
   ClaudeUpdateState,
   TextDocument,
@@ -257,6 +290,7 @@ export type {
 export {
   createExampleBridge,
   EXAMPLE_CLAUDE_UPDATE,
+  EXAMPLE_HOOK_TOOLS,
   EXAMPLE_PLUGINS,
   EXAMPLE_UPDATE,
 } from './example';
@@ -550,6 +584,16 @@ export interface Bridge {
    */
   checkPluginUpdates(): Promise<PluginCheck | null>;
   /**
+   * The tools in the hooks of Claude Code, by name. Takes a moment: each is asked for its
+   * version.
+   */
+  hookTools(): Promise<HookTool[]>;
+  /**
+   * Names the repository at GitHub a tool of the hooks comes from; an empty text forgets it.
+   * Rejects with a `HookSourceError`.
+   */
+  setHookToolRepository(tool: string, repository: string): Promise<void>;
+  /**
    * Whether there is a newer Claude Code than the installed one. `null` if that cannot be
    * found out.
    */
@@ -833,6 +877,52 @@ export interface Bridge {
   renameTemplate(name: string, newName: string): Promise<Template[]>;
   /** Removes a template. Answers those that are left; rejects with a `TemplateError`. */
   removeTemplate(name: string): Promise<Template[]>;
+  /**
+   * Opens a file in the editor (spec 0044). A relative path is taken from the folder. How the
+   * file stands from then on is told with `onEditedFileChanged`.
+   */
+  openForEditing(path: string, folder: string | null): Promise<OpenedFile>;
+  /**
+   * The user typed: `text` is all of the file now, typed on the text with this `generation`.
+   * `revision` counts on with each change.
+   */
+  editFile(path: string, generation: number, revision: number, text: string): Promise<void>;
+  /** Saves a file of the editor now instead of in a moment. */
+  saveEditedFile(path: string): Promise<void>;
+  /** The editor of the file is closed; it is saved before. */
+  closeEditedFile(path: string): Promise<void>;
+  /** Both texts of a conflict brought together. `null` if there is another one by now, or none. */
+  loadEditConflict(path: string, number: number): Promise<MergePart[] | null>;
+  /** The user decided a conflict. Throws an `EditDecisionError` if that does not count. */
+  decideEditConflict(path: string, number: number, decision: EditDecision): Promise<void>;
+  /** Takes the last decision back. Throws an `EditDecisionError` if that is over. */
+  takeBackEditDecision(path: string): Promise<void>;
+  /** What could stand at a place of a file, whose text is `text`, saved or not. */
+  codeCompletions(
+    path: string,
+    text: string,
+    line: number,
+    column: number,
+  ): Promise<CodeCompletions>;
+  /** More about a completion, named by its `raw`. */
+  codeCompletionInfo(path: string, raw: string): Promise<CodeCompletionInfo>;
+  /** Whether a language server can say something about a file, and why not. */
+  codeSupport(path: string): Promise<CodeSupport>;
+  /** The name at a place, if it can be renamed. Rejects with a `RenameError`. */
+  codeName(path: string, text: string, line: number, column: number): Promise<CodeName | null>;
+  /** What another name changes in all files. Writes nothing. Rejects with a `RenameError`. */
+  previewRename(
+    path: string,
+    line: number,
+    column: number,
+    newName: string,
+  ): Promise<RenamePreview>;
+  /** Carries out the rename that was looked at last. Rejects with a `RenameError`. */
+  renameCode(plan: number): Promise<void>;
+  /** Undoes the last rename. Rejects with a `RenameError`. */
+  undoRename(): Promise<void>;
+  /** Calls `listener` with how a file of the editor stands, each time that changes. */
+  onEditedFileChanged(listener: (file: EditedFile) => void): void;
   /** Calls `listener` when files are dragged over the window, leave it or are dropped on it. */
   onFilesDragged(listener: (drag: FileDrag) => void): void;
   /** Answers a request for a permission. Rejects with a `SessionError`. */
@@ -983,6 +1073,10 @@ const tauriBridge: Bridge = {
   findTextDocuments: (folder, names) => commands.findTextDocuments(folder, names),
   checkForUpdate: () => commands.checkForUpdate(),
   checkPluginUpdates: () => commands.checkPluginUpdates(),
+  hookTools: () => commands.hookTools(),
+  setHookToolRepository: async (tool, repository) => {
+    await commands.setHookToolRepository(tool, repository);
+  },
   checkClaudeUpdate: () => commands.checkClaudeUpdate(),
   updateClaudeCode: () => commands.updateClaudeCode(),
   loadLinkSetup: () => commands.linkSetup(),
@@ -1173,6 +1267,38 @@ const tauriBridge: Bridge = {
   },
   watchProjectFolders: async (sessionId, paths) => {
     await commands.watchProjectFolders(sessionId, paths);
+  },
+  openForEditing: (path, folder) => commands.openForEditing(folder, path),
+  editFile: async (path, generation, revision, text) => {
+    await commands.editFile(path, generation, revision, text);
+  },
+  saveEditedFile: async (path) => {
+    await commands.saveEditedFile(path);
+  },
+  closeEditedFile: async (path) => {
+    await commands.closeEditedFile(path);
+  },
+  loadEditConflict: (path, number) => commands.loadEditConflict(path, number),
+  decideEditConflict: async (path, number, decision) => {
+    await commands.decideEditConflict(path, number, decision);
+  },
+  takeBackEditDecision: async (path) => {
+    await commands.takeBackEditDecision(path);
+  },
+  codeCompletions: (path, text, line, column) => commands.codeCompletions(path, text, line, column),
+  codeCompletionInfo: (path, raw) => commands.codeCompletionInfo(path, raw),
+  codeSupport: (path) => commands.codeSupport(path),
+  codeName: (path, text, line, column) => commands.codeName(path, text, line, column),
+  previewRename: (path, line, column, newName) =>
+    commands.previewRename(path, line, column, newName),
+  renameCode: async (plan) => {
+    await commands.renameCode(plan);
+  },
+  undoRename: async () => {
+    await commands.undoRename();
+  },
+  onEditedFileChanged: (listener) => {
+    void listen<EditedFile>('edited-file-changed', (event) => listener(event.payload));
   },
   onProjectFilesChanged: (listener) => {
     void listen('project-files-changed', () => listener());

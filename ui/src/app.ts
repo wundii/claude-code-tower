@@ -13,6 +13,9 @@ import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svel
 import { favoriteErrorText, FavoritesState } from './lib/favorites.svelte';
 import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
+import { drawMarkdown } from './lib/editor/drawMarkdown';
+import { FileEditorState } from './lib/editor/fileEditor.svelte';
+import { renameErrorText } from './lib/editor/renameText';
 import { FileViewState, pdfErrorText, type PdfNews } from './lib/fileView.svelte';
 import { GitLogState } from './lib/gitLog.svelte';
 import { BranchFavoritesState } from './lib/branchFavorites.svelte';
@@ -49,6 +52,7 @@ import { createXtermScreen } from './lib/xtermScreen';
 import { TimelineState } from './lib/timeline.svelte';
 import { UpdateState } from './lib/update.svelte';
 import { PluginUpdatesState } from './lib/pluginUpdates.svelte';
+import { HookToolsState } from './lib/hookTools.svelte';
 import { ClaudeUpdateState } from './lib/claudeUpdate.svelte';
 import { DocumentFinder } from './lib/documentLinks';
 import { UsageState } from './lib/usage.svelte';
@@ -130,6 +134,7 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
     links: new LinkSetupState(bridge),
     forges: new ForgeLoginsState(bridge),
     code: new LanguageServersState(bridge),
+    hooks: new HookToolsState(bridge),
   });
   const stashes = new StashesState(bridge);
   const timeline = new TimelineState(bridge);
@@ -154,6 +159,50 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
     else toasts.show('error', pdfErrorText(t, news.error));
   };
   const file = new FileViewState(bridge, tellOfPdf);
+  // What the editor cannot edit, the viewer shows; pictures and PDFs need no word about it.
+  const ONLY_TO_SEE = {
+    outside: 'editor.locked.outside',
+    tooLarge: 'editor.locked.too_large',
+    mixedLineEnds: 'editor.locked.line_ends',
+    notText: null,
+    missing: null,
+  } as const;
+  const NO_SERVER = {
+    off: 'editor.server.off',
+    incomplete: 'editor.server.incomplete',
+    reading: 'editor.server.reading',
+    unknown: 'editor.server.unknown',
+  } as const;
+  const editor = new FileEditorState(bridge, {
+    onOnlyToSee: (path, projectPath, place, reason) => {
+      const text = ONLY_TO_SEE[reason];
+      if (text !== null) toasts.show('info', t(text));
+      void file.open(path, projectPath, place);
+    },
+    onFailure: () => toasts.show('error', t('editor.error')),
+    label: (path) => t('editor.text', { name: path.split('/').pop() ?? path }),
+    draw: (target, text) => drawMarkdown(t, target, text),
+    onNoName: (error) =>
+      toasts.show('info', error ? renameErrorText(t, error) : t('editor.rename.none')),
+    onNoServer: (why) => {
+      const toSettings = { label: t('editor.server.settings'), run: () => settings.open('code') };
+      toasts.show(
+        'info',
+        t(NO_SERVER[why]),
+        // Where there is none, and where one only needs time, there is nothing to set up.
+        why === 'unknown' || why === 'reading' ? undefined : toSettings,
+      );
+    },
+    onRenamed: (old, now, undo) =>
+      toasts.show('success', t('editor.rename.done', { old, new: now }), {
+        label: t('editor.rename.undo'),
+        run: undo,
+      }),
+    onRenameUndone: (error) => {
+      if (error === null) toasts.show('success', t('editor.rename.undone'));
+      else toasts.show('error', renameErrorText(t, error));
+    },
+  });
   const gitLog = new GitLogState(bridge);
   const mergeRequests = new MergeRequestsState(
     bridge,
@@ -269,6 +318,7 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
       sessionSources,
       conflicts,
       file,
+      editor,
       gitLog,
       mergeRequests,
       gitRemote,

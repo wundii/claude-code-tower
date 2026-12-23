@@ -1,18 +1,32 @@
+<script lang="ts" module>
+  /** A stretch of the content that is marked, in its own pixels. */
+  export interface ScrollMark {
+    top: number;
+    height: number;
+    /** What it stands for: an own message, a change or a hit of the search. */
+    kind: 'own' | 'change' | 'hit';
+  }
+</script>
+
 <script lang="ts">
-  // The scroll bar of the conversation, drawn by Tower: the system's bar cannot carry marks.
-  // Its background shows where the user's own messages stand, faint all the time, brighter
-  // under the pointer and bright while the bar is held. The thumb is dragged as usual, a press
-  // beside it pages.
+  // A scroll bar drawn by Tower: the system's bar cannot carry marks. Behind the thumb it shows
+  // where something stands, in the conversation the user's own messages, in the editor the
+  // changes and the hits of the search. The marks are faint all the time, brighter under the
+  // pointer and bright while the bar is held. The thumb is dragged as usual, a press beside it
+  // pages.
   import { tick } from 'svelte';
 
   let {
     view,
     changes,
+    marksOf = ownMessages,
     onGrab = () => {},
   }: {
     /** The element that scrolls. */
     view: HTMLElement | undefined;
-    /** Anything that changes when the conversation does, so the marks are measured anew. */
+    /** What is marked in the content. Left out, the user's own messages of a conversation. */
+    marksOf?: (view: HTMLElement) => ScrollMark[];
+    /** Anything that changes when the marks do, so the marks are measured anew. */
     changes: unknown;
     /** The user takes hold of the bar: a glide to the end stops. */
     onGrab?: () => void;
@@ -25,9 +39,17 @@
   const THUMB_MIN = 28;
   const MARK_MIN = 3;
 
+  function ownMessages(shown: HTMLElement): ScrollMark[] {
+    return [...shown.querySelectorAll<HTMLElement>(OWN)].map((own) => ({
+      top: own.offsetTop,
+      height: own.offsetHeight,
+      kind: 'own',
+    }));
+  }
+
   let track = $state<HTMLDivElement>();
   let thumb = $state({ top: 0, size: 0 });
-  let marks = $state<{ top: number; height: number }[]>([]);
+  let marks = $state<ScrollMark[]>([]);
   let held = $state(false);
   let scrolls = $state(false);
   /** Where the drag of the thumb started. */
@@ -40,9 +62,10 @@
     const total = view.scrollHeight;
     const height = track.clientHeight;
     measuredHeight = total;
-    marks = [...view.querySelectorAll<HTMLElement>(OWN)].map((own) => ({
-      top: (own.offsetTop / total) * height,
-      height: Math.max(MARK_MIN, (own.offsetHeight / total) * height),
+    marks = marksOf(view).map((mark) => ({
+      top: (mark.top / total) * height,
+      height: Math.max(MARK_MIN, (mark.height / total) * height),
+      kind: mark.kind,
     }));
   }
 
@@ -127,7 +150,11 @@
 >
   <div class="marks">
     {#each marks as mark, index (index)}
-      <div class="mark" style:top="{mark.top}px" style:height="{mark.height}px"></div>
+      <div
+        class={['mark', mark.kind]}
+        style:top="{mark.top}px"
+        style:height="{mark.height}px"
+      ></div>
     {/each}
   </div>
   <div class="thumb" style:top="{thumb.top}px" style:height="{thumb.size}px"></div>
@@ -202,5 +229,13 @@
     left: 0;
     background: linear-gradient(90deg, var(--color-brand-primary), var(--color-brand-primary-end));
     border-radius: var(--radius-xs);
+  }
+
+  .mark.change {
+    background: var(--color-editor-function);
+  }
+
+  .mark.hit {
+    background: var(--color-brand-highlight);
   }
 </style>

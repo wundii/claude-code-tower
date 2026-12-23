@@ -3,6 +3,7 @@
 
 use tauri::{AppHandle, Emitter};
 use tower_core::dictation::DictationEvents;
+use tower_core::editing::{EditedFile, EditingEvents};
 use tower_core::session::{ConversationChange, Session, SessionEvents};
 use tower_core::usage::AccountUsage;
 
@@ -32,6 +33,9 @@ pub const LANGUAGE_SERVER_PROGRESS: &str = "language-server-progress";
 
 /// Something changed in a folder of the tree of files that is watched (spec 0043).
 pub const PROJECT_FILES_CHANGED: &str = "project-files-changed";
+
+/// How a file in the editor stands changed (spec 0044). The payload is that file.
+pub const EDITED_FILE_CHANGED: &str = "edited-file-changed";
 
 /// What a terminal wrote, as the UI gets it. The bytes are text with control sequences,
 /// cut anywhere, so they go as they are.
@@ -92,6 +96,12 @@ impl SessionEvents for WindowEvents {
             bytes: bytes.to_vec(),
         };
         let _ = self.app.emit(TERMINAL_OUTPUT, output);
+    }
+}
+
+impl EditingEvents for WindowEvents {
+    fn edited_file_changed(&self, file: &EditedFile) {
+        let _ = self.app.emit(EDITED_FILE_CHANGED, file);
     }
 }
 

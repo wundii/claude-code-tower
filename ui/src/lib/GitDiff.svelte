@@ -31,7 +31,7 @@
     locale: Locale;
     t: Translate;
     onPick: (file: CommitFile) => void;
-    /** Shows the file as it is today. */
+    /** Opens the file as it is today. */
     onOpenFile: (file: CommitFile) => void;
     onClose: () => void;
   } = $props();
@@ -85,7 +85,7 @@
     </div>
     {#if open.diff && !open.diff.missing}
       <Button onclick={() => onOpenFile(open.file)}>
-        {t('files.view')}
+        {t('files.edit')}
       </Button>
     {/if}
   </header>

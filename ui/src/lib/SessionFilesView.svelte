@@ -27,6 +27,7 @@
     type SessionFilesState,
   } from './sessionFiles.svelte';
   import FileIcon from './FileIcon.svelte';
+  import { placeOfDiff, type LinePlace } from './linePlace';
   import Segments from './Segments.svelte';
   import Splitter from './Splitter.svelte';
   import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
@@ -45,8 +46,9 @@
     t: Translate;
     /** Shows the tool call of an edit the session made. */
     onShowCommand: (toolId: string) => void;
-    /** Shows the file in Tower. `projectPath` is where relative paths start. */
-    onOpenFile: (path: string, projectPath: string | null) => void;
+    /** Opens the file, at the change that is looked at. `projectPath` is where relative paths
+     *  start. */
+    onOpenFile: (path: string, projectPath: string | null, place: LinePlace | null) => void;
     /** Opens the search in the project. */
     onSearch: () => void;
     /** How wide the list is; shared by the views of a session. */
@@ -546,8 +548,15 @@
               onPick={(value) => void files.toggleContent(value === 'content')}
             />
           {/if}
-          <Button onclick={() => onOpenFile(selected.path, files.projectPath)}>
-            {t('files.view')}
+          <Button
+            onclick={() =>
+              onOpenFile(
+                selected.path,
+                files.projectPath,
+                asContent ? null : placeOfDiff(files.diff),
+              )}
+          >
+            {t('files.edit')}
           </Button>
           {#if selected.discardable && !files.sinceBranch}
             <Button

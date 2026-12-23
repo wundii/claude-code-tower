@@ -20,6 +20,9 @@ use tower_core::conversation::{Entry, Step};
 use tower_core::dictation::{
     Dictated, DictationError, DictationSetup, ModelError, NotStored, Release, SpeechModel,
 };
+use tower_core::editing::{
+    EditDecision, EditDecisionError, MergePart, OpenedFile, RenameError, RenamePreview,
+};
 use tower_core::favorites::{Favorite, FavoriteError};
 use tower_core::file_view::FileView;
 use tower_core::forge::{DraftComment, ForgeError, ForgeLogin, ForgeUser, MergeRequestHome};
@@ -31,8 +34,9 @@ use tower_core::git_refs::{GitRefs, RemoteDistance};
 use tower_core::git_remote::{CheckedOut, Fetched, Pulled, PushPreview, Pushed, RemoteError};
 use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
+use tower_core::language_servers::editing::{CodeCompletionInfo, CodeCompletions, CodeName};
 use tower_core::language_servers::{
-    CodePlace, CodeToken, InstallError, LanguageServerKind, LanguageServerState,
+    CodePlace, CodeSupport, CodeToken, InstallError, LanguageServerKind, LanguageServerState,
 };
 use tower_core::merge_requests::{
     ApproveResult, MergeRequestBadge, MergeRequestFilter, MergeRequestList, MergeRequestMark,
@@ -134,6 +138,8 @@ pub fn bridge() -> Builder<tauri::Wry> {
             find_text_documents,
             check_for_update,
             check_plugin_updates,
+            hook_tools,
+            set_hook_tool_repository,
             check_claude_update,
             update_claude_code,
             link_setup,
@@ -203,8 +209,22 @@ pub fn bridge() -> Builder<tauri::Wry> {
             install_missing_program,
             cancel_language_server,
             remove_language_server,
+            open_for_editing,
+            edit_file,
+            save_edited_file,
+            close_edited_file,
+            load_edit_conflict,
+            decide_edit_conflict,
+            take_back_edit_decision,
             code_tokens,
             code_definitions,
+            code_completions,
+            code_completion_info,
+            code_support,
+            code_name,
+            preview_rename,
+            rename_code,
+            undo_rename,
             save_diagram,
             list_favorites,
             add_favorite,
@@ -959,6 +979,27 @@ pub fn check_plugin_updates(
     core.plugin_updates()
 }
 
+/// The tools in the hooks of Claude Code, each with its version (spec 0046). Runs beside
+/// everything else: every tool is asked for its version.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn hook_tools(core: State<'_, Core>) -> Vec<tower_core::hook_tools::HookTool> {
+    core.hook_tools()
+}
+
+/// Keeps the repository at GitHub a tool of the hooks comes from; an empty text forgets it.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn set_hook_tool_repository(
+    core: State<'_, Core>,
+    tool: String,
+    repository: String,
+) -> Result<(), tower_core::hook_sources::HookSourceError> {
+    core.set_hook_tool_repository(&tool, &repository)
+}
+
 /// Whether there is a newer Claude Code than the installed one (spec 0041). `None` if that
 /// cannot be found out. Runs beside the start; nothing waits for it.
 #[allow(clippy::needless_pass_by_value)]
@@ -1267,6 +1308,83 @@ pub fn watch_project_folders(
     paths: Vec<String>,
 ) {
     core.watch_project_folders(session_id.as_deref(), &paths);
+}
+
+/// Opens a file in the editor (spec 0044). A relative path is taken from `base`. How it
+/// stands from then on is told with the event `edited-file-changed`.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn open_for_editing(core: State<'_, Core>, base: Option<String>, path: String) -> OpenedFile {
+    core.open_for_editing(base.as_deref().map(Path::new), &path)
+}
+
+/// The user typed: `text` is all of the file now, typed on the text with this `generation`.
+/// `revision` counts on with each change.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn edit_file(
+    core: State<'_, Core>,
+    path: String,
+    generation: u32,
+    revision: u32,
+    text: String,
+) {
+    core.edit_file(Path::new(&path), generation, revision, text);
+}
+
+/// Saves a file of the editor now instead of in a moment.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn save_edited_file(core: State<'_, Core>, path: String) {
+    core.save_edited_file(Path::new(&path));
+}
+
+/// The editor of the file is closed; it is saved before.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn close_edited_file(core: State<'_, Core>, path: String) {
+    core.close_edited_file(Path::new(&path));
+}
+
+/// Both texts of a conflict brought together, with the places that need a choice. `None` if
+/// there is another conflict by now, or none.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_edit_conflict(
+    core: State<'_, Core>,
+    path: String,
+    number: u32,
+) -> Option<Vec<MergePart>> {
+    core.edit_conflict(Path::new(&path), number)
+}
+
+/// The user decided a conflict between their text and what someone else wrote.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn decide_edit_conflict(
+    core: State<'_, Core>,
+    path: String,
+    number: u32,
+    decision: EditDecision,
+) -> Result<(), EditDecisionError> {
+    core.decide_edit_conflict(Path::new(&path), number, &decision)
+}
+
+/// Takes the last decision in a conflict back.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn take_back_edit_decision(
+    core: State<'_, Core>,
+    path: String,
+) -> Result<(), EditDecisionError> {
+    core.take_back_edit_decision(Path::new(&path))
 }
 
 /// Looks for files of the session's project by name; without a text those the session touched.
@@ -1915,6 +2033,84 @@ pub fn code_definitions(
     column: u32,
 ) -> Vec<CodePlace> {
     core.code_definitions(&path, line, column)
+}
+
+/// What could stand at a place of a file, whose text is `text`, saved or not.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn code_completions(
+    core: State<'_, Core>,
+    path: String,
+    text: String,
+    line: u32,
+    column: u32,
+) -> CodeCompletions {
+    core.code_completions(&path, &text, line, column)
+}
+
+/// More about a completion.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn code_completion_info(
+    core: State<'_, Core>,
+    path: String,
+    raw: String,
+) -> CodeCompletionInfo {
+    core.code_completion_info(&path, &raw)
+}
+
+/// Whether a language server can say something about a file, and why not.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn code_support(core: State<'_, Core>, path: String) -> CodeSupport {
+    core.code_support(&path)
+}
+
+/// The name at a place, if it can be renamed.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn code_name(
+    core: State<'_, Core>,
+    path: String,
+    text: String,
+    line: u32,
+    column: u32,
+) -> Result<Option<CodeName>, RenameError> {
+    core.code_name(&path, &text, line, column)
+}
+
+/// What renaming a name changes in all files. Nothing is written yet.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn preview_rename(
+    core: State<'_, Core>,
+    path: String,
+    line: u32,
+    column: u32,
+    new_name: String,
+) -> Result<RenamePreview, RenameError> {
+    core.preview_rename(&path, line, column, &new_name)
+}
+
+/// Carries out the rename that was looked at last.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn rename_code(core: State<'_, Core>, plan: u32) -> Result<(), RenameError> {
+    core.rename_code(plan)
+}
+
+/// Undoes the last rename.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn undo_rename(core: State<'_, Core>) -> Result<(), RenameError> {
+    core.undo_rename()
 }
 
 /// Stops loading the speech model, if it is under way.

@@ -2,6 +2,8 @@
 // changes in memory. For the browser, tests and screenshots (ADR 0008).
 
 import type {
+  CodeCompletion,
+  EditedFile,
   LanguageServerState,
   DictationSetup,
   LinkSetup,
@@ -25,6 +27,7 @@ import type {
   ContextUsage,
   Stash,
   PluginCheck,
+  HookTool,
   UpdateState,
   ClaudeUpdateState,
   StashContent,
@@ -616,6 +619,40 @@ export const EXAMPLE_CLAUDE_UPDATE: Extract<ClaudeUpdateState, { kind: 'availabl
   latest: '2.1.360',
 };
 
+/** The tools in the hooks of Claude Code, for tests and screenshots. */
+export const EXAMPLE_HOOK_TOOLS: HookTool[] = [
+  {
+    name: 'check.sh',
+    path: '/home/beispiel/.claude/hooks/check.sh',
+    version: null,
+    uses: [{ event: 'Stop', matcher: null }],
+    source: null,
+    sourcePage: null,
+    releasePage: null,
+    state: { kind: 'unknown' },
+  },
+  {
+    name: 'guard',
+    path: '/home/beispiel/.cargo/bin/guard',
+    version: '0.4.2',
+    uses: [{ event: 'PostToolUse', matcher: 'Edit|Write' }],
+    source: { kind: 'crate', name: 'claude-guard' },
+    sourcePage: 'https://crates.io/crates/claude-guard',
+    releasePage: 'https://crates.io/crates/claude-guard/versions',
+    state: { kind: 'current' },
+  },
+  {
+    name: 'rtk',
+    path: '/home/beispiel/.local/bin/rtk',
+    version: '1.2.1',
+    uses: [{ event: 'PreToolUse', matcher: 'Bash' }],
+    source: { kind: 'repository', name: 'rtk-ai/rtk' },
+    sourcePage: 'https://github.com/rtk-ai/rtk',
+    releasePage: 'https://github.com/rtk-ai/rtk/releases/latest',
+    state: { kind: 'available', version: '1.3.0' },
+  },
+];
+
 /** The plugins of Claude Code as the check finds them, for tests and screenshots. */
 export const EXAMPLE_PLUGINS: PluginCheck = {
   unreachable: [],
@@ -648,6 +685,20 @@ export const EXAMPLE_PLUGINS: PluginCheck = {
   ],
 };
 
+function exampleCompletion(label: string, detail: string, kind: CodeCompletion['kind']) {
+  return {
+    label,
+    filter: label,
+    detail,
+    kind,
+    insert: label,
+    snippet: false,
+    range: null,
+    edits: [],
+    raw: '',
+  };
+}
+
 export function createExampleBridge(
   options: {
     empty?: boolean;
@@ -657,6 +708,7 @@ export function createExampleBridge(
     pluginsChecking?: boolean;
   } = {},
 ): Bridge {
+  let tellEdited: (file: EditedFile) => void = () => {};
   let projects: Project[] = options.empty ? [] : (exampleProjects as Project[]);
 
   let sessions: Session[] = options.empty ? [] : (exampleSessions.sessions as Session[]);
@@ -1269,6 +1321,12 @@ export function createExampleBridge(
       options.pluginsChecking
         ? new Promise<never>(() => {})
         : Promise.resolve(options.empty ? null : EXAMPLE_PLUGINS),
+    hookTools: async () => (options.empty ? [] : EXAMPLE_HOOK_TOOLS),
+    // The example keeps nothing: what is no `owner/name` is refused as the core would.
+    setHookToolRepository: async (_tool, repository) => {
+      const named = repository.trim() === '' || /^[\w.-]+\/[\w.-]+$/.test(repository.trim());
+      if (!named) throw { kind: 'notARepository' };
+    },
 
     // The example updates nothing: it says at once that the newer one is installed.
     checkClaudeUpdate: async () => (options.claudeUpdate ? EXAMPLE_CLAUDE_UPDATE : null),
@@ -1666,6 +1724,105 @@ export function createExampleBridge(
     },
 
     onLanguageServerProgress: () => {},
+
+    // The example has no disk: what is typed counts as saved at once.
+    async openForEditing(path) {
+      const view = await this.loadFile(path, null);
+      if (view.kind === 'missing') return { kind: 'missing' };
+      if (view.kind !== 'text') return { kind: 'locked', reason: 'notText' };
+
+      return {
+        kind: 'text',
+        language: view.language,
+        file: {
+          path: view.path,
+          generation: 1,
+          status: { kind: 'saved' },
+          canTakeBack: false,
+          changes: [],
+          byOthers: false,
+          text: view.text,
+        },
+      };
+    },
+    // Whoever types this word gets a conflict to look at.
+    editFile: async (path, generation, _revision, text) => {
+      if (!text.includes('Konflikt')) return;
+      tellEdited({
+        path,
+        generation,
+        status: { kind: 'conflict', number: 1, overlaps: 1, deleted: false },
+        canTakeBack: false,
+        changes: [],
+        byOthers: false,
+      });
+    },
+    saveEditedFile: async () => {},
+    closeEditedFile: async () => {},
+    loadEditConflict: async () => [
+      { kind: 'settled', text: 'services:\n' },
+      { kind: 'overlap', mine: '  # Konflikt\n  dev:\n', theirs: '  entwicklung:\n' },
+    ],
+    decideEditConflict: async (path) =>
+      tellEdited({
+        path,
+        generation: 1,
+        status: { kind: 'saved' },
+        canTakeBack: true,
+        text: null,
+        changes: [],
+        byOthers: false,
+      }),
+    takeBackEditDecision: async () => {},
+    codeCompletions: async () => ({
+      items: [
+        exampleCompletion('services', 'array', 'variable'),
+        exampleCompletion('servicesOf', '(string $name): array', 'function'),
+        exampleCompletion('ServiceList', 'App\\Docker', 'type'),
+        exampleCompletion('SERVICE_LIMIT', '10', 'constant'),
+      ],
+      incomplete: false,
+    }),
+    codeCompletionInfo: async () => ({ text: 'Alle Dienste aus `compose.yaml`.', edits: [] }),
+    codeSupport: async (path) => (path.endsWith('.md') ? 'unknown' : 'ready'),
+    codeName: async (_path, _text, line) => ({
+      name: 'services',
+      range: { fromLine: line, fromColumn: 0, toLine: line, toColumn: 8 },
+    }),
+    previewRename: async (path, line, _column, newName) => ({
+      plan: 1,
+      folders: [],
+      files: [
+        {
+          path,
+          newPath: null,
+          places: [{ line, before: '', old: 'services', new: newName, after: ':' }],
+        },
+        {
+          path: path.replace(/[^/]+$/, 'ServiceList.php'),
+          newPath: path.replace(/[^/]+$/, 'DienstListe.php'),
+          places: [
+            {
+              line: 11,
+              before: 'return $this->',
+              old: 'services',
+              new: newName,
+              after: '[$name];',
+            },
+            {
+              line: 27,
+              before: 'foreach ($this->',
+              old: 'services',
+              new: newName,
+              after: ' as $one) {',
+            },
+          ],
+        },
+      ],
+    }),
+    renameCode: async () => {},
+    undoRename: async () => {},
+    onEditedFileChanged: (listener) => (tellEdited = listener),
 
     codeTokens: async () => null,
 
