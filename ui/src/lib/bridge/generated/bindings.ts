@@ -1284,7 +1284,11 @@ workflow?: Workflow_Deserialize | null;
 /**  The worktree this call of `Bash` made, with what changed in it since (spec 0034). */
 worktree?: Worktree_Deserialize | null; 
 /**  The tokens the subagent of this call used so far (spec 0032, WK6). */
-tokens?: number | null } | 
+tokens?: number | null; 
+/**  When the call began, in seconds since 1970 (UTC), if that is known. */
+startedSeconds?: number | null; 
+/**  How many seconds the call took, once it is over and both its ends are known. */
+seconds?: number | null } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
@@ -1330,7 +1334,11 @@ workflow?: Workflow_Serialize;
 /**  The worktree this call of `Bash` made, with what changed in it since (spec 0034). */
 worktree?: Worktree_Serialize; 
 /**  The tokens the subagent of this call used so far (spec 0032, WK6). */
-tokens?: number } | 
+tokens?: number; 
+/**  When the call began, in seconds since 1970 (UTC), if that is known. */
+startedSeconds?: number; 
+/**  How many seconds the call took, once it is over and both its ends are known. */
+seconds?: number } | 
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */

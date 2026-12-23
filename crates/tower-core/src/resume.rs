@@ -287,6 +287,10 @@ impl ResumableSessions {
 
         let mut conversation = Conversation::in_folder(project);
         for line in text.lines() {
+            // A tool call notes when it began and how long it took.
+            if let Some(written) = written_seconds(line) {
+                conversation.at(Some(written));
+            }
             if let Some(text) = transcript_summary::own_message_of_line(line) {
                 let entry = serde_json::from_str::<serde_json::Value>(line).unwrap_or_default();
                 let sent_seconds = entry["timestamp"]
@@ -313,7 +317,9 @@ impl ResumableSessions {
         }
         self.read_subagents(project, session_id, &mut conversation);
         self.read_workflows(project, session_id, &mut conversation);
-        // A tool call without a result was cut off when the session stopped.
+        // A tool call without a result was cut off when the session stopped: nobody knows
+        // how long it ran.
+        conversation.at(None);
         conversation.settle(ToolOutcome::Failed);
         // Nor does a subagent or a workflow of then still run.
         conversation.forget_tasks();
@@ -648,6 +654,19 @@ impl ResumableSessions {
 }
 
 /// One line of at most `length` characters: line breaks and runs of spaces become one space.
+/// When a line of a transcript was written, in seconds since 1970, if it says so.
+fn written_seconds(line: &str) -> Option<u32> {
+    // Most lines are long: the time is looked up only where one is named.
+    if !line.contains("\"timestamp\"") {
+        return None;
+    }
+    let entry = serde_json::from_str::<serde_json::Value>(line).ok()?;
+
+    entry["timestamp"]
+        .as_str()
+        .and_then(time::seconds_since_1970)
+}
+
 fn shorten(text: &str, length: usize) -> String {
     let one_line = text.split_whitespace().collect::<Vec<_>>().join(" ");
 
@@ -906,6 +925,8 @@ mod tests {
                     workflow: None,
                     worktree: None,
                     tokens: None,
+                    started_seconds: None,
+                    seconds: None,
                 },
                 Entry::Assistant {
                     text: "It says x.".to_string(),
@@ -924,6 +945,8 @@ mod tests {
                     workflow: None,
                     worktree: None,
                     tokens: None,
+                    started_seconds: None,
+                    seconds: None,
                 },
             ]
         );
@@ -975,6 +998,33 @@ mod tests {
         let after = sessions(&files, &[]).with_names(file);
 
         assert_eq!(after.name("aaa").as_deref(), Some("Mein Name"));
+    }
+
+    #[test]
+    fn a_call_of_the_history_says_how_long_it_took_unless_it_was_cut_off() {
+        let files = Arc::new(MemoryFileSystem::new());
+        let text = [
+            r#"{"type":"assistant","timestamp":"2026-12-06T13:00:00.000Z","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"make"}}]}}"#,
+            r#"{"type":"user","timestamp":"2026-12-06T13:00:42.000Z","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":"x"}]}}"#,
+            r#"{"type":"assistant","timestamp":"2026-12-06T13:01:00.000Z","message":{"content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"ls"}}]}}"#,
+        ]
+        .join("\n");
+        files.add_file(format!("{FOLDER}/aaa.jsonl"), &text);
+
+        let history = sessions(&files, &[]).history(Path::new("/work/my_app.v2"), "aaa");
+
+        let times: Vec<_> = history
+            .iter()
+            .map(|entry| match entry {
+                Entry::Tool {
+                    started_seconds,
+                    seconds,
+                    ..
+                } => (started_seconds.is_some(), *seconds),
+                other => panic!("not a tool: {other:?}"),
+            })
+            .collect();
+        assert_eq!(times, [(true, Some(42)), (true, None)]);
     }
 
     #[test]

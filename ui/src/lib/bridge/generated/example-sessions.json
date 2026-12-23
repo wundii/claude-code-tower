@@ -154,7 +154,9 @@
         "summary": "/home/beispiel/Projekte/claude-code-tower/Makefile",
         "outcome": "succeeded",
         "steps": [],
-        "task": null
+        "task": null,
+        "startedSeconds": 1796562000,
+        "seconds": 0
       },
       {
         "kind": "tool",
@@ -163,7 +165,9 @@
         "summary": "make help",
         "outcome": "failed",
         "steps": [],
-        "task": null
+        "task": null,
+        "startedSeconds": 1796562000,
+        "seconds": 0
       },
       {
         "kind": "assistant",
@@ -184,7 +188,8 @@
         "summary": "ProjectList",
         "outcome": "running",
         "steps": [],
-        "task": null
+        "task": null,
+        "startedSeconds": 1796562000
       },
       {
         "kind": "tool",
@@ -212,7 +217,8 @@
             "outcome": "running"
           }
         ],
-        "task": "a8"
+        "task": "a8",
+        "startedSeconds": 1796562000
       },
       {
         "kind": "assistant",
@@ -233,7 +239,9 @@
         "summary": "pnpm outdated",
         "outcome": "failed",
         "steps": [],
-        "task": null
+        "task": null,
+        "startedSeconds": 1796562000,
+        "seconds": 0
       },
       {
         "kind": "notice",
@@ -260,7 +268,8 @@
         "summary": "pnpm update --latest",
         "outcome": "running",
         "steps": [],
-        "task": null
+        "task": null,
+        "startedSeconds": 1796562000
       },
       {
         "kind": "permission",

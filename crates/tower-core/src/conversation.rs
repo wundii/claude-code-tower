@@ -69,6 +69,16 @@ pub enum Entry {
         /// The tokens the subagent of this call used so far (spec 0032, WK6).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         tokens: Option<u32>,
+        /// When the call began, in seconds since 1970 (UTC), if that is known.
+        #[serde(
+            rename = "startedSeconds",
+            default,
+            skip_serializing_if = "Option::is_none"
+        )]
+        started_seconds: Option<u32>,
+        /// How many seconds the call took, once it is over and both its ends are known.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        seconds: Option<u32>,
     },
     /// Claude Code asks whether it may use a tool (spec 0001, R1 to R3).
     Permission {
@@ -251,6 +261,8 @@ pub struct Conversation {
     /// The worktrees that calls still running make, by the id of their call. A worktree
     /// counts once its call succeeds (spec 0034, E1).
     making_worktrees: HashMap<String, WorktreeCall>,
+    /// When what is taken in next happened, in seconds since 1970, if that is known.
+    now: Option<u32>,
 }
 
 impl Conversation {
@@ -264,6 +276,12 @@ impl Conversation {
 
     pub fn entries(&self) -> &[Entry] {
         &self.entries
+    }
+
+    /// Says when what is taken in next happened: a tool call notes when it began and how
+    /// long it took. `None` if that is not known.
+    pub fn at(&mut self, now: Option<u32>) {
+        self.now = now;
     }
 
     /// The picture the tool call read or wrote. `None` if there is no such call or if it is
@@ -343,6 +361,8 @@ impl Conversation {
                     workflow,
                     worktree: None,
                     tokens: None,
+                    started_seconds: self.now,
+                    seconds: None,
                 });
                 if let Some(call) = self.worktree_call(name, input) {
                     self.making_worktrees.insert(id.clone(), call);
@@ -411,17 +431,21 @@ impl Conversation {
         let moved = made
             .as_ref()
             .and_then(|call| self.forget_worktree(&call.folder.to_string_lossy()));
+        let now = self.now;
         if let Entry::Tool {
             outcome,
             steps,
             workflow,
             worktree,
+            started_seconds,
+            seconds,
             ..
         } = &mut self.entries[position]
         {
             if let Some(call) = made {
                 *worktree = Some(Box::new(Worktree::made(&call)));
             }
+            *seconds = took(*started_seconds, now);
             *outcome = if failed {
                 ToolOutcome::Failed
             } else {
@@ -796,6 +820,7 @@ impl Conversation {
     /// that is `Running`, which leaves them). Returns the first position that changed.
     pub fn settle(&mut self, open_tools: ToolOutcome) -> Option<usize> {
         let mut first = None;
+        let now = self.now;
 
         for (position, entry) in self.entries.iter_mut().enumerate() {
             let changed = match entry {
@@ -803,10 +828,15 @@ impl Conversation {
                     *streaming = false;
                     true
                 }
-                Entry::Tool { outcome, steps, .. }
-                    if *outcome == ToolOutcome::Running && open_tools != ToolOutcome::Running =>
-                {
+                Entry::Tool {
+                    outcome,
+                    steps,
+                    started_seconds,
+                    seconds,
+                    ..
+                } if *outcome == ToolOutcome::Running && open_tools != ToolOutcome::Running => {
                     *outcome = open_tools;
+                    *seconds = took(*started_seconds, now);
                     for step in steps.iter_mut() {
                         if step.outcome == ToolOutcome::Running {
                             step.outcome = open_tools;
@@ -824,6 +854,11 @@ impl Conversation {
 
         first
     }
+}
+
+/// How long a call took that began at `started` and is over at `now`, if both are known.
+fn took(started: Option<u32>, now: Option<u32>) -> Option<u32> {
+    Some(now?.saturating_sub(started?))
 }
 
 /// Takes in what a subagent did into its steps: a tool it called, a text it wrote, or how a
@@ -1189,6 +1224,8 @@ mod tests {
             conversation.entries()[0],
             Entry::Tool {
                 tokens: Some(3400),
+                started_seconds: None,
+                seconds: None,
                 ..
             }
         ));
@@ -1243,6 +1280,45 @@ mod tests {
             })
             .collect();
         assert_eq!(pages, [Some(path), None]);
+    }
+
+    fn times(conversation: &Conversation, position: usize) -> (Option<u32>, Option<u32>) {
+        match &conversation.entries()[position] {
+            Entry::Tool {
+                started_seconds,
+                seconds,
+                ..
+            } => (*started_seconds, *seconds),
+            other => panic!("not a tool: {other:?}"),
+        }
+    }
+
+    #[test]
+    fn a_call_says_when_it_began_and_how_long_it_took() {
+        let mut conversation = Conversation::default();
+
+        conversation.at(Some(100));
+        conversation.apply(&tool("t1", json!({ "command": "sleep 7" })));
+        assert_eq!(times(&conversation, 0), (Some(100), None));
+
+        conversation.at(Some(107));
+        conversation.apply(&result("t1", false));
+        assert_eq!(times(&conversation, 0), (Some(100), Some(7)));
+    }
+
+    #[test]
+    fn a_call_that_is_cut_off_took_until_then_and_one_without_a_time_says_nothing() {
+        let mut conversation = Conversation::default();
+
+        conversation.apply(&tool("t1", json!({ "command": "ls" })));
+        conversation.apply(&result("t1", false));
+        conversation.at(Some(200));
+        conversation.apply(&tool("t2", json!({ "command": "sleep 60" })));
+        conversation.at(Some(215));
+        conversation.settle(ToolOutcome::Failed);
+
+        assert_eq!(times(&conversation, 0), (None, None));
+        assert_eq!(times(&conversation, 1), (Some(200), Some(15)));
     }
 
     #[test]

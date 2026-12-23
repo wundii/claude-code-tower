@@ -15,6 +15,12 @@
   visibility: hidden;
 }
 
+/* How long a command runs by now: counted against the time of the test. Gone, not only
+   unseen: its width grows with the time. */
+.took.counting {
+  display: none;
+}
+
 /* What the board of the start page picks by luck and flaps through by the clock: its
    destination, its status and the fact below. One test shows them, with the luck held still. */
 .start-page .board .goal,

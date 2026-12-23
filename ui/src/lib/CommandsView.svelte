@@ -7,6 +7,7 @@
   import ListRow from './ListRow.svelte';
   import type { SessionsState } from './sessions.svelte';
   import ToolCallView from './ToolCallView.svelte';
+  import { clockText } from './turnClock';
   import Splitter from './Splitter.svelte';
   import { VIEW_LIST_MAX, VIEW_LIST_MIN, ViewListWidthState } from './viewListWidth.svelte';
   import { STATUS_TEXT } from './workflowView';
@@ -17,6 +18,7 @@
     t,
     onOpenFile,
     listWidth = new ViewListWidthState(),
+    now = () => Date.now() / 1000,
   }: {
     sessions: SessionsState;
     /** For numbers and durations. */
@@ -26,6 +28,8 @@
     onOpenFile?: (path: string) => void;
     /** How wide the list is; shared by the views of a session. */
     listWidth?: ViewListWidthState;
+    /** The time in seconds since 1970. Tests hand in a fixed one. */
+    now?: () => number;
   } = $props();
 
   let columns = $state<HTMLDivElement>();
@@ -33,6 +37,21 @@
   const calls = $derived(
     sessions.conversation.flatMap((entry) => (entry.kind === 'tool' ? [entry] : [])),
   );
+
+  /** A call runs and says since when: its time counts on. */
+  const counting = $derived(
+    calls.some((call) => call.outcome === 'running' && call.startedSeconds != null),
+  );
+  /** The time the running calls are measured against. */
+  let clock = $state(0);
+  $effect(() => {
+    if (!counting) return;
+    const tick = () => (clock = now());
+    tick();
+    const timer = setInterval(tick, 1000);
+
+    return () => clearInterval(timer);
+  });
 
   let list = $state<HTMLOListElement>();
 
@@ -77,6 +96,13 @@
               <span class="number">{index + 1}</span>
               <Badge>{call.name}</Badge>
               <span class="grow summary">{call.summary}</span>
+              <!-- How long the call runs by now, or how long it took. One that was over at
+                 once says nothing: most calls are. -->
+              {#if call.outcome === 'running' && call.startedSeconds != null}
+                <span class="took counting">{clockText(clock - call.startedSeconds)}</span>
+              {:else if call.outcome !== 'running' && (call.seconds ?? 0) >= 1}
+                <span class="took">{clockText(call.seconds ?? 0)}</span>
+              {/if}
               {#if call.workflow}
                 <!-- A workflow says how it stands, not how its call came back (WB1). -->
                 <span class="workflow {call.workflow.status}">
@@ -149,6 +175,16 @@
 
   :global(.row.failed) .summary {
     color: var(--color-text-muted);
+  }
+
+  .took {
+    flex: none;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-faint);
+  }
+
+  .took.counting {
+    color: var(--color-signal-working);
   }
 
   .running {

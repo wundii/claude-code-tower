@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
-import { createExampleBridge } from './bridge';
+import { createExampleBridge, type Entry, type ToolOutcome } from './bridge';
 import { EXAMPLE_WORKFLOW_REQUEST } from './bridge/example';
 import CommandsView from './CommandsView.svelte';
 import { createTranslate } from './i18n';
@@ -26,6 +26,34 @@ describe('CommandsView', () => {
     expect(rows).toHaveLength(sessions.toolCallIds.length);
     expect(rows[0]?.textContent).toContain('1');
     expect(rows[1]?.textContent).toContain('Bash');
+  });
+
+  it('says how long a call runs by now and how long one took, unless it was over at once', async () => {
+    const bridge = createExampleBridge();
+    const t = createTranslate((await bridge.loadAppShell()).texts);
+    const sessions = new SessionsState(bridge);
+    await sessions.load();
+    await sessions.select('beispiel-1');
+    const tool = (
+      id: string,
+      more: { outcome: ToolOutcome; startedSeconds?: number; seconds?: number },
+    ): Entry => ({ kind: 'tool', id, name: 'Bash', summary: id, steps: [], ...more });
+    sessions.conversation = [
+      tool('quick', { outcome: 'succeeded', startedSeconds: 1000, seconds: 0 }),
+      tool('slow', { outcome: 'failed', startedSeconds: 1000, seconds: 75 }),
+      tool('still', { outcome: 'running', startedSeconds: 1000 }),
+      tool('unknown', { outcome: 'running' }),
+    ];
+    render(CommandsView, { props: { sessions, t, now: () => 1042 } });
+
+    const rows = within(screen.getByRole('list')).getAllByRole('button');
+    const time = (row: HTMLElement | undefined) => row?.querySelector('.took')?.textContent;
+
+    expect(time(rows[0])).toBeUndefined();
+    expect(time(rows[1])).toBe('1:15');
+    expect(time(rows[2])).toBe('0:42');
+    expect(rows[2]?.textContent).toContain(t('console.tool.running'));
+    expect(time(rows[3])).toBeUndefined();
   });
 
   it('marks a call that failed', async () => {

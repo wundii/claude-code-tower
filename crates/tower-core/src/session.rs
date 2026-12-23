@@ -1661,6 +1661,8 @@ impl Shared {
         if live.process_number != process_number {
             return;
         }
+        // What the process says happens now: a tool call notes when it began and ended.
+        live.conversation.at(Some((shared.now)()));
 
         let mut due = Vec::new();
         match output {
