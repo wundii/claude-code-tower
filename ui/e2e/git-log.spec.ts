@@ -94,7 +94,8 @@ test('a push shows first what goes out', async ({ page }) => {
   // The newest commit is picked at once; a click on a file shows how it differs.
   const commit = dialog.getByRole('region', { name: /^Projektübersicht zeigt/ });
   await commit.getByRole('button', { name: /project\.rs/ }).click();
-  await expect(commit.locator('.change').first()).toBeVisible();
+  const file = dialog.getByRole('region', { name: /project\.rs$/ });
+  await expect(file.locator('.change').first()).toBeVisible();
   await expect(page).toHaveScreenshot('git-log-push.png');
 
   // Escape closes the dialog and leaves the log open.

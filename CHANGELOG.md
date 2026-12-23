@@ -15,6 +15,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Rubriken der Einstellungen stehen in alphabetischer Reihenfolge
 - fix: Eine neue Session zeigt unter dem Eingabefeld sofort das im Dialog gewählte Modell, statt bis zur ersten Antwort nur „Modell“
 - feat: „PHP verstehen“ und „Rust verstehen“ zeigen in den Einstellungen mit einer Lampe, was ist, und bieten nur an, was gerade geht: „Installieren“ holt alles Fehlende in einem Zug, auch cargo, und den Schalter gibt es erst, wenn alles da ist
+- feat: Im Push-Dialog öffnet ein Klick auf eine Datei ihren Diff oder ihr Bild in einem eigenen Bereich unter der Liste, der auch bei vielen Dateien sofort zu sehen ist; seine Höhe lässt sich ziehen, ein Kreuz schließt ihn
 
 ## [0.19.0] - 2026-12-22
 

@@ -1,11 +1,14 @@
 <script lang="ts">
   // What a push would send, before it goes out (spec 0021, U1 to U3): where to, the commits at
-  // the left and what the picked one holds at the right: its message, its files and how a
-  // picked file differs.
+  // the left and what the picked one holds at the right: its message and its files, and below
+  // them, in a part of its own, how a picked file differs.
+  import { tick } from 'svelte';
   import Button from './Button.svelte';
   import type { Bridge, CommitDetail, CommitFile, FileDiff, Locale, PushPreview } from './bridge';
   import DialogFrame from './DialogFrame.svelte';
+  import { DialogSplit, keptDialogLayout } from './dialogLayout.svelte';
   import FileChange from './FileChange.svelte';
+  import FileIcon from './FileIcon.svelte';
   import GitCommitFiles from './GitCommitFiles.svelte';
   import GitLineCounts from './GitLineCounts.svelte';
   import { GitLogWidths, PUSH_MAX, PUSH_MIN } from './gitLogWidths.svelte';
@@ -54,6 +57,11 @@
   let shown = $state.raw<{ file: CommitFile; diff: FileDiff | null; loaded: boolean } | null>(null);
   let cancelButton = $state<HTMLButtonElement>();
   let columns = $state<HTMLDivElement>();
+  let side = $state<HTMLDivElement>();
+  let commitPart = $state<HTMLElement>();
+
+  /** How the commit and the picked file share the height of the right column. */
+  const split = new DialogSplit('git-push', 0.45, keptDialogLayout());
 
   // The harmless answer has the focus.
   $effect(() => cancelButton?.focus());
@@ -103,6 +111,9 @@
     }
 
     shown = { file, diff: null, loaded: false };
+    // The part below takes room from the tree: the clicked row must not end up behind it.
+    await tick();
+    commitPart?.querySelector('[aria-current="true"]')?.scrollIntoView?.({ block: 'nearest' });
     const diff = await loadDiff(id, file).catch(() => null);
     if (chosen === id && shown?.file.path === file.path) shown = { file, diff, loaded: true };
   }
@@ -174,42 +185,81 @@
     </div>
 
     {#if detail}
-      <section class="commit" aria-label={message.subject}>
-        <h4>{message.subject}</h4>
-        {#if message.body !== ''}<p class="body">{message.body}</p>{/if}
-        <p class="facts">
-          <code>{detail.id.slice(0, SHORT_ID)}</code>
-          <span>{detail.author.name}</span>
-          <time>{commitTime(detail.author.atSeconds, locale)}</time>
-          <span>
-            {detail.files.length === 0
-              ? t('git_log.detail.no_files')
-              : t('git_log.detail.files', { count: `${detail.files.length}` })}
-          </span>
-          <GitLineCounts file={{ path: '', state: 'modified', ...lines }} />
-        </p>
-        <GitCommitFiles
-          files={detail.files}
-          current={shown?.file.path ?? null}
-          onPick={(file) => void show(file)}
-          {t}
-        />
-        {#if shown?.loaded}
-          <!-- Another file starts at its top. -->
-          {#key shown.file.path}
-            <div class="change">
-              <FileChange
-                diff={shown.diff}
-                written={false}
-                split={false}
-                {locale}
-                {t}
-                onShowCommand={() => {}}
-              />
-            </div>
-          {/key}
+      <div class="side" bind:this={side}>
+        <section
+          class="commit"
+          style:flex={shown ? `0 0 ${split.share * 100}%` : null}
+          aria-label={message.subject}
+          bind:this={commitPart}
+        >
+          <h4>{message.subject}</h4>
+          {#if message.body !== ''}<p class="body">{message.body}</p>{/if}
+          <p class="facts">
+            <code>{detail.id.slice(0, SHORT_ID)}</code>
+            <span>{detail.author.name}</span>
+            <time>{commitTime(detail.author.atSeconds, locale)}</time>
+            <span>
+              {detail.files.length === 0
+                ? t('git_log.detail.no_files')
+                : t('git_log.detail.files', { count: `${detail.files.length}` })}
+            </span>
+            <GitLineCounts file={{ path: '', state: 'modified', ...lines }} />
+          </p>
+          <GitCommitFiles
+            files={detail.files}
+            current={shown?.file.path ?? null}
+            onPick={(file) => void show(file)}
+            {t}
+          />
+        </section>
+        {#if shown}
+          <Splitter
+            stacked
+            width={split.share}
+            min={DialogSplit.MIN}
+            max={DialogSplit.MAX}
+            label={t('dialog.split')}
+            origin={() => side?.getBoundingClientRect().top ?? 0}
+            unit={() => side?.getBoundingClientRect().height || 1}
+            onResize={(share) => split.resize(share)}
+            onReset={() => split.reset()}
+          />
+          <section class="file" aria-label={shown.file.path}>
+            <header>
+              <FileIcon name={shown.file.path.slice(shown.file.path.lastIndexOf('/') + 1)} />
+              <span class="path" title={shown.file.path}>{shown.file.path}</span>
+              <GitLineCounts file={shown.file} />
+              <Button
+                class="close"
+                variant="quiet"
+                size="sm"
+                icon
+                label={t('dialog.close')}
+                onclick={() => (shown = null)}
+              >
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+                  <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+              </Button>
+            </header>
+            <!-- Another file starts at its top. -->
+            {#key shown.file.path}
+              <div class="change">
+                {#if shown.loaded}
+                  <FileChange
+                    diff={shown.diff}
+                    written={false}
+                    split={false}
+                    {locale}
+                    {t}
+                    onShowCommand={() => {}}
+                  />
+                {/if}
+              </div>
+            {/key}
+          </section>
         {/if}
-      </section>
+      </div>
     {/if}
   </div>
 
@@ -248,6 +298,15 @@
   .between {
     flex: none;
     display: flex;
+  }
+
+  /* The commit, and below it the picked file. Each scrolls for itself. */
+  .side {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
   }
 
   .commit {
@@ -382,12 +441,40 @@
     color: var(--color-text-muted);
   }
 
-  /* The diff of the picked file hangs from a line of pink, as what a menu shows does. */
-  .change {
+  .file {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  header {
+    display: flex;
     flex: none;
+    gap: var(--space-8);
+    align-items: center;
+    padding: var(--space-6) var(--space-16) var(--space-6) var(--space-20);
+    border-bottom: 1px solid var(--color-surface-line);
+  }
+
+  header :global(.close) {
+    margin-left: auto;
+  }
+
+  .path {
+    min-width: 0;
     overflow: hidden;
-    border: 1px solid var(--color-surface-line);
-    border-top: 2px solid var(--color-brand-primary);
-    border-radius: var(--radius-md);
+    font-family: var(--font-code);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .change {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: var(--color-editor-background);
   }
 </style>

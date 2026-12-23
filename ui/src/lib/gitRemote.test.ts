@@ -222,6 +222,27 @@ describe('GitPushDialog', () => {
     expect(on.onPush).toHaveBeenCalledOnce();
   });
 
+  it('shows a picked file in a part of its own that can be resized and closed', async () => {
+    show();
+    const commit = await screen.findByRole('region', { name: 'Etwas Neues' });
+    const row = await within(commit).findByRole('button', { name: /neu\.ts/ });
+    const file = () => screen.queryByRole('region', { name: 'src/neu.ts' });
+    expect(file()).toBeNull();
+
+    await fireEvent.click(row);
+    expect(commit.contains(file())).toBe(false);
+    expect(within(file()!).getByText('src/neu.ts')).toBeTruthy();
+
+    const before = commit.style.flex;
+    const line = screen.getByRole('button', { name: t('dialog.split') });
+    await fireEvent.keyDown(line, { key: 'ArrowDown' });
+    expect(commit.style.flex).not.toBe(before);
+
+    await fireEvent.click(within(file()!).getByRole('button', { name: t('dialog.close') }));
+    expect(file()).toBeNull();
+    expect(screen.queryByRole('button', { name: t('dialog.split') })).toBeNull();
+  });
+
   it('lets the commits be made wider with the line beside them', async () => {
     show();
     const line = screen.getByRole('button', { name: 'Breite der Details ändern' });
