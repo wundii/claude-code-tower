@@ -9,7 +9,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Der Befehl /claude:account öffnet dein Konto bei Claude im Browser, ohne dass eine Session ihn bekommt
 - feat: Die Suche in der Unterhaltung steht als eigene Leiste unter den Reitern und blendet sie nicht mehr aus
 - fix: Der Sprung zu einem Favoriten zeigt eine lange Antwort von ihrem Anfang an, statt ihn oben zu verdecken
-- fix: Die Unterhaltung bleibt am Ende, während eine andere Session etwas ausgibt oder kurz nach einem Klick außerhalb, statt nach oben zu springen und den Knopf nach unten zu zeigen
+- fix: Die Unterhaltung bleibt am Ende, während eine andere Session etwas ausgibt, kurz nach einem Klick außerhalb oder nach dem Senden, statt ein Stück nach oben zu springen und die letzten Zeilen zu verdecken
 - feat: Die Plugins in den Einstellungen nennen oben, was ein Update hat, mit einem Knopf, der den Befehl kopiert; darunter stehen alle Plugins als ruhige Liste
 - feat: Nennt eine Antwort eine Markdown-Datei, die es gibt, öffnet ein Klick auf ihren Namen sie im Datei-Betrachter
 - feat: Die Rubriken der Einstellungen stehen in alphabetischer Reihenfolge

@@ -814,7 +814,7 @@ describe('Console, permission mode', () => {
 
     conversation.scrollTop = 1500;
     await fireEvent.scroll(conversation);
-    await fireEvent.wheel(conversation);
+    await fireEvent.wheel(conversation, { deltaY: -120 });
     conversation.scrollTop = 600;
     await fireEvent.scroll(conversation);
     await fireEvent.click(screen.getByRole('button', { name: t('console.to_end') }));
@@ -890,6 +890,52 @@ describe('Console, permission mode', () => {
 
     expect(await screen.findByRole('button', { name: t('console.to_end') })).toBeTruthy();
     now.mockRestore();
+  });
+
+  it('goes after the end when the view is pushed up right after the user scrolled down to it', async () => {
+    const { t } = await show('beispiel-1');
+    const conversation = document.querySelector<HTMLElement>('.conversation')!;
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(conversation, 'clientHeight', { configurable: true, value: 500 });
+    const scrollTo = vi.fn();
+    conversation.scrollTo = scrollTo;
+    await fireEvent.wheel(conversation, { deltaY: 120 });
+    conversation.scrollTop = 1500;
+    await fireEvent.scroll(conversation);
+
+    conversation.scrollTop = 1350;
+    await fireEvent.scroll(conversation);
+
+    expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull();
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2000 });
+  });
+
+  it('goes back to the very end when the layout moved the view a little, but not under the hand', async () => {
+    await show('beispiel-1');
+    const conversation = document.querySelector<HTMLElement>('.conversation')!;
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(conversation, 'clientHeight', { configurable: true, value: 500 });
+    const scrollTo = vi.fn();
+    conversation.scrollTo = scrollTo;
+    conversation.scrollTop = 1500;
+    await fireEvent.scroll(conversation);
+    scrollTo.mockClear();
+
+    // Seen in the installed Tower: an entry above got lower, the last one higher. The end
+    // is 29 px away, which still counts as "at the end", and the last lines are hidden.
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2005 });
+    conversation.scrollTop = 1476;
+    await fireEvent.scroll(conversation);
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2005 });
+
+    // The user turns the wheel a little: the view stays where they put it.
+    scrollTo.mockClear();
+    conversation.scrollTop = 1505;
+    await fireEvent.scroll(conversation);
+    await fireEvent.wheel(conversation, { deltaY: -30 });
+    conversation.scrollTop = 1480;
+    await fireEvent.scroll(conversation);
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it('goes after the end when the view was pushed up and all is as high as before', async () => {

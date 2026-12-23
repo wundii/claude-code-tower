@@ -15,6 +15,8 @@ test('a worktree the session made shows its changed files below the call', async
     card.getByRole('button', { name: 'docs/knowledge-base/100-xrechnung-4.0.md' }),
   ).toBeVisible();
   // Its foot with the time of the reading in sight.
+  // The user turns the wheel up: only that lets the view leave the end of the conversation.
+  await page.locator('.conversation').dispatchEvent('wheel', { deltaY: -100 });
   await card.evaluate((shown) => shown.scrollIntoView({ block: 'end' }));
   await expect(page).toHaveScreenshot('worktree-card.png');
 });

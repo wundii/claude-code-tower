@@ -228,6 +228,8 @@ test('a message that waits is edited with its image and its large text', async (
 
 test('a jump to the end while the user reads further up', async ({ page }) => {
   await openSession(page);
+  // The user turns the wheel up: only that lets the view leave the end of the conversation.
+  await page.locator('.conversation').dispatchEvent('wheel', { deltaY: -100 });
   await page.locator('.conversation').evaluate((conversation) => conversation.scrollTo(0, 0));
 
   const jump = page.getByRole('button', { name: 'Zum Ende der Unterhaltung' });

@@ -730,6 +730,8 @@ test('the pictures Claude read and changed in the conversation', async ({ page }
 
   await expect(page.getByText('Das Bild gibt es nicht mehr.')).toBeVisible();
   // The strip lies above what is to be seen, so its pictures are not loaded yet.
+  // The user turns the wheel up: only that lets the view leave the end of the conversation.
+  await page.locator('.conversation').dispatchEvent('wheel', { deltaY: -100 });
   await page.locator('.strip').scrollIntoViewIfNeeded();
   await expect(page.locator('.call img')).toHaveCount(4);
   await expect(page).toHaveScreenshot('conversation-pictures.png');
@@ -747,6 +749,8 @@ test('a picture of a group in the conversation leafs through the group or the fo
   const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
   await field.fill('Zeig mir die Bilder');
   await field.press('Enter');
+  // The user turns the wheel up: only that lets the view leave the end of the conversation.
+  await page.locator('.conversation').dispatchEvent('wheel', { deltaY: -100 });
   await page.locator('.strip').scrollIntoViewIfNeeded();
 
   await page.locator('.strip button').first().click();
@@ -794,6 +798,8 @@ test('switching the files of Bash commands keeps the place in the conversation',
     await expect(page.locator('.entry.user', { hasText: `Danke ${more}` })).toBeVisible();
   }
   await expect(page.locator('.changes')).not.toBeInViewport();
+  // The user turns the wheel up: only that lets the view leave the end of the conversation.
+  await page.locator('.conversation').dispatchEvent('wheel', { deltaY: -100 });
   await view.evaluate((all) => (all.scrollTop = all.scrollHeight - all.clientHeight - 60));
   const last = page.locator('.entry.assistant').last();
   const before = (await last.boundingBox())!.y;
@@ -811,6 +817,8 @@ test('the files a Bash command changed, below its line and switched off', async 
   await field.press('Enter');
   const changed = page.getByRole('button', { name: 'compose.yaml', exact: true });
   await expect(changed).toBeVisible();
+  // The user turns the wheel up: only that lets the view leave the end of the conversation.
+  await page.locator('.conversation').dispatchEvent('wheel', { deltaY: -100 });
   await page.locator('.changes').evaluate((list) => list.closest('.call')!.scrollIntoView());
   await expect(page).toHaveScreenshot('bash-changes.png');
   // The room kept for a diff is as high as the diff, so nothing jumps when it is drawn.
@@ -894,6 +902,8 @@ test('a file opens at the lines a Bash command changed', async ({ page }) => {
   await field.fill('Räum die Skripte auf');
   await field.press('Enter');
 
+  // The user turns the wheel up: only that lets the view leave the end of the conversation.
+  await page.locator('.conversation').dispatchEvent('wheel', { deltaY: -100 });
   await page.getByRole('button', { name: 'compose.yaml', exact: true }).click();
 
   await expect(page.locator('.viewer .marked')).toBeInViewport();
@@ -987,6 +997,8 @@ test('a long favorite scrolls inside the dialog, also in a low window', async ({
   await page.goto('/');
   await page.getByText('Welche Befehle hat das Makefile?').first().click();
   const answer = page.locator('.entry.assistant').last();
+  // The user turns the wheel up: only that lets the view leave the end of the conversation.
+  await page.locator('.conversation').dispatchEvent('wheel', { deltaY: -100 });
   await answer.hover();
   await answer.getByRole('button', { name: 'Als Favorit merken' }).click();
   await page.getByText('Räum die Abhängigkeiten auf').first().click();

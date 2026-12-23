@@ -217,8 +217,15 @@
     lastTop = scroller.scrollTop;
 
     if (atEnd(scroller)) {
+      const glided = jumping;
       jumping = false;
       following = true;
+      // Near the end is not at it: a layout that moved the view a little, less than what
+      // counts as leaving, would hide the last lines until something else brings them back.
+      const gap = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
+      if (gap > 1 && !glided && !movedByHand() && arrived === null) {
+        scroller.scrollTo({ top: scroller.scrollHeight });
+      }
     } else if (movedUp && !jumping && movedByHand()) {
       // Only the user leaves the end. A layout that pushes the view up does not, even if
       // all is as high as before by now: the room around the conversation is drawn anew
@@ -304,8 +311,10 @@
     // What tells a move of the user from one of the layout. The scroll bar lies beside the
     // view, in the room around it.
     const room = view.parentElement ?? view;
-    const wheel = () => {
-      byHand();
+    const wheel = (event: WheelEvent) => {
+      // Only a turn upwards leaves the end. One downwards goes to it: if the layout pushes
+      // the view up right after, that is not the user's move.
+      if (event.deltaY < 0) byHand();
       stopJumping();
     };
     const down = () => {
