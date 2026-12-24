@@ -39,7 +39,9 @@
   import type { HistoryWalk } from './inputHistory';
   import { modeName } from './permissionMode';
   import PermissionRequest from './PermissionRequest.svelte';
+  import { QuestionDraft } from './questionDraft.svelte';
   import QuestionRequest from './QuestionRequest.svelte';
+  import QuestionStage from './QuestionStage.svelte';
   import QueuedEditor from './QueuedEditor.svelte';
   import QueuedMessages from './QueuedMessages.svelte';
   import TurnActivity from './TurnActivity.svelte';
@@ -163,6 +165,67 @@
     void sessions.selectedId;
     looked = null;
   });
+
+  /** What was picked so far, per request of Claude: it stays while the user looks elsewhere. */
+  // Nothing is drawn from the map itself, only from the drafts in it.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  const questionDrafts = new Map<string, QuestionDraft>();
+
+  /** Claude's questions that wait for the user, the first set of them (spec 0047). */
+  const asked = $derived.by(() => {
+    for (const entry of sessions.conversation) {
+      if (entry.kind !== 'question' || entry.answer.kind !== 'open') continue;
+
+      let draft = questionDrafts.get(entry.requestId);
+      if (!draft) {
+        draft = new QuestionDraft(entry.questions);
+        questionDrafts.set(entry.requestId, draft);
+      }
+      return { requestId: entry.requestId, draft };
+    }
+    return null;
+  });
+
+  /** They fill the view, unless the user reads or searches the conversation. */
+  const staged = $derived(
+    asked !== null &&
+      !asked.draft.away &&
+      !asked.draft.sending &&
+      !search.shown &&
+      !covered &&
+      !awaited,
+  );
+
+  async function answerAsked() {
+    if (asked === null) return;
+
+    const { requestId, draft } = asked;
+    draft.sending = true;
+    following = true;
+    const taken = await sessions.answerQuestions(requestId, draft.result);
+    if (taken) questionDrafts.delete(requestId);
+    else draft.sending = false;
+    focusField();
+  }
+
+  function readConversation() {
+    if (asked === null) return;
+
+    asked.draft.away = true;
+    focusField();
+  }
+
+  function backToAsked() {
+    if (asked !== null) asked.draft.away = false;
+    search.close();
+  }
+
+  /** The keyboard goes back to the message once the stage is gone. */
+  function focusField() {
+    void tick().then(() => {
+      if (!staged && !aside) field?.focus();
+    });
+  }
 
   const imageName = (index: number) => t('console.attachment.image', { number: `${index + 1}` });
 
@@ -418,6 +481,7 @@
     untrack(() => (favorites.wanted = null));
     if (place === -1) return;
 
+    if (asked !== null) asked.draft.away = true;
     following = false;
     arrived = place;
     const entry = scroller.querySelectorAll(':scope > *')[place];
@@ -507,11 +571,11 @@
     };
 
     const entry = found[position] === undefined ? undefined : conversation[found[position]];
-    if (entry?.kind !== 'tool' || !entry.changes) {
+    if (entry?.kind !== 'question' && (entry?.kind !== 'tool' || !entry.changes)) {
       mark();
       return;
     }
-    // The files that changed open for the search first.
+    // The files that changed and the questions open for the search first.
     let outdated = false;
     void tick().then(() => {
       if (!outdated) mark();
@@ -662,7 +726,8 @@
    * sends the message if that is wanted.
    */
   function insertDictated(text: string, sessionId: string, sendNow: boolean, told: string | null) {
-    if (!field || sessionId !== sessions.selectedId) {
+    // On the stage of a question the keyboard is not in the message.
+    if (!field || staged || sessionId !== sessions.selectedId) {
       sessions.addToDraft(sessionId, text);
       return;
     }
@@ -960,7 +1025,7 @@
           <div
             class="conversation"
             class:searching={search.shown}
-            inert={covered}
+            inert={covered || staged}
             bind:this={scroller}
             onscroll={onScroll}
           >
@@ -1112,8 +1177,9 @@
                 <QuestionRequest
                   questions={entry.questions}
                   answer={entry.answer}
+                  query={matches[search.position] === index ? search.query : ''}
                   {t}
-                  onAnswer={(picked) => void sessions.answerQuestions(entry.requestId, picked)}
+                  onBack={backToAsked}
                 />
               {:else if entry.notice.kind === 'loginNeeded'}
                 <div class="entry">
@@ -1182,6 +1248,7 @@
 
       <form
         class="composer"
+        inert={staged}
         onsubmit={(event) => {
           event.preventDefault();
           void send();
@@ -1370,6 +1437,18 @@
           />
         {/if}
       </form>
+
+      {#if staged && asked}
+        {#key asked.requestId}
+          <QuestionStage
+            draft={asked.draft}
+            {t}
+            active={!aside}
+            onAnswer={() => void answerAsked()}
+            onRead={readConversation}
+          />
+        {/key}
+      {/if}
     </div>
   {/if}
 </div>
@@ -1383,6 +1462,8 @@
   }
 
   .talk {
+    /* The stage of Claude's questions lies over all of it. */
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;

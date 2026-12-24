@@ -551,14 +551,19 @@ export class SessionsState {
     }
   }
 
-  /** Answers Claude's questions: per question what the user picked, in their order. */
-  async answerQuestions(requestId: string, picked: string[][]): Promise<void> {
-    if (this.selectedId === null) return;
+  /**
+   * Answers Claude's questions: per question what the user picked, in their order. Says
+   * whether Claude Code took the answer.
+   */
+  async answerQuestions(requestId: string, picked: string[][]): Promise<boolean> {
+    if (this.selectedId === null) return false;
 
     try {
       await this.#bridge.answerQuestions(this.selectedId, requestId, picked);
+      return true;
     } catch (error) {
       this.#reportError(error);
+      return false;
     }
   }
 

@@ -14,4 +14,4 @@
   const answer = $derived<Answer>(answers != null ? { kind: 'given', answers } : { kind: 'open' });
 </script>
 
-<QuestionRequest {questions} {answer} {t} readonly />
+<QuestionRequest {questions} {answer} {t} />

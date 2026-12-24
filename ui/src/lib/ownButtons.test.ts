@@ -40,6 +40,7 @@ const OWN: Record<string, number> = {
   'lib/ProjectOverview.svelte': 1,
   'lib/ProjectSearchDialog.svelte': 1,
   'lib/QuestionRequest.svelte': 1,
+  'lib/QuestionStage.svelte': 1,
   'lib/QueuedMessages.svelte': 1,
   'lib/RailFilter.svelte': 2,
   'lib/Segments.svelte': 1,

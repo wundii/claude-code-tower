@@ -1,278 +1,259 @@
 <script lang="ts">
-  // Questions Claude asks the user (spec 0001, R5 to R8). A question with one answer has
-  // buttons, one with several has checkboxes; each also takes the user's own words. Which
-  // options are picked is display state until the user answers.
-  import Badge from './Badge.svelte';
+  // Claude's questions as they stand in the conversation (spec 0047, FB10 and FB12 to FB16).
+  // The user answers them on the stage; here is what was answered, a small stage of its own:
+  // the slanted sheet with the number of answers, beside it a line for each question.
   import Button from './Button.svelte';
-  import Checkbox from './Checkbox.svelte';
-  import TextField from './TextField.svelte';
   import type { Answer, Question } from './bridge';
   import type { Translate } from './i18n';
+  import QuestionDetails from './QuestionDetails.svelte';
+  import { answerText } from './questionText';
 
   let {
     questions,
     answer,
     t,
-    onAnswer = () => {},
-    readonly = false,
+    query = '',
+    onBack,
   }: {
     questions: Question[];
     answer: Answer;
     t: Translate;
-    onAnswer?: (picked: string[][]) => void;
-    /** Shown only, as in the commands of a session: nothing can be picked or sent. */
-    readonly?: boolean;
+    /** What the search looks for, if this is its current hit: the questions with it open. */
+    query?: string;
+    /** Brings the stage back for open questions. Without it they are only shown. */
+    onBack?: () => void;
   } = $props();
 
-  let picked = $state<string[][]>([]);
-  let own = $state<string[]>([]);
+  /** The question the user opened. */
+  let shown = $state<number | null>(null);
 
-  // What goes to Claude per question: the picked options, then the user's own words.
-  const result = $derived(
-    questions.map((question, index) => {
-      const words = (own[index] ?? '').trim();
-      const labels = picked[index] ?? [];
-      if (words === '') return labels;
-      return question.multiSelect ? [...labels, words] : [words];
-    }),
-  );
-  const complete = $derived(result.every((labels) => labels.length > 0));
+  const answers = $derived(answer.kind === 'given' ? answer.answers : null);
 
-  function pick(index: number, label: string) {
-    picked[index] = [label];
-    own[index] = '';
+  function isFound(question: Question): boolean {
+    const wanted = query.trim().toLowerCase();
+    if (wanted === '') return false;
 
-    // A single question with one answer needs no second click.
-    if (questions.length === 1) onAnswer([[label]]);
-  }
-
-  function toggle(index: number, label: string) {
-    const labels = picked[index] ?? [];
-    picked[index] = labels.includes(label)
-      ? labels.filter((known) => known !== label)
-      : [...labels, label];
+    return [
+      question.question,
+      ...question.options.flatMap((option) => [option.label, option.description]),
+    ].some((text) => text.toLowerCase().includes(wanted));
   }
 </script>
 
-<form
-  class="questions {readonly && answer.kind === 'open' ? 'shown' : answer.kind}"
-  onsubmit={(event) => {
-    event.preventDefault();
-    if (complete) onAnswer(result);
-  }}
->
-  {#each questions as question, index (index)}
-    <fieldset disabled={readonly || answer.kind !== 'open'}>
-      <legend>
-        {#if question.header !== ''}<Badge class="header">{question.header}</Badge>{/if}
-        <span class="text">{question.question}</span>
-      </legend>
-
-      {#if answer.kind === 'given'}
-        <p class="given">
-          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-            <path d="M2 6.5l2.8 2.8L10 3.5" stroke="currentColor" stroke-width="1.8" />
-          </svg>
-          <span>{answer.answers[index]}</span>
-        </p>
-      {:else if answer.kind === 'dropped'}
-        <p class="dropped">{t('console.request.dropped')}</p>
-      {:else}
-        <div class="options">
-          {#each question.options as option (option.label)}
-            {#if question.multiSelect}
-              <label class="option">
-                <Checkbox
-                  checked={(picked[index] ?? []).includes(option.label)}
-                  onChange={() => toggle(index, option.label)}
-                />
-                <span class="label">{option.label}</span>
-                <span class="description">{option.description}</span>
-              </label>
-            {:else}
-              <button
-                class="option"
-                class:picked={(picked[index] ?? []).includes(option.label) &&
-                  (own[index] ?? '').trim() === ''}
-                type="button"
-                aria-pressed={(picked[index] ?? []).includes(option.label)}
-                onclick={() => pick(index, option.label)}
-              >
-                <span class="label">{option.label}</span>
-                <span class="description">{option.description}</span>
-              </button>
-            {/if}
-          {/each}
-        </div>
-        {#if !readonly}
-          <TextField
-            size="lg"
-            placeholder={t('console.question.other')}
-            aria-label={`${question.question} ${t('console.question.other')}`}
-            value={own[index] ?? ''}
-            oninput={(event) => (own[index] = event.currentTarget.value)}
-          />
-        {/if}
+<div class="questions">
+  {#if answer.kind === 'open' && onBack}
+    <div class="waiting">
+      <span class="lamp" aria-hidden="true"></span>
+      <span>{t('console.question.waiting')}</span>
+      <Button class="back" variant="urgent" onclick={onBack}>{t('console.question.back')}</Button>
+    </div>
+    {#each questions as question, index (index)}
+      {#if isFound(question)}
+        <div class="plain"><QuestionDetails {question} {t} /></div>
       {/if}
-    </fieldset>
-  {/each}
-
-  {#if answer.kind === 'open' && !readonly}
-    <Button class="submit" variant="primary" size="lg" type="submit" disabled={!complete}>
-      {t('console.question.submit')}
-    </Button>
+    {/each}
+  {:else if answer.kind === 'open'}
+    {#each questions as question, index (index)}
+      <div class="plain"><QuestionDetails {question} {t} /></div>
+    {/each}
+  {:else}
+    <div class="small-stage" class:dropped={answers === null}>
+      <div class="sheet">
+        <span class="count">{questions.length}</span>
+        {questions.length === 1 ? t('console.question.answer') : t('console.question.answers')}
+      </div>
+      <div class="rows">
+        {#each questions as question, index (index)}
+          {@const open = shown === index || isFound(question)}
+          <div class="row">
+            <button
+              type="button"
+              aria-expanded={open}
+              onclick={() => (shown = shown === index ? null : index)}
+            >
+              <span class="topic">{question.header}</span>
+              <span class="answer">
+                {answers === null
+                  ? t('console.request.dropped')
+                  : answerText(question, answers[index] ?? '')}
+              </span>
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="none">
+                <path d="M3 5l4 4 4-4" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </button>
+            {#if open}
+              <div class="more"><QuestionDetails {question} answer={answers?.[index]} {t} /></div>
+            {/if}
+          </div>
+        {/each}
+      </div>
+    </div>
   {/if}
-</form>
+</div>
 
 <style>
   .questions {
     display: flex;
+    flex: none;
     flex-direction: column;
-    gap: var(--space-16);
+    gap: var(--space-12);
+    width: 100%;
     max-width: var(--conversation-width);
-    padding: var(--space-10) var(--space-16);
+    container-type: inline-size;
+  }
+
+  /* Open, but the user reads the conversation. */
+  .waiting {
+    display: flex;
+    gap: var(--space-12);
+    align-items: center;
+    padding: var(--space-10) var(--space-12) var(--space-10) var(--space-16);
+    color: var(--color-text-strong);
+    background: var(--color-surface-raised);
+    border-left: 3px solid var(--color-brand-primary);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  }
+
+  .waiting :global(.back) {
+    margin-left: auto;
+  }
+
+  .lamp {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: var(--color-brand-primary);
+    border-radius: var(--radius-full);
+    box-shadow: var(--glow-sm) var(--color-brand-primary);
+  }
+
+  .plain {
+    padding: var(--space-12) var(--space-16);
     background: var(--color-surface-panel);
-    border: 1px solid var(--color-surface-line);
-    border-radius: var(--radius-md);
-  }
-
-  /* Open questions are as loud as an open permission: Claude waits for them. */
-  .questions.open {
-    gap: var(--space-16);
-    margin-top: var(--space-6);
-    padding: var(--space-20);
-    border: 0;
     border-radius: var(--radius-lg);
-    box-shadow:
-      var(--ring) var(--color-brand-primary),
-      var(--glow-lg) color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
-    animation: arrive var(--motion-medium) var(--ease) both;
   }
 
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: translateY(-6px) scale(0.98);
-    }
+  .small-stage {
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    overflow: hidden;
+    background: var(--color-surface-panel);
+    border-radius: var(--radius-lg);
   }
 
-  /* A question can run to several sentences: it reads as calm text, the frame is what's loud. */
-  .open legend {
+  .sheet {
+    padding: var(--space-12) var(--space-32) var(--space-12) var(--space-16);
     font-size: var(--font-size-lg);
+    font-style: italic;
+    font-weight: var(--font-weight-display);
+    line-height: 20px;
+    color: var(--color-surface-ink);
+    background: linear-gradient(
+      160deg,
+      var(--color-brand-primary),
+      var(--color-brand-primary-end) 70%,
+      var(--color-brand-highlight)
+    );
+    clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 100%, 0 100%);
   }
 
-  fieldset {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  legend {
-    margin-bottom: var(--space-8);
-    padding: 0;
-    color: var(--color-text-normal);
-  }
-
-  .text {
+  .count {
     display: block;
-    max-width: 72ch;
-    line-height: 1.6;
+    font-size: var(--font-size-2xl);
+    line-height: 26px;
   }
 
-  legend :global(.header) {
-    margin-bottom: var(--space-8);
-  }
-
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .option {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-10);
-    padding: var(--space-8) var(--space-12);
-    font: inherit;
-    text-align: left;
-    color: var(--color-text-normal);
-    background: var(--color-surface-ink);
-    border: 1.5px solid
-      color-mix(in srgb, var(--color-brand-secondary) var(--tint-strong), transparent);
-    border-radius: var(--radius-lg);
-    cursor: pointer;
-    transition:
-      border-color var(--motion-fast) var(--ease),
-      box-shadow var(--motion-fast) var(--ease);
-  }
-
-  .option:hover,
-  .option.picked,
-  .option:has(:global(input:checked)) {
-    border-color: var(--color-brand-secondary);
-    box-shadow: var(--glow-lg)
-      color-mix(in srgb, var(--color-brand-secondary) var(--tint-line), transparent);
-  }
-
-  .label {
-    flex: none;
-    font-weight: var(--font-weight-strong);
-    color: var(--color-text-strong);
-  }
-
-  .description {
-    font-size: var(--font-size-md);
+  .dropped .sheet {
     color: var(--color-text-muted);
+    background: var(--color-surface-hover);
   }
 
-  .option > :global(.checkbox) {
+  .rows {
     align-self: center;
+    min-width: 0;
+    padding: var(--space-6) var(--space-16) var(--space-6) var(--space-8);
   }
 
-  .given,
-  .dropped {
-    margin: 0;
-    color: var(--color-text-normal);
+  .row + .row {
+    border-top: 1px solid var(--color-surface-line);
   }
 
-  /* What the user answered stands out from the question: it is what was decided. */
-  p.given {
-    display: flex;
-    gap: var(--space-8);
+  button {
+    display: grid;
+    grid-template-columns: 104px 1fr 12px;
+    gap: var(--space-12);
     align-items: baseline;
-    width: fit-content;
-    max-width: 100%;
-    padding: var(--space-6) var(--space-12) var(--space-6) var(--space-10);
+    width: 100%;
+    padding: var(--space-8) 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .topic {
+    overflow: hidden;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-faint);
+    text-overflow: ellipsis;
+  }
+
+  .answer {
+    min-width: 0;
     font-weight: var(--font-weight-strong);
     color: var(--color-text-strong);
-    background: color-mix(in srgb, var(--color-brand-secondary) var(--tint-soft), transparent);
-    border-left: 3px solid var(--color-brand-secondary);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    overflow-wrap: anywhere;
+    transition: color var(--motion-fast) var(--ease);
   }
 
-  p.given svg {
-    flex: none;
-    color: var(--color-brand-secondary-end);
-    translate: 0 1px;
-  }
-
-  .dropped {
-    font-size: var(--font-size-sm);
+  .dropped .answer {
+    font-weight: var(--font-weight-normal);
     color: var(--color-text-faint);
   }
 
-  .questions :global(.submit) {
-    align-self: flex-start;
+  button:hover .answer {
+    color: var(--color-brand-highlight);
   }
 
-  /* A checkbox takes the focus for its whole option. */
-  .option:has(:global(input:focus-visible)) {
-    outline: 2px solid var(--color-signal-working);
-    outline-offset: 2px;
+  button svg {
+    align-self: center;
+    color: var(--color-text-faint);
+    transition: transform var(--motion-fast) var(--ease);
+  }
+
+  button[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  .more {
+    padding: var(--space-2) 0 var(--space-12) 116px;
+  }
+
+  @container (max-width: 560px) {
+    .small-stage {
+      grid-template-columns: 104px 1fr;
+    }
+
+    .sheet {
+      padding-right: var(--space-24);
+      padding-left: var(--space-12);
+      font-size: var(--font-size-md);
+    }
+
+    button {
+      grid-template-columns: 1fr 12px;
+      gap: 0 var(--space-12);
+    }
+
+    .topic {
+      grid-column: 1 / -1;
+    }
+
+    .more {
+      padding-left: 0;
+    }
   }
 </style>

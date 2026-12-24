@@ -1526,7 +1526,7 @@ seconds?: number | null } |
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
-{ kind: "question"; requestId: string; questions: Question[]; answer: Answer } | 
+{ kind: "question"; requestId: string; questions: Question_Deserialize[]; answer: Answer } | 
 /**  Something Tower has to say about the session itself. */
 { kind: "notice"; notice: Notice_Deserialize };
 
@@ -1576,7 +1576,7 @@ seconds?: number } |
 /**  Claude Code asks whether it may use a tool (spec 0001, R1 to R3). */
 { kind: "permission"; requestId: string; tool: string; summary: string; decision: Decision } | 
 /**  Claude asks the user questions with options to pick from (R5 to R8). */
-{ kind: "question"; requestId: string; questions: Question[]; answer: Answer } | 
+{ kind: "question"; requestId: string; questions: Question_Serialize[]; answer: Answer } | 
 /**  Something Tower has to say about the session itself. */
 { kind: "notice"; notice: Notice_Serialize };
 
@@ -3325,18 +3325,42 @@ export type Pushed_Serialize = {
 };
 
 /**  One question with its options. */
-export type Question = {
+export type Question = Question_Serialize | Question_Deserialize;
+
+export type QuestionOption = QuestionOption_Serialize | QuestionOption_Deserialize;
+
+export type QuestionOption_Deserialize = {
+	label: string,
+	description: string,
+	/**  What Claude shows of the option, e.g. a sketch or some code. Mostly there is none. */
+	preview?: string | null,
+};
+
+export type QuestionOption_Serialize = {
+	label: string,
+	description: string,
+	/**  What Claude shows of the option, e.g. a sketch or some code. Mostly there is none. */
+	preview: string | null,
+};
+
+/**  One question with its options. */
+export type Question_Deserialize = {
 	question: string,
 	/**  A word or two that say what the question is about. */
 	header: string,
-	options: QuestionOption[],
+	options: QuestionOption_Deserialize[],
 	/**  The user may pick several options. Otherwise exactly one. */
 	multiSelect: boolean,
 };
 
-export type QuestionOption = {
-	label: string,
-	description: string,
+/**  One question with its options. */
+export type Question_Serialize = {
+	question: string,
+	/**  A word or two that say what the question is about. */
+	header: string,
+	options: QuestionOption_Serialize[],
+	/**  The user may pick several options. Otherwise exactly one. */
+	multiSelect: boolean,
 };
 
 /**  Where an open session was left, for the board of the start page and the boarding pass. */
@@ -4468,7 +4492,7 @@ export type TextKey = "app.name" |
 /**  Takes `{reason}`. */
 "console.notice.start_failed" | "sessions.state.needs_you" | 
 /**  Takes `{tool}`. */
-"console.permission.title" | "console.permission.allow" | "console.permission.deny" | "console.permission.allowed" | "console.permission.denied" | "console.question.submit" | "console.question.other" | "console.request.dropped" | "console.request.error" | 
+"console.permission.title" | "console.permission.allow" | "console.permission.deny" | "console.permission.allowed" | "console.permission.denied" | "console.question.submit" | "console.question.other" | "console.question.recommended" | "console.question.next" | "console.question.read" | "console.question.waiting" | "console.question.back" | "console.question.hint_one" | "console.question.hint_several" | "console.question.own" | "console.question.answer" | "console.question.answers" | "console.request.dropped" | "console.request.error" | 
 /**  Takes `{title}`. */
 "sessions.close.label" | "sessions.close.confirm" | "sessions.close.yes" | 
 /**  Takes `{count}`. */
@@ -5171,7 +5195,7 @@ export type ToolCall_Deserialize = {
 	 *  The questions, if the call is Claude's tool for asking the user. The UI shows them as
 	 *  in the conversation instead of the fields.
 	 */
-	questions?: Question[] | null,
+	questions?: Question_Deserialize[] | null,
 	/**  The answers the user gave, one per question in their order, once they are known. */
 	answers?: string[] | null,
 };
@@ -5208,7 +5232,7 @@ export type ToolCall_Serialize = {
 	 *  The questions, if the call is Claude's tool for asking the user. The UI shows them as
 	 *  in the conversation instead of the fields.
 	 */
-	questions: Question[] | null,
+	questions: Question_Serialize[] | null,
 	/**  The answers the user gave, one per question in their order, once they are known. */
 	answers: string[] | null,
 };

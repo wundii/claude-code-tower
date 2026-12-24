@@ -187,6 +187,26 @@ pub enum TextKey {
     ConsoleQuestionSubmit,
     #[serde(rename = "console.question.other")]
     ConsoleQuestionOther,
+    #[serde(rename = "console.question.recommended")]
+    ConsoleQuestionRecommended,
+    #[serde(rename = "console.question.next")]
+    ConsoleQuestionNext,
+    #[serde(rename = "console.question.read")]
+    ConsoleQuestionRead,
+    #[serde(rename = "console.question.waiting")]
+    ConsoleQuestionWaiting,
+    #[serde(rename = "console.question.back")]
+    ConsoleQuestionBack,
+    #[serde(rename = "console.question.hint_one")]
+    ConsoleQuestionHintOne,
+    #[serde(rename = "console.question.hint_several")]
+    ConsoleQuestionHintSeveral,
+    #[serde(rename = "console.question.own")]
+    ConsoleQuestionOwn,
+    #[serde(rename = "console.question.answer")]
+    ConsoleQuestionAnswer,
+    #[serde(rename = "console.question.answers")]
+    ConsoleQuestionAnswers,
     #[serde(rename = "console.request.dropped")]
     ConsoleRequestDropped,
     #[serde(rename = "console.request.error")]
@@ -2769,7 +2789,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1234] = [
+    pub const ALL: [TextKey; 1244] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2850,6 +2870,16 @@ impl TextKey {
         TextKey::ConsolePermissionDenied,
         TextKey::ConsoleQuestionSubmit,
         TextKey::ConsoleQuestionOther,
+        TextKey::ConsoleQuestionRecommended,
+        TextKey::ConsoleQuestionNext,
+        TextKey::ConsoleQuestionRead,
+        TextKey::ConsoleQuestionWaiting,
+        TextKey::ConsoleQuestionBack,
+        TextKey::ConsoleQuestionHintOne,
+        TextKey::ConsoleQuestionHintSeveral,
+        TextKey::ConsoleQuestionOwn,
+        TextKey::ConsoleQuestionAnswer,
+        TextKey::ConsoleQuestionAnswers,
         TextKey::ConsoleRequestDropped,
         TextKey::ConsoleRequestError,
         TextKey::SessionsCloseLabel,
@@ -4092,6 +4122,16 @@ impl TextKey {
             TextKey::ConsolePermissionDenied => "console.permission.denied",
             TextKey::ConsoleQuestionSubmit => "console.question.submit",
             TextKey::ConsoleQuestionOther => "console.question.other",
+            TextKey::ConsoleQuestionRecommended => "console.question.recommended",
+            TextKey::ConsoleQuestionNext => "console.question.next",
+            TextKey::ConsoleQuestionRead => "console.question.read",
+            TextKey::ConsoleQuestionWaiting => "console.question.waiting",
+            TextKey::ConsoleQuestionBack => "console.question.back",
+            TextKey::ConsoleQuestionHintOne => "console.question.hint_one",
+            TextKey::ConsoleQuestionHintSeveral => "console.question.hint_several",
+            TextKey::ConsoleQuestionOwn => "console.question.own",
+            TextKey::ConsoleQuestionAnswer => "console.question.answer",
+            TextKey::ConsoleQuestionAnswers => "console.question.answers",
             TextKey::ConsoleRequestDropped => "console.request.dropped",
             TextKey::ConsoleRequestError => "console.request.error",
             TextKey::SessionsCloseLabel => "sessions.close.label",

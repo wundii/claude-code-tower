@@ -327,6 +327,16 @@ denied = "abgelehnt"
 [console.question]
 submit = "Antworten"
 other = "Eigene Antwort …"
+recommended = "Empfohlen"
+next = "Weiter"
+read = "Unterhaltung lesen"
+waiting = "Claude wartet auf deine Antwort"
+back = "Zur Frage"
+hint_one = "Pfeile und Enter, oder die Zahl"
+hint_several = "Mehrere möglich, Leertaste oder Zahl wählt"
+own = "Eigene Antwort"
+answer = "Antwort"
+answers = "Antworten"
 
 [console.request]
 dropped = "nicht mehr offen"

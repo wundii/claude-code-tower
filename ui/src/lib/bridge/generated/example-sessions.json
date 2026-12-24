@@ -300,11 +300,13 @@
             "options": [
               {
                 "label": "ESLint",
-                "description": "Der Standard, mit den meisten Regeln und Plugins."
+                "description": "Der Standard, mit den meisten Regeln und Plugins.",
+                "preview": null
               },
               {
                 "label": "Biome",
-                "description": "Schneller, aber mit weniger Regeln."
+                "description": "Schneller, aber mit weniger Regeln.",
+                "preview": null
               }
             ],
             "multiSelect": false
@@ -315,15 +317,18 @@
             "options": [
               {
                 "label": "Beim Commit",
-                "description": "Als Hook vor jedem Commit."
+                "description": "Als Hook vor jedem Commit.",
+                "preview": null
               },
               {
                 "label": "In der CI",
-                "description": "Als Schritt der Pipeline."
+                "description": "Als Schritt der Pipeline.",
+                "preview": null
               },
               {
                 "label": "Im Editor",
-                "description": "Über die Einstellungen des Projekts."
+                "description": "Über die Einstellungen des Projekts.",
+                "preview": null
               }
             ],
             "multiSelect": true

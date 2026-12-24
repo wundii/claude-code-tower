@@ -149,6 +149,8 @@ pub struct Question {
 pub struct QuestionOption {
     pub label: String,
     pub description: String,
+    /// What Claude shows of the option, e.g. a sketch or some code. Mostly there is none.
+    pub preview: Option<String>,
 }
 
 /// What became of a set of questions.
@@ -914,6 +916,10 @@ pub(crate) fn questions(tool: &str, input: &Value) -> Option<Vec<Question>> {
                             .as_str()
                             .unwrap_or_default()
                             .to_string(),
+                        preview: option["preview"]
+                            .as_str()
+                            .filter(|preview| !preview.trim().is_empty())
+                            .map(str::to_string),
                     })
                 })
                 .collect::<Option<Vec<_>>>()?;
@@ -1773,7 +1779,7 @@ mod tests {
                 {"question": "Which one?", "header": "Choice", "multiSelect": false,
                  "options": [{"label": "A", "description": "the first"}, {"label": "B", "description": "the second"}]},
                 {"question": "Which ones?", "header": "Many", "multiSelect": true,
-                 "options": [{"label": "X", "description": ""}, {"label": "Y"}]},
+                 "options": [{"label": "X", "description": "", "preview": "x = 1"}, {"label": "Y", "preview": " "}]},
             ]}),
         )
     }
@@ -1840,11 +1846,25 @@ mod tests {
             questions[0].options[1],
             QuestionOption {
                 label: "B".to_string(),
-                description: "the second".to_string()
+                description: "the second".to_string(),
+                preview: None,
             }
         );
         assert!(questions[1].multi_select);
         assert_eq!(questions[1].options[1].description, "");
+    }
+
+    #[test]
+    fn an_option_brings_its_preview_unless_that_is_empty() {
+        let mut conversation = Conversation::default();
+
+        conversation.apply(&ask("r1"));
+
+        let Entry::Question { questions, .. } = &conversation.entries()[0] else {
+            panic!()
+        };
+        assert_eq!(questions[1].options[0].preview.as_deref(), Some("x = 1"));
+        assert_eq!(questions[1].options[1].preview, None);
     }
 
     #[test]

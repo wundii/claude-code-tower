@@ -326,6 +326,16 @@ denied = "denied"
 [console.question]
 submit = "Answer"
 other = "Your own answer …"
+recommended = "Recommended"
+next = "Next"
+read = "Read the conversation"
+waiting = "Claude is waiting for your answer"
+back = "To the question"
+hint_one = "Arrows and Enter, or the number"
+hint_several = "Several possible, Space or number picks"
+own = "Your own answer"
+answer = "Answer"
+answers = "Answers"
 
 [console.request]
 dropped = "no longer open"

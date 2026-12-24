@@ -12,8 +12,8 @@ const QUESTION: Entry = {
       header: 'Linter',
       multiSelect: false,
       options: [
-        { label: 'ESLint', description: 'Der Standard.' },
-        { label: 'Biome', description: 'Schneller.' },
+        { label: 'ESLint', description: 'Der Standard.', preview: null },
+        { label: 'Biome', description: 'Schneller.', preview: null },
       ],
     },
   ],

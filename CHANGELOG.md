@@ -25,6 +25,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Startseite zeigt eine Abflugtafel mit den Sessions aller Projekte, die letzte zuerst: wann du dort zuletzt warst, was offen ist und wie sie steht; ein Klick öffnet die Session, darunter stehen die Meldungen
 - feat: Eine neue Session zeigt eine Bordkarte mit Branch, Projekt, Modell und Account; mit der ersten Nachricht reißt der Abschnitt ab
 - feat: Die Übersicht eines Projekts ist eine Abflugtafel: oben steht, was dich braucht, Sessions wie Merge Requests, mit dem Knopf, der es erledigt; darüber stehen Pull, Push, Stashes und Merge Requests, und viele ruhende Sessions sind eingeklappt
+- feat: Fragen von Claude füllen die Unterhaltung, eine nach der anderen: links die Frage auf einer Farbfläche, rechts die Antworten mit ganzem Text, auch mit Pfeilen, Zahlen und Enter zu bedienen; „Unterhaltung lesen“ führt zurück und behält, was gewählt ist, und eine Vorschau zu einer Antwort klappt unter ihr auf
+- feat: Beantwortete Fragen stehen als kleiner Block mit einer Zeile je Antwort in der Unterhaltung; ein Klick zeigt die ganze Frage und was sonst zur Wahl stand
 
 ## [0.19.0] - 2026-12-22
 

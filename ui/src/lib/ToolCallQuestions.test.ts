@@ -22,8 +22,8 @@ const asked: ToolCall = {
       header: 'Farbe',
       multiSelect: false,
       options: [
-        { label: 'Blau', description: 'kühl' },
-        { label: 'Rot', description: 'warm' },
+        { label: 'Blau', description: 'kühl', preview: null },
+        { label: 'Rot', description: 'warm', preview: null },
       ],
     },
   ],
@@ -46,8 +46,7 @@ describe('the questions of a tool call', () => {
       },
     });
 
-    expect(screen.getByText('Welche Farbe?')).toBeTruthy();
-    expect(screen.getByText('Blau').closest('.given')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Farbe\s+Blau/ })).toBeTruthy();
     expect(screen.queryByText('questions')).toBeNull();
     expect(screen.queryByText(t('console.tool.output'))).toBeNull();
   });
@@ -56,7 +55,9 @@ describe('the questions of a tool call', () => {
     const t = await translate();
     render(ToolCallFlow, { props: { call: asked, outcome: 'running', locale: 'de', t } });
 
-    expect(screen.getByRole('button', { name: /Rot/ }).closest('fieldset')?.disabled).toBe(true);
+    expect(screen.getByText('Welche Farbe?')).toBeTruthy();
+    expect(screen.getByText('Rot')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Rot/ })).toBeNull();
     expect(screen.queryByRole('button', { name: t('console.question.submit') })).toBeNull();
     expect(screen.queryByPlaceholderText(t('console.question.other'))).toBeNull();
   });

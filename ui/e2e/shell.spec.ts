@@ -171,10 +171,38 @@ test('Claude asks questions, one with buttons and one with checkboxes', async ({
     .first()
     .click();
   await page.getByRole('button', { name: /ESLint/ }).click();
-  await page.getByLabel(/In der CI/).check();
+  await page.getByRole('checkbox', { name: /In der CI/ }).click();
 
   await expect(page.getByRole('button', { name: 'Antworten' })).toBeEnabled();
   await expect(page).toHaveScreenshot('console-question.png');
+});
+
+test('Claude’s questions in a small window: the question stands above the answers', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 520 });
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /Richte das Linting ein/ })
+    .first()
+    .click();
+
+  await expect(page.getByRole('heading', { name: 'Welcher Linter soll es sein?' })).toBeVisible();
+  await expect(page).toHaveScreenshot('console-question-small.png');
+});
+
+test('open questions while the user reads the conversation', async ({ page }) => {
+  await page.goto('/');
+
+  await page
+    .getByRole('button', { name: /Richte das Linting ein/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: 'Unterhaltung lesen' }).click();
+
+  await expect(page.getByRole('button', { name: 'Zur Frage' })).toBeVisible();
+  await expect(page).toHaveScreenshot('console-question-away.png');
 });
 
 test('the answers to Claude’s questions stand out in the conversation', async ({ page }) => {
@@ -185,10 +213,11 @@ test('the answers to Claude’s questions stand out in the conversation', async 
     .first()
     .click();
   await page.getByRole('button', { name: /ESLint/ }).click();
-  await page.getByLabel(/In der CI/).check();
+  await page.getByRole('checkbox', { name: /In der CI/ }).click();
   await page.getByRole('button', { name: 'Antworten' }).click();
 
   await expect(page.getByRole('button', { name: 'Antworten' })).toHaveCount(0);
+  await page.getByRole('button', { name: /Ausführung/ }).click();
   await page.mouse.move(700, 500);
   await expect(page).toHaveScreenshot('console-question-answered.png');
 });

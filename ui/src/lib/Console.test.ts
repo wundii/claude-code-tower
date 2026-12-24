@@ -201,11 +201,40 @@ describe('Console', () => {
     const { t } = await show('beispiel-5');
 
     await fireEvent.click(screen.getByRole('button', { name: /ESLint/ }));
-    await fireEvent.click(screen.getByLabelText(/In der CI/));
+    await fireEvent.click(await screen.findByRole('checkbox', { name: /In der CI/ }));
     await fireEvent.click(screen.getByRole('button', { name: t('console.question.submit') }));
 
-    expect(await screen.findByText('In der CI')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Ausführung\s+In der CI/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: t('console.question.submit') })).toBeNull();
+  });
+
+  it('keeps what was picked while the user reads the conversation or another session', async () => {
+    const { sessions, t } = await show('beispiel-5');
+    await fireEvent.click(screen.getByRole('button', { name: /ESLint/ }));
+    await screen.findByRole('checkbox', { name: /In der CI/ });
+
+    await fireEvent.click(screen.getByRole('button', { name: t('console.question.read') }));
+    expect(screen.queryByRole('checkbox', { name: /In der CI/ })).toBeNull();
+    await sessions.select('beispiel-1');
+    await sessions.select('beispiel-5');
+    await fireEvent.click(await screen.findByRole('button', { name: t('console.question.back') }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Linter' }));
+
+    const picked = screen.getByRole('button', { name: /ESLint/ });
+    expect(picked.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('brings the questions back if the answer does not reach Claude Code', async () => {
+    const { sessions, t } = await show('beispiel-5');
+    const answer = vi.spyOn(sessions, 'answerQuestions').mockResolvedValue(false);
+    await fireEvent.click(screen.getByRole('button', { name: /ESLint/ }));
+    await fireEvent.click(await screen.findByRole('checkbox', { name: /In der CI/ }));
+
+    await fireEvent.click(screen.getByRole('button', { name: t('console.question.submit') }));
+
+    expect(answer).toHaveBeenCalledWith('q1', [['ESLint'], ['In der CI']]);
+    const again = await screen.findByRole('checkbox', { name: /In der CI/ });
+    expect(again.getAttribute('aria-checked')).toBe('true');
   });
 
   it('sends the message on Enter and empties the field', async () => {
