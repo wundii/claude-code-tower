@@ -220,7 +220,7 @@ pre {
   white-space: nowrap;
 }
 
-/* Tower's line of colours at the left edge of a dialog or a question (spec 0030, SR2). */
+/* Tower's line of colours at the left edge of a dialog (spec 0030, SR2). */
 .dialog-line::before {
   content: '';
   position: absolute;

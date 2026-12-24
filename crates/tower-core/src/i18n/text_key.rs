@@ -225,6 +225,8 @@ pub enum TextKey {
     AppQuitYes,
     #[serde(rename = "dialog.cancel")]
     DialogCancel,
+    #[serde(rename = "dialog.sure")]
+    DialogSure,
     #[serde(rename = "console.empty.title")]
     ConsoleEmptyTitle,
     /// Takes `{name}`.
@@ -2789,7 +2791,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1244] = [
+    pub const ALL: [TextKey; 1245] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -2888,6 +2890,7 @@ impl TextKey {
         TextKey::AppQuitConfirm,
         TextKey::AppQuitYes,
         TextKey::DialogCancel,
+        TextKey::DialogSure,
         TextKey::ConsoleEmptyTitle,
         TextKey::ProjectsMenu,
         TextKey::ConsoleCodeCopy,
@@ -4140,6 +4143,7 @@ impl TextKey {
             TextKey::AppQuitConfirm => "app.quit.confirm",
             TextKey::AppQuitYes => "app.quit.yes",
             TextKey::DialogCancel => "dialog.cancel",
+            TextKey::DialogSure => "dialog.sure",
             TextKey::ConsoleEmptyTitle => "console.empty.title",
             TextKey::ProjectsMenu => "projects.menu",
             TextKey::ConsoleCodeCopy => "console.code.copy",

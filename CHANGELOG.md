@@ -27,6 +27,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Die Übersicht eines Projekts ist eine Abflugtafel: oben steht, was dich braucht, Sessions wie Merge Requests, mit dem Knopf, der es erledigt; darüber stehen Pull, Push, Stashes und Merge Requests, und viele ruhende Sessions sind eingeklappt
 - feat: Fragen von Claude füllen die Unterhaltung, eine nach der anderen: links die Frage auf einer Farbfläche, rechts die Antworten mit ganzem Text, auch mit Pfeilen, Zahlen und Enter zu bedienen; „Unterhaltung lesen“ führt zurück und behält, was gewählt ist, und eine Vorschau zu einer Antwort klappt unter ihr auf
 - feat: Beantwortete Fragen stehen als kleiner Block mit einer Zeile je Antwort in der Unterhaltung; ein Klick zeigt die ganze Frage und was sonst zur Wahl stand
+- feat: Kurze Rückfragen und die Frage nach dem Namen nach /clear sehen aus wie die Fragen von Claude: links eine Farbfläche mit einem Stichwort, rechts die Frage
+- fix: Unter „Dateien“ hält der Inhalt einer Datei Abstand zum Hinweis darüber, wie der Diff
 
 ## [0.19.0] - 2026-12-22
 

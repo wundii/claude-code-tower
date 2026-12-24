@@ -354,6 +354,7 @@ yes = "Beenden"
 [dialog]
 close = "Schließen"
 cancel = "Abbrechen"
+sure = "Sicher?"
 whole = "Ganzes Fenster"
 resize = "Breite des Dialogs ändern, mit den Pfeiltasten oder durch Ziehen. Doppelklick stellt sie zurück"
 split = "Aufteilung ändern, mit den Pfeiltasten oder durch Ziehen. Doppelklick stellt sie zurück"
@@ -1479,7 +1480,7 @@ placeholder = "Name (optional, sonst vergibt Claude einen)"
 open = "!{number} in Tower öffnen"
 
 [sessions.cleared]
-title = "Neue Unterhaltung nach /clear: Wie soll die Session heißen?"
+title = "Wie soll die neue Unterhaltung heißen?"
 keep = "Übernehmen"
 skip = "Später"
 

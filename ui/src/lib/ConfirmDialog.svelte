@@ -5,12 +5,15 @@
   import QuestionDialog from './QuestionDialog.svelte';
 
   let {
+    topic,
     text,
     confirmLabel,
     cancelLabel,
     onConfirm,
     onCancel,
   }: {
+    /** The word on the sheet of colour. */
+    topic: string;
     text: string;
     confirmLabel: string;
     cancelLabel: string;
@@ -24,7 +27,7 @@
   $effect(() => cancelButton?.focus());
 </script>
 
-<QuestionDialog {text} role="alertdialog" onClose={onCancel}>
+<QuestionDialog {topic} {text} role="alertdialog" onClose={onCancel}>
   {#snippet answers()}
     <Button variant="quiet" size="lg" bind:element={cancelButton} onclick={onCancel}>
       {cancelLabel}

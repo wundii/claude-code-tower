@@ -1295,6 +1295,7 @@
 {/if}
 {#if favorites.asking !== null}
   <ConfirmDialog
+    topic={t('dialog.sure')}
     text={t('favorites.confirm')}
     confirmLabel={t('favorites.remove')}
     cancelLabel={t('dialog.cancel')}
@@ -1318,6 +1319,7 @@
 {/if}
 {#if sessions.closingId !== null}
   <ConfirmDialog
+    topic={t('dialog.sure')}
     text={t('sessions.close.confirm')}
     confirmLabel={t('sessions.close.yes')}
     cancelLabel={t('dialog.cancel')}
@@ -1327,6 +1329,7 @@
 {/if}
 {#if sessions.quitRequest !== null}
   <ConfirmDialog
+    topic={t('dialog.sure')}
     text={t('app.quit.confirm', { count: `${sessions.quitRequest}` })}
     confirmLabel={t('app.quit.yes')}
     cancelLabel={t('dialog.cancel')}
@@ -1337,6 +1340,7 @@
 {#if gitRemote.asking !== null}
   {@const checkout = gitRemote.asking.kind === 'checkout'}
   <ConfirmDialog
+    topic={t('dialog.sure')}
     text={t(checkout ? 'git_log.remote.checkout_at_work' : 'git_log.remote.pull_at_work')}
     confirmLabel={t(checkout ? 'git_log.remote.checkout' : 'git_log.remote.pull_yes')}
     cancelLabel={t('dialog.cancel')}

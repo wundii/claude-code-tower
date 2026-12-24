@@ -7,7 +7,14 @@ function show() {
   const onCancel = vi.fn();
 
   render(ConfirmDialog, {
-    props: { text: 'Wirklich?', confirmLabel: 'Ja', cancelLabel: 'Nein', onConfirm, onCancel },
+    props: {
+      topic: 'Sicher?',
+      text: 'Wirklich?',
+      confirmLabel: 'Ja',
+      cancelLabel: 'Nein',
+      onConfirm,
+      onCancel,
+    },
   });
 
   return { onConfirm, onCancel };
@@ -17,7 +24,9 @@ describe('ConfirmDialog', () => {
   it('asks its question', () => {
     show();
 
-    expect(screen.getByRole('alertdialog').textContent).toContain('Wirklich?');
+    const dialog = screen.getByRole('alertdialog', { name: 'Wirklich?' });
+    expect(dialog.textContent).toContain('Sicher?');
+    expect(dialog.textContent).toContain('Wirklich?');
   });
 
   it('reports that the user confirms', async () => {

@@ -611,6 +611,7 @@
 
 {#if files.asking !== null}
   <ConfirmDialog
+    topic={t('dialog.sure')}
     text={t('files.discard.confirm', { path: files.asking.shownPath })}
     confirmLabel={t('files.discard.yes')}
     cancelLabel={t('dialog.cancel')}
@@ -819,10 +820,10 @@
     border: 1px solid var(--color-surface-line);
   }
 
-  /* The change below a notice or a hint keeps the same distance to it as the notice to the
-     bar above. */
-  .notice + .view-scroll,
-  .hint + .view-scroll {
+  /* What comes below a notice or a hint (the change, the content or its search bar) keeps the
+     same distance to it as the notice to the bar above. */
+  .notice + :global(*),
+  .hint + :global(*) {
     margin-top: var(--space-10);
   }
 </style>

@@ -28,10 +28,11 @@
   }
 </script>
 
-<QuestionDialog text={t('sessions.cleared.title')} onClose={onSkip}>
+<QuestionDialog topic="/clear" text={t('sessions.cleared.title')} onClose={onSkip}>
   <TextField
     class="name"
     size="lg"
+    bare
     bind:element={field}
     bind:value={name}
     aria-label={t('sessions.rename.field')}

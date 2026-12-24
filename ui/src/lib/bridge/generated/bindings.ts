@@ -4496,7 +4496,7 @@ export type TextKey = "app.name" |
 /**  Takes `{title}`. */
 "sessions.close.label" | "sessions.close.confirm" | "sessions.close.yes" | 
 /**  Takes `{count}`. */
-"app.quit.confirm" | "app.quit.yes" | "dialog.cancel" | "console.empty.title" | 
+"app.quit.confirm" | "app.quit.yes" | "dialog.cancel" | "dialog.sure" | "console.empty.title" | 
 /**  Takes `{name}`. */
 "projects.menu" | "console.code.copy" | 
 /**  The button in the margin of an answer that copies it as Markdown. */

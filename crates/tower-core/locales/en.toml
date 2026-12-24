@@ -353,6 +353,7 @@ yes = "Quit"
 [dialog]
 close = "Close"
 cancel = "Cancel"
+sure = "Sure?"
 whole = "Whole window"
 resize = "Change the width of the dialog, with the arrow keys or by dragging. Double-click resets it"
 split = "Change how the room is shared, with the arrow keys or by dragging. Double-click resets it"
@@ -1478,7 +1479,7 @@ placeholder = "Name (optional, otherwise Claude gives one)"
 open = "Open !{number} in Tower"
 
 [sessions.cleared]
-title = "New conversation after /clear: what should the session be called?"
+title = "What should the new conversation be called?"
 keep = "Keep"
 skip = "Later"
 

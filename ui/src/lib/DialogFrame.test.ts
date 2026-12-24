@@ -65,6 +65,7 @@ describe('DialogFrame', () => {
     const { onClose } = show();
     const question = render(ConfirmDialog, {
       props: {
+        topic: 'Sicher?',
         text: 'Wirklich?',
         confirmLabel: 'Ja',
         cancelLabel: 'Nein',
