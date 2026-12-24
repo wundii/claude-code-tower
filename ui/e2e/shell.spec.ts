@@ -1069,6 +1069,53 @@ test('a Mermaid diagram in an answer is drawn, and its code is a click away', as
   await expect(large).toBeHidden();
 });
 
+test('a drawing in an answer is shown, opens large and can lie on light ground', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-write']);
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Zeichne den Grundriss');
+  await field.press('Enter');
+
+  const answer = page.locator('.entry.assistant').last();
+  const drawing = answer.getByRole('img', { name: 'Grundriss Dachboden' });
+  await expect(drawing.locator('img')).toHaveJSProperty('complete', true);
+  await expect(drawing.locator('img')).toHaveJSProperty('naturalWidth', 760);
+  await expect(page).toHaveScreenshot('answer-drawing.png');
+
+  await answer.getByRole('button', { name: 'Bild kopieren' }).click();
+  await expect(answer.getByRole('button', { name: 'Bild kopiert' })).toBeVisible();
+
+  await answer.getByRole('button', { name: 'Zeichnung groß ansehen' }).click();
+  const large = page.getByRole('dialog', { name: 'Zeichnung' });
+  await large.getByRole('button', { name: 'Heller Grund' }).click();
+  await expect(page).toHaveScreenshot('drawing-viewer.png');
+});
+
+test('a hostile drawing runs nothing, loads nothing and leaves the window alone', async ({
+  page,
+}) => {
+  const asked: string[] = [];
+  page.on('request', (request) => asked.push(request.url()));
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Zeichne etwas Böses');
+  await field.press('Enter');
+  const drawing = page.getByRole('img', { name: 'Böse Zeichnung' });
+  await expect(drawing.locator('img')).toHaveJSProperty('naturalWidth', 400);
+  const address = page.url();
+
+  await drawing.click();
+
+  await expect(page.getByRole('dialog', { name: 'Zeichnung' })).toBeVisible();
+  expect(page.url()).toBe(address);
+  expect(await page.evaluate(() => 'drawingRan' in window)).toBe(false);
+  expect(asked.filter((url) => url.includes('drawing.invalid'))).toEqual([]);
+});
+
 test('a long favorite scrolls inside the dialog, also in a low window', async ({ page }) => {
   await page.setViewportSize({ width: 1180, height: 520 });
   await page.goto('/');

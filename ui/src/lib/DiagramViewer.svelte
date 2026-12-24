@@ -5,16 +5,25 @@
   import Button from './Button.svelte';
   import { untrack } from 'svelte';
   import type { DiagramActions } from './diagramActions.svelte';
+  import DiagramButtons from './DiagramButtons.svelte';
+  import DiagramPicture from './DiagramPicture.svelte';
   import DialogFrame from './DialogFrame.svelte';
   import type { Translate } from './i18n';
   import type { Diagram } from './mermaid';
 
   let {
     diagram,
+    title,
     actions,
     t,
     onClose,
-  }: { diagram: Diagram; actions: DiagramActions; t: Translate; onClose: () => void } = $props();
+  }: {
+    diagram: Diagram;
+    title: string;
+    actions: DiagramActions;
+    t: Translate;
+    onClose: () => void;
+  } = $props();
 
   const LEAST = 0.1;
   const MOST = 8;
@@ -91,7 +100,7 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<DialogFrame name="diagram" step="xl" title={t('console.code.diagram')} {t} {onClose}>
+<DialogFrame name="diagram" step="xl" {title} {t} {onClose}>
   {#snippet head()}
     <div class="tools">
       <div class="zoom" role="group" aria-label={t('diagram.zoom')}>
@@ -131,56 +140,15 @@
         </svg>
       </Button>
       <span class="divider" aria-hidden="true"></span>
-      <Button
-        variant="quiet"
-        icon
-        tone={actions.copied ? 'success' : undefined}
-        label={actions.copied ? t('diagram.copied') : t('diagram.copy')}
-        onclick={() => void actions.copy()}
-      >
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
-          {#if actions.copied}
-            <path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" />
-          {:else}
-            <rect x="2" y="2.5" width="10" height="9" rx="1.5" stroke="currentColor" />
-            <path d="M2.5 10l3-3 2.5 2.5 1.5-1.5 2 2" stroke="currentColor" />
-            <circle cx="9.3" cy="5.3" r="0.9" fill="currentColor" />
-          {/if}
-        </svg>
-      </Button>
-      <Button
-        variant="quiet"
-        icon
-        tone={actions.sourceCopied ? 'success' : undefined}
-        label={actions.sourceCopied ? t('diagram.source_copied') : t('diagram.copy_source')}
-        onclick={() => void actions.copySource()}
-      >
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
-          {#if actions.sourceCopied}
-            <path d="M2.5 7.5l3 3 6-7" stroke="currentColor" stroke-width="1.6" />
-          {:else}
-            <path
-              d="M4.5 4L1.5 7l3 3M9.5 4l3 3-3 3M8 2.5l-2 9"
-              stroke="currentColor"
-              stroke-width="1.3"
-            />
-          {/if}
-        </svg>
-      </Button>
-      {#if actions.canSave}
-        <Button variant="quiet" icon label={t('diagram.save')} onclick={() => void actions.save()}>
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path d="M7 2v7M4 6l3 3 3-3M2.5 11.5h9" stroke="currentColor" stroke-width="1.5" />
-          </svg>
-        </Button>
-      {/if}
+      <DiagramButtons {actions} {t} />
     </div>
   {/snippet}
 
   <div
     class="stage"
     role="img"
-    aria-label={t('console.code.diagram')}
+    aria-label={title}
+    style:--ground="var({actions.ground})"
     bind:this={stage}
     onpointerdown={onPointerDown}
     onpointermove={onPointerMove}
@@ -193,9 +161,7 @@
       style:height="{diagram.height * zoom}px"
       style:transform="translate({x}px, {y}px)"
     >
-      <!-- The SVG comes from Mermaid with `stricter`: no script, no links to other sites. -->
-      <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-      {@html diagram.svg}
+      <DiagramPicture {diagram} />
     </div>
   </div>
 
@@ -262,7 +228,7 @@
     min-height: 0;
     overflow: hidden;
     cursor: grab;
-    background: var(--color-surface-panel);
+    background: var(--ground);
     touch-action: none;
   }
 
@@ -277,7 +243,8 @@
     transform-origin: 0 0;
   }
 
-  .paper :global(svg) {
+  .paper :global(svg),
+  .paper :global(img) {
     display: block;
     width: 100%;
     height: 100%;

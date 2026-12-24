@@ -8,6 +8,7 @@
   import MarkdownInline from './MarkdownInline.svelte';
   import MermaidDiagram from './MermaidDiagram.svelte';
   import type { Block } from './markdown';
+  import SvgDrawing from './SvgDrawing.svelte';
 
   let {
     blocks,
@@ -41,6 +42,8 @@
       </CodeBlock>
     {:else if block.language.toLowerCase() === 'mermaid' && block.code.trim() !== '' && !writing}
       <MermaidDiagram code={block.code} {t} />
+    {:else if block.language.toLowerCase() === 'svg' && block.code.trim() !== '' && !writing}
+      <SvgDrawing code={block.code} {t} />
     {:else if ['diff', 'patch'].includes(block.language.toLowerCase()) && block.code !== ''}
       <CodeBlock code={block.code} language={block.language} flush {t}>
         <DiffBlock diff={block.code} {t} />

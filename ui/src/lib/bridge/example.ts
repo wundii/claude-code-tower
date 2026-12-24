@@ -390,6 +390,38 @@ const EXAMPLE_DIAGRAM_ANSWER = [
   '```',
 ].join('\n');
 
+/** A message Claude answers with a drawing in the example, and one with a hostile drawing. */
+export const EXAMPLE_DRAWING_REQUEST = 'Zeichne den Grundriss';
+const EXAMPLE_DRAWING_ANSWER = [
+  'So teilt die Wand den Dachboden:',
+  '```svg',
+  '<svg viewBox="0 0 760 520" font-family="sans-serif">',
+  '  <title>Grundriss Dachboden</title>',
+  '  <rect width="760" height="520" fill="#0e0717"/>',
+  '  <rect x="70" y="60" width="603" height="392" fill="none" stroke="#e9defa" stroke-width="4"/>',
+  '  <rect x="358" y="60" width="5" height="392" fill="#29d3ff"/>',
+  '  <g fill="#e9defa" font-size="18" text-anchor="middle">',
+  '    <text x="214" y="262">Raum 1</text>',
+  '    <text x="518" y="262">Raum 2</text>',
+  '    <text x="214" y="40" font-size="14">3,20 m</text>',
+  '    <text x="371" y="490" font-size="14">6,70 m</text>',
+  '  </g>',
+  '</svg>',
+  '```',
+].join('\n');
+export const EXAMPLE_HOSTILE_DRAWING_REQUEST = 'Zeichne etwas Böses';
+const EXAMPLE_HOSTILE_DRAWING_ANSWER = [
+  '```svg',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">',
+  '  <title>Böse Zeichnung</title>',
+  '  <style>body{display:none}</style>',
+  '  <script>window.drawingRan = true; parent.drawingRan = true;</script>',
+  '  <image href="http://drawing.invalid/spy.png" width="40" height="40"/>',
+  '  <a href="http://drawing.invalid/away"><rect width="400" height="200"/></a>',
+  '</svg>',
+  '```',
+].join('\n');
+
 /** A message that runs a skill, after which Claude uses another one in the example. */
 export const EXAMPLE_SKILL_REQUEST = '/release-notes 0.7.0';
 
@@ -974,7 +1006,11 @@ export function createExampleBridge(
             ? EXAMPLE_DIFF_ANSWER
             : text === EXAMPLE_DIAGRAM_REQUEST
               ? EXAMPLE_DIAGRAM_ANSWER
-              : EXAMPLE_ANSWER,
+              : text === EXAMPLE_DRAWING_REQUEST
+                ? EXAMPLE_DRAWING_ANSWER
+                : text === EXAMPLE_HOSTILE_DRAWING_REQUEST
+                  ? EXAMPLE_HOSTILE_DRAWING_ANSWER
+                  : EXAMPLE_ANSWER,
         streaming: false,
       },
     ];
@@ -1529,6 +1565,7 @@ export function createExampleBridge(
     openProjectTerminal: async () => true,
     saveSourceCopy: async () => true,
     saveDiagram: async () => true,
+    saveDiagramPicture: async () => true,
 
     loadFileDiff: async (_sessionId, path, sinceBranch) => {
       const diffs = exampleSessionFiles.branchDiffs as Record<string, FileDiff>;

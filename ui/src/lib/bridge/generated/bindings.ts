@@ -476,10 +476,12 @@ export const commands = {
 	/**  Undoes the last rename. */
 	undoRename: (options?: InvokeOptions) => __TAURI_INVOKE<null>("undo_rename", undefined, options),
 	/**
-	 *  Asks with the system's dialog where to save a diagram as SVG, and writes it there.
-	 *  `Some(false)` if the user cancels, `None` if it could not be written.
+	 *  Asks with the system's dialog where to save a diagram as SVG, and writes it there. `name`
+	 *  is what the dialog proposes. `Some(false)` if the user cancels, `None` if it could not be written.
 	 */
-	saveDiagram: (svg: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean | null>("save_diagram", { svg }, options),
+	saveDiagram: (svg: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean | null>("save_diagram", { svg, name }, options),
+	/**  Like [`save_diagram`], for the diagram as a PNG. */
+	saveDiagramPicture: (png: number[], name: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean | null>("save_diagram_picture", { png, name }, options),
 	/**  The answers the user kept, the one kept last first. */
 	listFavorites: (options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("list_favorites", undefined, options),
 	/**  Keeps an answer of a session and returns all favorites. */
@@ -4388,6 +4390,8 @@ export type SurfaceColors = {
 	line: Color,
 	/**  Borders that should be noticed. */
 	line_strong: Color,
+	/**  A light sheet under a drawing that was made for white paper. */
+	paper: Color,
 };
 
 /**  The parts of source code in a code block. */
@@ -5032,7 +5036,7 @@ export type TextKey = "app.name" |
 /**  Takes `program`. */
 "code.missing.loading" | 
 /**  Takes `program`. */
-"code.missing.installing" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.copy_failed" | "diagram.copy_source" | "diagram.source_copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey";
+"code.missing.installing" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.copy_failed" | "diagram.copy_source" | "diagram.source_copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey" | "diagram.save_picture" | "diagram.save_picture_failed" | "diagram.file_name" | "drawing.title" | "drawing.failed" | "drawing.not_svg" | "drawing.no_size" | "drawing.open" | "drawing.paper" | "drawing.file_name";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {

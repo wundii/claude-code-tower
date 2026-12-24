@@ -197,7 +197,7 @@
     bashChanges?: KeptSwitch;
     /** Where the UI keeps things of the display across restarts. */
     kept?: Kept;
-    /** Saves a diagram of an answer as SVG; without it, diagrams can only be copied. */
+    /** Saves a diagram of an answer as SVG or PNG; without it, diagrams can only be copied. */
     saveDiagram?: SaveDiagram;
   } = $props();
 

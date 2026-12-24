@@ -227,6 +227,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             rename_code,
             undo_rename,
             save_diagram,
+            save_diagram_picture,
             list_favorites,
             add_favorite,
             remove_favorite,
@@ -366,17 +367,39 @@ fn ask_where_to_save(app: &AppHandle, beside: &Path, name: &str) -> Option<PathB
     dialog.blocking_save_file()?.into_path().ok()
 }
 
-/// Asks with the system's dialog where to save a diagram as SVG, and writes it there.
-/// `Some(false)` if the user cancels, `None` if it could not be written.
+/// Asks with the system's dialog where to save a diagram as SVG, and writes it there. `name`
+/// is what the dialog proposes. `Some(false)` if the user cancels, `None` if it could not be written.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
-pub fn save_diagram(app: AppHandle, core: State<'_, Core>, svg: String) -> Option<bool> {
-    let Some(target) = ask_where_to_save(&app, Path::new(""), "diagramm.svg") else {
+pub fn save_diagram(
+    app: AppHandle,
+    core: State<'_, Core>,
+    svg: String,
+    name: String,
+) -> Option<bool> {
+    let Some(target) = ask_where_to_save(&app, Path::new(""), &name) else {
         return Some(false);
     };
 
     core.save_diagram(&target, &svg).ok().map(|()| true)
+}
+
+/// Like [`save_diagram`], for the diagram as a PNG.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn save_diagram_picture(
+    app: AppHandle,
+    core: State<'_, Core>,
+    png: Vec<u8>,
+    name: String,
+) -> Option<bool> {
+    let Some(target) = ask_where_to_save(&app, Path::new(""), &name) else {
+        return Some(false);
+    };
+
+    core.save_diagram_picture(&target, &png).ok().map(|()| true)
 }
 
 /// Lets the user pick a folder with the system's dialog. `None` if they cancel, or if the

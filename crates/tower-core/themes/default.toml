@@ -11,6 +11,7 @@ raised = "#1b0e2c"
 hover = "#251d32"
 line = "#2a1840"
 line_strong = "#3a2358"
+paper = "#ffffff"
 
 [colors.text]
 strong = "#ffffff"

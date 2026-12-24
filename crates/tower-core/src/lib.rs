@@ -16,6 +16,7 @@ pub mod composer;
 pub mod context_usage;
 pub mod conversation;
 pub mod dictation;
+pub mod drawing_hint;
 pub mod editing;
 pub mod environment;
 pub mod favorites;

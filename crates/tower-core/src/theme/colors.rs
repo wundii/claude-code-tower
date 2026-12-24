@@ -42,6 +42,8 @@ pub struct SurfaceColors {
     pub line: Color,
     /// Borders that should be noticed.
     pub line_strong: Color,
+    /// A light sheet under a drawing that was made for white paper.
+    pub paper: Color,
 }
 
 /// Text, from loud to quiet.

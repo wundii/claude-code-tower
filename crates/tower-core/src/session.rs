@@ -226,6 +226,8 @@ struct Shared {
     latest_commands: Mutex<Vec<SlashCommand>>,
     /// Reads the worktrees the sessions make (spec 0034). Without it they are not read.
     worktree_reader: OnceLock<WorktreeReader>,
+    /// What every process adds to the system prompt of Claude Code.
+    added_prompt: OnceLock<String>,
     /// Is told when Claude writes (spec 0044). Without it nobody is.
     claude_writes: OnceLock<Arc<dyn ClaudeWrites>>,
 }
@@ -379,6 +381,7 @@ impl Sessions {
                 usage: Mutex::new(usage),
                 latest_commands: Mutex::new(latest_commands),
                 worktree_reader: OnceLock::new(),
+                added_prompt: OnceLock::new(),
                 claude_writes: OnceLock::new(),
             }),
             terminals: Arc::new(NoTerminals),
@@ -825,6 +828,13 @@ impl Sessions {
     #[must_use]
     pub fn with_worktree_reader(self, reader: WorktreeReader) -> Self {
         let _ = self.shared.worktree_reader.set(reader);
+        self
+    }
+
+    /// Has every process add this to Claude Code's system prompt. Only the first one counts.
+    #[must_use]
+    pub fn with_added_prompt(self, prompt: String) -> Self {
+        let _ = self.shared.added_prompt.set(prompt);
         self
     }
 
@@ -1585,6 +1595,7 @@ impl Shared {
                 config_folder: self.config_folder(live),
                 permission_mode: live.wanted_mode(),
                 model: live.wanted_model(),
+                added_prompt: self.added_prompt.get().cloned(),
             };
             let shared = Arc::downgrade(self);
             let session_id = live.session.id.clone();
@@ -2559,6 +2570,7 @@ mod tests {
                 config_folder: None,
                 permission_mode: None,
                 model: None,
+                added_prompt: None,
             }]
         );
         assert_eq!(
@@ -2566,6 +2578,18 @@ mod tests {
             [r#"{"message":{"content":"Hello","role":"user"},"type":"user"}"#]
         );
         assert_eq!(state(&setup, &session.id), SessionState::Working);
+    }
+
+    #[test]
+    fn a_process_gets_what_is_added_to_the_system_prompt() {
+        let mut setup = setup();
+        setup.sessions = setup.sessions.with_added_prompt("Draw.".to_string());
+        let session = setup.sessions.start_fresh(Path::new("/work/tower"));
+
+        setup.sessions.send(&session.id, "Hello").unwrap();
+
+        let launches = setup.claude.launches();
+        assert_eq!(launches[0].added_prompt.as_deref(), Some("Draw."));
     }
 
     #[test]

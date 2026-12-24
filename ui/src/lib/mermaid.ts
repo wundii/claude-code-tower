@@ -12,6 +12,8 @@ export interface Diagram {
   svg: string;
   width: number;
   height: number;
+  /** For a drawing: the SVG as an image shows it. It is foreign, so it is never set into the page. */
+  picture?: string;
 }
 
 let loaded: Promise<Mermaid> | null = null;

@@ -2787,11 +2787,31 @@ pub enum TextKey {
     DiagramKindGit,
     #[serde(rename = "diagram.kind.journey")]
     DiagramKindJourney,
+    #[serde(rename = "diagram.save_picture")]
+    DiagramSavePicture,
+    #[serde(rename = "diagram.save_picture_failed")]
+    DiagramSavePictureFailed,
+    #[serde(rename = "diagram.file_name")]
+    DiagramFileName,
+    #[serde(rename = "drawing.title")]
+    DrawingTitle,
+    #[serde(rename = "drawing.failed")]
+    DrawingFailed,
+    #[serde(rename = "drawing.not_svg")]
+    DrawingNotSvg,
+    #[serde(rename = "drawing.no_size")]
+    DrawingNoSize,
+    #[serde(rename = "drawing.open")]
+    DrawingOpen,
+    #[serde(rename = "drawing.paper")]
+    DrawingPaper,
+    #[serde(rename = "drawing.file_name")]
+    DrawingFileName,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1245] = [
+    pub const ALL: [TextKey; 1255] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -4037,6 +4057,16 @@ impl TextKey {
         TextKey::DiagramKindTimeline,
         TextKey::DiagramKindGit,
         TextKey::DiagramKindJourney,
+        TextKey::DiagramSavePicture,
+        TextKey::DiagramSavePictureFailed,
+        TextKey::DiagramFileName,
+        TextKey::DrawingTitle,
+        TextKey::DrawingFailed,
+        TextKey::DrawingNotSvg,
+        TextKey::DrawingNoSize,
+        TextKey::DrawingOpen,
+        TextKey::DrawingPaper,
+        TextKey::DrawingFileName,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -5290,6 +5320,16 @@ impl TextKey {
             TextKey::DiagramKindTimeline => "diagram.kind.timeline",
             TextKey::DiagramKindGit => "diagram.kind.git",
             TextKey::DiagramKindJourney => "diagram.kind.journey",
+            TextKey::DiagramSavePicture => "diagram.save_picture",
+            TextKey::DiagramSavePictureFailed => "diagram.save_picture_failed",
+            TextKey::DiagramFileName => "diagram.file_name",
+            TextKey::DrawingTitle => "drawing.title",
+            TextKey::DrawingFailed => "drawing.failed",
+            TextKey::DrawingNotSvg => "drawing.not_svg",
+            TextKey::DrawingNoSize => "drawing.no_size",
+            TextKey::DrawingOpen => "drawing.open",
+            TextKey::DrawingPaper => "drawing.paper",
+            TextKey::DrawingFileName => "drawing.file_name",
         }
     }
 }

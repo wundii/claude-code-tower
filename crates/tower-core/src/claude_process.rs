@@ -25,6 +25,9 @@ pub struct Launch {
     /// The model the process starts with, as `--model` takes it (`opus`, `claude-opus-5-5`).
     /// `None` leaves it to Claude Code's settings.
     pub model: Option<String>,
+    /// What Claude Code adds to its system prompt. A conversation that goes on keeps the
+    /// prompt it began with until it is compacted (`claude --help`, 2.1.358).
+    pub added_prompt: Option<String>,
 }
 
 /// What comes from a process.
@@ -122,12 +125,11 @@ impl ClaudeLauncher for ClaudeCommand {
             .arg(SUGGESTIONS_ARGUMENT)
             .args([session, &launch.session_id])
             .args(mode_arguments(launch.permission_mode))
-            .args(
-                launch
-                    .model
-                    .iter()
-                    .flat_map(|model| ["--model", model.as_str()]),
-            )
+            .args(option_arguments("--model", launch.model.as_deref()))
+            .args(option_arguments(
+                "--append-system-prompt",
+                launch.added_prompt.as_deref(),
+            ))
             .current_dir(&launch.folder)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
@@ -175,6 +177,14 @@ fn mode_arguments(mode: Option<PermissionMode>) -> Vec<&'static str> {
     }
 }
 
+/// An option with its value, if there is one.
+fn option_arguments<'a>(option: &'a str, value: Option<&'a str>) -> Vec<&'a str> {
+    match value {
+        Some(value) => vec![option, value],
+        None => Vec::new(),
+    }
+}
+
 struct RunningClaude {
     child: Child,
     input: ChildStdin,
@@ -211,5 +221,14 @@ mod tests {
     #[test]
     fn without_a_wanted_permission_mode_claude_code_decides() {
         assert_eq!(mode_arguments(None), [] as [&str; 0]);
+    }
+
+    #[test]
+    fn an_option_is_named_only_with_a_value() {
+        assert_eq!(
+            option_arguments("--append-system-prompt", Some("Draw.")),
+            ["--append-system-prompt", "Draw."]
+        );
+        assert_eq!(option_arguments("--model", None), [] as [&str; 0]);
     }
 }

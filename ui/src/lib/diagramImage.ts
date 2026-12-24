@@ -1,5 +1,5 @@
-// Turns a drawn diagram into a PNG, as it goes into the clipboard: on its dark ground, twice
-// as fine as on the screen, with Tower's fonts inside. An SVG that is drawn as an image sees
+// Turns a drawn diagram into a PNG, for the clipboard or a file: on its ground, twice as fine
+// as on the screen, with Tower's fonts inside. An SVG that is drawn as an image sees
 // no font of the page, so the fonts it names travel with it.
 
 import type { Diagram } from './mermaid';
@@ -8,6 +8,11 @@ import type { Diagram } from './mermaid';
 const SCALE = 2;
 /** The room around the diagram, in its own pixels. */
 const MARGIN = 16;
+
+/** The address under which an SVG is shown as an image. */
+export function svgAddress(svg: string): string {
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
 
 /** The value of a colour of Tower's theme. */
 function colour(name: string): string {
@@ -87,6 +92,9 @@ async function fontsFor(svg: string, text: string): Promise<string> {
 
 /** The SVG as a file of its own: valid XML, with its size in pixels and its fonts inside. */
 async function standalone(diagram: Diagram): Promise<string> {
+  // A drawing is that already, and its picture is what the user sees.
+  if (diagram.picture !== undefined) return diagram.picture;
+
   // Mermaid's SVG is written as HTML (`<br>` in a label), which is no XML yet.
   const parsed = new DOMParser().parseFromString(diagram.svg, 'text/html');
   const svg = parsed.querySelector('svg');
@@ -115,10 +123,10 @@ function loaded(source: string): Promise<HTMLImageElement> {
   });
 }
 
-/** The diagram as a PNG on the ground of Tower's panels. */
-export async function diagramPng(diagram: Diagram): Promise<Blob> {
+/** The diagram as a PNG on a ground, a CSS variable of the theme. */
+export async function diagramPng(diagram: Diagram, ground: string): Promise<Blob> {
   const svg = await standalone(diagram);
-  const image = await loaded(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+  const image = await loaded(svgAddress(svg));
   // The fonts inside are read after the image has loaded; one frame later they are there.
   await image.decode().catch(() => {});
 
@@ -128,7 +136,7 @@ export async function diagramPng(diagram: Diagram): Promise<Blob> {
   const context = canvas.getContext('2d');
   if (!context) throw new Error('no canvas');
 
-  context.fillStyle = colour('--color-surface-panel');
+  context.fillStyle = colour(ground);
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(
     image,

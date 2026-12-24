@@ -12,6 +12,7 @@ use crate::claude_process::ClaudeLauncher;
 use crate::composer::Outgoing;
 use crate::conversation::Entry;
 use crate::dictation::Dictation;
+use crate::drawing_hint::drawing_hint;
 use crate::editing::Editing;
 use crate::environment::Environment;
 use crate::favorites::KeptFavorites;
@@ -198,7 +199,8 @@ impl Core {
             store,
         )
         .with_terminals(terminals)
-        .with_worktree_reader(WorktreeReader::new(git.clone(), file_system.clone()));
+        .with_worktree_reader(WorktreeReader::new(git.clone(), file_system.clone()))
+        .with_added_prompt(drawing_hint(&theme.colors));
 
         let window_size = KeptWindowSize::load(file_system.as_ref(), &folder.join(WINDOW_FILE));
         let templates = KeptTemplates::load(file_system.clone(), &folder.join(TEMPLATES_FILE));
@@ -213,10 +215,9 @@ impl Core {
         let favorites = KeptFavorites::load(file_system.clone(), &folder.join(FAVORITES_FILE));
         let hook_sources = HookSources::in_folder(file_system.clone(), home.clone(), &folder);
 
+        let data = data_folder(environment).unwrap_or_else(|| folder.clone());
         let language_servers = LanguageServers::new(
-            data_folder(environment)
-                .unwrap_or_else(|| folder.clone())
-                .join("language-servers"),
+            data.join("language-servers"),
             folder.join(LANGUAGE_SERVERS_FILE),
         );
 
@@ -224,9 +225,7 @@ impl Core {
             claude,
             language_servers,
             hook_sources,
-            review_worktrees: data_folder(environment)
-                .unwrap_or_else(|| folder.clone())
-                .join("worktrees"),
+            review_worktrees: data.join("worktrees"),
             data_folder: folder.clone(),
             wall_clock: Arc::new(NoWallClock),
             window_size,
@@ -858,7 +857,7 @@ mod tests {
         Core::start(&Language(language), outside(files), "1.2.3").unwrap()
     }
 
-    fn german() -> Core {
+    pub(super) fn german() -> Core {
         start("de_DE.UTF-8", &Arc::new(MemoryFileSystem::new()))
     }
 

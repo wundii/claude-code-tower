@@ -1554,6 +1554,9 @@ save = "SVG speichern …"
 save_failed = "Das SVG ließ sich nicht speichern."
 actual = "Originalgröße (100 %)"
 whole = "Ganz ansehen"
+save_picture = "PNG speichern …"
+save_picture_failed = "Das PNG ließ sich nicht speichern."
+file_name = "diagramm"
 
 [diagram.kind]
 flowchart = "Flussdiagramm"
@@ -1567,6 +1570,15 @@ mindmap = "Mindmap"
 timeline = "Zeitstrahl"
 git = "Git-Graph"
 journey = "User Journey"
+
+[drawing]
+title = "Zeichnung"
+failed = "Diese Zeichnung lässt sich nicht anzeigen:"
+not_svg = "Das oberste Element ist kein <svg>."
+no_size = "Die Größe fehlt: weder eine viewBox noch width und height in Pixeln."
+open = "Zeichnung groß ansehen"
+paper = "Heller Grund"
+file_name = "zeichnung"
 
 [context]
 title = "Kontext"

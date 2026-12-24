@@ -1247,7 +1247,17 @@
     "diagram.kind.mindmap": "Mindmap",
     "diagram.kind.timeline": "Zeitstrahl",
     "diagram.kind.git": "Git-Graph",
-    "diagram.kind.journey": "User Journey"
+    "diagram.kind.journey": "User Journey",
+    "diagram.save_picture": "PNG speichern …",
+    "diagram.save_picture_failed": "Das PNG ließ sich nicht speichern.",
+    "diagram.file_name": "diagramm",
+    "drawing.title": "Zeichnung",
+    "drawing.failed": "Diese Zeichnung lässt sich nicht anzeigen:",
+    "drawing.not_svg": "Das oberste Element ist kein <svg>.",
+    "drawing.no_size": "Die Größe fehlt: weder eine viewBox noch width und height in Pixeln.",
+    "drawing.open": "Zeichnung groß ansehen",
+    "drawing.paper": "Heller Grund",
+    "drawing.file_name": "zeichnung"
   },
   "theme": {
     "id": "default",
@@ -1259,7 +1269,8 @@
         "raised": "#1b0e2c",
         "hover": "#251d32",
         "line": "#2a1840",
-        "line_strong": "#3a2358"
+        "line_strong": "#3a2358",
+        "paper": "#ffffff"
       },
       "text": {
         "strong": "#ffffff",

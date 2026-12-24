@@ -29,6 +29,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - feat: Beantwortete Fragen stehen als kleiner Block mit einer Zeile je Antwort in der Unterhaltung; ein Klick zeigt die ganze Frage und was sonst zur Wahl stand
 - feat: Kurze Rückfragen und die Frage nach dem Namen nach /clear sehen aus wie die Fragen von Claude: links eine Farbfläche mit einem Stichwort, rechts die Frage
 - fix: Unter „Dateien“ hält der Inhalt einer Datei Abstand zum Hinweis darüber, wie der Diff
+- feat: Bittet man Claude um eine Skizze oder einen Grundriss, steht die Zeichnung direkt in der Antwort: groß ansehen, als Bild kopieren, als SVG oder PNG speichern und bei Bedarf auf hellen Grund legen
+- feat: Diagramme lassen sich auch als PNG speichern
 
 ## [0.19.0] - 2026-12-22
 

@@ -346,7 +346,10 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
       settings,
       bashChanges: bashChangesSwitch(kept),
       kept,
-      saveDiagram: (svg: string) => bridge.saveDiagram(svg),
+      saveDiagram: {
+        svg: (svg: string, name: string) => bridge.saveDiagram(svg, name),
+        picture: (png: Blob, name: string) => bridge.saveDiagramPicture(png, name),
+      },
     },
   });
 }

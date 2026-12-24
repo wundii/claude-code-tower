@@ -1,9 +1,15 @@
-// Saving a diagram as SVG goes through the bridge; who shows answers provides how.
+// Saving a diagram goes through the bridge; who shows answers provides how.
 
 import { getContext, setContext } from 'svelte';
 
-/** Asks where to save the SVG and writes it. `false` if cancelled, `null` if it failed. */
-export type SaveDiagram = (svg: string) => Promise<boolean | null>;
+/**
+ * Asks where to save a diagram, proposing `name`, and writes it: `false` if cancelled, `null`
+ * if it failed.
+ */
+export interface SaveDiagram {
+  svg(svg: string, name: string): Promise<boolean | null>;
+  picture(png: Blob, name: string): Promise<boolean | null>;
+}
 
 export const DIAGRAM_SAVE = Symbol('save diagram');
 

@@ -15,7 +15,10 @@ vi.mock('./mermaid', async (original) => ({
 }));
 
 const picture = vi.hoisted(() => ({ blob: new Blob(['png'], { type: 'image/png' }) }));
-vi.mock('./diagramImage', () => ({ diagramPng: async () => picture.blob }));
+vi.mock('./diagramImage', async (original) => ({
+  ...(await original<typeof import('./diagramImage')>()),
+  diagramPng: async () => picture.blob,
+}));
 
 /** A clipboard that takes pictures and texts, and what it was given. */
 function clipboard(refuses = false) {
@@ -100,10 +103,10 @@ describe('Mermaid in an answer', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('copies itself as a picture and its code as text, and saves its SVG', async () => {
+  it('copies itself as a picture and its code as text, and saves its SVG and PNG', async () => {
     drawn.fails = false;
     const { pictures, texts } = clipboard();
-    const save = vi.fn(async () => true);
+    const save = { svg: vi.fn(async () => true), picture: vi.fn(async () => true) };
     render(AnswerText, { props: { text: ANSWER, t }, context: new Map([[DIAGRAM_SAVE, save]]) });
     await screen.findByRole('img', { name: t('diagram.kind.flowchart') });
 
@@ -116,19 +119,32 @@ describe('Mermaid in an answer', () => {
     expect(texts).toEqual(['flowchart LR\n  A --> B']);
 
     await fireEvent.click(screen.getByRole('button', { name: t('diagram.save') }));
-    expect(save).toHaveBeenCalledWith('<svg><text>flowchart LR</text></svg>');
+    expect(save.svg).toHaveBeenCalledWith(
+      '<svg><text>flowchart LR</text></svg>',
+      `${t('diagram.file_name')}.svg`,
+    );
+
+    await fireEvent.click(screen.getByRole('button', { name: t('diagram.save_picture') }));
+    await waitFor(() =>
+      expect(save.picture).toHaveBeenCalledWith(picture.blob, `${t('diagram.file_name')}.png`),
+    );
   });
 
-  it('says when the SVG could not be saved, and offers no saving where nobody can', async () => {
+  it('says when the SVG or the PNG could not be saved', async () => {
     drawn.fails = false;
     render(AnswerText, {
       props: { text: ANSWER, t },
-      context: new Map([[DIAGRAM_SAVE, async () => null]]),
+      context: new Map([[DIAGRAM_SAVE, { svg: async () => null, picture: async () => null }]]),
     });
     await screen.findByRole('img', { name: t('diagram.kind.flowchart') });
 
     await fireEvent.click(screen.getByRole('button', { name: t('diagram.save') }));
     expect((await screen.findByRole('alert')).textContent?.trim()).toBe(t('diagram.save_failed'));
+
+    await fireEvent.click(screen.getByRole('button', { name: t('diagram.save_picture') }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent?.trim()).toBe(t('diagram.save_picture_failed')),
+    );
   });
 
   it('says when the clipboard does not take the picture', async () => {
@@ -149,6 +165,8 @@ describe('Mermaid in an answer', () => {
     await screen.findByRole('img', { name: t('diagram.kind.flowchart') });
 
     expect(screen.queryByRole('button', { name: t('diagram.save') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('diagram.save_picture') })).toBeNull();
+    expect(screen.queryByRole('button', { name: t('drawing.paper') })).toBeNull();
     expect(screen.getByRole('button', { name: t('diagram.copy') })).toBeTruthy();
   });
 
