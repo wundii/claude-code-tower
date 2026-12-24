@@ -50,7 +50,7 @@ test('a question of Claude with options', async ({ page }) => {
     .first()
     .click();
   await page.getByRole('button', { name: /ESLint/ }).click();
-  await page.getByLabel(/In der CI/).check();
+  await page.getByRole('checkbox', { name: /In der CI/ }).click();
   await expect(page.getByRole('button', { name: 'Antworten' })).toBeEnabled();
 
   await take(page, 'question');
@@ -58,7 +58,7 @@ test('a question of Claude with options', async ({ page }) => {
 
 test('the files of a session with the diff of one', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Dateien', exact: true }).click();
   const files = page.getByRole('region', { name: 'Dateien' });
   await files.getByRole('button', { name: /^README\.md/ }).click();
@@ -125,7 +125,7 @@ test('a PDF with the files that lie in it', async ({ page }) => {
 
 test('the Git log of a project', async ({ page }) => {
   await page.goto('/');
-  await page.getByText('Welche Befehle hat das Makefile?').click();
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
   await page.getByRole('button', { name: 'Git-Log von claude-code-tower öffnen' }).first().click();
   await expect(page.getByRole('region', { name: 'Git-Log' })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Projektübersicht zeigt/ })).toBeInViewport();
