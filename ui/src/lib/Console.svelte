@@ -974,6 +974,11 @@
   /** Subagents started together stand as one panel (spec 0032, WG1). */
   const groups = $derived(agentGroups(sessions.conversation));
 
+  /** The places of the entries one element shows: `count` that follow each other. */
+  function placesFrom(first: number, count = 1): string {
+    return Array.from({ length: count }, (_, step) => first + step).join(' ');
+  }
+
   function key(entry: Entry, index: number): string {
     if (entry.kind === 'tool') return entry.id;
     if (entry.kind === 'permission' || entry.kind === 'question') return entry.requestId;
@@ -1040,7 +1045,7 @@
             {#each sessions.conversation as entry, index (key(entry, index))}
               {#if entry.kind === 'user'}
                 {@const command = splitCommand(entry.text)}
-                <div class="sent">
+                <div class="sent" data-entry={index}>
                   {#if command}
                     {@const known = commandOf(entry.text, sessions.commands)}
                     <!-- Without a blank between them, so the text stays as it was typed. -->
@@ -1068,6 +1073,7 @@
                 </div>
               {:else if entry.kind === 'assistant'}
                 <div
+                  data-entry={index}
                   class="entry assistant"
                   class:streaming={entry.streaming}
                   class:arrived={index === arrived}
@@ -1093,7 +1099,7 @@
                 {@const shown = below.get(entry.id)}
                 {@const group = groups.byFirst.get(entry.id)}
                 {@const pdf = pdfs.get(entry.id)}
-                <div class="call">
+                <div class="call" data-entry={placesFrom(index, group?.ids.length)}>
                   {#if group}
                     <WorkflowPanel
                       name={group.ids.length === 1 ? entry.name : t('workflow.agents')}
@@ -1167,6 +1173,7 @@
                 </div>
               {:else if entry.kind === 'permission'}
                 <PermissionRequest
+                  place={index}
                   tool={entry.tool}
                   summary={entry.summary}
                   decision={entry.decision}
@@ -1175,6 +1182,7 @@
                 />
               {:else if entry.kind === 'question'}
                 <QuestionRequest
+                  place={index}
                   questions={entry.questions}
                   answer={entry.answer}
                   query={matches[search.position] === index ? search.query : ''}
@@ -1182,15 +1190,17 @@
                   onBack={backToAsked}
                 />
               {:else if entry.notice.kind === 'loginNeeded'}
-                <div class="entry">
+                <div class="entry" data-entry={index}>
                   <LoginNotice reason={entry.notice.reason} command={entry.notice.command} {t} />
                 </div>
               {:else if entry.notice.kind === 'compacted'}
-                <div class="entry">
+                <div class="entry" data-entry={index}>
                   <CompactedNotice summary={entry.notice.summary} {t} />
                 </div>
               {:else}
-                <div class="entry notice" role="status">{noticeText(entry.notice)}</div>
+                <div class="entry notice" role="status" data-entry={index}>
+                  {noticeText(entry.notice)}
+                </div>
               {/if}
             {/each}
 

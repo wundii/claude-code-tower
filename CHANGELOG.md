@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- fix: Die Suche in der Unterhaltung markiert wieder die richtige Nachricht, auch wenn Claude vorher mehrere Agenten zusammen gestartet hat
+
 ## [0.20.0] - 2026-12-24
 
 - feat: Der Befehl /claude:account öffnet dein Konto bei Claude im Browser, ohne dass eine Session ihn bekommt

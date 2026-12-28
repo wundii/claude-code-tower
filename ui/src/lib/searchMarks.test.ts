@@ -11,10 +11,12 @@ import {
   textRanges,
 } from './searchMarks';
 
-/** A conversation as the console draws it: one element per entry. */
+/** A conversation as the console draws it: each element says which entry it shows. */
 function conversation(...entries: string[]): HTMLElement {
   const element = document.createElement('div');
-  element.innerHTML = entries.map((entry) => `<div>${entry}</div>`).join('');
+  element.innerHTML = entries
+    .map((entry, index) => `<div data-entry="${index}">${entry}</div>`)
+    .join('');
   document.body.append(element);
 
   return element;
@@ -80,6 +82,15 @@ describe('markHits', () => {
 
     expect(drawn.children[0]!.hasAttribute(HIT_ATTRIBUTE)).toBe(false);
     expect(drawn.children[1]!.getAttribute(HIT_ATTRIBUTE)).toBe('current');
+  });
+
+  it('finds the entries by their place where several share an element', () => {
+    const drawn = conversation('two agents: make, test', 'make dev');
+    drawn.children[0]!.setAttribute('data-entry', '0 1');
+    drawn.children[1]!.setAttribute('data-entry', '2');
+
+    expect(markHits(drawn, [1, 2], 0, 'make')).toBe(drawn.children[0]);
+    expect(markHits(drawn, [1, 2], 1, 'make')).toBe(drawn.children[1]);
   });
 
   it('marks nothing without hits', () => {

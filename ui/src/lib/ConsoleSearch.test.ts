@@ -2,9 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, it } from 'vitest';
 import Console from './Console.svelte';
 import { createExampleBridge } from './bridge';
-import { EXAMPLE_CHANGES_REQUEST } from './bridge/example';
+import { EXAMPLE_AGENTS_REQUEST, EXAMPLE_CHANGES_REQUEST } from './bridge/example';
 import { createTranslate } from './i18n';
-import { HIT_ATTRIBUTE } from './searchMarks';
+import { ENTRY_ATTRIBUTE, HIT_ATTRIBUTE } from './searchMarks';
 import SearchBarWhenShown from './SearchBarWhenShown.testing.svelte';
 import { SessionSearchState } from './sessionSearch.svelte';
 import { SessionsState } from './sessions.svelte';
@@ -237,15 +237,36 @@ describe('Console, search in the conversation', () => {
     expect(screen.queryByLabelText(t('search.session.field'))).toBeNull();
   });
 
-  it('draws one element per entry, which the marks rely on', async () => {
+  /** The places of the entries the drawn elements name, in their order. */
+  function drawnPlaces(): number[] {
+    const conversation = [...document.querySelectorAll('.scroll-room > .conversation')].at(-1)!;
+
+    return [...conversation.children].flatMap((element) =>
+      (element.getAttribute(ENTRY_ATTRIBUTE) ?? '').split(' ').filter(Boolean).map(Number),
+    );
+  }
+
+  it('names the place of every entry at its element, which the marks rely on', async () => {
     for (const sessionId of ['beispiel-1', 'beispiel-3', 'beispiel-4', 'beispiel-5']) {
       const { sessions } = await show(sessionId);
-      const conversations = document.querySelectorAll('.conversation');
 
-      expect(conversations[conversations.length - 1]!.children).toHaveLength(
-        sessions.conversation.length,
-      );
+      expect(drawnPlaces()).toEqual(sessions.conversation.map((_, index) => index));
     }
+  });
+
+  it('marks the right entry below agents that share a panel, and the panel for each', async () => {
+    const { t, sessions } = await show('beispiel-1');
+    await sessions.send(EXAMPLE_AGENTS_REQUEST);
+    await sessions.send(EXAMPLE_CHANGES_REQUEST);
+    await screen.findByText(EXAMPLE_CHANGES_REQUEST);
+    expect(drawnPlaces()).toEqual(sessions.conversation.map((_, index) => index));
+
+    await openSearch(t);
+    await type(t, EXAMPLE_CHANGES_REQUEST);
+    await waitFor(() => expect(currentHit()).toContain(EXAMPLE_CHANGES_REQUEST));
+
+    await type(t, 'Ungenutzte Icons');
+    await waitFor(() => expect(currentHit()).toContain('Ungenutzte Icons aufspüren'));
   });
 
   it('finds what a Bash command changed in a file', async () => {

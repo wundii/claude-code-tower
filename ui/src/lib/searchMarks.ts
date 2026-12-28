@@ -29,11 +29,23 @@ function highlights(): { registry: Highlights; make: (ranges: Range[]) => unknow
 }
 
 /**
- * The element of each entry. The conversation draws exactly one element per entry, in their
- * order, and the messages that wait after them.
+ * The attribute with the places of the entries an element of the conversation shows, with
+ * blanks between them. Agents that started together share one panel, so the elements cannot
+ * be counted: there are fewer of them than entries.
  */
-function entryElement(conversation: Element, index: number): Element | null {
-  return conversation.children[index] ?? null;
+export const ENTRY_ATTRIBUTE = 'data-entry';
+
+/** The element of each entry the conversation shows, by the place of the entry. */
+function entryElements(conversation: Element): Map<number, Element> {
+  const elements = new Map<number, Element>();
+  for (const element of conversation.children) {
+    const places = element.getAttribute(ENTRY_ATTRIBUTE);
+    if (places === null) continue;
+
+    for (const place of places.split(' ')) elements.set(Number(place), element);
+  }
+
+  return elements;
 }
 
 /**
@@ -190,8 +202,8 @@ export function markHits(
 ): Element | null {
   clearMarks(conversation);
 
-  const currentElement =
-    matches[current] === undefined ? null : entryElement(conversation, matches[current]);
+  const elements = entryElements(conversation);
+  const currentElement = elements.get(matches[current] ?? -1) ?? null;
   currentElement?.setAttribute(HIT_ATTRIBUTE, 'current');
 
   const painted = highlights();
@@ -199,8 +211,9 @@ export function markHits(
   if (painted && wanted.trim() !== '') {
     const others: Range[] = [];
     const ofCurrent: Range[] = [];
-    for (const index of matches) {
-      const element = entryElement(conversation, index);
+    // Several hits can stand in one element.
+    const found = new Set(matches.map((index) => elements.get(index)));
+    for (const element of found) {
       if (!element) continue;
 
       (element === currentElement ? ofCurrent : others).push(...rangesOf(element, wanted));
@@ -218,10 +231,11 @@ export function markHits(
  */
 export function firstMatchInView(conversation: Element, matches: number[]): number {
   const top = conversation.getBoundingClientRect().top;
+  const elements = entryElements(conversation);
   const position = matches.findIndex((index) => {
-    const element = entryElement(conversation, index);
+    const element = elements.get(index);
 
-    return element !== null && element.getBoundingClientRect().bottom > top;
+    return element !== undefined && element.getBoundingClientRect().bottom > top;
   });
 
   return position === -1 ? Math.max(0, matches.length - 1) : position;

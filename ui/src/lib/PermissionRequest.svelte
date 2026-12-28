@@ -10,12 +10,15 @@
     summary,
     decision,
     t,
+    place,
     onDecide,
   }: {
     tool: string;
     summary: string;
     decision: Decision;
     t: Translate;
+    /** The place of the request in the conversation, for the search. */
+    place?: number;
     onDecide: (allow: boolean) => void;
   } = $props();
 
@@ -31,7 +34,7 @@
   }
 </script>
 
-<div class="permission {decision}">
+<div class="permission {decision}" data-entry={place}>
   <div class="what">
     <span class="title">{t('console.permission.title', { tool })}</span>
     {#if summary !== ''}

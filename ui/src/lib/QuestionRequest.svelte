@@ -13,6 +13,7 @@
     answer,
     t,
     query = '',
+    place,
     onBack,
   }: {
     questions: Question[];
@@ -20,6 +21,8 @@
     t: Translate;
     /** What the search looks for, if this is its current hit: the questions with it open. */
     query?: string;
+    /** The place of the questions in the conversation, for the search. */
+    place?: number;
     /** Brings the stage back for open questions. Without it they are only shown. */
     onBack?: () => void;
   } = $props();
@@ -40,7 +43,7 @@
   }
 </script>
 
-<div class="questions">
+<div class="questions" data-entry={place}>
   {#if answer.kind === 'open' && onBack}
     <div class="waiting">
       <span class="lamp" aria-hidden="true"></span>
