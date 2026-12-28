@@ -75,7 +75,19 @@ describe('the ground of the window before the theme is there', () => {
   it('is the darkest surface of the theme, in the page and in the window itself', async () => {
     const ink = (await createExampleBridge().loadAppShell()).theme.colors.surface.ink;
 
-    expect(page).toContain(`background: ${ink};`);
+    expect(page).toContain(`style="background: ${ink}"`);
     expect(windowConfig.app.windows[0]?.backgroundColor).toBe(ink);
+  });
+});
+
+describe('the Content Security Policy of the window', () => {
+  it('lets in the styles that CodeMirror, xterm.js and Mermaid add themselves', () => {
+    // Tauri gives each style element of the page a nonce, which switches 'unsafe-inline' off.
+    expect(page).not.toContain('<style');
+    expect(windowConfig.app.security.csp).toContain("style-src 'self' 'unsafe-inline'");
+  });
+
+  it('lets in the small fonts the build writes into the styles', () => {
+    expect(windowConfig.app.security.csp).toContain("font-src 'self' data:");
   });
 });

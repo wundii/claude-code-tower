@@ -1,16 +1,13 @@
 <!doctype html>
-<html lang="de">
+<!-- The ground of the window before the theme is there, so it never shows white: the darkest
+     surface of the default theme. As an attribute: for a style element Tauri puts a nonce into
+     the Content Security Policy, and then the styles of CodeMirror, xterm.js and Mermaid are
+     refused (start.test.ts watches over both). -->
+<html lang="de" style="background: #0e0717">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tower</title>
-    <!-- The ground of the window before the theme is there, so it never shows white: the
-         darkest surface of the default theme (start.test.ts keeps the two alike). -->
-    <style>
-      html {
-        background: #0e0717;
-      }
-    </style>
   </head>
   <body>
     <div id="app"></div>

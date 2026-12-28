@@ -6,6 +6,9 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- fix: Der Editor zeigt den Inhalt einer Datei wieder neben den Zeilennummern, statt leer auszusehen
+- fix: Das echte Terminal und Diagramme haben wieder ihre Farben
+- fix: Linien und Kästen aus Zeichen erscheinen in der richtigen Schrift und Breite
 - fix: Die Suche in der Unterhaltung markiert wieder die richtige Nachricht, auch wenn Claude vorher mehrere Agenten zusammen gestartet hat
 
 ## [0.20.0] - 2026-12-24
