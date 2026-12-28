@@ -59,6 +59,12 @@ export default ts.config(
     },
   },
   {
+    // Das Spiel (Spec 0050) malt mit vielen kleinen Funktionen gleicher Form, von denen nicht
+    // jede alle ihre Werte braucht.
+    files: ['ui/src/lib/fundboot/*.js'],
+    rules: { '@typescript-eslint/no-unused-vars': 'off' },
+  },
+  {
     files: ['**/*.svelte', '**/*.svelte.ts'],
     languageOptions: { parserOptions: { parser: ts.parser, svelteConfig } },
   },

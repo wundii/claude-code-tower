@@ -500,6 +500,14 @@
       "arguments": []
     },
     {
+      "name": "tower:game",
+      "description": "Öffnet Fundboot, das Spiel für die Wartezeit",
+      "skill": false,
+      "terminal": false,
+      "tower": true,
+      "arguments": []
+    },
+    {
       "name": "compact",
       "description": null,
       "skill": false,

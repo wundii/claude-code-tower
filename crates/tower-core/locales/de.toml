@@ -637,6 +637,18 @@ label = "Befehle und Skills"
 skill = "Skill"
 tower = "Tower"
 claude_account = "Öffnet dein Konto bei Claude im Browser"
+game = "Öffnet Fundboot, das Spiel für die Wartezeit"
+
+[game]
+title = "Fundboot"
+loading = "Das Boot wird klargemacht …"
+not_loaded = "Das Spiel lässt sich nicht öffnen."
+not_kept = "Der Spielstand lässt sich gerade nicht speichern."
+key_sail = "Fahren"
+key_space = "Leertaste"
+key_salvage = "Halten senkt und zieht die Leine"
+key_hut = "Hütte"
+key_hold = "Laderaum"
 
 [terminal]
 open = "Terminal"

@@ -744,6 +744,7 @@ export function createExampleBridge(
   let tellEdited: (file: EditedFile) => void = () => {};
   let projects: Project[] = options.empty ? [] : (exampleProjects as Project[]);
 
+  let gameState: string | null = null;
   let sessions: Session[] = options.empty ? [] : (exampleSessions.sessions as Session[]);
   const conversations = new Map<string, Entry[]>(
     Object.entries(exampleSessions.conversations as Record<string, Entry[]>),
@@ -1248,8 +1249,12 @@ export function createExampleBridge(
 
     // Every example session takes the same commands.
     loadSlashCommands: async () => exampleSessions.slashCommands as SlashCommand[],
-    // The example runs no command of Tower's own.
-    runTowerCommand: async () => false,
+    // The example opens nothing outside of the window.
+    runTowerCommand: async (name) => (name === 'tower:game' ? 'showGame' : 'failed'),
+    loadGameState: async () => gameState,
+    keepGameState: async (state) => {
+      gameState = state;
+    },
 
     loadToolCall: async (_sessionId, toolId) =>
       (exampleSessions.toolCalls as Record<string, ToolCall>)[toolId] ??

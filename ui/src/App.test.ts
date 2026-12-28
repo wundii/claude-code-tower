@@ -9,6 +9,7 @@ import { FileEditorState } from './lib/editor/fileEditor.svelte';
 import { FileViewState } from './lib/fileView.svelte';
 import { GlobalSearchState, showPicked } from './lib/globalSearch.svelte';
 import { FavoritesState } from './lib/favorites.svelte';
+import { GameState } from './lib/game.svelte';
 import { SessionSearchState } from './lib/sessionSearch.svelte';
 import { createTranslate } from './lib/i18n';
 import { MemoryState } from './lib/memory.svelte';
@@ -121,6 +122,7 @@ async function props(adjust: (bridge: Bridge) => void = () => {}) {
     sessionTimeline: new TimelineState(bridge),
     views,
     favorites,
+    game: new GameState(bridge),
     viewListWidth: new ViewListWidthState(),
     textSize: new TextSizeState(() => {}),
     windowFrame: bridge,

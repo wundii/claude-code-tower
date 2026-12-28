@@ -689,6 +689,26 @@ pub enum TextKey {
     ConsoleCommandsTower,
     #[serde(rename = "console.commands.claude_account")]
     ConsoleCommandsClaudeAccount,
+    #[serde(rename = "console.commands.game")]
+    ConsoleCommandsGame,
+    #[serde(rename = "game.title")]
+    GameTitle,
+    #[serde(rename = "game.loading")]
+    GameLoading,
+    #[serde(rename = "game.not_loaded")]
+    GameNotLoaded,
+    #[serde(rename = "game.not_kept")]
+    GameNotKept,
+    #[serde(rename = "game.key_sail")]
+    GameKeySail,
+    #[serde(rename = "game.key_salvage")]
+    GameKeySalvage,
+    #[serde(rename = "game.key_space")]
+    GameKeySpace,
+    #[serde(rename = "game.key_hut")]
+    GameKeyHut,
+    #[serde(rename = "game.key_hold")]
+    GameKeyHold,
     #[serde(rename = "console.notice.compacted")]
     ConsoleNoticeCompacted,
     #[serde(rename = "console.notice.compacted_summary")]
@@ -2811,7 +2831,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1255] = [
+    pub const ALL: [TextKey; 1265] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3116,6 +3136,16 @@ impl TextKey {
         TextKey::ConsoleCommandsSkill,
         TextKey::ConsoleCommandsTower,
         TextKey::ConsoleCommandsClaudeAccount,
+        TextKey::ConsoleCommandsGame,
+        TextKey::GameTitle,
+        TextKey::GameLoading,
+        TextKey::GameNotLoaded,
+        TextKey::GameNotKept,
+        TextKey::GameKeySail,
+        TextKey::GameKeySalvage,
+        TextKey::GameKeySpace,
+        TextKey::GameKeyHut,
+        TextKey::GameKeyHold,
         TextKey::ConsoleNoticeCompacted,
         TextKey::ConsoleNoticeCompactedSummary,
         TextKey::SessionsStateInTerminal,
@@ -4379,6 +4409,16 @@ impl TextKey {
             TextKey::ConsoleCommandsSkill => "console.commands.skill",
             TextKey::ConsoleCommandsTower => "console.commands.tower",
             TextKey::ConsoleCommandsClaudeAccount => "console.commands.claude_account",
+            TextKey::ConsoleCommandsGame => "console.commands.game",
+            TextKey::GameTitle => "game.title",
+            TextKey::GameLoading => "game.loading",
+            TextKey::GameNotLoaded => "game.not_loaded",
+            TextKey::GameNotKept => "game.not_kept",
+            TextKey::GameKeySail => "game.key_sail",
+            TextKey::GameKeySalvage => "game.key_salvage",
+            TextKey::GameKeySpace => "game.key_space",
+            TextKey::GameKeyHut => "game.key_hut",
+            TextKey::GameKeyHold => "game.key_hold",
             TextKey::ConsoleNoticeCompacted => "console.notice.compacted",
             TextKey::ConsoleNoticeCompactedSummary => "console.notice.compacted_summary",
             TextKey::SessionsStateInTerminal => "sessions.state.in_terminal",

@@ -30,6 +30,7 @@ pub mod forge_http;
 pub mod forge_remote;
 pub mod forge_secrets;
 pub mod forge_tools;
+pub mod game;
 pub mod git_base;
 pub mod git_branch;
 pub mod git_changes;

@@ -636,6 +636,18 @@ label = "Commands and skills"
 skill = "Skill"
 tower = "Tower"
 claude_account = "Opens your account at Claude in the browser"
+game = "Opens Fundboot, the game for the time you wait"
+
+[game]
+title = "Fundboot"
+loading = "Making the boat ready …"
+not_loaded = "The game cannot be opened."
+not_kept = "The state of the game cannot be saved right now."
+key_sail = "Sail"
+key_space = "Space"
+key_salvage = "Hold to lower and pull the line"
+key_hut = "Hut"
+key_hold = "Hold"
 
 [terminal]
 open = "Terminal"

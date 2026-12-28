@@ -12,6 +12,7 @@ import { DictationSendingState } from './lib/dictationSending.svelte';
 import { DictationSetupState, setupProblemText } from './lib/dictationSetup.svelte';
 import { favoriteErrorText, FavoritesState } from './lib/favorites.svelte';
 import { bashChangesSwitch, KeptSwitch } from './lib/keptSwitch.svelte';
+import { GameState } from './lib/game.svelte';
 import { FileConflictsState } from './lib/fileConflicts.svelte';
 import { drawMarkdown } from './lib/editor/drawMarkdown';
 import { FileEditorState } from './lib/editor/fileEditor.svelte';
@@ -84,10 +85,12 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
   const projects = new ProjectsState(bridge, (error) =>
     toasts.show('error', projectErrorText(t, error)),
   );
+  const game = new GameState(bridge, () => toasts.show('error', t('game.not_kept')));
   const sessions = new SessionsState(
     bridge,
     () => toasts.show('error', t('console.request.error')),
     kept,
+    () => game.open(),
   );
   const terminals = new TerminalsState(bridge, createXtermScreen, (error) => {
     const failure = error as { kind?: string; reason?: string };
@@ -337,6 +340,7 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
       search,
       globalSearch,
       favorites,
+      game,
       overview,
       recentSessions,
       collapsedProjects,

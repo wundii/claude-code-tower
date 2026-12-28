@@ -26,6 +26,7 @@ use tower_core::editing::{
 use tower_core::favorites::{Favorite, FavoriteError};
 use tower_core::file_view::FileView;
 use tower_core::forge::{DraftComment, ForgeError, ForgeLogin, ForgeUser, MergeRequestHome};
+use tower_core::game::GameError;
 use tower_core::git_changes::{DiscardError, FileDiff};
 use tower_core::git_commit::{CommitDetail, CommitFile};
 use tower_core::git_graph::Lane;
@@ -56,6 +57,7 @@ use tower_core::sources::SessionSources;
 use tower_core::templates::{Template, TemplateError};
 use tower_core::terminal::TerminalSize;
 use tower_core::tool_picture::ToolPicture;
+use tower_core::tower_commands::CommandOutcome;
 use tower_core::usage::{AccountUsage, UsageError};
 
 /// All commands of the bridge. The UI's TypeScript bindings are generated from this list.
@@ -232,6 +234,8 @@ pub fn bridge() -> Builder<tauri::Wry> {
             add_favorite,
             remove_favorite,
             check_favorite,
+            load_game_state,
+            keep_game_state,
             list_templates,
             add_template,
             rename_template,
@@ -859,12 +863,13 @@ pub fn load_slash_commands(core: State<'_, Core>, session_id: String) -> Vec<Sla
     core.slash_commands(&session_id)
 }
 
-/// Runs a command of Tower's own, named without its slash. Says whether that worked.
+/// Runs a command of Tower's own, named without its slash. Says what became of it.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
-pub fn run_tower_command(core: State<'_, Core>, name: String) -> bool {
-    core.run_tower_command(&name).is_ok()
+pub fn run_tower_command(core: State<'_, Core>, name: String) -> CommandOutcome {
+    core.run_tower_command(&name)
+        .unwrap_or(CommandOutcome::Failed)
 }
 
 /// Gives the session a name of the user's; a blank one brings Claude Code's title back.
@@ -2183,6 +2188,22 @@ pub fn set_dictation_release(core: State<'_, Core>, release: Release) -> Result<
 #[specta::specta]
 pub fn set_dictation_language(core: State<'_, Core>, language: Locale) -> Result<(), NotStored> {
     core.set_dictation_language(language)
+}
+
+/// What the user has reached in the game, or `null` for a new game.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_game_state(core: State<'_, Core>) -> Option<String> {
+    core.game_state()
+}
+
+/// Keeps what the user has reached in the game.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn keep_game_state(core: State<'_, Core>, state: String) -> Result<(), GameError> {
+    core.keep_game_state(&state)
 }
 
 /// The answers the user kept, the one kept last first.

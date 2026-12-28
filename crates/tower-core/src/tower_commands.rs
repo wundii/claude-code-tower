@@ -1,6 +1,9 @@
 //! The commands Tower takes itself when a message starts with `/`. They never reach Claude
 //! Code: Tower does what they say at once.
 
+use serde::Serialize;
+use specta::Type;
+
 use crate::i18n::{TextKey, Texts};
 use crate::slash_commands::SlashCommand;
 
@@ -12,6 +15,8 @@ const ACCOUNT_PAGE: &str = "https://claude.ai/new#settings/account";
 pub enum TowerCommand {
     /// Opens the user's account at Claude in the browser.
     ClaudeAccount,
+    /// Opens the game for the time Claude works (spec 0050).
+    Game,
 }
 
 /// What a command does once it is run.
@@ -19,11 +24,25 @@ pub enum TowerCommand {
 pub enum Effect {
     /// Opens an address on the web in the user's browser.
     OpenLink(&'static str),
+    /// Leaves it to the window to show the game.
+    ShowGame,
+}
+
+/// What became of a command, for the window that ran it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum CommandOutcome {
+    /// Tower did it. The window has nothing to do.
+    Done,
+    /// The window shows the game.
+    ShowGame,
+    /// Tower has no such command or could not do it.
+    Failed,
 }
 
 impl TowerCommand {
     /// All of them, in the order they are offered.
-    pub const ALL: [TowerCommand; 1] = [TowerCommand::ClaudeAccount];
+    pub const ALL: [TowerCommand; 2] = [TowerCommand::ClaudeAccount, TowerCommand::Game];
 
     /// The command with this name, without the slash. `None` if Tower has no such command.
     pub fn named(name: &str) -> Option<TowerCommand> {
@@ -34,12 +53,14 @@ impl TowerCommand {
     pub fn name(self) -> &'static str {
         match self {
             TowerCommand::ClaudeAccount => "claude:account",
+            TowerCommand::Game => "tower:game",
         }
     }
 
     pub fn effect(self) -> Effect {
         match self {
             TowerCommand::ClaudeAccount => Effect::OpenLink(ACCOUNT_PAGE),
+            TowerCommand::Game => Effect::ShowGame,
         }
     }
 
@@ -47,6 +68,7 @@ impl TowerCommand {
     fn description(self) -> TextKey {
         match self {
             TowerCommand::ClaudeAccount => TextKey::ConsoleCommandsClaudeAccount,
+            TowerCommand::Game => TextKey::ConsoleCommandsGame,
         }
     }
 
@@ -122,6 +144,13 @@ mod tests {
     }
 
     #[test]
+    fn the_game_command_leaves_the_game_to_the_window() {
+        let command = TowerCommand::named("tower:game").unwrap();
+
+        assert_eq!(command.effect(), Effect::ShowGame);
+    }
+
+    #[test]
     fn offers_its_own_commands_before_those_of_the_session() {
         let commands = before(&texts(), vec![of_session("compact")]);
 
@@ -129,7 +158,7 @@ mod tests {
             .iter()
             .map(|command| command.name.as_str())
             .collect();
-        assert_eq!(names, ["claude:account", "compact"]);
+        assert_eq!(names, ["claude:account", "tower:game", "compact"]);
     }
 
     #[test]
@@ -147,7 +176,7 @@ mod tests {
     fn leaves_out_a_command_of_the_session_with_a_name_of_towers() {
         let commands = before(&texts(), vec![of_session("claude:account")]);
 
-        assert_eq!(commands.len(), 1);
-        assert!(commands[0].tower);
+        assert_eq!(commands.len(), TowerCommand::ALL.len());
+        assert!(commands.iter().all(|command| command.tower));
     }
 }

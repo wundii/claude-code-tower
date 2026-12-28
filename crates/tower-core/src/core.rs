@@ -19,6 +19,7 @@ use crate::favorites::KeptFavorites;
 use crate::file_system::FileSystem;
 use crate::file_view::{self, FileView};
 use crate::folder_watch::{FolderWatch, NoFolderWatch};
+use crate::game::KeptGame;
 use crate::git_remote::RunningChanges;
 use crate::git_stash::{self, GitRunner, Stash, StashContent};
 use crate::hook_sources::HookSources;
@@ -41,7 +42,7 @@ use crate::templates::KeptTemplates;
 use crate::terminal::{TerminalLauncher, TerminalSize};
 use crate::theme::{Theme, ThemeError, default_theme};
 use crate::tool_picture::ToolPicture;
-use crate::tower_commands::{self, Effect, TowerCommand};
+use crate::tower_commands::{self, CommandOutcome, Effect, TowerCommand};
 use crate::usage::AccountUsage;
 use crate::wall_clock::{NoWallClock, WallClock};
 use crate::window_size::{KeptWindowSize, WindowSize};
@@ -56,6 +57,7 @@ mod editing;
 mod favorites;
 mod files;
 mod forges;
+mod game;
 mod git_log;
 mod language_servers;
 mod links;
@@ -107,6 +109,7 @@ pub struct Core {
     window_size: KeptWindowSize,
     templates: KeptTemplates,
     favorites: KeptFavorites,
+    game: KeptGame,
     now: Now,
     /// Not there where nothing can be recorded, e.g. in tests.
     dictation: Option<Dictation>,
@@ -213,6 +216,7 @@ impl Core {
             folder.join(LINKS_FILE),
         );
         let favorites = KeptFavorites::load(file_system.clone(), &folder.join(FAVORITES_FILE));
+        let game = KeptGame::new(file_system.clone(), &folder.join(GAME_FILE));
         let hook_sources = HookSources::in_folder(file_system.clone(), home.clone(), &folder);
 
         let data = data_folder(environment).unwrap_or_else(|| folder.clone());
@@ -231,6 +235,7 @@ impl Core {
             window_size,
             templates,
             favorites,
+            game,
             now,
             version: version.to_string(),
             development: false,
@@ -578,12 +583,13 @@ impl Core {
     /// # Errors
     ///
     /// Fails if Tower has no such command or cannot do what it says.
-    pub fn run_tower_command(&self, name: &str) -> io::Result<()> {
+    pub fn run_tower_command(&self, name: &str) -> io::Result<CommandOutcome> {
         let command =
             TowerCommand::named(name).ok_or_else(|| io::Error::from(io::ErrorKind::NotFound))?;
 
         match command.effect() {
-            Effect::OpenLink(address) => self.open_link(address),
+            Effect::OpenLink(address) => self.open_link(address).map(|()| CommandOutcome::Done),
+            Effect::ShowGame => Ok(CommandOutcome::ShowGame),
         }
     }
 
@@ -778,6 +784,8 @@ const ACCOUNTS_FILE: &str = "accounts.json";
 const WINDOW_FILE: &str = "window.json";
 const TEMPLATES_FILE: &str = "templates.json";
 const FAVORITES_FILE: &str = "favorites.json";
+/// What the user has reached in the game (spec 0050).
+const GAME_FILE: &str = "game.json";
 const LINKS_FILE: &str = "links.json";
 const SLASH_COMMANDS_FILE: &str = "slash-commands.json";
 const SESSION_NAMES_FILE: &str = "session-names.json";
@@ -885,12 +893,24 @@ mod tests {
     fn the_account_command_opens_the_account_at_claude_in_the_browser() {
         let (core, programs) = with_programs(&["xdg-open"]);
 
-        core.run_tower_command("claude:account").unwrap();
+        let outcome = core.run_tower_command("claude:account").unwrap();
+
+        assert_eq!(outcome, CommandOutcome::Done);
 
         assert_eq!(
             programs.started(),
             ["xdg-open https://claude.ai/new#settings/account"]
         );
+    }
+
+    #[test]
+    fn the_game_command_starts_nothing_and_lets_the_window_show_the_game() {
+        let (core, programs) = with_programs(&["xdg-open"]);
+
+        let outcome = core.run_tower_command("tower:game").unwrap();
+
+        assert_eq!(outcome, CommandOutcome::ShowGame);
+        assert_eq!(programs.started(), Vec::<String>::new());
     }
 
     #[test]

@@ -335,7 +335,7 @@ describe('SessionsState', () => {
       ...createExampleBridge(),
       runTowerCommand: async (name) => {
         run.push(name);
-        return true;
+        return 'done';
       },
     };
     const sessions = await loaded(bridge);
@@ -346,6 +346,19 @@ describe('SessionsState', () => {
     await sessions.runTowerCommand(account);
 
     expect(run).toEqual(['claude:account']);
+  });
+
+  it('shows the game when the core says so', async () => {
+    const shown = vi.fn();
+    const sessions = new SessionsState(createExampleBridge(), undefined, undefined, shown);
+    await sessions.load();
+    await sessions.select('beispiel-1');
+    await sessions.loadCommands();
+    const game = sessions.commands.find((command) => command.name === 'tower:game')!;
+
+    await sessions.runTowerCommand(game);
+
+    expect(shown).toHaveBeenCalledOnce();
   });
 
   it('sends nothing without a selected session or without text', async () => {

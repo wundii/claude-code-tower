@@ -23,6 +23,9 @@
   import type { GitLogWidths } from './lib/gitLogWidths.svelte';
   import FavoritesDialog from './lib/FavoritesDialog.svelte';
   import FavoritesList from './lib/FavoritesList.svelte';
+  import { claudeInGame } from './lib/claudeInGame';
+  import GameDialog from './lib/GameDialog.svelte';
+  import type { GameState } from './lib/game.svelte';
   import type { FavoritesState } from './lib/favorites.svelte';
   import GlobalSearchDialog from './lib/GlobalSearchDialog.svelte';
   import ProjectSearchDialog from './lib/ProjectSearchDialog.svelte';
@@ -122,6 +125,7 @@
     search,
     globalSearch,
     favorites,
+    game,
     overview,
     recentSessions,
     collapsedProjects,
@@ -182,6 +186,7 @@
     globalSearch: GlobalSearchState;
     /** The answers the user kept. */
     favorites: FavoritesState;
+    game: GameState;
     /** What the overview of a project shows besides its sessions. */
     overview: ProjectOverviewState;
     /** Where the open sessions were left. */
@@ -636,6 +641,23 @@
 
   function count(state: SessionState): string {
     return `${sessions.asking(state)}`;
+  }
+
+  // The account of the session is known from there, and with it its limits.
+  $effect(() => {
+    if (game.shown) untrack(() => void recentSessions.load());
+  });
+
+  /** How things stand with Claude, for the game. */
+  function claudeNow() {
+    const session = sessions.selected;
+    const account = (session && recentSessions.accountOf(session.id)) ?? 'main';
+    return claudeInGame(
+      session,
+      sessions.list,
+      usage.accounts.find((known) => known.account === account),
+      Date.now() / 1000,
+    );
   }
 </script>
 
@@ -1288,6 +1310,10 @@
 
 {#if projectSearch.shown}
   <ProjectSearchDialog search={projectSearch} locale={shell.locale} {t} />
+{/if}
+
+{#if game.shown}
+  <GameDialog {game} claude={claudeNow} {t} />
 {/if}
 
 {#if favorites.shown}

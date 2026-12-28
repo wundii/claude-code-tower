@@ -58,3 +58,11 @@ test('a Mermaid diagram has its colours', async ({ page }) => {
   await expect(box).toBeVisible();
   await expect(box).not.toHaveCSS('fill', 'rgb(0, 0, 0)');
 });
+
+test('the game starts', async ({ page }) => {
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('/tower:game');
+  await field.press('Enter');
+
+  await expect(page.getByRole('dialog', { name: 'Fundboot' }).locator('canvas')).toBeVisible();
+});

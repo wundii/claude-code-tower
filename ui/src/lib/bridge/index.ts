@@ -36,6 +36,7 @@ import type {
   Favorite,
   Template,
   SlashCommand,
+  CommandOutcome,
   Account,
   ForgeLogin,
   MergeRequestBadge,
@@ -194,6 +195,7 @@ export type {
   Worktree,
   AgentState,
   SlashCommand,
+  CommandOutcome,
   SessionDetails,
   PermissionMode,
   LinkSettings,
@@ -508,8 +510,12 @@ export interface Bridge {
   loadConversation(sessionId: string): Promise<Entry[] | null>;
   /** The commands and skills the session takes when a message starts with `/`. */
   loadSlashCommands(sessionId: string): Promise<SlashCommand[]>;
-  /** Runs a command of Tower's own, named without its slash. `false` if that did not work. */
-  runTowerCommand(name: string): Promise<boolean>;
+  /** Runs a command of Tower's own, named without its slash, and says what became of it. */
+  runTowerCommand(name: string): Promise<CommandOutcome>;
+  /** What the user reached in the game (spec 0050), or `null` for a new game. */
+  loadGameState(): Promise<string | null>;
+  /** Keeps what the user reached in the game. Rejects if it cannot be written. */
+  keepGameState(state: string): Promise<void>;
   /** One tool call with all of its input and output, or `null` if it is not known. */
   loadToolCall(sessionId: string, toolId: string): Promise<ToolCall | null>;
   /**
@@ -1055,6 +1061,10 @@ const tauriBridge: Bridge = {
   loadConversation: (sessionId) => commands.loadConversation(sessionId),
   loadSlashCommands: (sessionId) => commands.loadSlashCommands(sessionId),
   runTowerCommand: (name) => commands.runTowerCommand(name),
+  loadGameState: () => commands.loadGameState(),
+  keepGameState: async (state) => {
+    await commands.keepGameState(state);
+  },
   loadToolCall: (sessionId, toolId) => commands.loadToolCall(sessionId, toolId),
   loadWorkflowSteps: (sessionId, toolId, agentId) =>
     commands.loadWorkflowSteps(sessionId, toolId, agentId),

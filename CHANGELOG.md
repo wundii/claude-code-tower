@@ -10,6 +10,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Das echte Terminal und Diagramme haben wieder ihre Farben
 - fix: Linien und Kästen aus Zeichen erscheinen in der richtigen Schrift und Breite
 - fix: Die Suche in der Unterhaltung markiert wieder die richtige Nachricht, auch wenn Claude vorher mehrere Agenten zusammen gestartet hat
+- feat: `/tower:game` öffnet Fundboot, ein ruhiges Spiel für die Wartezeit: Die Glocke läutet, wenn Claude fragt oder fertig ist, Mond und Holzstapel zeigen das 5-Stunden-Limit
 
 ## [0.20.0] - 2026-12-24
 

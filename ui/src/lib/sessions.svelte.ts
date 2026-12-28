@@ -87,15 +87,21 @@ export class SessionsState {
 
   readonly #bridge: Bridge;
   readonly #reportError: (error: unknown) => void;
+  readonly #showGame: () => void;
 
-  /** `reportError` hears of answers that did not reach Claude Code. */
+  /**
+   * `reportError` hears of answers that did not reach Claude Code, `showGame` is called when
+   * the user asks for the game.
+   */
   constructor(
     bridge: Bridge,
     reportError: (error: unknown) => void = () => {},
     kept: Kept = KEEPS_NOTHING,
+    showGame: () => void = () => {},
   ) {
     this.#bridge = bridge;
     this.#reportError = reportError;
+    this.#showGame = showGame;
     this.#kept = kept;
     this.#drafts = draftsFrom(kept.read(DRAFTS));
     this.composer = new ComposerState(bridge);
@@ -301,7 +307,8 @@ export class SessionsState {
 
   /** Runs a command of Tower's own. It goes to no session. */
   async runTowerCommand(command: SlashCommand): Promise<void> {
-    await this.#bridge.runTowerCommand(command.name);
+    const outcome = await this.#bridge.runTowerCommand(command.name);
+    if (outcome === 'showGame') this.#showGame();
   }
 
   /** Opens what the user picked in the "new session" dialog and shows it. */

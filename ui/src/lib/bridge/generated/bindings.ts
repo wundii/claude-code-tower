@@ -111,8 +111,8 @@ export const commands = {
 	loadConversation: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<Entry_Serialize[] | null>("load_conversation", { sessionId }, options),
 	/**  The commands the session takes when a message starts with `/`. */
 	loadSlashCommands: (sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<SlashCommand_Serialize[]>("load_slash_commands", { sessionId }, options),
-	/**  Runs a command of Tower's own, named without its slash. Says whether that worked. */
-	runTowerCommand: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<boolean>("run_tower_command", { name }, options),
+	/**  Runs a command of Tower's own, named without its slash. Says what became of it. */
+	runTowerCommand: (name: string, options?: InvokeOptions) => __TAURI_INVOKE<CommandOutcome>("run_tower_command", { name }, options),
 	/**  Gives the session a name of the user's; a blank one brings Claude Code's title back. */
 	renameSession: (sessionId: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<Session_Serialize>("rename_session", { sessionId, name }, options),
 	/**  Pins the session before the others of its project, or takes the pin away. */
@@ -490,6 +490,10 @@ export const commands = {
 	removeFavorite: (sessionId: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<Favorite_Serialize[]>("remove_favorite", { sessionId, text }, options),
 	/**  Says whether the session of a favorite can be shown, or why not. */
 	checkFavorite: (projectPath: string, account: string, sessionId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("check_favorite", { projectPath, account, sessionId }, options),
+	/**  What the user has reached in the game, or `null` for a new game. */
+	loadGameState: (options?: InvokeOptions) => __TAURI_INVOKE<string | null>("load_game_state", undefined, options),
+	/**  Keeps what the user has reached in the game. */
+	keepGameState: (state: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("keep_game_state", { state }, options),
 	/**  The user's templates, in the order they were added. */
 	listTemplates: (options?: InvokeOptions) => __TAURI_INVOKE<Template[]>("list_templates", undefined, options),
 	/**  Keeps the text as a template under the name and returns all templates. */
@@ -956,6 +960,15 @@ export type CodeTokenKind =
 
 /**  An opaque colour, written `#rrggbb` in lower case. A value of this type is always valid. */
 export type Color = string;
+
+/**  What became of a command, for the window that ran it. */
+export type CommandOutcome = 
+/**  Tower did it. The window has nothing to do. */
+"done" | 
+/**  The window shows the game. */
+"showGame" | 
+/**  Tower has no such command or could not do it. */
+"failed";
 
 /**  Where a new comment stands: one line, or several from `start` to `line` (K1). */
 export type CommentPlace = CommentPlace_Serialize | CommentPlace_Deserialize;
@@ -1910,6 +1923,13 @@ export type FoundLines = {
 	/**  The text was too short to search for it. */
 	tooShort: boolean,
 };
+
+/**  Why the state of the game was not kept. What was kept before is still there. */
+export type GameError = 
+/**  The text is no JSON or far too long. */
+{ kind: "notAState" } | 
+/**  The file could not be written. */
+{ kind: "storage"; reason: string };
 
 /**  Someone who wrote commits. */
 export type GitAuthor = {
@@ -4604,7 +4624,7 @@ export type TextKey = "app.name" |
 /**  Takes `{tokens}`. */
 "console.details.tokens" | 
 /**  Takes `{amount}`. */
-"console.details.cost" | "console.commands.label" | "console.commands.skill" | "console.commands.tower" | "console.commands.claude_account" | "console.notice.compacted" | "console.notice.compacted_summary" | "sessions.state.in_terminal" | "sessions.state.background" | "terminal.open" | "terminal.open_label" | "terminal.title" | "terminal.hint" | "terminal.back" | "terminal.error.at_work" | 
+"console.details.cost" | "console.commands.label" | "console.commands.skill" | "console.commands.tower" | "console.commands.claude_account" | "console.commands.game" | "game.title" | "game.loading" | "game.not_loaded" | "game.not_kept" | "game.key_sail" | "game.key_salvage" | "game.key_space" | "game.key_hut" | "game.key_hold" | "console.notice.compacted" | "console.notice.compacted_summary" | "sessions.state.in_terminal" | "sessions.state.background" | "terminal.open" | "terminal.open_label" | "terminal.title" | "terminal.hint" | "terminal.back" | "terminal.error.at_work" | 
 /**  Takes `{reason}`. */
 "terminal.error.not_started" | "console.details.model_menu" | "console.details.effort" | "console.details.effort_menu" | "console.details.compact" | "console.details.compact_label" | "console.details.model_unknown" | 
 /**  Takes `{mode}` and `{reason}`. */
