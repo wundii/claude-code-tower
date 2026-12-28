@@ -390,7 +390,14 @@
       if (event.deltaY < 0) byHand();
       stopJumping();
     };
-    const down = () => {
+    const down = (event: PointerEvent) => {
+      // Only the main button drags the view. Behind the menu of the right one the engine of
+      // the window never tells that the button was let go.
+      if (event.button !== 0) return;
+      // In a field, as that of a waiting message, it moves the caret, as the keys do.
+      if (event.target instanceof Element && event.target.closest('textarea, input, button')) {
+        return;
+      }
       handDown = true;
       byHand();
     };

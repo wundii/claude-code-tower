@@ -1009,6 +1009,41 @@ describe('Console, permission mode', () => {
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 2600 });
   });
 
+  it('goes after the end while the user clicks in a waiting message or opens a menu', async () => {
+    const { t } = await show('beispiel-1');
+    const conversation = document.querySelector<HTMLElement>('.conversation')!;
+    Object.defineProperty(conversation, 'scrollHeight', { configurable: true, value: 2000 });
+    Object.defineProperty(conversation, 'clientHeight', { configurable: true, value: 500 });
+    const scrollTo = vi.fn();
+    conversation.scrollTo = scrollTo;
+    const pushedUp = async () => {
+      conversation.scrollTop = 1500;
+      await fireEvent.scroll(conversation);
+      scrollTo.mockClear();
+      conversation.scrollTop = 1300;
+      await fireEvent.scroll(conversation);
+    };
+
+    // The menu of the right button takes the pointer: that it was let go is never told.
+    await fireEvent.pointerDown(conversation, { button: 2 });
+    await pushedUp();
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2000 });
+
+    // Text is marked in the field of a waiting message, the button is still down.
+    const waiting = document.createElement('textarea');
+    conversation.append(waiting);
+    await fireEvent.pointerDown(waiting, { button: 0 });
+    await pushedUp();
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 2000 });
+    expect(screen.queryByRole('button', { name: t('console.to_end') })).toBeNull();
+
+    // On the text of the conversation the button does drag the view.
+    await fireEvent.pointerDown(conversation, { button: 0 });
+    await pushedUp();
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(await screen.findByRole('button', { name: t('console.to_end') })).toBeTruthy();
+  });
+
   it('offers to copy every answer that is written to the end', async () => {
     const { t } = await show('beispiel-1');
 
