@@ -1533,10 +1533,21 @@
     stroke-linejoin: round;
   }
 
-  /* The band of Tower's colours under the header. It drifts very slowly. */
+  /* The band of Tower's colours under the header. It drifts very slowly. A layer three windows
+     wide moves as a whole: a moving background would be painted anew for every picture. */
   .band {
     flex: none;
     height: 2px;
+    overflow: hidden;
+    box-shadow: var(--glow-sm)
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
+  }
+
+  .band::before {
+    display: block;
+    width: 300%;
+    height: 100%;
+    content: '';
     background: linear-gradient(
       90deg,
       var(--color-brand-primary),
@@ -1546,15 +1557,13 @@
       var(--color-brand-secondary),
       var(--color-brand-primary)
     );
-    background-size: 200% 100%;
-    box-shadow: var(--glow-sm)
-      color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
+    background-size: calc(100% / 1.5) 100%;
     animation: drift 45s linear infinite;
   }
 
   @keyframes drift {
     to {
-      background-position: 200% 0;
+      transform: translateX(calc(-100% / 1.5));
     }
   }
 

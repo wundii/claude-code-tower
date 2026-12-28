@@ -738,21 +738,33 @@
     background-image: none;
   }
 
-  /* A light runs through the row of a session that works and is not on screen. */
+  /* A light runs through the row of a session that works and is not on screen. A layer three
+     rows wide moves as a whole: a moving background would be painted anew for every picture. */
   .list :global(.session.working:not([aria-current='true'], :hover)) {
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .list :global(.session.working:not(.muted, [aria-current='true'], :hover)::before) {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: -1;
+    width: 300%;
+    content: '';
     background: linear-gradient(
       90deg,
       transparent 0%,
       color-mix(in srgb, var(--color-signal-working) var(--tint-soft), transparent) 50%,
       transparent 100%
     );
-    background-size: 200% 100%;
+    background-size: calc(100% / 1.5) 100%;
     animation: flow var(--motion-breath) linear infinite;
+    pointer-events: none;
   }
 
   @keyframes flow {
     to {
-      background-position: 200% 0;
+      transform: translateX(calc(-100% / 1.5));
     }
   }
 
@@ -808,11 +820,6 @@
   :global(.session.muted) .dot {
     box-shadow: none;
     opacity: var(--opacity-muted);
-  }
-
-  .list :global(.session.muted.working:not([aria-current='true'], :hover)) {
-    background: none;
-    animation: none;
   }
 
   /* Closing a session: the button lies over the state and shows when the row is pointed at

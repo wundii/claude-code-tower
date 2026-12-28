@@ -3321,6 +3321,7 @@ export async function startFundboot(canvas, host) {
     ]);
   if (due()) await air();
   const FHM = 170,
+    BANKS = 8, // so viele Nebelbänke hat ein Bild
     fogBuf = document.createElement('canvas');
   fogBuf.width = W / 2 + 1;
   fogBuf.height = FHM;
@@ -3328,12 +3329,13 @@ export async function startFundboot(canvas, host) {
     fbi = fbc.createImageData(W / 2 + 1, FHM),
     fb32 = new Uint32Array(fbi.data.buffer);
   // Den Nebel rechnet die Grafikkarte, je Punkt dasselbe wie die Schleife in `mist`. Ohne Grafikkarte bleibt es bei der Schleife.
+  // Alle Bänke eines Bildes entstehen in einem Zug untereinander auf einer Fläche: Jede Übergabe an die 2D-Zeichenfläche kostet.
   // `nebel=cpu` und `nebel=gpu` legen sich fest, für Vergleiche
   const fogGl = (() => {
     if (q.get('nebel') === 'cpu') return null;
     const c = document.createElement('canvas');
     c.width = W / 2 + 1;
-    c.height = FHM;
+    c.height = FHM * BANKS;
     const gl = c.getContext('webgl2', {
       antialias: false,
       depth: false,
@@ -3349,6 +3351,7 @@ export async function startFundboot(canvas, host) {
       precision highp int;
       precision highp sampler2D;
       uniform sampler2D big, fine, columns; // columns: Dichte, Höhe nach oben, nach unten, Grundlinie
+      uniform int bank; // die wievielte von oben
       uniform ivec4 place; // erste Zeile, erste Spalte der Ebene, Samen, Spaltenversatz im Fenster
       uniform ivec3 drift;
       uniform float time, thick, amp, lampY, lampR, lampEat, lampWarm;
@@ -3364,9 +3367,9 @@ export async function startFundboot(canvas, host) {
       vec3 whole(vec3 c) { return floor(c * 255.0 + 0.5) / 255.0; }
 
       void main() {
-        int i = int(gl_FragCoord.x), y = place.x + ${FHM - 1} - int(gl_FragCoord.y);
+        int i = int(gl_FragCoord.x), y = place.x + ${FHM * BANKS - 1} - bank * ${FHM} - int(gl_FragCoord.y);
         int c = i * 2 - place.w, lw = c + place.y;
-        vec4 col = texelFetch(columns, ivec2(i, 0), 0);
+        vec4 col = texelFetch(columns, ivec2(i, bank), 0);
         result = vec4(0.0);
         if (col.x < 0.03) return;
         float d = col.x, h = col.w - float(y), u = h > 0.0 ? h / col.y : -h / col.z;
@@ -3424,10 +3427,10 @@ export async function startFundboot(canvas, host) {
       gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, gl.FLOAT, data);
       gl.uniform1i(at[name], unit);
     };
-    const columns = new Float32Array((W / 2 + 1) * 4);
+    const columns = new Float32Array((W / 2 + 1) * 4 * BANKS);
     texture(0, 'big', 1024, 128, gl.R32F, gl.RED, FT1);
     texture(1, 'fine', 1024, 128, gl.R32F, gl.RED, FT2);
-    texture(2, 'columns', W / 2 + 1, 1, gl.RGBA32F, gl.RGBA, columns); // bleibt angewählt
+    texture(2, 'columns', W / 2 + 1, BANKS, gl.RGBA32F, gl.RGBA, columns); // bleibt angewählt
     return { c, gl, at, columns };
   })();
 
@@ -3908,7 +3911,7 @@ export async function startFundboot(canvas, host) {
     g.drawImage(wc, 0, 0);
   }
   const MAXD = 112; // Tiefe der Leine in Punkten, überall gleich, damit Schimmer und Haken zusammenpassen
-  function draw() {
+  function drawScene() {
     if (hutOpen()) return drawHut();
     if (ui === 'pack') {
       zones = [];
@@ -3960,16 +3963,14 @@ export async function startFundboot(canvas, host) {
       fg = S01(fgG - (fin ? 2.6 * finClear() : 0));
     draw.fog = fogA(bx + 23, 1, 700);
     // Eine Nebelbank: liegt auf ihrer Ebene f, Grundlinie base, reicht hU nach oben und hD nach unten. Die Dichte verschiebt die Schwelle: dünner Nebel zerfällt in Fetzen, er wird nicht durchsichtig
-    const mist = (base, hU, hD, f, seed, o2) => {
+    const lampEat = oil > 0 ? [0.42, 0.65, 0.88, 1.1][ST.licht] : 0.1;
+    // Was an einer Bank für alle Punkte gleich ist
+    const bankOf = ([base, hU, hD, f, seed, o2]) => {
       const { min = 0, amp = 1, dr = 2, tone, lamp = 0, bot = H, thin = 0 } = o2,
         sc = Math.round((f - PIVOT) * x),
         odd = ((sc % 2) + 2) % 2,
         y0 = Math.max(0, Math.round(base - hU * 1.75)),
         y1 = Math.min(H, bot, Math.round(base + hD * 1.4), y0 + FHM);
-      if (y1 <= y0) return;
-      const onCard = fogGl && !fogGl.gl.isContextLost();
-      if (onCard) fogGl.columns.fill(0);
-      else fb32.fill(0);
       const s1 = Math.floor(T * dr + seed * 37),
         s2 = Math.floor(-T * dr * 0.55 + seed * 91),
         r1 = Math.floor(T * 0.9),
@@ -3984,27 +3985,102 @@ export async function startFundboot(canvas, host) {
                 [bx + 49 - la, smooth(1 - turnK * 1.6)],
               ].filter((l) => l[1] > 0.01),
         ly = ywS - 2 + lb;
+      return {
+        base,
+        hU,
+        hD,
+        f,
+        seed,
+        min,
+        amp,
+        lamp,
+        thin,
+        sc,
+        odd,
+        y0,
+        y1,
+        s1,
+        s2,
+        r1,
+        tS,
+        tB,
+        tL,
+        lR,
+        LS,
+        ly,
+      };
+    };
+    // Eine Spalte: Dichte, Höhe nach oben und unten, Grundlinie. `null`, wo kein Nebel ist
+    const columnOf = ({ base, hU, hD, f, seed, min, thin, sc, odd }, i) => {
+      const c = i * 2 - odd,
+        lw = c + sc,
+        d = Math.max(min * (1 - dawn * 0.9), fogA(c, f, seed)) - thin;
+      if (d < 0.03) return null;
+      const pl = noise(lw / 58 + T * 0.02, seed + 5),
+        up =
+          hU *
+          (0.4 + 0.75 * pl + 0.6 * Math.pow(noise(lw / 21 - T * 0.03, seed + 6), 3)) *
+          (0.55 + 0.45 * d) *
+          (1 + 0.3 * thick),
+        dn = hD * (0.5 + 0.9 * noise(lw / 44 + 9, seed + 7)),
+        sag = (noise(lw / 90, seed + 8) - 0.5) * 9;
+      return [d, up, dn, base + sag];
+    };
+    const fogOnCard = (list) => {
+      const { gl, at, columns } = fogGl;
+      columns.fill(0);
+      const drawn = list.map((args, n) => {
+        const b = args && bankOf(args);
+        if (!b || b.y1 <= b.y0) return null;
+        let any = false;
+        for (let i = 0; i <= W / 2; i++) {
+          const column = columnOf(b, i);
+          if (!column) continue;
+          any = true;
+          columns.set(column, (n * (W / 2 + 1) + i) * 4);
+        }
+        return any ? b : null;
+      });
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W / 2 + 1, BANKS, gl.RGBA, gl.FLOAT, columns);
+      drawn.forEach((b, n) => {
+        if (!b) return;
+        const { seed, amp, lamp, sc, odd, y0, s1, s2, r1, tS, tB, tL, lR, LS, ly } = b;
+        const tint = (name, c) =>
+            gl.uniform3f(at[name], (c >> 16) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255),
+          [l1 = [0, 0], l2 = [0, 0]] = lamp ? LS : [];
+        gl.viewport(0, (BANKS - 1 - n) * FHM, W / 2 + 1, FHM);
+        gl.uniform1i(at.bank, n);
+        gl.uniform4i(at.place, y0, sc, seed, odd);
+        gl.uniform3i(at.drift, s1, s2, r1);
+        gl.uniform1f(at.time, T);
+        gl.uniform1f(at.thick, thick);
+        gl.uniform1f(at.amp, amp);
+        gl.uniform1f(at.lampY, ly);
+        gl.uniform1f(at.lampR, lR);
+        gl.uniform1f(at.lampEat, lampEat * lamp);
+        gl.uniform1f(at.lampWarm, flickOff ? 0.12 : 0.5);
+        gl.uniform4f(at.lamps, ...l1, ...l2);
+        tint('shade', tS);
+        tint('base', tB);
+        tint('light', tL);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      });
+      return drawn;
+    };
+    const fogByHand = (b) => {
+      const { seed, amp, lamp, sc, odd, y0, y1, s1, s2, r1, tS, tB, tL, lR, LS, ly } = b;
+      if (y1 <= y0) return false;
+      fb32.fill(0);
       let any = false;
       for (let i = 0; i <= W / 2; i++) {
-        const c = i * 2 - odd,
-          lw = c + sc,
-          d = Math.max(min * (1 - dawn * 0.9), fogA(c, f, seed)) - thin;
-        if (d < 0.03) continue;
+        const column = columnOf(b, i);
+        if (!column) continue;
         any = true;
-        const pl = noise(lw / 58 + T * 0.02, seed + 5),
-          up =
-            hU *
-            (0.4 + 0.75 * pl + 0.6 * Math.pow(noise(lw / 21 - T * 0.03, seed + 6), 3)) *
-            (0.55 + 0.45 * d) *
-            (1 + 0.3 * thick),
-          dn = hD * (0.5 + 0.9 * noise(lw / 44 + 9, seed + 7)),
-          sag = (noise(lw / 90, seed + 8) - 0.5) * 9;
-        if (onCard) {
-          fogGl.columns.set([d, up, dn, base + sag], i * 4);
-          continue;
-        }
+        const [d, up, dn, line] = column,
+          c = i * 2 - odd,
+          lw = c + sc;
         for (let y = y0; y < y1; y++) {
-          const h = base + sag - y,
+          const h = line - y,
             u = h > 0 ? h / up : -h / dn;
           if (u >= 1) continue;
           const prof = 1 - u * u,
@@ -4022,11 +4098,7 @@ export async function startFundboot(canvas, host) {
               const e = Math.hypot((c - lx) / 1.3, y - ly) / lR;
               if (e < 1.7) {
                 const k = Math.max(0, 1 - e + (n - 0.5) * 0.9);
-                q2 -=
-                  Math.min(1, k * 1.5) *
-                  (oil > 0 ? [0.42, 0.65, 0.88, 1.1][ST.licht] : 0.1) *
-                  lamp *
-                  on;
+                q2 -= Math.min(1, k * 1.5) * lampEat * lamp * on;
                 warm += on * Math.max(0, 1 - e / 1.7) * (flickOff ? 0.12 : 0.5);
               }
             } // die Laterne frisst sich hinein, mit ausgefranstem Rand
@@ -4048,29 +4120,8 @@ export async function startFundboot(canvas, host) {
             (col >> 16);
         }
       }
-      if (!any) return;
-      if (onCard) {
-        const { gl, at, columns } = fogGl,
-          tint = (name, c) =>
-            gl.uniform3f(at[name], (c >> 16) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255),
-          [l1 = [0, 0], l2 = [0, 0]] = lamp ? LS : [];
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W / 2 + 1, 1, gl.RGBA, gl.FLOAT, columns);
-        gl.uniform4i(at.place, y0, sc, seed, odd);
-        gl.uniform3i(at.drift, s1, s2, r1);
-        gl.uniform1f(at.time, T);
-        gl.uniform1f(at.thick, thick);
-        gl.uniform1f(at.amp, amp);
-        gl.uniform1f(at.lampY, ly);
-        gl.uniform1f(at.lampR, lR);
-        gl.uniform1f(at.lampEat, (oil > 0 ? [0.42, 0.65, 0.88, 1.1][ST.licht] : 0.1) * lamp);
-        gl.uniform1f(at.lampWarm, flickOff ? 0.12 : 0.5);
-        gl.uniform4f(at.lamps, ...l1, ...l2);
-        tint('shade', tS);
-        tint('base', tB);
-        tint('light', tL);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-      } else fbc.putImageData(fbi, 0, 0);
-      g.drawImage(onCard ? fogGl.c : fogBuf, 0, 0, W / 2 + 1, y1 - y0, -odd, y0, W + 2, y1 - y0);
+      if (any) fbc.putImageData(fbi, 0, 0);
+      return any;
     };
     const FAR = [0x5f938f, 0x7fb5a8, 0xa2d2bf],
       MID = [0x4f827f, 0x78b0a2, 0xa8d8c4],
@@ -4176,16 +4227,65 @@ export async function startFundboot(canvas, host) {
       alike(top + 1, end, ripple, (y, n, xo) => xo && strip(y, n, xo));
       g.restore();
     };
+    // Die Bänke von hinten nach vorn. Die letzte ist der Bodennebel zwischen den Gräsern
+    const banks = [
+      [WL - 8 - o('far'), 26, 12, 0.24, 710, { min: 0.68, tone: FAR, dr: 1.2 }],
+      [WL - 14 - o('far'), 40, 14, 0.32, 715, { tone: FAR, dr: -1.6 }],
+      [WL - 5 - o('mid'), 24, 14, 0.6, 720, { min: 0.56, tone: MID, dr: -2 }],
+      [WL - 9 - o('mid'), 42, 16, 0.75, 730, { tone: MID, dr: 2.4, lamp: 0.4 }],
+      [ywS - 3, 34, 24, 1.1, 740, { tone: NEAR, dr: 3, lamp: 1, bot: mEnd, amp: 0.92 }],
+      [
+        ywS + 9,
+        30,
+        30,
+        1.45,
+        750,
+        { tone: NEAR, dr: -3.6, lamp: 1, bot: mEnd, amp: 0.85, thin: 0.1 },
+      ],
+      [
+        ywS + 34,
+        26,
+        26,
+        1.8,
+        760,
+        { tone: NEAR, dr: 4.4, lamp: 0.6, bot: mEnd, amp: 0.62, thin: 0.2 },
+      ],
+      dv * 1.7 < 1 && [
+        H - 16 + Math.round(dv * 130),
+        30,
+        24,
+        2.4,
+        780,
+        { min: 0.3, tone: [0x274a50, 0x3c6a6a, 0x5c9088], dr: 5, amp: 0.5, thin: 0.12 },
+      ],
+    ];
+    const fogReady = fogGl && !fogGl.gl.isContextLost() ? fogOnCard(banks) : null;
+    const mist = (n) => {
+      const b = fogReady ? fogReady[n] : banks[n] && bankOf(banks[n]);
+      if (!b || (!fogReady && !fogByHand(b))) return;
+      const h = b.y1 - b.y0;
+      g.drawImage(
+        fogReady ? fogGl.c : fogBuf,
+        0,
+        fogReady ? n * FHM : 0,
+        W / 2 + 1,
+        h,
+        -b.odd,
+        b.y0,
+        W + 2,
+        h,
+      );
+    };
     g.fillStyle = '#060a18';
     g.fillRect(0, 0, W, H);
     for (const k of ORDER) {
       if (k === 'mid') {
-        mist(WL - 8 - o('far'), 26, 12, 0.24, 710, { min: 0.68, tone: FAR, dr: 1.2 });
-        mist(WL - 14 - o('far'), 40, 14, 0.32, 715, { tone: FAR, dr: -1.6 });
+        mist(0);
+        mist(1);
       }
       if (k === 'shore') {
-        mist(WL - 5 - o('mid'), 24, 14, 0.6, 720, { min: 0.56, tone: MID, dr: -2 });
-        mist(WL - 9 - o('mid'), 42, 16, 0.75, 730, { tone: MID, dr: 2.4, lamp: 0.4 });
+        mist(2);
+        mist(3);
       }
       up(A[k].cv, offC(A[k], x), k);
       {
@@ -4524,24 +4624,9 @@ export async function startFundboot(canvas, host) {
     drawFinWorld(ywS);
     // ----- Nebel vorn: drei Bänke über dem Wasser, jede auf ihrer Ebene; sie legen sich auch über die Spiegelfläche -----
     {
-      const top = Math.min(H, yl);
-      mist(ywS - 3, 34, 24, 1.1, 740, { tone: NEAR, dr: 3, lamp: 1, bot: top, amp: 0.92 });
-      mist(ywS + 9, 30, 30, 1.45, 750, {
-        tone: NEAR,
-        dr: -3.6,
-        lamp: 1,
-        bot: top,
-        amp: 0.85,
-        thin: 0.1,
-      });
-      mist(ywS + 34, 26, 26, 1.8, 760, {
-        tone: NEAR,
-        dr: 4.4,
-        lamp: 0.6,
-        bot: top,
-        amp: 0.62,
-        thin: 0.2,
-      });
+      mist(4);
+      mist(5);
+      mist(6);
     }
     // ----- unter der hellen Linie: der Schnitt. Jede Ebene hängt der Linie beim Abtauchen unterschiedlich weit nach -----
     const G = UW.ground,
@@ -5072,14 +5157,7 @@ export async function startFundboot(canvas, host) {
                 (y, n, xo) => g.drawImage(L.cv, -ox - xo, y, W, n, 0, yOf(L, y), W, n),
               );
           glows(L);
-          if (L === A.foreA)
-            mist(H - 16 + dn, 30, 24, 2.4, 780, {
-              min: 0.3,
-              tone: [0x274a50, 0x3c6a6a, 0x5c9088],
-              dr: 5,
-              amp: 0.5,
-              thin: 0.12,
-            });
+          if (L === A.foreA) mist(7);
         } // Bodennebel zwischen den Gräsern
 
         g.globalAlpha = 1;
@@ -5241,6 +5319,7 @@ export async function startFundboot(canvas, host) {
     }
   }
   let S = loadSave();
+  if (S.leih === 2) S.leih = 1; // mitten in der Fahrt zugemacht: Das Glas ist noch ganz, das Boot liegt wieder am Steg
   const store = () => host.save(JSON.stringify(S));
   function stats() {
     const r = { ...IT.start },
@@ -6172,6 +6251,19 @@ z #### ...# .##. #... ####
       }
       if (ph === 'idle') zone('crate', 8, 30, w + 10, h + 12, () => openPack([], 'look'));
     }
+    {
+      wood(c, 118, 8, 36, 20, { hot: hot === 'optionen', v: 3 });
+      const col = hot === 'optionen' ? '#ffe6b0' : '#d0bfa2';
+      for (const [a, b, w, h] of [
+        [3, 0, 3, 9],
+        [0, 3, 9, 3],
+        [1, 1, 7, 7],
+      ])
+        Q(c, 123 + a, 13 + b, w, h, col);
+      Q(c, 126, 16, 3, 3, '#38242e');
+      keycap(c, 137, 12, 'O');
+      zone('optionen', 118, 8, 36, 20, openOptions);
+    }
     const gt = String(Math.round(shownGlim)),
       gw = Math.max(40, textW(gt) + 26);
     wood(c, W - 8 - gw, 8, gw, 18, { rope: true });
@@ -6188,7 +6280,7 @@ z #### ...# .##. #... ####
       });
       y += 18;
     }
-    if (ST.mondglas) {
+    if (glassAtHand()) {
       const cx = W - 23,
         cy = y + 9;
       Q(c, cx, y - 6, 1, 8, '#6e5840');
@@ -6196,6 +6288,17 @@ z #### ...# .##. #... ####
       disc2(c, cx, cy, 6, glass ? '#8fd6a0' : '#4f7a86');
       disc2(c, cx - 1, cy - 1, 4, glass ? '#bdf0c4' : '#7fb0b8');
       Q(c, cx - 3, cy - 4, 2, 2, '#fff');
+      if (!ST.mondglas)
+        for (const [a, b, h] of [
+          [1, -6, 3],
+          [0, -3, 2],
+          [1, -1, 2],
+          [-1, 1, 2],
+          [0, 3, 3],
+          [2, 0, 1],
+          [4, 1, 2],
+        ])
+          Q(c, cx + a, cy + b, 1, h, '#23384a'); // der Sprung im geliehenen Glas
       keycap(c, cx - 24, cy - 6, 'M');
       zone('glass', cx - 26, cy - 9, 36, 19, toggleGlass);
       y += 24;
@@ -7826,6 +7929,10 @@ z #### ...# .##. #... ####
     neu: 'Tritt ein, wärm dich auf. Was der Nebel hergibt, nehme ich gern zurück.',
     leer: 'Nichts dabei? Draußen schimmert es noch.',
     ladung: 'Oh, was hast du da? Stell es auf den Tresen.',
+    leih: 'Nachts schimmert es schöner. Nimm das gesprungene Mondglas: Mit M wird es Nacht, eine Fahrt lang hält es.',
+    leihNoch: 'Das gesprungene Mondglas hast du ja noch. Mit M wird es Nacht, eine Fahrt lang.',
+    leihLadung:
+      'Oh, was hast du da? Und nimm das gesprungene Mondglas mit: Mit M wird es Nacht, eine Fahrt lang.',
     tag: 'Schöner Tag für eine kleine Fahrt. Die besonderen Stücke zeigen sich nur nachts.',
   };
   function openHut() {
@@ -7835,10 +7942,17 @@ z #### ...# .##. #... ####
     dir = 0;
     keys.clear();
     ui = 'hut';
+    const lend = lendGlass();
     hutMsg = S.ladung.length
-      ? HUT_TALK.ladung
+      ? lend
+        ? HUT_TALK.leihLadung
+        : HUT_TALK.ladung
       : light()
-        ? HUT_TALK.tag
+        ? lend
+          ? HUT_TALK.leih
+          : S.leih
+            ? HUT_TALK.leihNoch
+            : HUT_TALK.tag
         : S.glimmer || Object.keys(S.buch).length
           ? HUT_TALK.leer
           : HUT_TALK.neu;
@@ -7856,6 +7970,8 @@ z #### ...# .##. #... ####
   function closeHut() {
     finishGive();
     ui = null;
+    if (S.leih === 1 && light())
+      say('Halt das gesprungene Mondglas hoch (M), dann kommt die Nacht.', 6);
     hud();
   }
   function furT(s, l, a, b) {
@@ -11242,6 +11358,7 @@ z #### ...# .##. #... ####
     S.glimmer -= st.preis;
     S.ausbauten[u.id] = lv + 1;
     ST = stats();
+    if (ST.mondglas) delete S.leih;
     oil = ST.oel;
     store();
     if ('schimmer' in st.wirkung || 'breite' in st.wirkung || 'hoehe' in st.wirkung)
@@ -11268,6 +11385,108 @@ z #### ...# .##. #... ####
       pack.shake = Math.max(0, pack.shake - dt);
       if (pack.end && (pack.end -= dt) <= 0) closePack();
     }
+  }
+  function draw() {
+    drawScene();
+    if (options) drawOptions();
+    if (showsFps()) drawFps();
+  }
+  // ==================== Optionen: ein Zettel über allem, das Spiel hält so lange an ====================
+  // Der Ton kommt später. Seine Zeilen stehen schon da, blass und ohne Wirkung
+  let options = null; // { focus } solange der Zettel offen ist
+  const showsFps = () => !!(S.optionen && S.optionen.fps),
+    OPTIONS = ['fps', 'zu'],
+    SOUND_ROWS = [
+      ['Ton (kommt später)', null],
+      ['Gesamt', 0.8],
+      ['Musik', 0.6],
+      ['Klänge', 0.8],
+    ];
+  function openOptions() {
+    if (options || ghostT || ui === 'intro' || ui === 'finale') return;
+    keys.clear();
+    hold = false;
+    dir = 0;
+    hot = null;
+    options = { focus: 'fps' };
+    live(`Optionen. FPS-Anzeige: ${showsFps() ? 'an' : 'aus'}. Ton kommt später.`);
+  }
+  function closeOptions() {
+    options = null;
+    hot = null;
+  }
+  function toggleFps() {
+    S.optionen = { ...S.optionen, fps: !showsFps() };
+    store();
+    live(`FPS-Anzeige: ${showsFps() ? 'an' : 'aus'}.`);
+  }
+  const actOption = (id) => (id === 'fps' ? toggleFps() : closeOptions());
+  function drawSwitch(c, x, y, on, pale) {
+    Q(c, x + 1, y, 20, 11, pale ? '#b5a582' : '#3a2430');
+    Q(c, x, y + 1, 22, 9, pale ? '#b5a582' : '#3a2430');
+    Q(c, x + 1, y + 1, 20, 9, pale ? '#c6b68f' : on ? '#5a9a74' : '#8d7a68');
+    const k = on ? x + 12 : x + 2;
+    Q(c, k, y + 2, 8, 7, pale ? '#d3c49c' : '#f4ecd0');
+    if (!pale) Q(c, k, y + 8, 8, 1, '#b9a684');
+  }
+  function drawOptions() {
+    zones = [];
+    const c = g,
+      w = 196,
+      h = 122,
+      X = (W - w) / 2,
+      Y = 70,
+      pale = '#a4936f',
+      right = X + w - 16;
+    g.fillStyle = 'rgba(8,6,16,0.55)';
+    g.fillRect(0, 0, W, H);
+    zone('neben', 0, 0, W, H, closeOptions);
+    wood(c, W / 2 - 46, Y - 26, 92, 20, { rope: true });
+    centerText(c, 'Optionen', W / 2, Y - 22);
+    paper(c, X, Y, w, h);
+    zone('zettel', X, Y, w, h, () => {});
+    // zum Schalten
+    if ((hot || options.focus) === 'fps') Q(c, X + 8, Y + 8, w - 16, 17, 'rgba(168,58,44,0.14)');
+    text(c, 'FPS-Anzeige', X + 14, Y + 11, INK, '');
+    drawSwitch(c, right - 22, Y + 11, showsFps());
+    zone('fps', X + 8, Y + 8, w - 16, 17, toggleFps);
+    // kommt später
+    Q(c, X + 12, Y + 32, w - 24, 1, '#b5a582');
+    SOUND_ROWS.forEach(([name, value], i) => {
+      const y = Y + (i ? 48 + i * 18 : 39); // dazwischen liegt die Falte des Zettels
+      text(c, name, X + 14, y, pale, '');
+      if (value === null) return drawSwitch(c, right - 22, y, false, true);
+      const x0 = right - 100;
+      text(c, '-', x0 - 10, y, pale, '');
+      text(c, '+', right - 6, y, pale, '');
+      Q(c, x0, y + 5, 88, 3, '#b5a582');
+      Q(c, x0, y + 5, Math.round(88 * value), 3, '#a4936f');
+      Q(c, x0 + Math.round(88 * value) - 3, y + 1, 6, 11, '#a4936f');
+      Q(c, x0 + Math.round(88 * value) - 2, y + 2, 4, 9, '#d3c49c');
+    });
+    const by = Y + h + 7,
+      bw = 88,
+      bx = (W - bw) / 2;
+    wood(c, bx, by, bw, 20, { hot: (hot || options.focus) === 'zu', v: 2 });
+    const kw = keycap(c, bx + 9, by + 4, 'O');
+    text(c, 'Schließen', bx + 15 + kw, by + 4);
+    zone('zu', bx, by, bw, 20, closeOptions);
+  }
+  // Gezählt wird, was wirklich gemalt wurde, zweimal in der Sekunde neu
+  const fps = { from: 0, count: 0, value: 0 };
+  function countFps(now) {
+    fps.count++;
+    const over = now - fps.from;
+    if (over < 500) return;
+    fps.value = over < 2000 ? Math.round((fps.count * 1000) / over) : 0;
+    fps.from = now;
+    fps.count = 0;
+  }
+  function drawFps() {
+    const s = `${fps.value || '–'} FPS`,
+      w = textW(s) + 8;
+    Q(g, 4, H - 17, w, 13, 'rgba(12,8,20,0.72)');
+    text(g, s, 8, H - 17, '#f0e2c0', '');
   }
   function drawUi() {
     if (ui === 'intro') return drawIntro();
@@ -11472,6 +11691,7 @@ z #### ...# .##. #... ####
     S.wrack = null;
     delete S.tipp;
     delete S.klar;
+    delete S.leih;
     for (const f of IT.finds)
       if (f.einmalig) {
         delete S.buch[f.id];
@@ -13733,6 +13953,16 @@ z #### ...# .##. #... ####
     sayT = 0;
     stepIntro(0);
   }
+  function welcome() {
+    say(
+      light() && !glassAtHand()
+        ? 'Es ist Tag. Willst du in den Nebel, hat der Händler etwas für dich (H).'
+        : S.fahrten || S.tage
+          ? 'Willkommen zurück.'
+          : 'Fahr nach links hinaus und halte an, wo es schimmert.',
+      7,
+    );
+  }
   function endIntro() {
     if (!intro) return;
     intro = null;
@@ -13741,12 +13971,7 @@ z #### ...# .##. #... ####
     dv = dvT = 0;
     S.intro = true;
     store();
-    say(
-      S.fahrten || S.tage
-        ? 'Willkommen zurück.'
-        : 'Fahr nach links hinaus und halte an, wo es schimmert.',
-      7,
-    );
+    welcome();
     if (bootFrei()) openBoote('start');
   }
   const LINES = [
@@ -14928,11 +15153,13 @@ z #### ...# .##. #... ####
         face = 1;
         oil = ST.oel;
         away = false;
+        const broken = shatterGlass() && light();
         newTrip((S.fahrten++, tripSeed()));
         say(
-          S.wrack
-            ? 'Du wachst am Steg auf. Die Ladung liegt noch dort draußen und schimmert grün.'
-            : 'Du wachst am Steg auf.',
+          (broken ? 'Das Mondglas ist zersprungen, es ist Tag. ' : '') +
+            (S.wrack
+              ? 'Du wachst am Steg auf. Die Ladung liegt noch dort draußen und schimmert grün.'
+              : 'Du wachst am Steg auf.'),
           7,
         );
       }
@@ -14943,7 +15170,12 @@ z #### ...# .##. #... ####
     const atEdge = day && ph === 'idle' && dir < 0 && x >= DAY_X - 3 && x < DAY_X + 3;
     if (atEdge && T > edgeT) {
       edgeT = T + 9;
-      say('Hinter der Boje hängt auch am Tag Nebel. Weiter hinaus geht es nur nachts.', 5);
+      say(
+        glassAtHand()
+          ? 'Hinter der Boje hängt auch am Tag Nebel. Mit dem Mondglas (M) wird es Nacht.'
+          : 'Hinter der Boje hängt auch am Tag Nebel. Der Händler hat etwas, das dich hineinbringt.',
+        6,
+      );
     }
     const want =
       ph === 'idle' && !ui
@@ -15069,8 +15301,14 @@ z #### ...# .##. #... ####
       if (away) {
         away = false;
         homeward = false;
+        const broken = shatterGlass() && light();
         newTrip(tripSeed());
-        if (S.ladung.length) say('Am Steg. In der Hütte kannst du alles zurückgeben (H).', 6);
+        if (broken)
+          say(
+            `Das Mondglas ist zersprungen, es ist wieder Tag. ${S.ladung.length ? 'In der Hütte kannst du alles zurückgeben (H).' : 'Der Händler hat noch eins für dich (H).'}`,
+            7,
+          );
+        else if (S.ladung.length) say('Am Steg. In der Hütte kannst du alles zurückgeben (H).', 6);
       }
     }
     // Gefahr: Der Nebel wird nach links immer dichter. Jede Lampenstufe hält ihn bis zu ihrer Grenze ab (SAFE), dahinter steigt der Wahnsinn mit jedem Stück Weg steil an
@@ -15398,6 +15636,7 @@ z #### ...# .##. #... ####
     }
     want = 'app' in o ? o.app : want || app;
     if ('glass' in o) glass = o.glass;
+    if (was && !isDay() && S.leih === 2 && !ST.mondglas) glass = false; // es ist von selbst Nacht geworden, die Fahrt geht einfach weiter
     if (was && !isDay() && clock < 30) {
       moonP = -0.08;
       if (woodN < 0.5) restack(Math.floor(T * 10));
@@ -15430,8 +15669,31 @@ z #### ...# .##. #... ####
       );
   }
   const bellRings = () => !bellOff && used < 100 && !isDay();
+  // Das gesprungene Mondglas des Händlers, für wen am Tag in den Nebel will und das echte noch nicht hat.
+  // S.leih: 1 = dabei, 2 = hochgehalten. Es macht einmal Nacht und zerspringt am Steg
+  const glassAtHand = () => ST.mondglas || (S.leih && (isDay() || glass));
+  function lendGlass() {
+    if (ST.mondglas || S.leih || !isDay()) return false;
+    S.leih = 1;
+    store();
+    return true;
+  }
+  function shatterGlass() {
+    if (S.leih !== 2) return false;
+    delete S.leih;
+    store();
+    if (glass && !ST.mondglas) set({ glass: false });
+    return true;
+  }
   const toggleGlass = () => {
-    if (ST.mondglas && !ghostT && !ui && flash > WIPE) set({ glass: !glass });
+    if (!glassAtHand() || ghostT || ui || flash <= WIPE) return;
+    if (!ST.mondglas) {
+      if (glass)
+        return say('Einmal Nacht, mehr gibt das Glas nicht her. Am Steg zerspringt es.', 5);
+      S.leih = 2;
+      store();
+    }
+    set({ glass: !glass });
   };
   // ---------- Eingabe ----------
   const onControl = (e) =>
@@ -15473,6 +15735,23 @@ z #### ...# .##. #... ####
       k = e.key.toLowerCase(),
       enter = k === ' ' || k === 'enter',
       done = () => e.preventDefault();
+    if (options) {
+      done();
+      const n = OPTIONS.length;
+      if (s) {
+        const step = s === 'l' || s === 'u' ? n - 1 : 1;
+        options.focus = OPTIONS[(OPTIONS.indexOf(options.focus) + step) % n];
+        hot = null;
+      } else if (e.repeat) return;
+      else if (enter) actOption(options.focus);
+      else if (k === 'o' || k === 'escape') closeOptions();
+      return;
+    }
+    if (k === 'o') {
+      done();
+      if (!e.repeat) openOptions();
+      return;
+    }
     if (ui === 'pack') {
       done();
       if (s) {
@@ -15566,6 +15845,13 @@ z #### ...# .##. #... ####
   function hover(px, py) {
     const z = hit(px, py);
     hot = z ? z.id : null;
+    if (options) {
+      const on = OPTIONS.includes(hot);
+      cv.style.cursor = on ? 'pointer' : 'default';
+      if (on) options.focus = hot;
+      else hot = null;
+      return z;
+    }
     cv.style.cursor = z && z.id !== 'grid' ? 'pointer' : 'default';
     if (ui === 'hut' && z && z.id !== 'bell' && (hutFocus !== z.id || focusByKey)) {
       hutFocus = z.id;
@@ -15589,12 +15875,12 @@ z #### ...# .##. #... ####
   });
   cv.addEventListener('contextmenu', (e) => {
     e.preventDefault();
-    if (ui === 'pack') packTurn();
+    if (ui === 'pack' && !options) packTurn();
   });
   cv.addEventListener(
     'wheel',
     (e) => {
-      if (ui === 'pack') {
+      if (ui === 'pack' && !options) {
         e.preventDefault();
         packTurn();
       }
@@ -15642,10 +15928,13 @@ z #### ...# .##. #... ####
   function frame(now) {
     const dt = clamp((now - last) / 1000, 0, 0.05);
     last = now;
+    countFps(now);
     if (!paused) {
       T += dt;
-      if (!ui) stepGame(dt);
-      stepUi(dt);
+      if (!options) {
+        if (!ui) stepGame(dt);
+        stepUi(dt);
+      }
       if (!isDay()) {
         clock = Math.min(300, clock + dt / 60);
         if (isDay()) {
@@ -15677,13 +15966,7 @@ z #### ...# .##. #... ####
   }
   if (!q.has('x')) x = HOME;
   if (host.quiet) bellOff = true;
-  if (!paused)
-    say(
-      S.fahrten || S.tage
-        ? 'Willkommen zurück.'
-        : 'Fahr nach links hinaus und halte an, wo es schimmert.',
-      7,
-    );
+  if (!paused) welcome();
   if (q.has('intro') || !['x', 'still', 'test'].some((k) => q.has(k))) {
     startIntro(q.has('intro') || !S.intro);
     if (+q.get('intro')) {

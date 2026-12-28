@@ -11,7 +11,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Linien und Kästen aus Zeichen erscheinen in der richtigen Schrift und Breite
 - fix: Die Suche in der Unterhaltung markiert wieder die richtige Nachricht, auch wenn Claude vorher mehrere Agenten zusammen gestartet hat
 - fix: Die Unterhaltung bleibt am Ende, auch nach einem Rechtsklick und während man in einer wartenden Nachricht klickt oder Text markiert
-- feat: `/tower:game` öffnet Fundboot, ein ruhiges Spiel für die Wartezeit: Die Glocke läutet, wenn Claude fragt oder fertig ist, Mond und Holzstapel zeigen das 5-Stunden-Limit
+- fix: Tower beschäftigt den Prozessor viel weniger, wenn nichts passiert oder Claude nur arbeitet
 
 ## [0.20.0] - 2026-12-24
 

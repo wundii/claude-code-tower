@@ -222,24 +222,24 @@
     text-shadow: var(--glow-sm) var(--state);
   }
 
+  /* The light moves as a whole: a moving background would be painted anew for every picture. */
   .progress {
     position: absolute;
-    right: 0;
     bottom: 0;
     left: 0;
+    width: 50%;
     height: 2px;
-    background: linear-gradient(90deg, transparent, var(--state), transparent) no-repeat;
-    background-size: 50% 100%;
+    background: linear-gradient(90deg, transparent, var(--state), transparent);
     animation: run var(--motion-breath) ease-in-out infinite;
   }
 
   @keyframes run {
     from {
-      background-position: -100% 0;
+      transform: translateX(-100%);
     }
 
     to {
-      background-position: 200% 0;
+      transform: translateX(200%);
     }
   }
 </style>

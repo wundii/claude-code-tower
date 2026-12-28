@@ -70,6 +70,7 @@
 
   /* An open request is the loudest thing in the window: Claude waits for it. */
   .permission.open {
+    position: relative;
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-16);
@@ -77,12 +78,22 @@
     padding: var(--space-20);
     border: 0;
     border-radius: var(--radius-lg);
-    box-shadow:
-      var(--ring) var(--color-brand-primary),
-      var(--glow-lg) color-mix(in srgb, var(--color-brand-primary) var(--tint-line), transparent);
-    animation:
-      arrive var(--motion-medium) var(--ease) both,
-      pulse var(--motion-breath) 300ms ease-in-out infinite;
+    box-shadow: var(--ring) var(--color-brand-primary);
+    animation: arrive var(--motion-medium) var(--ease) both;
+  }
+
+  /* Its glow breathes as a layer of its own: a changing shadow would be painted anew for every
+     picture. */
+  .permission.open::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    border-radius: inherit;
+    box-shadow: var(--glow-lg)
+      color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
+    opacity: var(--opacity-muted);
+    animation: pulse var(--motion-breath) 300ms ease-in-out infinite;
+    pointer-events: none;
   }
 
   @keyframes arrive {
@@ -94,10 +105,7 @@
 
   @keyframes pulse {
     50% {
-      box-shadow:
-        var(--ring) var(--color-brand-primary),
-        var(--glow-lg)
-          color-mix(in srgb, var(--color-brand-primary) var(--tint-strong), transparent);
+      opacity: 1;
     }
   }
 
