@@ -367,7 +367,8 @@ export function createSound() {
         .then(go, () => {}); // Fenster ohne Tonausgabe: das Spiel läuft stumm weiter
   };
 
-  // speed: 0 steht, 1 volle Fahrt. Das Wasser braucht länger als der Motor, bis es da und wieder weg ist
+  // speed: 0 steht, 1 volle Fahrt. Das Wasser kommt langsamer als der Motor. Bremst das Boot, sind beide schnell weg
+  let before = 0;
   function sail(speed, motor) {
     if (!ctx || !desk.sail) return;
     const t = ctx.currentTime,
@@ -375,14 +376,16 @@ export function createSound() {
       v = Math.min(speed, 1),
       // Das Boot wiegt sich: Zwei ungleiche Wellen, so wiederholt es sich nicht hörbar
       sway = 0.7 * Math.sin(t * 1.27) + 0.6 * Math.sin(t * 0.73 + 1),
-      water = v ? 1.2 : 1.3;
+      slows = v < before - 0.005 || !v,
+      water = slows ? 0.3 : 1.2;
+    before = v;
     hull.gain.setTargetAtTime(SAIL.hull * v * 10 ** (0.08 * sway), t, water);
     foam.gain.setTargetAtTime(SAIL.foam * v * v * 10 ** (0.15 * sway), t, water);
-    m.gain.setTargetAtTime(motor ? SAIL.motor * v : 0, t, v ? 0.5 : 0.4);
+    m.gain.setTargetAtTime(motor ? SAIL.motor * v : 0, t, slows ? 0.15 : 0.5);
     m.rate.setTargetAtTime(0.9 + 0.1 * speed, t, 0.8); // kaum höher, sonst heult es
   }
-  // Die Fahrt klingt dauernd, darum liegt sie rund 8 dB unter den kurzen Klängen des Angelns
-  const SAIL = { hull: 0.0063, foam: 0.0012, motor: 0.0125 };
+  // Die Fahrt klingt dauernd, darum liegt sie rund 12 dB unter den kurzen Klängen des Angelns
+  const SAIL = { hull: 0.004, foam: 0.00076, motor: 0.0079 };
 
   let nextSail = 0,
     sailEnd = 0,
@@ -444,7 +447,7 @@ export function createSound() {
       if (resting || ctx.state !== 'running') return whenAwake(() => {});
       if (ctx.currentTime < nextSail) return;
       nextSail = ctx.currentTime + 0.1;
-      stayAwake(3); // so lange klingt das Wasser nach
+      stayAwake();
       sail(speed, motor);
       clearTimeout(sailEnd);
       sailEnd = setTimeout(() => sail(0, false), 250);
