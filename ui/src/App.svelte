@@ -404,10 +404,17 @@
     projects.list.find((project) => project.path === projects.selectedPath) ?? null,
   );
 
-  // Whether something waits to be pulled or pushed, asked again whenever the core gave the
-  // projects anew: after a session changed, the window got the focus or a pull or push ended.
+  // Whether something waits to be pulled or pushed, asked when another project or branch is
+  // shown and when the window gets the focus. After a session stopped working and after a
+  // pull or push, `gitRemote` asks by itself.
+  const measuredPath = $derived(selectedProject?.branch != null ? selectedProject.path : null);
+  const measuredBranch = $derived(selectedProject?.branch ?? null);
+  function measureRemote() {
+    if (measuredPath !== null) void gitRemote.measure(measuredPath);
+  }
   $effect(() => {
-    if (selectedProject?.branch != null) void gitRemote.measure(selectedProject.path);
+    void measuredBranch;
+    measureRemote();
   });
 
   // The project follows the shown session, from wherever it was opened. When the session is
@@ -685,6 +692,7 @@
 <svelte:window
   onfocus={() => {
     void projects.load();
+    measureRemote();
     void usage.load();
     if (sessions.selected !== null) {
       void sessionFiles.refresh();

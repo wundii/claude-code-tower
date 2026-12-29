@@ -53,8 +53,9 @@ export class SessionsState {
   list = $state<Session[]>([]);
   /** The id of the selected session, or `null` if none is selected. */
   selectedId = $state<string | null>(null);
-  /** The conversation of the selected session. */
-  conversation = $state<Entry[]>([]);
+  /** The conversation of the selected session. It is only ever replaced, never changed in
+   *  place: it can be long and changes many times a second. */
+  conversation = $state.raw<Entry[]>([]);
   /** The conversation of the selected session is still on its way from the core. */
   loadingConversation = $state(false);
   /** The id of the tool call that is shown in full instead of the conversation, or `null`. */

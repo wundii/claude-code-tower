@@ -38,6 +38,7 @@ mod account_tests;
 mod edit_tests;
 #[cfg(test)]
 mod image_tests;
+pub mod paced_events;
 mod session_file;
 mod waiting;
 #[cfg(test)]
@@ -556,6 +557,7 @@ impl Sessions {
     /// The conversation of a session, or `None` if Tower has no such session.
     /// Its worktrees are read first, as the session comes into view (spec 0034, S2).
     pub fn conversation(&self, session_id: &str) -> Option<Vec<Entry>> {
+        self.shared.read_history_ahead(session_id);
         let mut all = self.shared.lock();
         let live = find(&mut all, session_id)?;
         self.shared.read_history(live);
@@ -976,6 +978,7 @@ impl Sessions {
         self.shared.persist(&all);
         drop(all);
         drop(ended);
+        self.shared.show_history(session_id);
 
         Ok(session)
     }
@@ -1018,6 +1021,7 @@ impl Sessions {
             return Err(SessionError::EmptyMessage);
         }
 
+        self.shared.read_history_ahead(session_id);
         let mut all = self.shared.lock();
         let live = find(&mut all, session_id).ok_or(SessionError::UnknownSession)?;
         if live.terminal.is_some() {
@@ -1478,18 +1482,47 @@ impl Shared {
         usage
     }
 
-    /// Reads the conversation so far from the transcript, if that is still to do.
+    /// Reads the conversation so far from the transcript, if that is still to do. The lock is
+    /// held meanwhile, so [`Shared::read_history_ahead`] comes first wherever it can.
     fn read_history(&self, live: &mut Live) {
         if !live.history_pending {
             return;
         }
-        live.history_pending = false;
 
         let history = self
             .transcripts_of(live)
             .history(&live.folder, &live.session.id);
-        for entry in history {
-            live.conversation.push(entry);
+        live.take_history(history);
+    }
+
+    /// Does the same without holding the lock while it reads: a transcript can be large, and
+    /// all other sessions and the window would wait.
+    fn read_history_ahead(&self, session_id: &str) {
+        let (folder, transcripts) = {
+            let mut all = self.lock();
+            match find(&mut all, session_id) {
+                Some(live) if live.history_pending => {
+                    (live.folder.clone(), self.transcripts_of(live))
+                }
+                _ => return,
+            }
+        };
+        let history = transcripts.history(&folder, session_id);
+
+        let mut all = self.lock();
+        // Somebody else may have read it by now.
+        if let Some(live) = find(&mut all, session_id)
+            && live.history_pending
+        {
+            live.take_history(history);
+        }
+    }
+
+    /// Reads the conversation of a session that came back from its terminal, and shows it.
+    fn show_history(&self, session_id: &str) {
+        self.read_history_ahead(session_id);
+        if let Some(live) = find(&mut self.lock(), session_id) {
+            self.announce_from(live, 0);
         }
     }
 
@@ -1640,13 +1673,14 @@ impl Shared {
                 shared.persist(&all);
                 drop(all);
                 drop(ended);
+                shared.show_history(session_id);
             }
         }
     }
 
-    /// The session comes back from its terminal: it rests, and its conversation is read
+    /// The session comes back from its terminal: it rests, and its conversation is to be read
     /// anew from the transcript, with what happened in the terminal. Gives the terminal
-    /// back, to be dropped once the lock is free.
+    /// back, to be dropped once the lock is free; [`Shared::show_history`] follows then.
     fn terminal_ended(&self, live: &mut Live) -> Option<Box<dyn Terminal>> {
         let terminal = live.terminal.take();
         live.process_number += 1;
@@ -1655,14 +1689,12 @@ impl Shared {
         live.conversation = Conversation::in_folder(&live.folder);
         live.requests.clear();
         live.history_pending = true;
-        self.read_history(live);
         live.session.details.update(
             &self
                 .transcripts_of(live)
                 .details(&live.folder, &live.session.id),
         );
 
-        self.announce_from(live, 0);
         self.announce(live);
 
         terminal
@@ -2052,6 +2084,14 @@ impl Shared {
 }
 
 impl Live {
+    /// Takes in the conversation so far as it was read from the transcript.
+    fn take_history(&mut self, history: Vec<Entry>) {
+        self.history_pending = false;
+        for entry in history {
+            self.conversation.push(entry);
+        }
+    }
+
     /// A session as it is after a restart: resting, without a process.
     fn restored(stored: StoredSession) -> Self {
         Self {

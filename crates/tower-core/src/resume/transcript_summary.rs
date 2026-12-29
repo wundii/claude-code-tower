@@ -48,10 +48,13 @@ impl TranscriptSummary {
 
 /// The text of a transcript line, if it is a message the user wrote themselves.
 pub fn own_message_of_line(line: &str) -> Option<String> {
-    let entry = serde_json::from_str::<Value>(line).ok()?;
+    own_message_of(&serde_json::from_str::<Value>(line).ok()?)
+}
 
+/// The same for a line that is read already.
+pub fn own_message_of(entry: &Value) -> Option<String> {
     (entry["type"] == "user")
-        .then(|| own_text(&entry, true))
+        .then(|| own_text(entry, true))
         .flatten()
 }
 

@@ -187,14 +187,15 @@ pub fn hook_answer_line(request_id: &str) -> String {
 
 /// The events of one line. Most lines have none or one.
 pub fn parse(line: &str) -> Vec<StreamEvent> {
-    let Ok(entry) = serde_json::from_str::<Value>(line) else {
-        return Vec::new();
-    };
+    serde_json::from_str::<Value>(line).map_or_else(|_| Vec::new(), |entry| events_of(&entry))
+}
 
+/// The events of a line that is read already.
+pub fn events_of(entry: &Value) -> Vec<StreamEvent> {
     // What a subagent does belongs to the tool call that started it, not to the
     // conversation: neither its text nor its tools, and its model is not the session's.
     if let Some(agent) = entry["parent_tool_use_id"].as_str() {
-        return of_subagent(agent, &entry);
+        return of_subagent(agent, entry);
     }
 
     // A line that is marked as a subagent's without saying whose is dropped.
@@ -203,34 +204,34 @@ pub fn parse(line: &str) -> Vec<StreamEvent> {
     }
 
     // The details come first: at the end of a turn they are known before the turn is over.
-    let details = session_details::of_line(&entry).map(StreamEvent::Details);
-    let commands = slash_commands::of_init(&entry).map(StreamEvent::Commands);
-    let started = started(&entry);
+    let details = session_details::of_line(entry).map(StreamEvent::Details);
+    let commands = slash_commands::of_init(entry).map(StreamEvent::Commands);
+    let started = started(entry);
     let events: Vec<StreamEvent> = match entry["type"].as_str() {
         Some("stream_event") => text_delta(&entry["event"])
             .or_else(|| written(&entry["event"]))
             .into_iter()
             .collect(),
-        Some("assistant") => blocks(&entry).filter_map(assistant_block).collect(),
-        Some("user") => blocks(&entry)
+        Some("assistant") => blocks(entry).filter_map(assistant_block).collect(),
+        Some("user") => blocks(entry)
             .filter_map(tool_result)
-            .chain(files_changed(&entry))
-            .chain(agent_tokens_of_result(&entry))
-            .chain(compact_summary(&entry))
-            .chain(workflow::launched(&entry).map(StreamEvent::Workflow))
+            .chain(files_changed(entry))
+            .chain(agent_tokens_of_result(entry))
+            .chain(compact_summary(entry))
+            .chain(workflow::launched(entry).map(StreamEvent::Workflow))
             .collect(),
-        Some("result") => vec![turn_ended(&entry)],
-        Some("prompt_suggestion") => suggestion(&entry).into_iter().collect(),
+        Some("result") => vec![turn_ended(entry)],
+        Some("prompt_suggestion") => suggestion(entry).into_iter().collect(),
         Some("system") if entry["subtype"] == "compact_boundary" => vec![StreamEvent::Compacted],
-        Some("system") => workflow::report_of_task_line(&entry)
+        Some("system") => workflow::report_of_task_line(entry)
             .map(StreamEvent::Workflow)
             .into_iter()
-            .chain(task(&entry))
-            .chain(agent_tokens_of_task(&entry))
+            .chain(task(entry))
+            .chain(agent_tokens_of_task(entry))
             .collect(),
-        Some("control_request") => request(&entry).into_iter().collect(),
+        Some("control_request") => request(entry).into_iter().collect(),
         Some("control_response") => mode_refused(&entry["response"]).into_iter().collect(),
-        Some("rate_limit_event") => usage::report(&entry)
+        Some("rate_limit_event") => usage::report(entry)
             .map(StreamEvent::Usage)
             .into_iter()
             .collect(),

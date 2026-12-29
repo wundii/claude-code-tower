@@ -287,31 +287,32 @@ impl ResumableSessions {
 
         let mut conversation = Conversation::in_folder(project);
         for line in text.lines() {
+            // Lines can be long, so each is read only once.
+            let Ok(entry) = serde_json::from_str::<serde_json::Value>(line) else {
+                continue;
+            };
             // A tool call notes when it began and how long it took.
-            if let Some(written) = written_seconds(line) {
-                conversation.at(Some(written));
+            let written = written_seconds(&entry);
+            if written.is_some() {
+                conversation.at(written);
             }
-            if let Some(text) = transcript_summary::own_message_of_line(line) {
-                let entry = serde_json::from_str::<serde_json::Value>(line).unwrap_or_default();
-                let sent_seconds = entry["timestamp"]
-                    .as_str()
-                    .and_then(time::seconds_since_1970);
+            if let Some(text) = transcript_summary::own_message_of(&entry) {
                 conversation.push(Entry::User {
                     text,
-                    sent_seconds,
+                    sent_seconds: written,
                     pastes: Vec::new(),
                     images: transcript_summary::images_of(&entry),
                 });
             }
             // What Claude Code wrote in place of an answer that failed is shown as the failure
             // it was, like while the session ran.
-            if let Some(reason) = api_error_of_line(line) {
+            if let Some(reason) = api_error_of(&entry) {
                 conversation.push(Entry::Notice {
                     notice: Notice::turn_failed(reason),
                 });
                 continue;
             }
-            for event in claude_stream::parse(line) {
+            for event in claude_stream::events_of(&entry) {
                 conversation.apply(&event);
             }
         }
@@ -668,13 +669,7 @@ impl ResumableSessions {
 
 /// One line of at most `length` characters: line breaks and runs of spaces become one space.
 /// When a line of a transcript was written, in seconds since 1970, if it says so.
-fn written_seconds(line: &str) -> Option<u32> {
-    // Most lines are long: the time is looked up only where one is named.
-    if !line.contains("\"timestamp\"") {
-        return None;
-    }
-    let entry = serde_json::from_str::<serde_json::Value>(line).ok()?;
-
+fn written_seconds(entry: &serde_json::Value) -> Option<u32> {
     entry["timestamp"]
         .as_str()
         .and_then(time::seconds_since_1970)
@@ -703,11 +698,7 @@ fn seconds(time: SystemTime) -> u32 {
 
 /// The text of a line that stands for a failed request to the API (`isApiErrorMessage`), or
 /// `None` if the line is none. A subagent's failure is not the session's.
-fn api_error_of_line(line: &str) -> Option<String> {
-    if !line.contains("isApiErrorMessage") {
-        return None;
-    }
-    let entry: serde_json::Value = serde_json::from_str(line).ok()?;
+fn api_error_of(entry: &serde_json::Value) -> Option<String> {
     if entry["isApiErrorMessage"] != true || entry["isSidechain"] == true {
         return None;
     }

@@ -11,6 +11,7 @@ import type {
   PushPreview,
   RemoteDistance,
   RemoteError,
+  Session,
 } from './bridge';
 import type { Translate } from './i18n';
 import type { ToastAction, ToastKind } from './toasts.svelte';
@@ -52,6 +53,8 @@ export class GitRemoteState {
   readonly #around: RemoteSurroundings;
   /** Counts the previews, so a late one does not replace a newer one. */
   #previewed = 0;
+  /** Which sessions were working when they were last heard of, by their id. */
+  readonly #working: Record<string, boolean> = {};
 
   constructor(bridge: Bridge, around: RemoteSurroundings) {
     this.#bridge = bridge;
@@ -70,6 +73,16 @@ export class GitRemoteState {
     if (known?.toPull !== found.toPull || known.toPush !== found.toPush) {
       this.distance = { ...this.distance, [projectPath]: found };
     }
+  }
+
+  /**
+   * A session was opened or changed. Asking takes Git several processes, so it is asked only
+   * when a session has stopped working: until then its commits may not be all.
+   */
+  async sessionChanged(session: Session): Promise<void> {
+    const worked = this.#working[session.id] === true;
+    this.#working[session.id] = session.state === 'working';
+    if (worked && session.state !== 'working') await this.measure(session.projectPath);
   }
 
   /** Gets the new commits of all remotes. */
@@ -222,6 +235,7 @@ export class GitRemoteState {
       this.running = { ...this.running, [projectPath]: undefined };
       // Also after a failure: one of several remotes may have been fetched.
       this.#around.onChanged(projectPath);
+      void this.measure(projectPath);
     }
   }
 

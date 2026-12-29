@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { createExampleBridge } from './bridge';
 import type { Bridge } from './bridge';
 import { EXAMPLE_NEW_FOLDER } from './bridge/example';
-import { ProjectsState } from './projects.svelte';
+import type { Session } from './bridge';
+import { PROJECTS_PAUSE_MS, ProjectsState } from './projects.svelte';
 
 function emptyBridge(overrides: Partial<Bridge> = {}): Bridge {
   return { ...createExampleBridge({ empty: true }), ...overrides };
@@ -16,6 +17,26 @@ describe('ProjectsState', () => {
 
     expect(projects.list.length).toBeGreaterThan(1);
     expect(projects.selectedPath).toBeNull();
+  });
+
+  it('reads the projects once for many changes of sessions', async () => {
+    vi.useFakeTimers();
+    try {
+      let changed: (session: Session) => void = () => {};
+      const listProjects = vi.fn(async () => []);
+      new ProjectsState(
+        emptyBridge({ listProjects, onSessionChanged: (listener) => (changed = listener) }),
+        vi.fn(),
+      );
+
+      for (let time = 0; time < 5; time += 1) changed({} as Session);
+      expect(listProjects).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(PROJECTS_PAUSE_MS);
+
+      expect(listProjects).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('adds the folder the user picked and selects it', async () => {

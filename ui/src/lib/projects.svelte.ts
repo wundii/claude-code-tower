@@ -6,11 +6,17 @@ function isProjectError(value: unknown): value is ProjectError {
   return typeof value === 'object' && value !== null && 'kind' in value;
 }
 
+/** How long the changes of sessions are gathered before the projects are read again. */
+export const PROJECTS_PAUSE_MS = 1000;
+
 export class ProjectsState {
   /** All projects, in the order the core keeps them. */
   list = $state<Project[]>([]);
   /** The path of the selected project, or `null` if none is selected. */
   selectedPath = $state<string | null>(null);
+
+  /** The projects are read again when this is over. */
+  #soon: ReturnType<typeof setTimeout> | undefined;
 
   readonly #bridge: Bridge;
   readonly #reportError: (error: ProjectError) => void;
@@ -21,12 +27,24 @@ export class ProjectsState {
     this.#reportError = reportError;
 
     // Claude may have changed the branch of a project while it worked.
-    bridge.onSessionChanged(() => void this.load());
+    bridge.onSessionChanged(() => this.#loadSoon());
+  }
+
+  /** Sessions change several times a second while Claude works; one reading serves them all. */
+  #loadSoon(): void {
+    if (this.#soon !== undefined) return;
+
+    this.#soon = setTimeout(() => {
+      this.#soon = undefined;
+      void this.load();
+    }, PROJECTS_PAUSE_MS);
   }
 
   /** Reads the projects from the core. */
   async load(): Promise<void> {
-    this.list = await this.#bridge.listProjects();
+    const list = await this.#bridge.listProjects();
+    // Mostly nothing changed, and then nothing is drawn anew.
+    if (JSON.stringify(list) !== JSON.stringify(this.list)) this.list = list;
 
     const selectedIsGone = !this.list.some((project) => project.path === this.selectedPath);
     if (selectedIsGone) {

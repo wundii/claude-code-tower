@@ -1,6 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { describe, expect, it, vi } from 'vitest';
-import { createExampleBridge, type Fetched, type PushPreview, type RemoteProblem } from './bridge';
+import {
+  createExampleBridge,
+  type Fetched,
+  type PushPreview,
+  type RemoteProblem,
+  type Session,
+} from './bridge';
 import GitPushDialog from './GitPushDialog.svelte';
 import { GitRemoteState, problemText } from './gitRemote.svelte';
 import { createTranslate } from './i18n';
@@ -31,6 +37,20 @@ describe('GitRemoteState', () => {
     await remote.fetch('/p');
     expect(around.toast).toHaveBeenLastCalledWith('success', 'Neue Commits von origin, fork: 3');
     expect(around.onChanged).toHaveBeenCalledWith('/p');
+  });
+
+  it('asks what to pull and push once a session has stopped working, not before', async () => {
+    const { bridge, remote } = setUp();
+    bridge.gitDistance = vi.fn(async () => ({ toPull: 0, toPush: 2 }));
+    const session = { id: 's', projectPath: '/p' } as Session;
+
+    await remote.sessionChanged({ ...session, state: 'working' });
+    await remote.sessionChanged({ ...session, state: 'working' });
+    expect(bridge.gitDistance).not.toHaveBeenCalled();
+
+    await remote.sessionChanged({ ...session, state: 'yourTurn' });
+    expect(bridge.gitDistance).toHaveBeenCalledTimes(1);
+    expect(remote.distance['/p']).toEqual({ toPull: 0, toPush: 2 });
   });
 
   it('does one thing at a time per project', async () => {

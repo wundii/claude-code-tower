@@ -280,6 +280,7 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
     void sessionSources.sessionChanged(session);
     void conflicts.sessionChanged(session);
     void gitLog.sessionChanged(session);
+    void gitRemote.sessionChanged(session);
   });
   bridge.onSessionClosed((sessionId) => void conflicts.sessionClosed(sessionId));
   // Something changed in a folder of the tree that is shown (spec 0043): it is read again.

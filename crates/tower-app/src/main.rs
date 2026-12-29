@@ -38,6 +38,7 @@ use tower_core::forge_tools::LocalTools;
 use tower_core::git_stash::LocalGit;
 use tower_core::programs::LocalPrograms;
 use tower_core::running_sessions::ClaudeAgentsCommand;
+use tower_core::session::paced_events::PacedEvents;
 use tower_core::terminal::ClaudeTerminal;
 use tower_core::wall_clock::local_clock;
 use tower_core::window_size::WindowSize;
@@ -131,6 +132,11 @@ fn main() -> ExitCode {
         .invoke_handler(bridge.invoke_handler())
         .setup(|app| {
             // The core is built here, not before, because its events need the running app.
+            let session_events = Arc::new(PacedEvents::new(
+                Arc::new(events::WindowEvents::new(app.handle().clone())),
+                Arc::new(ThreadTimer),
+            ));
+            app.manage(session_events.clone());
             let outside = Outside {
                 file_system: Arc::new(LocalFileSystem),
                 running_sessions: Arc::new(ClaudeAgentsCommand),
@@ -138,7 +144,7 @@ fn main() -> ExitCode {
                 git: Arc::new(LocalGit),
                 programs: Arc::new(LocalPrograms),
                 terminals: Arc::new(ClaudeTerminal),
-                session_events: Arc::new(events::WindowEvents::new(app.handle().clone())),
+                session_events,
                 new_session_id: Arc::new(|| uuid::Uuid::new_v4().to_string()),
                 now: Arc::new(commands::now_seconds),
             };

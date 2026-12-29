@@ -5,6 +5,7 @@
 //! main thread and the window stays responsive.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use tauri::{AppHandle, Emitter, State};
@@ -50,6 +51,7 @@ use tower_core::project::{Project, ProjectError};
 use tower_core::project_files::{FoundFiles, FoundLines, ProjectTree};
 use tower_core::resume::search::SearchResult;
 use tower_core::resume::{ResumableSession, TimelineEntry, ToolCall};
+use tower_core::session::paced_events::PacedEvents;
 use tower_core::session::{ConversationChange, Session, SessionError};
 use tower_core::session_details::PermissionMode;
 use tower_core::session_files::{RecentSession, SessionActivity, SessionConflict, SessionFiles};
@@ -861,7 +863,12 @@ pub fn resume_session(
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command(async)]
 #[specta::specta]
-pub fn load_conversation(core: State<'_, Core>, session_id: String) -> Option<Vec<Entry>> {
+pub fn load_conversation(
+    core: State<'_, Core>,
+    events: State<'_, Arc<PacedEvents>>,
+    session_id: String,
+) -> Option<Vec<Entry>> {
+    events.show(&session_id);
     core.conversation(&session_id)
 }
 
@@ -884,7 +891,7 @@ pub fn run_tower_command(core: State<'_, Core>, name: String) -> CommandOutcome 
 
 /// Gives the session a name of the user's; a blank one brings Claude Code's title back.
 #[allow(clippy::needless_pass_by_value)]
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn rename_session(
     core: State<'_, Core>,
@@ -896,7 +903,7 @@ pub fn rename_session(
 
 /// Pins the session before the others of its project, or takes the pin away.
 #[allow(clippy::needless_pass_by_value)]
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn pin_session(
     core: State<'_, Core>,
@@ -908,7 +915,7 @@ pub fn pin_session(
 
 /// Mutes the session, so it does not ask for attention, or lets it ask again.
 #[allow(clippy::needless_pass_by_value)]
-#[tauri::command]
+#[tauri::command(async)]
 #[specta::specta]
 pub fn mute_session(
     core: State<'_, Core>,
@@ -937,6 +944,7 @@ pub fn open_terminal(
 }
 
 /// Hands the terminal of the session what the user typed.
+// Not `async`: on several threads, keys typed quickly could change places.
 #[allow(clippy::needless_pass_by_value)]
 #[tauri::command]
 #[specta::specta]
