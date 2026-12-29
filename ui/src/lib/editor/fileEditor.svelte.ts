@@ -16,8 +16,8 @@ import type {
   RenameError,
 } from '../bridge';
 import { FileSearchState } from '../fileSearch.svelte';
-import { findPlace, hasPlace, type LinePlace } from '../linePlace';
-import { CodeBuffer, type Lines, type Place } from './codeBuffer';
+import { editedLines, findPlace, type LinePlace } from '../linePlace';
+import { CodeBuffer, type Lines, type Passage, type Place, type ProblemHere } from './codeBuffer';
 import { indentOf } from './indent';
 import { movedPath, renameErrorOf, RenamingState, type Move } from './renaming.svelte';
 
@@ -44,6 +44,8 @@ export interface EditorHelp {
   onRenamed: (old: string, now: string, undo: () => void) => void;
   /** Taking a rename back worked, or it did not. */
   onRenameUndone: (error: RenameError | null) => void;
+  /** The user wants to tell Claude about a passage. */
+  onToClaude: (passage: PassageForClaude, origin: EditorOrigin) => void;
 }
 
 /** Where the editor was opened, and what it lies over. */
@@ -57,6 +59,14 @@ interface Stop extends Place {
 
 /** How long the text rests before the language server is asked for its names again. */
 const NAMES_AFTER_MS = 400;
+/** The same for what is wrong in it: half a word is no mistake yet. */
+const PROBLEMS_AFTER_MS = 600;
+
+/** A passage of the file that Claude is to see. */
+export interface PassageForClaude extends Passage {
+  path: string;
+  language: string;
+}
 
 export class FileEditorState {
   /** The editor is open. What it shows stays while it slides out. */
@@ -88,6 +98,10 @@ export class FileEditorState {
   /** The places Strg+Klick came from; the last one last. */
   backs = $state.raw<Stop[]>([]);
   forwards = $state.raw<Stop[]>([]);
+  /** What is wrong in the text, from the top down. */
+  problems = $state.raw<ProblemHere[]>([]);
+  /** The problem the cursor stands at. */
+  problem = $state.raw<ProblemHere | null>(null);
   /** The lines the search found something in. */
   hitLines = $state.raw<number[]>([]);
   readonly search = new FileSearchState();
@@ -112,6 +126,10 @@ export class FileEditorState {
   /** A language server knows the file. */
   #hasServer = false;
   #naming: ReturnType<typeof setTimeout> | undefined;
+  #checking: ReturnType<typeof setTimeout> | undefined;
+  /** The language server looks for problems right now, and whether to ask again after that. */
+  #isChecking = false;
+  #checkAgain = false;
 
   constructor(bridge: Bridge, help: EditorHelp) {
     this.#bridge = bridge;
@@ -208,6 +226,29 @@ export class FileEditorState {
     buffer.showHit(this.search.position);
   }
 
+  /** F2: to the next problem after the cursor (`1`) or the one before (`-1`), round at the
+   * ends. What nobody uses is passed over as long as there is something that matters more. */
+  stepProblem(by: 1 | -1): void {
+    const { buffer } = this;
+    if (!buffer) return;
+    this.showDocument(false);
+    const serious = this.problems.filter(({ kind }) => kind === 'error' || kind === 'warning');
+    const all = serious.length > 0 ? serious : this.problems;
+    const { offset } = buffer;
+    const next =
+      by === 1
+        ? (all.find(({ from }) => from > offset) ?? all[0])
+        : (all.filter(({ from }) => from < offset).at(-1) ?? all.at(-1));
+    if (next) buffer.goToProblem(next);
+  }
+
+  /** Strg+Umschalt+L: what is marked, or the line of the cursor, goes into the message. */
+  giveToClaude(): void {
+    const { buffer, path, language, origin } = this;
+    if (!buffer || this.document !== null) return;
+    this.#help.onToClaude({ ...buffer.passage, path, language }, origin);
+  }
+
   // Strg+Klick
 
   /** Goes to where the name at a place is defined, or lets the user pick one of several. */
@@ -224,6 +265,16 @@ export class FileEditorState {
     const [only] = places;
     if (places.length === 1 && only) await this.jumpTo(only, place);
     else if (places.length > 1) this.targets = { places, x, y };
+  }
+
+  /** Whether a click with Strg leads somewhere. Only asked while the file is as the language
+   * server reads it. */
+  async #canJump(path: string, place: Place): Promise<boolean> {
+    if (this.status.kind !== 'saved') return false;
+    const places = await this.#bridge
+      .codeDefinitions(path, place.line, place.column)
+      .catch(() => []);
+    return places.length > 0;
   }
 
   async jumpTo(target: CodePlace, from: Place = this.cursor): Promise<void> {
@@ -430,6 +481,7 @@ export class FileEditorState {
       onTyped: (typed) => this.#typed(typed),
       onMoved: () => this.#moved(),
       onJump: (place, x, y) => void this.jump(place, x, y),
+      canJump: (place) => this.#canJump(file.path, place),
     });
     this.path = file.path;
     this.projectPath = projectPath;
@@ -443,6 +495,8 @@ export class FileEditorState {
     this.targets = null;
     this.renaming.cancel();
     this.#hasServer = false;
+    this.problems = [];
+    this.problem = null;
     this.overlaps = null;
     this.status = file.status;
     this.canTakeBack = file.canTakeBack;
@@ -453,6 +507,7 @@ export class FileEditorState {
     const early = this.#early[file.path];
     if (early) this.#take(early);
     this.#askNames(0);
+    this.#askProblems(0);
   }
 
   /** A file that is no longer shown is closed in the core once all that was typed is there. */
@@ -513,7 +568,9 @@ export class FileEditorState {
       this.search.found(buffer.find(this.search.query));
       this.hitLines = buffer.hitLines;
     }
+    this.problems = buffer.problems;
     this.#askNames(NAMES_AFTER_MS);
+    this.#askProblems(PROBLEMS_AFTER_MS);
   }
 
   #moved(): void {
@@ -521,23 +578,24 @@ export class FileEditorState {
     if (!buffer) return;
     this.cursor = buffer.place;
     this.selected = buffer.selected;
+    this.#seeProblem();
   }
 
   #markPlace(place: LinePlace): void {
     const { buffer } = this;
     if (!buffer) return;
     const { text } = buffer;
-    const first = findPlace(text, place);
+    const start =
+      editedLines(text, place)[0]?.from ?? findPlace(text, place).from + (place.edits?.first ?? 0);
     const lines = [place, ...(place.others ?? [])]
-      .filter((one) => !place.old || hasPlace(text, one))
-      .map((one) => findPlace(text, one))
+      .flatMap((one) => editedLines(text, one))
       .sort((one, other) => one.from - other.from)
       .filter((one, index, all) => one.from > (all[index - 1]?.to ?? 0));
     buffer.markChanges(lines);
     this.changes = buffer.changes;
-    const at = this.changes.findIndex(({ from, to }) => from <= first.from && first.from <= to);
-    if (this.changes.length > 0) this.showChange(Math.max(0, at));
-    else this.goToLine(first.from);
+    const at = this.changes.findIndex(({ from, to }) => from <= start && start <= to);
+    if (at !== -1) this.showChange(at);
+    else this.goToLine(start);
   }
 
   /** Asks the language server for the colours of the names, once the text rests on the disk. */
@@ -561,6 +619,44 @@ export class FileEditorState {
         })
         .catch(() => {});
     }, after);
+  }
+
+  /** Which problem the cursor stands at; the worst one if there are several. */
+  #seeProblem(): void {
+    const offset = this.buffer?.offset ?? -1;
+    const here = this.problems.filter(({ from, to }) => from <= offset && offset <= to);
+    this.problem = here.find(({ kind }) => kind === 'error') ?? here[0] ?? null;
+  }
+
+  /** Asks the language server what is wrong in the text, saved or not, one question at a time:
+   * in a large file it takes seconds. */
+  #askProblems(after: number): void {
+    clearTimeout(this.#checking);
+    this.#checking = setTimeout(() => void this.#check(), after);
+  }
+
+  async #check(): Promise<void> {
+    const { buffer, path } = this;
+    if (!buffer || !this.shown) return;
+    if (this.#isChecking) {
+      this.#checkAgain = true;
+      return;
+    }
+
+    this.#isChecking = true;
+    const version = this.#version;
+    const found = await this.#bridge.codeProblems(path, buffer.text).catch(() => null);
+    this.#isChecking = false;
+    if (this.#checkAgain) {
+      this.#checkAgain = false;
+      this.#askProblems(0);
+    }
+    // The text went on meanwhile: the next answer is about it.
+    if (buffer !== this.buffer || version !== this.#version) return;
+
+    buffer.setProblems(found ?? []);
+    this.problems = buffer.problems;
+    this.#seeProblem();
   }
 
   #here(): Stop {

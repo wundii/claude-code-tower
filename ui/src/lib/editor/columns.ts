@@ -91,6 +91,32 @@ export function takeOut(lines: readonly string[], edges: Edges, tabSize: number)
   );
 }
 
+/** The column of the next step of the indentation (`1`) or of the one before (`-1`). */
+export function stepFrom(column: number, width: number, direction: -1 | 1): number {
+  return direction === 1
+    ? (Math.floor(column / width) + 1) * width
+    : Math.max(0, (Math.ceil(column / width) - 1) * width);
+}
+
+/** How many columns before `column` are blank in every line that reaches so far, at most
+ *  `most`. */
+export function blankBefore(
+  lines: readonly string[],
+  column: number,
+  most: number,
+  tabSize: number,
+): number {
+  let blank = most;
+  for (const line of lines) {
+    if (countColumn(line, tabSize) < column) continue;
+
+    const before = line.slice(0, offsetAt(line, column, tabSize));
+    const text = before.trimEnd();
+    blank = Math.min(blank, countColumn(before, tabSize) - countColumn(text, tabSize));
+  }
+  return blank;
+}
+
 /** What moving a block gives: the lines, and where the block stands now. */
 export interface Moved {
   lines: string[];

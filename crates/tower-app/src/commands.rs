@@ -37,7 +37,9 @@ use tower_core::git_refs::{GitRefs, RemoteDistance};
 use tower_core::git_remote::{CheckedOut, Fetched, Pulled, PushPreview, Pushed, RemoteError};
 use tower_core::git_stash::{Stash, StashContent};
 use tower_core::i18n::Locale;
-use tower_core::language_servers::editing::{CodeCompletionInfo, CodeCompletions, CodeName};
+use tower_core::language_servers::editing::{
+    CodeCompletionInfo, CodeCompletions, CodeName, CodeProblem,
+};
 use tower_core::language_servers::{
     CodePlace, CodeSupport, CodeToken, InstallError, LanguageServerKind, LanguageServerState,
 };
@@ -227,6 +229,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             code_definitions,
             code_completions,
             code_completion_info,
+            code_problems,
             code_support,
             code_name,
             preview_rename,
@@ -2114,6 +2117,18 @@ pub fn code_completion_info(
     raw: String,
 ) -> CodeCompletionInfo {
     core.code_completion_info(&path, &raw)
+}
+
+/// What is wrong in a file, whose text is `text`, saved or not; `null` if nobody can say.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn code_problems(
+    core: State<'_, Core>,
+    path: String,
+    text: String,
+) -> Option<Vec<CodeProblem>> {
+    core.code_problems(&path, &text)
 }
 
 /// Whether a language server can say something about a file, and why not.

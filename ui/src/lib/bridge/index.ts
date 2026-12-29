@@ -90,6 +90,7 @@ import type {
   CodeCompletionInfo,
   CodeCompletions,
   CodeName,
+  CodeProblem,
   RenamePreview,
   CodeSupport,
   Step,
@@ -103,6 +104,7 @@ export type {
   CodeCompletions,
   CodeEdit,
   CodeName,
+  CodeProblem,
   CodeRange,
   RenameError,
   RenamePreview,
@@ -922,6 +924,8 @@ export interface Bridge {
   ): Promise<CodeCompletions>;
   /** More about a completion, named by its `raw`. */
   codeCompletionInfo(path: string, raw: string): Promise<CodeCompletionInfo>;
+  /** What is wrong in a file, whose text is `text`, saved or not; `null` if nobody can say. */
+  codeProblems(path: string, text: string): Promise<CodeProblem[] | null>;
   /** Whether a language server can say something about a file, and why not. */
   codeSupport(path: string): Promise<CodeSupport>;
   /** The name at a place, if it can be renamed. Rejects with a `RenameError`. */
@@ -1311,6 +1315,7 @@ const tauriBridge: Bridge = {
   },
   codeCompletions: (path, text, line, column) => commands.codeCompletions(path, text, line, column),
   codeCompletionInfo: (path, raw) => commands.codeCompletionInfo(path, raw),
+  codeProblems: (path, text) => commands.codeProblems(path, text),
   codeSupport: (path) => commands.codeSupport(path),
   codeName: (path, text, line, column) => commands.codeName(path, text, line, column),
   previewRename: (path, line, column, newName) =>

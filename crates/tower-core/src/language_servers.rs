@@ -23,7 +23,7 @@ pub use catalog::LanguageServerKind;
 use client::LspClient;
 pub use client::{ClientError, CodePlace, CodeToken, CodeTokenKind};
 use disk::ProjectFiles;
-use editing::{CodeCompletionInfo, CodeCompletions, CodeName, WorkspaceChange};
+use editing::{CodeCompletionInfo, CodeCompletions, CodeName, CodeProblem, WorkspaceChange};
 pub use install::InstallError;
 use install::ServerFiles;
 use pool::{Pool, ProgramStarter, Starter};
@@ -75,6 +75,8 @@ pub enum CodeSupport {
 
 /// How many completions the editor gets at most.
 const MOST_COMPLETIONS: usize = 200;
+/// How many problems of a file the editor gets at most.
+const MOST_PROBLEMS: usize = 500;
 /// How often Tower asks for a rename while the server gives none, and how long it waits.
 const RENAME_TRIES: u32 = 5;
 const RENAME_PAUSE: Duration = Duration::from_millis(200);
@@ -329,6 +331,17 @@ impl LanguageServers {
                 .ok()
         });
         answer.as_ref().map_or_default(editing::completion_info)
+    }
+
+    /// What is wrong in a file (spec 0045, P1). Waits until the server has read the project
+    /// and tells it first what others wrote meanwhile: a class Claude just added is no
+    /// problem. `None` without a language server or an answer.
+    pub fn problems(&self, code: &Code) -> Option<Vec<CodeProblem>> {
+        let client = self.client_for(code.root, code.path)?;
+        self.catch_up(code.root, code.path);
+        let method = "textDocument/diagnostic";
+        let answer = client.ask(code.path, code.text, method, json!({})).ok()?;
+        Some(editing::problems(&answer, MOST_PROBLEMS))
     }
 
     /// The name at a place, if it can be renamed (U1).

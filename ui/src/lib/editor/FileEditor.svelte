@@ -23,6 +23,7 @@
     editor,
     active = true,
     needsYou = false,
+    canTellClaude = false,
     loadImage,
     t,
   }: {
@@ -31,6 +32,8 @@
     active?: boolean;
     /** Claude waits for an answer in the conversation, which is out of sight. */
     needsYou?: boolean;
+    /** There is a session whose message can take a passage of the file. */
+    canTellClaude?: boolean;
     /** Loads a picture a Markdown file at this path names. */
     loadImage: (source: string, document: string) => ReturnType<LoadImage>;
     t: Translate;
@@ -92,6 +95,13 @@
         return { text: t(plain[status.kind] ?? 'editor.status.saved'), tone: '' };
     }
   });
+  const errors = $derived(editor.problems.filter(({ kind }) => kind === 'error').length);
+  const warnings = $derived(editor.problems.filter(({ kind }) => kind === 'warning').length);
+
+  function toClaude() {
+    if (canTellClaude) editor.giveToClaude();
+  }
+
   /** What the user typed will not get into the file by itself. */
   const stuck = $derived(editor.status.kind === 'conflict' || editor.status.kind === 'notSaved');
 
@@ -101,9 +111,12 @@
     if (!buffer) return;
     place.append(buffer.dom);
     buffer.measure();
-    const { cursor } = untrack(() => ({ cursor: editor.cursor }));
-    buffer.goTo(cursor);
-    buffer.focus();
+    // Moving the cursor reads what the editor knows of the text. If that counted here, each
+    // change would put the text in anew, and with it take away all cursors but one.
+    untrack(() => {
+      buffer.goTo(editor.cursor);
+      buffer.focus();
+    });
   }
 
   // A new text to search for is looked up at once; a step only shows another hit.
@@ -130,6 +143,7 @@
 
     const control = event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey;
     const plain = !event.ctrlKey && !event.altKey && !event.metaKey;
+    const withShift = event.ctrlKey && event.shiftKey && !event.altKey && !event.metaKey;
     const act = control
       ? { f: openSearch, s: () => void editor.save() }[event.key.toLowerCase()]
       : event.altKey && !event.shiftKey
@@ -141,7 +155,11 @@
           ? () => editor.stepChange(event.shiftKey ? -1 : 1)
           : plain && event.shiftKey && event.key === 'F6'
             ? () => void editor.startRename()
-            : undefined;
+            : plain && event.key === 'F2'
+              ? () => editor.stepProblem(event.shiftKey ? -1 : 1)
+              : withShift && event.key.toLowerCase() === 'l'
+                ? toClaude
+                : undefined;
     if (!act) return;
 
     event.preventDefault();
@@ -170,6 +188,11 @@
 
     return [
       ...editor.changes.map((lines) => ({ ...buffer.roomOf(lines), kind: 'change' as const })),
+      ...(['warning', 'error'] as const).flatMap((kind) =>
+        editor.problems
+          .filter((problem) => problem.kind === kind)
+          .map(({ line }) => ({ ...buffer.roomOf({ from: line, to: line }), kind })),
+      ),
       ...hits.map((line) => ({
         ...buffer.roomOf({ from: line, to: line }),
         kind: 'hit' as const,
@@ -239,6 +262,14 @@
           onPick={(view) => editor.showDocument(view === 'preview')}
         />
       {/if}
+      {#if canTellClaude && !document}
+        {@render sign(
+          'editor.to_claude.action',
+          'M1.5 2h11v7.5H6L3 12.5v-3H1.5zM4 5h6',
+          false,
+          toClaude,
+        )}
+      {/if}
       {#if !document}
         {@render sign(
           'editor.search',
@@ -279,7 +310,7 @@
       {/key}
       <MarkedScrollbar
         view={editor.buffer?.scroller}
-        changes={[editor.changes, editor.hitLines, search.shown]}
+        changes={[editor.changes, editor.hitLines, editor.problems, search.shown]}
         marksOf={scrollMarks}
       />
     </div>
@@ -297,7 +328,22 @@
         <span>{t('editor.selected', { count: `${editor.selected}` })}</span>
       {/if}
     {/if}
+    {#if editor.problem && !document}
+      <span class={['problem-text', editor.problem.kind]} title={editor.problem.text}>
+        {editor.problem.text}
+      </span>
+    {/if}
     <span class="language">{editor.language}</span>
+    {#if errors > 0}
+      <span class="status bad" title={t('editor.problems.next')}>
+        {t('editor.problems.errors', { count: `${errors}` })}
+      </span>
+    {/if}
+    {#if warnings > 0}
+      <span class="status wait" title={t('editor.problems.next')}>
+        {t('editor.problems.warnings', { count: `${warnings}` })}
+      </span>
+    {/if}
     <span class={['status', status.tone]} role="status">{status.text}</span>
   </footer>
 </section>
@@ -453,6 +499,20 @@
     margin-left: auto;
   }
 
+  .problem-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .problem-text.error {
+    color: var(--color-feedback-error);
+  }
+
+  .problem-text.warning {
+    color: var(--color-signal-your-turn);
+  }
+
   .status {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -555,6 +615,54 @@
   .text :global(.cm-editor .hit.current) {
     background: color-mix(in srgb, var(--color-brand-highlight) var(--tint-line), transparent);
     box-shadow: var(--ring) var(--color-brand-highlight);
+  }
+
+  /* With Strg held, a name with a definition reads as a link, as in the viewer. */
+  .text :global(.cm-editor .jump) {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  /* What is wrong is underlined; what nobody uses only steps back. */
+  .text :global(.cm-editor .problem) {
+    text-decoration: underline wavy;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 3px;
+  }
+
+  .text :global(.cm-editor .problem.hint) {
+    text-decoration-color: var(--color-editor-line-number);
+  }
+
+  .text :global(.cm-editor .problem.warning) {
+    text-decoration-color: var(--color-signal-your-turn);
+  }
+
+  .text :global(.cm-editor .problem.error) {
+    text-decoration-color: var(--color-feedback-error);
+  }
+
+  .text :global(.cm-editor .problem.unused) {
+    text-decoration: none;
+    opacity: var(--opacity-muted);
+  }
+
+  .text :global(.cm-editor .cm-problems) {
+    max-width: 520px;
+    padding: var(--space-8) var(--space-12);
+  }
+
+  .text :global(.cm-editor .cm-problems p) {
+    margin: 0;
+  }
+
+  .text :global(.cm-editor .cm-problems .error) {
+    color: var(--color-feedback-error);
+  }
+
+  .text :global(.cm-editor .cm-problems .warning) {
+    color: var(--color-signal-your-turn);
   }
 
   /* Where a block that is dragged would land. */

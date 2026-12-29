@@ -204,11 +204,19 @@ export class ComposerState {
       return cut ? { handled: true, insert: text } : { handled: false, insert: null };
     }
 
+    return { handled: true, insert: this.keep(sessionId, text, describe) };
+  }
+
+  /**
+   * Keeps a text aside that goes along with the session's next message, and hands out the
+   * placeholder that has to stand in the field for it.
+   */
+  keep(sessionId: string, text: string, describe: Describe): string {
     const paste = pasted(text, this.#pastes[sessionId] ?? [], describe);
     this.#pastes[sessionId] = [...(this.#pastes[sessionId] ?? []), paste];
     this.problem = null;
 
-    return { handled: true, insert: paste.placeholder };
+    return paste.placeholder;
   }
 
   /** Attaches the images the clipboard holds, for a paste that came without its data. */

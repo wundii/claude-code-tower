@@ -988,6 +988,9 @@ fn the_real_phpantom_completes_and_renames() {
     let count = |change: &WorkspaceChange| -> usize {
         change.edits.iter().map(|(_, edits)| edits.len()).sum()
     };
+    // `DateTimeImmutable` without its `\\` belongs to the namespace, where there is none.
+    let problems = servers.problems(&in_service).unwrap();
+    assert_eq!(problems[0].range.from_line, 5, "{problems:?}");
     assert_eq!((before.edits.len(), count(&before)), (2, 2));
     assert_eq!((after.edits.len(), count(&after)), (3, 4));
     assert_eq!(class.moves, [(invoice.clone(), src.join("Bill.php"))]);
@@ -1047,6 +1050,7 @@ fn asking_without_a_running_language_server_is_no_answer_instead_of_no_name() {
 /// its own: what the editor of spec 0045 asks for. Needs cargo. Run by hand.
 #[test]
 #[ignore = "needs the real rust-analyzer and cargo"]
+#[allow(clippy::too_many_lines)]
 fn the_real_rust_analyzer_completes_and_renames() {
     let folder = Folder::new("editor-rust");
     let programs = folder.programs().join("rust-analyzer-2026-12-14");
@@ -1133,6 +1137,17 @@ fn the_real_rust_analyzer_completes_and_renames() {
     let count = |change: &WorkspaceChange| -> usize {
         change.edits.iter().map(|(_, edits)| edits.len()).sum()
     };
+    // Names nobody knows are left to `cargo check`, which does not run; wrong types are not.
+    let mistyped = text.replace("one.ar;", "let _: u32 = \"a\";");
+    let typed = Code {
+        text: &mistyped,
+        ..code
+    };
+    let problems = servers.problems(&typed).unwrap();
+    assert!(
+        problems.iter().any(|one| one.range.from_line == 12),
+        "{problems:?}"
+    );
     assert_eq!((after.edits.len(), count(&after)), (3, 4));
     // `Square { size }` becomes `Square { size: width }`.
     assert!(field.edits[0].1.iter().any(|edit| edit.text == ": width"));

@@ -530,6 +530,16 @@ reading = "The language server is still reading the project. Please try again in
 unknown = "Tower knows no language server for this language. There are no suggestions and no renaming here."
 settings = "Settings"
 
+[editor.problems]
+errors = "Errors: {count}"
+warnings = "Warnings: {count}"
+next = "To the next problem (F2)"
+
+[editor.to_claude]
+action = "Give this place to Claude (Ctrl+Shift+L)"
+label = "[{name} #{number} · lines: {lines}]"
+done = "The place is in the message."
+
 [editor.rename]
 title = "Rename “{name}”"
 field = "New name"

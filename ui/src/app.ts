@@ -59,6 +59,7 @@ import { ClaudeUpdateState } from './lib/claudeUpdate.svelte';
 import { DocumentFinder } from './lib/documentLinks';
 import { WebSoundEngine } from './lib/soundEngine';
 import { SoundDesk } from './lib/soundPlayer.svelte';
+import { linesText, passageText } from './lib/editor/passage';
 import { UsageState } from './lib/usage.svelte';
 import { usageErrorText } from './lib/usageErrors';
 import { ToastsState } from './lib/toasts.svelte';
@@ -204,6 +205,21 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
         label: t('editor.rename.undo'),
         run: undo,
       }),
+    onToClaude: (passage, origin) => {
+      const session = sessions.selected;
+      if (!session) return;
+      const name = passage.path.split('/').pop() ?? passage.path;
+      const placeholder = sessions.composer.keep(
+        session.id,
+        passageText(passage, session.projectPath),
+        (number) =>
+          t('editor.to_claude.label', { name, number: `${number}`, lines: linesText(passage) }),
+      );
+      sessions.addToDraft(session.id, `${placeholder} `);
+      // Over another view the message is out of sight.
+      if (origin === 'conversation') sessions.begunId = session.id;
+      else toasts.show('success', t('editor.to_claude.done'));
+    },
     onRenameUndone: (error) => {
       if (error === null) toasts.show('success', t('editor.rename.undone'));
       else toasts.show('error', renameErrorText(t, error));

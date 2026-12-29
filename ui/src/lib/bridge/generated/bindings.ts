@@ -467,6 +467,8 @@ export const commands = {
 	codeCompletions: (path: string, text: string, line: number, column: number, options?: InvokeOptions) => __TAURI_INVOKE<CodeCompletions_Serialize>("code_completions", { path, text, line, column }, options),
 	/**  More about a completion. */
 	codeCompletionInfo: (path: string, raw: string, options?: InvokeOptions) => __TAURI_INVOKE<CodeCompletionInfo>("code_completion_info", { path, raw }, options),
+	/**  What is wrong in a file, whose text is `text`, saved or not; `null` if nobody can say. */
+	codeProblems: (path: string, text: string, options?: InvokeOptions) => __TAURI_INVOKE<CodeProblem[] | null>("code_problems", { path, text }, options),
 	/**  Whether a language server can say something about a file, and why not. */
 	codeSupport: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<CodeSupport>("code_support", { path }, options),
 	/**  The name at a place, if it can be renamed. */
@@ -925,6 +927,21 @@ export type CodePlace = {
 	/**  The text of that line, without the spaces around it; empty until it is read. */
 	lineText: string,
 };
+
+/**  Something that is wrong in a file, or could be better. */
+export type CodeProblem = {
+	range: CodeRange,
+	kind: CodeProblemKind,
+	/**  In the words of the server. */
+	text: string,
+};
+
+/**  How much a problem matters. */
+export type CodeProblemKind = "error" | "warning" | 
+/**  Something that could be better, no more. */
+"hint" | 
+/**  Code nobody uses. */
+"unused";
 
 /**  A stretch of a file. Lines and columns count from 0, columns in UTF-16 units. */
 export type CodeRange = {
@@ -4610,6 +4627,12 @@ export type TextKey = "app.name" |
 "editor.change.count" | "editor.change.previous" | "editor.change.next" | "editor.conflict.title" | "editor.conflict.deleted" | "editor.conflict.hint" | "editor.conflict.mine" | "editor.conflict.theirs" | "editor.conflict.together" | "editor.conflict.delete" | "editor.conflict.choose" | 
 /**  Takes `{number}` and `{total}`. */
 "editor.conflict.spot" | "editor.conflict.my_lines" | "editor.conflict.their_lines" | "editor.conflict.no_lines" | "editor.conflict.apply" | "editor.conflict.back" | "editor.server.off" | "editor.server.incomplete" | "editor.server.reading" | "editor.server.unknown" | "editor.server.settings" | 
+/**  Takes `{count}`. */
+"editor.problems.errors" | 
+/**  Takes `{count}`. */
+"editor.problems.warnings" | "editor.problems.next" | "editor.to_claude.action" | 
+/**  Takes `{name}`, `{number}` and `{lines}`. */
+"editor.to_claude.label" | "editor.to_claude.done" | 
 /**  Takes `{name}`. */
 "editor.rename.title" | "editor.rename.field" | "editor.rename.run" | "editor.rename.searching" | 
 /**  Takes `{places}` and `{files}`. */

@@ -1,15 +1,7 @@
 import { EditorSelection, EditorState, type TransactionSpec } from '@codemirror/state';
 import { EditorView, runScopeHandlers } from '@codemirror/view';
 import { describe, expect, it } from 'vitest';
-import {
-  blockEditing,
-  blockField,
-  markBlock,
-  moveTo,
-  pasteBlock,
-  toggleColumnMode,
-  typeInBlock,
-} from './blocks';
+import { blockEditing, blockField, markBlock, moveTo, pasteBlock, typeInBlock } from './blocks';
 import { edgesOf, type Block } from './columns';
 
 function editor(text: string, block?: Block): EditorView {
@@ -61,13 +53,12 @@ describe('the keys of a block', () => {
     expect(view.state.doc.toString()).toBe('b1\nd2\n\nf3');
   });
 
-  it('mark it in the column mode, and only there', () => {
+  it('mark it with Alt and Shift, and go on with Shift alone', () => {
     const view = editor(TEXT);
     press(view, 'ArrowDown', { shiftKey: true });
     expect(view.state.field(blockField)).toBeNull();
 
-    toggleColumnMode(view);
-    press(view, 'ArrowDown', { shiftKey: true });
+    press(view, 'ArrowDown', { altKey: true, shiftKey: true });
     press(view, 'ArrowRight', { shiftKey: true });
     expect(edgesOf(view.state.field(blockField)!)).toEqual({
       top: 0,
@@ -83,20 +74,13 @@ describe('the keys of a block', () => {
 
   it('move it, and it stays marked', () => {
     const view = editor(TEXT, block(0, 0, 1, 1));
-    press(view, 'ArrowRight', { altKey: true, shiftKey: true });
+    press(view, 'ArrowRight', { altKey: true, shiftKey: true, ctrlKey: true });
 
     expect(view.state.doc.toString()).toBe('ba1\ndc2\n\nef3');
     expect(edgesOf(view.state.field(blockField)!)).toMatchObject({ left: 1, right: 2 });
 
-    press(view, 'ArrowDown', { altKey: true, shiftKey: true });
+    press(view, 'ArrowDown', { altKey: true, shiftKey: true, ctrlKey: true });
     expect(view.state.doc.toString()).toBe('b1\nda2\n c\nef3');
-  });
-
-  it('move whole lines where no block is marked', () => {
-    const view = editor(TEXT);
-    press(view, 'ArrowDown', { altKey: true, shiftKey: true });
-
-    expect(view.state.doc.toString()).toBe('cd2\nab1\n\nef3');
   });
 });
 
@@ -114,5 +98,31 @@ describe('a block that is moved', () => {
     view.dispatch(pasteBlock(view.state, ['1', '2', '3']));
 
     expect(view.state.doc.toString()).toBe('a1b\nc2d\n 3');
+  });
+});
+
+describe('Tab and the arrows in a block', () => {
+  it('go to the next step in every line, and back', () => {
+    const view = editor('ab\ncd', block(0, 1, 1, 1));
+    press(view, 'Tab');
+    expect(view.state.doc.toString()).toBe('a b\nc d');
+
+    press(view, 'Tab', { shiftKey: true });
+    expect(view.state.doc.toString()).toBe('ab\ncd');
+  });
+
+  it('push what is marked, which stays marked', () => {
+    const view = editor('ab\ncd', block(0, 0, 1, 1));
+    press(view, 'Tab');
+
+    expect(view.state.doc.toString()).toBe('  ab\n  cd');
+    expect(edgesOf(view.state.field(blockField)!)).toMatchObject({ left: 2, right: 3 });
+  });
+
+  it('move all cursors by one column', () => {
+    const view = editor(TEXT, block(0, 1, 1, 1));
+    press(view, 'ArrowRight');
+
+    expect(edgesOf(view.state.field(blockField)!)).toMatchObject({ top: 0, left: 2, right: 2 });
   });
 });

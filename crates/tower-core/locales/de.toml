@@ -531,6 +531,16 @@ reading = "Der Sprachserver liest das Projekt noch. Versuch es gleich noch einma
 unknown = "Für diese Sprache kennt Tower keinen Sprachserver. Vorschläge und Umbenennen gibt es hier nicht."
 settings = "Einstellungen"
 
+[editor.problems]
+errors = "Fehler: {count}"
+warnings = "Warnungen: {count}"
+next = "Zum nächsten Problem (F2)"
+
+[editor.to_claude]
+action = "Stelle an Claude geben (Strg+Umschalt+L)"
+label = "[{name} #{number} · Zeilen: {lines}]"
+done = "Die Stelle steht im Eingabefeld."
+
 [editor.rename]
 title = "„{name}“ umbenennen"
 field = "Neuer Name"

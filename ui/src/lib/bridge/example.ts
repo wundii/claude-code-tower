@@ -3,6 +3,7 @@
 
 import type {
   CodeCompletion,
+  CodeProblem,
   EditedFile,
   LanguageServerState,
   DictationSetup,
@@ -759,6 +760,50 @@ export const EXAMPLE_PLUGINS: PluginCheck = {
     },
   ],
 };
+
+/** The file as the Bash command of the example left it. */
+const EXAMPLE_COMPOSE = `# Alles läuft im Container.
+
+services:
+  tools:
+    image: tower:1.4
+    init: true
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - cargo-registry:/home/dev/.cargo/registry
+
+  ui:
+    image: tower:1.4
+    command: pnpm ui:dev
+    ports:
+      - "127.0.0.1:5173:5173"
+
+volumes:
+  cargo-registry:
+`;
+
+/** Who types one of these words gets a problem there. */
+const EXAMPLE_PROBLEMS = [
+  { word: 'Fehler', kind: 'error', text: 'Undefined variable $fehler' },
+  { word: 'Warnung', kind: 'warning', text: 'Class App\\Warnung not found' },
+  { word: 'Unbenutzt', kind: 'unused', text: 'Unused import App\\Unbenutzt' },
+] as const;
+
+function exampleProblems(text: string): CodeProblem[] {
+  return text.split('\n').flatMap((line, number) =>
+    EXAMPLE_PROBLEMS.flatMap(({ word, kind, text }) => {
+      const at = line.indexOf(word);
+      const range = {
+        fromLine: number,
+        fromColumn: at,
+        toLine: number,
+        toColumn: at + word.length,
+      };
+      return at === -1 ? [] : [{ range, kind, text }];
+    }),
+  );
+}
 
 function exampleCompletion(label: string, detail: string, kind: CodeCompletion['kind']) {
   return {
@@ -1850,9 +1895,10 @@ export function createExampleBridge(
       if (view.kind === 'missing') return { kind: 'missing' };
       if (view.kind !== 'text') return { kind: 'locked', reason: 'notText' };
 
+      const isCompose = path.endsWith('/compose.yaml');
       return {
         kind: 'text',
-        language: view.language,
+        language: isCompose ? 'yaml' : view.language,
         file: {
           path: view.path,
           generation: 1,
@@ -1860,7 +1906,7 @@ export function createExampleBridge(
           canTakeBack: false,
           changes: [],
           byOthers: false,
-          text: view.text,
+          text: isCompose ? EXAMPLE_COMPOSE : view.text,
         },
       };
     },
@@ -1903,6 +1949,7 @@ export function createExampleBridge(
       incomplete: false,
     }),
     codeCompletionInfo: async () => ({ text: 'Alle Dienste aus `compose.yaml`.', edits: [] }),
+    codeProblems: async (_path, text) => exampleProblems(text),
     codeSupport: async (path) => (path.endsWith('.md') ? 'unknown' : 'ready'),
     codeName: async (_path, _text, line) => ({
       name: 'services',
@@ -1945,7 +1992,8 @@ export function createExampleBridge(
 
     codeTokens: async () => null,
 
-    codeDefinitions: async () => [],
+    codeDefinitions: async (path, line) =>
+      line === 11 ? [{ path, line: 6, column: 11, lineText: 'pub struct Limit {' }] : [],
 
     setDictationLanguage: async (language) => {
       const sendWord = language === 'de' ? 'senden' : 'send';

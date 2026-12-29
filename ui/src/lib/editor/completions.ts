@@ -73,6 +73,9 @@ async function complete(
   source: CompletionSource,
   context: CompletionContext,
 ): Promise<CompletionResult | null> {
+  // A suggestion would only go in at one of several cursors.
+  if (context.state.selection.ranges.length > 1) return null;
+
   const word = context.matchBefore(NAME);
   const before = context.state.sliceDoc(Math.max(0, context.pos - 2), context.pos);
   const named = word !== null && word.to > word.from;

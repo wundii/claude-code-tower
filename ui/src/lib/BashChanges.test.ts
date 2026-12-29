@@ -131,7 +131,10 @@ describe('BashChanges', () => {
     expect(onOpenFile).toHaveBeenLastCalledWith('/work/a.txt', {
       from: 3,
       lines: ['neu', 'ende'],
-      others: [{ from: 20, lines: ['da', 'dazu'] }],
+      edits: { runs: [{ at: 0, count: 1 }], first: 0 },
+      others: [
+        { from: 20, lines: ['da', 'dazu'], edits: { runs: [{ at: 1, count: 1 }], first: 1 } },
+      ],
     });
 
     await fireEvent.click(
@@ -141,7 +144,10 @@ describe('BashChanges', () => {
     expect(onOpenFile).toHaveBeenLastCalledWith('/work/a.txt', {
       from: 20,
       lines: ['da', 'dazu'],
-      others: [{ from: 3, lines: ['neu', 'ende'] }],
+      edits: { runs: [{ at: 1, count: 1 }], first: 1 },
+      others: [
+        { from: 3, lines: ['neu', 'ende'], edits: { runs: [{ at: 0, count: 1 }], first: 0 } },
+      ],
     });
   });
 });

@@ -116,6 +116,28 @@ pub struct CodeName {
     pub range: CodeRange,
 }
 
+/// How much a problem matters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub enum CodeProblemKind {
+    Error,
+    Warning,
+    /// Something that could be better, no more.
+    Hint,
+    /// Code nobody uses.
+    Unused,
+}
+
+/// Something that is wrong in a file, or could be better.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct CodeProblem {
+    pub range: CodeRange,
+    pub kind: CodeProblemKind,
+    /// In the words of the server.
+    pub text: String,
+}
+
 /// What a rename changes, as the server says it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct WorkspaceChange {
@@ -212,6 +234,39 @@ pub fn completions(answer: &Value, most: usize) -> CodeCompletions {
         })
         .collect();
     CodeCompletions { items, incomplete }
+}
+
+/// What a problem is, by the numbers of `DiagnosticSeverity` and `DiagnosticTag`.
+fn problem_kind(problem: &Value) -> CodeProblemKind {
+    const UNNECESSARY: u64 = 1;
+    let mut tags = problem["tags"].as_array().into_iter().flatten();
+    let unused = tags.any(|tag| tag.as_u64() == Some(UNNECESSARY));
+    match problem["severity"].as_u64() {
+        // Without a number it is up to Tower; an error is not to be overlooked.
+        None | Some(1) => CodeProblemKind::Error,
+        _ if unused => CodeProblemKind::Unused,
+        Some(2) => CodeProblemKind::Warning,
+        Some(_) => CodeProblemKind::Hint,
+    }
+}
+
+/// The problems of an answer to `textDocument/diagnostic`, from the top of the file down.
+pub fn problems(answer: &Value, most: usize) -> Vec<CodeProblem> {
+    let mut problems: Vec<CodeProblem> = answer["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|problem| {
+            Some(CodeProblem {
+                range: range(&problem["range"])?,
+                kind: problem_kind(problem),
+                text: text(&problem["message"]),
+            })
+        })
+        .collect();
+    problems.sort_by_key(|problem| problem.range);
+    problems.truncate(most);
+    problems
 }
 
 pub fn completion_info(item: &Value) -> CodeCompletionInfo {
@@ -332,6 +387,33 @@ mod tests {
         let cut = completions(&cut, 1);
         assert_eq!(cut.items[0].filter, "a");
         assert!(cut.incomplete);
+    }
+
+    #[test]
+    fn sorts_problems_by_their_place_and_tells_unused_code_apart() {
+        let answer = json!({ "kind": "full", "items": [
+            { "range": at(6, 35, 37), "severity": 4, "message": "Unused variable $x", "tags": [1] },
+            { "range": at(5, 47, 54), "severity": 2, "message": "Method not found" },
+            { "range": at(6, 59, 69), "severity": 1, "message": "Undefined variable" },
+            { "range": at(7, 0, 1), "severity": 3, "message": "Could be shorter" },
+            { "severity": 1, "message": "without a place" },
+        ]});
+
+        let found = problems(&answer, 10);
+
+        let kinds: Vec<_> = found.iter().map(|problem| problem.kind).collect();
+        assert_eq!(
+            kinds,
+            [
+                CodeProblemKind::Warning,
+                CodeProblemKind::Unused,
+                CodeProblemKind::Error,
+                CodeProblemKind::Hint
+            ]
+        );
+        assert_eq!(found[0].range, stretch(5, 47, 54));
+        assert_eq!(found[0].text, "Method not found");
+        assert_eq!(problems(&answer, 1).len(), 1);
     }
 
     #[test]

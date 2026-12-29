@@ -1308,6 +1308,7 @@
       {editor}
       active={inFront && file.path === null && mergeRequests?.project == null}
       {needsYou}
+      canTellClaude={sessions.selected !== null}
       loadImage={(source, document) => file.loadImageOf(source, document)}
       {t}
     />

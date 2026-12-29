@@ -40,6 +40,7 @@ function setUp(texts: Record<string, string> = { [PATH]: 'eins\nzwei\ndrei\n' })
     onNoServer: vi.fn(),
     onRenamed: vi.fn(),
     onRenameUndone: vi.fn(),
+    onToClaude: vi.fn(),
   };
   const editor = new FileEditorState(bridge, help);
 
@@ -479,11 +480,98 @@ describe('a change that may be long ago', () => {
   it('marks only what still stands there, but goes to where it was', async () => {
     const { editor } = setUp();
     const place = { from: 3, lines: ['längst weg'], others: [{ from: 1, lines: ['zwei'] }] };
-    await editor.open(PATH, '/projekt', { ...place, old: true }, 'gitLog');
+    await editor.open(PATH, '/projekt', place, 'gitLog');
     expect(editor.origin).toBe('gitLog');
     expect(editor.changes).toEqual([{ from: 2, to: 2 }]);
 
-    await editor.open(PATH, '/projekt', { from: 3, lines: ['längst weg'], old: true }, 'gitLog');
+    await editor.open(PATH, '/projekt', { from: 3, lines: ['längst weg'] }, 'gitLog');
+    expect(editor.changes).toEqual([]);
+    expect(editor.cursor.line).toBe(2);
+  });
+});
+
+describe('what is wrong in the file', () => {
+  const problem = (line: number, kind: 'error' | 'unused') => ({
+    range: { fromLine: line, fromColumn: 0, toLine: line, toColumn: 4 },
+    kind,
+    text: `${kind} ${line}`,
+  });
+
+  it('is shown, and F2 goes from one to the next and round', async () => {
+    const { editor, bridge } = setUp();
+    bridge.codeProblems = async () => [
+      problem(0, 'error'),
+      problem(1, 'unused'),
+      problem(2, 'error'),
+    ];
+    await editor.open(PATH, '/projekt', null);
+    await vi.waitFor(() => expect(editor.problems).toHaveLength(3));
+
+    editor.stepProblem(1);
+    expect(editor.problem?.text).toBe('error 2');
+    editor.stepProblem(1);
+    expect(editor.problem?.text).toBe('error 0');
+  });
+
+  it('is asked again after an answer to a text that is no longer there', async () => {
+    const { editor, bridge } = setUp();
+    let answer: (found: ReturnType<typeof problem>[]) => void = () => {};
+    const asked: string[] = [];
+    bridge.codeProblems = (_path, text) => {
+      asked.push(text);
+      return asked.length === 1
+        ? new Promise((resolve) => (answer = resolve))
+        : Promise.resolve([]);
+    };
+    await editor.open(PATH, '/projekt', null);
+    await vi.waitFor(() => expect(asked).toHaveLength(1));
+
+    editor.buffer?.replace('neu\n');
+    answer([problem(0, 'error')]);
+    editor.stepProblem(1);
+
+    expect(editor.problems).toEqual([]);
+  });
+});
+
+describe('a passage for Claude', () => {
+  it('is the line of the cursor if nothing is marked', async () => {
+    const { editor, help } = setUp();
+    await editor.open(PATH, '/projekt', null);
+    editor.goToLine(2);
+
+    editor.giveToClaude();
+
+    expect(help.onToClaude).toHaveBeenCalledWith(
+      { path: PATH, language: 'php', text: 'zwei', lines: { from: 2, to: 2 } },
+      'conversation',
+    );
+  });
+});
+
+describe('the marks of a change', () => {
+  it('leave out what only stands around it', async () => {
+    const { editor } = setUp();
+    const edits = { runs: [{ at: 1, count: 1 }], first: 1 };
+    await editor.open(PATH, '/projekt', { from: 1, lines: ['eins', 'zwei', 'drei'], edits });
+
+    expect(editor.changes).toEqual([{ from: 2, to: 2 }]);
+    expect(editor.cursor.line).toBe(1);
+  });
+
+  it('go with a line that is taken out', async () => {
+    const { editor } = setUp();
+    await editor.open(PATH, '/projekt', { from: 2, lines: ['zwei'] });
+    editor.buffer?.replace('eins\ndrei\n');
+
+    expect(editor.buffer?.changes).toEqual([]);
+  });
+
+  it('are none where lines only went away, but the cursor stands there', async () => {
+    const { editor } = setUp();
+    const edits = { runs: [], first: 2 };
+    await editor.open(PATH, '/projekt', { from: 1, lines: ['eins', 'zwei', 'drei'], edits });
+
     expect(editor.changes).toEqual([]);
     expect(editor.cursor.line).toBe(2);
   });

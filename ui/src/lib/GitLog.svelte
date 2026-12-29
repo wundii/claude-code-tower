@@ -72,9 +72,7 @@
 
   function openFile(path: string) {
     const place = placeOfDiff(log.open?.diff);
-    // The commit may be long ago.
-    const old = place && { ...place, old: true };
-    onOpenFile(`${log.refs?.root}/${path}`, log.project?.path ?? null, old);
+    onOpenFile(`${log.refs?.root}/${path}`, log.project?.path ?? null, place);
   }
 
   function onKeydown(event: KeyboardEvent) {

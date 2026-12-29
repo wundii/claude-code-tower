@@ -20,8 +20,9 @@ import {
   ViewPlugin,
   type Command,
 } from '@codemirror/view';
-import { moveLineDown, moveLineUp } from '@codemirror/commands';
+import { indentUnit } from '@codemirror/language';
 import {
+  blankBefore,
   columnAt,
   dropColumn,
   edgesOf,
@@ -29,6 +30,7 @@ import {
   moveBlock,
   offsetAt,
   putIn,
+  stepFrom,
   takeOut,
   textOf,
   type Block,
@@ -36,7 +38,6 @@ import {
 } from './columns';
 
 const setBlock = StateEffect.define<Block | null>();
-const setColumnMode = StateEffect.define<boolean>();
 /** Where something that is dragged would land. */
 const setDrop = StateEffect.define<Edges | null>();
 
@@ -47,16 +48,6 @@ export const blockField = StateField.define<Block | null>({
     for (const effect of transaction.effects) if (effect.is(setBlock)) return effect.value;
 
     return transaction.docChanged || transaction.selection ? null : block;
-  },
-});
-
-/** Whether dragging and Shift with the arrows mark blocks. */
-export const columnModeField = StateField.define<boolean>({
-  create: () => false,
-  update(on, transaction) {
-    for (const effect of transaction.effects) if (effect.is(setColumnMode)) return effect.value;
-
-    return on;
   },
 });
 
@@ -199,6 +190,132 @@ function deleteBlock(direction: -1 | 1): Command {
   };
 }
 
+/** Tab in a block: what stands in and behind it goes to the next step, in every line alike.
+ *  With Shift it goes back, as far as all lines have room for it. */
+function indentBlock(direction: -1 | 1): Command {
+  return (view) => {
+    const { state } = view;
+    const block = state.field(blockField, false);
+    if (!block) return false;
+    if (state.readOnly) return true;
+
+    const { tabSize } = state;
+    const unit = state.facet(indentUnit);
+    const width = unit === '\t' ? tabSize : unit.length;
+    const edges = edgesOf(block);
+    const target = stepFrom(edges.left, width, direction);
+    if (direction === 1 && edges.left === edges.right) {
+      const typed = typeInBlock(state, unit === '\t' ? unit : ' '.repeat(target - edges.left));
+      if (typed) view.dispatch(typed);
+      return true;
+    }
+
+    let by = target - edges.left;
+    if (direction === -1) {
+      const lines: string[] = [];
+      for (let number = edges.top; number <= edges.bottom; number += 1) {
+        lines.push(state.doc.line(number + 1).text);
+      }
+      by = -blankBefore(lines, edges.left, -by, tabSize);
+    }
+    if (by === 0) return true;
+
+    const moved = {
+      ...block,
+      anchorColumn: block.anchorColumn + by,
+      headColumn: block.headColumn + by,
+    };
+    view.dispatch(
+      changeLines(state, edges.top, edges.bottom, moved, 'input.indent', (lines) =>
+        lines.map((line) => {
+          const at = offsetAt(line, edges.left, tabSize);
+          // A line that ends before the block has nothing to move.
+          if (columnAt(line, line.length, tabSize) < edges.left || at === line.length) return line;
+          if (by > 0) {
+            const added = unit === '\t' ? unit : ' '.repeat(by);
+            return line.slice(0, at) + added + line.slice(at);
+          }
+          return line.slice(0, offsetAt(line, edges.left + by, tabSize)) + line.slice(at);
+        }),
+      ),
+    );
+    return true;
+  };
+}
+
+/** The arrows alone move the block's cursors, all by one column or one line. */
+function stepBlock(lines: number, columns: number): Command {
+  return (view) => {
+    const { state } = view;
+    const block = state.field(blockField, false);
+    if (!block) return false;
+
+    const { top, bottom, left, right } = edgesOf(block);
+    // Something marked is only left first, to the side the arrow points to.
+    const from = left < right ? (columns > 0 ? right : left) : left;
+    const column = left < right && columns !== 0 ? from : Math.max(0, from + columns);
+    const by = Math.max(-top, Math.min(lines, state.doc.lines - 1 - bottom));
+    const moved = {
+      anchorLine: block.anchorLine + by,
+      anchorColumn: column,
+      headLine: block.headLine + by,
+      headColumn: column,
+    };
+    view.dispatch({ ...markBlock(state, moved), scrollIntoView: true, userEvent: 'select' });
+    return true;
+  };
+}
+
+/** Whether there are several cursors, each in a line of its own, as a block leaves them. */
+function isOnePerLine(state: EditorState): boolean {
+  const { ranges } = state.selection;
+  const lines = ranges.map(({ head }) => state.doc.lineAt(head).number);
+  return ranges.length > 1 && new Set(lines).size === lines.length;
+}
+
+/** Where a cursor gets by a jump over the next word. It never leaves its line: the cursors of
+ *  a block would run into each other. */
+function wordFrom(view: EditorView, head: number, forward: boolean): number {
+  const line = view.state.doc.lineAt(head);
+  const { head: to } = view.moveByGroup(EditorSelection.cursor(head), forward);
+  return Math.max(line.from, Math.min(to, line.to));
+}
+
+/** Every cursor jumps over the next word of its own line; `extend` marks what is between. */
+function jumpWord(forward: boolean, extend: boolean): Command {
+  return (view) => {
+    const { selection } = view.state;
+    if (!isOnePerLine(view.state)) return false;
+
+    const ranges = selection.ranges.map(({ anchor, head }) => {
+      const to = wordFrom(view, head, forward);
+      return EditorSelection.range(extend ? anchor : to, to);
+    });
+    view.dispatch({
+      selection: EditorSelection.create(ranges, selection.mainIndex),
+      scrollIntoView: true,
+      userEvent: 'select',
+    });
+    return true;
+  };
+}
+
+/** Deletes the next word at every cursor, or what is marked. */
+function deleteWord(forward: boolean): Command {
+  return (view) => {
+    const { state } = view;
+    if (!isOnePerLine(state)) return false;
+    if (state.readOnly) return true;
+
+    const changes = state.selection.ranges.map(({ from, to, empty, head }) => {
+      const other = empty ? wordFrom(view, head, forward) : head;
+      return { from: Math.min(from, other), to: Math.max(to, other) };
+    });
+    view.dispatch({ changes, scrollIntoView: true, userEvent: 'delete.group' });
+    return true;
+  };
+}
+
 /** Puts texts below each other, at the place of the cursor or of the block. */
 export function pasteBlock(state: EditorState, texts: string[]): TransactionSpec {
   const block = state.field(blockField, false);
@@ -232,11 +349,12 @@ export function pasteBlock(state: EditorState, texts: string[]): TransactionSpec
   );
 }
 
-/** Makes the block larger or smaller at its moving corner. */
-function extendBlock(lines: number, columns: number): Command {
+/** Makes the block larger or smaller at its moving corner. Without one, `begins` marks a new
+ *  one from the cursor on; else the editor has the key. */
+function extendBlock(lines: number, columns: number, begins: boolean): Command {
   return (view) => {
     const { state } = view;
-    if (!state.field(columnModeField)) return false;
+    if (!begins && !state.field(blockField)) return false;
 
     const cell = (offset: number) => {
       const line = state.doc.lineAt(offset);
@@ -264,12 +382,12 @@ function extendBlock(lines: number, columns: number): Command {
   };
 }
 
-/** Moves the marked block by keyboard; without one, `otherwise` has the key. */
-function moveBlockBy(lines: number, columns: number, otherwise?: Command): Command {
+/** Moves the marked block by keyboard. */
+function moveBlockBy(lines: number, columns: number): Command {
   return (view) => {
     const block = view.state.field(blockField, false);
     const edges = block ? edgesOf(block) : null;
-    if (!edges || edges.left === edges.right) return otherwise?.(view) ?? false;
+    if (!edges || edges.left === edges.right) return false;
 
     if (edges.top + lines >= 0 && edges.left + columns >= 0) {
       view.dispatch(moveTo(view.state, edges, edges.top + lines, edges.left + columns));
@@ -277,11 +395,6 @@ function moveBlockBy(lines: number, columns: number, otherwise?: Command): Comma
     return true;
   };
 }
-
-export const toggleColumnMode: Command = (view) => {
-  view.dispatch({ effects: setColumnMode.of(!view.state.field(columnModeField)) });
-  return true;
-};
 
 /** Line and column under the pointer, also to the right of where a line ends. */
 function cellAt(view: EditorView, event: MouseEvent): { line: number; column: number } {
@@ -294,15 +407,14 @@ function cellAt(view: EditorView, event: MouseEvent): { line: number; column: nu
   return { line: line.number - 1, column: column + Math.max(0, beyond) };
 }
 
-/** Marking a block with the mouse: with Alt held, or in the column mode. */
+/** Marking a block with the mouse: with Alt held, with or without Shift. */
 function markWithMouse(): Extension {
   let marked: Block | null = null;
 
   return [
     EditorView.mouseSelectionStyle.of((view, start) => {
       marked = null;
-      const wanted = view.state.field(columnModeField) ? !start.ctrlKey : start.altKey;
-      if (!wanted || start.button !== 0 || start.detail > 1 || start.shiftKey) return null;
+      if (!start.altKey || start.button !== 0 || start.detail > 1) return null;
 
       const anchor = cellAt(view, start);
       return {
@@ -526,7 +638,6 @@ function copyBlock(event: ClipboardEvent, view: EditorView, cut: boolean): boole
 export function blockEditing(): Extension {
   return [
     blockField,
-    columnModeField,
     dropField,
     EditorState.allowMultipleSelections.of(true),
     markWithMouse(),
@@ -561,15 +672,27 @@ export function blockEditing(): Extension {
       keymap.of([
         { key: 'Backspace', run: deleteBlock(-1) },
         { key: 'Delete', run: deleteBlock(1) },
-        { key: 'Shift-ArrowUp', run: extendBlock(-1, 0) },
-        { key: 'Shift-ArrowDown', run: extendBlock(1, 0) },
-        { key: 'Shift-ArrowLeft', run: extendBlock(0, -1) },
-        { key: 'Shift-ArrowRight', run: extendBlock(0, 1) },
-        { key: 'Alt-Shift-ArrowUp', run: moveBlockBy(-1, 0, moveLineUp) },
-        { key: 'Alt-Shift-ArrowDown', run: moveBlockBy(1, 0, moveLineDown) },
-        { key: 'Alt-Shift-ArrowLeft', run: moveBlockBy(0, -1) },
-        { key: 'Alt-Shift-ArrowRight', run: moveBlockBy(0, 1) },
-        { key: 'Alt-Shift-Insert', run: toggleColumnMode },
+        { key: 'Tab', run: indentBlock(1), shift: indentBlock(-1) },
+        { key: 'ArrowUp', run: stepBlock(-1, 0) },
+        { key: 'ArrowDown', run: stepBlock(1, 0) },
+        { key: 'ArrowLeft', run: stepBlock(0, -1) },
+        { key: 'ArrowRight', run: stepBlock(0, 1) },
+        { key: 'Mod-ArrowLeft', run: jumpWord(false, false), shift: jumpWord(false, true) },
+        { key: 'Mod-ArrowRight', run: jumpWord(true, false), shift: jumpWord(true, true) },
+        { key: 'Mod-Backspace', run: deleteWord(false) },
+        { key: 'Mod-Delete', run: deleteWord(true) },
+        { key: 'Alt-Shift-ArrowUp', run: extendBlock(-1, 0, true) },
+        { key: 'Alt-Shift-ArrowDown', run: extendBlock(1, 0, true) },
+        { key: 'Alt-Shift-ArrowLeft', run: extendBlock(0, -1, true) },
+        { key: 'Alt-Shift-ArrowRight', run: extendBlock(0, 1, true) },
+        { key: 'Shift-ArrowUp', run: extendBlock(-1, 0, false) },
+        { key: 'Shift-ArrowDown', run: extendBlock(1, 0, false) },
+        { key: 'Shift-ArrowLeft', run: extendBlock(0, -1, false) },
+        { key: 'Shift-ArrowRight', run: extendBlock(0, 1, false) },
+        { key: 'Mod-Alt-Shift-ArrowUp', run: moveBlockBy(-1, 0) },
+        { key: 'Mod-Alt-Shift-ArrowDown', run: moveBlockBy(1, 0) },
+        { key: 'Mod-Alt-Shift-ArrowLeft', run: moveBlockBy(0, -1) },
+        { key: 'Mod-Alt-Shift-ArrowRight', run: moveBlockBy(0, 1) },
       ]),
     ]),
   ];

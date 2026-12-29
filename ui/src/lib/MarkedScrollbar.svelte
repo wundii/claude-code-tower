@@ -3,8 +3,8 @@
   export interface ScrollMark {
     top: number;
     height: number;
-    /** What it stands for: an own message, a change or a hit of the search. */
-    kind: 'own' | 'change' | 'hit';
+    /** What it stands for: an own message, a change, a hit of the search or a problem. */
+    kind: 'own' | 'change' | 'hit' | 'error' | 'warning';
   }
 </script>
 
@@ -233,6 +233,14 @@
 
   .mark.change {
     background: var(--color-editor-function);
+  }
+
+  .mark.error {
+    background: var(--color-feedback-error);
+  }
+
+  .mark.warning {
+    background: var(--color-signal-your-turn);
   }
 
   .mark.hit {

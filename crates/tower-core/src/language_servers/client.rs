@@ -197,6 +197,8 @@ impl LspClient {
                             },
                         } },
                         "rename": { "prepareSupport": true },
+                        // With this a server waits to be asked instead of telling by itself.
+                        "diagnostic": {},
                     },
                     "workspace": { "workspaceEdit": {
                         "documentChanges": true,

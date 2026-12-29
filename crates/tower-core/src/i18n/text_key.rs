@@ -538,6 +538,21 @@ pub enum TextKey {
     EditorServerUnknown,
     #[serde(rename = "editor.server.settings")]
     EditorServerSettings,
+    /// Takes `{count}`.
+    #[serde(rename = "editor.problems.errors")]
+    EditorProblemsErrors,
+    /// Takes `{count}`.
+    #[serde(rename = "editor.problems.warnings")]
+    EditorProblemsWarnings,
+    #[serde(rename = "editor.problems.next")]
+    EditorProblemsNext,
+    #[serde(rename = "editor.to_claude.action")]
+    EditorToClaudeAction,
+    /// Takes `{name}`, `{number}` and `{lines}`.
+    #[serde(rename = "editor.to_claude.label")]
+    EditorToClaudeLabel,
+    #[serde(rename = "editor.to_claude.done")]
+    EditorToClaudeDone,
     /// Takes `{name}`.
     #[serde(rename = "editor.rename.title")]
     EditorRenameTitle,
@@ -2851,7 +2866,7 @@ pub enum TextKey {
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1275] = [
+    pub const ALL: [TextKey; 1281] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -3091,6 +3106,12 @@ impl TextKey {
         TextKey::EditorServerReading,
         TextKey::EditorServerUnknown,
         TextKey::EditorServerSettings,
+        TextKey::EditorProblemsErrors,
+        TextKey::EditorProblemsWarnings,
+        TextKey::EditorProblemsNext,
+        TextKey::EditorToClaudeAction,
+        TextKey::EditorToClaudeLabel,
+        TextKey::EditorToClaudeDone,
         TextKey::EditorRenameTitle,
         TextKey::EditorRenameField,
         TextKey::EditorRenameRun,
@@ -4374,6 +4395,12 @@ impl TextKey {
             TextKey::EditorServerReading => "editor.server.reading",
             TextKey::EditorServerUnknown => "editor.server.unknown",
             TextKey::EditorServerSettings => "editor.server.settings",
+            TextKey::EditorProblemsErrors => "editor.problems.errors",
+            TextKey::EditorProblemsWarnings => "editor.problems.warnings",
+            TextKey::EditorProblemsNext => "editor.problems.next",
+            TextKey::EditorToClaudeAction => "editor.to_claude.action",
+            TextKey::EditorToClaudeLabel => "editor.to_claude.label",
+            TextKey::EditorToClaudeDone => "editor.to_claude.done",
             TextKey::EditorRenameTitle => "editor.rename.title",
             TextKey::EditorRenameField => "editor.rename.field",
             TextKey::EditorRenameRun => "editor.rename.run",

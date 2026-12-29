@@ -9,6 +9,12 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Eine neue Session und eine Session nach /clear haben den Fokus gleich im Eingabefeld
 - feat: Zeigt die Maus im Kontext-Dialog auf eine Kategorie, verlieren die anderen im Balken auch etwas Farbe
 - fix: Der Hinweis im Namensfeld nach /clear ist ganz zu lesen, statt abgeschnitten zu sein
+- feat: Der Editor unterstreicht Fehler und Warnungen des Sprachservers, F2 geht zum nächsten Problem
+- feat: Strg+Umschalt+L im Editor legt die markierte Stelle mit Datei und Zeilen ins Eingabefeld
+- feat: In einem Block aus Spalten rückt Tab alle Zeilen ein, Strg+Pfeil springt in jeder Zeile um ein Wort
+- feat: Mit gehaltenem Strg zeigt der Editor Namen, die zur Definition führen, unterstrichen und mit der Hand als Mauszeiger
+- feat!: Umschalt+Alt mit Pfeilen oder Maus markiert im Editor einen Block aus Spalten, Strg+Umschalt+Alt+Pfeile verschieben ihn; der Spaltenmodus mit Alt+Umschalt+Einfg entfällt
+- fix: Der Editor markiert nur noch die Zeilen, die wirklich geändert wurden, statt auch die drumherum
 
 ## [0.21.0] - 2026-12-29
 

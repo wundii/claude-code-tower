@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { dropColumn, edgesOf, gapTo, moveBlock, putIn, takeOut, textOf } from './columns';
+import {
+  dropColumn,
+  edgesOf,
+  gapTo,
+  moveBlock,
+  putIn,
+  takeOut,
+  textOf,
+  blankBefore,
+  stepFrom,
+} from './columns';
 
 const LINES = ['$a  = 1;', '$bb = 22;', '', '$c  = 3;'];
 const VALUES = { top: 0, bottom: 1, left: 6, right: 7 };
@@ -79,5 +89,17 @@ describe('moving a block', () => {
     expect(dropColumn(block, 1, 1)).toBe(1);
     expect(dropColumn(block, 0, 3)).toBe(2);
     expect(dropColumn(block, 5, 7)).toBe(7);
+  });
+});
+
+describe('the steps of the indentation', () => {
+  it('are the next and the one before', () => {
+    expect([stepFrom(0, 4, 1), stepFrom(5, 4, 1), stepFrom(8, 4, 1)]).toEqual([4, 8, 12]);
+    expect([stepFrom(0, 4, -1), stepFrom(5, 4, -1), stepFrom(8, 4, -1)]).toEqual([0, 4, 4]);
+  });
+
+  it('go back only as far as every line is blank', () => {
+    expect(blankBefore(['a   x', 'ab  x', 'a'], 4, 4, 4)).toBe(2);
+    expect(blankBefore(['abcdx'], 4, 4, 4)).toBe(0);
   });
 });

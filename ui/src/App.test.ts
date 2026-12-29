@@ -66,6 +66,7 @@ async function props(adjust: (bridge: Bridge) => void = () => {}) {
     onNoServer: () => {},
     onRenamed: () => {},
     onRenameUndone: () => {},
+    onToClaude: () => {},
   });
   const sessionFiles = new SessionFilesState(bridge);
   const projectSearch = new ProjectSearchState(bridge, sessionFiles, 0);

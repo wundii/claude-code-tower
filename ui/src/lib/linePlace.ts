@@ -9,8 +9,16 @@ export interface LinePlace {
   lines: string[];
   /** The other places of the same change: they are marked as well, the view begins here. */
   others?: LinePlace[];
-  /** The change may be long ago: lines that are gone since are not taken for changed ones. */
-  old?: boolean;
+  /** Which of the lines are new or changed; the rest only stands around them. Without it all
+   *  of them are. */
+  edits?: Edits;
+}
+
+/** The changed lines of a place, by their position in it, counted from 0. */
+export interface Edits {
+  runs: { at: number; count: number }[];
+  /** Where the change begins, also if lines only went away there. */
+  first: number;
 }
 
 /**
@@ -23,11 +31,27 @@ export function placeOfSection(rows: DiffRow[], at = 0): LinePlace | null {
 
   const rest = rows.slice(at + 1);
   const end = rest.findIndex((row) => row.kind === 'section');
-  const left = (end < 0 ? rest : rest.slice(0, end)).flatMap((row) =>
-    row.kind === 'added' || row.kind === 'same' ? [row] : [],
-  );
+  const within = end < 0 ? rest : rest.slice(0, end);
+  const left = within.flatMap((row) => (row.kind === 'added' || row.kind === 'same' ? [row] : []));
+  if (!left[0]) return null;
 
-  return left[0] ? { from: left[0].newLine, lines: left.map((row) => row.text) } : null;
+  return { from: left[0].newLine, lines: left.map((row) => row.text), edits: editsOf(within) };
+}
+
+function editsOf(rows: DiffRow[]): Edits {
+  const runs: Edits['runs'] = [];
+  let first: number | null = null;
+  let at = 0;
+  for (const { kind } of rows) {
+    if (kind === 'added' || kind === 'removed') first ??= at;
+    if (kind === 'added') {
+      const last = runs.at(-1);
+      if (last && last.at + last.count === at) last.count += 1;
+      else runs.push({ at, count: 1 });
+    }
+    if (kind === 'added' || kind === 'same') at += 1;
+  }
+  return { runs, first: first ?? 0 };
 }
 
 /**
@@ -60,9 +84,10 @@ export function amongChange(rows: DiffRow[], place: LinePlace): LinePlace {
   return {
     from: place.from,
     lines: place.lines,
+    edits: place.edits,
     others: others
       .filter((other) => other.from !== place.from)
-      .map(({ from, lines }) => ({ from, lines })),
+      .map(({ from, lines, edits }) => ({ from, lines, edits })),
   };
 }
 
@@ -97,4 +122,26 @@ export function findPlace(text: string, place: LinePlace): { from: number; to: n
   const from = nearest ?? Math.min(place.from, lines.length);
 
   return { from, to: Math.min(from + Math.max(count, 1) - 1, lines.length) };
+}
+
+/**
+ * The lines of the place that were changed, where they are in the text now. What was changed
+ * again since is left out; a place that is only a number names no change.
+ */
+export function editedLines(text: string, place: LinePlace): { from: number; to: number }[] {
+  const { lines, edits } = place;
+  if (lines.length === 0) return [];
+
+  const runs = edits?.runs ?? [{ at: 0, count: lines.length }];
+  const { from } = findPlace(text, place);
+  if (hasPlace(text, place)) {
+    return runs.map(({ at, count }) => ({ from: from + at, to: from + at + count - 1 }));
+  }
+  // Something around them is another by now: each run is looked for on its own. One of blanks
+  // and brackets alone could be anywhere.
+  return runs.flatMap(({ at, count }) => {
+    const run = { from: place.from + at, lines: lines.slice(at, at + count) };
+    const tells = run.lines.some((line) => /[\p{L}\p{N}]/u.test(line));
+    return tells && hasPlace(text, run) ? [findPlace(text, run)] : [];
+  });
 }

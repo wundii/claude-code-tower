@@ -7,7 +7,9 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use super::Core;
 use crate::editing::rename::{Plan, RenamedFolder};
 use crate::editing::{Editing, RenameError, RenamePreview};
-use crate::language_servers::editing::{CodeCompletionInfo, CodeCompletions, CodeName};
+use crate::language_servers::editing::{
+    CodeCompletionInfo, CodeCompletions, CodeName, CodeProblem,
+};
 use crate::language_servers::{ClientError, Code, CodeSupport};
 
 /// The rename that was looked at last, and the one that can be undone.
@@ -68,6 +70,12 @@ impl Core {
     pub fn code_completion_info(&self, path: &str, raw: &str) -> CodeCompletionInfo {
         self.project_of_editable(path)
             .map_or_default(|(root, path)| self.language_servers.completion_info(&root, &path, raw))
+    }
+
+    /// What is wrong in a file, whose text is `text`, saved or not. `None` if nobody can say.
+    pub fn code_problems(&self, path: &str, text: &str) -> Option<Vec<CodeProblem>> {
+        self.with_code(path, text, |code| self.language_servers.problems(code))
+            .flatten()
     }
 
     /// Whether a language server can say something about a file, and why not.

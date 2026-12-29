@@ -40,11 +40,13 @@ import {
   type Command,
   type DecorationSet,
 } from '@codemirror/view';
-import type { ChangedLines, CodeToken } from '../bridge';
+import type { ChangedLines, CodeProblem, CodeToken } from '../bridge';
 import { blockEditing } from './blocks';
 import { colouredParts } from './colours';
 import { completing, offsetOf, type CompletionSource } from './completions';
 import type { Indent } from './indent';
+import { jumpMark } from './jumpMark';
+import { problemMarks, problemsOf, showProblems } from './problems';
 
 /** Lines of the text, the first and the last one, counted from 1. */
 export interface Lines {
@@ -56,6 +58,22 @@ export interface Lines {
 export interface Place {
   line: number;
   column: number;
+}
+
+/** A problem in the text, where it stands now. */
+export interface ProblemHere {
+  kind: CodeProblem['kind'];
+  text: string;
+  /** Counted from 1. */
+  line: number;
+  from: number;
+  to: number;
+}
+
+/** Some text of the file and the lines it comes from. */
+export interface Passage {
+  text: string;
+  lines: Lines;
 }
 
 export interface BufferOptions {
@@ -73,6 +91,8 @@ export interface BufferOptions {
   onMoved: () => void;
   /** Strg with a click on a place, and where in the window it was. */
   onJump: (place: Place, x: number, y: number) => void;
+  /** Whether that leads somewhere from a place. */
+  canJump: (place: Place) => Promise<boolean>;
 }
 
 /** How long after the last change the colours are found anew. Until then they move along. */
@@ -83,14 +103,34 @@ const MOST_HITS = 5000;
 /** The text came from the core, not from the user. */
 const fromCore = Annotation.define<boolean>();
 
+/** The marks without those of lines that went away as a whole: they would pass to the next
+ *  line, which nobody changed. */
+function withoutGone(present: DecorationSet, transaction: Transaction): DecorationSet {
+  const gone: { from: number; to: number }[] = [];
+  transaction.changes.iterChanges((from, to, _newFrom, _newTo, insert) => {
+    if (insert.length === 0) gone.push({ from, to });
+  });
+  if (gone.length === 0) return present;
+
+  const { doc } = transaction.startState;
+  return present.update({
+    filter: (at) => {
+      const end = doc.lineAt(at).to;
+      return !gone.some(({ from, to }) => from <= at && to > end);
+    },
+  });
+}
+
 /** Marks in the text that move along with it until others are set. */
-function marks() {
+function marks(onChange: typeof withoutGone = (present) => present) {
   const set = StateEffect.define<DecorationSet>();
   const field = StateField.define<DecorationSet>({
     create: () => Decoration.none,
     update(present, transaction) {
       for (const effect of transaction.effects) if (effect.is(set)) return effect.value;
-      return transaction.docChanged ? present.map(transaction.changes) : present;
+      return transaction.docChanged
+        ? onChange(present, transaction).map(transaction.changes)
+        : present;
     },
     provide: (own) => EditorView.decorations.from(own),
   });
@@ -99,7 +139,7 @@ function marks() {
 
 const colours = marks();
 const names = marks();
-const changes = marks();
+const changes = marks(withoutGone);
 const hits = marks();
 
 interface Span {
@@ -215,6 +255,26 @@ export class CodeBuffer {
     return text.includes('\n') ? '' : text;
   }
 
+  /** What is selected, a block line by line; the line of the cursor if nothing is. */
+  get passage(): Passage {
+    const { doc, selection } = this.#view.state;
+    const { ranges, main } = selection;
+    const marked = ranges.some((range) => !range.empty);
+    const first = doc.lineAt(marked ? selection.ranges[0]!.from : main.head);
+    if (!marked) {
+      return { text: first.text, lines: { from: first.number, to: first.number } };
+    }
+
+    const { from, to } = ranges.at(-1)!;
+    const last = doc.lineAt(to);
+    // Whole lines are marked up to the beginning of the next one, which is not meant.
+    const end = to > from && to === last.from ? last.number - 1 : last.number;
+    return {
+      text: ranges.map((range) => doc.sliceString(range.from, range.to)).join('\n'),
+      lines: { from: first.number, to: end },
+    };
+  }
+
   destroy(): void {
     clearTimeout(this.#colouring);
     this.#view.destroy();
@@ -255,6 +315,30 @@ export class CodeBuffer {
       changes: spansTo(now, text, lines),
       // The way back is the bar's: undo is for what the user typed.
       annotations: [fromCore.of(true), Transaction.addToHistory.of(false)],
+    });
+  }
+
+  /** Shows what is wrong in the text, in place of what was shown before. */
+  setProblems(problems: CodeProblem[]): void {
+    this.#view.dispatch(showProblems(this.#view.state.doc, problems));
+  }
+
+  /** What is wrong, from the top down, where it stands now. */
+  get problems(): ProblemHere[] {
+    const { doc } = this.#view.state;
+    return problemsOf(this.#view).map((one) => ({ ...one, line: doc.lineAt(one.from).number }));
+  }
+
+  /** Where the cursor is, counted from the beginning of the text. */
+  get offset(): number {
+    return this.#view.state.selection.main.head;
+  }
+
+  /** Puts the cursor to a problem and brings it into sight. */
+  goToProblem({ from }: ProblemHere): void {
+    this.#view.dispatch({
+      selection: { anchor: from },
+      effects: EditorView.scrollIntoView(from, { y: 'center' }),
     });
   }
 
@@ -373,8 +457,12 @@ export class CodeBuffer {
   }
 
   #extensions(): Extension {
-    const { completions, indent, label, language, onTyped, onMoved, onJump, onSuggest } =
-      this.#options;
+    const { completions, indent, label, language } = this.#options;
+    const { onTyped, onMoved, onJump, canJump, onSuggest } = this.#options;
+    const placeAt = (at: number): Place => {
+      const line = this.#view.state.doc.lineAt(at);
+      return { line: line.number - 1, column: at - line.from };
+    };
 
     return [
       // The core gives and gets lines that end with `\n`; any other sign stays as it is.
@@ -394,6 +482,8 @@ export class CodeBuffer {
       completing(completions),
       // The last one lies innermost: the names of a language server win over highlight.js.
       [changes.field, hits.field, names.field, colours.field],
+      problemMarks(),
+      jumpMark((at) => canJump(placeAt(at))),
       language === 'markdown' ? EditorView.lineWrapping : [],
       EditorView.editorAttributes.of({ class: `syntax ${language}` }),
       EditorView.contentAttributes.of({ 'aria-label': label }),
@@ -415,8 +505,7 @@ export class CodeBuffer {
           if (at === null) return false;
 
           event.preventDefault();
-          const line = view.state.doc.lineAt(at);
-          onJump({ line: line.number - 1, column: at - line.from }, event.clientX, event.clientY);
+          onJump(placeAt(at), event.clientX, event.clientY);
           return true;
         },
       }),

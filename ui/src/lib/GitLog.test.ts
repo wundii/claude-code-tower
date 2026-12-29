@@ -95,8 +95,8 @@ describe('GitLog', () => {
     expect(onOpenFile).toHaveBeenCalledWith(
       '/home/beispiel/Projekte/claude-code-tower/crates/tower-core/src/project.rs',
       '/home/beispiel/Projekte/claude-code-tower',
-      // The commit may be long ago: only lines that still stand there count as changed.
-      expect.objectContaining({ from: expect.any(Number), old: true }),
+      // Which of the lines the commit changed goes along: only those are marked.
+      expect.objectContaining({ from: expect.any(Number), edits: expect.anything() }),
     );
 
     await fireEvent.keyDown(document.body, { key: 'Escape' });
