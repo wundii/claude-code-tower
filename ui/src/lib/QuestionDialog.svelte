@@ -138,6 +138,11 @@
     transition: border-color var(--motion-fast) var(--ease);
   }
 
+  /* The field takes the whole line; by itself it is only as wide as an empty input. */
+  .field-line > :global(*) {
+    flex: 1;
+  }
+
   .field-line:focus-within {
     border-color: var(--color-brand-primary);
   }

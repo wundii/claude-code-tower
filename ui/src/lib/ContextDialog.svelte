@@ -424,11 +424,14 @@
     display: block;
     flex-basis: 0;
     min-width: 0;
-    transition: opacity var(--motion-fast) var(--ease);
+    transition:
+      opacity var(--motion-fast) var(--ease),
+      filter var(--motion-fast) var(--ease);
   }
 
   .bar i.muted {
     opacity: var(--opacity-muted);
+    filter: saturate(0.5);
   }
 
   .bar i + i {

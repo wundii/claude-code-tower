@@ -7,6 +7,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 ## [Unreleased]
 
 - fix: Eine neue Session und eine Session nach /clear haben den Fokus gleich im Eingabefeld
+- feat: Zeigt die Maus im Kontext-Dialog auf eine Kategorie, verlieren die anderen im Balken auch etwas Farbe
+- fix: Der Hinweis im Namensfeld nach /clear ist ganz zu lesen, statt abgeschnitten zu sein
 
 ## [0.21.0] - 2026-12-29
 
