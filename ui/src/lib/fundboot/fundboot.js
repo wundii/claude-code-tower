@@ -5979,7 +5979,7 @@ z #### ...# .##. #... ####
       clampHand();
       p.seen = e.id;
       const f = findOf(e.id);
-      live(`${f.name}. ${f.text || ''} ${free ? '' : 'Im Laderaum ist dafür gerade kein Platz.'}`);
+      live(`${f.name}. ${f.text || ''} ${free ? '' : 'Im Lagerraum ist dafür gerade kein Platz.'}`);
     } else if (p.src !== 'look') p.end = 0.45;
   }
   function clampHand() {
@@ -14095,9 +14095,9 @@ z #### ...# .##. #... ####
   }
   // Was verloren ging: drei Stücke liegen am Grund, halb eingesunken. Zieht die Kamera vorbei, schimmern sie auf wie die Fundstellen im Spiel
   const RELICS = [
-    ['spieluhr', -704],
-    ['saxofon', -356],
-    ['gummistiefel', -30],
+    ['taucherhelm', -704],
+    ['nebelhorn', -356],
+    ['nachtlicht', -30],
   ];
   function drawRelics(yl) {
     if (!intro || !intro.full || dv < 0.1) return;
