@@ -381,7 +381,8 @@ export function createSound() {
     m.gain.setTargetAtTime(motor ? SAIL.motor * v : 0, t, v ? 0.5 : 0.4);
     m.rate.setTargetAtTime(0.9 + 0.1 * speed, t, 0.8); // kaum höher, sonst heult es
   }
-  const SAIL = { hull: 0.021, foam: 0.004, motor: 0.105 };
+  // Die Fahrt klingt dauernd, darum liegt sie rund 8 dB unter den kurzen Klängen des Angelns
+  const SAIL = { hull: 0.0063, foam: 0.0012, motor: 0.0125 };
 
   let nextSail = 0,
     sailEnd = 0,
