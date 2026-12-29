@@ -1592,6 +1592,18 @@ open = "Zeichnung groß ansehen"
 paper = "Heller Grund"
 file_name = "zeichnung"
 
+[sound]
+position = "Stelle"
+time = "{at} von {length}"
+play = "Abspielen"
+pause = "Anhalten"
+volume = "Lautstärke"
+mute = "Ton aus"
+unmute = "Ton an"
+missing = "Datei fehlt"
+too_large = "Datei zu groß"
+broken = "Nicht abspielbar"
+
 [context]
 title = "Kontext"
 open = "Inhalt des Kontexts zeigen"

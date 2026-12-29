@@ -2827,11 +2827,31 @@ pub enum TextKey {
     DrawingPaper,
     #[serde(rename = "drawing.file_name")]
     DrawingFileName,
+    #[serde(rename = "sound.position")]
+    SoundPosition,
+    #[serde(rename = "sound.time")]
+    SoundTime,
+    #[serde(rename = "sound.play")]
+    SoundPlay,
+    #[serde(rename = "sound.pause")]
+    SoundPause,
+    #[serde(rename = "sound.volume")]
+    SoundVolume,
+    #[serde(rename = "sound.mute")]
+    SoundMute,
+    #[serde(rename = "sound.unmute")]
+    SoundUnmute,
+    #[serde(rename = "sound.missing")]
+    SoundMissing,
+    #[serde(rename = "sound.too_large")]
+    SoundTooLarge,
+    #[serde(rename = "sound.broken")]
+    SoundBroken,
 }
 
 impl TextKey {
     /// Every key.
-    pub const ALL: [TextKey; 1265] = [
+    pub const ALL: [TextKey; 1275] = [
         TextKey::AppName,
         TextKey::AppDevelopment,
         TextKey::AppVersion,
@@ -4097,6 +4117,16 @@ impl TextKey {
         TextKey::DrawingOpen,
         TextKey::DrawingPaper,
         TextKey::DrawingFileName,
+        TextKey::SoundPosition,
+        TextKey::SoundTime,
+        TextKey::SoundPlay,
+        TextKey::SoundPause,
+        TextKey::SoundVolume,
+        TextKey::SoundMute,
+        TextKey::SoundUnmute,
+        TextKey::SoundMissing,
+        TextKey::SoundTooLarge,
+        TextKey::SoundBroken,
     ];
 
     /// The key's name in the catalog files (table names and the entry, joined by dots) and
@@ -5370,6 +5400,16 @@ impl TextKey {
             TextKey::DrawingOpen => "drawing.open",
             TextKey::DrawingPaper => "drawing.paper",
             TextKey::DrawingFileName => "drawing.file_name",
+            TextKey::SoundPosition => "sound.position",
+            TextKey::SoundTime => "sound.time",
+            TextKey::SoundPlay => "sound.play",
+            TextKey::SoundPause => "sound.pause",
+            TextKey::SoundVolume => "sound.volume",
+            TextKey::SoundMute => "sound.mute",
+            TextKey::SoundUnmute => "sound.unmute",
+            TextKey::SoundMissing => "sound.missing",
+            TextKey::SoundTooLarge => "sound.too_large",
+            TextKey::SoundBroken => "sound.broken",
         }
     }
 }

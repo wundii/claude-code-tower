@@ -1094,6 +1094,26 @@ test('a drawing in an answer is shown, opens large and can lie on light ground',
   await expect(page).toHaveScreenshot('drawing-viewer.png');
 });
 
+test('sounds of an answer stand there as a player that plays them', async ({ page }) => {
+  await page.goto('/');
+  await page.getByText('Welche Befehle hat das Makefile?').first().click();
+  const field = page.getByRole('textbox', { name: 'Nachricht an Claude …' });
+  await field.fill('Bau mir drei Klänge');
+  await field.press('Enter');
+
+  const player = page.locator('.entry.assistant').last().getByRole('group', { name: 'Glocke' });
+  await expect(player.getByText('0:00 / 0:02')).toBeVisible();
+  await expect(player.getByText('Datei fehlt')).toBeVisible();
+  await expect(page).toHaveScreenshot('answer-sounds.png');
+
+  await player.getByRole('button', { name: 'Glocke, tiefer' }).click();
+  const lower = page.getByRole('group', { name: 'Glocke, tiefer' });
+  await expect(lower.getByText('0:01 / 0:02')).toBeVisible();
+  // At its end it stands at the beginning again.
+  await expect(lower.getByRole('button', { name: 'Abspielen' })).toBeVisible();
+  await expect(lower.getByText('0:00 / 0:02')).toBeVisible();
+});
+
 test('a hostile drawing runs nothing, loads nothing and leaves the window alone', async ({
   page,
 }) => {

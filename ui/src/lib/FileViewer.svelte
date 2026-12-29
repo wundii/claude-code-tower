@@ -13,11 +13,7 @@
 
   const view = $derived(file.view);
   // While the text is on its way, the path that was asked for stands in.
-  const path = $derived(
-    view?.kind === 'text' || view?.kind === 'image' || view?.kind === 'pdf'
-      ? view.path
-      : (file.path ?? ''),
-  );
+  const path = $derived(view && 'path' in view ? view.path : (file.path ?? ''));
   const name = $derived(path.split('/').pop() ?? path);
   /** The PDF the file lies in. Where it was unpacked to is nothing the user needs to know. */
   const origin = $derived(file.origin);

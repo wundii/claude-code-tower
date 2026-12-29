@@ -1267,7 +1267,17 @@
     "drawing.no_size": "Die Größe fehlt: weder eine viewBox noch width und height in Pixeln.",
     "drawing.open": "Zeichnung groß ansehen",
     "drawing.paper": "Heller Grund",
-    "drawing.file_name": "zeichnung"
+    "drawing.file_name": "zeichnung",
+    "sound.position": "Stelle",
+    "sound.time": "{at} von {length}",
+    "sound.play": "Abspielen",
+    "sound.pause": "Anhalten",
+    "sound.volume": "Lautstärke",
+    "sound.mute": "Ton aus",
+    "sound.unmute": "Ton an",
+    "sound.missing": "Datei fehlt",
+    "sound.too_large": "Datei zu groß",
+    "sound.broken": "Nicht abspielbar"
   },
   "theme": {
     "id": "default",

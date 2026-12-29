@@ -8,6 +8,8 @@
   import MarkdownInline from './MarkdownInline.svelte';
   import MermaidDiagram from './MermaidDiagram.svelte';
   import type { Block } from './markdown';
+  import { readSounds } from './soundBlock';
+  import SoundBlock from './SoundBlock.svelte';
   import SvgDrawing from './SvgDrawing.svelte';
 
   let {
@@ -44,6 +46,8 @@
       <MermaidDiagram code={block.code} {t} />
     {:else if block.language.toLowerCase() === 'svg' && block.code.trim() !== '' && !writing}
       <SvgDrawing code={block.code} {t} />
+    {:else if block.language.toLowerCase() === 'audio' && !writing && readSounds(block.code)}
+      <SoundBlock code={block.code} {t} />
     {:else if ['diff', 'patch'].includes(block.language.toLowerCase()) && block.code !== ''}
       <CodeBlock code={block.code} language={block.language} flush {t}>
         <DiffBlock diff={block.code} {t} />

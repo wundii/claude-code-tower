@@ -13,6 +13,7 @@ use tauri_specta::{Builder, collect_commands};
 use tower_core::Core;
 use tower_core::accounts::{Account, AccountError};
 use tower_core::api::AppShell;
+use tower_core::audio_file::AudioFile;
 use tower_core::browser::{LinkSettings, LinkSettingsError, LinkSetup};
 use tower_core::composer::{AttachmentError, Outgoing, SendError};
 use tower_core::context_usage::{ContextError, ContextUsage};
@@ -130,6 +131,7 @@ pub fn bridge() -> Builder<tauri::Wry> {
             load_file,
             load_file_image,
             load_pdf,
+            load_audio,
             view_pdf_file,
             open_pdf_file,
             save_pdf_file,
@@ -276,6 +278,14 @@ pub fn list_projects(core: State<'_, Core>) -> Vec<Project> {
 #[specta::specta]
 pub fn load_pdf(core: State<'_, Core>, path: String) -> Option<String> {
     core.pdf_data(Path::new(&path))
+}
+
+/// A sound file for playing it. A relative path is taken from the project folder.
+#[allow(clippy::needless_pass_by_value)]
+#[tauri::command(async)]
+#[specta::specta]
+pub fn load_audio(core: State<'_, Core>, path: String, project_path: Option<String>) -> AudioFile {
+    core.audio_file(&path, project_path.as_deref().map(Path::new))
 }
 
 /// Unpacks a file that lies in a PDF for looking at it and says where it lies.

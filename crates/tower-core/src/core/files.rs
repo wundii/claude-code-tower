@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use super::Core;
+use crate::audio_file::{self, AudioFile};
 use crate::file_view;
 use crate::git_base;
 use crate::git_changes::{self, DiscardError, FileDiff, GitState, GitStatus};
@@ -15,6 +16,11 @@ use crate::session_files::{
 };
 
 impl Core {
+    /// A sound file for playing it. A relative path is taken from the project folder.
+    pub fn audio_file(&self, path: &str, project_path: Option<&Path>) -> AudioFile {
+        audio_file::audio_file(self.file_system.as_ref(), project_path, path)
+    }
+
     /// The files a session read, created, changed or deleted, the one touched last first,
     /// then the files of its folder that differ from the last commit without it being known
     /// to have touched them.

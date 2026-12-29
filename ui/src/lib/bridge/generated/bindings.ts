@@ -169,6 +169,8 @@ export const commands = {
 	 *  PDF.
 	 */
 	loadPdf: (path: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("load_pdf", { path }, options),
+	/**  A sound file for playing it. A relative path is taken from the project folder. */
+	loadAudio: (path: string, projectPath: string | null, options?: InvokeOptions) => __TAURI_INVOKE<AudioFile>("load_audio", { path, projectPath }, options),
 	/**  Unpacks a file that lies in a PDF for looking at it and says where it lies. */
 	viewPdfFile: (path: string, index: number, name: string, options?: InvokeOptions) => __TAURI_INVOKE<string>("view_pdf_file", { path, index, name }, options),
 	/**  Opens a file that lies in a PDF in the program the desktop has for it. */
@@ -652,6 +654,17 @@ export type AttachmentError =
 { kind: "tooMany"; most: number } | 
 /**  The data is no base64. */
 { kind: "broken" };
+
+/**  What there is to hear of a file. */
+export type AudioFile = 
+/**  The bytes of the file as base64. */
+{ kind: "sound"; data: string } | 
+/**  There is no such file (any more). */
+{ kind: "missing" } | 
+/**  The file is larger than Tower plays. */
+{ kind: "tooLarge" } | 
+/**  The file is no sound by its name, or it cannot be read. */
+{ kind: "notAudio" };
 
 /**  One piece of work that runs beside the turn of a session. */
 export type BackgroundTask = BackgroundTask_Serialize | BackgroundTask_Deserialize;
@@ -1819,6 +1832,20 @@ tooLarge: boolean;
 standard: string; 
 /**  The files that lie in it. */
 files: PdfFile[] } | 
+/**  A sound. Its bytes are loaded on their own (`audio_file`). */
+{ kind: "audio"; 
+/**  The whole path of the file. */
+path: string; 
+/**
+ *  When it was last written, in seconds since 1970: a new take under the same name
+ *  is another view. 0 if unknown.
+ */
+changed: number; 
+/**
+ *  The whole paths of the sounds in the same folder, this one among them, by name.
+ *  At most `SIBLINGS_LIMIT` of them.
+ */
+siblings: string[] } | 
 /**  There is no such file (any more). */
 { kind: "missing" } | 
 /**  The file is no text, or it cannot be read. */
@@ -5056,7 +5083,7 @@ export type TextKey = "app.name" |
 /**  Takes `program`. */
 "code.missing.loading" | 
 /**  Takes `program`. */
-"code.missing.installing" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.copy_failed" | "diagram.copy_source" | "diagram.source_copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey" | "diagram.save_picture" | "diagram.save_picture_failed" | "diagram.file_name" | "drawing.title" | "drawing.failed" | "drawing.not_svg" | "drawing.no_size" | "drawing.open" | "drawing.paper" | "drawing.file_name";
+"code.missing.installing" | "file.search.label" | "file.search.field" | "console.code.code" | "console.code.diagram" | "console.code.drawing" | "console.code.diagram_failed" | "diagram.open" | "diagram.zoom" | "diagram.smaller" | "diagram.larger" | "diagram.fit" | "diagram.key_wheel" | "diagram.key_zoom" | "diagram.key_drag" | "diagram.key_move" | "diagram.copy" | "diagram.copied" | "diagram.copy_failed" | "diagram.copy_source" | "diagram.source_copied" | "diagram.save" | "diagram.save_failed" | "diagram.actual" | "diagram.whole" | "diagram.kind.flowchart" | "diagram.kind.sequence" | "diagram.kind.class" | "diagram.kind.state" | "diagram.kind.er" | "diagram.kind.gantt" | "diagram.kind.pie" | "diagram.kind.mindmap" | "diagram.kind.timeline" | "diagram.kind.git" | "diagram.kind.journey" | "diagram.save_picture" | "diagram.save_picture_failed" | "diagram.file_name" | "drawing.title" | "drawing.failed" | "drawing.not_svg" | "drawing.no_size" | "drawing.open" | "drawing.paper" | "drawing.file_name" | "sound.position" | "sound.time" | "sound.play" | "sound.pause" | "sound.volume" | "sound.mute" | "sound.unmute" | "sound.missing" | "sound.too_large" | "sound.broken";
 
 /**  A piece of a text: found, or standing around what was found. */
 export type TextPart = {

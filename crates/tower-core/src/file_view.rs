@@ -2,10 +2,12 @@
 //! changes them.
 
 use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
 use serde::Serialize;
 use specta::Type;
 
+use crate::audio_file::is_audio;
 use crate::file_system::FileSystem;
 use crate::pdf::{self, PDF_LIMIT, PdfFile};
 
@@ -55,6 +57,18 @@ pub enum FileView {
         /// The files that lie in it.
         files: Vec<PdfFile>,
     },
+    /// A sound. Its bytes are loaded on their own (`audio_file`).
+    #[serde(rename_all = "camelCase")]
+    Audio {
+        /// The whole path of the file.
+        path: String,
+        /// When it was last written, in seconds since 1970: a new take under the same name
+        /// is another view. 0 if unknown.
+        changed: u32,
+        /// The whole paths of the sounds in the same folder, this one among them, by name.
+        /// At most `SIBLINGS_LIMIT` of them.
+        siblings: Vec<String>,
+    },
     /// There is no such file (any more).
     Missing,
     /// The file is no text, or it cannot be read.
@@ -73,6 +87,10 @@ pub fn view(file_system: &dyn FileSystem, base: Option<&Path>, path: &str) -> Fi
         return pdf_view(file_system, &path);
     }
 
+    if is_audio(&path) {
+        return audio_view(file_system, &path);
+    }
+
     match file_system.read_text(&path) {
         Ok(Some(text)) => {
             let shortened = text.chars().nth(TEXT_LIMIT).is_some();
@@ -86,6 +104,36 @@ pub fn view(file_system: &dyn FileSystem, base: Option<&Path>, path: &str) -> Fi
         }
         Ok(None) => FileView::Missing,
         Err(_) => FileView::NotText,
+    }
+}
+
+/// A sound by its name. Whether it can be played, only its player finds out.
+fn audio_view(file_system: &dyn FileSystem, path: &Path) -> FileView {
+    let shown = path.to_string_lossy().into_owned();
+    if is_missing(file_system, &shown) {
+        return FileView::Missing;
+    }
+
+    let changed = path
+        .parent()
+        .and_then(|folder| file_system.list_files(folder).ok())
+        .and_then(|files| {
+            let name = path.file_name()?.to_string_lossy();
+            files.into_iter().find(|file| file.name == name)
+        })
+        .and_then(|file| file.modified.duration_since(UNIX_EPOCH).ok())
+        .and_then(|age| u32::try_from(age.as_secs()).ok())
+        .unwrap_or(0);
+
+    let mut others = siblings(file_system, path, is_audio);
+    if !others.contains(&shown) {
+        others.insert(0, shown.clone());
+    }
+
+    FileView::Audio {
+        path: shown,
+        changed,
+        siblings: others,
     }
 }
 
@@ -103,7 +151,7 @@ fn picture(file_system: &dyn FileSystem, path: &Path) -> Option<FileView> {
         data: format!("data:{media_type};base64,{}", base64(&bytes)),
         format: format_name(media_type).to_string(),
         bytes: u32::try_from(bytes.len()).unwrap_or(u32::MAX),
-        siblings: siblings(file_system, path),
+        siblings: siblings(file_system, path, is_picture),
     })
 }
 
@@ -141,8 +189,8 @@ pub fn pdf_data(file_system: &dyn FileSystem, path: &Path) -> Option<String> {
     bytes.starts_with(b"%PDF-").then(|| base64(&bytes))
 }
 
-/// The pictures in the folder of this one, by name without regard to case.
-fn siblings(file_system: &dyn FileSystem, path: &Path) -> Vec<String> {
+/// The files of the same kind in the folder of this one, by name without regard to case.
+fn siblings(file_system: &dyn FileSystem, path: &Path, is_kind: fn(&Path) -> bool) -> Vec<String> {
     let Some(folder) = path.parent() else {
         return Vec::new();
     };
@@ -151,7 +199,7 @@ fn siblings(file_system: &dyn FileSystem, path: &Path) -> Vec<String> {
         .unwrap_or_default()
         .into_iter()
         .map(|file| file.name)
-        .filter(|name| image_type(Path::new(name)).is_some())
+        .filter(|name| is_kind(Path::new(name)))
         .collect();
     names.sort_by_key(|name| name.to_lowercase());
 
@@ -254,7 +302,7 @@ fn image_type(path: &Path) -> Option<&'static str> {
 }
 
 /// The bytes as base64, with padding.
-fn base64(bytes: &[u8]) -> String {
+pub(crate) fn base64(bytes: &[u8]) -> String {
     const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
     let mut text = String::with_capacity(bytes.len().div_ceil(3) * 4);
@@ -353,6 +401,25 @@ mod tests {
                 false
             )
         );
+    }
+
+    #[test]
+    fn shows_a_sound_with_the_other_sounds_of_its_folder() {
+        let files = MemoryFileSystem::new();
+        files.add_file("/work/sounds/Alarm.mp3", "x");
+        files.add_file("/work/sounds/notes.txt", "x");
+        files.add_file("/work/sounds/bell.wav", "x");
+
+        let there = view(&files, None, "/work/sounds/bell.wav");
+        let gone = view(&files, None, "/work/sounds/gone.wav");
+
+        assert!(
+            matches!(&there, FileView::Audio { path, siblings, .. }
+                if path == "/work/sounds/bell.wav"
+                    && *siblings == ["/work/sounds/Alarm.mp3", "/work/sounds/bell.wav"]),
+            "{there:?}"
+        );
+        assert_eq!(gone, FileView::Missing);
     }
 
     #[test]

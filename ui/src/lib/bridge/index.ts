@@ -60,6 +60,7 @@ import type {
   ResumableSession,
   Session,
   Existing,
+  AudioFile,
   FileView,
   UpdateState,
   PluginCheck,
@@ -203,6 +204,7 @@ export type {
   LinkSetup,
   BackgroundTask,
   Existing,
+  AudioFile,
   FileView,
   PdfError,
   PdfFile,
@@ -551,6 +553,8 @@ export interface Bridge {
    * the document lies in. `null` if there is no such picture to show.
    */
   loadFileImage(path: string, documentPath: string | null): Promise<string | null>;
+  /** A sound file for playing it. A relative path is taken from the project folder. */
+  loadAudio(path: string, projectPath: string | null): Promise<AudioFile>;
   /** What a PDF holds, as base64. `null` if it is gone, too large or no PDF. */
   loadPdf(path: string): Promise<string | null>;
   /**
@@ -1077,6 +1081,7 @@ const tauriBridge: Bridge = {
   loadFile: (path, projectPath) => commands.loadFile(path, projectPath),
   loadFileImage: (path, documentPath) => commands.loadFileImage(path, documentPath),
   loadPdf: (path) => commands.loadPdf(path),
+  loadAudio: (path, projectPath) => commands.loadAudio(path, projectPath),
   viewPdfFile: (path, index, name) => commands.viewPdfFile(path, index, name),
   openPdfFile: async (path, index, name) => {
     await commands.openPdfFile(path, index, name);

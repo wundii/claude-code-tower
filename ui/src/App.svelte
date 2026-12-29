@@ -12,6 +12,9 @@
   import { findMergeRequest, provideMergeRequestLinks } from './lib/mergeRequestLinks';
   import { provideCodeJump } from './lib/codeJump';
   import { provideDiagramSave, type SaveDiagram } from './lib/diagramSave';
+  import type { AudioFile } from './lib/bridge';
+  import { provideSounds } from './lib/sounds';
+  import type { SoundDesk } from './lib/soundPlayer.svelte';
   import GitLog from './lib/GitLog.svelte';
   import MergeRequests from './lib/MergeRequests.svelte';
   import type { MergeRequestsState } from './lib/mergeRequests.svelte';
@@ -136,6 +139,7 @@
     bashChanges = bashChangesSwitch(),
     kept = KEEPS_NOTHING,
     saveDiagram,
+    sounds,
   }: {
     shell: AppShell;
     projects: ProjectsState;
@@ -204,6 +208,11 @@
     kept?: Kept;
     /** Saves a diagram of an answer as SVG or PNG; without it, diagrams can only be copied. */
     saveDiagram?: SaveDiagram;
+    /** How the sounds an answer names are read, and what plays them. */
+    sounds?: {
+      load: (path: string, folder: string | null) => Promise<AudioFile>;
+      desk: SoundDesk;
+    };
   } = $props();
 
   /** The header is the window's title bar: the mouse moves the window, unless it is on
@@ -323,6 +332,17 @@
   // A diagram of an answer is saved where the user says.
   untrack(() => {
     if (saveDiagram) provideDiagramSave(saveDiagram);
+  });
+
+  // The sounds an answer names are played there (spec 0051). A path without a root lies in the
+  // project of the session.
+  untrack(() => {
+    if (!sounds) return;
+    const { load, desk } = sounds;
+    provideSounds({
+      load: (path) => load(path, sessions.selected?.projectPath ?? null),
+      desk,
+    });
   });
 
   // Strg+Klick on a name in a file shows its definition in the viewer (spec 0035).

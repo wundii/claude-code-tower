@@ -1,6 +1,6 @@
 <script lang="ts">
   // What a file holds: its text with line numbers, coloured like in an editor, the document a
-  // Markdown file describes, a picture or the pages of a PDF. The viewer, the files of a
+  // Markdown file describes, a picture, the pages of a PDF or a player for a sound. The viewer, the files of a
   // session and the preview of the search show it.
   import { untrack } from 'svelte';
   import AnswerText from './AnswerText.svelte';
@@ -14,6 +14,8 @@
   import { findPlace } from './linePlace';
   import { provideImages } from './markdownImages';
   import PdfView from './PdfView.svelte';
+  import SoundPlayer from './SoundPlayer.svelte';
+  import { soundsOfAnswers } from './sounds';
   import type { FileSearchState } from './fileSearch.svelte';
   import FileSearchBar from './FileSearchBar.svelte';
   import { clearTextMarks, markTextRanges, textRanges } from './searchMarks';
@@ -31,7 +33,7 @@
     file: FileViewState;
     locale: Locale;
     t: Translate;
-    /** Shows another picture of the folder. */
+    /** Shows another picture or sound of the folder. */
     onShow: (path: string) => void;
     /** Shows a Markdown file as its source. */
     asSource?: boolean;
@@ -45,6 +47,11 @@
 
   /** Strg+Klick on a name, where whoever shows files provides it (spec 0035). */
   const jump = codeJump();
+
+  /** What plays a sound, where whoever shows files provides it (spec 0051). */
+  const sounds = soundsOfAnswers();
+
+  const nameOf = (path: string) => path.split('/').pop() ?? path;
 
   // A document shows the pictures it names.
   provideImages((source) => file.loadImage(source));
@@ -124,7 +131,7 @@
   bind:this={body}
   class="body"
   class:source={!asDocument}
-  class:paper={asDocument}
+  class:paper={asDocument || view?.kind === 'audio'}
   class:still={view?.kind === 'image' || view?.kind === 'pdf'}
 >
   {#if view?.kind === 'image'}
@@ -140,6 +147,17 @@
     {#key view}
       <PdfView pdf={view} {file} {locale} {t} />
     {/key}
+  {:else if view?.kind === 'audio' && sounds}
+    <div class="sound">
+      <SoundPlayer
+        sounds={view.siblings.map((file) => ({ title: nameOf(file), file }))}
+        opened={{ file: view.path, changed: view.changed }}
+        load={sounds.load}
+        desk={sounds.desk}
+        onchoose={onShow}
+        {t}
+      />
+    </div>
   {:else if view?.kind === 'text' && document}
     <article class="document">
       {#if document.frontMatter !== null}
@@ -172,7 +190,7 @@
     {/if}
   {:else if view?.kind === 'missing'}
     <p>{t('file.missing')}</p>
-  {:else if view?.kind === 'notText'}
+  {:else if view?.kind === 'notText' || view?.kind === 'audio'}
     <p>{t('file.not_text')}</p>
   {/if}
 </div>
@@ -185,7 +203,7 @@
   }
 
   /* A file has the editor's colours wherever it is shown, unless Markdown is read as a
-     document: everything in it that asks for the app's colours gets these instead. */
+     document or a sound is played: everything in it that asks for the app's colours gets these instead. */
   .body:not(.paper) {
     --color-text-normal: var(--color-editor-text);
     --color-surface-panel: var(--color-editor-background);
@@ -218,6 +236,16 @@
   .document {
     max-width: 820px;
     padding: var(--space-24) var(--space-24) var(--space-32);
+  }
+
+  /* The player takes no more than the room there is: a long list scrolls within it. */
+  .sound {
+    display: flex;
+    align-items: flex-start;
+    box-sizing: border-box;
+    max-width: 820px;
+    height: 100%;
+    padding: var(--space-24);
   }
 
   .front-matter {

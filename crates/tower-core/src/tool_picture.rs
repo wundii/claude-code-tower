@@ -90,7 +90,10 @@ pub fn load(
     match file_view::view(file_system, None, &file.path) {
         FileView::Image { data, format, .. } => ToolPicture::Image { data, format },
         FileView::Missing => ToolPicture::Missing,
-        FileView::Text { .. } | FileView::Pdf { .. } | FileView::NotText => ToolPicture::NotShown,
+        FileView::Text { .. }
+        | FileView::Pdf { .. }
+        | FileView::Audio { .. }
+        | FileView::NotText => ToolPicture::NotShown,
     }
 }
 

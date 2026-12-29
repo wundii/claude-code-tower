@@ -1591,6 +1591,18 @@ open = "View the drawing large"
 paper = "Light ground"
 file_name = "drawing"
 
+[sound]
+position = "Position"
+time = "{at} of {length}"
+play = "Play"
+pause = "Pause"
+volume = "Volume"
+mute = "Mute"
+unmute = "Unmute"
+missing = "File is missing"
+too_large = "File is too large"
+broken = "Cannot be played"
+
 [context]
 title = "Context"
 open = "Show what fills the context"

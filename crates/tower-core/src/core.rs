@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::accounts::Accounts;
 use crate::api::AppShell;
+use crate::audio_hint::AUDIO_HINT;
 use crate::browser::LinkOpener;
 use crate::claude_process::ClaudeLauncher;
 use crate::composer::Outgoing;
@@ -203,7 +204,7 @@ impl Core {
         )
         .with_terminals(terminals)
         .with_worktree_reader(WorktreeReader::new(git.clone(), file_system.clone()))
-        .with_added_prompt(drawing_hint(&theme.colors));
+        .with_added_prompt(format!("{}\n\n{AUDIO_HINT}", drawing_hint(&theme.colors)));
 
         let window_size = KeptWindowSize::load(file_system.as_ref(), &folder.join(WINDOW_FILE));
         let templates = KeptTemplates::load(file_system.clone(), &folder.join(TEMPLATES_FILE));

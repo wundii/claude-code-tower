@@ -12,6 +12,7 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 - fix: Die Suche in der Unterhaltung markiert wieder die richtige Nachricht, auch wenn Claude vorher mehrere Agenten zusammen gestartet hat
 - fix: Die Unterhaltung bleibt am Ende, auch nach einem Rechtsklick und während man in einer wartenden Nachricht klickt oder Text markiert
 - fix: Tower beschäftigt den Prozessor viel weniger, wenn nichts passiert oder Claude nur arbeitet
+- feat: Baut Claude Klänge, stehen sie als Miniplayer in der Antwort: mit Wellenform zum Springen, Lautstärke und bei mehreren einer Liste zum Vergleichen; auch eine geöffnete Klangdatei spielt Tower so ab, mit den anderen Klängen ihres Ordners zum Durchhören
 
 ## [0.20.0] - 2026-12-24
 

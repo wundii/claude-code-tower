@@ -95,3 +95,24 @@ test('a wide table of a document stays inside the window', async ({ page }) => {
   const view = page.viewportSize();
   expect(scroller!.x + scroller!.width).toBeLessThanOrEqual(view!.width);
 });
+
+test('a sound among many of its folder plays, and the list keeps it in sight', async ({ page }) => {
+  // The example has no sounds: a file of the tree becomes one, in a folder with many others.
+  await page.route('**/example-project-files.json*', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replaceAll('befehle.md', 'viele.wav');
+    await route.fulfill({ response, body });
+  });
+  const files = await openProject(page);
+  await files.getByRole('button', { name: 'docs', exact: true }).click();
+  await files.getByRole('button', { name: /^viele\.wav/ }).click();
+
+  const player = files.getByRole('group', { name: 'viele.wav' });
+  await expect(player.getByText('0:00 / 0:02')).toBeVisible();
+  await expect(player.getByRole('button', { name: /viele\.wav/ })).toBeInViewport();
+
+  await player.getByRole('button', { name: /klang-29\.wav/ }).click();
+  const other = files.getByRole('group', { name: 'klang-29.wav' });
+  await expect(other.getByRole('button', { name: 'Anhalten' })).toBeVisible();
+  await expect(files.locator('.view-bar')).toContainText('klang-29.wav');
+});

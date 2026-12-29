@@ -422,6 +422,48 @@ const EXAMPLE_HOSTILE_DRAWING_ANSWER = [
   '```',
 ].join('\n');
 
+/** A message Claude answers with sounds in the example; the last file is missing. */
+export const EXAMPLE_SOUND_REQUEST = 'Bau mir drei Klänge';
+const EXAMPLE_SOUND_ANSWER = [
+  'Hör sie dir an:',
+  '```audio',
+  '[{"title": "Glocke", "file": "/work/sounds/bell.wav"},',
+  ' {"title": "Glocke, tiefer", "file": "/work/sounds/bell-low.wav"},',
+  ' {"title": "Holz knarzt", "file": "/work/sounds/missing.wav"}]',
+  '```',
+].join('\n');
+
+/** Three strokes of a bell as a WAV file in base64: two seconds, 8 bits, 8 kHz. */
+function exampleBell(frequency: number): string {
+  const rate = 8000;
+  const length = 2 * rate;
+  const stroke = 0.65 * rate;
+  const header = new DataView(new ArrayBuffer(44));
+  const write = (at: number, text: string) =>
+    [...text].forEach((letter, index) => header.setUint8(at + index, letter.charCodeAt(0)));
+  write(0, 'RIFF');
+  header.setUint32(4, 36 + length, true);
+  write(8, 'WAVEfmt ');
+  header.setUint32(16, 16, true);
+  header.setUint16(20, 1, true);
+  header.setUint16(22, 1, true);
+  header.setUint32(24, rate, true);
+  header.setUint32(28, rate, true);
+  header.setUint16(32, 1, true);
+  header.setUint16(34, 8, true);
+  write(36, 'data');
+  header.setUint32(40, length, true);
+  let bytes = String.fromCharCode(...new Uint8Array(header.buffer));
+  for (let index = 0; index < length; index += 1) {
+    const loud = 100 * Math.exp(-(index % stroke) / (0.15 * rate));
+    bytes += String.fromCharCode(
+      128 + Math.round(loud * Math.sin((2 * Math.PI * frequency * index) / rate)),
+    );
+  }
+
+  return btoa(bytes);
+}
+
 /** A message that runs a skill, after which Claude uses another one in the example. */
 export const EXAMPLE_SKILL_REQUEST = '/release-notes 0.7.0';
 
@@ -1011,7 +1053,9 @@ export function createExampleBridge(
                 ? EXAMPLE_DRAWING_ANSWER
                 : text === EXAMPLE_HOSTILE_DRAWING_REQUEST
                   ? EXAMPLE_HOSTILE_DRAWING_ANSWER
-                  : EXAMPLE_ANSWER,
+                  : text === EXAMPLE_SOUND_REQUEST
+                    ? EXAMPLE_SOUND_ANSWER
+                    : EXAMPLE_ANSWER,
         streaming: false,
       },
     ];
@@ -1317,6 +1361,17 @@ export function createExampleBridge(
     // The example has one file's text, whatever the path. A path that says so is missing.
     loadFile: async (path) => {
       if (path.includes('fehlt')) return { kind: 'missing' };
+      // Sounds stand beside two others, or among many if their name says so.
+      if (path.endsWith('.wav')) {
+        const folder = path.slice(0, path.lastIndexOf('/') + 1);
+        const many = /(viele|klang-\d+)\.wav$/.test(path);
+        const others = many
+          ? Array.from({ length: 30 }, (_, index) => `klang-${index + 10}.wav`).concat('viele.wav')
+          : ['bell-low.wav', 'bell.wav'];
+        const siblings = [...new Set([path, ...others.map((name) => folder + name)])].sort();
+
+        return { kind: 'audio', path, changed: 0, siblings };
+      }
 
       const picture = pictureAt(path);
       if (picture) return picture;
@@ -1342,6 +1397,11 @@ export function createExampleBridge(
       return picture?.kind === 'image' ? picture.data : null;
     },
 
+    loadAudio: async (path) => {
+      if (path.endsWith('missing.wav')) return { kind: 'missing' };
+
+      return { kind: 'sound', data: exampleBell(path.includes('low') ? 330 : 660) };
+    },
     loadPdf: async (path) => (path === EXAMPLE_PDF ? examplePdf.data : null),
     viewPdfFile: async (_path, _index, name) => `${EXAMPLE_UNPACKED}/${name}`,
     openPdfFile: async () => {

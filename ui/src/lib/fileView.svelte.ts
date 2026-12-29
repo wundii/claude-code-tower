@@ -224,8 +224,11 @@ export class FileViewState {
     pdf: { origins: PdfOrigin[]; page: number; picked: number | null },
   ): Promise<void> {
     const opening = this.path === null;
-    // Leafing through the pictures of a folder keeps the shown one until the next is there.
-    const leafing = this.view?.kind === 'image' && this.view.siblings.includes(path);
+    // Leafing through the pictures or sounds of a folder keeps the shown one until the next
+    // is there.
+    const leafing =
+      (this.view?.kind === 'image' || this.view?.kind === 'audio') &&
+      this.view.siblings.includes(path);
     this.#asked = path;
     if (!opening) {
       this.path = path;

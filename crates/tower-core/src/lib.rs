@@ -6,6 +6,8 @@
 
 pub mod accounts;
 pub mod api;
+pub mod audio_file;
+pub mod audio_hint;
 pub mod bash_changes;
 pub mod browser;
 pub mod claude_process;

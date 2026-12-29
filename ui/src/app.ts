@@ -57,6 +57,8 @@ import { PluginUpdatesState } from './lib/pluginUpdates.svelte';
 import { HookToolsState } from './lib/hookTools.svelte';
 import { ClaudeUpdateState } from './lib/claudeUpdate.svelte';
 import { DocumentFinder } from './lib/documentLinks';
+import { WebSoundEngine } from './lib/soundEngine';
+import { SoundDesk } from './lib/soundPlayer.svelte';
 import { UsageState } from './lib/usage.svelte';
 import { usageErrorText } from './lib/usageErrors';
 import { ToastsState } from './lib/toasts.svelte';
@@ -350,6 +352,10 @@ export async function startApp({ target, bridge, shell, t, start }: AppStart) {
       settings,
       bashChanges: bashChangesSwitch(kept),
       kept,
+      sounds: {
+        load: (path: string, folder: string | null) => bridge.loadAudio(path, folder),
+        desk: new SoundDesk(new WebSoundEngine()),
+      },
       saveDiagram: {
         svg: (svg: string, name: string) => bridge.saveDiagram(svg, name),
         picture: (png: Blob, name: string) => bridge.saveDiagramPicture(png, name),

@@ -44,7 +44,13 @@
     content.view?.kind === 'text' && content.view.language === 'markdown' && !asDiff,
   );
 
-  /** Another picture of the folder is another file of the tree. */
+  /** What is drawn anew for another file. The player of a folder's sounds stays: it plays on
+   *  while the tree follows what is chosen in its list. */
+  const drawnFor = $derived(
+    content.view?.kind === 'audio' ? path?.slice(0, path.lastIndexOf('/') + 1) : path,
+  );
+
+  /** Another picture or sound of the folder is another file of the tree. */
   function showSibling(sibling: string) {
     void files.openInProject(sibling.slice((files.projectPath?.length ?? 0) + 1));
   }
@@ -101,7 +107,7 @@
       <FileChange diff={files.diff} written={false} {locale} {t} {onShowCommand} />
     </div>
   {:else}
-    {#key path}
+    {#key drawnFor}
       <FileContent file={content} {locale} {t} onShow={showSibling} />
     {/key}
   {/if}
