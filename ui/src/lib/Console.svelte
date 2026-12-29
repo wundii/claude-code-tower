@@ -227,6 +227,14 @@
     });
   }
 
+  // A session that just began, fresh or after `/clear`, waits for its first message.
+  $effect(() => {
+    if (sessions.begunId === null || sessions.begunId !== sessions.selectedId) return;
+
+    sessions.begunId = null;
+    focusField();
+  });
+
   const imageName = (index: number) => t('console.attachment.image', { number: `${index + 1}` });
 
   /** Shows an image of a message that was sent or waits. */

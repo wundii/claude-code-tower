@@ -446,7 +446,28 @@ describe('App', () => {
 
     const sidebar = within(screen.getByLabelText(t('projects.title')));
     expect(await sidebar.findByText(t('sessions.untitled'))).toBeTruthy();
-    expect(await screen.findByLabelText(t('console.composer.placeholder'))).toBeTruthy();
+    const field = await screen.findByLabelText(t('console.composer.placeholder'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('has the keyboard in the message after /clear, once the name is given or left', async () => {
+    const all = await props();
+    const t = createTranslate(all.shell.texts);
+    render(App, { props: all });
+    await all.sessions.select('beispiel-1');
+
+    for (const answer of ['sessions.cleared.skip', 'sessions.cleared.keep'] as const) {
+      (document.activeElement as HTMLElement | null)?.blur();
+      await all.sessions.send('/clear');
+      await fireEvent.input(await screen.findByLabelText(t('sessions.rename.field')), {
+        target: { value: 'Neuer Anlauf' },
+      });
+      await fireEvent.click(screen.getByRole('button', { name: t(answer) }));
+
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+      expect(document.activeElement).toBe(screen.getByLabelText(t('console.composer.placeholder')));
+    }
   });
 
   it('asks before closing a session Claude is working in', async () => {

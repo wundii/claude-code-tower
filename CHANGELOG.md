@@ -6,6 +6,8 @@ liegt und es den Tag noch nicht gibt, baut GitHub das Release mit diesem Text.
 
 ## [Unreleased]
 
+- fix: Eine neue Session und eine Session nach /clear haben den Fokus gleich im Eingabefeld
+
 ## [0.21.0] - 2026-12-29
 
 - fix: Der Editor zeigt den Inhalt einer Datei wieder neben den Zeilennummern, statt leer auszusehen

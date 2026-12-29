@@ -1368,7 +1368,7 @@
   <NameSessionDialog
     {t}
     onName={(name) => void sessions.nameCleared(name)}
-    onSkip={() => (sessions.namingId = null)}
+    onSkip={() => sessions.skipNaming()}
   />
 {/if}
 {#if sessions.closingId !== null}
