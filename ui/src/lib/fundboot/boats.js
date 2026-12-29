@@ -267,6 +267,7 @@ const KUTTER = {
 
 const SEGLER = {
   id: 'segler',
+  segelt: true, // fährt ohne Motor
   name: 'Nachtsegler',
   text: 'Geflicktes Segel, niedrige Kajüte. Fährt auch, wenn die Kohle alle ist.',
   laterne: [54, -14],

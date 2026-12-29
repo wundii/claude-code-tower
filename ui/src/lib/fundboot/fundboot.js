@@ -15265,6 +15265,7 @@ z #### ...# .##. #... ####
     x = clamp(x + vel * dt, FAR_X, 111);
     if (x >= 111 || x <= FAR_X) vel = 0;
     if (Math.abs(vel) > 4) face = vel > 0 ? 1 : -1;
+    sound.sail(Math.abs(vel) / 31, !bootNow().segelt);
     windWeg += pitch * dt;
     turnK = clamp(turnK + (face > 0 ? dt : -dt) / 1.8, 0, 1);
     pitch += (clamp(Math.abs(vel) / 34, 0, 1) - pitch) * Math.min(1, dt * 3);

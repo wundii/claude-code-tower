@@ -1,6 +1,7 @@
 // The sounds of the game (spec 0050, FB16). They are calculated while it runs, there are no sound
 // files. Nothing here plays a tune: one hears what happens on the boat, wood, rope and water,
-// and in the background the boats at the jetty (FB17).
+// and in the background the boats at the jetty (FB17). Under way the water runs along the hull,
+// and boats without a sail have an engine (FB19).
 
 /** So lange läuft die Tonausgabe nach dem letzten Klang weiter, in Sekunden. Danach schläft sie. */
 const AWAKE = 2.5;
@@ -50,6 +51,7 @@ export function createSound() {
     far.connect(back);
     back.connect(gain(0.7, hall));
     desk = { all, water, effects, back, far, creaks: [0, 1, 2].map(creakOf) };
+    void sailing(desk);
     stayAwake(); // darf das Fenster von sich aus tönen, läuft die Ausgabe schon
   }
   // ein kleiner Nachhall wie über dem See, hinten dunkler
@@ -85,6 +87,102 @@ export function createSound() {
       z += 1 / (24 + 34 * Math.sin(Math.PI * u * 0.8) + rnd(-4, 4));
     }
     return b;
+  }
+
+  // ---------- Fahrt: drei Schleifen, die immer laufen und nur lauter und leiser werden ----------
+  // Rauschen und Motor reichen nicht hoch hinauf, die halbe Abtastrate genügt
+  const LOOP_RATE = 22050,
+    LOOP = 6; // Sekunden, der Motor geht darin glatt auf
+  // Jeder Filter läuft zweimal über die Schleife: Beim zweiten Mal ist er eingeschwungen, so knackt keine Naht
+  function low(d, f) {
+    const a = 1 - Math.exp((-2 * Math.PI * f) / LOOP_RATE);
+    let y = 0;
+    for (let i = 0; i < d.length; i++) y += a * (d[i] - y);
+    for (let i = 0; i < d.length; i++) d[i] = y += a * (d[i] - y);
+    return d;
+  }
+  function high(d, f) {
+    const under = low(d.slice(), f);
+    for (let i = 0; i < d.length; i++) d[i] -= under[i];
+    return d;
+  }
+  // Rauschen, das nach oben hin leiser wird wie bei Wasser und Wind
+  function rush() {
+    const d = new Float32Array(LOOP * LOOP_RATE);
+    let a = 0,
+      b = 0,
+      c = 0;
+    const white = d.map(() => rnd(-1, 1));
+    for (let i = -d.length; i < d.length; i++) {
+      const w = white[i < 0 ? i + d.length : i];
+      a = 0.99765 * a + w * 0.099046;
+      b = 0.963 * b + w * 0.2965164;
+      c = 0.57 * c + w * 1.0526913;
+      if (i >= 0) d[i] = a + b + c + w * 0.1848;
+    }
+    return d;
+  }
+  // auf gleiche Stärke bringen
+  function even(d) {
+    let sum = 0;
+    for (const v of d) sum += v * v;
+    const k = 1 / Math.sqrt(sum / d.length);
+    for (let i = 0; i < d.length; i++) d[i] *= k;
+    return d;
+  }
+  // Ein tiefer Motor: vier Teiltöne und etwas Rauschen, je Takt schwillt es leicht an
+  function engine(noise) {
+    const d = new Float32Array(LOOP * LOOP_RATE),
+      hiss = even(low(low(high(noise, 80), 590), 590)),
+      beats = Array.from({ length: 11 * LOOP }, () => rnd(0.85, 1.15));
+    for (let i = 0; i < d.length; i++) {
+      const z = i / LOOP_RATE,
+        turn = 2 * Math.PI * 74 * z,
+        beat = 11 * z,
+        nr = Math.floor(beat),
+        push = beats[nr % beats.length] * Math.exp(-(((beat - nr - 0.3) / 0.13) ** 2)),
+        hum =
+          Math.sin(turn + 1) +
+          0.55 * Math.sin(2 * turn + 2) +
+          0.25 * Math.sin(3 * turn + 3) +
+          0.1 * Math.sin(4 * turn + 4);
+      d[i] = (0.88 * hum + 0.5 * hiss[i]) * (0.75 + 0.5 * push);
+    }
+    return even(low(low(high(d, 40), 590), 590));
+  }
+  // Gerechnet wird in Scheiben, sonst stünde das Fenster beim Start. Bis dahin fährt das Boot stumm
+  async function sailing(to) {
+    const now = ctx,
+      loop = (tracks) => {
+        const b = now.createBuffer(tracks.length, LOOP * LOOP_RATE, LOOP_RATE),
+          s = now.createBufferSource(),
+          n = now.createGain();
+        tracks.forEach((d, k) => b.copyToChannel(d, k));
+        s.buffer = b;
+        s.loop = true;
+        n.gain.value = 0;
+        s.connect(n).connect(to.effects);
+        s.start();
+        return { gain: n.gain, rate: s.playbackRate };
+      };
+    const sides = [], // links und rechts verschieden, das macht es weit
+      hull = [],
+      foam = [];
+    let motor;
+    for (const step of [
+      () => sides.push(rush()),
+      () => sides.push(rush()),
+      () => hull.push(even(low(high(sides[0].slice(), 130), 420))),
+      () => hull.push(even(low(high(sides[1].slice(), 130), 420))),
+      () => foam.push(even(low(high(sides[0].slice(), 500), 1300))),
+      () => foam.push(even(low(high(sides[1].slice(), 500), 1300))),
+      () => (motor = engine(sides[0])),
+    ]) {
+      await new Promise((goOn) => setTimeout(goOn, 0));
+      if (now !== ctx) return; // das Spiel ist schon wieder zu
+      step();
+    }
+    to.sail = { hull: loop(hull), foam: loop(foam), motor: loop([motor]) };
   }
 
   // ---------- Bausteine ----------
@@ -269,7 +367,25 @@ export function createSound() {
         .then(go, () => {}); // Fenster ohne Tonausgabe: das Spiel läuft stumm weiter
   };
 
-  let nextClick = 0,
+  // speed: 0 steht, 1 volle Fahrt. Das Wasser braucht länger als der Motor, bis es da und wieder weg ist
+  function sail(speed, motor) {
+    if (!ctx || !desk.sail) return;
+    const t = ctx.currentTime,
+      { hull, foam, motor: m } = desk.sail,
+      v = Math.min(speed, 1),
+      // Das Boot wiegt sich: Zwei ungleiche Wellen, so wiederholt es sich nicht hörbar
+      sway = 0.7 * Math.sin(t * 1.27) + 0.6 * Math.sin(t * 0.73 + 1),
+      water = v ? 1.2 : 1.3;
+    hull.gain.setTargetAtTime(SAIL.hull * v * 10 ** (0.08 * sway), t, water);
+    foam.gain.setTargetAtTime(SAIL.foam * v * v * 10 ** (0.15 * sway), t, water);
+    m.gain.setTargetAtTime(motor ? SAIL.motor * v : 0, t, v ? 0.5 : 0.4);
+    m.rate.setTargetAtTime(0.9 + 0.1 * speed, t, 0.8); // kaum höher, sonst heult es
+  }
+  const SAIL = { hull: 0.021, foam: 0.004, motor: 0.105 };
+
+  let nextSail = 0,
+    sailEnd = 0,
+    nextClick = 0,
     turn = 0,
     nextBack = 0; // wann im Hintergrund wieder etwas geschieht, nach der Uhr des Fensters
   return {
@@ -321,8 +437,20 @@ export function createSound() {
         nextClick += (0.15 + 0.045 * Math.sin(turn) + rnd(0, 0.02)) * (1 + 0.8 * pull);
       }
     },
+    /** In jedem Bild gerufen, solange das Spiel läuft. Bleibt der Ruf aus, klingt die Fahrt ab. */
+    sail(speed, motor) {
+      if (!audible('sail') || !ctx || speed < 0.03) return;
+      if (resting || ctx.state !== 'running') return whenAwake(() => {});
+      if (ctx.currentTime < nextSail) return;
+      nextSail = ctx.currentTime + 0.1;
+      stayAwake(3); // so lange klingt das Wasser nach
+      sail(speed, motor);
+      clearTimeout(sailEnd);
+      sailEnd = setTimeout(() => sail(0, false), 250);
+    },
     stop() {
       clearTimeout(sleep);
+      clearTimeout(sailEnd);
       levels.on = false;
       if (ctx) void ctx.close();
       ctx = null;
