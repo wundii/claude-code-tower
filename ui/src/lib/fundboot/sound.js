@@ -260,6 +260,33 @@ export function createSound() {
       click(t + 0.42, 270, 0.1);
       click(t + 0.53, 255, 0.07);
     },
+    // es wird dunkel: ein tiefes Grollen, das anschwillt
+    gloom(t) {
+      for (const [f, a] of [
+        [62, 0.1],
+        [65.5, 0.085],
+        [124, 0.05],
+      ]) {
+        tone(t, f, 2, shape(t, a, 0.95, 0.9));
+      }
+    },
+    // ein Herzschlag
+    beat(t) {
+      thud(t, 0.36, 0.62);
+      thud(t + 0.17, 0.22, 0.56);
+    },
+    // Zähne schlagen aufeinander, das Wasser gibt nach
+    snap(t) {
+      for (let i = 0; i < 5; i++) click(t + i * 0.011, 620 - i * 70, 0.16);
+      thud(t + 0.02, 0.4, 0.8);
+      plunge(t + 0.03, 230, 0.26);
+      for (let i = 0; i < 5; i++) drop(t + 0.25 + i * rnd(0.07, 0.13), rnd(260, 480), 0.05);
+    },
+    // die Leine ächzt
+    strain(t) {
+      creak(t, 0.32);
+      creak(t + 0.3, 0.24);
+    },
     // der Zug reißt der Rolle ein paar Zähne heraus, dann gibt das Boot weich nach
     jerk(t) {
       for (let i = 0, z = 0; i < 5; i++, z += 0.055 + i * 0.016)

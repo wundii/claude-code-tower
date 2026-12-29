@@ -3847,8 +3847,13 @@ export async function startFundboot(canvas, host) {
     return mixCv;
   }
   function drawBoat(c, bx, t, rod, face, pitch) {
+    if (enc) pitch = Math.max(pitch, clamp(enc.dip * 0.3, 0, 2.4)); // er zieht das Heck hinunter
     // kleiner Kutter nach den Maßen des Testboots. face: 1 = Bug rechts, -1 = Bug links. pitch 0..1: in Fahrt taucht das Heck leicht ein
-    const by = WL - 7 + (pitch > 0.05 ? 0 : Math.floor(t * 0.6) % 2),
+    const by =
+        WL -
+        7 +
+        (pitch > 0.05 ? 0 : Math.floor(t * 0.6) % 2) +
+        (enc ? Math.round(clamp(enc.dip * 0.55, -4, 9)) : 0),
       dip = (x) => Math.round(pitch * (2 - (2.6 * x) / 46)),
       PX = (x) => (face > 0 ? bx + x : bx + 46 - x);
     paintBoat(c, bootNow(), bx, by, t, face, pitch, angler);
@@ -5037,6 +5042,7 @@ export async function startFundboot(canvas, host) {
           } else g.fillStyle = 'rgba(175,210,220,0.6)';
           g.fillRect(Math.round(xx), y, 1, 1);
         }
+        draw.hook = [Math.round(lureX), hy];
         const inCut = hy >= yl,
           f2 = inCut ? 1 : fade(hy - ey) * 0.7,
           lx2 = Math.round(lureX) + (inCut ? 0 : wob(hy - ey));
@@ -5060,7 +5066,7 @@ export async function startFundboot(canvas, host) {
       }
     } // ein paar Blasen, solange der Köder sinkt oder steigt
     drawSpots(ywS, yl, (d) => ywS + 3 + Math.round(d * MAXD), bx);
-    drawBite(ywS, yl, (d) => ywS + 3 + Math.round(d * MAXD));
+    drawEnc(yl);
     if (yl < H + 2)
       for (let i = 0; i < W; i += 4) {
         const yy =
@@ -5222,6 +5228,14 @@ export async function startFundboot(canvas, host) {
       }
     } // Sporen treiben ganz vorn vorbei
     drawHints(bx, ywS);
+    if (enc && enc.quake > 0.02 && !calm()) {
+      const q2 = enc.quake * 5;
+      g.drawImage(
+        cv,
+        Math.round(Math.sin(T * 71) * q2),
+        Math.round(Math.sin(T * 93 + 1) * q2 * 0.7),
+      );
+    } // das Bild ruckt
     wipe();
     drawUi();
   }
@@ -6398,7 +6412,7 @@ z #### ...# .##. #... ####
       w = Math.max(...ls.map(textW)) + 20,
       h = ls.length * 11 + 9,
       up = Math.round(12 * (1 - smooth(clamp(Math.min(sayAge / 0.2, sayT / 0.25), 0, 1))));
-    const y = (ui === 'pack' ? 262 : 252) - h + up;
+    const y = enc ? 40 - up : (ui === 'pack' ? 262 : 252) - h + up;
     wood(g, (W - w) / 2, y, w, h, { drift: true });
     ls.forEach((l, i) => centerText(g, l, W / 2, y + 4 + i * 11));
   }
@@ -8998,8 +9012,30 @@ z #### ...# .##. #... ####
   const AX = 56,
     AY = 40;
   const anglerPics = [];
-  function bakeAngler(open, fin, lit) {
-    const o = sculpt(112, 80),
+  const bigPics = [];
+  const grown = (o, S) => {
+    const tex = (p = {}) => (p.tex ? { ...p, tex: (u, v, a, b) => p.tex(u, v, a / S, b / S) } : p);
+    return {
+      px(a, b, ...m) {
+        for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) o.px(a * S + i, b * S + j, ...m);
+      },
+      ell: (a, b, c, d, m, p) => o.ell(a * S, b * S, c * S, d * S, m, tex(p)),
+      tube: (l, m, p) =>
+        o.tube(
+          l.map((v) => v.map((n) => n * S)),
+          m,
+          tex(p),
+        ),
+      shade: (a, b, c, d, k) => o.shade(a * S, b * S, c * S, d * S, k),
+      bake: (l, ...a) =>
+        o.bake(
+          l.map((v) => ({ ...v, x: v.x * S, y: v.y * S, z: v.z * S, r: v.r * S })),
+          ...a,
+        ),
+    };
+  };
+  function bakeAngler(open, fin, lit, S = 1) {
+    const o = S === 1 ? sculpt(112, 80) : grown(sculpt(Math.round(112 * S), Math.round(80 * S)), S),
       P = (a, b) => [AX + a, AY + b],
       pt = (a, b, r) => [AX + a, AY + b, r];
     const skin = (u, v, a, b) => {
@@ -9163,9 +9199,14 @@ z #### ...# .##. #... ####
           yield;
           anglerPics.push(bakeAngler(op, f, l));
         }
+    for (const op of [0, 1])
+      for (const l of [0, 1]) {
+        yield;
+        bigPics.push(bakeAngler(op, 0, l, BIG));
+      }
   })();
   function deepReady() {
-    if (anglerPics.length < 12) while (!deepWork.next().done);
+    if (bigPics.length < 4) while (!deepWork.next().done);
   }
   function bakeAhead() {
     const end = performance.now() + 6;
@@ -15277,19 +15318,7 @@ z #### ...# .##. #... ####
         under: false,
         bob: Math.round(Math.sin(T * 2) * 0.6),
       };
-    if (ph === 'bite') {
-      const u = pt > 1.15 && pt < 1.9 ? 1 : 0;
-      return {
-        st: 'out',
-        k: 0,
-        th: 0.5 + u * Math.sin(T * 38) * 0.07,
-        bend: 0.5 + u * 5,
-        sag: u ? 0 : 3,
-        dep,
-        under: !!u,
-        bob: 0,
-      };
-    }
+    if (ph === 'bite' && enc) return encRod();
     if (ph === 'haul')
       return {
         st: 'out',
@@ -15406,7 +15435,7 @@ z #### ...# .##. #... ####
       if (hold) dep = Math.min(1, dep + dt * (dep < 0.55 ? 0.5 : 0.13));
       else if (inWin && dep > 0.5 && spot.fake) {
         hold = false;
-        deepReady();
+        startEnc();
         go('bite');
       } else if (inWin && dep > 0.5) {
         hangSpot = spot;
@@ -15462,21 +15491,7 @@ z #### ...# .##. #... ####
         landed();
       }
     } else if (ph === 'bite') {
-      if (pt > 2.9) {
-        spots = spots.filter((s) => s !== spot);
-        spot = null;
-        dvT = 0;
-        if (mad < 0.7) mad += 0.08;
-        S.angler = (S.angler || 0) + 1;
-        store();
-        say(
-          S.angler < 3
-            ? 'Das war kein Schimmer, das war ein Köder! Echte Schimmer bleiben an ihrem Platz.'
-            : 'Schon wieder der Angler. Er sieht zufrieden aus.',
-          7,
-        );
-        go('back');
-      }
+      stepEnc(dt);
     } else if (ph === 'back' && pt > 0.5) {
       dep = 0;
       hangSpot = null;
@@ -15548,6 +15563,7 @@ z #### ...# .##. #... ####
   }
   function loseBoat() {
     ghostT = 0.001;
+    enc = null;
     dvT = 0;
     go('idle');
     hangSpot = null;
@@ -15666,30 +15682,498 @@ z #### ...# .##. #... ####
       k,
     );
   } // der Leuchtturm glimmt durch den Nebel
-  function drawBite(ywS, yl, depY) {
-    if (ph !== 'bite' || !spot || yl >= H) return;
-    const a = smooth(pt / 0.8) * (1 - smooth((pt - 2.2) / 0.6)),
-      tt = pt < 0.8 ? 5 : pt < 1.15 ? 10 : pt < 1.32 ? 10.9 : pt < 1.9 ? 11.8 : 9,
-      away2 = Math.max(0, pt - 1.9) ** 2 * 60;
+  // ==================== Der Angler am Haken: zwei Szenen, der Biss und das Tauziehen ====================
+  // Gemeinsamer Auftakt: Die kleinen Fische fliehen, es wird dunkel, nur der Schimmer leuchtet. Dann geht dahinter ein Auge auf
+  let enc = null; // die laufende Begegnung
+  const BIG = 1.7,
+    GONE = 1.75, // sein Licht geht aus
+    STRIKE = 2.1, // er kommt von unten
+    SNAP = 2.3, // die Zähne schlagen zu
+    OVER = 4.3,
+    HOOKED = 2.15; // Tauziehen: Er hat den Haken
+  // Beim ersten Mal der Biss, danach meist die andere Szene als zuletzt
+  function startEnc(kind) {
+    deepReady();
+    const last = S.anglerZuletzt,
+      other = last === 'biss' ? 'zug' : 'biss';
+    if (!kind) kind = last && Math.random() < 0.3 ? last : other;
+    enc = {
+      kind,
+      t: 0,
+      d: face,
+      quake: 0, // das Bild ruckt
+      dip: 0, // so tief liegt das Heck
+      dipV: 0,
+      bend: 0,
+      bubbles: [],
+      done: {},
+      held: 0,
+      tug: 0,
+      end: '',
+      endT: 0,
+    };
+    S.anglerZuletzt = kind;
+    sayT = 0;
+    sound.play('gloom');
+  }
+  // einmal, sobald die Zeit da ist
+  const once = (at, name, run) => {
+    if (enc.t < at || enc.done[name]) return;
+    enc.done[name] = true;
+    run();
+  };
+  function burst(n, X, Y, wide, power) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2,
+        v = power * (0.3 + Math.random());
+      enc.bubbles.push({
+        x: X + (Math.random() - 0.5) * wide,
+        y: Y + (Math.random() - 0.5) * wide * 0.5,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v * 0.7,
+        r: Math.random() < 0.25 ? 2 : Math.random() < 0.5 ? 1 : 0,
+        t: 0,
+        long: 0.7 + Math.random() * 1.1,
+      });
+    }
+  }
+  const hookAt = () => enc?.hook || draw.hook || [spotScr(spot), 208];
+  function endEnc(text, long = 6) {
+    const e = enc;
+    enc = null;
+    spots = spots.filter((s) => s !== spot);
+    spot = null;
+    hold = false;
+    dvT = 0;
+    if (mad < 0.7) mad += 0.08;
+    S.angler = (S.angler || 0) + 1;
+    store();
+    say(text, long);
+    if (e.end === 'riss') dep = 0;
+    go('back');
+  }
+  function stepEnc(dt) {
+    const E = enc,
+      [hx, hy] = hookAt();
+    E.t += dt;
+    E.quake = Math.max(0, E.quake - dt * 2.4);
+    // Das Boot federt auf dem Wasser zurück
+    const pull = E.kind === 'zug' && E.t > HOOKED && !E.end ? 2 + E.tug * 3 : 0;
+    E.dipV += ((pull - E.dip) * 90 - E.dipV * 7) * dt;
+    E.dip += E.dipV * dt;
+    for (const b of E.bubbles) {
+      b.t += dt;
+      b.vx *= 1 - 2.5 * dt;
+      b.vy += (-34 - b.vy) * 2.2 * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+    }
+    E.bubbles = E.bubbles.filter((b) => b.t < b.long);
+    once(0.55, 'beat1', () => sound.play('beat'));
+    once(1.25, 'beat2', () => sound.play('beat'));
+    if (E.kind === 'biss') {
+      once(STRIKE, 'up', () => burst(16, hx - E.d * 30, 268, 60, 40));
+      once(SNAP, 'snap', () => {
+        E.quake = 1;
+        E.dipV = 150;
+        E.bend = 1;
+        burst(46, hx, hy, 26, 150);
+        splashes.push({ t: T, big: 1.6 });
+        sound.play('snap');
+      });
+      once(2.75, 'chew', () => {
+        E.quake = 0.4;
+        E.dipV += 60;
+        burst(12, hx, hy, 20, 60);
+        sound.play('jerk');
+      });
+      E.bend = E.t > SNAP ? Math.max(0, 1 - Math.max(0, E.t - 3.1) * 2.5) : 0;
+      if (E.t > OVER)
+        endEnc(
+          S.angler
+            ? [
+                'Zugeschnappt! Der Haken ist noch dran, gerade so.',
+                'Schon wieder der Angler. Er sieht zufrieden aus.',
+              ][S.angler % 2]
+            : 'Das war kein Schimmer, das war sein Köder! Echte Schimmer bleiben an ihrem Platz.',
+          7,
+        );
+    } else stepTug(dt, hx, hy);
+  }
+  // Tauziehen: Er zerrt den Haken fort. Flammt sein Licht auf, reißt er mit aller Kraft; wer gerade dann loslässt, ist ihn los
+  const FLARE = [0.95, 0.75]; // so lange zieht er ruhig, so lange reißt er
+  function stepTug(dt, hx, hy) {
+    const E = enc;
+    once(HOOKED, 'hook', () => {
+      E.quake = 0.45;
+      E.dipV = 70;
+      burst(16, hx, hy, 14, 70);
+      sound.play('snap');
+      say('Er hat den Haken! Leertaste hält dagegen. Flammt sein Licht auf: loslassen!', 9);
+    });
+    if (E.t < HOOKED) {
+      hold = false;
+      return;
+    }
+    if (E.end) {
+      E.endT += dt;
+      E.bend = Math.max(0, E.bend - dt * 6);
+      if (E.endT > 1.25)
+        endEnc(
+          {
+            frei: 'Losgelassen! Er purzelt rückwärts ins Dunkle.',
+            riss: 'Die Leine ist gerissen. Den Haken nimmt er als Andenken mit.',
+            satt: 'Er verliert die Lust und trollt sich.',
+          }[E.end],
+        );
+      return;
+    }
+    const z = E.t - HOOKED - 0.5,
+      round = FLARE[0] + FLARE[1],
+      u = z < 0 ? 0 : z % round,
+      flare = z >= 0 && u > FLARE[0];
+    if (flare && !E.flare) {
+      E.quake = 0.35;
+      E.held = 0;
+      E.caught = hold;
+      sound.play('strain');
+      burst(8, hx, hy, 12, 50);
+    }
+    const over = E.flare && !flare;
+    E.flare = flare;
+    E.tug += ((flare ? 1 : 0.35) - E.tug) * Math.min(1, dt * 9);
+    E.bend = 0.45 + E.tug * 0.6;
+    if (hold) sound.reel(flare ? 1 : 0.5);
+    // Das Boot treibt mit, dagegenhalten bremst
+    const way = -E.d * (flare ? 34 : 13) * (hold ? 0.35 : 1);
+    x = clamp(x + way * dt, FAR_X, Math.max(x, DOCK - 20));
+    const finish = (how) => {
+      E.end = how;
+      E.hook = [hx, hy]; // er bleibt, wo er war, auch wenn der Haken hochschnellt
+      E.quake = how === 'satt' ? 0.1 : 0.7;
+      E.dipV = how === 'satt' ? -20 : -90; // das Heck schnellt hoch
+      burst(how === 'satt' ? 6 : 34, hx, hy, 18, 110);
+      if (how !== 'satt') splashes.push({ t: T, big: 1.2 });
+      sound.play(how === 'riss' ? 'lost' : 'splash');
+      sayT = 0;
+    };
+    if (flare) {
+      if (hold) {
+        E.held += dt;
+        E.caught = true;
+        if (E.held > 0.6) finish('riss');
+      } else if (E.caught) finish('frei');
+    } else if (over && z > round * 2 - 0.1) finish('satt');
+  }
+  // Die Rute, solange er da ist
+  function encRod() {
+    const E = enc,
+      b = E.bend,
+      gone = E.end === 'riss' ? smooth(E.endT / 0.4) : 0;
+    return {
+      st: 'out',
+      k: 0,
+      th: 0.5 + (b > 0.1 ? Math.sin(T * 38) * 0.05 : 0) + gone * 0.5,
+      bend: 0.5 + b * 9 - gone * 3 * Math.sin(E.endT * 22) * Math.exp(-E.endT * 4),
+      sag: b > 0.1 ? 0 : 3,
+      dep: dep * (1 - gone * 0.97),
+      under: b > 0.1,
+      bob: 0,
+    };
+  }
+
+  // ---------- im Bild ----------
+  const cloth = mk(); // Leinwand für den Fisch: So wird er im Ganzen durchsichtig und dreht sich im Ganzen
+  // p: { S, op, lamp, body, eye, rot, fins }. S: Größe, op: Maul 0..2, lamp: Licht 0..1, body: wie viel man vom Körper sieht, eye: wie weit das Auge offen ist
+  function drawBeast(c, X, Y, d, p) {
+    const { S = 1, op, lamp, body = 1, eye = 1, rot = 0, fins = T * 3.1, wag = 1 } = p,
+      sk = (S > 1 ? (op > 1 ? 1 : 0) : op * 2 + (Math.sin(fins) > 0 ? 1 : 0)) * 2,
+      set = S > 1 ? bigPics : anglerPics,
+      w = 240,
+      h = 180,
+      a0 = AX * S,
+      b0 = AY * S,
+      from = Math.round(44 * S),
+      wav = (k) =>
+        Math.round(
+          Math.sin(T * 2.3 * wag * 1.6 + (k / S) * 0.13) *
+            Math.min(4, (k / S) ** 2 * 0.0042) *
+            S *
+            Math.min(2, wag),
+        );
+    c.save();
+    c.translate(Math.round(X), Math.round(Y));
+    c.scale(d, 1);
+    if (rot) c.rotate(rot);
+    if (body > 0.01) {
+      cloth.width = w;
+      cloth.height = h;
+      const k = cloth.getContext('2d'),
+        put = (im) => {
+          k.drawImage(
+            im,
+            from,
+            0,
+            im.width - from,
+            im.height,
+            120 - a0 + from,
+            90 - b0,
+            im.width - from,
+            im.height,
+          );
+          for (let a = Math.floor(from) - 2; a >= 0; a -= 2)
+            k.drawImage(
+              im,
+              a,
+              0,
+              2,
+              im.height,
+              120 - a0 + a,
+              90 - b0 + wav(from - a),
+              2,
+              im.height,
+            );
+        };
+      put(set[sk]);
+      k.globalAlpha = clamp(lamp, 0, 1);
+      put(set[sk + 1]);
+      k.globalAlpha = 1;
+      c.globalAlpha = clamp(body, 0, 1);
+      c.drawImage(cloth, -120, -90);
+      for (let i = 0; i < 9; i++) {
+        const e = 0.25 + 0.75 * Math.max(0, Math.sin(T * 1.6 + i * 0.7));
+        Q(
+          c,
+          (2 - i * 3.6) * S,
+          (2 + Math.sin(i * 0.7) * 3) * S,
+          i % 3 ? 1 : 2,
+          1,
+          `rgba(120,232,214,${e.toFixed(2)})`,
+        );
+      }
+      c.globalAlpha = 1;
+    }
+    const ex0 = Math.round(13.5 * S),
+      ey0 = Math.round(-12 * S),
+      eh = 2.5 * S * eye;
+    if (eye > 0.05) {
+      for (let b = -Math.ceil(eh); b <= eh; b++) {
+        const hw = Math.round(2.2 * S * Math.sqrt(Math.max(0, 1 - (b / (eh + 0.4)) ** 2)));
+        Q(c, ex0 - hw, ey0 + b, hw * 2 + 1, 1, '#a8e8c4');
+        if (hw > 1) Q(c, ex0 - hw + 1, ey0 + b, hw * 2 - 1, 1, '#e4ffe0');
+      }
+      Q(c, ex0 + 1, ey0 - eh * 0.8, Math.max(1, Math.round(S * 0.9)), eh * 1.6 + 1, '#0a0c14');
+      glow(c, ex0, ey0, 8 * S, '150,240,200', 0.1 * eye);
+    }
+    const sx = Math.sin(T * 1.3) * 1.6,
+      ex = (43 + sx * 0.5) * S,
+      ey = (-5 + Math.sin(T * 1.9)) * S;
+    c.globalAlpha = Math.max(body, lamp * 0.35);
+    stalk(c, 8 * S, -17 * S, 12 * S, -28 * S, 42 * S, -27 * S, ex, ey - 4 * S, S);
+    c.globalAlpha = 1;
+    lantern(c, ex, ey, lamp, S);
+    c.restore();
+  }
+  function stalk(c, a0, b0, a1, b1, a2, b2, a3, b3, S) {
+    const B = (p0, p1, p2, p3, t) => {
+      const k = 1 - t;
+      return k * k * k * p0 + 3 * k * k * t * p1 + 3 * k * t * t * p2 + t * t * t * p3;
+    };
+    const n = Math.round(60 * S);
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      Q(
+        c,
+        B(a0, a1, a2, a3, t),
+        B(b0, b1, b2, b3, t),
+        t < 0.45 ? 1 + S : S,
+        t < 0.3 ? 1 + S : S,
+        i % 7 < 2 ? '#8e5c60' : '#4a3044',
+      );
+    }
+  }
+  function lantern(c, X, Y, lamp, S) {
+    const on = lamp > 0.08,
+      rx = Math.round(X),
+      ry = Math.round(Y),
+      r = Math.round(4 * Math.min(S, 1.5));
+    disc2(c, rx, ry, r, on ? '#4e9c84' : '#152a30');
+    if (on) {
+      disc2(c, rx, ry, r - 1, lamp > 0.9 ? '#d4ffe4' : '#9cf2c8');
+      disc2(c, rx, ry, Math.max(1, r - 3), '#f6fff0');
+      for (let k = -1; k < 2; k++)
+        for (let j = 0; j < 7; j++)
+          Q(
+            c,
+            rx + k * 2 + Math.sin(T * 2 - j * 0.5 + k) * 1.3,
+            ry + r + j,
+            1,
+            1,
+            `rgba(156,242,200,${((0.75 - j * 0.1) * lamp).toFixed(2)})`,
+          );
+      glow(c, rx, ry, 13 * S, '156,242,200', 0.13 * lamp);
+      glow(c, rx, ry, 40 * S, '130,232,196', 0.05 * lamp);
+    }
+  }
+  // Schwarze Tiefe: unter Wasser fast ganz, darüber nur gedämpft
+  function dusk(k, yl) {
+    if (k <= 0) return;
+    g.fillStyle = `rgba(4,5,16,${(0.42 * k).toFixed(3)})`;
+    g.fillRect(0, 0, W, yl);
+    for (let y = yl, n = 0; y < H; y += 4, n++) {
+      g.fillStyle = `rgba(2,6,12,${(k * Math.min(0.95, 0.66 + n * 0.03)).toFixed(3)})`;
+      g.fillRect(0, y, W, 4);
+    }
+  }
+  function drawEnc(yl) {
+    if (!enc || yl >= H) return;
+    const E = enc,
+      t = E.t,
+      d = E.d,
+      [hx, hy] = hookAt(),
+      endAt = E.kind === 'zug' ? (E.end ? t - E.endT : 1e9) : 3.3,
+      hell =
+        E.kind === 'biss' ? smooth((t - SNAP) / 0.12) * 0.45 : smooth((t - HOOKED) / 0.4) * 0.5;
+    dusk(smooth(t / 0.9) * (1 - hell) * (1 - smooth((t - endAt) / 0.9)), yl + 1);
     g.save();
     g.beginPath();
     g.rect(0, yl + 2, W, H - yl);
     g.clip();
-    const cv2 = drawBite.c || (drawBite.c = mk());
-    cv2.height = H;
-    const k = cv2.getContext('2d');
-    k.clearRect(0, 0, W, H);
-    drawAngler(
-      k,
-      spotScr(spot) - face * 40 - face * away2,
-      depY(spot.dep) + 16 + away2 * 0.2,
-      face,
-      tt,
-    );
-    g.globalAlpha = a;
-    g.drawImage(cv2, 0, 0);
+    // Die kleinen Fische fliehen
+    if (t < 1.3)
+      for (let i = 0; i < 26; i++) {
+        const a = hash(i, 801) * Math.PI * 2,
+          r0 = 8 + hash(i, 802) * 58,
+          go2 = Math.max(0, t - hash(i, 803) * 0.28),
+          r = r0 + go2 * go2 * 420,
+          X = hx + Math.cos(a) * r,
+          Y = hy + Math.sin(a) * (r0 * 0.4 + go2 * 40),
+          f = Math.cos(a) > 0 ? 1 : -1,
+          al = smooth(t / 0.15) * (1 - smooth((t - 0.8) / 0.5));
+        g.fillStyle = `rgba(${i % 4 ? '150,196,190' : '226,240,214'},${(al * 0.9).toFixed(2)})`;
+        g.fillRect(Math.round(X), Math.round(Y), 4, 2);
+        g.fillRect(
+          Math.round(X) + (f > 0 ? -2 : 5),
+          Math.round(Y) - (Math.floor(T * 16 + i) % 2),
+          1,
+          3,
+        );
+      }
+    const beat = (at) => Math.exp(-(((t - at) / 0.13) ** 2)),
+      calmLamp = 0.5 + 0.4 * (beat(0.6) + beat(1.3)) + 0.05 * Math.sin(T * 5.3);
+    if (E.kind === 'biss') {
+      const S = BIG;
+      if (t < STRIKE) {
+        const dark = smooth((t - GONE) / 0.08),
+          eye = smooth((t - 0.95) / 0.35) * (1 - smooth((t - GONE - 0.02) / 0.1));
+        // erst nur Licht und Auge, dann ahnt man die Zähne
+        drawBeast(g, hx - d * 43 * S, hy + 11, d, {
+          S,
+          op: 0,
+          lamp: calmLamp * (1 - dark),
+          body: 0.42 * smooth((t - 1.25) / 0.4) * (1 - dark),
+          eye,
+        });
+      } else {
+        const u = clamp((t - STRIKE) / (SNAP - STRIKE), 0, 1),
+          e = u * u,
+          after = t - SNAP,
+          chew = after > 0 ? Math.exp(-after * 1.6) : 0,
+          leave = Math.max(0, t - 3.15),
+          hit = after > 0 ? Math.max(0, 1 - after / 0.16) : 0,
+          X = hx - d * 38 - d * 46 * (1 - e) + d * Math.sin(T * 34) * 4 * chew,
+          Y = hy + 9 + 125 * (1 - e) + Math.sin(T * 27) * 2 * chew;
+        if (hit)
+          for (const [q, a] of [
+            [90, 0.1],
+            [62, 0.16],
+            [36, 0.24],
+          ])
+            disc2(
+              g,
+              hx,
+              hy,
+              Math.round(q * (1.5 - hit * 0.5)),
+              `rgba(190,255,222,${(a * hit).toFixed(3)})`,
+            ); // der Schlag
+        if (leave <= 0)
+          drawBeast(g, X, Y, d, {
+            S,
+            op: after < 0 ? 2 : 0,
+            lamp: after < 0 ? 0 : clamp(after * 3, 0, 0.85),
+            body: 1,
+            rot: -0.95 * (1 - e) + (after > 0 ? Math.sin(T * 24) * 0.12 * chew : 0),
+            wag: 3,
+          });
+        // satt dreht er um und taucht ab
+        else
+          drawBeast(g, X - d * leave * leave * 210, Y + leave * leave * 44, -d, {
+            S,
+            op: 0,
+            lamp: 0.7,
+            body: 1 - smooth((leave - 0.55) / 0.5),
+            eye: 1,
+            rot: 0.22 * smooth(leave / 0.4),
+            wag: 4,
+          });
+      }
+    } else {
+      // Tauziehen
+      const eye = smooth((t - 0.95) / 0.35),
+        on = smooth((t - 1.75) / 0.4),
+        X0 = hx - d * 43,
+        Y0 = hy + 8,
+        X1 = hx - d * 27,
+        Y1 = hy - 2,
+        z = E.tug * (E.end ? 0 : 1),
+        yank = Math.sin(T * (E.flare ? 26 : 9)) * (E.flare ? 3.4 : 1.6) * (t > HOOKED ? 1 : 0),
+        u = E.endT;
+      let X = X0 + (X1 - X0) * on + d * yank,
+        Y = Y0 + (Y1 - Y0) * on + Math.sin(T * 13) * 1.4 * z,
+        rot =
+          t > HOOKED ? Math.sin(T * (E.flare ? 21 : 7)) * (E.flare ? 0.16 : 0.07) - 0.12 * z : 0,
+        lamp = t < HOOKED ? calmLamp : E.flare ? 1 : 0.32 + 0.06 * Math.sin(T * 5),
+        op = t > 1.7 && t < HOOKED ? 2 : t < HOOKED ? 0 : E.flare ? 1 : 0,
+        body = Math.max(0.3 * smooth((t - 1.25) / 0.4), on),
+        dd = d,
+        eyeK = eye;
+      if (E.end === 'frei') {
+        rot = -u * 7.5 * Math.exp(-u * 0.7);
+        X -= d * (90 * (1 - Math.exp(-u * 3)));
+        Y += 14 * u;
+        lamp = Math.floor(T * 14) % 3 ? 0.05 : 0.5;
+        op = 2;
+        body = 1 - smooth((u - 0.7) / 0.5);
+        eyeK = body;
+      } else if (E.end) {
+        const w = Math.max(0, u - (E.end === 'satt' ? 0.45 : 0.15));
+        op = E.end === 'satt' && u < 0.45 ? 2 : 0; // er gähnt
+        rot = 0;
+        if (w > 0) dd = -d;
+        X -= d * w * w * 190;
+        Y += w * w * 30;
+        lamp = 0.6;
+        body = 1 - smooth((w - 0.5) / 0.4);
+        eyeK = body;
+      }
+      drawBeast(g, X, Y, dd, { op, lamp, body, eye: eyeK, rot, wag: E.end || t > HOOKED ? 3 : 1 });
+      if (E.flare && !E.end) glow(g, X + d * 43, Y - 5, 60, '190,255,220', 0.06);
+    }
+    for (const b of E.bubbles) {
+      const al = (1 - b.t / b.long) * 0.9;
+      g.fillStyle = `rgba(190,232,236,${al.toFixed(2)})`;
+      const X = Math.round(b.x),
+        Y = Math.round(b.y);
+      if (b.r < 2) g.fillRect(X, Y, 1 + b.r, 1 + b.r);
+      else {
+        g.fillRect(X - 1, Y - 2, 3, 1);
+        g.fillRect(X - 1, Y + 2, 3, 1);
+        g.fillRect(X - 2, Y - 1, 1, 3);
+        g.fillRect(X + 2, Y - 1, 1, 3);
+      }
+    }
     g.restore();
-  } // aus dem Dunkel hinter dem Schimmer schiebt sich der Angler
+  }
   function drawMood(ywS) {
     const k = moodK.gluh * (1 - dv) * (light() ? 0 : 1);
     if (k < 0.02) return;
