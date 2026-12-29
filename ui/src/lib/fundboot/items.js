@@ -1497,8 +1497,8 @@ export const ITEMS = {
       },
       stufen: [
         { preis: 30, wirkung: { licht: 1, oel: 30 } },
-        { preis: 90, wirkung: { licht: 1, oel: 30 } },
-        { preis: 180, material: 'linse', wirkung: { licht: 1, oel: 40 } },
+        { preis: 100, wirkung: { licht: 1, oel: 30 } },
+        { preis: 220, material: 'linse', wirkung: { licht: 1, oel: 40 } },
       ],
     },
     {
@@ -1546,9 +1546,9 @@ export const ITEMS = {
       },
       stufen: [
         { preis: 35, wirkung: { breite: 1 } },
-        { preis: 75, wirkung: { hoehe: 1 } },
-        { preis: 140, wirkung: { breite: 1 } },
-        { preis: 220, material: 'geisterplanke', wirkung: { hoehe: 1 } },
+        { preis: 110, wirkung: { hoehe: 1 } },
+        { preis: 320, wirkung: { breite: 1 } },
+        { preis: 700, material: 'geisterplanke', wirkung: { hoehe: 1 } },
       ],
     },
     {
@@ -1589,7 +1589,7 @@ export const ITEMS = {
         j: '#8f5a34',
         k: '#fff6cc',
       },
-      stufen: [{ preis: 250, wirkung: { mondglas: 1 } }],
+      stufen: [{ preis: 350, wirkung: { mondglas: 1 } }],
     },
     {
       id: 'haken',
@@ -1631,8 +1631,8 @@ export const ITEMS = {
       },
       stufen: [
         { preis: 25, wirkung: { haken: 1 } },
-        { preis: 60, wirkung: { haken: 1 } },
-        { preis: 120, wirkung: { haken: 1 } },
+        { preis: 100, wirkung: { haken: 1 } },
+        { preis: 360, wirkung: { haken: 1 } },
       ],
     },
     {
@@ -1675,8 +1675,8 @@ export const ITEMS = {
       },
       stufen: [
         { preis: 30, wirkung: { schnur: 1 } },
-        { preis: 70, wirkung: { schnur: 1 } },
-        { preis: 130, material: 'mondfaden', wirkung: { schnur: 1 } },
+        { preis: 110, wirkung: { schnur: 1 } },
+        { preis: 380, material: 'mondfaden', wirkung: { schnur: 1 } },
       ],
     },
     {
@@ -1718,8 +1718,8 @@ export const ITEMS = {
       },
       stufen: [
         { preis: 40, wirkung: { tempo: 1 } },
-        { preis: 100, wirkung: { tempo: 1 } },
-        { preis: 170, wirkung: { tempo: 1 } },
+        { preis: 160, wirkung: { tempo: 1 } },
+        { preis: 500, wirkung: { tempo: 1 } },
       ],
     },
     {
@@ -1771,8 +1771,8 @@ export const ITEMS = {
       },
       stufen: [
         { preis: 45, wirkung: { ruhe: 1 } },
-        { preis: 110, wirkung: { ruhe: 1 } },
-        { preis: 200, material: 'nebelglocke', wirkung: { ruhe: 1 } },
+        { preis: 180, wirkung: { ruhe: 1 } },
+        { preis: 600, material: 'nebelglocke', wirkung: { ruhe: 1 } },
       ],
     },
     {
@@ -1821,8 +1821,8 @@ export const ITEMS = {
       },
       stufen: [
         { preis: 50, wirkung: { schimmer: 1 } },
-        { preis: 120, wirkung: { schimmer: 1 } },
-        { preis: 190, wirkung: { schimmer: 1 } },
+        { preis: 200, wirkung: { schimmer: 1 } },
+        { preis: 650, wirkung: { schimmer: 1 } },
       ],
     },
   ],
