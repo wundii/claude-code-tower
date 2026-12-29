@@ -3976,7 +3976,7 @@ export async function startFundboot(canvas, host) {
       bx =
         ui === 'intro'
           ? bxAt(HOME) + Math.round(0.82 * (HOME - x))
-          : 196 + Math.round(PIVOT * Math.max(0, x) + 44 * smooth(-x / 260)),
+          : moveTo(196 + Math.round(PIVOT * Math.max(0, x) + 44 * smooth(-x / 260))),
       S01 = (v) => {
         v = clamp(v, 0, 1);
         return v * v * (3 - 2 * v);
@@ -4015,6 +4015,7 @@ export async function startFundboot(canvas, host) {
       },
       fg = S01(fgG - (fin ? 2.6 * finClear() : 0));
     draw.fog = fogA(bx + 23, 1, 700);
+    draw.bx = bx;
     // Eine Nebelbank: liegt auf ihrer Ebene f, Grundlinie base, reicht hU nach oben und hD nach unten. Die Dichte verschiebt die Schwelle: dünner Nebel zerfällt in Fetzen, er wird nicht durchsichtig
     const lampEat = oil > 0 ? [0.42, 0.65, 0.88, 1.1][ST.licht] : 0.1;
     // Was an einer Bank für alle Punkte gleich ist
@@ -4565,6 +4566,11 @@ export async function startFundboot(canvas, host) {
         tip = drawHafen(c, t);
         continue;
       }
+      if (still?.boat >= 0) {
+        tip = [bx, WL - 30, WL - 7, null, 0];
+        continue;
+      }
+      draw.rod = rod;
       tip = drawBoat(c, bx, t, rod, face, pitch);
       drawFire(c, bx);
       haunt(c);
@@ -6315,16 +6321,6 @@ z #### ...# .##. #... ####
     star(c, W - 1 - gw, 13);
     text(c, gt, W - 14 - textW(gt), 11, '#ffe6b0');
     let y = 32;
-    const b = bellNow();
-    if (b.on) {
-      Q(c, W - 23, 26, 1, 8, '#6e5840');
-      bellPic(c, W - 23, y + 1, b);
-      zone('bell', W - 34, y - 3, 24, 17, () => {
-        bellOff = true;
-        say('Die Glocke schweigt.', 2);
-      });
-      y += 18;
-    }
     if (glassAtHand()) {
       const cx = W - 23,
         cy = y + 9;
@@ -6370,6 +6366,17 @@ z #### ...# .##. #... ####
         const s = String(Math.round(Math.abs(d) / 8));
         text(c, s, cx - 14 - textW(s), cy - 6, '#ffe6b0');
       }
+      y += 26;
+    }
+    // Die Glocke hängt immer zuunterst: Läutet sie, rückt darüber nichts
+    const b = bellNow();
+    if (b.on) {
+      Q(c, W - 23, y - 6, 1, 8, '#6e5840');
+      bellPic(c, W - 23, y + 1, b);
+      zone('bell', W - 34, y - 3, 24, 17, () => {
+        bellOff = true;
+        say('Die Glocke schweigt.', 2);
+      });
     }
     if (docked()) {
       const hx = Math.round(boat.win[0] + off(A.shore, x)) - 24,
@@ -11433,6 +11440,7 @@ z #### ...# .##. #... ####
   }
   function draw() {
     drawScene();
+    if (ui !== 'boote') drawChange();
     if (options) drawOptions();
     if (showsFps()) drawFps();
   }
@@ -11577,7 +11585,7 @@ z #### ...# .##. #... ####
   }
   function drawUi() {
     if (ui === 'intro') return drawIntro();
-    if (ui === 'boote') return drawWahl();
+    if (ui === 'boote') return still ? undefined : drawWahl();
     if (ui === 'finale') return drawFinale();
     zones = [];
     if (ui === 'pack') drawPack();
@@ -11678,8 +11686,100 @@ z #### ...# .##. #... ####
   let wahl = null;
   const WAHL_X = q.has('wx') ? +q.get('wx') : -700,
     wahlBx = (i) => 24 + i * 95;
+  // ---------- Übergang: das alte Bild löst sich im neuen auf, das eigene Boot bleibt dabei zu sehen und gleitet an seinen Platz ----------
+  const CHANGE = 1.5, // so lange löst sich das alte Bild auf
+    BOARD_IN = [0.75, 0.6], // Schild und Knöpfe kommen: ab wann, wie lange
+    BOARD_OUT = 0.45,
+    calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+    layer = () => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      return c.getContext('2d');
+    },
+    before = layer(), // das alte Bild
+    afloat = layer(), // das Boot, das gleitet
+    board = layer(); // Schild, Zettel und Knöpfe der Auswahl
+  let change = null, // { at, boat, from, board }: boat = das Boot, das gleitet, -1 = keines; board = die Auswahl fährt hinaus
+    still = null; // solange das alte Bild gemalt wird
+  const changeK = () => (change ? clamp((T - change.at) / CHANGE, 0, 1) : 1),
+    moveTo = (to) =>
+      change && change.boat >= 0
+        ? Math.round(to + (change.from - to) * (1 - smooth(changeK())))
+        : to;
+  // Vor dem Wechsel zu rufen: hält das Bild von jetzt fest
+  function startChange(boat) {
+    if (calm() || dv > 0.05) boat = -1; // unter Wasser ist kein Boot zu sehen
+    still = { boat };
+    drawScene();
+    still = null;
+    const from = ui === 'boote' ? glideHafen(boat) : draw.bx;
+    fadeBefore();
+    before.drawImage(cv, 0, 0);
+    change = { at: T, boat, from: clamp(from, -60, W + 20), board: false };
+  }
+  function fadeBefore() {
+    const k = changeK();
+    if (k >= 1) return;
+    g.globalAlpha = 1 - smooth(k);
+    g.drawImage(before.canvas, 0, 0);
+    g.globalAlpha = 1;
+  }
+  function drawChange() {
+    if (!change) return;
+    const k = changeK();
+    if (k >= 1) {
+      change = null;
+      return;
+    }
+    fadeBefore();
+    if (change.boat >= 0) {
+      const i = change.boat,
+        t = Math.floor(T * 10) / 10,
+        bob = (n) => Math.floor(t * 0.6 + n * 0.7) % 2,
+        chosen = ui === 'boote',
+        b = BOOTE[i],
+        bx = chosen ? glideHafen(i) : draw.bx,
+        rod = chosen ? 1 - k * 3 : 0;
+      const c = afloat,
+        seen = 1 - smooth((k - 0.6) / 0.4);
+      c.clearRect(0, 0, W, H);
+      paintBoat(c, b, bx, WL - 7 + bob(chosen ? i : 0), t + (chosen ? i * 1.7 : 0), 1, 0, angler);
+      if (rod > 0 && b === bootNow()) {
+        c.save();
+        c.globalAlpha = rod;
+        c.translate(0, bob(i) - bob(0));
+        drawBoat(c, bx, t, draw.rod, 1, 0);
+        c.restore();
+      } // die Angel wird eingeholt
+      g.globalAlpha = seen;
+      g.drawImage(c.canvas, 0, 0, W, WL, 0, 0, W, WL);
+      g.globalAlpha = 0.55 * seen;
+      for (let y = 0; y < 90; y++) {
+        const sway = Math.round(Math.sin(y * 0.5 + T * 1.6) * Math.min(1.6, y / 30));
+        g.drawImage(c.canvas, 0, WL - 1 - y, W, 1, sway, WL + y, W, 1);
+      } // sein Spiegelbild
+      g.globalAlpha = 1;
+    }
+    if (change.board) showBoard(1 - clamp((T - change.at) / BOARD_OUT, 0, 1) ** 2);
+  }
+  // Das Schild kommt von oben, Zettel und Knöpfe von unten, der Pfeil dazwischen blendet auf. k: 0 = weg, 1 = da
+  function showBoard(k) {
+    const im = board.canvas,
+      gone = calm() ? 0 : 1 - k;
+    for (const [y, h, way] of [
+      [0, 40, -40],
+      [40, 104, 0],
+      [144, H - 144, H - 144],
+    ]) {
+      g.globalAlpha = way && !calm() ? 1 : clamp(k, 0, 1);
+      g.drawImage(im, 0, y, W, h, 0, y + Math.round(way * gone), W, h);
+    }
+    g.globalAlpha = 1;
+  }
   function openBoote(from) {
     if (ui && ui !== 'hut') return;
+    if (from !== 'ende' && change?.at !== T) startChange(ui ? -1 : BOOTE.indexOf(bootNow()));
     keys.clear();
     hold = false;
     dir = 0;
@@ -11691,13 +11791,13 @@ z #### ...# .##. #... ####
       x0: x,
       i: neu ? bootZahl() - 1 : BOOTE.indexOf(bootNow()),
       at: T,
+      open: T,
       frage: false,
     };
     hot = null;
     ui = 'boote';
     x = WAHL_X;
     dv = dvT = 0;
-    veilT = T;
     live(`${wahlTitel()} ${wahlText()} ${wahlMehr()}`);
   }
   const wahlTitel = () =>
@@ -11721,6 +11821,16 @@ z #### ...# .##. #... ####
   function wahlDone(take) {
     const w = wahl;
     if (!w) return;
+    // Losfahren: Das Boot, mit dem es weitergeht, gleitet an den Steg
+    const hut = w.from === 'hut',
+      goes = take ? w.i : BOOTE.indexOf(bootNow()),
+      shown = boardK();
+    startChange(hut ? -1 : goes);
+    if (shown > 0.99) {
+      board.clearRect(0, 0, W, H);
+      drawBoard(board);
+      change.board = true;
+    }
     if (take) {
       S.boot = BOOTE[w.i].id;
       store();
@@ -11730,8 +11840,7 @@ z #### ...# .##. #... ####
     holdPicOf(bootNow().id);
     holdInOf(bootNow().id);
     if (bootNow().id === 'drache') drachePics();
-    veilT = T;
-    if (w.from === 'hut') {
+    if (hut) {
       x = w.x0;
       ui = 'hut';
       hutFocus = 'boats';
@@ -11779,6 +11888,7 @@ z #### ...# .##. #... ####
     vel = 0;
     away = false;
     if (glass) set({ glass: false });
+    old = null; // der Übergang vom Hafen blendet schon
     newTrip(tripSeed());
     store();
     say(`Runde ${S.runden + 1}. Alles auf Anfang, und der Nebel ist zurück.`, 8);
@@ -11795,25 +11905,44 @@ z #### ...# .##. #... ####
       }
       return c;
     }; // noch nicht freigeschaltet: still und durchsichtig
+  // Wo ein Boot der Auswahl gerade liegt: das eigene kommt vom Steg, die anderen treiben von außen heran
+  function glideHafen(i) {
+    if (!change || change.boat < 0) return wahlBx(i);
+    if (i === change.boat) return moveTo(wahlBx(i));
+    return wahlBx(i) + Math.round((i < change.boat ? -46 : 46) * (1 - smooth(changeK())));
+  }
   function drawHafen(c, t) {
     const n = bootZahl();
     BOOTE.forEach((b, i) => {
+      if (still?.boat === i) return;
       const on = i === wahl.i,
+        bx = glideHafen(i),
         by = WL - 7 + (Math.floor(t * 0.6 + i * 0.7) % 2);
       if (i >= n) {
         c.globalAlpha = 0.45;
-        c.drawImage(zuPic(b), wahlBx(i) - BOX, by - BOY);
+        c.drawImage(zuPic(b), bx - BOX, by - BOY);
         c.globalAlpha = 1;
         return;
       }
-      paintBoat(c, b, wahlBx(i), by, t + i * 1.7, 1, 0, on ? angler : null, on ? 1.5 : 0.7);
+      paintBoat(c, b, bx, by, t + i * 1.7, 1, 0, on ? angler : null, on ? 1.5 : 0.7);
     });
     return [-60, WL - 30, WL - 7, null, 0];
   }
+  const boardK = () => clamp((T - wahl.open - BOARD_IN[0]) / BOARD_IN[1], 0, 1);
   function drawWahl() {
+    drawChange();
+    const k = boardK();
+    if (k >= 1) drawBoard(g);
+    else {
+      board.clearRect(0, 0, W, H);
+      drawBoard(board);
+      showBoard(calm() ? k : 1 + 1.9 * (k - 1) ** 3 + 0.9 * (k - 1) ** 2);
+    }
+    drawVeil();
+  }
+  function drawBoard(c) {
     zones = [];
-    const c = g,
-      b = BOOTE[wahl.i],
+    const b = BOOTE[wahl.i],
       s = wahlTitel(),
       w = textW(s) + 34;
     wood(c, W / 2 - w / 2, 10, w, 20, { rope: true });
@@ -11861,7 +11990,6 @@ z #### ...# .##. #... ####
       if (l) text(c, l, X + 13 + kw, by + 4);
       zone(id, X, by, bw, 20, act);
     }
-    drawVeil();
   }
 
   // ==================== Lagerraum: je Boot eigene Haut, eigener Aufbau, eigener Bauch ====================
@@ -14021,8 +14149,7 @@ z #### ...# .##. #... ####
     hold = false;
     dir = 0;
     intro = { t: full && !light() ? 0 : SHORT_AT, full: full && !light(), said: -1 };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches)
-      intro = { t: 15, full: false, said: -1, calm: true };
+    if (calm()) intro = { t: 15, full: false, said: -1, calm: true };
     ui = 'intro';
     sayT = 0;
     stepIntro(0);
@@ -14039,6 +14166,7 @@ z #### ...# .##. #... ####
   }
   function endIntro() {
     if (!intro) return;
+    startChange(BOOTE.indexOf(bootNow()));
     intro = null;
     ui = null;
     x = HOME;
@@ -15772,6 +15900,7 @@ z #### ...# .##. #... ####
   }
   const toggleGlass = () => {
     if (!glassAtHand() || ghostT || ui || flash <= WIPE) return;
+    if (dir || Math.abs(vel) > 14) return say('Erst anhalten, dann das Mondglas heben.');
     if (!ST.mondglas) {
       if (glass)
         return say('Einmal Nacht, mehr gibt das Glas nicht her. Am Steg zerspringt es.', 5);

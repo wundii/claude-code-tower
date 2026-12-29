@@ -40,6 +40,14 @@ describe('GameDialog', () => {
     expect(host.quiet).toBe(false);
   });
 
+  it('opens over the whole window', async () => {
+    const { host, t } = await show();
+
+    expect(host.keys.style.width).toBe('100%');
+    await fireEvent.click(screen.getByRole('button', { name: t('dialog.whole') }));
+    expect(host.keys.style.width).not.toBe('100%');
+  });
+
   it('rings no bell for a session that was done before', async () => {
     const { host } = await show(() => ({ ...AT_WORK, app: 'done' }));
 

@@ -19,6 +19,7 @@
   let {
     name,
     step,
+    startsWhole = false,
     title,
     t,
     onClose,
@@ -32,6 +33,8 @@
     name: string;
     /** How much room the dialog starts with. */
     step: DialogStep;
+    /** Whether it opens over the whole window. The button makes it `step` wide again. */
+    startsWhole?: boolean;
     title: string;
     t: Translate;
     onClose: () => void;
@@ -48,7 +51,8 @@
 
   let dialog = $state<HTMLDivElement>();
   let windowWidth = $state(window.innerWidth);
-  let whole = $state(false);
+  // svelte-ignore state_referenced_locally
+  let whole = $state(startsWhole);
   /** Whether a question lies above this dialog. It gets the keys. */
   let covered = false;
 

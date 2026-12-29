@@ -91,7 +91,14 @@
   });
 </script>
 
-<DialogFrame name="game" step="xxl" title={t('game.title')} {t} onClose={() => game.close()}>
+<DialogFrame
+  name="game"
+  step="xxl"
+  startsWhole
+  title={t('game.title')}
+  {t}
+  onClose={() => game.close()}
+>
   <div class="stage">
     <canvas
       width="480"
