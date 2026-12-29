@@ -45,6 +45,19 @@ describe('ContextDialog', () => {
     expect(screen.getByText('1,2k')).toBeTruthy();
   });
 
+  it('takes the other parts of the bar back while the pointer is on a category', async () => {
+    show(async () => USAGE);
+    const row = (await screen.findByText(t('context.category.messages'))).closest('li')!;
+    const muted = () =>
+      [...document.querySelectorAll('.bar i')].map((part) => part.classList.contains('muted'));
+
+    await fireEvent.pointerEnter(row);
+    expect(muted()).toEqual([false, true]);
+
+    await fireEvent.pointerLeave(row.parentElement!);
+    expect(muted()).toEqual([false, false]);
+  });
+
   it('opens a section from its category and a memory file from its row', async () => {
     const onOpenFile = vi.fn();
     render(ContextDialog, {

@@ -91,6 +91,9 @@
   const columnName = (column: string) =>
     column in COLUMN_TEXT ? t(COLUMN_TEXT[column as keyof typeof COLUMN_TEXT]) : column;
 
+  /** The category under the pointer: the bar takes the others back, so similar colours tell apart. */
+  let pointed = $state<string | null>(null);
+
   const shown = $derived(kept.shown);
   let asked = 0;
 
@@ -228,6 +231,7 @@
         {#each usage.categories as category, index (category.name)}
           <i
             class={kindOf(category)}
+            class:muted={pointed !== null && pointed !== category.name}
             style:flex-grow={category.permille}
             style:background={kindOf(category) === 'used' ? colours[index] : undefined}
             title={name(category.name)}
@@ -240,10 +244,11 @@
         usage.categories,
         'context.category.system_tools_deferred',
       )}
-      <ul class="categories">
+      <!-- Left with the list, not with the row: the gap between two rows does not flicker. -->
+      <ul class="categories" onpointerleave={() => (pointed = null)}>
         {#each usage.categories as category, index (category.name)}
           {@const section = sectionOf(category, sections)}
-          <li class={kindOf(category)}>
+          <li class={kindOf(category)} onpointerenter={() => (pointed = category.name)}>
             <span class="dot" style:background={colours[index]} aria-hidden="true"></span>
             {#if textOf(category.name) === 'context.category.system_prompt'}
               <!-- What the system prompt holds, since its words are not to be had (KI13). -->
@@ -419,6 +424,11 @@
     display: block;
     flex-basis: 0;
     min-width: 0;
+    transition: opacity var(--motion-fast) var(--ease);
+  }
+
+  .bar i.muted {
+    opacity: var(--opacity-muted);
   }
 
   .bar i + i {
