@@ -4,6 +4,7 @@
 // the catalogs (FB12). What can be found, built and sailed stands in items.js and boats.js.
 import { BOATS } from './boats.js';
 import { ITEMS } from './items.js';
+import { createSound } from './sound.js';
 
 export async function startFundboot(canvas, host) {
   let stopped = false;
@@ -15,6 +16,7 @@ export async function startFundboot(canvas, host) {
   // short enough for the window to go on: `if (due()) await air();`. A start that was called off
   // is left lying at the next of these places.
   const SLICE = 10;
+  const sound = createSound();
   let sliceEnd = performance.now() + SLICE;
   const due = () => performance.now() > sliceEnd;
   const air = () =>
@@ -3446,8 +3448,9 @@ export async function startFundboot(canvas, host) {
   };
   const upA = mk(),
     upB = mk(),
-    ga = upA.getContext('2d'),
-    gb = upB.getContext('2d');
+    // im normalen Speicher: Sie werden jedes Bild neu gemalt und gelesen, der Umweg über die Grafikkarte dauert länger
+    ga = upA.getContext('2d', { willReadFrequently: true }),
+    gb = upB.getContext('2d', { willReadFrequently: true });
 
   // nur die Zeichenfläche, für Standbilder
   let dv = q.has('d') ? +q.get('d') : 0,
@@ -3547,6 +3550,56 @@ export async function startFundboot(canvas, host) {
       }
     return dawnCache;
   };
+  // Geisterfarbe: Das Boot hat wenige Farben, jede wird je Stärke nur einmal umgerechnet
+  let ghostK = -1;
+  const ghostOf = new Map(),
+    ghostPx = new Uint8ClampedArray(4),
+    ghostWord = new Uint32Array(ghostPx.buffer);
+  const ghostly = (c, x0, y0, w, h, conv) => {
+    if (conv !== ghostK || ghostOf.size > 4096) {
+      ghostOf.clear();
+      ghostK = conv;
+    }
+    const im = c.getImageData(x0, y0, w, h),
+      d = new Uint32Array(im.data.buffer);
+    let was = 0,
+      now = 0;
+    for (let i = 0; i < d.length; i++) {
+      const v = d[i];
+      if (!v) continue;
+      if (v !== was) {
+        was = v;
+        now = ghostOf.get(v);
+        if (now === undefined) {
+          ghostWord[0] = v;
+          const [r, gg, b, al] = ghostPx;
+          if (al) {
+            const warm = r > 190 && gg > 130 && b < 150,
+              l = Math.min(1, ((r * 0.3 + gg * 0.59 + b * 0.11) / 255) ** 0.85 * 1.05),
+              tr = warm ? 156 : 6 + 96 * l,
+              tg = warm ? 242 : 30 + 200 * l,
+              tb = warm ? 176 : 34 + 136 * l;
+            ghostPx[0] = r + (tr - r) * conv;
+            ghostPx[1] = gg + (tg - gg) * conv;
+            ghostPx[2] = b + (tb - b) * conv;
+            ghostPx[3] = al * (1 - 0.18 * conv);
+          }
+          now = ghostWord[0];
+          ghostOf.set(v, now);
+        }
+      }
+      d[i] = now;
+    }
+    c.putImageData(im, x0, y0);
+  };
+  // Polarlicht: vier Bänder in 16 Stärken; gleiche Farben werden zusammen gemalt
+  const AURORA = [
+      [0, 0.12, '156,242,176', 0.5],
+      [0.12, 0.4, '96,206,160', 0.32],
+      [0.4, 0.7, '92,140,190', 0.2],
+      [0.7, 1, '130,96,180', 0.12],
+    ],
+    auroraCols = Array.from({ length: 17 }, () => []);
   const disc2 = (c, cx, cy, r, col) => {
     c.fillStyle = col;
     for (let y = -Math.floor(r); y <= r; y++) {
@@ -4133,31 +4186,8 @@ export async function startFundboot(canvas, host) {
     const haunt = (c) => {
       if (mad <= 0.01) return;
       const conv =
-          Math.round(clamp(S01((mad - 0.8) / 0.2) + (flickOff ? 0.25 * flK : 0), 0, 1) * 10) / 10,
-        x0 = bx - 34,
-        y0 = WL - 74,
-        w = 116,
-        h = 75,
-        im = c.getImageData(x0, y0, w, h),
-        d = im.data;
-      for (let py = 0; py < h; py++)
-        for (let px = 0; px < w; px++) {
-          const i = (py * w + px) * 4;
-          if (!d[i + 3]) continue; // das ganze Boot gleitet gleichmäßig in die Geisterfarbe; setzt die Laterne aus, scheint der Geist kurz stärker durch
-          const r = d[i],
-            gg = d[i + 1],
-            b = d[i + 2],
-            warm = r > 190 && gg > 130 && b < 150,
-            l = Math.min(1, ((r * 0.3 + gg * 0.59 + b * 0.11) / 255) ** 0.85 * 1.05);
-          const tr = warm ? 156 : 6 + 96 * l,
-            tg = warm ? 242 : 30 + 200 * l,
-            tb = warm ? 176 : 34 + 136 * l;
-          d[i] = r + (tr - r) * conv;
-          d[i + 1] = gg + (tg - gg) * conv;
-          d[i + 2] = b + (tb - b) * conv;
-          d[i + 3] = d[i + 3] * (1 - 0.18 * conv);
-        }
-      c.putImageData(im, x0, y0);
+        Math.round(clamp(S01((mad - 0.8) / 0.2) + (flickOff ? 0.25 * flK : 0), 0, 1) * 10) / 10;
+      if (conv) ghostly(c, bx - 34, WL - 74, 116, 75, conv); // ohne Geisterfarbe bleibt das Boot, wie es ist: Bildpunkte zu lesen ist teuer
       if (flickOff) {
         const [la, lb] = lampAt(bootNow()),
           lx = face > 0 ? bx + la + 1 : bx + 45 - la,
@@ -4199,18 +4229,19 @@ export async function startFundboot(canvas, host) {
       );
     };
     const lowerSoft = (src) => {
-      const y0 = yw('sky');
-      for (let y = y0 + 1; y < mEnd; y++) {
-        const sy = WL - 22 - (y - y0);
-        if (sy < 0) break;
-        const xo = ripple(y),
-          w = Math.abs(xo);
-        g.drawImage(src, 0, sy, W, 1, xo, y, W, 1);
-        if (w) {
-          const e = xo > 0 ? 0 : W - w;
-          g.drawImage(src, e, sy, w, 1, e, y, w, 1);
-        }
-      }
+      const y0 = yw('sky'),
+        base = y0 + WL - 22; // Zeile y des Fensters zeigt Zeile base - y des Bildes
+      g.save();
+      g.translate(0, base + 1);
+      g.scale(1, -1);
+      alike(y0 + 1, Math.min(mEnd, base + 1), ripple, (y, n, xo) => {
+        const sy = base - y - n + 1,
+          w = Math.abs(xo),
+          e = xo > 0 ? 0 : W - w;
+        g.drawImage(src, 0, sy, W, n, xo, sy, W, n);
+        if (w) g.drawImage(src, e, sy, w, n, e, sy, w, n);
+      });
+      g.restore();
     }; // für halb durchsichtige Bilder: doppelt gemalte Zeilen gäben Streifen
     const lower = (src, ox, k) => {
       const top = yw(k),
@@ -4369,22 +4400,25 @@ export async function startFundboot(canvas, host) {
         for (let c = 0; c < W; c += 2) {
           const wx2 = c - 0.05 * x,
             v = noise(wx2 / 46 + t * 0.05, 601) * 0.65 + noise(wx2 / 13 - t * 0.12, 602) * 0.35,
-            a = Math.round(smooth((v - 0.2) * 1.7) * st * 16) / 16;
+            a = Math.round(smooth((v - 0.2) * 1.7) * st * 16);
           if (a <= 0) continue;
           const y1 = Math.round(
               66 + Math.sin(wx2 * 0.017 + t * 0.07) * 13 + noise(wx2 / 30, 603) * 14,
             ),
             hh = 18 + noise(wx2 / 9 + t * 0.2, 604) * 30;
-          for (const [u0, u1, col, al] of [
-            [0, 0.12, '156,242,176', 0.5],
-            [0.12, 0.4, '96,206,160', 0.32],
-            [0.4, 0.7, '92,140,190', 0.2],
-            [0.7, 1, '130,96,180', 0.12],
-          ]) {
-            auc.fillStyle = `rgba(${col},${(al * a).toFixed(3)})`;
-            const ya = Math.round(y1 - u1 * hh);
-            auc.fillRect(c, ya, 2, Math.round(y1 - u0 * hh) - ya);
+          auroraCols[a].push(c, y1, hh);
+        }
+        for (let a = 1; a < auroraCols.length; a++) {
+          const cols = auroraCols[a];
+          if (!cols.length) continue;
+          for (const [u0, u1, col, al] of AURORA) {
+            auc.fillStyle = `rgba(${col},${((al * a) / 16).toFixed(3)})`;
+            for (let i = 0; i < cols.length; i += 3) {
+              const ya = Math.round(cols[i + 1] - u1 * cols[i + 2]);
+              auc.fillRect(cols[i], ya, 2, Math.round(cols[i + 1] - u0 * cols[i + 2]) - ya);
+            }
           }
+          cols.length = 0;
         }
         up(aurCv, 0, 'sky');
         lowerSoft(aurCv);
@@ -5319,6 +5353,17 @@ export async function startFundboot(canvas, host) {
     }
   }
   let S = loadSave();
+  // Mit dem Anzünden beginnt die nächste Runde: Der Turm braucht wieder vier Stücke. Das Leuchtfeuer
+  // brennt nur noch in der Nacht danach (S.klar). Ausbauten, Glimmer, Sammelbuch und Boote bleiben
+  function nextRound() {
+    S.feuer = 0;
+    for (const f of IT.finds) if (f.einmalig) delete S.buch[f.id];
+  }
+  if (S.feuer === 2) {
+    // Spielstand von früher, da blieb das Leuchtfeuer an und die Stücke im Regal
+    S.runden = Math.max(1, S.runden || 0);
+    nextRound();
+  }
   if (S.leih === 2) S.leih = 1; // mitten in der Fahrt zugemacht: Das Glas ist noch ganz, das Boot liegt wieder am Steg
   const store = () => host.save(JSON.stringify(S));
   function stats() {
@@ -7963,7 +8008,7 @@ z #### ...# .##. #... ####
     focusByKey = false;
     if (S.feuer === 1)
       hutMsg = 'Das Leuchtfeuer steht auf deinem Boot. Der Turm wartet, ganz hinten im Nebel.';
-    else if (S.feuer === 2 && hutMsg === HUT_TALK.leer)
+    else if (lit() && hutMsg === HUT_TALK.leer)
       hutMsg = 'Hast du es gesehen? Es brennt wieder. Danke.';
     if (!giveFire()) live(hutMsg);
   }
@@ -9925,7 +9970,7 @@ z #### ...# .##. #... ####
         give: S.ladung.length ? `Dafür gebe ich dir ${cargoWorth()} Glimmer.` : HUT_TALK.leer,
         book: 'Im Sammelbuch steht alles, was du zurückgebracht hast.',
         exit: 'Komm heil wieder.',
-        boats: `${['Ein Boot liegt', 'Zwei Boote liegen', 'Drei Boote liegen', 'Vier Boote liegen', 'Fünf Boote liegen'][bootZahl() - 1]} für dich im Hafen.${S.feuer === 2 ? ' Dort beginnst du auch eine neue Runde.' : ` Du fährst gerade: ${bootNow().name}.`}`,
+        boats: `${['Ein Boot liegt', 'Zwei Boote liegen', 'Drei Boote liegen', 'Vier Boote liegen', 'Fünf Boote liegen'][bootZahl() - 1]} für dich im Hafen. Du fährst gerade: ${bootNow().name}.`,
         pagex: 'Im Lager steht noch mehr.',
       }[z] || hutMsg
     );
@@ -10092,15 +10137,15 @@ z #### ...# .##. #... ####
   function trophyText(t) {
     if (!t) return hutMsg;
     const f = t.f,
-      u = usedFor(f),
       done = IT.upgrades.some((v) =>
         v.stufen.some((s, i) => s.material === f.id && (S.ausbauten[v.id] || 0) > i),
-      );
+      ),
+      u = usedFor(f);
     return S.buch[f.id]
       ? `${f.name}. ${!u ? 'Ein schönes Stück.' : done ? `Daraus wurde ${u}.` : `Damit geht jetzt ${u}.`}`
       : S.ladung.some((o) => o.id === f.id)
         ? `${f.name}: Du hast das Stück ja an Bord! Gib es mir.`
-        : `Hier fehlt: ${f.name}${u ? `, für ${u}` : ''}. ${f.hinweis || 'Such draußen im Nebel.'}`;
+        : `Hier fehlt: ${f.name}${u && !done ? `, für ${u}` : ', für das Leuchtfeuer'}. ${f.hinweis || 'Such draußen im Nebel.'}`;
   }
   function drawHut() {
     zones = [];
@@ -11392,16 +11437,22 @@ z #### ...# .##. #... ####
     if (showsFps()) drawFps();
   }
   // ==================== Optionen: ein Zettel über allem, das Spiel hält so lange an ====================
-  // Der Ton kommt später. Seine Zeilen stehen schon da, blass und ohne Wirkung
-  let options = null; // { focus } solange der Zettel offen ist
-  const showsFps = () => !!(S.optionen && S.optionen.fps),
-    OPTIONS = ['fps', 'zu'],
-    SOUND_ROWS = [
-      ['Ton (kommt später)', null],
-      ['Gesamt', 0.8],
-      ['Musik', 0.6],
-      ['Klänge', 0.8],
-    ];
+  let options = null, // { focus } solange der Zettel offen ist
+    dragging = null; // der Regler, an dem die Maus zieht
+  const SOUND_OPTIONS = { ton: true, gesamt: 0.8, hintergrund: 0.6, klaenge: 0.8 },
+    showsFps = () => !!(S.optionen && S.optionen.fps),
+    soundOption = (id) => S.optionen?.[id] ?? SOUND_OPTIONS[id],
+    SLIDERS = { gesamt: 'Gesamt', hintergrund: 'Hintergrund', klaenge: 'Klänge' },
+    isSlider = (id) => id in SLIDERS,
+    optionIds = () => ['fps', 'ton', ...(soundOption('ton') ? Object.keys(SLIDERS) : []), 'zu'],
+    SLIDER_W = 88;
+  const tuneSound = () =>
+    sound.set({
+      on: soundOption('ton'),
+      all: soundOption('gesamt'),
+      back: soundOption('hintergrund'),
+      effects: soundOption('klaenge'),
+    });
   function openOptions() {
     if (options || ghostT || ui === 'intro' || ui === 'finale') return;
     keys.clear();
@@ -11409,10 +11460,13 @@ z #### ...# .##. #... ####
     dir = 0;
     hot = null;
     options = { focus: 'fps' };
-    live(`Optionen. FPS-Anzeige: ${showsFps() ? 'an' : 'aus'}. Ton kommt später.`);
+    live(
+      `Optionen. FPS-Anzeige: ${showsFps() ? 'an' : 'aus'}. Ton: ${soundOption('ton') ? 'an' : 'aus'}.`,
+    );
   }
   function closeOptions() {
     options = null;
+    dragging = null;
     hot = null;
   }
   function toggleFps() {
@@ -11420,14 +11474,37 @@ z #### ...# .##. #... ####
     store();
     live(`FPS-Anzeige: ${showsFps() ? 'an' : 'aus'}.`);
   }
-  const actOption = (id) => (id === 'fps' ? toggleFps() : closeOptions());
-  function drawSwitch(c, x, y, on, pale) {
-    Q(c, x + 1, y, 20, 11, pale ? '#b5a582' : '#3a2430');
-    Q(c, x, y + 1, 22, 9, pale ? '#b5a582' : '#3a2430');
-    Q(c, x + 1, y + 1, 20, 9, pale ? '#c6b68f' : on ? '#5a9a74' : '#8d7a68');
+  function toggleSound() {
+    S.optionen = { ...S.optionen, ton: !soundOption('ton') };
+    store();
+    tuneSound();
+    sound.play('probe');
+    live(`Ton: ${soundOption('ton') ? 'an' : 'aus'}.`);
+  }
+  // In Schritten von 5 %. Gemerkt und vorgespielt wird erst, wenn der Regler steht
+  function slide(id, value) {
+    S.optionen = { ...S.optionen, [id]: Math.round(clamp(value, 0, 1) * 20) / 20 };
+    tuneSound();
+  }
+  function slideDone(id) {
+    store();
+    sound.play(id === 'hintergrund' ? 'knock' : 'probe');
+    live(`${SLIDERS[id]}: ${Math.round(soundOption(id) * 100)} %.`);
+  }
+  const sliderX = () => (W + 196) / 2 - 16 - 100,
+    slideTo = (id, px) => slide(id, (px - sliderX()) / SLIDER_W);
+  const actOption = (id) => {
+    if (id === 'fps') toggleFps();
+    else if (id === 'ton') toggleSound();
+    else if (id === 'zu') closeOptions();
+  };
+  function drawSwitch(c, x, y, on) {
+    Q(c, x + 1, y, 20, 11, '#3a2430');
+    Q(c, x, y + 1, 22, 9, '#3a2430');
+    Q(c, x + 1, y + 1, 20, 9, on ? '#5a9a74' : '#8d7a68');
     const k = on ? x + 12 : x + 2;
-    Q(c, k, y + 2, 8, 7, pale ? '#d3c49c' : '#f4ecd0');
-    if (!pale) Q(c, k, y + 8, 8, 1, '#b9a684');
+    Q(c, k, y + 2, 8, 7, '#f4ecd0');
+    Q(c, k, y + 8, 8, 1, '#b9a684');
   }
   function drawOptions() {
     zones = [];
@@ -11446,23 +11523,33 @@ z #### ...# .##. #... ####
     paper(c, X, Y, w, h);
     zone('zettel', X, Y, w, h, () => {});
     // zum Schalten
-    if ((hot || options.focus) === 'fps') Q(c, X + 8, Y + 8, w - 16, 17, 'rgba(168,58,44,0.14)');
+    const mark = (id, y) => {
+      if ((hot || options.focus) === id) Q(c, X + 8, y - 3, w - 16, 17, 'rgba(168,58,44,0.14)');
+    };
+    mark('fps', Y + 11);
     text(c, 'FPS-Anzeige', X + 14, Y + 11, INK, '');
     drawSwitch(c, right - 22, Y + 11, showsFps());
     zone('fps', X + 8, Y + 8, w - 16, 17, toggleFps);
-    // kommt später
     Q(c, X + 12, Y + 32, w - 24, 1, '#b5a582');
-    SOUND_ROWS.forEach(([name, value], i) => {
-      const y = Y + (i ? 48 + i * 18 : 39); // dazwischen liegt die Falte des Zettels
-      text(c, name, X + 14, y, pale, '');
-      if (value === null) return drawSwitch(c, right - 22, y, false, true);
-      const x0 = right - 100;
-      text(c, '-', x0 - 10, y, pale, '');
-      text(c, '+', right - 6, y, pale, '');
-      Q(c, x0, y + 5, 88, 3, '#b5a582');
-      Q(c, x0, y + 5, Math.round(88 * value), 3, '#a4936f');
-      Q(c, x0 + Math.round(88 * value) - 3, y + 1, 6, 11, '#a4936f');
-      Q(c, x0 + Math.round(88 * value) - 2, y + 2, 4, 9, '#d3c49c');
+    const hears = soundOption('ton');
+    mark('ton', Y + 39);
+    text(c, 'Ton', X + 14, Y + 39, INK, '');
+    drawSwitch(c, right - 22, Y + 39, hears);
+    zone('ton', X + 8, Y + 36, w - 16, 17, toggleSound);
+    Object.entries(SLIDERS).forEach(([id, name], i) => {
+      const y = Y + 66 + i * 18; // darüber liegt die Falte des Zettels
+      const x0 = sliderX(),
+        at = x0 + Math.round(SLIDER_W * soundOption(id)),
+        ink = hears ? INK : pale;
+      mark(id, y);
+      text(c, name, X + 14, y, ink, '');
+      text(c, '-', x0 - 10, y, ink, '');
+      text(c, '+', right - 6, y, ink, '');
+      Q(c, x0, y + 5, SLIDER_W, 3, '#b5a582');
+      Q(c, x0, y + 5, at - x0, 3, hears ? '#5a9a74' : pale);
+      Q(c, at - 3, y + 1, 6, 11, hears ? '#3a2430' : pale);
+      Q(c, at - 2, y + 2, 4, 9, hears ? '#f4ecd0' : '#d3c49c');
+      if (hears) zone(id, X + 8, y - 3, w - 16, 17, () => {});
     });
     const by = Y + h + 7,
       bw = 88,
@@ -11510,7 +11597,7 @@ z #### ...# .##. #... ####
   let bootTest = 0,
     windWeg = 0; // windWeg: aufsummierte Fahrt, damit Segel und Mähne beim Anfahren nicht springen
   // Jede geschaffte Runde bringt ein Boot, von links nach rechts. bootTest: so viele mehr zum Ausprobieren, wird nicht gespeichert
-  const runden = () => Math.max(S.runden || 0, S.feuer === 2 ? 1 : 0),
+  const runden = () => S.runden || 0,
     bootZahl = () => clamp(1 + runden() + bootTest, 1, BOOTE.length),
     bootFrei = () => bootZahl() > 1,
     bootNow = () => BOOTE.slice(0, bootZahl()).find((b) => b.id === S.boot) || BOOTE[0];
@@ -11620,13 +11707,8 @@ z #### ...# .##. #... ####
       return `${b.name}. ${b.text}`;
     };
   const wahlMehr = () =>
-      bootZahl() >= BOOTE.length
-        ? ''
-        : S.feuer === 2
-          ? 'Die nächste Runde bringt ein weiteres Boot.'
-          : 'Nach dieser Runde kommt ein weiteres dazu.',
-    FRAGE =
-      'Glimmer, Ausbauten und die vier Stücke für das Leuchtfeuer beginnen von vorn. Sammelbuch und Boote bleiben.';
+      bootZahl() >= BOOTE.length ? '' : 'Nach dieser Runde kommt ein weiteres dazu.',
+    FRAGE = 'Auch Glimmer und Ausbauten beginnen dann von vorn. Sammelbuch und Boote bleiben.';
   function wahlGo(k) {
     const n = bootZahl(),
       i = (k + n) % n;
@@ -11667,14 +11749,14 @@ z #### ...# .##. #... ####
     turnK = 1;
     say(
       w.from === 'ende'
-        ? 'Das Leuchtfeuer brennt. Heute Nacht bleibt der Nebel fern.'
+        ? 'Das Leuchtfeuer brennt eine Nacht. Danach braucht der Turm vier neue Stücke.'
         : 'Willkommen zurück.',
       7,
     );
   }
-  // Neue Runde: erst fragen, dann alles auf Anfang. Es bleiben das Sammelbuch ohne die einmaligen Stücke, die Boote und die gezählten Fahrten
+  // Ganz von vorn: erst fragen, dann alles auf Anfang. Es bleiben das Sammelbuch ohne die einmaligen Stücke, die Boote und die gezählten Fahrten
   function neueRunde() {
-    if (S.feuer !== 2 || !wahl) return;
+    if (!runden() || !wahl) return;
     if (!wahl.frage) {
       wahl.frage = true;
       live(FRAGE);
@@ -11682,8 +11764,7 @@ z #### ...# .##. #... ####
     }
     wahl.from = 'start';
     wahlDone(true);
-    S.runden = runden();
-    S.feuer = 0;
+    nextRound();
     S.neuesBoot = false;
     S.glimmer = shownGlim = 0;
     S.ausbauten = {};
@@ -11692,11 +11773,6 @@ z #### ...# .##. #... ####
     delete S.tipp;
     delete S.klar;
     delete S.leih;
-    for (const f of IT.finds)
-      if (f.einmalig) {
-        delete S.buch[f.id];
-        delete trophyAt[f.id];
-      }
     ST = stats();
     oil = ST.oel;
     mad = 0;
@@ -11705,7 +11781,7 @@ z #### ...# .##. #... ####
     if (glass) set({ glass: false });
     newTrip(tripSeed());
     store();
-    say(`Runde ${S.runden + 1}. Das Licht ist wieder aus, und der Nebel ist zurück.`, 8);
+    say(`Runde ${S.runden + 1}. Alles auf Anfang, und der Nebel ist zurück.`, 8);
   }
   const zuPics = new Map(),
     zuPic = (b) => {
@@ -11762,11 +11838,11 @@ z #### ...# .##. #... ####
       h = 24 + ls.length * 11 + (mehr ? 13 : 0),
       py = Math.min(184, 233 - h);
     paper(c, W / 2 - 112, py, 224, h);
-    centerText(c, wahl.frage ? 'Neue Runde beginnen?' : b.name, W / 2, py + 5, '#a83a2c', '');
+    centerText(c, wahl.frage ? 'Ganz von vorn beginnen?' : b.name, W / 2, py + 5, '#a83a2c', '');
     if (mehr) centerText(c, mehr, W / 2, py + 19 + ls.length * 11, '#8a6a4c', '');
     ls.forEach((l, i) => centerText(c, l, W / 2, py + 17 + i * 11, INK, ''));
     const by = 238,
-      nr = S.feuer === 2;
+      nr = runden() > 0;
     for (const [k, l, id, X, bw, act] of [
       ['<', '', 'links', 88, 24, () => wahlGo(wahl.i - 1)],
       [
@@ -11777,9 +11853,7 @@ z #### ...# .##. #... ####
         110,
         () => wahlDone(true),
       ],
-      ...(nr
-        ? [['N', wahl.frage ? 'Ja, von vorn' : 'Neue Runde', 'neu', 246, 108, neueRunde]]
-        : []),
+      ...(nr ? [['N', wahl.frage ? 'Ja, von vorn' : 'Von vorn', 'neu', 246, 108, neueRunde]] : []),
       ['>', '', 'rechts', 368, 24, () => wahlGo(wahl.i + 1)],
     ]) {
       wood(c, X, by, bw, 20, { hot: hot === id, v: 2 });
@@ -14279,7 +14353,7 @@ z #### ...# .##. #... ####
     }
   }
   // ==================== Das Ende: Das Leuchtfeuer brennt wieder ====================
-  // S.feuer: 0 = noch nicht, 1 = steht auf dem Boot, 2 = brennt im Turm. Danach geht das Spiel frei weiter
+  // S.feuer: 0 = noch nicht, 1 = steht auf dem Boot. Nach dem Anzünden beginnt die nächste Runde (nextRound)
   let fin = null;
   const FIN_END = 33,
     FIRE_X = -885,
@@ -14287,7 +14361,7 @@ z #### ...# .##. #... ####
       const l = IT.finds.filter((f) => f.einmalig);
       return l.length > 0 && l.every((f) => S.buch[f.id]);
     },
-    lit = () => S.feuer === 2;
+    lit = () => mood === 'klar' || S.klar === S.fahrten;
   function giveFire(last) {
     if (S.feuer || !allPieces()) return false;
     S.feuer = 1;
@@ -14331,8 +14405,9 @@ z #### ...# .##. #... ####
     }
     {
       const n = bootZahl();
-      S.runden = (S.runden || 0) + 1;
-      S.feuer = 2;
+      S.runden = runden() + 1;
+      nextRound();
+      ST = stats();
       S.neuesBoot = bootZahl() > n;
     }
     S.klar = S.fahrten;
@@ -14814,9 +14889,7 @@ z #### ...# .##. #... ####
     spotAt = (xs) => bxAt(xs) + 78 - 0.82 * (80 - xs); // so gesetzt, dass die Schnur trifft, wenn das Boot hinausfahrend bei xs hält
   const SAFE = [-190, -390, -590, -790],
     overX = () =>
-      oil > 0 && S.feuer === 2 && (mood === 'klar' || x < -840)
-        ? -1
-        : (oil > 0 ? SAFE[ST.licht] - 60 * moodK.still : -40) - x,
+      oil > 0 && mood === 'klar' ? -1 : (oil > 0 ? SAFE[ST.licht] - 60 * moodK.still : -40) - x,
     madRate = (o) =>
       Math.min(0.5, 0.004 + 0.0112 * (o / 100) ** 3) / (1 + 0.25 * clamp(ST.ruhe, 0, 4)); // bis zu welcher Stelle die Laterne den Nebel abhält; Wahnsinn je Sekunde, o Punkte dahinter
   let spots = [],
@@ -14936,7 +15009,7 @@ z #### ...# .##. #... ####
     curSeed = seed;
     other = null;
     spotsDay = light();
-    mood = m !== undefined ? m : S.feuer === 2 && S.klar === S.fahrten ? 'klar' : moodOf(S.fahrten);
+    mood = m !== undefined ? m : S.klar === S.fahrten ? 'klar' : moodOf(S.fahrten);
     if (spotsDay) return dayTrip(seed);
     const r = rng(seed);
     spots = [];
@@ -15126,6 +15199,7 @@ z #### ...# .##. #... ####
       vel = 0;
       dvT = 1;
       go('cast');
+      sound.play('cast');
     }
   }
   function stepGame(dt) {
@@ -15140,6 +15214,7 @@ z #### ...# .##. #... ####
         s.sx = s.sx0 + Math.sin(s.w * 0.55) * 13;
       } // der falsche Schimmer wandert: daran erkennt man ihn
     pt += dt;
+    sound.dive(dvT === 1 && ph !== 'cast');
     splashes = splashes.filter((s) => T - s.t < 0.9);
     if (ghostT) {
       ghostT += dt;
@@ -15195,6 +15270,7 @@ z #### ...# .##. #... ####
     pitch += (clamp(Math.abs(vel) / 34, 0, 1) - pitch) * Math.min(1, dt * 3);
     if (ph === 'cast' && pt > 1) {
       splashes.push({ t: T, big: 1 });
+      sound.play('splash');
       go('sink');
     } else if (ph === 'sink') {
       const inWin = spot && Math.abs(dep - spot.dep) < tol();
@@ -15209,6 +15285,7 @@ z #### ...# .##. #... ####
         jerk = 0;
         jerkIn = 0.9;
         splashes.push({ t: T, big: 0.5 });
+        sound.play('bite');
         go('haul');
         say(
           spot.heavy
@@ -15229,8 +15306,12 @@ z #### ...# .##. #... ####
         if (jerk > 0) {
           jerk -= dt;
           if (jerk <= 0) jerkIn = 1.5 + Math.random() * 1.5 - hv * 0.25;
-        } else if ((jerkIn -= dt) <= 0) jerk = 0.7 + hv * 0.15;
+        } else if ((jerkIn -= dt) <= 0) {
+          jerk = 0.7 + hv * 0.15;
+          sound.play('jerk');
+        }
       }
+      if (hold) sound.reel(jerk > 0 ? 1 : 0);
       if (hold) dep -= dt * (dep < 0.5 ? 0.42 : jerk > 0 ? 0.03 : 0.17 - hv * 0.02);
       tension = clamp(
         tension + dt * (hold && jerk > 0 ? (0.9 + hv * 0.25) / (1 + 0.25 * ST.schnur) : -0.7),
@@ -15241,9 +15322,12 @@ z #### ...# .##. #... ####
         say('Losgerissen. Es sinkt zurück und schimmert weiter.', 4);
         hangSpot = null;
         dvT = 0;
+        sound.play('lost');
         go('back');
       } else if (dep <= 0.02) {
         splashes.push({ t: T, big: 1 });
+        sound.play('splash');
+        sound.play('catch');
         dvT = 0;
         go('hang');
         landed();
@@ -15737,10 +15821,15 @@ z #### ...# .##. #... ####
       done = () => e.preventDefault();
     if (options) {
       done();
-      const n = OPTIONS.length;
-      if (s) {
+      const ids = optionIds(),
+        n = ids.length;
+      if (isSlider(options.focus) && (s === 'l' || s === 'r')) {
+        const id = options.focus;
+        slide(id, soundOption(id) + (s === 'l' ? -0.1 : 0.1));
+        slideDone(id);
+      } else if (s) {
         const step = s === 'l' || s === 'u' ? n - 1 : 1;
-        options.focus = OPTIONS[(OPTIONS.indexOf(options.focus) + step) % n];
+        options.focus = ids[(ids.indexOf(options.focus) + step) % n];
         hot = null;
       } else if (e.repeat) return;
       else if (enter) actOption(options.focus);
@@ -15846,7 +15935,7 @@ z #### ...# .##. #... ####
     const z = hit(px, py);
     hot = z ? z.id : null;
     if (options) {
-      const on = OPTIONS.includes(hot);
+      const on = optionIds().includes(hot);
       cv.style.cursor = on ? 'pointer' : 'default';
       if (on) options.focus = hot;
       else hot = null;
@@ -15868,7 +15957,8 @@ z #### ...# .##. #... ####
     return z;
   }
   cv.addEventListener('pointermove', (e) => {
-    if (!hold && !dir) hover(...artXY(e));
+    if (dragging) slideTo(dragging, artXY(e)[0]);
+    else if (!hold && !dir) hover(...artXY(e));
   });
   cv.addEventListener('pointerleave', () => {
     hot = null;
@@ -15896,6 +15986,11 @@ z #### ...# .##. #... ####
     }
     const [px, py] = artXY(e),
       z = hover(px, py);
+    if (options && z && isSlider(z.id)) {
+      dragging = z.id;
+      cv.setPointerCapture(e.pointerId);
+      return slideTo(z.id, px);
+    }
     if (z) return z.act();
     if (ui || ghostT) return;
     cv.setPointerCapture(e.pointerId);
@@ -15920,6 +16015,8 @@ z #### ...# .##. #... ####
   });
   for (const n of ['pointerup', 'pointercancel'])
     cv.addEventListener(n, () => {
+      if (dragging) slideDone(dragging);
+      dragging = null;
       hold = false;
       steer();
     });
@@ -15932,6 +16029,8 @@ z #### ...# .##. #... ####
     if (!paused) {
       T += dt;
       if (!options) {
+        // Am Steg stößt Holz an Holz, weiter draußen bleibt nur die Glockenboje. In der Hütte leiser
+        sound.background(smooth((x + 150) / 200), hutOpen() ? 0.45 : 1);
         if (!ui) stepGame(dt);
         stepUi(dt);
       }
@@ -15988,6 +16087,8 @@ z #### ...# .##. #... ####
   await air();
   if (bootNow().id === 'drache') drachePics();
   await air();
+  tuneSound();
+  await air();
   draw();
   await air();
   ready = true;
@@ -16000,6 +16101,7 @@ z #### ...# .##. #... ####
     stop() {
       stopped = true;
       listening.abort();
+      sound.stop();
       fogGl?.gl.getExtension('WEBGL_lose_context')?.loseContext();
     },
   };
